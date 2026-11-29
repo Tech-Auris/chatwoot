@@ -29,6 +29,8 @@ const store = useStore();
 const { currentAccount } = useAccount();
 const { configs, load } = useVirtualClinicConfig();
 const selectedMember = ref('');
+// A question picked in a teammate's ⓘ, sent when that chat opens.
+const pickedQuestion = ref('');
 const map = ref(null);
 // The clinic as the account arranged it, and the editor.
 const editor = reactive(useClinicLayout());
@@ -153,6 +155,11 @@ const newsMember = computed(() => {
   return aiTeam.value?.members.find(m => m.persona === NEWS_PERSONA) || null;
 });
 
+const askMember = ({ persona, question }) => {
+  selectedMember.value = persona;
+  pickedQuestion.value = question;
+};
+
 const closeChat = () => {
   selectedMember.value = '';
   if (route.query.member) router.replace({ query: {} });
@@ -231,6 +238,7 @@ onMounted(() => {
       @edit-avatar="avatarFor = { persona: $event || null }"
       @edit-profile="openProfile"
       @member-settings="settingsFor = $event"
+      @ask="askMember"
     />
     <ClinicMap
       ref="map"
@@ -253,6 +261,9 @@ onMounted(() => {
       :member="openMember"
       :alert-count="alertCounts[openMember.persona] || 0"
       :news="openMember.persona === NEWS_PERSONA ? shownNews : null"
+      :team="aiTeam.members"
+      :question="pickedQuestion"
+      @asked="pickedQuestion = ''"
       @thinking="thinking = $event"
       @close="closeChat"
     />

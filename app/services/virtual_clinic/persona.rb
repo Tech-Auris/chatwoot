@@ -75,7 +75,8 @@ class VirtualClinic::Persona
   end
 
   def as_json(*)
-    { persona: key, name: name, suggestions: suggestions, restricted: restricted? }
+    { persona: key, name: name, suggestions: suggestions, restricted: restricted?,
+      tools: tools, delegates_to: Array(config['delegates_to']) }
   end
 
   private

@@ -8,6 +8,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import ChatChart from './ChatChart.vue';
 import HelenaNews from './HelenaNews.vue';
+import PersonaInfo from './PersonaInfo.vue';
 
 const props = defineProps({
   member: { type: Object, required: true },
@@ -15,8 +16,12 @@ const props = defineProps({
   alertCount: { type: Number, default: 0 },
   // The manager's news for this person (notifications, new version).
   news: { type: Object, default: null },
+  // The whole AI team (the ⓘ names who this teammate can ask).
+  team: { type: Array, default: () => [] },
+  // A question picked in the ⓘ of the team list, sent once the chat opens.
+  question: { type: String, default: '' },
 });
-const emit = defineEmits(['close', 'thinking']);
+const emit = defineEmits(['close', 'thinking', 'asked']);
 
 const { t, te } = useI18n();
 const { formatMessage } = useMessageFormatter();
@@ -64,16 +69,6 @@ const loadAlerts = async () => {
   await VirtualClinicAPI.acknowledgeAlerts(persona.value);
 };
 
-const load = async () => {
-  notice.value = '';
-  const { data } = await VirtualClinicAPI.getThread(persona.value);
-  messages.value = data.messages;
-  openedCount.value = data.messages.length;
-  scrollToBottom();
-  loadAlerts();
-};
-watch(persona, load, { immediate: true });
-
 const toolLabel = name => {
   const key = `VIRTUAL_CLINIC.TOOLS.${name.toUpperCase()}`;
   return te(key) ? t(key) : name;
@@ -99,6 +94,24 @@ const send = async content => {
         : t('VIRTUAL_CLINIC.CHAT.SEND_ERROR');
   }
 };
+
+const askPicked = () => {
+  if (!props.question) return;
+  send(props.question);
+  emit('asked');
+};
+watch(() => props.question, askPicked);
+
+const load = async () => {
+  notice.value = '';
+  const { data } = await VirtualClinicAPI.getThread(persona.value);
+  messages.value = data.messages;
+  openedCount.value = data.messages.length;
+  scrollToBottom();
+  loadAlerts();
+  askPicked();
+};
+watch(persona, load, { immediate: true });
 
 const retry = message => {
   const index = messages.value.indexOf(message);
@@ -167,12 +180,14 @@ useEmitter('virtualClinicMessageUpdated', data => {
           {{ t(`VIRTUAL_CLINIC.CHAT.SUBTITLE.${persona.toUpperCase()}`) }}
         </span>
       </div>
+      <span class="flex ml-auto">
+        <PersonaInfo :member="member" :team="team" chat-enabled @ask="send" />
+      </span>
       <Button
         :label="t('VIRTUAL_CLINIC.CHAT.NEW')"
         icon="i-lucide-rotate-ccw"
         variant="ghost"
         size="xs"
-        class="ml-auto"
         @click="reset"
       />
       <Button
