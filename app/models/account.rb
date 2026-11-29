@@ -95,6 +95,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # list of SecretarySpecialScenario (instructions fetched on demand by the AI).
   store_accessor :settings, :allow_dynamic_special_scenario
   include AccountCaptainAutoResolve
+  include AccountRevenueTracking
 
   has_many :account_users, dependent: :destroy_async
   has_many :agent_bot_inboxes, dependent: :destroy_async

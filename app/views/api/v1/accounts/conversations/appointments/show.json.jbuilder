@@ -6,6 +6,9 @@ json.payload @appointments do |appointment|
   json.status appointment.status
   json.scheduled_for appointment.scheduled_for&.iso8601
   json.attended_at appointment.attended_at&.iso8601
+  json.expected_amount appointment.expected_amount_cents && (appointment.expected_amount_cents / 100.0)
+  json.realized_amount appointment.realized_amount_cents && (appointment.realized_amount_cents / 100.0)
+  json.realized_amount_manual appointment.realized_amount_manual
   json.professional do
     json.id appointment.professional_external_id
     json.name appointment.professional_name

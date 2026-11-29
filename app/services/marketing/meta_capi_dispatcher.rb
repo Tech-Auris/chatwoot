@@ -77,6 +77,8 @@ class Marketing::MetaCapiDispatcher
       event_id: dispatch.event_id,
       user_data: user_data
     }
+    value_cents = dispatch.value_cents
+    event[:custom_data] = { value: value_cents / 100.0, currency: 'BRL' } if value_cents
     return event.merge(action_source: 'system_generated') if form_lead?
 
     event.merge(action_source: 'business_messaging', messaging_channel: messaging_channel)

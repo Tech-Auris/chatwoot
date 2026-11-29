@@ -95,6 +95,11 @@ class Marketing::GoogleAdsDispatcher
       conversionDateTime: format_conversion_time(dispatch.created_at),
       userIdentifiers: user_identifiers
     }.compact
+    value_cents = dispatch.value_cents
+    if value_cents
+      conversion[:conversionValue] = value_cents / 100.0
+      conversion[:currencyCode] = 'BRL'
+    end
 
     { conversions: [conversion], partialFailure: true }
   end

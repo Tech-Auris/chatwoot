@@ -89,4 +89,21 @@ RSpec.describe Funnel::MoveConversationService do
     )
     expect(trigger).to have_received(:perform)
   end
+
+  describe 'appointment of the stage change' do
+    let!(:attended_stage) { create(:funnel_stage, name: 'Comparecimento (ganho)') }
+
+    it 'points the change at the appointment recorded with the move' do
+      result = move(target_stage_id: attended_stage.id, attendance: { realized_amount: 800 })
+
+      expect(result.change.appointment).to eq(conversation.appointments.sole)
+      expect(result.change.appointment).to have_attributes(status: 'attended', realized_amount_cents: 80_000)
+    end
+
+    it 'points the change at the card appointment when the move carries no block' do
+      appointment = create(:appointment, account: account, conversation: conversation, expected_amount_cents: 40_000)
+
+      expect(move(target_stage_id: attended_stage.id).change.appointment).to eq(appointment)
+    end
+  end
 end

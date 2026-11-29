@@ -32,6 +32,10 @@ appointments = funnel_stage&.closed? ? [] : conversation.open_appointments
 next_appointment = Appointment.next_of(appointments)
 json.next_appointment next_appointment&.slice(:id, :status, :scheduled_for, :professional_name, :procedure_name)
 json.open_appointments_count appointments.size
+# The card's value when the account calculates revenue (Funnel::CardValue):
+# { amount_cents, kind: estimated | expected | realized, expected_cents }.
+json.value Funnel::CardValue.new(account: conversation.account, stage: funnel_stage, appointments: conversation.appointments.to_a)
+                            .to_h(booked_position: local_assigns.fetch(:booked_position) { Funnel::CardValue.booked_position })
 json.contact do
   json.id contact.id
   json.name contact.name

@@ -8,6 +8,12 @@
 # same call updates it. Without `external_id` it falls back to the lead's only
 # open appointment, and refuses when there is more than one. Keys left out
 # keep their value; keys sent as null clear it.
+#
+# Values (in reais, like `amount_paid`): `appointment.expected_amount` is the
+# "Valor esperado" (the average ticket when a booking comes without one, if
+# the account calculates revenue); `attendance.realized_amount` is the
+# "Valor realizado" typed by the team. Without it, the realized value is the
+# sum of the procedures' prices, recalculated whenever they change.
 class Funnel::AppointmentUpsertService
   # Stage name → status the appointment takes when the lead moves there.
   STAGE_STATUSES = {
@@ -25,6 +31,7 @@ class Funnel::AppointmentUpsertService
     attendance ? apply_attendance : apply_booking
     appointment.save!
     replace_procedures if attendance && attributes.key?(:procedures)
+    sum_procedures if attendance
     appointment
   end
 
@@ -42,12 +49,37 @@ class Funnel::AppointmentUpsertService
     assign_reference(:professional)
     assign_reference(:procedure)
     appointment.status = booking_status(previous_date)
+    assign_expected_amount
   end
 
   def apply_attendance
     assign_time(:attended_at)
     appointment.attended_at ||= Time.current unless attributes.key?(:attended_at)
     appointment.status = 'attended'
+    assign_realized_amount
+  end
+
+  def assign_expected_amount
+    appointment.expected_amount_cents = to_cents(attributes[:expected_amount]) if attributes.key?(:expected_amount)
+    return unless appointment.expected_amount_cents.nil? && account.revenue_tracking?
+
+    appointment.expected_amount_cents = account.average_ticket_cents
+  end
+
+  # A value typed by the team wins over the procedures; sending null hands
+  # the value back to them.
+  def assign_realized_amount
+    return unless attributes.key?(:realized_amount)
+
+    appointment.realized_amount_cents = to_cents(attributes[:realized_amount])
+    appointment.realized_amount_manual = !appointment.realized_amount_cents.nil?
+  end
+
+  def sum_procedures
+    return if appointment.realized_amount_manual?
+
+    total = appointment.procedures.filter_map(&:amount_paid_cents).presence&.sum
+    appointment.update!(realized_amount_cents: total) if appointment.realized_amount_cents != total
   end
 
   # An explicit status wins, then the stage the lead moves to; a new date on an
