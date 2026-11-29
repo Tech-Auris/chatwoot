@@ -7,6 +7,7 @@
 #  content                        :text
 #  failure_reason                 :string
 #  hold_on_reply                  :boolean          default(FALSE), not null
+#  marketing                      :boolean          default(FALSE), not null
 #  scheduled_at                   :datetime
 #  status                         :integer          default("draft"), not null
 #  template_params                :jsonb

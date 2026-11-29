@@ -101,6 +101,8 @@
       "EMAIL_INPUT_PLACEHOLDER": "Enter email",
       "URL_INPUT_PLACEHOLDER": "Enter URL",
       "SCHEDULED_MESSAGE_DELAY_LABEL": "Delay",
+      "SCHEDULED_MESSAGE_MARKETING_LABEL": "Marketing message",
+      "SCHEDULED_MESSAGE_MARKETING_HELP": "If the contact opted out of marketing, the message is not scheduled. If they opt out later, it is not sent.",
       "ATTACHMENT_ADD": "Add attachment",
       "TEMPLATE_SELECT": "Use template",
       "TEMPLATE_SELECTED": "Template: {name}",

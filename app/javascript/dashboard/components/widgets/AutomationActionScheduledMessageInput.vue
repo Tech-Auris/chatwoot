@@ -8,6 +8,7 @@ import FileUpload from 'vue-upload-component';
 import WootMessageEditor from 'dashboard/components/widgets/WootWriter/Editor.vue';
 import DurationInput from 'dashboard/components-next/input/DurationInput.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import Switch from 'dashboard/components-next/switch/Switch.vue';
 import AutomationActionTemplateFallback from './AutomationActionTemplateFallback.vue';
 import { DURATION_UNITS } from 'dashboard/components-next/input/constants';
 import { DEFAULT_SCHEDULED_MESSAGE_DELAY_MINUTES } from 'dashboard/routes/dashboard/settings/automation/constants.js';
@@ -54,6 +55,11 @@ const content = computed({
     return typeof value === 'string' ? value : '';
   },
   set: value => updateParams({ content: value }),
+});
+
+const marketing = computed({
+  get: () => !!normalizedParams.value.marketing,
+  set: value => updateParams({ marketing: value }),
 });
 
 const delayMinutes = computed({
@@ -224,5 +230,17 @@ const onTemplateChange = (value, message) => {
       :conditions="conditions"
       @update:model-value="onTemplateChange"
     />
+
+    <div class="flex items-start gap-3 mt-2 rounded-lg bg-n-alpha-1 p-3">
+      <Switch v-model="marketing" class="mt-0.5" />
+      <div class="flex flex-col gap-0.5">
+        <span class="text-sm font-medium text-n-slate-12">
+          {{ $t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_MARKETING_LABEL') }}
+        </span>
+        <span class="text-xs text-n-slate-11">
+          {{ $t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_MARKETING_HELP') }}
+        </span>
+      </div>
+    </div>
   </div>
 </template>

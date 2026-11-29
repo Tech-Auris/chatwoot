@@ -37,6 +37,7 @@ en:
     connecting: "This number is reconnecting."
   scheduled_messages:
     not_sent: 'The scheduled message was not sent: %{reason}'
+    marketing_opt_out: 'The contact asked not to receive marketing messages.'
   hello: 'Hello world'
   activerecord:
     attributes:

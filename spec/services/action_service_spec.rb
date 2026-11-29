@@ -297,6 +297,32 @@ describe ActionService do
 
       expect(conversation.scheduled_messages.last.attachment).to be_attached
     end
+
+    it 'skips a marketing message for a contact who opted out of marketing' do
+      conversation = create(:conversation, account: account)
+      conversation.contact.update!(marketing_opt_out: true)
+
+      described_class.new(conversation).create_scheduled_message([{ content: 'Hora da limpeza', delay_minutes: 10, marketing: true }])
+
+      expect(conversation.scheduled_messages).to be_empty
+    end
+
+    it 'schedules a marketing message for a contact who did not opt out, marked as marketing' do
+      conversation = create(:conversation, account: account)
+
+      described_class.new(conversation).create_scheduled_message([{ content: 'Hora da limpeza', delay_minutes: 10, marketing: true }])
+
+      expect(conversation.scheduled_messages.sole.marketing).to be(true)
+    end
+
+    it 'schedules a message that is not marketing even for a contact who opted out' do
+      conversation = create(:conversation, account: account)
+      conversation.contact.update!(marketing_opt_out: true)
+
+      described_class.new(conversation).create_scheduled_message([{ content: 'Lembrete', delay_minutes: 10 }])
+
+      expect(conversation.scheduled_messages.sole.marketing).to be(false)
+    end
   end
 
   # Fase 2 · PR B: the `trigger_conversion_event` automation action fans out

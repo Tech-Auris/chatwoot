@@ -101,6 +101,8 @@
       "EMAIL_INPUT_PLACEHOLDER": "Insira o e-mail",
       "URL_INPUT_PLACEHOLDER": "Insira a URL",
       "SCHEDULED_MESSAGE_DELAY_LABEL": "Atraso",
+      "SCHEDULED_MESSAGE_MARKETING_LABEL": "Mensagem de marketing",
+      "SCHEDULED_MESSAGE_MARKETING_HELP": "Se o contato pediu para não receber marketing, a mensagem não é agendada. Se ele pedir depois, ela não é enviada.",
       "ATTACHMENT_ADD": "Adicionar anexo",
       "TEMPLATE_SELECT": "Usar template",
       "TEMPLATE_SELECTED": "Template: {name}",
