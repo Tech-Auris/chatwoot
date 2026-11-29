@@ -7,6 +7,8 @@ import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import Button from 'dashboard/components-next/button/Button.vue';
 import AgentMembershipsFields from './AgentMembershipsFields.vue';
+import AgentPasswordFields from './AgentPasswordFields.vue';
+import { useAgentRoles } from './useAgentRoles';
 import AgentAPI from 'dashboard/api/agents';
 import Auth from '../../../../api/auth';
 import wootConstants from 'dashboard/constants/globals';
@@ -66,6 +68,8 @@ const agentName = ref(props.name);
 const agentAvailability = ref(props.availability);
 const selectedRoleId = ref(props.customRoleId || props.type);
 const agentCredentials = ref({ email: props.email });
+const password = ref('');
+const passwordConfirmation = ref('');
 
 const rules = {
   agentName: { required, minLength: minLength(1) },
@@ -84,35 +88,7 @@ const pageTitle = computed(
 );
 
 const uiFlags = useMapGetter('agents/getUIFlags');
-const getCustomRoles = useMapGetter('customRole/getCustomRoles');
-
-const roles = computed(() => {
-  const defaultRoles = [
-    {
-      id: 'administrator',
-      name: 'administrator',
-      label: t('AGENT_MGMT.AGENT_TYPES.ADMINISTRATOR'),
-    },
-    {
-      id: 'manager',
-      name: 'manager',
-      label: t('AGENT_MGMT.AGENT_TYPES.MANAGER'),
-    },
-    {
-      id: 'agent',
-      name: 'agent',
-      label: t('AGENT_MGMT.AGENT_TYPES.AGENT'),
-    },
-  ];
-
-  const customRoles = getCustomRoles.value.map(role => ({
-    id: role.id,
-    name: `custom_${role.id}`,
-    label: role.name,
-  }));
-
-  return [...defaultRoles, ...customRoles];
-});
+const { roles } = useAgentRoles();
 
 const selectedRole = computed(() =>
   roles.value.find(
@@ -159,11 +135,20 @@ const editAgent = async () => {
       payload.custom_role_id = null;
     }
 
+    if (password.value) {
+      payload.password = password.value;
+      payload.password_confirmation = passwordConfirmation.value;
+    }
+
     await store.dispatch('agents/update', payload);
     useAlert(t('AGENT_MGMT.EDIT.API.SUCCESS_MESSAGE'));
     emit('close');
   } catch (error) {
-    useAlert(t('AGENT_MGMT.EDIT.API.ERROR_MESSAGE'));
+    const { error: message, message: invalidMessage } =
+      error?.response?.data || {};
+    useAlert(
+      message || invalidMessage || t('AGENT_MGMT.EDIT.API.ERROR_MESSAGE')
+    );
   }
 };
 
@@ -227,6 +212,12 @@ const resetPassword = async () => {
           </span>
         </label>
       </div>
+
+      <AgentPasswordFields
+        v-if="provider !== 'saml'"
+        v-model:password="password"
+        v-model:password-confirmation="passwordConfirmation"
+      />
 
       <AgentMembershipsFields
         v-model:inbox-ids="inboxIds"

@@ -246,6 +246,62 @@
       "WAIT": "Please wait to be called by your ticket number",
       "HISTORY": "Previous calls",
       "TICKER": "Welcome to {clinic} · Please wait to be called by your ticket number · Keep your phone on silent · Arrive 15 minutes before your appointment"
+    },
+    "ABOUT": {
+      "TITLE": "About {name}",
+      "OPEN": "About {name}",
+      "DOES": "What it does",
+      "ACCESS": "What it looks up",
+      "WHY": "Why",
+      "NO_ACCESS": "What it doesn't see",
+      "CAN_ASK": "Can ask: {names}",
+      "ASK": "Ask, for example",
+      "FOOTER": "Only looks up data, never sends messages or changes anything. Answers administrators and managers.",
+      "FOOTER_OFF": {
+        "MCP": "Chat is off: turn on the AI Assistant to chat.",
+        "OPENAI_KEY": "Chat is off: add an OpenAI key to chat.",
+        "ROLE": "Only administrators and managers can chat with the AI team."
+      },
+      "SECRETARY": {
+        "DOES": "Follows today's service: who is being attended, who is waiting for a reply, follow-ups and what was handed to the team.",
+        "WHY": "That is what the secretary needs to look after the patient queue. Management numbers stay with {manager} and marketing with {marketing}.",
+        "NO_ACCESS": [
+          "campaigns and ads",
+          "funnel and conversion",
+          "team performance"
+        ],
+        "QUESTIONS": [
+          "Who has been waiting for a reply the longest?",
+          "Summarize Maria Souza's conversation.",
+          "Which follow-ups go out today?",
+          "Who did you hand to a human today?",
+          "Which messages are scheduled for today?"
+        ]
+      },
+      "MANAGER": {
+        "DOES": "Looks at the clinic as a whole: leads, funnel, appointments, no-shows, team and period comparisons.",
+        "WHY": "Management needs the full picture to decide. It doesn't talk to patients or change anything.",
+        "NO_ACCESS": ["financial data (until the ERP has finance)"],
+        "QUESTIONS": [
+          "How did this month compare to the last one?",
+          "Where are we losing the most patients?",
+          "Which agents converted the most this month?",
+          "What is the clinic's peak hour?",
+          "What is our no-show rate?"
+        ]
+      },
+      "MARKETING": {
+        "DOES": "Follows ad and WhatsApp campaigns, templates, Pixel conversions and audiences.",
+        "WHY": "Marketing has its own data (spend, cost per appointment) that only makes sense together.",
+        "NO_ACCESS": ["patient conversations", "patient contact details"],
+        "QUESTIONS": [
+          "Which campaign brought the most patients?",
+          "How much am I paying per appointment?",
+          "How did the last broadcast go?",
+          "Was any template rejected?",
+          "Is the Pixel sending the conversions?"
+        ]
+      }
     }
   }
 }

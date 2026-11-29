@@ -1,8 +1,12 @@
 class Api::V1::Accounts::AgentsController < Api::V1::Accounts::BaseController
   before_action :fetch_agent, except: [:create, :index, :bulk_create]
   before_action :check_authorization
+  before_action :ensure_assignable_role, only: [:create, :update]
+  before_action :ensure_password_editable, only: [:update]
   before_action :validate_limit, only: [:create]
   before_action :validate_limit_for_bulk_create, only: [:bulk_create]
+
+  MANAGER_ASSIGNABLE_ROLES = %w[agent manager].freeze
 
   def index
     @agents = agents
@@ -15,6 +19,7 @@ class Api::V1::Accounts::AgentsController < Api::V1::Accounts::BaseController
       role: new_agent_params['role'],
       availability: new_agent_params['availability'],
       auto_offline: new_agent_params['auto_offline'],
+      password: new_agent_params['password'],
       inviter: current_user,
       account: Current.account
     )
@@ -24,6 +29,7 @@ class Api::V1::Accounts::AgentsController < Api::V1::Accounts::BaseController
   end
 
   def update
+    update_password if agent_params[:password].present?
     @agent.update!(agent_params.slice(:name).compact)
     @agent.current_account_user.update!(agent_params.slice(*account_user_attributes).compact)
     update_memberships
@@ -68,7 +74,33 @@ class Api::V1::Accounts::AgentsController < Api::V1::Accounts::BaseController
   private
 
   def check_authorization
-    super(User)
+    authorize(@agent || User)
+  end
+
+  # A manager only hands out the agent and manager roles, to others or to herself.
+  def ensure_assignable_role
+    return if Current.account_user.administrator?
+
+    role = params.dig(:agent, :role)
+    raise Pundit::NotAuthorizedError if role.present? && MANAGER_ASSIGNABLE_ROLES.exclude?(role.to_s)
+    raise Pundit::NotAuthorizedError if params[:custom_role_id].present?
+  end
+
+  # Someone who is also in another account keeps their password: it is not this account's to change.
+  def ensure_password_editable
+    return if params.dig(:agent, :password).blank? || @agent.account_users.one?
+
+    render_could_not_create_error(I18n.t('errors.agents.password_not_editable'))
+  end
+
+  # Set from the dashboard, so the agent can sign in without the confirmation email.
+  def update_password
+    @agent.skip_confirmation! unless @agent.confirmed?
+    @agent.update!(agent_params.slice(:password, :password_confirmation))
+    ActivityLog.record!(
+      auditable: @agent, account_id: Current.account.id, action: 'update', label: @agent.name,
+      changes: { 'password' => [ActivityLog::FILTERED, ActivityLog::FILTERED] }
+    )
   end
 
   def memberships_service
@@ -93,7 +125,7 @@ class Api::V1::Accounts::AgentsController < Api::V1::Accounts::BaseController
   end
 
   def allowed_agent_params
-    [:name, :email, :role, :availability, :auto_offline]
+    [:name, :email, :role, :availability, :auto_offline, :password, :password_confirmation]
   end
 
   def agent_params
@@ -101,7 +133,7 @@ class Api::V1::Accounts::AgentsController < Api::V1::Accounts::BaseController
   end
 
   def new_agent_params
-    params.require(:agent).permit(:email, :name, :role, :availability, :auto_offline)
+    params.require(:agent).permit(:email, :name, :role, :availability, :auto_offline, :password)
   end
 
   def agents

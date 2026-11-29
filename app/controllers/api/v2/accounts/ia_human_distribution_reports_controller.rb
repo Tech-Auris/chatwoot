@@ -14,32 +14,22 @@ class Api::V2::Accounts::IaHumanDistributionReportsController < Api::V1::Account
   SQL
 
   # First message a human sent the patient after this handover and before the
-  # next one: public, outgoing, not from the IA user (it writes as a regular
-  # user), not an automation, campaign or reaction. A reply sent from the
-  # WhatsApp app itself counts as human too: an echo on Cloud, a sender-less
-  # 'WhatsApp' message on Baileys/Z-API (Message#sent_from_whatsapp_phone?).
-  # `content_attributes` is a `json` column holding a double-encoded string,
-  # so it is unwrapped to jsonb before reading any key.
-  MESSAGE_ATTRS = "(messages.content_attributes#>>'{}')::jsonb".freeze
+  # next one, by the rule of V2::Reports::ReplySql: not from the AI, and a
+  # reply sent from the WhatsApp app itself counts as human too.
   FIRST_REPLY_JOIN_SQL = <<~SQL.squish.freeze
     LEFT JOIN LATERAL (
       SELECT messages.created_at AS replied_at, messages.sender_id AS replier_id
       FROM messages
       LEFT JOIN users ON messages.sender_type = 'User' AND users.id = messages.sender_id
       WHERE messages.conversation_id = ai_assignment_attempts.conversation_id
-        AND messages.message_type = 1 AND messages.private = false
+        AND #{V2::Reports::ReplySql::REPLY}
         AND messages.created_at > ai_assignment_attempts.created_at
         AND messages.created_at < COALESCE((
           SELECT MIN(next_attempt.created_at) FROM ai_assignment_attempts next_attempt
           WHERE next_attempt.conversation_id = ai_assignment_attempts.conversation_id
             AND next_attempt.created_at > ai_assignment_attempts.created_at
         ), 'infinity')
-        AND ((users.id IS NOT NULL AND users.id <> :ai_user_id AND users.name !~* 'auris')
-             OR #{MESSAGE_ATTRS} ->> 'external_echo' IS NOT NULL
-             OR (messages.sender_id IS NULL AND #{MESSAGE_ATTRS} ->> 'external_sender_name' = 'WhatsApp'))
-        AND #{MESSAGE_ATTRS} ->> 'automation_rule_id' IS NULL
-        AND messages.additional_attributes ->> 'campaign_id' IS NULL
-        AND COALESCE(#{MESSAGE_ATTRS} ->> 'is_reaction', 'false') <> 'true'
+        AND #{V2::Reports::ReplySql::HUMAN_SENDER}
       ORDER BY messages.created_at
       LIMIT 1
     ) first_reply ON true

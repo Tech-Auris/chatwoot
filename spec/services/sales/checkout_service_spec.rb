@@ -175,6 +175,58 @@ RSpec.describe Sales::CheckoutService do
       end
     end
 
+    # A fixed amount off the whole order comes off every month: it lands on
+    # the subscription, not on the setup fee.
+    context 'with a fixed amount off the whole order' do
+      let(:fixed) { { 'label' => 'R$ 200 parceiro', 'kind' => 'fixed', 'amount_cents' => 20_000, 'stripe_product_ids' => [], 'amount' => 20_000 } }
+
+      it 'cuts the subscription by the whole amount' do
+        quote.update!(discount_amount: 20_000, total_amount: 369_700, applied_discounts: [fixed])
+
+        expect(described_class.monthly_charge_for(quote.reload)).to eq(69_700)
+
+        checkout
+
+        amounts = received_session[:line_items].to_h { |line| [line[:price_data][:product_data][:name], line[:price_data][:unit_amount]] }
+        expect(amounts).to eq('Plataforma Auris' => 69_700, 'Implantação' => 300_000)
+      end
+
+      # 10% of R$ 3.897 = R$ 389,70, spread over both lines; the R$ 200 then
+      # comes off the plan alone.
+      it 'takes the percentages first and the fixed amount from the plan' do
+        meeting = { 'label' => '10% reunião', 'percent' => 10.0, 'stripe_product_ids' => [], 'amount' => 38_970 }
+        quote.update!(discount_amount: 58_970, total_amount: 330_730, applied_discounts: [meeting, fixed])
+
+        checkout
+
+        amounts = received_session[:line_items].to_h { |line| [line[:price_data][:product_data][:name], line[:price_data][:unit_amount]] }
+        expect(amounts).to eq('Plataforma Auris' => 60_730, 'Implantação' => 270_000)
+        expect(amounts.values.sum).to eq(330_730)
+      end
+    end
+
+    context 'with a fixed amount on the one-off products' do
+      before do
+        quote.items.destroy_all
+        create(:sales_quote_item, sales_quote: quote, name: 'Plataforma Auris', stripe_product_id: 'prod_platform',
+                                  unit_amount: 89_700, recurring_interval: 'month')
+        create(:sales_quote_item, sales_quote: quote, name: 'Implantação', stripe_product_id: 'prod_setup', unit_amount: 300_000)
+        create(:sales_quote_item, sales_quote: quote, name: 'Configuração de Integração API', stripe_product_id: 'prod_api',
+                                  unit_amount: 100_000)
+        cut = { 'label' => 'R$ 1.000 implantação', 'kind' => 'fixed', 'amount_cents' => 100_000,
+                'stripe_product_ids' => %w[prod_setup prod_api], 'amount' => 100_000 }
+        quote.update!(subtotal_amount: 489_700, discount_amount: 100_000, total_amount: 389_700, applied_discounts: [cut])
+        quote.items.reset
+      end
+
+      it 'shares the amount between those lines by their value' do
+        checkout
+
+        amounts = received_session[:line_items].to_h { |line| [line[:price_data][:product_data][:name], line[:price_data][:unit_amount]] }
+        expect(amounts).to eq('Plataforma Auris' => 89_700, 'Implantação' => 225_000, 'Configuração de Integração API' => 75_000)
+      end
+    end
+
     # A monthly subscription is charged month by month; there is nothing to
     # split.
     it 'offers no instalments' do

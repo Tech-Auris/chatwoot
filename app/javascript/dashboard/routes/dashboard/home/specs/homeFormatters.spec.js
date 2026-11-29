@@ -17,6 +17,8 @@ describe('homeFormatters', () => {
     expect(formatDuration(360)).toBe('6 min');
     expect(formatDuration(12)).toBe('12 s');
     expect(formatDuration(3900)).toBe('1 h 5 min');
+    expect(formatDuration(2 * 86400 + 14 * 3600 + 120)).toBe('2 d 14 h');
+    expect(formatDuration(86400)).toBe('1 d');
     expect(formatDuration(null)).toBe('—');
   });
 
