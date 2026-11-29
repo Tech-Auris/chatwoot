@@ -182,13 +182,87 @@ RSpec.describe V2::Reports::HomeBuilder do
   end
 
   describe 'response time' do
-    it 'averages the first responses and splits the AI from the team' do
-      ai_user = create(:user, account: account)
-      InstallationConfig.where(name: 'SECRETARY_AI_USER_ID').first_or_create!(value: ai_user.id.to_s, locked: false)
-      create(:reporting_event, account: account, inbox: inbox, conversation: lead, user: ai_user, value: 10, created_at: now - 1.day)
-      create(:reporting_event, account: account, inbox: inbox, conversation: lead, user: owner, value: 300, created_at: now - 1.day)
+    let(:ai_user) { create(:user, account: account, name: 'Secretária') }
+    let(:agent) { create(:user, account: account, name: 'Ana Souza') }
 
-      expect(section('ai')[:response_time]).to include(average: 155, ai_average: 10, team_average: 300)
+    before { InstallationConfig.where(name: 'SECRETARY_AI_USER_ID').first_or_create!(value: ai_user.id.to_s, locked: false) }
+
+    def message(conversation, at:, type: :outgoing, sender: agent, **attrs)
+      create(:message, account: account, inbox: conversation.inbox, conversation: conversation,
+                       message_type: type, sender: sender, created_at: at, **attrs)
+    end
+
+    # A lead whose patient wrote at `asked` and got the first answer `after` seconds later.
+    def answered_lead(after:, by: agent, asked: now - 1.day, **attrs)
+      lead(created_at: asked, **attrs).tap do |conversation|
+        message(conversation, at: asked, type: :incoming, sender: conversation.contact)
+        message(conversation, at: asked + after, sender: by)
+      end
+    end
+
+    def response_time(extra = {})
+      section('ai', extra: extra)[:response_time]
+    end
+
+    it 'takes the P90 of the leads of the period and splits the AI from the team' do
+      (1..9).each { |minute| answered_lead(after: minute * 60, by: ai_user) }
+      answered_lead(after: 1.hour)
+      answered_lead(after: 2.hours, asked: now - 10.days)
+
+      expect(response_time).to include(p90: 846, ai_p90: 492, team_p90: 3600, answered: 10, previous: 7200)
+    end
+
+    it 'starts the clock when the patient writes, not when a campaign opened the conversation' do
+      conversation = lead(created_at: now - 3.days)
+      message(conversation, at: now - 3.days, additional_attributes: { campaign_id: 1 })
+      message(conversation, at: now - 1.day, type: :incoming, sender: conversation.contact)
+      message(conversation, at: now - 1.day + 30, sender: ai_user)
+
+      expect(response_time).to include(p90: 30, ai_p90: 30, team_p90: nil)
+    end
+
+    it 'skips automations, private notes and bots, and counts the WhatsApp app as the team' do
+      conversation = lead
+      message(conversation, at: now - 1.day, type: :incoming, sender: conversation.contact)
+      message(conversation, at: now - 1.day + 10, content_attributes: { automation_rule_id: 1 })
+      message(conversation, at: now - 1.day + 20, private: true)
+      message(conversation, at: now - 1.day + 30, sender: create(:agent_bot))
+      message(conversation, at: now - 1.day + 40, content_attributes: { external_sender_name: 'WhatsApp' })
+        .update_columns(sender_id: nil, sender_type: nil) # rubocop:disable Rails/SkipsModelValidations
+
+      expect(response_time).to include(p90: 40, team_p90: 40, ai_p90: nil)
+    end
+
+    it 'counts the users named after Auris as the AI, like the IA → Humano report' do
+      answered_lead(after: 15, by: create(:user, account: account, name: 'IA | Auris'))
+
+      expect(response_time).to include(ai_p90: 15, team_p90: nil)
+    end
+
+    it 'leaves out the leads still waiting and follows the caixa filter' do
+      waiting = lead
+      message(waiting, at: now - 1.day, type: :incoming, sender: waiting.contact)
+      answered_lead(after: 60)
+      answered_lead(after: 600, inbox: other_inbox)
+
+      expect(response_time(inbox_ids: [inbox.id])).to include(p90: 60, answered: 1)
+    end
+
+    it 'lists the 10 longest waits of the period, longest first, with who answered' do
+      stub_const('V2::Reports::Home::Drilldown::SLOWEST_LIMIT', 2)
+      answered_lead(after: 60, by: ai_user)
+      slowest = answered_lead(after: 3.hours)
+      second = answered_lead(after: 1.hour, by: ai_user)
+      answered_lead(after: 5.hours, asked: now - 10.days)
+
+      result = described_class.new(account: account, account_user: admin.account_users.first, params: params)
+                              .drilldown(metric: 'slowest_first_responses', page: 1)
+
+      expect(result[:rows].pluck(:id)).to eq([slowest.display_id, second.display_id])
+      expect(result[:rows].first).to include(duration: 3.hours.to_i, responder: 'team', replier_name: 'Ana Souza',
+                                             at: (now - 1.day).to_i, inbox_name: inbox.name)
+      expect(result[:rows].last).to include(responder: 'ai', replier_name: nil)
+      expect(result[:meta]).to include(total_count: 2)
     end
   end
 

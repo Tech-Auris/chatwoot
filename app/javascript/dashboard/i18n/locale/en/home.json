@@ -40,7 +40,9 @@
       "ORIGINS": "Lead origin",
       "LOSS_REASONS": "Loss reasons",
       "RESPONSE_TIME": "First response time",
+      "RESPONSE_TIME_P90": "First response time (P90)",
       "RESPONSE_TIME_SPLIT": "AI {ai} · team {team}",
+      "RESPONSE_TIME_ANSWERED": "Leads answered: {count}",
       "EMPTY": "Nothing in this period",
       "OFF_HOURS_LEADS": "Leads outside business hours",
       "OFF_HOURS_APPOINTMENTS": "Appointments outside business hours",
@@ -96,6 +98,8 @@
     "DRILLDOWN": {
       "TITLE": "{card}: {count} conversations",
       "DESCRIPTION": "Same period and filters as the page. One row per conversation, at its latest entry in the period.",
+      "SLOWEST_TITLE": "10 conversations with the longest first response",
+      "SLOWEST_DESCRIPTION": "Leads that arrived in the period, with the same filters as the page. The time runs from the patient's first message to the first answer.",
       "ERROR": "Could not load the conversations. Try again in a moment.",
       "STEP": "Follow-up #{step}",
       "COLUMNS": {
@@ -110,12 +114,19 @@
         "ATTENDED_AT": "Attended at",
         "MOVED_BY": "Moved by",
         "LOST_AT": "Lost at",
-        "LOSS_REASON": "Loss reason"
+        "LOSS_REASON": "Loss reason",
+        "FIRST_RESPONSE": "First response time",
+        "ANSWERED_BY": "Answered by"
       },
       "STATUSES": {
         "SCHEDULED": "Scheduled",
         "RESCHEDULED": "Rescheduled",
         "CONFIRMED": "Confirmed"
+      },
+      "RESPONDERS": {
+        "AI": "AI",
+        "PHONE": "Team · Phone",
+        "TEAM": "Team · {name}"
       }
     }
   }

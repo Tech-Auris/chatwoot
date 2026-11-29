@@ -1,5 +1,6 @@
-# The "IA e atendimento" row of the Início page: first response time, the
-# leads the AI took part in and how many of those it handed to the team.
+# The "IA e atendimento" row of the Início page: the leads the AI took part in
+# and how many of those it handed to the team (the first response time comes
+# from V2::Reports::Home::FirstResponses).
 # A handoff is the same record the IA → Humano report lists.
 class V2::Reports::Home::AiActivity
   def initialize(scope:, period:)
@@ -29,16 +30,6 @@ class V2::Reports::Home::AiActivity
     }
   end
 
-  def response_time
-    current = first_responses.where(created_at: period.range)
-    {
-      average: average(current),
-      previous: average(first_responses.where(created_at: period.previous)),
-      ai_average: ai_user_id && average(current.where(user_id: ai_user_id)),
-      team_average: average(ai_user_id ? current.where.not(user_id: ai_user_id) : current)
-    }
-  end
-
   private
 
   attr_reader :scope, :period
@@ -64,14 +55,6 @@ class V2::Reports::Home::AiActivity
     return nil if total.zero?
 
     (part * 100.0 / total).round(1)
-  end
-
-  def first_responses
-    ReportingEvent.where(account_id: scope.account.id, name: 'first_response', conversation_id: scope.conversations.select(:id))
-  end
-
-  def average(events)
-    events.average(:value)&.round
   end
 
   def ai_user_id
