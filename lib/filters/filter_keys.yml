@@ -79,6 +79,14 @@ conversations:
     filter_operators:
       - "equal_to"
       - "not_equal_to"
+  # Automations only ("Em fluxo"): a flow is conducting the conversation. Parked on the
+  # Secretária block counts as not in a flow, or nearly every conversation would be in one.
+  flow_active:
+    attribute_type: "flow_execution"
+    data_type: "boolean"
+    filter_operators:
+      - "equal_to"
+      - "not_equal_to"
   loss_reason_id:
     attribute_type: "standard"
     data_type: "Number"

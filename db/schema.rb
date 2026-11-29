@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_29_120000) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_29_200000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1220,6 +1220,89 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_120000) do
     t.jsonb "fields", default: [], null: false
     t.string "api_url"
     t.index ["name"], name: "index_erp_sources_on_name", unique: true
+  end
+
+  create_table "flow_execution_events", force: :cascade do |t|
+    t.bigint "flow_execution_id", null: false
+    t.bigint "account_id", null: false
+    t.bigint "conversation_id", null: false
+    t.string "node_id"
+    t.string "node_type"
+    t.string "kind", null: false
+    t.jsonb "data", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.index ["created_at"], name: "index_flow_execution_events_on_created_at"
+    t.index ["flow_execution_id"], name: "index_flow_execution_events_on_flow_execution_id"
+  end
+
+  create_table "flow_executions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "flow_id", null: false
+    t.bigint "flow_version_id", null: false
+    t.bigint "conversation_id", null: false
+    t.bigint "contact_id", null: false
+    t.integer "status", default: 0, null: false
+    t.string "current_node_id"
+    t.string "waiting_for"
+    t.datetime "due_at"
+    t.datetime "reminder_due_at"
+    t.integer "attempts", default: 0, null: false
+    t.jsonb "context", default: {}, null: false
+    t.boolean "ai_enabled_before", default: true, null: false
+    t.bigint "last_message_id"
+    t.string "started_by", null: false
+    t.string "ended_reason"
+    t.bigint "replaced_by_id"
+    t.datetime "started_at", null: false
+    t.datetime "ended_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_flow_executions_on_account_id"
+    t.index ["contact_id", "flow_id", "started_at"], name: "index_flow_executions_on_contact_id_and_flow_id_and_started_at"
+    t.index ["conversation_id", "started_at"], name: "index_flow_executions_on_conversation_id_and_started_at"
+    t.index ["conversation_id"], name: "uniq_flow_executions_active_conversation", unique: true, where: "(status = ANY (ARRAY[0, 1, 2]))"
+    t.index ["flow_id", "status"], name: "index_flow_executions_on_flow_id_and_status"
+    t.index ["flow_version_id"], name: "index_flow_executions_on_flow_version_id"
+    t.index ["status", "due_at"], name: "index_flow_executions_on_status_and_due_at"
+    t.index ["status", "reminder_due_at"], name: "index_flow_executions_on_status_and_reminder_due_at"
+  end
+
+  create_table "flow_versions", force: :cascade do |t|
+    t.bigint "flow_id", null: false
+    t.integer "number", null: false
+    t.jsonb "graph", default: {}, null: false
+    t.jsonb "trigger", default: {}, null: false
+    t.jsonb "settings", default: {}, null: false
+    t.boolean "test", default: false, null: false
+    t.bigint "published_by_id"
+    t.datetime "published_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["flow_id"], name: "index_flow_versions_on_flow_id"
+  end
+
+  create_table "flows", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.text "description"
+    t.integer "status", default: 0, null: false
+    t.jsonb "trigger", default: {}, null: false
+    t.jsonb "settings", default: {}, null: false
+    t.jsonb "draft_graph", default: {}, null: false
+    t.text "secrets"
+    t.bigint "published_version_id"
+    t.bigint "created_by_id"
+    t.bigint "updated_by_id"
+    t.integer "priority", default: 0, null: false
+    t.string "system_key"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "activated_at"
+    t.datetime "draft_updated_at"
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "system_key"], name: "index_flows_on_account_id_and_system_key", unique: true, where: "(system_key IS NOT NULL)"
+    t.index ["account_id"], name: "index_flows_on_account_id"
   end
 
   create_table "folders", force: :cascade do |t|

@@ -155,6 +155,24 @@ Rails.application.routes.draw do
           resources :automation_rules, only: [:index, :create, :show, :update, :destroy] do
             post :clone
           end
+          resources :flows, only: [:index, :create, :show, :update, :destroy] do
+            collection do
+              get :templates
+              post :import
+            end
+            member do
+              post :duplicate
+              get :export
+              post :validate
+              post :publish
+              post :test
+              post :stop_executions
+              post :attachments
+            end
+          end
+          resources :flow_executions, only: [] do
+            post :stop, on: :member
+          end
           resources :macros, only: [:index, :create, :show, :update, :destroy] do
             post :execute, on: :member
           end
@@ -265,6 +283,7 @@ Rails.application.routes.draw do
               resources :scheduled_messages, only: [:index, :create, :update, :destroy]
               resources :recurring_scheduled_messages, only: [:index, :create, :update, :destroy]
               resources :follow_ups, only: [:index, :create, :update]
+              resources :flow_executions, only: [:index, :create]
               resources :assignments, only: [:create]
               resources :labels, only: [:create, :index]
               resource :participants, only: [:show, :create, :update, :destroy]

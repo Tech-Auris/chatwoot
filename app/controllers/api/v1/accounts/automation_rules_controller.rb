@@ -72,6 +72,7 @@ class Api::V1::Accounts::AutomationRulesController < Api::V1::Accounts::BaseCont
   def ensure_execution_delay_allowed
     return if delayed_automations_enabled?
     return if params[:execution_delay].blank?
+    return if (params[:event_name] || @automation_rule&.event_name) == AutomationRule::APPOINTMENT_UPCOMING_EVENT
 
     render_delayed_automations_error
   end

@@ -160,7 +160,7 @@ class AutomationRules::ConditionsFilterService < FilterService
     end
   end
 
-  def conversation_query_string(table_name, current_filter, query_hash, current_index)
+  def conversation_query_string(table_name, current_filter, query_hash, current_index) # rubocop:disable Metrics/CyclomaticComplexity
     attribute_key = query_hash['attribute_key']
     query_operator = query_hash['query_operator']
     return assignee_presence_filter(table_name, query_hash) if assignee_presence_condition?(query_hash)
@@ -178,12 +178,24 @@ class AutomationRules::ConditionsFilterService < FilterService
       " contacts.additional_attributes ->> '#{attribute_key}' #{filter_operator_value} #{query_operator} "
     when 'pipeline_entry'
       pipeline_stage_condition(query_hash, current_index)
+    when 'flow_execution'
+      flow_active_condition(query_hash)
     when 'standard'
       " #{table_name}.#{attribute_key} #{filter_operator_value} #{query_operator} "
     end
-  end
+  end # rubocop:enable Metrics/CyclomaticComplexity
 
   private
+
+  def flow_active_condition(query_hash)
+    value = Array(query_hash['values']).first
+    wanted = ActiveModel::Type::Boolean.new.cast(value.is_a?(Hash) ? value['id'] : value)
+    wanted = !wanted if query_hash['filter_operator'] == 'not_equal_to'
+    statuses = FlowExecution::UNFINISHED_STATUSES.map { |status| FlowExecution.statuses[status] }.join(', ')
+    "#{wanted ? '' : 'NOT '}EXISTS (SELECT 1 FROM flow_executions WHERE flow_executions.conversation_id = conversations.id " \
+      "AND flow_executions.status IN (#{statuses}) AND flow_executions.waiting_for IS DISTINCT FROM 'secretary') " \
+      "#{query_hash['query_operator']} "
+  end
 
   def assignee_presence_condition?(query_hash)
     query_hash['attribute_key'] == 'assignee_id' && query_hash['filter_operator'].in?(%w[is_present is_not_present])

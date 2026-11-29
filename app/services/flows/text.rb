@@ -1,0 +1,40 @@
+# Text helpers shared by the blocks: normalized comparison (no case, accents or
+# surrounding spaces) and Liquid rendering with the same drops as messages,
+# plus `appointment` and the flow's answers.
+module Flows::Text
+  module_function
+
+  def normalize(text)
+    I18n.transliterate(text.to_s).downcase.squish
+  end
+
+  def keyword_match?(text, keywords, match: 'equals')
+    normalized = normalize(text)
+    return false if normalized.blank?
+
+    Array(keywords).map { |keyword| normalize(keyword) }.compact_blank.any? do |keyword|
+      match == 'contains' ? normalized.match?(/\b#{Regexp.escape(keyword)}\b/) : normalized == keyword
+    end
+  end
+
+  def render(template, execution)
+    return template.to_s if template.blank? || template.to_s.exclude?('{{')
+
+    Liquid::Template.parse(template.to_s).render(drops(execution))
+  rescue Liquid::Error
+    template.to_s
+  end
+
+  def drops(execution)
+    conversation = execution.conversation
+    {
+      'contact' => ContactDrop.new(conversation.contact),
+      'agent' => UserDrop.new(conversation.assignee),
+      'conversation' => ConversationDrop.new(conversation),
+      'inbox' => InboxDrop.new(conversation.inbox),
+      'account' => AccountDrop.new(conversation.account),
+      'appointment' => AppointmentDrop.new(conversation),
+      'flow' => { 'answers' => execution.answers }
+    }
+  end
+end

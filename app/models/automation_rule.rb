@@ -35,6 +35,7 @@ class AutomationRule < ApplicationRecord
   # anything at all happened on the conversation, so its episode is anchored on activity rather
   # than on status_changed_at. Nil keeps the status episode, which is what every older rule means.
   EXECUTION_DELAY_TRIGGERS = %w[inactivity].freeze
+  APPOINTMENT_UPCOMING_EVENT = 'appointment_upcoming'.freeze
 
   belongs_to :account
   has_many :scheduled_messages, as: :author, dependent: :nullify
@@ -63,7 +64,7 @@ class AutomationRule < ApplicationRecord
   def conditions_attributes
     %w[content email country_code status message_type browser_language assignee_id team_id referer city company company_name inbox_id
        mail_subject phone_number priority conversation_language labels private_note ai_enabled funnel_stage_id loss_reason_id origem
-       pipeline_stage_id sender_id sender_type]
+       pipeline_stage_id sender_id sender_type flow_active]
   end
 
   def actions_attributes
@@ -71,7 +72,13 @@ class AutomationRule < ApplicationRecord
        remove_assigned_team send_webhook_event mute_conversation send_attachment change_status resolve_conversation
        open_conversation pending_conversation snooze_conversation change_priority send_email_transcript
        add_private_note create_scheduled_message enable_ai disable_ai assign_origem trigger_conversion_event
-       move_to_funnel_stage move_to_pipeline_stage remove_custom_attribute].freeze
+       move_to_funnel_stage move_to_pipeline_stage remove_custom_attribute start_flow].freeze
+  end
+
+  # "Consulta em N horas": `execution_delay` is how many minutes before the appointment the rule runs
+  # (AutomationRules::AppointmentUpcomingJob). It is not a delayed rule.
+  def appointment_upcoming?
+    event_name == APPOINTMENT_UPCOMING_EVENT
   end
 
   # The wait is measured from the conversation's last activity instead of from a status change.
@@ -149,12 +156,12 @@ class AutomationRule < ApplicationRecord
   # distinct periods into one episode, so only status and immutable filters (inbox) are allowed. An
   # inactivity episode is anchored on activity and its conditions are re-checked at fire time, so
   # there the whole set is safe.
-  def execution_delay_supported_event
-    return if execution_delay.blank? || conditions.blank? || event_name == 'message_created' || inactivity_trigger?
+  def execution_delay_supported_event # rubocop:disable Metrics/CyclomaticComplexity
+    return if execution_delay.blank? || conditions.blank? || event_name == 'message_created' || inactivity_trigger? || appointment_upcoming?
     return if conditions.all? { |obj| DELAYED_CONVERSATION_ATTRIBUTES.include?(obj['attribute_key']) }
 
     errors.add(:execution_delay, 'only supports status and inbox conditions for conversation-level events.')
-  end
+  end # rubocop:enable Metrics/CyclomaticComplexity
 
   # The trigger describes how a wait is anchored, so it means nothing without a wait, and inactivity
   # is about the conversation rather than about a message.

@@ -153,6 +153,7 @@ class Conversation < ApplicationRecord
   has_one :latest_follow_up, -> { order(created_at: :desc, id: :desc) }, class_name: 'FollowUp', inverse_of: :conversation # rubocop:disable Rails/HasManyOrHasOneDependent
   has_many :recurring_scheduled_messages, dependent: :destroy
   has_many :automation_rule_pending_executions, dependent: :delete_all
+  has_many :flow_executions, dependent: :destroy_async
 
   before_save :ensure_snooze_until_reset
   before_save :set_status_changed_at
@@ -232,6 +233,30 @@ class Conversation < ApplicationRecord
   # flips the column. Returns the new state.
   def toggle_ai_status!
     set_ai_status!(!ai_status_enabled?)
+  end
+
+  # The flow (Configurações → Fluxos) conducting this conversation, if any.
+  def active_flow_execution
+    flow_executions.unfinished.first
+  end
+
+  # Unfinished execution for payloads; nil when the account has no flow builder.
+  def flow_execution_push_data
+    return unless account.feature_flow_builder?
+
+    active_flow_execution&.push_data
+  end
+
+  # The Secretária would answer this conversation right now: she serves its inbox and nothing forces
+  # the AI off (Conversations::AiAutoOffService). Read on reopen and by the flow's Secretária block.
+  def secretary_can_answer?
+    secretary_unavailable_reason.nil?
+  end
+
+  def secretary_unavailable_reason
+    return :no_secretary if account.account_secretary&.version_for(inbox).blank?
+
+    Conversations::AiAutoOffService.reason_for(self)
   end
 
   # Sets the AI status to an explicit boolean. Idempotent: a second call with

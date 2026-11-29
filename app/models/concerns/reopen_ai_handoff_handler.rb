@@ -29,8 +29,7 @@ module ReopenAiHandoffHandler
   end
 
   def ai_can_answer?
-    self.class.ai_user_id.present? && account.account_secretary&.version_for(inbox).present? &&
-      Conversations::AiAutoOffService.reason_for(self).nil?
+    self.class.ai_user_id.present? && secretary_can_answer?
   end
 
   # An agent can reassign or reopen the conversation after the message read it and before this

@@ -57,6 +57,14 @@ class AutomationRules::ActionService < ActionService
     Messages::MessageBuilder.new(nil, @conversation, params).perform
   end
 
+  # "Iniciar fluxo": replaces an execution parked on the Secretária; another flow in progress wins.
+  def start_flow(flow_ids)
+    return unless @account.feature_flow_builder?
+
+    flow = @account.flows.live.find_by(id: Array(flow_ids).first)
+    Flows::StartService.new(flow: flow, conversation: @conversation, started_by: :automation).perform if flow
+  end
+
   def send_webhook_event(webhook_url)
     payload = @conversation.webhook_data.merge(event: "automation_event.#{@rule.event_name}")
     WebhookJob.perform_later(webhook_url[0], payload)

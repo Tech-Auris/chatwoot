@@ -1,0 +1,26 @@
+pt_BR:
+  flows:
+    system_name: 'Fluxo %{name}'
+    copy_of: 'Cópia de %{name}'
+    menu:
+      footer: 'Responda com o número da opção.'
+    branch:
+      else: 'Senão'
+      default: 'Padrão (fora das faixas)'
+      open: 'Aberto'
+      closed: 'Fechado'
+    notes:
+      error: 'O fluxo "%{flow_name}" parou por um erro. Assuma esta conversa, por favor.'
+    default_attendance:
+      name: 'Atendimento'
+      description: 'Reproduz o atendimento de hoje: o contato chega e a Secretária Auris atende. Encaixe um menu ou uma triagem antes dela.'
+      secretary_name: 'Secretária Auris'
+    errors:
+      stale: 'Este fluxo foi alterado por outra pessoa. Recarregue para continuar editando.'
+    start_errors:
+      busy: 'Já existe outro fluxo em andamento nesta conversa.'
+      group: 'Fluxos nunca rodam em grupos do WhatsApp.'
+      not_published: 'Este fluxo ainda não tem versão publicada.'
+      deleted: 'Este fluxo foi excluído.'
+      flag_disabled: 'O construtor de fluxos não está ligado nesta conta.'
+      secretary_unavailable: 'O fluxo vai direto para a Secretária, que não pode atender esta conversa agora.'
