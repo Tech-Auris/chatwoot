@@ -1,4 +1,36 @@
 ---
+- tag: v4.15.1-auris.1.88
+  published_at: '2026-11-29T20:00:00Z'
+  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.88
+  notes:
+    en: |-
+      ### ✨ What's new
+
+      - **Managers take care of the team.** In Settings → Agents, a Manager can now add, edit and remove team members, setting their password right away. The new person can log in immediately, with no email confirmation.
+
+      ### ⚡ Improvements
+
+      - **A truer first response time.** On Home, the card shows how long it took for 90% of patients to get their first reply, split between AI and team, and one click opens the 10 conversations that waited the longest.
+      - **Better-protected accounts.** Changing the email on your profile now asks for your current password, and new passwords need 8 characters with upper and lower case letters, a number and a symbol.
+
+      ### 🐛 Fixes
+
+      - **View-once photos.** On WhatsApp QR Code, they show up in the conversation with a note that they only open on the clinic's phone, and the messages that arrive right after them are no longer lost.
+      - **Deleting a message right after sending.** If you delete a message that was still going out, the patient receives nothing, and if it had already arrived, it disappears from their WhatsApp.
+    pt_BR: |-
+      ### ✨ Novidades
+
+      - **A Gerente cuida da equipe.** Em Configurações → Agentes, a Gerente agora cadastra, edita e remove atendentes, já definindo a senha. A pessoa nova entra na hora, sem precisar confirmar e-mail.
+
+      ### ⚡ Melhorias
+
+      - **Tempo de primeira resposta mais fiel.** No Início, o card mostra em quanto tempo 90% dos pacientes receberam a primeira resposta, separando IA e equipe, e um clique abre as 10 conversas que mais esperaram.
+      - **Conta mais protegida.** Para trocar o e-mail no perfil agora é preciso digitar a senha atual, e as senhas novas precisam de 8 caracteres, com letra maiúscula, minúscula, número e símbolo.
+
+      ### 🐛 Correções
+
+      - **Fotos de visualização única.** No WhatsApp QR Code, elas aparecem na conversa com um aviso de que só abrem no celular da clínica, e as mensagens que chegam logo depois não se perdem mais.
+      - **Apagar mensagem logo depois de enviar.** Se você apaga uma mensagem que ainda estava saindo, o paciente não recebe nada, e se ela já tinha chegado, some do WhatsApp dele.
 - tag: v4.15.1-auris.1.87
   published_at: '2026-11-27T21:00:00Z'
   url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.87
@@ -409,35 +441,3 @@
       ### ✨ Novidades
 
       - **Acompanhe os follow-ups da conversa.** Quando a IA está fazendo follow-up com um paciente que parou de responder, um pequeno anel no card do funil e no cabeçalho da conversa mostra em qual follow-up ela está (por exemplo, 2 de 3). Ele fica azul enquanto aguarda o paciente, vermelho se a mensagem não pôde ser enviada e âmbar quando os follow-ups terminaram sem resposta. Clique nele para ver cada follow-up enviado e se o paciente respondeu.
-- tag: v4.15.1-auris.1.68
-  published_at: '2026-10-08T20:00:00Z'
-  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.68
-  notes:
-    en: |-
-      ### ✨ What's new
-
-      - **See each template's quality.** When you pick a WhatsApp template (pencil, reply box or scheduling), it shows how Meta rates it: High, Medium or Low, with a tip when it's worth caution.
-
-      ### ⚡ Improvements
-
-      - **A warning when the number can't send.** If the number has a problem, the conversation tells you before you send. A disconnected number shows a button to reconnect, and a scheduled message that couldn't go out tells you why.
-      - **Number status explained.** Hover over the number's status and quality to see what they mean.
-      - **Dates as numbers when scheduling.** Scheduling shows dates like 08/10/2026 08:00, and typing a date starts from today's date and time.
-
-      ### 🐛 Fixes
-
-      - **Notices readable in dark mode.** The text of notices that disappeared on the dark theme now shows normally.
-    pt_BR: |-
-      ### ✨ Novidades
-
-      - **Veja a qualidade de cada modelo.** Ao escolher um modelo do WhatsApp (pelo lápis, na caixa de resposta ou no agendamento), aparece a nota que o Meta dá a ele: Alta, Média ou Baixa, com uma dica quando vale tomar cuidado.
-
-      ### ⚡ Melhorias
-
-      - **Aviso quando o número não consegue enviar.** Se o número estiver com problema, a conversa avisa antes de você enviar. Um número desconectado mostra o botão para reconectar, e uma mensagem agendada que não pôde sair mostra o motivo.
-      - **Status do número explicado.** Passe o mouse sobre o status e a qualidade do número para ver o que significam.
-      - **Datas em números no agendamento.** O agendamento mostra datas como 08/10/2026 08:00, e ao digitar a data ela já vem com a data e hora de agora.
-
-      ### 🐛 Correções
-
-      - **Avisos legíveis no tema escuro.** O texto dos avisos que sumia no tema escuro agora aparece normalmente.
