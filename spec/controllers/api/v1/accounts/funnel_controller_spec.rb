@@ -178,6 +178,42 @@ RSpec.describe 'Funnel API', type: :request do
       expect(response).to have_http_status(:success)
       expect(conversation.appointments).to be_empty
     end
+
+    # What the n8n attendance sweep sends from the ERP answer.
+    context 'with the attendance sweep' do
+      let(:erp) { create(:erp_source) }
+      let!(:booking) do
+        create(:appointment, account: account, conversation: conversation, erp_source: erp,
+                             external_id: 'ag_1', scheduled_for: 2.hours.ago, status: :confirmed)
+      end
+
+      it 'marks the booking attended with its procedures when the lead moves to Comparecimento' do
+        comparecimento = create(:funnel_stage, name: 'Comparecimento (ganho)', position: 5)
+
+        post "/api/v1/accounts/#{account.id}/funnel/move",
+             params: { conversation_id: conversation.display_id, stage: 'Comparecimento (ganho)', source: 'erp',
+                       attendance: { source_id: erp.id, external_id: 'ag_1', attended_at: 1.hour.ago.iso8601,
+                                     procedures: [{ name: 'Consulta', amount_paid: 350 }] } },
+             headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(conversation.reload.funnel_stage).to eq(comparecimento)
+        expect(booking.reload.status).to eq('attended')
+        expect(booking.procedures.map { |p| [p.procedure_name, p.amount_paid_cents] }).to eq([['Consulta', 35_000]])
+      end
+
+      it 'marks the booking no_show when the lead moves to No-Show' do
+        create(:funnel_stage, name: 'No-Show', position: 6)
+
+        post "/api/v1/accounts/#{account.id}/funnel/move",
+             params: { conversation_id: conversation.display_id, stage: 'No-Show', source: 'erp',
+                       appointment: { source_id: erp.id, external_id: 'ag_1', status: 'no_show' } },
+             headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(booking.reload.status).to eq('no_show')
+      end
+    end
   end
 
   describe 'inbox permissions' do

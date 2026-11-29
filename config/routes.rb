@@ -190,6 +190,11 @@ Rails.application.routes.draw do
             end
           end
           resources :funnel_stages, only: [:index, :show]
+          resources :appointments, only: [] do
+            collection do
+              get :pending_attendance
+            end
+          end
           resources :loss_reasons, only: [:index, :show]
           resources :secretary_resources, only: [] do
             get :lookup, on: :collection
