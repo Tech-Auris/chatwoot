@@ -28,6 +28,8 @@ class FunnelAPI extends ApiClient {
     reason,
     source = 'web',
     lossReasonId,
+    appointment,
+    attendance,
   }) {
     return axios.post(`${this.url}/move`, {
       conversation_id: conversationId,
@@ -36,6 +38,8 @@ class FunnelAPI extends ApiClient {
       reason,
       source,
       loss_reason_id: lossReasonId,
+      appointment,
+      attendance,
     });
   }
 

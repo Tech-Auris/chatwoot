@@ -120,6 +120,16 @@ RSpec.describe Funnel::AppointmentUpsertService do
       expect(appointment).to have_attributes(realized_amount_cents: 50_000, realized_amount_manual: true)
     end
 
+    it 'edits an appointment by its id, even a manual one among others' do
+      record(booking)
+      manual = conversation.appointments.create!(account: account, contact: conversation.contact, status: :attended)
+
+      record({ id: manual.id, realized_amount: 900 }, attendance: true)
+
+      expect(manual.reload).to have_attributes(realized_amount_cents: 90_000, realized_amount_manual: true)
+      expect(conversation.appointments.count).to eq(2)
+    end
+
     it 'hands the realized value back to the procedures when it is cleared' do
       record(booking)
       record(attendance.merge(procedures: procedures, realized_amount: 500), attendance: true)

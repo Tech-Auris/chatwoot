@@ -5,7 +5,7 @@
 # conversation appointments endpoint to fix data without moving the stage.
 #
 # The appointment is found by `source_id` + `external_id`, so resending the
-# same call updates it. Without `external_id` it falls back to the lead's only
+# same call updates it; the dashboard edits one by its AurisChat `id`. Without `external_id` it falls back to the lead's only
 # open appointment, and refuses when there is more than one. Keys left out
 # keep their value; keys sent as null clear it.
 #
@@ -127,7 +127,13 @@ class Funnel::AppointmentUpsertService
   end
 
   def appointment
-    @appointment ||= external_id.present? ? find_by_external_id : only_open_appointment
+    @appointment ||= if attributes[:id].present?
+                       conversation.appointments.find(attributes[:id])
+                     elsif external_id.present?
+                       find_by_external_id
+                     else
+                       only_open_appointment
+                     end
   end
 
   def find_by_external_id

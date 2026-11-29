@@ -1,5 +1,7 @@
 json.payload @appointments do |appointment|
   json.id appointment.id
+  # display_id: the one PATCH conversations/:id/appointments takes.
+  json.conversation_id appointment.conversation.display_id
   json.source_id appointment.erp_source_id
   json.source_name appointment.erp_source&.name
   json.external_id appointment.external_id

@@ -23,17 +23,25 @@ const account = computed(() =>
   getters['accounts/getAccount'].value(accountId.value)
 );
 const accountLocale = computed(() => account.value?.locale || 'en');
-const accountAverageTicket = computed(
-  () => Number(account.value?.average_ticket) || 0
+// The card's value when the account calculates revenue (Funnel::CardValue):
+// expected from the booking on, realized on the attendance, else the average
+// ticket as an estimate. No value → no line, and the inbox slides right.
+const cardValue = computed(() => props.conversation.value);
+const valueLabel = computed(() =>
+  cardValue.value
+    ? formatCurrency(cardValue.value.amount_cents / 100, accountLocale.value)
+    : ''
 );
-// Only show the ticket line when the super-admin has actually set an
-// average ticket. A missing/0 value renders as "R$ 0,00" which reads
-// as broken data on the card — hide the whole span in that case and
-// let the inbox slide to the right where it already lived.
-const hasAverageTicket = computed(() => accountAverageTicket.value > 0);
-const ticketLabel = computed(() =>
-  formatCurrency(accountAverageTicket.value, accountLocale.value)
-);
+const isEstimate = computed(() => cardValue.value?.kind === 'estimated');
+// On the attendance, the expected value reads below the realized one.
+const expectedLabel = computed(() => {
+  const value = cardValue.value;
+  if (value?.kind !== 'realized' || !value.expected_cents) return '';
+  if (value.expected_cents === value.amount_cents) return '';
+  return t('FUNNEL.CARD.VALUE_EXPECTED', {
+    value: formatCurrency(value.expected_cents / 100, accountLocale.value),
+  });
+});
 
 const showSummary = ref(false);
 const showLossReason = ref(false);
@@ -198,12 +206,20 @@ const toggleLossReason = () => {
         </span>
       </div>
       <div class="flex items-center justify-between gap-2 min-w-0">
-        <span
-          v-if="hasAverageTicket"
-          class="text-xs font-medium text-n-slate-12"
-        >
-          {{ ticketLabel }}
-        </span>
+        <div v-if="cardValue" class="flex flex-col min-w-0">
+          <span
+            class="text-xs font-medium"
+            :class="isEstimate ? 'text-n-slate-11' : 'text-n-slate-12'"
+          >
+            {{ valueLabel }}
+            <span v-if="isEstimate" class="font-normal">
+              {{ t('FUNNEL.CARD.VALUE_ESTIMATED') }}
+            </span>
+          </span>
+          <span v-if="expectedLabel" class="text-xs text-n-slate-11">
+            {{ expectedLabel }}
+          </span>
+        </div>
         <div
           v-if="conversation.inbox"
           :title="inboxName"
