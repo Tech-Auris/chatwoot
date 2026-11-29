@@ -10,6 +10,18 @@
       "MANAGER": "Manager",
       "AGENT": "Agent"
     },
+    "PASSWORD_FIELDS": {
+      "PASSWORD": {
+        "LABEL": "Password",
+        "PLACEHOLDER": "Set the agent's password"
+      },
+      "CONFIRMATION": {
+        "LABEL": "Confirm password",
+        "PLACEHOLDER": "Type the password again",
+        "ERROR": "The passwords don't match"
+      },
+      "KEEP_HINT": "Leave it blank to keep the current password."
+    },
     "COUNT": "{n} agent | {n} agents",
     "LIST": {
       "404": "There are no agents associated to this account",

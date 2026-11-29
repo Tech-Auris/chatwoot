@@ -4,22 +4,35 @@ class UserPolicy < ApplicationPolicy
   end
 
   def create?
-    @account_user.administrator?
+    admin_or_manager?
   end
 
   def update?
-    @account_user.administrator?
+    admin_or_manager? && manageable_record?
   end
 
   def destroy?
-    @account_user.administrator?
+    update?
   end
 
   def memberships?
-    @account_user.administrator?
+    update?
   end
 
   def bulk_create?
     @account_user.administrator?
+  end
+
+  private
+
+  def admin_or_manager?
+    @account_user.administrator? || @account_user.manager?
+  end
+
+  # A manager handles agents and managers, never an administrator.
+  def manageable_record?
+    return true if @account_user.administrator? || !record.is_a?(User)
+
+    !record.account_users.find_by(account_id: account.id)&.administrator?
   end
 end

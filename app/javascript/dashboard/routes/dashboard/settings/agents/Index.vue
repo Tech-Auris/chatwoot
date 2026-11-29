@@ -12,6 +12,7 @@ import {
 
 import AddAgent from './AddAgent.vue';
 import EditAgent from './EditAgent.vue';
+import { useAgentRoles } from './useAgentRoles';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import SettingsLayout from '../SettingsLayout.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -49,6 +50,7 @@ const filteredAgentList = computed(() => {
 const uiFlags = computed(() => getters['agents/getUIFlags'].value);
 const currentUserId = computed(() => getters.getCurrentUserID.value);
 const customRoles = useMapGetter('customRole/getCustomRoles');
+const { isManager } = useAgentRoles();
 
 onMounted(() => {
   store.dispatch('agents/get');
@@ -80,12 +82,16 @@ const verifiedAdministrators = computed(() => {
   );
 });
 
+// A manager sees administrators in the list but cannot touch them.
+const isLockedForManager = agent =>
+  isManager.value && agent.role === 'administrator';
+
 const showEditAction = agent => {
-  return currentUserId.value !== agent.id;
+  return currentUserId.value !== agent.id && !isLockedForManager(agent);
 };
 
 const showDeleteAction = agent => {
-  if (currentUserId.value === agent.id) {
+  if (currentUserId.value === agent.id || isLockedForManager(agent)) {
     return false;
   }
 

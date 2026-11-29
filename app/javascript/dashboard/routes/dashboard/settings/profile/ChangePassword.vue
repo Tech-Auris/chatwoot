@@ -1,6 +1,7 @@
 <script>
 import { useVuelidate } from '@vuelidate/core';
 import { required, minLength } from '@vuelidate/validators';
+import { MIN_PASSWORD_LENGTH } from 'shared/helpers/Validators';
 import { useAlert } from 'dashboard/composables';
 import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
 import NextButton from 'dashboard/components-next/button/Button.vue';
@@ -32,10 +33,10 @@ export default {
       required,
     },
     password: {
-      minLength: minLength(6),
+      minLength: minLength(MIN_PASSWORD_LENGTH),
     },
     passwordConfirmation: {
-      minLength: minLength(6),
+      minLength: minLength(MIN_PASSWORD_LENGTH),
       isEqPassword(value) {
         if (value !== this.password) {
           return false;
