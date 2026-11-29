@@ -13,12 +13,14 @@
 #  template_params                :jsonb
 #  created_at                     :datetime         not null
 #  updated_at                     :datetime         not null
+#  watched_stage_type             :string
 #  account_id                     :bigint           not null
 #  author_id                      :bigint
 #  conversation_id                :bigint           not null
 #  inbox_id                       :bigint           not null
 #  message_id                     :bigint
 #  recurring_scheduled_message_id :bigint
+#  watched_stage_id               :bigint
 #
 # Indexes
 #
@@ -55,6 +57,10 @@ class ScheduledMessage < ApplicationRecord
   belongs_to :author, polymorphic: true, optional: true
   belongs_to :message, optional: true
   belongs_to :recurring_scheduled_message, optional: true
+  # The funnel stage the contact was on when an automation scheduled the
+  # message with "cancel if the contact leaves the stage" (FunnelStage on the
+  # Agendamento, PipelineStage on a clinic pipeline).
+  belongs_to :watched_stage, polymorphic: true, optional: true
 
   has_one_attached :attachment
 
@@ -78,6 +84,23 @@ class ScheduledMessage < ApplicationRecord
 
   def due_for_sending?
     scheduled_at.present? && scheduled_at <= Time.current && conversation&.status&.in?(%w[open pending])
+  end
+
+  def left_watched_stage?
+    case watched_stage_type
+    when 'PipelineStage'
+      !PipelineEntry.open_entries.exists?(contact_id: conversation.contact_id, pipeline_stage_id: watched_stage_id)
+    when 'FunnelStage'
+      conversation.funnel_stage_id != watched_stage_id
+    else
+      false
+    end
+  end
+
+  def cancel_for_left_stage!
+    reason = I18n.with_locale(account.locale) { I18n.t('scheduled_messages.left_stage') }
+    update!(status: :failed, failure_reason: reason)
+    Rails.configuration.dispatcher.dispatch(Events::Types::SCHEDULED_MESSAGE_UPDATED, Time.zone.now, scheduled_message: self)
   end
 
   def push_event_data

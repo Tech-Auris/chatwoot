@@ -315,6 +315,14 @@ describe ActionService do
       expect(conversation.scheduled_messages.sole.marketing).to be(true)
     end
 
+    it 'does not watch a stage outside an automation' do
+      conversation = create(:conversation, account: account)
+
+      described_class.new(conversation).create_scheduled_message([{ content: 'Oi', delay_minutes: 10, cancel_on_stage_exit: true }])
+
+      expect(conversation.scheduled_messages.sole.watched_stage).to be_nil
+    end
+
     it 'schedules a message that is not marketing even for a contact who opted out' do
       conversation = create(:conversation, account: account)
       conversation.contact.update!(marketing_opt_out: true)

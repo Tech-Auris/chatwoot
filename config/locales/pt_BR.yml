@@ -24,6 +24,7 @@ pt_BR:
     connecting: "Este número está reconectando."
   scheduled_messages:
     not_sent: 'A mensagem agendada não foi enviada: %{reason}'
+    left_stage: 'Cancelada: o contato saiu da etapa do funil antes do envio.'
     marketing_opt_out: 'O contato pediu para não receber mensagens de marketing.'
   hello: 'Olá, mundo'
   activerecord:

@@ -201,9 +201,14 @@ class ActionService
       scheduled_at: delay_minutes.minutes.from_now,
       status: :pending,
       template_params: params[:template_params] || {},
-      marketing: marketing
+      marketing: marketing,
+      watched_stage: params[:cancel_on_stage_exit].to_s == 'true' ? scheduled_message_watched_stage : nil
     )
   end
+
+  # Only an automation knows which stage it was triggered for
+  # (AutomationRules::ActionService).
+  def scheduled_message_watched_stage; end
 
   def last_responding_agent_id
     @conversation.messages.outgoing.where(sender_type: 'User', private: false).last&.sender_id

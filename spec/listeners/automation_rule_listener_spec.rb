@@ -84,6 +84,20 @@ describe AutomationRuleListener do
       listener.funnel_updated(event)
       expect(AutomationRules::ActionService).not_to have_received(:new)
     end
+
+    it 'cancels the messages that watch a stage the conversation left, keeping the others' do
+      allow(condition_match).to receive(:present?).and_return(false)
+      stage = create(:funnel_stage)
+      conversation.update!(funnel_stage: create(:funnel_stage))
+      left = create(:scheduled_message, account: account, inbox: conversation.inbox, conversation: conversation, watched_stage: stage)
+      current = create(:scheduled_message, account: account, inbox: conversation.inbox, conversation: conversation,
+                                           watched_stage: conversation.funnel_stage)
+
+      listener.funnel_updated(event)
+
+      expect(left.reload.status).to eq('failed')
+      expect(current.reload.status).to eq('pending')
+    end
   end
 
   describe 'pipeline_entry_updated' do

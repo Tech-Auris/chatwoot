@@ -25,6 +25,7 @@ class ScheduledMessages::SendScheduledMessageJob < ApplicationJob
   def send_if_ready(scheduled_message)
     return unless scheduled_message.pending?
     return unless scheduled_message.due_for_sending?
+    return scheduled_message.cancel_for_left_stage! if scheduled_message.left_watched_stage?
     return fail_for_marketing_opt_out(scheduled_message) if marketing_opted_out?(scheduled_message)
     return fail_for_unusable_number(scheduled_message) if number_block_message(scheduled_message)
 

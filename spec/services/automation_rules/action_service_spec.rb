@@ -99,6 +99,27 @@ RSpec.describe AutomationRules::ActionService do
       end
     end
 
+    describe '#perform with send_message action marked as marketing' do
+      before { rule.update!(actions: [{ action_name: 'send_message', action_params: ['Promoção', nil, { marketing: true }] }]) }
+
+      it 'does not send it to a contact who opted out of marketing' do
+        conversation.contact.update!(marketing_opt_out: true)
+
+        expect { described_class.new(rule, account, conversation).perform }.not_to(change { conversation.messages.outgoing.count })
+      end
+
+      it 'sends it to a contact who did not opt out' do
+        expect { described_class.new(rule, account, conversation).perform }.to change { conversation.messages.outgoing.count }.by(1)
+      end
+
+      it 'sends a message that is not marketing to a contact who opted out' do
+        conversation.contact.update!(marketing_opt_out: true)
+        rule.update!(actions: [{ action_name: 'send_message', action_params: ['Lembrete'] }])
+
+        expect { described_class.new(rule, account, conversation).perform }.to change { conversation.messages.outgoing.count }.by(1)
+      end
+    end
+
     describe '#perform with send_message action and a template fallback' do
       let(:template_params) { { 'name' => 'no_show', 'language' => 'pt_BR', 'processed_params' => { 'body' => { '1' => '{{contact.name}}' } } } }
       let(:provider) { 'whatsapp_cloud' }

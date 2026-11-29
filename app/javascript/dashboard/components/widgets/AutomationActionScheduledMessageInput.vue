@@ -8,8 +8,8 @@ import FileUpload from 'vue-upload-component';
 import WootMessageEditor from 'dashboard/components/widgets/WootWriter/Editor.vue';
 import DurationInput from 'dashboard/components-next/input/DurationInput.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
-import Switch from 'dashboard/components-next/switch/Switch.vue';
 import AutomationActionTemplateFallback from './AutomationActionTemplateFallback.vue';
+import AutomationActionToggle from './AutomationActionToggle.vue';
 import { DURATION_UNITS } from 'dashboard/components-next/input/constants';
 import { DEFAULT_SCHEDULED_MESSAGE_DELAY_MINUTES } from 'dashboard/routes/dashboard/settings/automation/constants.js';
 
@@ -61,6 +61,17 @@ const marketing = computed({
   get: () => !!normalizedParams.value.marketing,
   set: value => updateParams({ marketing: value }),
 });
+
+const cancelOnStageExit = computed({
+  get: () => !!normalizedParams.value.cancel_on_stage_exit,
+  set: value => updateParams({ cancel_on_stage_exit: value }),
+});
+
+const hasStageCondition = computed(() =>
+  props.conditions.some(condition =>
+    ['funnel_stage_id', 'pipeline_stage_id'].includes(condition.attribute_key)
+  )
+);
 
 const delayMinutes = computed({
   get: () =>
@@ -231,16 +242,22 @@ const onTemplateChange = (value, message) => {
       @update:model-value="onTemplateChange"
     />
 
-    <div class="flex items-start gap-3 mt-2 rounded-lg bg-n-alpha-1 p-3">
-      <Switch v-model="marketing" class="mt-0.5" />
-      <div class="flex flex-col gap-0.5">
-        <span class="text-sm font-medium text-n-slate-12">
-          {{ $t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_MARKETING_LABEL') }}
-        </span>
-        <span class="text-xs text-n-slate-11">
-          {{ $t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_MARKETING_HELP') }}
-        </span>
-      </div>
-    </div>
+    <AutomationActionToggle
+      v-model="marketing"
+      class="mt-2"
+      :label="$t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_MARKETING_LABEL')"
+      :description="$t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_MARKETING_HELP')"
+    />
+
+    <AutomationActionToggle
+      v-if="hasStageCondition"
+      v-model="cancelOnStageExit"
+      :label="
+        $t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_CANCEL_ON_STAGE_EXIT_LABEL')
+      "
+      :description="
+        $t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_CANCEL_ON_STAGE_EXIT_HELP')
+      "
+    />
   </div>
 </template>
