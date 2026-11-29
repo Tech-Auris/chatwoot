@@ -1,9 +1,10 @@
 require 'administrate/field/base'
 
-# Sidebar visibility toggles rendered as a dedicated Administrate field in the
-# Super Admin → Accounts edit page. Sibling to AurisAccountSettingsField, but
-# kept separate so these flags never leak into the webhook payload — they're
-# pure navigation/access controls, not business behavior.
+# Sidebar (and agent conversation tab) visibility toggles rendered as a
+# dedicated Administrate field in the Super Admin → Accounts edit page. Sibling
+# to AurisAccountSettingsField, but kept separate so these flags never leak into
+# the webhook payload — they're pure navigation/access controls, not business
+# behavior.
 class AurisAccountMenusField < Administrate::Field::Base
   def to_s
     'Auris menus'
@@ -16,7 +17,10 @@ class AurisAccountMenusField < Administrate::Field::Base
     campaigns_sms_menu_enabled: 'Campanhas / SMS',
     settings_macros_menu_enabled: 'Configurações / Macros',
     virtual_clinic_enabled: 'Clínica virtual',
-    erp_menu_enabled: 'ERP (Agenda)'
+    erp_menu_enabled: 'ERP (Agenda)',
+    # Conversation tabs hidden from basic agents (see AccountAgentAssigneeTabs).
+    hide_agent_unassigned_tab: 'Esconder aba "Não atribuídas" dos agentes',
+    hide_agent_all_tab: 'Esconder aba "Todas" dos agentes'
   }.freeze
 
   def options

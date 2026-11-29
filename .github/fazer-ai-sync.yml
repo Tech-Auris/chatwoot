@@ -16,6 +16,8 @@ prs:
   # Trazidos antes deste controle
   343: { status: trazido, nota: "já no develop antes deste controle" }
   346: { status: trazido, nota: "já no develop antes deste controle" }
+  279: { status: trazido, auris_pr: <N>, nota: "perdido no merge eaefb5800; reaplicado" }
+  306: { status: trazido, auris_pr: <N>, nota: "perdido no merge eaefb5800; reaplicado" }
 
   # Fase 1, épico atendimento (ClickUp 17th71zb4g5)
   352: { status: trazido, auris_pr: 978 }

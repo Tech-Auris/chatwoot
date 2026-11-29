@@ -67,6 +67,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   include AccountSettingsSchema
   include AccountFollowUp
   include AccountAiConfig
+  include AccountAgentAssigneeTabs
 
   DEFAULT_QUERY_SETTING = {
     flag_query_mode: :bit_operator,
