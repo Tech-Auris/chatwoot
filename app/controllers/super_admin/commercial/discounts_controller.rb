@@ -41,7 +41,7 @@ class SuperAdmin::Commercial::DiscountsController < SuperAdmin::ApplicationContr
   end
 
   def discount_params
-    params.require(:discount).permit(:name, :percent, :expires_with_reservation, :active, stripe_product_ids: [])
+    params.require(:discount).permit(:name, :kind, :percent, :amount_cents, :expires_with_reservation, :active, stripe_product_ids: [])
   end
 
   def serialize(discount)

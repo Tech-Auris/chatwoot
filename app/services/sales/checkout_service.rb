@@ -285,26 +285,61 @@ class Sales::CheckoutService # rubocop:disable Metrics/ClassLength
   #      from its products — a waived setup fee leaves the subscription whole.
   #   2. What else came off the proposal (reunião, indicação, a coupon) is
   #      spread across what is left on each line.
+  #   3. An order-wide fixed amount comes off the recurring lines, so the
+  #      subscription carries it every month.
   #
   # The rounding residue lands on the largest line, so the first invoice adds up
   # to the agreed total to the cent.
   def discounted_lines
-    @discounted_lines ||= apply_residue(spread_order_discount(quote.items.map { |item| discounted_line(item) }))
+    @discounted_lines ||= begin
+      lines = quote.items.map { |item| discounted_line(item) }
+      apply_residue(take_fixed_from_recurring(spread_order_discount(lines, quote.total_amount + order_fixed_amount)))
+    end
   end
 
   def discounted_line(item)
     { name: line_name(item), recurring: item.recurring_interval.present?, amount: item.total_amount - waived(item) }
   end
 
+  # A product percent cuts each of its lines; a product fixed amount is one cut
+  # shared by its lines in proportion to their value.
   def waived(item)
-    percent = quote.applied_discounts.select { |discount| Array(discount['stripe_product_ids']).include?(item.stripe_product_id.to_s) }
-                   .sum { |discount| discount['percent'].to_f }
-    [(item.total_amount * percent / 100).round, item.total_amount].min
+    discounts = quote.applied_discounts.select { |discount| product_discount_for?(discount, item) }
+    fixed, percents = discounts.partition { |discount| discount['kind'] == 'fixed' }
+    cut = (item.total_amount * percents.sum { |discount| discount['percent'].to_f } / 100).round
+    cut += fixed.sum { |discount| fixed_share(discount, item) }
+    [cut, item.total_amount].min
   end
 
-  def spread_order_discount(lines)
+  def product_discount_for?(discount, item)
+    Array(discount['stripe_product_ids']).include?(item.stripe_product_id.to_s)
+  end
+
+  def fixed_share(discount, item)
+    scoped = quote.items.select { |other| product_discount_for?(discount, other) }.sum(&:total_amount)
+    scoped.zero? ? 0 : (discount['amount'].to_i * item.total_amount / scoped.to_f).round
+  end
+
+  def order_fixed_amount
+    quote.applied_discounts.select { |discount| discount['kind'] == 'fixed' && Array(discount['stripe_product_ids']).empty? }
+         .sum { |discount| discount['amount'].to_i }
+  end
+
+  def spread_order_discount(lines, target)
     remaining = lines.sum { |line| line[:amount] }
-    remaining.zero? ? lines : lines.each { |line| line[:amount] = (line[:amount] * quote.total_amount / remaining.to_f).round }
+    remaining.zero? ? lines : lines.each { |line| line[:amount] = (line[:amount] * target / remaining.to_f).round }
+  end
+
+  # What the recurring lines cannot absorb stays with the residue, on the
+  # largest line.
+  def take_fixed_from_recurring(lines)
+    recurring = lines.select { |line| line[:recurring] }
+    base = recurring.sum { |line| line[:amount] }
+    fixed = [order_fixed_amount, base].min
+    return lines if fixed.zero?
+
+    recurring.each { |line| line[:amount] -= (fixed * line[:amount] / base.to_f).round }
+    lines
   end
 
   def apply_residue(lines)

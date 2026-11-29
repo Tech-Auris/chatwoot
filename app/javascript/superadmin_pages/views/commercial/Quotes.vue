@@ -478,6 +478,11 @@ const discountAmount = id =>
 
 const formatPercent = percent => `${Number(percent)}%`;
 
+const formatDiscountValue = discount =>
+  discount.kind === 'fixed'
+    ? formatAmount(discount.amount_cents)
+    : formatPercent(discount.percent);
+
 const refreshTotals = async () => {
   if (!cart.value.length) {
     totals.value = {
@@ -962,7 +967,7 @@ const startOver = () => {
                 <span class="text-slate-800">
                   {{ discount.name }}
                   <span class="text-xs text-slate-500">
-                    {{ formatPercent(discount.percent) }}
+                    {{ formatDiscountValue(discount) }}
                     <template v-if="discount.expires_with_reservation">
                       · vence com a reserva
                     </template>
@@ -1014,7 +1019,7 @@ const startOver = () => {
                   >
                     <span>{{ discount.name }}</span>
                     <span class="text-xs text-slate-400">
-                      {{ formatPercent(discount.percent) }}
+                      {{ formatDiscountValue(discount) }}
                     </span>
                   </button>
                 </li>

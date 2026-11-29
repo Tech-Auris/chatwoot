@@ -42,6 +42,13 @@ RSpec.describe 'Super Admin commercial discounts', type: :request do
     expect(SalesDiscount.last).to have_attributes(name: 'Isenção implantação', stripe_product_ids: ['prod_setup'], active: true)
   end
 
+  it 'creates a fixed-amount discount' do
+    post base, params: { discount: { name: 'Indicação parceiro', kind: 'fixed', amount_cents: 50_000 } }, as: :json
+
+    expect(response).to have_http_status(:created)
+    expect(response.parsed_body['discount']).to include('kind' => 'fixed', 'amount_cents' => 50_000, 'label' => 'R$ 500 indicação parceiro')
+  end
+
   it 'edits and turns a discount off' do
     discount = create(:sales_discount)
 
