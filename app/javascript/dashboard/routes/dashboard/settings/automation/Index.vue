@@ -18,6 +18,8 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import TabBar from 'dashboard/components-next/tabbar/TabBar.vue';
 import { BaseTable } from 'dashboard/components-next/table';
 import { DEFAULT_DELAY_MINUTES } from './constants';
+import { isDelayedRule } from 'dashboard/helper/automationHelper';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 
 const getters = useStoreGetters();
 const store = useStore();
@@ -55,17 +57,15 @@ const isDelayedAutomationsEnabled = computed(() =>
 );
 
 const instantRecords = computed(() =>
-  filteredRecords.value.filter(automation => !automation.execution_delay)
+  filteredRecords.value.filter(automation => !isDelayedRule(automation))
 );
 const delayedRecords = computed(() =>
-  filteredRecords.value.filter(automation => automation.execution_delay)
+  filteredRecords.value.filter(isDelayedRule)
 );
 
 // Accounts that can't create delayed rules, and have none left over, just see the plain list.
 const showTabs = computed(
-  () =>
-    isDelayedAutomationsEnabled.value ||
-    records.value.some(automation => automation.execution_delay)
+  () => isDelayedAutomationsEnabled.value || records.value.some(isDelayedRule)
 );
 
 const activeTab = ref('instant');
@@ -134,9 +134,22 @@ watch(
 );
 
 const showDelayDisabledBanner = computed(
-  () =>
-    !isDelayedAutomationsEnabled.value &&
-    records.value.some(automation => automation.execution_delay)
+  () => !isDelayedAutomationsEnabled.value && records.value.some(isDelayedRule)
+);
+
+// "Iniciar fluxo" lists the account's running flows.
+const isFlowBuilderEnabled = computed(() =>
+  getters['accounts/isFeatureEnabledonAccount'].value(
+    accountId.value,
+    FEATURE_FLAGS.FLOW_BUILDER
+  )
+);
+watch(
+  isFlowBuilderEnabled,
+  isEnabled => {
+    if (isEnabled) store.dispatch('flows/get');
+  },
+  { immediate: true }
 );
 
 onMounted(() => {

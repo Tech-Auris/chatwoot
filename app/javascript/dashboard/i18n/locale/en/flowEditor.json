@@ -1,0 +1,189 @@
+{
+  "FLOW_EDITOR": {
+    "BACK": "Flows",
+    "SMALL_SCREEN": "Open the editor on a computer",
+    "LOAD_ERROR": "Could not load this flow",
+    "TOP_BAR": {
+      "NAME": "Flow name",
+      "DEFAULT_BADGE": "Default",
+      "STATUS_VERSION": "{status} · version {version}",
+      "SAVING": "Saving…",
+      "UNSAVED": "Unsaved changes",
+      "UNPUBLISHED": "Unpublished changes (saved at {time})",
+      "CONFLICT": "This flow was changed by {name}.",
+      "SOMEONE": "someone else",
+      "RELOAD": "Reload",
+      "TEST": "Test",
+      "SAVE_DRAFT": "Save draft",
+      "SAVED": "Draft saved",
+      "SAVE_ERROR": "Could not save the draft",
+      "PUBLISH": "Publish version {version}"
+    },
+    "STATUS": {
+      "DRAFT": "Draft",
+      "ACTIVE": "Active",
+      "PAUSED": "Paused",
+      "TESTING": "Testing"
+    },
+    "TOOLBAR": {
+      "BLOCKS": "Blocks",
+      "LAYOUT": "Arrange",
+      "UNDO": "Undo",
+      "REDO": "Redo",
+      "UNDO_SHORTCUT": "Undo (Ctrl+Z)",
+      "REDO_SHORTCUT": "Redo (Ctrl+Shift+Z)",
+      "EXPORT": "Export JSON",
+      "IMPORT": "Import JSON",
+      "WARNINGS": "Warnings ({count})",
+      "EXPORT_ERROR": "Could not export this flow"
+    },
+    "IMPORT": {
+      "TITLE": "Replace the draft?",
+      "DESCRIPTION": "The imported blocks replace everything in the current draft. You can undo it while the editor is open.",
+      "CONFIRM": "Replace",
+      "INVALID": "This file is not an exported flow"
+    },
+    "PUBLISH": {
+      "HAS_ERRORS": "Fix the errors before publishing",
+      "SUCCESS": "Version {version} published",
+      "ERROR": "Could not publish this flow"
+    },
+    "ACTIVATE": {
+      "TITLE": "Activate now?",
+      "DESCRIPTION": "The flow starts running for the conversations that match its trigger.",
+      "CONFIRM": "Activate",
+      "CANCEL": "Not now",
+      "SUCCESS": "Flow activated",
+      "ERROR": "Could not activate this flow"
+    },
+    "TEST": {
+      "TITLE": "Test the draft",
+      "DESCRIPTION": "Pick a conversation to run the current draft in, as a test. Nothing is published.",
+      "CONFIRM": "Test in this conversation",
+      "SEARCH": "Search by contact name",
+      "SEARCHING": "Searching…",
+      "EMPTY": "No conversation found",
+      "CONVERSATION_NUMBER": "#{id}",
+      "SUCCESS": "Test started in conversation #{id}",
+      "ERROR": "Could not start the test"
+    },
+    "PALETTE": {
+      "SEARCH": "Search blocks",
+      "EMPTY": "No block found",
+      "HINT": "Drag onto the canvas or click to add next to the selected block"
+    },
+    "CATEGORIES": {
+      "MESSAGES": "Messages",
+      "LOGIC": "Logic",
+      "ACTIONS": "Actions",
+      "ATTENDANCE": "Attendance",
+      "END": "End of flow"
+    },
+    "BLOCKS": {
+      "START": "Start",
+      "SETTINGS": "Settings",
+      "MESSAGE": "Message",
+      "QUESTION": "Question",
+      "MENU": "Menu",
+      "TEMPLATE": "WhatsApp template",
+      "CONDITION": "Condition",
+      "SCHEDULE": "Schedule table",
+      "WAIT": "Wait",
+      "CRM_ACTION": "CRM action",
+      "WEBHOOK": "Webhook (HTTP)",
+      "SECRETARY": "Auris Secretary",
+      "TRANSFER": "Transfer to the team",
+      "END": "End"
+    },
+    "OUTPUTS": {
+      "NEXT": "Next",
+      "ANSWERED": "Answered",
+      "INVALID": "Invalid reply",
+      "NO_REPLY": "No reply",
+      "NO_REPLY_HINT": "flow default",
+      "OPTION": "Option {n}",
+      "BUTTON": "Button {n}",
+      "BRANCH": "Path {n}",
+      "ELSE": "Otherwise",
+      "OPEN": "Open",
+      "CLOSED": "Closed",
+      "RANGE": "Time range {n}",
+      "OUTSIDE_RANGES": "Outside the time ranges",
+      "TIMEOUT": "After the wait",
+      "REPLIED": "If the contact replies",
+      "SUCCESS": "Success",
+      "FAILURE": "Failure",
+      "SECRETARY_TRANSFERRED": "When the Secretary transfers to the team",
+      "SECRETARY_TRANSFERRED_HINT": "end: stays with the team"
+    },
+    "SUMMARY": {
+      "EMPTY": "Click to set up",
+      "START_CONVERSATION": "When a conversation starts",
+      "START_KEYWORD": "Keyword: {keywords}",
+      "START_MANUAL": "Started by an automation",
+      "SETTINGS": "Attempts: {attempts} · No reply: {minutes} min",
+      "MESSAGES_MORE": "{text} (+{count})",
+      "BRANCHES": "Paths: {count}",
+      "INBOX_HOURS": "Inbox business hours",
+      "RANGES": "Time ranges: {count}",
+      "WAIT_WORKING": "Until the next business hours",
+      "WAIT_UNTIL": "Until {time}",
+      "WAIT_DURATION": "Wait {amount} {unit}",
+      "ACTIONS": "Actions: {count}",
+      "SECRETARY": "The Secretary leads the conversation",
+      "END": "Ends the flow"
+    },
+    "UNITS": {
+      "MINUTES": "minute(s)",
+      "HOURS": "hour(s)",
+      "DAYS": "day(s)"
+    },
+    "DEFAULTS": {
+      "MENU_LIST_BUTTON": "See options",
+      "MENU_FOOTER": "Reply with the option number."
+    },
+    "PANEL": {
+      "FIXED_TITLE": "Start and settings",
+      "NAME": "Block name",
+      "DUPLICATE": "Duplicate",
+      "DELETE": "Delete",
+      "CANCEL": "Cancel",
+      "APPLY": "Apply",
+      "FORM_UNAVAILABLE": "This block form is not available yet."
+    },
+    "FIELDS": {
+      "CONTENT": "the message",
+      "MESSAGES": "the messages",
+      "TARGET": "where to save the answer",
+      "OPTIONS": "the options",
+      "INBOX_ID": "the inbox",
+      "TEMPLATE_NAME": "the template",
+      "BRANCHES": "the conditions",
+      "RANGES": "the time ranges",
+      "AMOUNT": "the wait time",
+      "TIME": "the time",
+      "ACTIONS": "the actions",
+      "URL": "the URL",
+      "TEAM_ID": "the team or agent",
+      "AGENT_ID": "the agent"
+    },
+    "ISSUES": {
+      "FLOW": "Flow",
+      "NONE": "No warnings",
+      "UNKNOWN": "Check this block",
+      "MISSING_EDGE": "The output “{output}” is not connected",
+      "REQUIRED_FIELD": "Fill in {field}",
+      "MISSING_REFERENCE": "{field} no longer exists",
+      "CYCLE_WITHOUT_WAIT": "Loop with no block that waits for a reply, a time or the Secretary",
+      "TOO_MANY_NODES": "More than 150 blocks: split it into two flows",
+      "INVALID_URL": "The URL must use https and a public address",
+      "WAIT_TOO_LONG": "The wait can't be longer than 30 days",
+      "MISSING_START": "The flow has no Start block",
+      "UNREACHABLE": "This block can't be reached from Start",
+      "NO_REPLY_DEFAULT": "“{output}” uses the flow default",
+      "AUTOMATION_WITHOUT_TEMPLATE": "Flows started by an automation should begin with a WhatsApp template (24-hour window)",
+      "DEFAULT_FLOW_WITHOUT_SECRETARY": "No path reaches the Auris Secretary: this flow replaces the Secretary in every new conversation",
+      "TEMPLATE_NOT_APPROVED": "The template is not approved"
+    }
+  }
+}

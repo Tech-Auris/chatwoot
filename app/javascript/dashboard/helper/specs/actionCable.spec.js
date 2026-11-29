@@ -1,5 +1,7 @@
 import { describe, it, beforeEach, expect, vi } from 'vitest';
 import ActionCableConnector from '../actionCable';
+import { emitter } from 'shared/helpers/mitt';
+import { BUS_EVENTS } from 'shared/constants/busEvents';
 
 vi.mock('shared/helpers/mitt', () => ({
   emitter: {
@@ -115,6 +117,33 @@ describe('ActionCableConnector - Copilot Tests', () => {
       expect(mockDispatch).toHaveBeenCalledWith(
         'copilotMessages/upsert',
         copilotData
+      );
+    });
+  });
+
+  describe('flow_execution.updated event handler', () => {
+    it('patches the conversation by display_id and tells the open panel', () => {
+      const flowExecution = {
+        id: 9,
+        flow_name: 'Triagem',
+        waiting_for: 'reply',
+      };
+      actionCable.onReceived({
+        event: 'flow_execution.updated',
+        data: {
+          id: 1001,
+          display_id: 42,
+          account_id: 1,
+          flow_execution: flowExecution,
+        },
+      });
+      expect(mockDispatch).toHaveBeenCalledWith(
+        'updateConversationFlowExecution',
+        { conversationId: 42, flowExecution }
+      );
+      expect(emitter.emit).toHaveBeenCalledWith(
+        BUS_EVENTS.FLOW_EXECUTION_UPDATED,
+        { conversationId: 42 }
       );
     });
   });

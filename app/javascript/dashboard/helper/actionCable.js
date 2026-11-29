@@ -66,6 +66,7 @@ class ActionCableConnector extends BaseActionCableConnector {
       'internal_chat.poll.voted': this.onInternalChatPollVoted,
       'ticket.updated': this.onTicketUpdated,
       'meta_template.status_updated': this.onMetaTemplateStatusUpdated,
+      'flow_execution.updated': this.onFlowExecutionUpdated,
     };
   }
 
@@ -191,6 +192,19 @@ class ActionCableConnector extends BaseActionCableConnector {
         },
       },
     });
+  };
+
+  // A flow started, moved, waits or ended in a conversation. The store keeps
+  // the summary for the header badge / reply-box warning; the open "Fluxo"
+  // panel listens to the bus event and refetches the full history.
+  onFlowExecutionUpdated = data => {
+    // The dashboard keys conversations by display_id.
+    const conversationId = data.display_id ?? data.id;
+    this.app.$store.dispatch('updateConversationFlowExecution', {
+      conversationId,
+      flowExecution: data.flow_execution,
+    });
+    emitter.emit(BUS_EVENTS.FLOW_EXECUTION_UPDATED, { conversationId });
   };
 
   onScheduledMessageCreated = data => {

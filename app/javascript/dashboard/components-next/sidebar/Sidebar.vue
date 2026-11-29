@@ -111,6 +111,9 @@ const isSettingsMacrosMenuEnabled = computed(
   () =>
     accountGetter.value(accountId.value)?.settings_macros_menu_enabled === true
 );
+const isFlowBuilderEnabled = computed(() =>
+  isFeatureEnabledonAccount.value(accountId.value, FEATURE_FLAGS.FLOW_BUILDER)
+);
 
 const hasConversationUnreadCounts = computed(() => {
   return isFeatureEnabledonAccount.value(
@@ -968,6 +971,17 @@ const menuItems = computed(() => {
           icon: 'i-lucide-repeat',
           to: accountScopedRoute('automation_list'),
         },
+        ...(isFlowBuilderEnabled.value
+          ? [
+              {
+                name: 'Settings Flows',
+                label: t('FLOWS.SIDEBAR'),
+                icon: 'i-lucide-git-fork',
+                activeOn: ['flows_list', 'flows_edit'],
+                to: accountScopedRoute('flows_list'),
+              },
+            ]
+          : []),
         ...(isSettingsMacrosMenuEnabled.value
           ? [
               {

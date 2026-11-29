@@ -225,6 +225,17 @@ const statusToShow = computed(() => {
   return MESSAGE_STATUS.PROGRESS;
 });
 
+// Messages sent by a flow carry the flow and block names.
+const isFlowMessage = computed(
+  () => !!contentAttributes.value?.flowExecutionId
+);
+const flowTooltip = computed(() =>
+  t('FLOW_CONVERSATION.MESSAGE.TOOLTIP', {
+    flowName: contentAttributes.value?.flowName || '',
+    nodeName: contentAttributes.value?.flowNodeName || '',
+  })
+);
+
 const isEdited = computed(() => {
   return contentAttributes.value?.isEdited === true;
 });
@@ -239,6 +250,17 @@ const previousContent = computed(() => {
     <div class="inline">
       <time class="inline">{{ readableTime }}</time>
     </div>
+    <span
+      v-if="isFlowMessage"
+      v-tooltip.top="{
+        content: flowTooltip,
+        delay: { show: 300, hide: 0 },
+      }"
+      class="inline-flex items-center gap-0.5"
+    >
+      <Icon icon="i-lucide-bot" class="size-3" />
+      {{ t('FLOW_CONVERSATION.MESSAGE.LABEL') }}
+    </span>
     <span
       v-if="isScheduledMessage"
       v-tooltip.top-start="{

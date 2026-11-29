@@ -5,6 +5,7 @@ import { useAccount } from 'dashboard/composables/useAccount';
 import { useMapGetter } from 'dashboard/composables/store';
 import { useOperators } from 'dashboard/components-next/filter/operators';
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import NextInput from 'dashboard/components-next/input/Input.vue';
 import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
 import {
   generateAutomationPayload,
@@ -19,6 +20,13 @@ import {
   AUTOMATION_RULE_EVENTS,
   AUTOMATION_ACTION_TYPES,
   DEFAULT_DELAY_MINUTES,
+  APPOINTMENT_UPCOMING_EVENT,
+  DEFAULT_APPOINTMENT_LEAD_HOURS,
+  FLOW_ACTIVE_CONDITION,
+  FLOW_BUILDER_ACTIONS,
+  FLOW_BUILDER_EVENTS,
+  MAX_APPOINTMENT_LEAD_HOURS,
+  MIN_APPOINTMENT_LEAD_HOURS,
 } from './constants';
 import AutomationRunTypeSelector from './components/AutomationRunTypeSelector.vue';
 import AutomationWaitCondition from './components/AutomationWaitCondition.vue';
@@ -109,6 +117,24 @@ const waitTriggerDraft = shallowRef(null);
 const isSyncingDelayState = ref(false);
 // Bumped on every open() so the wait section remounts and re-reads the rule it is given.
 const waitSectionKey = ref(0);
+
+const isFlowBuilderEnabled = computed(() =>
+  isCloudFeatureEnabled(FEATURE_FLAGS.FLOW_BUILDER)
+);
+
+// "Consulta em N horas": hours before the appointment, saved as `execution_delay` in minutes.
+const appointmentHours = ref(DEFAULT_APPOINTMENT_LEAD_HOURS);
+const isAppointmentEvent = computed(
+  () => automation.value?.event_name === APPOINTMENT_UPCOMING_EVENT
+);
+const appointmentHoursInvalid = computed(() => {
+  const hours = Number(appointmentHours.value);
+  return (
+    !Number.isInteger(hours) ||
+    hours < MIN_APPOINTMENT_LEAD_HOURS ||
+    hours > MAX_APPOINTMENT_LEAD_HOURS
+  );
+});
 
 const executionDelayInvalid = computed(
   () => isDelayed.value && !Number.isFinite(delayMinutes.value)
@@ -238,7 +264,11 @@ const filterTypes = computed(() => {
   const attributes = getTranslatedAttributes(
     props.automationTypes,
     event
-  ).filter(attr => attr.key !== 'loss_reason_id' || offersLossReason.value);
+  ).filter(
+    attr =>
+      (attr.key !== 'loss_reason_id' || offersLossReason.value) &&
+      (attr.key !== FLOW_ACTIVE_CONDITION.key || isFlowBuilderEnabled.value)
+  );
 
   return attributes.map(attr => {
     if (attr.disabled) {
@@ -276,8 +306,14 @@ const filterTypes = computed(() => {
   });
 });
 
+// A rule saved with a flow event keeps showing it, even once the flag is off.
 const automationRuleEvents = computed(() =>
-  AUTOMATION_RULE_EVENTS.map(event => ({
+  AUTOMATION_RULE_EVENTS.filter(
+    ({ key }) =>
+      !FLOW_BUILDER_EVENTS.includes(key) ||
+      isFlowBuilderEnabled.value ||
+      key === eventName.value
+  ).map(event => ({
     ...event,
     value: t(`AUTOMATION.EVENTS.${event.value}`),
   }))
@@ -291,9 +327,11 @@ const hasAutomationMutated = computed(() => {
 });
 
 const automationActionTypes = computed(() => {
-  const actionTypes = isCloudFeatureEnabled('sla')
-    ? AUTOMATION_ACTION_TYPES
-    : AUTOMATION_ACTION_TYPES.filter(({ key }) => key !== 'add_sla');
+  const actionTypes = AUTOMATION_ACTION_TYPES.filter(
+    ({ key }) =>
+      (key !== 'add_sla' || isCloudFeatureEnabled('sla')) &&
+      (!FLOW_BUILDER_ACTIONS.includes(key) || isFlowBuilderEnabled.value)
+  );
 
   return actionTypes.map(action => ({
     ...action,
@@ -333,9 +371,16 @@ const syncCustomAttributeTypes = () => {
   });
 };
 
-const open = (executionDelay = null) => {
+// The event is passed with the delay because an appointment rule's delay is its lead time, not a
+// wait: it opens as an instant rule with the hours filled in.
+const open = (executionDelay = null, event = null) => {
   resetValidation();
-  syncDelayState(executionDelay);
+  const isAppointmentRule = event === APPOINTMENT_UPCOMING_EVENT;
+  appointmentHours.value =
+    isAppointmentRule && executionDelay
+      ? executionDelay / 60
+      : DEFAULT_APPOINTMENT_LEAD_HOURS;
+  syncDelayState(isAppointmentRule ? null : executionDelay);
   panelRef.value?.open();
 };
 
@@ -351,12 +396,19 @@ const emitSaveAutomation = () => {
   if (allowsDelayedExecution.value && executionDelayInvalid.value) {
     errors.value.execution_delay = true;
   }
+  const isAppointmentRule = !isDelayed.value && isAppointmentEvent.value;
+  if (isAppointmentRule && appointmentHoursInvalid.value) {
+    errors.value.appointment_hours = true;
+  }
   if (Object.keys(errors.value).length === 0 && conditionsValid) {
     const payload = generateAutomationPayload(automation.value);
     // The API rejects the param when the feature is off; existing values are kept server-side.
     if (!allowsDelayedExecution.value) {
       delete payload.execution_delay;
       delete payload.execution_delay_trigger;
+    }
+    if (isAppointmentRule) {
+      payload.execution_delay = Number(appointmentHours.value) * 60;
     }
     emit('save', payload, props.mode);
   }
@@ -420,7 +472,30 @@ defineExpose({ open, close });
         :append-new-condition="appendNewCondition"
         :remove-filter="removeFilter"
         :on-event-change="onEventChange"
-      />
+      >
+        <template v-if="isAppointmentEvent" #event-details>
+          <div class="flex flex-col gap-2">
+            <NextInput
+              v-model="appointmentHours"
+              type="number"
+              :min="String(MIN_APPOINTMENT_LEAD_HOURS)"
+              :max="String(MAX_APPOINTMENT_LEAD_HOURS)"
+              :label="$t('AUTOMATION.APPOINTMENT_UPCOMING.HOURS_LABEL')"
+              :message="
+                errors.appointment_hours
+                  ? $t('AUTOMATION.APPOINTMENT_UPCOMING.HOURS_ERROR')
+                  : $t('AUTOMATION.APPOINTMENT_UPCOMING.HOURS_HELP')
+              "
+              :message-type="errors.appointment_hours ? 'error' : 'info'"
+            />
+            <p class="mb-0 text-xs text-n-amber-11">
+              {{
+                $t('AUTOMATION.APPOINTMENT_UPCOMING.DUPLICATE_REMINDER_HINT')
+              }}
+            </p>
+          </div>
+        </template>
+      </AutomationInstantTrigger>
       <AutomationActions
         v-model="automation.actions"
         :action-types="automationActionTypes"

@@ -83,6 +83,8 @@ defineExpose({ validate, resetValidation });
         {{ $t('AUTOMATION.FORM.RESET_MESSAGE') }}
       </p>
     </div>
+    <!-- Settings that belong to the chosen event, like the hours of "Consulta em N horas". -->
+    <slot name="event-details" />
     <section>
       <label>
         {{ $t('AUTOMATION.ADD.FORM.CONDITIONS.LABEL') }}

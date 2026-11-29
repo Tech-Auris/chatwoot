@@ -1,0 +1,126 @@
+{
+  "FLOWS": {
+    "SIDEBAR": "Flows",
+    "HEADER": "Flows",
+    "DESCRIPTION": "Build the conversation path out of blocks: menus, questions, messages and the hand-off to the Auris Secretary or to your team.",
+    "SEARCH_PLACEHOLDER": "Search by name",
+    "LOADING": "Loading flows...",
+    "EMPTY": "No flows yet. Create the first one with “New flow”.",
+    "NO_RESULTS": "No flows found",
+    "COUNT": "{n} flow | {n} flows",
+    "FILTERS": {
+      "ALL_STATUSES": "All statuses",
+      "SORT_UPDATED": "Recently updated",
+      "SORT_NAME": "Name (A–Z)"
+    },
+    "STATUS": {
+      "DRAFT": "Draft",
+      "ACTIVE": "Active",
+      "PAUSED": "Paused",
+      "TESTING": "Testing",
+      "DRAFT_HINT": "Publish the flow in the editor before activating it."
+    },
+    "TABLE_HEADER": {
+      "NAME": "Name",
+      "TRIGGER": "Trigger",
+      "INBOXES": "Inboxes",
+      "BLOCKS": "Blocks",
+      "IN_PROGRESS": "In progress",
+      "STATUS": "Status",
+      "UPDATED": "Updated",
+      "ACTIONS": "Actions"
+    },
+    "SYSTEM_BADGE": "Default",
+    "SYSTEM_DESCRIPTION": "Reproduces today's service: the contact arrives and the Auris Secretary answers. Fit a menu or a triage in before it.",
+    "UPDATED_BY": "by {name}",
+    "TRIGGER_SUMMARY": {
+      "CONVERSATION_STARTED": "Contact starts a conversation",
+      "AUDIENCE_NEW": "new contacts only",
+      "AUDIENCE_RETURNING": "returning contacts only",
+      "KEYWORD": "Keyword: {keywords}",
+      "MANUAL": "Automation or manual only"
+    },
+    "INBOX_SUMMARY": {
+      "SECRETARY": "Secretary inboxes",
+      "NONE": "No inbox"
+    },
+    "EXECUTIONS": {
+      "WITH_SECRETARY": "{count} with the Secretary"
+    },
+    "ACTIONS": {
+      "IMPORT": "Import JSON",
+      "NEW": "New flow",
+      "EDIT": "Edit",
+      "MORE": "More actions",
+      "DUPLICATE": "Duplicate",
+      "EXPORT": "Export JSON",
+      "TEST": "Set to testing",
+      "ACTIVATE": "Activate for everyone",
+      "STOP": "Stop the conversations in progress",
+      "DELETE": "Delete"
+    },
+    "API": {
+      "ERROR": "Could not complete. Please try again."
+    },
+    "STATUS_CHANGE": {
+      "ACTIVE": "Flow activated",
+      "PAUSED": "Flow paused. Conversations already in it finish normally.",
+      "TESTING": "Flow in testing: it only runs for contacts with the teste-fluxo label.",
+      "CONFLICT": "Heads up: {names} also uses this trigger on a shared inbox. The flow activated first wins."
+    },
+    "PAUSE_SYSTEM": {
+      "TITLE": "Pause the default flow?",
+      "DESCRIPTION": "The account goes back to service without a flow: the Secretary keeps answering as before.",
+      "CONFIRM": "Pause"
+    },
+    "DELETE": {
+      "TITLE": "Delete “{name}”?",
+      "DESCRIPTION": "The flow leaves the list. Conversation history keeps showing its name.",
+      "WITH_EXECUTIONS": "1 conversation in progress will be ended, with the AI going back to how it was before the flow. If it is with the Secretary, it ends without touching the AI. | {count} conversations in progress will be ended, with the AI going back to how it was before the flow. Those with the Secretary end without touching the AI.",
+      "CONFIRM": "Delete",
+      "SUCCESS": "Flow deleted"
+    },
+    "STOP": {
+      "TITLE": "Stop the conversations in progress?",
+      "DESCRIPTION": "1 conversation leaves the flow and the AI goes back to how it was. If it is with the Secretary, it stays as it is. | {count} conversations leave the flow and the AI goes back to how it was. Those with the Secretary stay as they are.",
+      "CONFIRM": "Stop conversations",
+      "SUCCESS": "No conversation was in the flow | 1 conversation ended | {count} conversations ended"
+    },
+    "DUPLICATE": {
+      "SUCCESS": "Copy created as a draft"
+    },
+    "IMPORT": {
+      "SUCCESS": "Flow imported as a draft",
+      "INVALID_FILE": "This file is not a valid exported flow.",
+      "UNRESOLVED_TITLE": "Flow imported with pending items",
+      "UNRESOLVED_DESCRIPTION": "The flow was created as a draft, but these items do not exist in this account and were left empty. They show up in the editor's Warnings.",
+      "UNRESOLVED_ITEM": "{kind}: {name}",
+      "OPEN_EDITOR": "Open in the editor",
+      "CLOSE": "Close",
+      "KINDS": {
+        "inbox": "Inbox",
+        "team": "Team",
+        "agent": "Agent",
+        "label": "Label",
+        "attribute": "Attribute",
+        "funnel_stage": "Funnel stage",
+        "pipeline_stage": "Pipeline stage",
+        "template": "Template",
+        "loss_reason": "Loss reason",
+        "conversion_event": "Conversion event"
+      }
+    },
+    "NEW": {
+      "TITLE": "New flow",
+      "NAME_LABEL": "Name",
+      "NAME_PLACEHOLDER": "E.g. First appointment triage",
+      "NAME_ERROR": "Give the flow a name",
+      "DESCRIPTION_LABEL": "Description",
+      "DESCRIPTION_PLACEHOLDER": "What this flow is for",
+      "START_FROM_LABEL": "Start from",
+      "BLANK": "Blank",
+      "TEMPLATE_OPTION": "Template: {name}",
+      "CONFIRM": "Create and open the editor"
+    }
+  }
+}

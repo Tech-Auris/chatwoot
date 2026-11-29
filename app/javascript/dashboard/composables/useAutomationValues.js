@@ -102,6 +102,18 @@ export default function useAutomationValues() {
     }))
   );
 
+  // "Em fluxo": the API keeps the answer as the strings 'true' / 'false'.
+  const flowActiveOptions = computed(() => [
+    { id: 'true', name: t('AUTOMATION.FLOW_ACTIVE_TYPES.YES') },
+    { id: 'false', name: t('AUTOMATION.FLOW_ACTIVE_TYPES.NO') },
+  ]);
+
+  // "Iniciar fluxo" starts only flows that run: active or in testing.
+  const activeFlows = useMapGetter('flows/getActiveFlows');
+  const flowOptions = computed(() =>
+    (activeFlows.value || []).map(({ id, name }) => ({ id, name }))
+  );
+
   const aiStatusOptions = computed(() => [
     { id: true, name: t('AUTOMATION.AI_STATUS_TYPES.ENABLED') },
     { id: false, name: t('AUTOMATION.AI_STATUS_TYPES.DISABLED') },
@@ -183,6 +195,7 @@ export default function useAutomationValues() {
       languages,
       countries,
       origemOptions: origemOptions.value,
+      flowActiveOptions: flowActiveOptions.value,
       type,
     });
   };
@@ -218,6 +231,7 @@ export default function useAutomationValues() {
       conversionEventOptions: conversionEventOptions.value,
       funnelStageOptions: funnelStageOptions.value,
       pipelineStageOptions: pipelineStageOptions.value,
+      flowOptions: flowOptions.value,
     });
   };
 

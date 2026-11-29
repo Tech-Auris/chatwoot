@@ -1,0 +1,158 @@
+{
+  "FLOW_CONVERSATION": {
+    "PANEL_TITLE": "Fluxo",
+    "CURRENT": {
+      "TITLE": "Execução atual",
+      "EMPTY": "Nenhum fluxo em andamento nesta conversa.",
+      "VERSION": "v{number}",
+      "TEST_BADGE": "Teste",
+      "CURRENT_NODE": "Bloco atual: {name}",
+      "TIMEOUT_REPLY": "Sem resposta até {time}: segue o caminho de sem resposta.",
+      "TIMEOUT_TIME": "Às {time}, o fluxo continua.",
+      "ON_TRANSFER": "Se a Secretária transferir: {name}",
+      "ON_TRANSFER_TEAM": "Se a Secretária transferir: fica com a equipe"
+    },
+    "SITUATION": {
+      "RUNNING": "Em andamento",
+      "WAITING_REPLY": "Aguardando resposta",
+      "WAITING_UNTIL": "Aguardando até {time}",
+      "SECRETARY": "Com a Secretária Auris"
+    },
+    "ACTIONS": {
+      "STOP": "Parar fluxo",
+      "OPEN_EDITOR": "Abrir no editor"
+    },
+    "STOP_DIALOG": {
+      "TITLE": "Parar o fluxo?",
+      "DESCRIPTION": "O fluxo é encerrado nesta conversa e não envia mais nenhuma mensagem. A IA fica desligada, porque quem para o fluxo assume o atendimento. Para devolver à Secretária, use o botão de IA.",
+      "CONFIRM": "Parar fluxo",
+      "SUCCESS": "Fluxo parado",
+      "ERROR": "Não foi possível parar o fluxo"
+    },
+    "START": {
+      "TITLE": "Iniciar fluxo",
+      "PLACEHOLDER": "Escolha um fluxo",
+      "BUTTON": "Iniciar",
+      "TESTING_SUFFIX": "(em teste)",
+      "REPLACES_SECRETARY": "O fluxo escolhido substitui a execução atual com a Secretária.",
+      "SUCCESS": "Fluxo iniciado",
+      "ERROR": "Não foi possível iniciar o fluxo"
+    },
+    "START_ERRORS": {
+      "BUSY": "Outro fluxo está em andamento nesta conversa.",
+      "GROUP": "Fluxos não rodam em conversas de grupo.",
+      "NOT_PUBLISHED": "Este fluxo ainda não tem versão publicada."
+    },
+    "TIMELINE": {
+      "TITLE": "Linha do tempo",
+      "TITLE_LAST": "Linha do tempo da última execução",
+      "EMPTY": "Nenhum evento registrado."
+    },
+    "PREVIOUS": {
+      "TITLE": "Execuções anteriores"
+    },
+    "ENDED_STATUS": {
+      "COMPLETED": "Concluído",
+      "STOPPED": "Parado",
+      "FAILED": "Falhou"
+    },
+    "ENDED_REASONS": {
+      "HANDED_TO_TEAM": "Entregue à equipe",
+      "CLOSED": "Concluído",
+      "HUMAN_REPLIED": "Um agente respondeu",
+      "AI_ENABLED_ELSEWHERE": "A IA foi ligada por fora do fluxo",
+      "SECRETARY_TRANSFERRED": "A Secretária transferiu; conversa com a equipe",
+      "SECRETARY_UNAVAILABLE": "Secretária indisponível",
+      "REPLACED": "Substituído por outro fluxo",
+      "RESOLVED": "Concluído com a conversa resolvida",
+      "NO_REPLY": "O contato não respondeu",
+      "EXPIRED": "Prazo expirado",
+      "STOPPED_MANUALLY": "Parado manualmente",
+      "FLOW_STOPPED": "As execuções do fluxo foram paradas",
+      "FLAG_DISABLED": "Fluxos desligados na conta",
+      "ERROR": "Erro na execução",
+      "LOOP_LIMIT": "Limite de repetições atingido"
+    },
+    "EVENTS": {
+      "STARTED": "Fluxo {flowName} iniciado ({origin})",
+      "START_IGNORED": "Fluxo {flowName} não iniciado: {reason}",
+      "AI_DISABLED": "IA desligada nesta conversa",
+      "SECRETARY_DIRECT": "Direto para a Secretária Auris (IA mantida)",
+      "NODE_ENTERED": "Entrou no bloco {nodeName}",
+      "MESSAGE_SENT": "Mensagem enviada ({nodeName}): {content}",
+      "REPLY_RECEIVED": "Resposta recebida: {content}",
+      "OPTION_MATCHED": "Opção reconhecida em {nodeName}: {optionTitle}",
+      "INVALID_REPLY": "Resposta inválida em {nodeName} (tentativa {attempt})",
+      "ATTRIBUTE_SAVED": "Atributo gravado: {key} = {value}",
+      "BRANCH_TAKEN": "{nodeName}: caminho {branchName}",
+      "CRM_ACTION": "Ação de CRM: {actionName}",
+      "CRM_ACTION_FAILED": "Ação de CRM falhou: {actionName} ({error})",
+      "HTTP_REQUEST": "Chamada HTTP {method} {url}: {status} em {duration} ms",
+      "HTTP_REQUEST_FAILED": "Chamada HTTP {method} {url} falhou: {error}",
+      "REMINDER_SENT": "Lembrete de sem resposta enviado",
+      "SECRETARY_ENTERED": "Entregue à Secretária Auris (IA ligada)",
+      "SECRETARY_UNAVAILABLE": "Secretária indisponível: {reason}",
+      "SECRETARY_TRANSFERRED": "A Secretária transferiu (IA desligada por {by}). Próximo bloco: {nextNodeName}",
+      "SECRETARY_TRANSFERRED_TO_TEAM": "A Secretária transferiu (IA desligada por {by}): fluxo encerrado, conversa com a equipe",
+      "REPLACED": "Substituído pelo fluxo {newFlowName} ({origin})",
+      "REPLACED_PREVIOUS": "Substituiu o fluxo {previousFlowName}",
+      "WAITING": "Aguardando {waitingFor}",
+      "FINISHED": "Fluxo encerrado: {reason}"
+    },
+    "STARTED_BY": {
+      "TRIGGER": "gatilho",
+      "AUTOMATION": "automação",
+      "MANUAL": "início manual",
+      "TEST": "teste"
+    },
+    "TRIGGER_TYPES": {
+      "CONVERSATION_STARTED": "nova conversa",
+      "KEYWORD": "palavra-chave",
+      "MANUAL": "manual"
+    },
+    "START_IGNORED_REASONS": {
+      "BUSY": "outro fluxo em andamento"
+    },
+    "SECRETARY_UNAVAILABLE_REASONS": {
+      "AI_OFF_BEFORE": "a IA estava desligada antes do fluxo",
+      "NO_SECRETARY": "a caixa não tem a Secretária",
+      "CONTACT": "o contato está com a IA desligada",
+      "INBOX": "a caixa está pausada",
+      "SCHEDULE": "fora do horário da IA"
+    },
+    "TRANSFERRED_BY": {
+      "N8N": "a própria Secretária",
+      "AGENT": "um agente",
+      "AUTOMATION": "uma automação",
+      "SYSTEM": "o sistema"
+    },
+    "WAITING_FOR": {
+      "REPLY": "a resposta do contato",
+      "TIME": "até {time}",
+      "SECRETARY": "a Secretária Auris"
+    },
+    "CRM_ACTIONS": {
+      "ADD_LABEL": "adicionar etiqueta",
+      "REMOVE_LABEL": "remover etiqueta",
+      "SET_CUSTOM_ATTRIBUTE": "gravar atributo",
+      "REMOVE_CUSTOM_ATTRIBUTE": "remover atributo",
+      "MOVE_TO_FUNNEL_STAGE": "mover etapa do funil",
+      "MOVE_TO_PIPELINE_STAGE": "mover etapa do pipeline",
+      "CHANGE_PRIORITY": "mudar prioridade",
+      "ASSIGN_ORIGEM": "definir origem",
+      "ADD_PRIVATE_NOTE": "adicionar nota privada",
+      "TRIGGER_CONVERSION_EVENT": "enviar evento de conversão"
+    },
+    "HEADER": {
+      "IN_FLOW": "Em fluxo: {flowName}",
+      "AI_OFF_BY_FLOW": "IA desligada pelo fluxo"
+    },
+    "MESSAGE": {
+      "LABEL": "Fluxo",
+      "TOOLTIP": "{flowName} · {nodeName}"
+    },
+    "REPLY_BOX": {
+      "WARNING": "Se você responder, o fluxo para nesta conversa"
+    }
+  }
+}

@@ -24,6 +24,7 @@ const automationTypes = Object.fromEntries(
     'conversation_resolved',
     'message_created',
     'conversation_opened',
+    'appointment_upcoming',
   ].map(event => [event, { conditions: [] }])
 );
 
@@ -184,5 +185,23 @@ describe('AutomationRuleForm', () => {
     expect(
       wrapper.findComponent(AutomationWaitCondition).props('isSavedWait')
     ).toBe(true);
+  });
+
+  it('opens an appointment rule as instant and saves its lead time in minutes', async () => {
+    const automation = {
+      ...buildAutomation(),
+      event_name: 'appointment_upcoming',
+      execution_delay: 1440,
+      actions: [{ action_name: 'resolve_conversation', action_params: [] }],
+    };
+    const wrapper = mountComponent({ mode: 'edit', automation });
+    wrapper.vm.open(1440, 'appointment_upcoming');
+    await nextTick();
+
+    expect(wrapper.findComponent(AutomationWaitCondition).exists()).toBe(false);
+
+    await wrapper.find('button[type="button"]:last-child').trigger('click');
+    const [payload] = wrapper.emitted('save').at(-1);
+    expect(payload.execution_delay).toBe(1440);
   });
 });

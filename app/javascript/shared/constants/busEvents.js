@@ -17,4 +17,5 @@ export const BUS_EVENTS = {
   NAVIGATE_TO_GROUP: 'navigateToGroup',
   OPEN_SIMULATOR: 'openSimulator',
   OPEN_FEEDBACK_TICKET: 'openFeedbackTicket',
+  FLOW_EXECUTION_UPDATED: 'flowExecutionUpdated',
 };

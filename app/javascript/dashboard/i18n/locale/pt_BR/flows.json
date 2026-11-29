@@ -1,0 +1,126 @@
+{
+  "FLOWS": {
+    "SIDEBAR": "Fluxos",
+    "HEADER": "Fluxos",
+    "DESCRIPTION": "Monte o caminho do atendimento em blocos: menus, perguntas, mensagens e a passagem para a Secretária Auris ou para a equipe.",
+    "SEARCH_PLACEHOLDER": "Buscar por nome",
+    "LOADING": "Carregando fluxos...",
+    "EMPTY": "Nenhum fluxo ainda. Crie o primeiro em “Novo fluxo”.",
+    "NO_RESULTS": "Nenhum fluxo encontrado",
+    "COUNT": "{n} fluxo | {n} fluxos",
+    "FILTERS": {
+      "ALL_STATUSES": "Todos os status",
+      "SORT_UPDATED": "Atualizados recentemente",
+      "SORT_NAME": "Nome (A–Z)"
+    },
+    "STATUS": {
+      "DRAFT": "Rascunho",
+      "ACTIVE": "Ativo",
+      "PAUSED": "Pausado",
+      "TESTING": "Em teste",
+      "DRAFT_HINT": "Publique o fluxo no editor para poder ativá-lo."
+    },
+    "TABLE_HEADER": {
+      "NAME": "Nome",
+      "TRIGGER": "Gatilho",
+      "INBOXES": "Caixas",
+      "BLOCKS": "Blocos",
+      "IN_PROGRESS": "Em andamento",
+      "STATUS": "Status",
+      "UPDATED": "Atualizado",
+      "ACTIONS": "Ações"
+    },
+    "SYSTEM_BADGE": "Padrão",
+    "SYSTEM_DESCRIPTION": "Reproduz o atendimento de hoje: o contato chega e a Secretária Auris atende. Encaixe um menu ou uma triagem antes dela.",
+    "UPDATED_BY": "por {name}",
+    "TRIGGER_SUMMARY": {
+      "CONVERSATION_STARTED": "Contato inicia atendimento",
+      "AUDIENCE_NEW": "só contato novo",
+      "AUDIENCE_RETURNING": "só quem já tem conversa anterior",
+      "KEYWORD": "Palavra-chave: {keywords}",
+      "MANUAL": "Só por automação ou manual"
+    },
+    "INBOX_SUMMARY": {
+      "SECRETARY": "Caixas da Secretária",
+      "NONE": "Nenhuma caixa"
+    },
+    "EXECUTIONS": {
+      "WITH_SECRETARY": "{count} com a Secretária"
+    },
+    "ACTIONS": {
+      "IMPORT": "Importar JSON",
+      "NEW": "Novo fluxo",
+      "EDIT": "Editar",
+      "MORE": "Mais ações",
+      "DUPLICATE": "Duplicar",
+      "EXPORT": "Exportar JSON",
+      "TEST": "Colocar em teste",
+      "ACTIVATE": "Ativar para todos",
+      "STOP": "Parar as conversas em andamento",
+      "DELETE": "Excluir"
+    },
+    "API": {
+      "ERROR": "Não foi possível concluir. Tente de novo."
+    },
+    "STATUS_CHANGE": {
+      "ACTIVE": "Fluxo ativado",
+      "PAUSED": "Fluxo pausado. As conversas que já estão nele terminam normalmente.",
+      "TESTING": "Fluxo em teste: só roda para contatos com a etiqueta teste-fluxo.",
+      "CONFLICT": "Atenção: {names} também usa este gatilho numa caixa em comum. Vale o fluxo ativado primeiro."
+    },
+    "PAUSE_SYSTEM": {
+      "TITLE": "Pausar o fluxo padrão?",
+      "DESCRIPTION": "A conta volta ao atendimento sem fluxo: a Secretária continua atendendo como antes.",
+      "CONFIRM": "Pausar"
+    },
+    "DELETE": {
+      "TITLE": "Excluir “{name}”?",
+      "DESCRIPTION": "O fluxo sai da lista. O histórico das conversas continua mostrando o nome dele.",
+      "WITH_EXECUTIONS": "1 conversa em andamento será encerrada, com a IA voltando ao estado de antes do fluxo. Se ela estiver com a Secretária, termina sem mexer na IA. | {count} conversas em andamento serão encerradas, com a IA voltando ao estado de antes do fluxo. As que estão com a Secretária terminam sem mexer na IA.",
+      "CONFIRM": "Excluir",
+      "SUCCESS": "Fluxo excluído"
+    },
+    "STOP": {
+      "TITLE": "Parar as conversas em andamento?",
+      "DESCRIPTION": "1 conversa sai do fluxo e a IA volta ao estado de antes. Se ela estiver com a Secretária, fica como está. | {count} conversas saem do fluxo e a IA volta ao estado de antes. As que estão com a Secretária ficam como estão.",
+      "CONFIRM": "Parar as conversas",
+      "SUCCESS": "Nenhuma conversa estava no fluxo | 1 conversa encerrada | {count} conversas encerradas"
+    },
+    "DUPLICATE": {
+      "SUCCESS": "Cópia criada como rascunho"
+    },
+    "IMPORT": {
+      "SUCCESS": "Fluxo importado como rascunho",
+      "INVALID_FILE": "Este arquivo não é um fluxo exportado válido.",
+      "UNRESOLVED_TITLE": "Fluxo importado com pendências",
+      "UNRESOLVED_DESCRIPTION": "O fluxo foi criado como rascunho, mas estes itens não existem nesta conta e ficaram vazios. Eles aparecem nos Avisos do editor.",
+      "UNRESOLVED_ITEM": "{kind}: {name}",
+      "OPEN_EDITOR": "Abrir no editor",
+      "CLOSE": "Fechar",
+      "KINDS": {
+        "inbox": "Caixa",
+        "team": "Time",
+        "agent": "Agente",
+        "label": "Etiqueta",
+        "attribute": "Atributo",
+        "funnel_stage": "Etapa do funil",
+        "pipeline_stage": "Etapa do pipeline",
+        "template": "Template",
+        "loss_reason": "Motivo de perda",
+        "conversion_event": "Evento de conversão"
+      }
+    },
+    "NEW": {
+      "TITLE": "Novo fluxo",
+      "NAME_LABEL": "Nome",
+      "NAME_PLACEHOLDER": "Ex.: Triagem de primeira consulta",
+      "NAME_ERROR": "Dê um nome ao fluxo",
+      "DESCRIPTION_LABEL": "Descrição",
+      "DESCRIPTION_PLACEHOLDER": "Para que serve este fluxo",
+      "START_FROM_LABEL": "Começar de",
+      "BLANK": "Em branco",
+      "TEMPLATE_OPTION": "Modelo: {name}",
+      "CONFIRM": "Criar e abrir o editor"
+    }
+  }
+}

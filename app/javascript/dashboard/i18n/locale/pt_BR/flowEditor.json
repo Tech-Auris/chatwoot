@@ -1,0 +1,189 @@
+{
+  "FLOW_EDITOR": {
+    "BACK": "Fluxos",
+    "SMALL_SCREEN": "Abra o editor em um computador",
+    "LOAD_ERROR": "Não foi possível carregar este fluxo",
+    "TOP_BAR": {
+      "NAME": "Nome do fluxo",
+      "DEFAULT_BADGE": "Padrão",
+      "STATUS_VERSION": "{status} · versão {version}",
+      "SAVING": "Salvando…",
+      "UNSAVED": "Alterações não salvas",
+      "UNPUBLISHED": "Alterações não publicadas (salvo às {time})",
+      "CONFLICT": "Este fluxo foi alterado por {name}.",
+      "SOMEONE": "outra pessoa",
+      "RELOAD": "Recarregar",
+      "TEST": "Testar",
+      "SAVE_DRAFT": "Salvar rascunho",
+      "SAVED": "Rascunho salvo",
+      "SAVE_ERROR": "Não foi possível salvar o rascunho",
+      "PUBLISH": "Publicar versão {version}"
+    },
+    "STATUS": {
+      "DRAFT": "Rascunho",
+      "ACTIVE": "Ativo",
+      "PAUSED": "Pausado",
+      "TESTING": "Em teste"
+    },
+    "TOOLBAR": {
+      "BLOCKS": "Blocos",
+      "LAYOUT": "Organizar",
+      "UNDO": "Desfazer",
+      "REDO": "Refazer",
+      "UNDO_SHORTCUT": "Desfazer (Ctrl+Z)",
+      "REDO_SHORTCUT": "Refazer (Ctrl+Shift+Z)",
+      "EXPORT": "Exportar JSON",
+      "IMPORT": "Importar JSON",
+      "WARNINGS": "Avisos ({count})",
+      "EXPORT_ERROR": "Não foi possível exportar este fluxo"
+    },
+    "IMPORT": {
+      "TITLE": "Substituir o rascunho?",
+      "DESCRIPTION": "Os blocos importados substituem tudo o que está no rascunho atual. Dá para desfazer enquanto o editor estiver aberto.",
+      "CONFIRM": "Substituir",
+      "INVALID": "Este arquivo não é um fluxo exportado"
+    },
+    "PUBLISH": {
+      "HAS_ERRORS": "Corrija os erros antes de publicar",
+      "SUCCESS": "Versão {version} publicada",
+      "ERROR": "Não foi possível publicar este fluxo"
+    },
+    "ACTIVATE": {
+      "TITLE": "Ativar agora?",
+      "DESCRIPTION": "O fluxo passa a rodar nas conversas que se encaixam no gatilho.",
+      "CONFIRM": "Ativar",
+      "CANCEL": "Agora não",
+      "SUCCESS": "Fluxo ativado",
+      "ERROR": "Não foi possível ativar este fluxo"
+    },
+    "TEST": {
+      "TITLE": "Testar o rascunho",
+      "DESCRIPTION": "Escolha uma conversa para rodar o rascunho atual como teste. Nada é publicado.",
+      "CONFIRM": "Testar nesta conversa",
+      "SEARCH": "Buscar pelo nome do contato",
+      "SEARCHING": "Buscando…",
+      "EMPTY": "Nenhuma conversa encontrada",
+      "CONVERSATION_NUMBER": "#{id}",
+      "SUCCESS": "Teste iniciado na conversa #{id}",
+      "ERROR": "Não foi possível iniciar o teste"
+    },
+    "PALETTE": {
+      "SEARCH": "Buscar blocos",
+      "EMPTY": "Nenhum bloco encontrado",
+      "HINT": "Arraste para o canvas ou clique para adicionar ao lado do bloco selecionado"
+    },
+    "CATEGORIES": {
+      "MESSAGES": "Mensagens",
+      "LOGIC": "Lógica",
+      "ACTIONS": "Ações",
+      "ATTENDANCE": "Atendimento",
+      "END": "Fim do fluxo"
+    },
+    "BLOCKS": {
+      "START": "Início",
+      "SETTINGS": "Configurações",
+      "MESSAGE": "Mensagem",
+      "QUESTION": "Pergunta",
+      "MENU": "Menu",
+      "TEMPLATE": "Template WhatsApp",
+      "CONDITION": "Condição",
+      "SCHEDULE": "Tabela de horários",
+      "WAIT": "Espera",
+      "CRM_ACTION": "Ação no CRM",
+      "WEBHOOK": "Webhook (HTTP)",
+      "SECRETARY": "Secretária Auris",
+      "TRANSFER": "Transferir para a equipe",
+      "END": "Encerrar"
+    },
+    "OUTPUTS": {
+      "NEXT": "Em seguida",
+      "ANSWERED": "Respondeu",
+      "INVALID": "Resposta inválida",
+      "NO_REPLY": "Sem resposta",
+      "NO_REPLY_HINT": "padrão do fluxo",
+      "OPTION": "Opção {n}",
+      "BUTTON": "Botão {n}",
+      "BRANCH": "Caminho {n}",
+      "ELSE": "Senão",
+      "OPEN": "Aberto",
+      "CLOSED": "Fechado",
+      "RANGE": "Horário {n}",
+      "OUTSIDE_RANGES": "Fora dos horários",
+      "TIMEOUT": "Depois da espera",
+      "REPLIED": "Se o contato responder",
+      "SUCCESS": "Sucesso",
+      "FAILURE": "Falha",
+      "SECRETARY_TRANSFERRED": "Quando a Secretária transferir para a equipe",
+      "SECRETARY_TRANSFERRED_HINT": "fim: fica com a equipe"
+    },
+    "SUMMARY": {
+      "EMPTY": "Clique para configurar",
+      "START_CONVERSATION": "Quando uma conversa começa",
+      "START_KEYWORD": "Palavra-chave: {keywords}",
+      "START_MANUAL": "Iniciado por automação",
+      "SETTINGS": "Tentativas: {attempts} · Sem resposta: {minutes} min",
+      "MESSAGES_MORE": "{text} (+{count})",
+      "BRANCHES": "Caminhos: {count}",
+      "INBOX_HOURS": "Horário de atendimento da caixa",
+      "RANGES": "Horários: {count}",
+      "WAIT_WORKING": "Até o próximo horário de atendimento",
+      "WAIT_UNTIL": "Até {time}",
+      "WAIT_DURATION": "Espera de {amount} {unit}",
+      "ACTIONS": "Ações: {count}",
+      "SECRETARY": "A Secretária conduz a conversa",
+      "END": "Encerra o fluxo"
+    },
+    "UNITS": {
+      "MINUTES": "minuto(s)",
+      "HOURS": "hora(s)",
+      "DAYS": "dia(s)"
+    },
+    "DEFAULTS": {
+      "MENU_LIST_BUTTON": "Ver opções",
+      "MENU_FOOTER": "Responda com o número da opção."
+    },
+    "PANEL": {
+      "FIXED_TITLE": "Início e configurações",
+      "NAME": "Nome do bloco",
+      "DUPLICATE": "Duplicar",
+      "DELETE": "Excluir",
+      "CANCEL": "Cancelar",
+      "APPLY": "Aplicar",
+      "FORM_UNAVAILABLE": "O formulário deste bloco ainda não está disponível."
+    },
+    "FIELDS": {
+      "CONTENT": "a mensagem",
+      "MESSAGES": "as mensagens",
+      "TARGET": "onde salvar a resposta",
+      "OPTIONS": "as opções",
+      "INBOX_ID": "a caixa de entrada",
+      "TEMPLATE_NAME": "o template",
+      "BRANCHES": "as condições",
+      "RANGES": "os horários",
+      "AMOUNT": "o tempo de espera",
+      "TIME": "o horário",
+      "ACTIONS": "as ações",
+      "URL": "a URL",
+      "TEAM_ID": "o time ou o agente",
+      "AGENT_ID": "o agente"
+    },
+    "ISSUES": {
+      "FLOW": "Fluxo",
+      "NONE": "Nenhum aviso",
+      "UNKNOWN": "Revise este bloco",
+      "MISSING_EDGE": "A saída “{output}” não está ligada",
+      "REQUIRED_FIELD": "Preencha {field}",
+      "MISSING_REFERENCE": "{field} não existe mais",
+      "CYCLE_WITHOUT_WAIT": "Laço sem nenhum bloco que espere resposta, tempo ou a Secretária",
+      "TOO_MANY_NODES": "Mais de 150 blocos: divida em dois fluxos",
+      "INVALID_URL": "A URL precisa usar https e um endereço público",
+      "WAIT_TOO_LONG": "A espera não pode passar de 30 dias",
+      "MISSING_START": "O fluxo não tem o bloco Início",
+      "UNREACHABLE": "Este bloco não é alcançado a partir do Início",
+      "NO_REPLY_DEFAULT": "“{output}” usa o padrão do fluxo",
+      "AUTOMATION_WITHOUT_TEMPLATE": "Fluxo iniciado por automação deve começar com um Template WhatsApp (janela de 24 h)",
+      "DEFAULT_FLOW_WITHOUT_SECRETARY": "Nenhum caminho chega à Secretária Auris: este fluxo substitui a Secretária em todas as conversas novas",
+      "TEMPLATE_NOT_APPROVED": "O template não está aprovado"
+    }
+  }
+}

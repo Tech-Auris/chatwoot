@@ -5,8 +5,12 @@ import { useMapGetter } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
 import { useI18n } from 'vue-i18n';
 import wootConstants from 'dashboard/constants/globals';
+import { useAccount } from 'dashboard/composables/useAccount';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
+import { isConductingFlow } from 'dashboard/components-next/Conversation/flowExecutionFormatters';
 
 import Banner from 'dashboard/components/ui/Banner.vue';
+import NextBanner from 'dashboard/components-next/banner/Banner.vue';
 
 const props = defineProps({
   message: {
@@ -42,6 +46,17 @@ const assignedAgent = computed({
     });
   },
 });
+
+const { isCloudFeatureEnabled } = useAccount();
+
+// Replying ends the flow; in the Secretária block it doesn't matter (the
+// reply ends it without touching the AI, as today), so no warning there.
+const showFlowBanner = computed(
+  () =>
+    !props.isOnPrivateNote &&
+    isCloudFeatureEnabled(FEATURE_FLAGS.FLOW_BUILDER) &&
+    isConductingFlow(currentChat.value?.flow_execution)
+);
 
 const isUserTyping = computed(
   () => props.message !== '' && !props.isOnPrivateNote
@@ -112,6 +127,16 @@ const onClickBotHandoff = async () => {
 </script>
 
 <template>
+  <NextBanner
+    v-if="showFlowBanner"
+    color="amber"
+    class="mx-2 mb-2 !py-1.5 !text-xs"
+  >
+    <span class="inline-flex items-center gap-1.5">
+      <span class="i-lucide-zap size-3.5 flex-shrink-0" />
+      {{ $t('FLOW_CONVERSATION.REPLY_BOX.WARNING') }}
+    </span>
+  </NextBanner>
   <Banner
     v-if="showSelfAssignBanner && !showBotHandoffBanner"
     action-button-variant="ghost"

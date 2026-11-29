@@ -11,6 +11,7 @@ export const FEATURE_FLAGS = {
   CRM: 'crm',
   CUSTOM_ATTRIBUTES: 'custom_attributes',
   DELAYED_AUTOMATIONS: 'delayed_automations',
+  FLOW_BUILDER: 'flow_builder',
   INBOX_MANAGEMENT: 'inbox_management',
   INTEGRATIONS: 'integrations',
   LABELS: 'labels',
