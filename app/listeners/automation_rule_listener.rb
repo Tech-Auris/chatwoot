@@ -15,12 +15,26 @@ class AutomationRuleListener < BaseListener
     process_conversation_event(event, 'conversation_resolved')
   end
 
-  # `funnel.updated` fires from Funnel::MoveConversationService whenever a
-  # conversation moves between funnel stages. Reuse the standard
-  # conversation-scoped pipeline so any condition (funnel_stage_id
-  # included) evaluates like it does on conversation_updated.
+  # "Funil atualizado" covers every funnel: `funnel.updated` when a
+  # conversation moves on the Agendamento, `pipeline_entry.updated` when a
+  # contact enters or moves on a clinic pipeline. A stage condition checks where
+  # the contact is, not where it just went, so each move only runs the rules
+  # that watch the funnel that moved; a rule without a stage condition watches
+  # the Agendamento, as before.
   def funnel_updated(event)
-    process_conversation_event(event, 'funnel_updated')
+    return if performed_by_automation?(event)
+
+    run_funnel_rules(event.data[:conversation]) { |rule| watches_agendamento?(rule) }
+  end
+
+  # Clinic pipelines follow the contact, so the rules run on its latest
+  # conversation. A contact without one has nowhere to act.
+  def pipeline_entry_updated(event)
+    entry = event.data[:entry]
+    conversation = entry.contact.conversations.order(last_activity_at: :desc, id: :desc).first
+    return if conversation.nil?
+
+    run_funnel_rules(conversation) { |rule| watches_pipeline?(rule, entry.pipeline_id) }
   end
 
   def message_created(event)
@@ -62,6 +76,25 @@ class AutomationRuleListener < BaseListener
       conditions_match = ::AutomationRules::ConditionsFilterService.new(rule, conversation, { changed_attributes: changed_attributes }).perform
       AutomationRules::ActionService.new(rule, account, conversation).perform if conditions_match.present?
     end
+  end
+
+  def run_funnel_rules(conversation, &)
+    current_account_rules('funnel_updated', conversation.account).select(&).each do |rule|
+      conditions_match = ::AutomationRules::ConditionsFilterService.new(rule, conversation).perform
+      ::AutomationRules::ActionService.new(rule, conversation.account, conversation).perform if conditions_match.present?
+    end
+  end
+
+  def watches_agendamento?(rule)
+    stage_keys = Array(rule.conditions).pluck('attribute_key') & %w[funnel_stage_id pipeline_stage_id]
+    stage_keys.empty? || stage_keys.include?('funnel_stage_id')
+  end
+
+  def watches_pipeline?(rule, pipeline_id)
+    stage_ids = Array(rule.conditions).select { |condition| condition['attribute_key'] == 'pipeline_stage_id' }
+                                      .flat_map { |condition| Array(condition['values']) }
+                                      .map { |value| value.is_a?(Hash) ? value['id'] : value }
+    stage_ids.any? && PipelineStage.exists?(id: stage_ids, pipeline_id: pipeline_id)
   end
 
   def rule_present?(event_name, account)

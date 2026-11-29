@@ -69,6 +69,26 @@ RSpec.describe 'Clinic pipelines in automations and filters' do # rubocop:disabl
     end
   end
 
+  describe 'Funil atualizado event' do
+    it 'schedules the rule message when the contact enters the stage of the clinic pipeline' do
+      conversation
+      create(:automation_rule, account: account, event_name: 'funnel_updated',
+                               conditions: [{ attribute_key: 'pipeline_stage_id', filter_operator: 'equal_to', values: [retorno.id],
+                                              query_operator: nil }],
+                               actions: [{ action_name: 'create_scheduled_message',
+                                           action_params: [{ delay_minutes: 180 * 24 * 60, content: 'Hora da limpeza!' }] }])
+      entry = create(:pipeline_entry, pipeline: pipeline, contact: contact)
+      allow(Rails.configuration.dispatcher).to receive(:dispatch)
+      Pipelines::MoveEntryService.new(entry: entry, stage: retorno).perform
+      event = Events::Base.new('pipeline_entry.updated', Time.zone.now, entry: entry, previous_stage: acompanhamento, new_stage: retorno)
+
+      AutomationRuleListener.instance.pipeline_entry_updated(event)
+
+      expect(conversation.scheduled_messages.sole).to have_attributes(content: 'Hora da limpeza!', status: 'pending')
+      expect(conversation.scheduled_messages.sole.scheduled_at).to be_within(1.minute).of(180.days.from_now)
+    end
+  end
+
   describe 'rule validation' do
     it 'asks for the loss reason when moving to Perdido' do
       rule = build(:automation_rule, account: account, actions: [{ action_name: 'move_to_pipeline_stage', action_params: [lost.id] }])
