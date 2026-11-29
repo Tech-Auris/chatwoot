@@ -94,6 +94,8 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # Whether the secretary swaps the prompt's <special_scenarios> block for the
   # list of SecretarySpecialScenario (instructions fetched on demand by the AI).
   store_accessor :settings, :allow_dynamic_special_scenario
+  # When true, agents (role `agent`, no custom role) can no longer delete messages; see MessagePolicy.
+  store_accessor :settings, :disable_agent_message_deletion
   include AccountCaptainAutoResolve
 
   has_many :account_users, dependent: :destroy_async
