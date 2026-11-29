@@ -125,6 +125,30 @@ RSpec.describe ScheduledMessages::SendScheduledMessageJob, type: :job do
       end
     end
 
+    context 'when the contact opted out of marketing after the message was scheduled' do
+      before { conversation.contact.update!(marketing_opt_out: true) }
+
+      it 'fails a marketing message with the reason, without sending it' do
+        scheduled_message.update!(marketing: true)
+
+        travel_to(3.minutes.from_now) do
+          described_class.new.perform(scheduled_message.id)
+
+          expect(scheduled_message.reload).to have_attributes(status: 'failed',
+                                                              failure_reason: I18n.t('scheduled_messages.marketing_opt_out', locale: account.locale))
+          expect(conversation.messages.where(message_type: :outgoing)).to be_empty
+        end
+      end
+
+      it 'still sends a message that is not marketing' do
+        travel_to(3.minutes.from_now) do
+          described_class.new.perform(scheduled_message.id)
+
+          expect(scheduled_message.reload.status).to eq('sent')
+        end
+      end
+    end
+
     context 'when the WhatsApp number cannot send at the scheduled time' do
       let(:channel) do
         create(:channel_whatsapp, account: account, provider: 'baileys', provider_connection: { 'connection' => 'close' },

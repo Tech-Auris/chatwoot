@@ -177,19 +177,10 @@ class ActionService
     return if conversation_a_tweet?
 
     params = action_params.first&.with_indifferent_access || {}
-    delay_minutes = params[:delay_minutes].to_i.clamp(1, AutomationRule::MAX_SCHEDULED_MESSAGE_DELAY_MINUTES)
-    scheduled_at = delay_minutes.minutes.from_now
+    marketing = params[:marketing].to_s == 'true'
+    return if marketing && @conversation.contact.marketing_opt_out?
 
-    scheduled_message = @conversation.scheduled_messages.new(
-      account: @account,
-      inbox: @conversation.inbox,
-      author: scheduled_message_author,
-      content: params[:content],
-      scheduled_at: scheduled_at,
-      status: :pending,
-      template_params: params[:template_params] || {}
-    )
-
+    scheduled_message = build_scheduled_message(params, marketing)
     blob = scheduled_message_attachment_blob(params[:blob_id])
     scheduled_message.attachment.attach(blob) if blob.present?
 
@@ -198,6 +189,26 @@ class ActionService
   end
 
   private
+
+  def build_scheduled_message(params, marketing)
+    delay_minutes = params[:delay_minutes].to_i.clamp(1, AutomationRule::MAX_SCHEDULED_MESSAGE_DELAY_MINUTES)
+
+    @conversation.scheduled_messages.new(
+      account: @account,
+      inbox: @conversation.inbox,
+      author: scheduled_message_author,
+      content: params[:content],
+      scheduled_at: delay_minutes.minutes.from_now,
+      status: :pending,
+      template_params: params[:template_params] || {},
+      marketing: marketing,
+      watched_stage: params[:cancel_on_stage_exit].to_s == 'true' ? scheduled_message_watched_stage : nil
+    )
+  end
+
+  # Only an automation knows which stage it was triggered for
+  # (AutomationRules::ActionService).
+  def scheduled_message_watched_stage; end
 
   def last_responding_agent_id
     @conversation.messages.outgoing.where(sender_type: 'User', private: false).last&.sender_id

@@ -25,6 +25,8 @@ class ScheduledMessages::SendScheduledMessageJob < ApplicationJob
   def send_if_ready(scheduled_message)
     return unless scheduled_message.pending?
     return unless scheduled_message.due_for_sending?
+    return scheduled_message.cancel_for_left_stage! if scheduled_message.left_watched_stage?
+    return fail_for_marketing_opt_out(scheduled_message) if marketing_opted_out?(scheduled_message)
     return fail_for_unusable_number(scheduled_message) if number_block_message(scheduled_message)
 
     message = send_message(scheduled_message)
@@ -53,6 +55,17 @@ class ScheduledMessages::SendScheduledMessageJob < ApplicationJob
     return true unless scheduled_message.author.is_a?(AutomationRule)
 
     scheduled_message.conversation.requires_whatsapp_template?
+  end
+
+  # A marketing message whose contact opted out after it was scheduled.
+  def marketing_opted_out?(scheduled_message)
+    scheduled_message.marketing? && scheduled_message.conversation.contact.marketing_opt_out?
+  end
+
+  def fail_for_marketing_opt_out(scheduled_message)
+    reason = I18n.with_locale(scheduled_message.account.locale) { I18n.t('scheduled_messages.marketing_opt_out') }
+    scheduled_message.update!(status: :failed, failure_reason: reason)
+    dispatch_event(scheduled_message)
   end
 
   def number_block_message(scheduled_message)
