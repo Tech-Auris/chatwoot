@@ -2,11 +2,13 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
+import { MIN_PASSWORD_LENGTH } from 'shared/helpers/Validators';
 
 const props = defineProps({
   password: { type: String, default: '' },
+  // Shown under the field inside a form, instead of a floating popover.
+  inline: { type: Boolean, default: false },
 });
-const MIN_PASSWORD_LENGTH = 6;
 const SPECIAL_CHAR_REGEX = /[!@#$%^&*()_+\-=[\]{}|'"/\\.,`<>:;?~]/;
 
 const { t } = useI18n();
@@ -47,9 +49,17 @@ const requirements = computed(() => {
 
 <template>
   <div
-    class="absolute top-0 z-50 w-64 text-xs rounded-lg px-4 py-3 bg-white dark:bg-n-solid-3 shadow-lg outline outline-1 outline-n-weak start-full ms-4"
+    class="text-xs"
+    :class="
+      inline
+        ? ''
+        : 'absolute top-0 z-50 w-64 rounded-lg px-4 py-3 bg-white dark:bg-n-solid-3 shadow-lg outline outline-1 outline-n-weak start-full ms-4'
+    "
   >
-    <ul role="list" class="space-y-1.5">
+    <ul
+      role="list"
+      :class="inline ? 'grid grid-cols-2 gap-x-4 gap-y-1' : 'space-y-1.5'"
+    >
       <li
         v-for="item in requirements"
         :key="item.id"

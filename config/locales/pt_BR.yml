@@ -98,6 +98,8 @@ pt_BR:
     mfa_sign_in_required: Sua conta exige autenticação em dois fatores. Entre para continuar.
     inbox_deletetion_response: Seu pedido de exclusão da caixa de entrada será processado dentro de algum tempo.
   errors:
+    agents:
+      password_not_editable: A senha deste usuário não pode ser alterada por aqui
     mcp:
       terms_required: Aceite o termo para ligar o assistente de IA (MCP)
       oauth_not_allowed: O assistente de IA (MCP) é só para administradores e gerentes de uma conta em que ele esteja ligado, ou para super admins da Auris
