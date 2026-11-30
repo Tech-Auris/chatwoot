@@ -23,10 +23,21 @@ RSpec.describe Flows::GraphValidator do
     expect(errors).to include('cycle_without_wait', 'missing_edge', 'invalid_url')
   end
 
-  it 'warns on unreachable blocks and on the default flow without the Secretária' do
-    flow.system_key = Flow::DEFAULT_ATTENDANCE
+  it 'warns on unreachable blocks' do
     _, warnings = issues([{ id: 'e', type: 'end' }, { id: 'x', type: 'end' }], [%w[start out e]])
-    expect(warnings).to include('unreachable', 'default_flow_without_secretary')
+    expect(warnings).to include('unreachable')
+  end
+
+  it 'refuses a scheduled trigger without an audience and an event the Automations would refuse' do
+    flow.trigger = flow.trigger.merge('type' => 'scheduled', 'schedule' => { 'time' => '09:00', 'days' => [1] })
+    errors, = issues([{ id: 'e', type: 'end' }], [%w[start out e]])
+    expect(errors).to include('invalid_trigger')
+
+    flow.trigger = flow.trigger.merge('type' => 'event', 'event' => { 'event_name' => 'conversation_created',
+                                                                      'conditions' => [{ 'attribute_key' => 'nope', 'filter_operator' => 'equal_to',
+                                                                                         'values' => ['x'], 'query_operator' => nil }] })
+    errors, = issues([{ id: 'e', type: 'end' }], [%w[start out e]])
+    expect(errors).to include('invalid_trigger')
   end
 
   it 'refuses waits longer than 30 days' do

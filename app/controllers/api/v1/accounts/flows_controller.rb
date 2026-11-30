@@ -1,11 +1,12 @@
 class Api::V1::Accounts::FlowsController < Api::V1::Accounts::BaseController
   before_action :ensure_flow_builder
-  before_action :fetch_flow, except: %i[index create import templates]
+  before_action :fetch_flow, except: %i[index create import templates migrate_automations]
   before_action -> { authorize(@flow || Flow) }
 
   def index
     render json: { payload: Flows::Serializer.flows(Current.account.flows.kept.includes(:published_version, :created_by, :updated_by)
-                                                          .order(Arel.sql('system_key IS NULL'), updated_at: :desc).to_a) }
+                                                          .order(updated_at: :desc).to_a),
+                   automations_to_migrate: Current.account.automation_rules.standalone.count }
   end
 
   def templates
@@ -56,6 +57,11 @@ class Api::V1::Accounts::FlowsController < Api::V1::Accounts::BaseController
     render json: { flow: Flows::Serializer.flow(flow, full: true), unresolved: unresolved }
   rescue ArgumentError => e
     render json: { error: e.message }, status: :unprocessable_entity
+  end
+
+  # Brings the account's Automations into Fluxos (Flows::AutomationMigrator).
+  def migrate_automations
+    render json: Flows::AutomationMigrator.new(Current.account, user: Current.user).perform
   end
 
   def export
@@ -139,17 +145,8 @@ class Api::V1::Accounts::FlowsController < Api::V1::Accounts::BaseController
     render json: Flows::Serializer.flow(@flow.reload, full: true)
   end
 
-  # Pausing the default flow is the safety valve: the conversations parked on the Secretária end too
-  # (without touching the AI), so the account is back to having no flow at all.
   def after_status_change
-    return unless @flow.saved_change_to_status?
-
-    ensure_test_label if @flow.testing?
-    return unless @flow.paused? && @flow.system?
-
-    @flow.executions.unfinished.where(waiting_for: 'secretary').find_each do |execution|
-      Flows::FinishService.new(execution, :flow_stopped).perform
-    end
+    ensure_test_label if @flow.saved_change_to_status? && @flow.testing?
   end
 
   def stop_all(reason)

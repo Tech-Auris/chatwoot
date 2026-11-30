@@ -4,6 +4,7 @@
 # reply that is not one of them follows "Outra resposta" (`invalid`).
 class Flows::Nodes::TemplateNode < Flows::Nodes::BaseNode
   def enter
+    runner.take_over!(node)
     cloud? ? send_template : send_text_version
     wait_for_reply
   end

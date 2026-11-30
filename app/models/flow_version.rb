@@ -2,6 +2,26 @@
 # started on to the end, so editing and publishing never changes a conversation
 # already inside the flow. `test` versions come from the editor's "Testar" and
 # are never the flow's published version.
+# == Schema Information
+#
+# Table name: flow_versions
+#
+#  id              :bigint           not null, primary key
+#  graph           :jsonb            not null
+#  number          :integer          not null
+#  published_at    :datetime
+#  settings        :jsonb            not null
+#  test            :boolean          default(FALSE), not null
+#  trigger         :jsonb            not null
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  flow_id         :bigint           not null
+#  published_by_id :bigint
+#
+# Indexes
+#
+#  index_flow_versions_on_flow_id  (flow_id)
+#
 class FlowVersion < ApplicationRecord
   belongs_to :flow
   belongs_to :published_by, class_name: 'User', optional: true

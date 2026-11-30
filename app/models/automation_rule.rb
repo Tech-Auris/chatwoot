@@ -38,6 +38,9 @@ class AutomationRule < ApplicationRecord
   APPOINTMENT_UPCOMING_EVENT = 'appointment_upcoming'.freeze
 
   belongs_to :account
+  # Set on the hidden rule that is a flow's "Evento" trigger (Flows::TriggerRuleSync); such a rule is not
+  # listed in the Automations and its only action starts the flow.
+  belongs_to :flow, optional: true
   has_many :scheduled_messages, as: :author, dependent: :nullify
   has_many :pending_executions, class_name: 'AutomationRulePendingExecution', dependent: :delete_all
   has_many_attached :files
@@ -60,6 +63,7 @@ class AutomationRule < ApplicationRecord
   after_update :discard_stale_pending_executions, if: :execution_config_changed?
 
   scope :active, -> { where(active: true) }
+  scope :standalone, -> { where(flow_id: nil) }
 
   def conditions_attributes
     %w[content email country_code status message_type browser_language assignee_id team_id referer city company company_name inbox_id

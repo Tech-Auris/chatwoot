@@ -21,13 +21,15 @@ RSpec.describe Flows::StartService do
     AutomationRules::ConditionsFilterService.new(rule, conversation.reload).perform
   end
 
-  it '"Em fluxo" is true while a flow conducts the conversation and false parked on the Secretária' do
-    expect(in_flow?('true')).to be(false)
+  it '"Em fluxo" is true only while a run holds the conversation' do
     described_class.new(flow: flow, conversation: conversation, started_by: :manual).perform
+    expect(in_flow?('true')).to be(false)
+
+    run_flow_jobs
     expect(in_flow?('true')).to be(true)
     expect(in_flow?('false')).to be(false)
 
-    conversation.active_flow_execution.update!(status: :waiting, waiting_for: 'secretary')
+    conversation.flow_executions.last.update!(takeover: false, waiting_for: 'secretary')
     expect(in_flow?('false')).to be(true)
   end
 

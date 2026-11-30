@@ -193,7 +193,7 @@ class AutomationRules::ConditionsFilterService < FilterService
     wanted = !wanted if query_hash['filter_operator'] == 'not_equal_to'
     statuses = FlowExecution::UNFINISHED_STATUSES.map { |status| FlowExecution.statuses[status] }.join(', ')
     "#{wanted ? '' : 'NOT '}EXISTS (SELECT 1 FROM flow_executions WHERE flow_executions.conversation_id = conversations.id " \
-      "AND flow_executions.status IN (#{statuses}) AND flow_executions.waiting_for IS DISTINCT FROM 'secretary') " \
+      "AND flow_executions.status IN (#{statuses}) AND flow_executions.takeover) " \
       "#{query_hash['query_operator']} "
   end
 

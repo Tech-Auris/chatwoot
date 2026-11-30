@@ -521,7 +521,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_200000) do
     t.boolean "active", default: true, null: false
     t.integer "execution_delay"
     t.string "execution_delay_trigger"
+    t.bigint "flow_id"
     t.index ["account_id"], name: "index_automation_rules_on_account_id"
+    t.index ["flow_id"], name: "index_automation_rules_on_flow_id"
   end
 
   create_table "calls", force: :cascade do |t|
@@ -1225,7 +1227,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_200000) do
   create_table "flow_execution_events", force: :cascade do |t|
     t.bigint "flow_execution_id", null: false
     t.bigint "account_id", null: false
-    t.bigint "conversation_id", null: false
+    t.bigint "conversation_id"
     t.string "node_id"
     t.string "node_type"
     t.string "kind", null: false
@@ -1239,8 +1241,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_200000) do
     t.bigint "account_id", null: false
     t.bigint "flow_id", null: false
     t.bigint "flow_version_id", null: false
-    t.bigint "conversation_id", null: false
-    t.bigint "contact_id", null: false
+    t.bigint "conversation_id"
+    t.bigint "contact_id"
     t.integer "status", default: 0, null: false
     t.string "current_node_id"
     t.string "waiting_for"
@@ -1248,11 +1250,11 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_200000) do
     t.datetime "reminder_due_at"
     t.integer "attempts", default: 0, null: false
     t.jsonb "context", default: {}, null: false
+    t.boolean "takeover", default: false, null: false
     t.boolean "ai_enabled_before", default: true, null: false
     t.bigint "last_message_id"
     t.string "started_by", null: false
     t.string "ended_reason"
-    t.bigint "replaced_by_id"
     t.datetime "started_at", null: false
     t.datetime "ended_at"
     t.datetime "created_at", null: false
@@ -1260,7 +1262,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_200000) do
     t.index ["account_id"], name: "index_flow_executions_on_account_id"
     t.index ["contact_id", "flow_id", "started_at"], name: "index_flow_executions_on_contact_id_and_flow_id_and_started_at"
     t.index ["conversation_id", "started_at"], name: "index_flow_executions_on_conversation_id_and_started_at"
-    t.index ["conversation_id"], name: "uniq_flow_executions_active_conversation", unique: true, where: "(status = ANY (ARRAY[0, 1, 2]))"
+    t.index ["conversation_id"], name: "uniq_flow_executions_takeover_conversation", unique: true, where: "(takeover AND (status = ANY (ARRAY[0, 1, 2])))"
     t.index ["flow_id", "status"], name: "index_flow_executions_on_flow_id_and_status"
     t.index ["flow_version_id"], name: "index_flow_executions_on_flow_version_id"
     t.index ["status", "due_at"], name: "index_flow_executions_on_status_and_due_at"
@@ -1293,16 +1295,16 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_200000) do
     t.bigint "published_version_id"
     t.bigint "created_by_id"
     t.bigint "updated_by_id"
-    t.integer "priority", default: 0, null: false
-    t.string "system_key"
+    t.string "webhook_token"
+    t.datetime "last_scheduled_at"
     t.integer "lock_version", default: 0, null: false
     t.datetime "activated_at"
     t.datetime "draft_updated_at"
     t.datetime "deleted_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["account_id", "system_key"], name: "index_flows_on_account_id_and_system_key", unique: true, where: "(system_key IS NOT NULL)"
     t.index ["account_id"], name: "index_flows_on_account_id"
+    t.index ["webhook_token"], name: "index_flows_on_webhook_token", unique: true
   end
 
   create_table "folders", force: :cascade do |t|

@@ -52,59 +52,32 @@ RSpec.describe Flows::Runner do
     conversation.flow_executions.order(:id).last
   end
 
-  describe 'default "Atendimento" flow' do
-    it 'is seeded once, published and active' do
-      account.disable_features!('flow_builder')
-      enable_flow_builder(account)
-
-      flows = account.flows.where(system_key: Flow::DEFAULT_ATTENDANCE)
-      expect(flows.count).to eq(1)
-      expect(flows.first).to be_active
-      expect(flows.first.published_version.number).to eq(1)
-    end
-
-    it 'keeps today\'s behaviour: the Secretária gets the first message with the AI on and nothing else happens' do
-      webhook_states = []
-      allow(Rails.configuration.dispatcher.async_dispatcher).to receive(:dispatch).and_wrap_original do |original, name, *args|
-        webhook_states << conversation.reload.ai_enabled if name == Events::Types::MESSAGE_CREATED
-        original.call(name, *args)
-      end
-
+  describe 'the attendance stays with the Secretária' do
+    it 'does nothing to a conversation when no flow matches' do
       expect { patient_says('Oi') }.not_to have_enqueued_job(Flows::RunJob)
 
-      expect(webhook_states).to eq([true])
-      expect(conversation.reload.ai_enabled).to be(true)
-      expect(execution).to have_attributes(status: 'waiting', waiting_for: 'secretary', current_node_id: 'n_secretary')
-      expect(conversation.messages.activity).to be_empty
-      expect(execution.events.pluck(:kind)).to include('secretary_direct')
-    end
-
-    it 'does not start in an inbox the Secretária does not serve' do
-      inbox.update!(secretary_enabled: false)
-      patient_says('Oi')
-
       expect(conversation.flow_executions).to be_empty
-    end
-
-    it 'does not turn the AI on for a contact with the AI off, and creates nothing' do
-      conversation.update!(ai_enabled: false)
-      patient_says('Oi')
-
-      expect(conversation.flow_executions).to be_empty
-      expect(conversation.reload.ai_enabled).to be(false)
-    end
-
-    it 'paused: conversations parked on the Secretária end untouched and new ones behave as without flows' do
-      patient_says('Oi')
-      default_flow = account.flows.find_by(system_key: Flow::DEFAULT_ATTENDANCE)
-      default_flow.update!(status: :paused)
-      Flows::FinishService.new(execution, :flow_stopped).perform
-
-      expect(execution).to have_attributes(status: 'stopped', ended_reason: 'flow_stopped')
       expect(conversation.reload.ai_enabled).to be(true)
+    end
+
+    it 'runs background flows without taking the conversation over, several at a time' do
+      2.times do |index|
+        published_flow(account: account, trigger: clinic_trigger,
+                       nodes: [{ id: 'n_crm', type: 'crm_action', data: { actions: [{ action_name: 'add_label', action_params: ["l#{index}"] }] } },
+                               { id: 'n_end', type: 'end' }],
+                       edges: [%w[start out n_crm], %w[n_crm out n_end]])
+      end
+      patient_says('Oi')
+      run_flow_jobs
+
+      expect(conversation.flow_executions.pluck(:ended_reason, :takeover)).to eq([['closed', false], ['closed', false]])
+      expect(conversation.reload.label_list).to contain_exactly('l0', 'l1')
+      expect(conversation.ai_enabled).to be(true)
+      expect(conversation.messages.activity.where("content LIKE '%IA%'")).to be_empty
     end
 
     it 'never runs in WhatsApp groups' do
+      published_flow(account: account, nodes: menu_nodes, edges: menu_edges, trigger: clinic_trigger)
       conversation.update!(group_type: :group)
       patient_says('Oi')
 
@@ -115,7 +88,7 @@ RSpec.describe Flows::Runner do
   describe 'a clinic flow that starts with a menu' do
     let!(:flow) { published_flow(account: account, nodes: menu_nodes, edges: menu_edges, trigger: clinic_trigger) }
 
-    it 'wins over the default flow and turns the AI off before the message webhook is enqueued' do
+    it 'takes the conversation over and turns the AI off before the message webhook is enqueued' do
       webhook_states = []
       allow(Rails.configuration.dispatcher.async_dispatcher).to receive(:dispatch).and_wrap_original do |original, name, *args|
         webhook_states << conversation.reload.ai_enabled if name == Events::Types::MESSAGE_CREATED && args.last[:message].incoming?
@@ -125,8 +98,7 @@ RSpec.describe Flows::Runner do
       patient_says('Oi')
 
       expect(webhook_states).to eq([false])
-      expect(execution.flow).to eq(flow)
-      expect(execution.ai_enabled_before).to be(true)
+      expect(execution).to have_attributes(flow: flow, takeover: true, ai_enabled_before: true)
     end
 
     it 'sends a numbered menu, recognizes the reply and hands to the Secretária with the AI on' do
@@ -177,13 +149,16 @@ RSpec.describe Flows::Runner do
       expect(flow_messages.count { |message| message.content == 'Vou te passar para a recepção' }).to eq(1)
     end
 
-    it 'ignores another trigger while in progress and logs it' do
+    it 'does not let a second run take the conversation over while one holds it' do
       patient_says('Oi')
       run_flow_jobs
+      holder = execution
       Flows::StartService.new(flow: flow, conversation: conversation, started_by: :manual).perform
+      run_flow_jobs
 
-      expect(conversation.flow_executions.count).to eq(1)
-      expect(execution.events.pluck(:kind)).to include('start_ignored')
+      expect(execution.reload.ended_reason).to eq('busy')
+      expect(holder.reload).to be_waiting
+      expect(holder.events.pluck(:kind)).to include('start_ignored')
     end
 
     it 'ends when an agent answers, keeps the AI off and sends nothing else' do
@@ -295,17 +270,23 @@ RSpec.describe Flows::Runner do
       expect(conversation.reload.ai_enabled).to be(true)
     end
 
-    it 'is replaced by an automation "Iniciar fluxo"; ending the new flow turns the AI back on' do
-      confirmation = published_flow(account: account, trigger: { type: 'manual' },
-                                    nodes: [{ id: 'n_end', type: 'end', data: { message: 'Até logo' } }], edges: [%w[start out n_end]])
+    it 'gave the conversation back: another flow can take it over and, when it ends, the Secretária has it again' do
       parked = execution
+      expect(parked.takeover).to be(false)
+      confirmation = published_flow(account: account, trigger: { type: 'manual' },
+                                    nodes: [{ id: 'n_q', type: 'question', data: { content: 'Confirma?', target: { type: 'contact_name' } } },
+                                            { id: 'n_end', type: 'end', data: { message: 'Até logo' } }],
+                                    edges: [%w[start out n_q], %w[n_q answered n_end], %w[n_q invalid n_end]])
       rule = create(:automation_rule, account: account, event_name: 'conversation_updated',
                                       actions: [{ action_name: 'start_flow', action_params: [confirmation.id] }])
       AutomationRules::ActionService.new(rule, account, conversation).perform
+      run_flow_jobs
 
-      expect(parked.reload).to have_attributes(ended_reason: 'replaced', replaced_by_id: execution.id)
+      expect(execution).to have_attributes(flow_id: confirmation.id, takeover: true)
       expect(conversation.reload.ai_enabled).to be(false)
+      expect(parked.reload).to be_waiting
 
+      patient_says('Ana Souza')
       run_flow_jobs
 
       expect(execution.reload.ended_reason).to eq('closed')

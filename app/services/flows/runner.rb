@@ -10,7 +10,7 @@
 # The run claims the execution by moving it to `executing` under its row lock;
 # every later state write is guarded on still being `executing`, so a listener
 # ending the execution meanwhile (human replied, resolved…) wins and the run
-# stops without sending anything else. Outside the Secretária block the flow
+# stops without sending anything else. A run that took over the conversation
 # never sends a message with the AI on.
 class Flows::Runner
   MAX_STEPS = 50
@@ -27,6 +27,7 @@ class Flows::Runner
 
   class Aborted < StandardError; end
   class AiTurnedOn < StandardError; end
+  class Busy < StandardError; end
 
   attr_reader :execution
 
@@ -56,6 +57,8 @@ class Flows::Runner
     nil
   rescue AiTurnedOn
     finish(:ai_enabled_elsewhere)
+  rescue Busy
+    finish(:busy)
   rescue StandardError => e
     ChatwootExceptionTracker.new(e, account: execution.account).capture_exception
     fail_with_note(:error)
@@ -74,7 +77,9 @@ class Flows::Runner
   # options: private, content_type, content_attributes, attachments, template_params.
   def send_message(node, content:, **options) # rubocop:disable Metrics/AbcSize
     raise Aborted unless still_ours?
-    raise AiTurnedOn if !options[:private] && conversation.reload.ai_status_enabled?
+
+    ensure_conversation!(node.dig('data', 'inbox_id'))
+    raise AiTurnedOn if execution.takeover? && !options[:private] && conversation.reload.ai_status_enabled?
 
     attributes = { flow_execution_id: execution.id, flow_node_id: node['id'], flow_name: flow.name,
                    flow_node_name: node.dig('data', 'name').presence }.merge(options[:content_attributes] || {}).compact
@@ -88,7 +93,53 @@ class Flows::Runner
     conversation.reload.set_ai_status!(enabled)
   end
 
+  # Holds the conversation (AI off) to talk to the patient and wait for the answer. Only one run
+  # holds a conversation: when another one does, this run ends (Busy).
+  def take_over!(node) # rubocop:disable Metrics/AbcSize
+    ensure_conversation!(node.dig('data', 'inbox_id'))
+    return if execution.takeover?
+
+    holder = conversation.flow_executions.unfinished.where.not(id: execution.id).find_by(takeover: true)
+    busy!(holder) if holder
+    execution.assign_attributes(takeover: true, ai_enabled_before: conversation.reload.ai_status_enabled?)
+    # A savepoint, so a run racing for the same conversation (unique index) doesn't abort an outer transaction.
+    FlowExecution.transaction(requires_new: true) { save_state! }
+    execution.log!('ai_disabled', node: node) if execution.ai_enabled_before?
+    turn_ai(false)
+  rescue ActiveRecord::RecordNotUnique
+    execution.takeover = false
+    busy!(conversation.flow_executions.unfinished.find_by(takeover: true))
+  end
+
+  def busy!(holder)
+    holder&.log!('start_ignored', flow_name: flow.name, reason: 'busy')
+    raise Busy
+  end
+
+  # The Secretária takes the conversation back (she turned the AI on): the run no longer holds it.
+  def release_conversation!
+    execution.takeover = false
+    save_state!
+  end
+
+  # A run started for a contact (pipeline, scheduled, webhook) gets the contact's latest conversation,
+  # or a new one in the given inbox (or the flow's default inbox), the first time it needs one.
+  def ensure_conversation!(inbox_id = nil, open: true)
+    return conversation if conversation
+    raise ArgumentError, 'flow run without contact' if execution.contact.nil?
+
+    found = execution.contact.conversations.order(last_activity_at: :desc, id: :desc).first
+    found ||= Flows::ConversationOpener.new(execution.contact, inbox_id.presence || settings['default_inbox_id']).perform if open
+    return if found.nil?
+
+    execution.conversation = found
+    save_state!
+    found
+  end
+
   def typing_on
+    return if conversation.nil?
+
     channel = conversation.inbox.channel
     channel.toggle_typing_status(Events::Types::CONVERSATION_TYPING_ON, conversation: conversation) if channel.respond_to?(:toggle_typing_status)
   rescue StandardError
@@ -197,7 +248,7 @@ class Flows::Runner
 
   def unconnected(handle)
     case handle
-    when 'no_reply', 'replied' then fallback_result(settings.dig('no_reply', 'fallback'), :no_reply)
+    when 'no_reply' then fallback_result(settings.dig('no_reply', 'fallback'), :no_reply)
     when 'transferred' then Flows::Result.finish(:secretary_transferred)
     else Flows::Result.finish(:error)
     end
@@ -235,6 +286,8 @@ class Flows::Runner
   end
 
   def fail_with_note(reason)
+    return finish(reason) if conversation.nil?
+
     note = I18n.t('flows.notes.error', flow_name: flow.name, locale: locale)
     Messages::MessageBuilder.new(nil, conversation, content: note, private: true,
                                                     content_attributes: { flow_execution_id: execution.id }).perform
@@ -244,6 +297,8 @@ class Flows::Runner
   end
 
   def unread_message
+    return if conversation.nil?
+
     scope = conversation.messages.incoming.where(private: false)
     scope = scope.where('id > ?', execution.last_message_id) if execution.last_message_id
     scope.order(:id).detect { |message| !message.reaction? }
@@ -292,7 +347,8 @@ class Flows::Runner
 
   # Writes the in-memory state only while this run still owns the execution.
   def save_state!(status: nil)
-    attributes = execution.attributes.slice('current_node_id', 'waiting_for', 'due_at', 'reminder_due_at', 'context', 'last_message_id')
+    attributes = execution.attributes.slice('current_node_id', 'waiting_for', 'due_at', 'reminder_due_at', 'context', 'last_message_id',
+                                            'takeover', 'ai_enabled_before', 'conversation_id')
     attributes['status'] = FlowExecution.statuses.fetch(status.to_s) if status
     attributes['updated_at'] = Time.current
     updated = FlowExecution.where(id: execution.id, status: FlowExecution.statuses[:executing]).update_all(attributes) # rubocop:disable Rails/SkipsModelValidations
@@ -306,7 +362,7 @@ class Flows::Runner
   end
 
   def broadcast
-    Flows::Broadcast.perform(conversation)
+    Flows::Broadcast.perform(conversation) if conversation && execution.takeover?
   end
 
   def locale

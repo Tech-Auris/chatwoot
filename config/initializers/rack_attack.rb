@@ -102,6 +102,11 @@ class Rack::Attack
 
   throttle('req/ip', limit: ->(_req) { ApiRateLimits.per_ip }, period: 1.minute, &:ip)
 
+  # Flow "Webhook de entrada" URLs start runs; a leaked token must not flood an account.
+  throttle('webhooks/flows/token', limit: 120, period: 1.minute) do |req|
+    req.path.split('/').last if req.post? && req.path.start_with?('/webhooks/flows/')
+  end
+
   # The same API token can't dodge the IP limit by spreading over many IPs.
   throttle('req/api_token', limit: ->(_req) { ApiRateLimits.per_token }, period: 1.minute, &:api_access_token)
 

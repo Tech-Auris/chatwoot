@@ -27,6 +27,8 @@ module Flows::Text
 
   def drops(execution)
     conversation = execution.conversation
+    return { 'contact' => ContactDrop.new(execution.contact), 'trigger' => execution.context['trigger'] || {} } if conversation.nil?
+
     {
       'contact' => ContactDrop.new(conversation.contact),
       'agent' => UserDrop.new(conversation.assignee),
@@ -34,7 +36,8 @@ module Flows::Text
       'inbox' => InboxDrop.new(conversation.inbox),
       'account' => AccountDrop.new(conversation.account),
       'appointment' => AppointmentDrop.new(conversation),
-      'flow' => { 'answers' => execution.answers }
+      'flow' => { 'answers' => execution.answers },
+      'trigger' => execution.context['trigger'] || {}
     }
   end
 end

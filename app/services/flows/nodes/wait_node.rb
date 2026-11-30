@@ -16,10 +16,13 @@ class Flows::Nodes::WaitNode < Flows::Nodes::BaseNode
     continue('timeout')
   end
 
+  # Unconnected, a reply ends a run that holds the conversation through the no-reply fallback (the
+  # patient must not be left alone with the AI off); a background run keeps waiting.
   def on_reply(_message)
     return continue('replied') if connected?('replied')
+    return runner.fallback_result(settings.dig('no_reply', 'fallback'), :no_reply) if execution.takeover?
 
-    runner.fallback_result(settings.dig('no_reply', 'fallback'), :no_reply)
+    Flows::Result.wait(:time, due_at: execution.due_at)
   end
 
   private

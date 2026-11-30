@@ -22,15 +22,24 @@ RSpec.describe 'Flows API', type: :request do
     expect(response).to have_http_status(:forbidden)
   end
 
-  it 'lists the default flow first and refuses to delete it' do
-    create(:flow, account: account, name: 'Triagem')
+  it 'lists the flows with the automations still to bring in, and deletes softly' do
+    flow = create(:flow, account: account, name: 'Triagem')
+    create(:automation_rule, account: account)
     get base, headers: headers, as: :json
 
-    expect(json['payload'].first).to include('system_key' => 'default_attendance', 'status' => 'active', 'nodes_count' => 1)
-    default_id = json['payload'].first['id']
-    delete "#{base}/#{default_id}", headers: headers, as: :json
-    expect(response).to have_http_status(:unauthorized)
-    expect(account.flows.kept.find(default_id)).to be_present
+    expect(json['payload'].pluck('name')).to eq(['Triagem'])
+    expect(json['automations_to_migrate']).to eq(1)
+    delete "#{base}/#{flow.id}", headers: headers, as: :json
+    expect(flow.reload.deleted_at).to be_present
+  end
+
+  it 'brings the automations into flows' do
+    create(:automation_rule, account: account, name: 'Etiqueta VIP', event_name: 'conversation_created',
+                             actions: [{ action_name: 'add_label', action_params: ['vip'] }])
+    post "#{base}/migrate_automations", headers: headers, as: :json
+
+    expect(json['migrated'].pluck('name')).to eq(['Etiqueta VIP'])
+    expect(account.automation_rules.standalone).to be_empty
   end
 
   it 'creates from a template, saves the draft with lock_version and detects conflicts' do

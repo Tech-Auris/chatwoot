@@ -18,6 +18,7 @@ class Flows::Nodes::QuestionNode < Flows::Nodes::BaseNode
   private
 
   def ask
+    runner.take_over!(node)
     send_text(data['content'])
     wait_for_reply
   end

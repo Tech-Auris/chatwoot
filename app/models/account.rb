@@ -373,10 +373,12 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   # The QR Code connections learn the switch on their next setup; re-send it
   # now so turning groups on or off in Super Admin takes effect right away.
-  # Turning the flow builder on seeds the default "Atendimento" flow (idempotent); turning it off
-  # ends the conversations still inside a flow (the default flow is kept, only idle).
+  # Flows reuse the delayed automations for their "Evento" waits, so the flow builder brings them on;
+  # turning it off ends every run in progress.
   def flow_builder_toggled
-    feature_flow_builder? ? Flows::DefaultAttendanceSeeder.new(self).perform : Flows::DisableAccountJob.perform_later(self)
+    return Flows::DisableAccountJob.perform_later(self) unless feature_flow_builder?
+
+    enable_features!('delayed_automations') unless feature_delayed_automations?
   end
 
   def push_whatsapp_groups_to_baileys

@@ -6,6 +6,7 @@
 # flow follows "Quando a Secretária transferir" or, unconnected, ends untouched.
 class Flows::Nodes::SecretaryNode < Flows::Nodes::BaseNode
   def enter
+    runner.ensure_conversation!
     send_text(data['message']) if data['message'].present?
     send_note(data['note'])
 
@@ -13,6 +14,7 @@ class Flows::Nodes::SecretaryNode < Flows::Nodes::BaseNode
     return unavailable(reason) if reason
 
     runner.turn_ai(true)
+    runner.release_conversation!
     log('secretary_entered')
     Flows::Result.wait(:secretary)
   end

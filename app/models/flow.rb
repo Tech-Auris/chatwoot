@@ -2,11 +2,40 @@
 # (`draft_graph`, `trigger`, `settings`) is what the editor changes; publishing
 # freezes it into an immutable FlowVersion, which is what conversations run
 # (FlowExecution). See Flows::Runner for the engine.
+# == Schema Information
+#
+# Table name: flows
+#
+#  id                   :bigint           not null, primary key
+#  activated_at         :datetime
+#  deleted_at           :datetime
+#  description          :text
+#  draft_graph          :jsonb            not null
+#  draft_updated_at     :datetime
+#  last_scheduled_at    :datetime
+#  lock_version         :integer          default(0), not null
+#  name                 :string           not null
+#  secrets              :text
+#  settings             :jsonb            not null
+#  status               :integer          default("draft"), not null
+#  trigger              :jsonb            not null
+#  webhook_token        :string
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  account_id           :bigint           not null
+#  created_by_id        :bigint
+#  published_version_id :bigint
+#  updated_by_id        :bigint
+#
+# Indexes
+#
+#  index_flows_on_account_id     (account_id)
+#  index_flows_on_webhook_token  (webhook_token) UNIQUE
+#
 class Flow < ApplicationRecord
   include Auditable
   auditable except: %i[draft_graph draft_updated_at lock_version secrets published_version_id], label: ->(record) { record.name }
 
-  DEFAULT_ATTENDANCE = 'default_attendance'.freeze
   TEST_LABEL = 'teste-fluxo'.freeze
   MAX_NODES = 150
   SECRET_MASK = '••••'.freeze
@@ -22,10 +51,14 @@ class Flow < ApplicationRecord
   }.freeze
 
   DEFAULT_TRIGGER = {
-    'type' => 'conversation_started', 'inbox_scope' => 'selected', 'inbox_ids' => [], 'audience' => 'all',
+    'type' => 'manual', 'inbox_scope' => 'selected', 'inbox_ids' => [], 'audience' => 'all',
     'exclude' => { 'label_ids' => [], 'funnel_stage_ids' => [], 'pipeline_stage_ids' => [], 'human_assigned' => false },
-    'keywords' => [], 'keyword_match' => 'contains', 'keyword_scope' => 'first_message', 'cooldown_minutes' => nil
+    'keywords' => [], 'keyword_match' => 'contains', 'keyword_scope' => 'first_message', 'cooldown_minutes' => nil,
+    'event' => { 'event_name' => 'conversation_created', 'conditions' => [], 'execution_delay' => nil, 'execution_delay_trigger' => nil },
+    'schedule' => { 'time' => '09:00', 'days' => [1, 2, 3, 4, 5], 'label_ids' => [], 'funnel_stage_ids' => [], 'pipeline_stage_ids' => [] },
+    'pipeline_stage_ids' => []
   }.freeze
+  TRIGGER_TYPES = %w[conversation_started keyword event pipeline_stage scheduled webhook manual].freeze
 
   belongs_to :account
   belongs_to :published_version, class_name: 'FlowVersion', optional: true
@@ -33,7 +66,11 @@ class Flow < ApplicationRecord
   belongs_to :updated_by, class_name: 'User', optional: true
   has_many :versions, class_name: 'FlowVersion', dependent: :destroy
   has_many :executions, class_name: 'FlowExecution', dependent: :destroy
+  # The "Evento" trigger: a hidden automation rule (event, conditions, wait) whose only action starts
+  # this flow, so events run through the Automations engine (AutomationRuleListener, delayed waits).
+  has_one :trigger_rule, class_name: 'AutomationRule', dependent: :destroy
   has_many_attached :files
+  has_secure_token :webhook_token
 
   encrypts :secrets if Chatwoot.encryption_configured?
 
@@ -49,6 +86,7 @@ class Flow < ApplicationRecord
   before_validation :apply_defaults
   before_save :stamp_activation
   before_save :stamp_draft, if: :draft_graph_changed?
+  after_commit :sync_trigger_rule, on: :update, if: -> { saved_changes.keys.intersect?(%w[status published_version_id deleted_at]) }
 
   scope :kept, -> { where(deleted_at: nil) }
   scope :live, -> { kept.where(status: %i[active testing]) }
@@ -62,10 +100,6 @@ class Flow < ApplicationRecord
       'edges' => [],
       'viewport' => { 'x' => 0, 'y' => 0, 'zoom' => 1 }
     }
-  end
-
-  def system?
-    system_key.present?
   end
 
   def live?
@@ -94,9 +128,8 @@ class Flow < ApplicationRecord
     self.secrets = values.to_json
   end
 
-  # Unfinished executions, split by those the Secretária is conducting.
-  def execution_counts
-    executions.unfinished.group(Arel.sql("waiting_for = 'secretary'")).count
+  def trigger_type
+    trigger['type']
   end
 
   private
@@ -109,6 +142,10 @@ class Flow < ApplicationRecord
 
   def live_needs_published_version
     errors.add(:status, :not_published) if live? && published_version_id.nil?
+  end
+
+  def sync_trigger_rule
+    Flows::TriggerRuleSync.new(self).perform
   end
 
   def stamp_draft

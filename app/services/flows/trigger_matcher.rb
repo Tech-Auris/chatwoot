@@ -1,56 +1,45 @@
-# Picks the flow a patient's message starts, if any (bloco Início):
-#   1. Palavra-chave beats "Contato inicia atendimento";
-#   2. a clinic flow beats the default "Atendimento" with the same trigger;
-#   3. among clinic flows, the one activated first.
-# "Inicia atendimento" is the conversation's first message from the contact or
-# the message that reopens a resolved conversation. With `preempt: true` (the
-# conversation is parked on the Secretária) only keyword flows that listen to
-# any message are considered.
+# The flows a patient's message starts (Início "Contato inicia atendimento" or
+# "Palavra-chave"). Every matching flow starts, like the Automations; only one
+# can take over the conversation (Flows::StartService). "Inicia atendimento" is
+# the conversation's first message from the contact or the message that reopens
+# a resolved conversation. A flow already running on the conversation is not
+# started again.
 class Flows::TriggerMatcher
-  def initialize(conversation, message, preempt: false)
+  MESSAGE_TRIGGERS = %w[conversation_started keyword].freeze
+
+  def initialize(conversation, message)
     @conversation = conversation
     @message = message
-    @preempt = preempt
   end
 
-  def match
-    candidates.select { |flow| matches?(flow) }
-              .min_by { |flow| [keyword?(flow) ? 0 : 1, flow.system? ? 1 : 0, flow.activated_at.to_i, flow.id] }
+  def matches
+    running = @conversation.flow_executions.unfinished.pluck(:flow_id)
+    candidates.reject { |flow| running.include?(flow.id) }.select { |flow| matches?(flow) }.sort_by { |flow| [flow.activated_at.to_i, flow.id] }
   end
 
   private
 
   def candidates
     @conversation.account.flows.live.where.not(published_version_id: nil).includes(:published_version).to_a
+                 .select { |flow| MESSAGE_TRIGGERS.include?(trigger(flow)['type']) }
   end
 
   def trigger(flow)
     flow.published_version.trigger || {}
   end
 
-  def keyword?(flow)
-    trigger(flow)['type'] == 'keyword'
+  def matches?(flow)
+    trigger = trigger(flow)
+    type_matches?(trigger) && inbox_matches?(trigger) && audience_matches?(trigger) && !excluded?(trigger['exclude'] || {}) &&
+      cooldown_ok?(flow, trigger)
   end
 
-  def matches?(flow) # rubocop:disable Metrics/CyclomaticComplexity
-    trigger = trigger(flow)
-    return false unless type_matches?(trigger)
+  def type_matches?(trigger)
+    return attendance_start? if trigger['type'] == 'conversation_started'
+    return false if trigger['keyword_scope'] != 'any' && !attendance_start?
 
-    inbox_matches?(trigger) && audience_matches?(trigger) && !excluded?(trigger['exclude'] || {}) &&
-      cooldown_ok?(flow, trigger) && (!flow.testing? || test_contact?)
-  end # rubocop:enable Metrics/CyclomaticComplexity
-
-  def type_matches?(trigger) # rubocop:disable Metrics/CyclomaticComplexity
-    case trigger['type']
-    when 'conversation_started' then !@preempt && attendance_start?
-    when 'keyword'
-      return false if @preempt && trigger['keyword_scope'] != 'any'
-      return false if trigger['keyword_scope'] != 'any' && !attendance_start?
-
-      Flows::Text.keyword_match?(@message.content, trigger['keywords'], match: trigger['keyword_match'])
-    else false
-    end
-  end # rubocop:enable Metrics/CyclomaticComplexity
+    Flows::Text.keyword_match?(@message.content, trigger['keywords'], match: trigger['keyword_match'])
+  end
 
   def attendance_start?
     return @attendance_start if defined?(@attendance_start)
@@ -62,7 +51,8 @@ class Flows::TriggerMatcher
   def inbox_matches?(trigger)
     return @conversation.account.account_secretary&.version_for(@conversation.inbox).present? if trigger['inbox_scope'] == 'secretary'
 
-    Array(trigger['inbox_ids']).map(&:to_i).include?(@conversation.inbox_id)
+    ids = Array(trigger['inbox_ids']).map(&:to_i)
+    ids.empty? || ids.include?(@conversation.inbox_id)
   end
 
   def audience_matches?(trigger)
@@ -87,10 +77,6 @@ class Flows::TriggerMatcher
     return true unless minutes.positive?
 
     !FlowExecution.exists?(flow_id: flow.id, contact_id: @conversation.contact_id, started_at: minutes.minutes.ago..)
-  end
-
-  def test_contact?
-    all_labels.include?(Flow::TEST_LABEL)
   end
 
   def all_labels

@@ -69,6 +69,7 @@ class Flows::GraphValidator
 
   def check_structure
     add('error', 'missing_start') if @nodes.none? { |node| node['type'] == 'start' }
+    check_trigger
     add('error', 'too_many_nodes') if @nodes.count { |node| FIXED_TYPES.exclude?(node['type']) } > Flow::MAX_NODES
   end
 
@@ -230,13 +231,34 @@ class Flows::GraphValidator
     end
   end
 
-  def check_flow_warnings # rubocop:disable Metrics/CyclomaticComplexity
-    first = node_by_id[successors('start').first]
-    add('warning', 'automation_without_template', node: first) if @flow.trigger['type'] == 'manual' && first && first['type'] != 'template'
-    return unless @flow.system?
+  OUTBOUND_TRIGGERS = %w[manual event pipeline_stage scheduled webhook].freeze
 
-    add('warning', 'default_flow_without_secretary') if reachable_ids.none? { |id| node_by_id[id]&.dig('type') == 'secretary' }
-  end # rubocop:enable Metrics/CyclomaticComplexity
+  # A run not started by the patient may be outside the WhatsApp 24 h window.
+  def check_flow_warnings
+    first = node_by_id[successors('start').first]
+    return unless OUTBOUND_TRIGGERS.include?(@flow.trigger['type']) && REPLY_TYPES.include?(first&.dig('type')) && first['type'] != 'template'
+
+    add('warning', 'automation_without_template', node: first)
+  end
+
+  def check_trigger # rubocop:disable Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity
+    trigger = @flow.trigger || {}
+    add('error', 'invalid_trigger', field: 'type') unless Flow::TRIGGER_TYPES.include?(trigger['type'])
+    case trigger['type']
+    when 'event'
+      Flows::TriggerRuleSync.errors_for(@flow, trigger).each { |message| add('error', 'invalid_trigger', field: 'event', kind: message) }
+    when 'scheduled' then check_trigger_schedule(trigger['schedule'] || {})
+    when 'pipeline_stage' then add('error', 'invalid_trigger', field: 'pipeline_stage_ids') if Array(trigger['pipeline_stage_ids']).empty?
+    when 'keyword' then add('error', 'invalid_trigger', field: 'keywords') if Array(trigger['keywords']).compact_blank.empty?
+    end
+  end # rubocop:enable Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity
+
+  def check_trigger_schedule(schedule)
+    add('error', 'invalid_trigger', field: 'schedule.time') unless schedule['time'].to_s.match?(/\A\d{2}:\d{2}\z/)
+    add('error', 'invalid_trigger', field: 'schedule.days') if Array(schedule['days']).empty?
+    audience = %w[label_ids funnel_stage_ids pipeline_stage_ids].sum { |key| Array(schedule[key]).size }
+    add('error', 'invalid_trigger', field: 'schedule.audience') if audience.zero?
+  end
 
   def reachable_ids
     @reachable_ids ||= begin

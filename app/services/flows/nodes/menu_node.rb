@@ -25,6 +25,7 @@ class Flows::Nodes::MenuNode < Flows::Nodes::BaseNode
   end
 
   def present_menu
+    runner.take_over!(node)
     if interactive?
       items = options.map { |option| { title: option['title'].to_s.truncate(list? ? 24 : 20), value: "opt_#{option['id']}" } }
       runner.send_message(node, content: render(data['content']), content_type: 'input_select',

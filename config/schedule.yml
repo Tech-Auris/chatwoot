@@ -59,6 +59,12 @@ flows_trigger_due_executions_job:
   class: 'Flows::TriggerDueExecutionsJob'
   queue: scheduled_jobs
 
+# executed every 5 minutes: flows with the "Agendado" trigger.
+flows_scheduled_trigger_job:
+  cron: '*/5 * * * *'
+  class: 'Flows::ScheduledTriggerJob'
+  queue: scheduled_jobs
+
 # executed every 5 minutes: automations "Consulta em N horas".
 automation_appointment_upcoming_job:
   cron: '*/5 * * * *'

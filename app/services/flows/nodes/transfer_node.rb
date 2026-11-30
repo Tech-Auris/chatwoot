@@ -2,6 +2,7 @@
 # flow's), then the team/agent; the AI stays off and the flow ends.
 class Flows::Nodes::TransferNode < Flows::Nodes::BaseNode
   def enter
+    runner.ensure_conversation!
     send_text(data['message']) if data['message'].present?
     send_note(data['note'])
     assign

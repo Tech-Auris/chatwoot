@@ -235,9 +235,9 @@ class Conversation < ApplicationRecord
     set_ai_status!(!ai_status_enabled?)
   end
 
-  # The flow (Configurações → Fluxos) conducting this conversation, if any.
+  # The flow (Configurações → Fluxos) holding this conversation or parked on the Secretária, if any.
   def active_flow_execution
-    flow_executions.unfinished.first
+    flow_executions.conversational.order(:id).last
   end
 
   # Unfinished execution for payloads; nil when the account has no flow builder.

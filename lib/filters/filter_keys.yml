@@ -79,8 +79,8 @@ conversations:
     filter_operators:
       - "equal_to"
       - "not_equal_to"
-  # Automations only ("Em fluxo"): a flow is conducting the conversation. Parked on the
-  # Secretária block counts as not in a flow, or nearly every conversation would be in one.
+  # Automations and flow triggers only ("Em fluxo"): a flow run holds the conversation (it took it over
+  # to talk to the patient, with the AI off). Background runs and runs parked on the Secretária don't count.
   flow_active:
     attribute_type: "flow_execution"
     data_type: "boolean"

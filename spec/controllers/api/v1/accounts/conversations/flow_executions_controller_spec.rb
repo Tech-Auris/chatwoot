@@ -33,11 +33,12 @@ RSpec.describe 'Conversation flow executions API', type: :request do
     expect(conversation.reload.ai_enabled).to be(false)
   end
 
-  it 'refuses a second flow while one is in progress' do
+  it 'ends a second run that needs the conversation another run holds' do
     Flows::StartService.new(flow: flow, conversation: conversation, started_by: :manual).perform
+    run_flow_jobs
     post base, params: { flow_id: flow.id }, headers: agent.create_new_auth_token, as: :json
+    run_flow_jobs
 
-    expect(response).to have_http_status(:unprocessable_entity)
-    expect(response.parsed_body['reason']).to eq('busy')
+    expect(FlowExecution.find(response.parsed_body['id']).ended_reason).to eq('busy')
   end
 end

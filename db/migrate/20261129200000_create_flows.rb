@@ -12,15 +12,15 @@ class CreateFlows < ActiveRecord::Migration[7.1]
       t.bigint :published_version_id
       t.bigint :created_by_id
       t.bigint :updated_by_id
-      t.integer :priority, null: false, default: 0
-      t.string :system_key
+      t.string :webhook_token
+      t.datetime :last_scheduled_at
       t.integer :lock_version, null: false, default: 0
       t.datetime :activated_at
       t.datetime :draft_updated_at
       t.datetime :deleted_at
       t.timestamps
     end
-    add_index :flows, %i[account_id system_key], unique: true, where: 'system_key IS NOT NULL'
+    add_index :flows, :webhook_token, unique: true
 
     create_table :flow_versions do |t|
       t.references :flow, null: false, index: true
@@ -38,8 +38,8 @@ class CreateFlows < ActiveRecord::Migration[7.1]
       t.references :account, null: false, index: true
       t.references :flow, null: false, index: false
       t.references :flow_version, null: false, index: true
-      t.references :conversation, null: false, index: false
-      t.references :contact, null: false, index: false
+      t.references :conversation, null: true, index: false
+      t.references :contact, null: true, index: false
       t.integer :status, null: false, default: 0
       t.string :current_node_id
       t.string :waiting_for
@@ -47,17 +47,18 @@ class CreateFlows < ActiveRecord::Migration[7.1]
       t.datetime :reminder_due_at
       t.integer :attempts, null: false, default: 0
       t.jsonb :context, null: false, default: {}
+      t.boolean :takeover, null: false, default: false
       t.boolean :ai_enabled_before, null: false, default: true
       t.bigint :last_message_id
       t.string :started_by, null: false
       t.string :ended_reason
-      t.bigint :replaced_by_id
       t.datetime :started_at, null: false
       t.datetime :ended_at
       t.timestamps
     end
-    # One unfinished execution per conversation (running, waiting, executing).
-    add_index :flow_executions, :conversation_id, unique: true, where: 'status IN (0, 1, 2)', name: 'uniq_flow_executions_active_conversation'
+    # At most one unfinished execution holds (takes over) a conversation: running, waiting or executing.
+    add_index :flow_executions, :conversation_id, unique: true, where: 'takeover AND status IN (0, 1, 2)',
+                                                  name: 'uniq_flow_executions_takeover_conversation'
     add_index :flow_executions, %i[conversation_id started_at]
     add_index :flow_executions, %i[status due_at]
     add_index :flow_executions, %i[status reminder_due_at]
@@ -67,7 +68,7 @@ class CreateFlows < ActiveRecord::Migration[7.1]
     create_table :flow_execution_events do |t|
       t.references :flow_execution, null: false, index: true
       t.bigint :account_id, null: false
-      t.bigint :conversation_id, null: false
+      t.bigint :conversation_id
       t.string :node_id
       t.string :node_type
       t.string :kind, null: false
@@ -75,5 +76,8 @@ class CreateFlows < ActiveRecord::Migration[7.1]
       t.datetime :created_at, null: false
     end
     add_index :flow_execution_events, :created_at
+
+    # A flow's "Evento" trigger is a hidden automation rule whose only action starts the flow.
+    add_reference :automation_rules, :flow, null: true, index: true
   end
 end

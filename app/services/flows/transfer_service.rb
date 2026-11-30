@@ -1,7 +1,7 @@
 # Export, import and duplicate of flows (aurischat-flow JSON v1). The export
 # carries the names of every record it points to; the import re-points them by
-# id, else by name, and reports what it could not find. Imports never create a
-# system flow nor overwrite one; secret header values never leave the account.
+# id, else by name, and reports what it could not find. Imports never overwrite
+# a flow; secret header values never leave the account.
 class Flows::TransferService
   FORMAT = 'aurischat-flow'.freeze
   VERSION = 1

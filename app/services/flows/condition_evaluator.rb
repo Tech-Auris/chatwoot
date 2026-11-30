@@ -2,13 +2,18 @@
 # Ruby (the Automations evaluate in SQL). Rules of a branch are joined by AND.
 # Operator names are the Automations' ones so the editor reuses their inputs.
 class Flows::ConditionEvaluator
+  CONTACT_RULE_TYPES = %w[contact contact_attribute answer].freeze
+
   def initialize(execution)
     @execution = execution
     @conversation = execution.conversation
-    @contact = @conversation.contact
+    @contact = execution.contact || @conversation&.contact
   end
 
+  # A run without a conversation (pipeline, scheduled, webhook) only matches rules about the contact.
   def match?(rules)
+    return Array(rules).all? { |rule| CONTACT_RULE_TYPES.include?(rule['attribute_type']) && rule_matches?(rule) } if @conversation.nil?
+
     Array(rules).all? { |rule| rule_matches?(rule) }
   end
 

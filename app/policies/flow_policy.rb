@@ -1,12 +1,8 @@
-# Same audience as the Automations: administrators and managers. The default
-# "Atendimento" flow can be edited and paused but never deleted.
+# Same audience as the Automations: administrators and managers.
 class FlowPolicy < ApplicationPolicy
-  %i[index? show? create? update? import? templates? export? duplicate? publish? validate? test? stop_executions? attachments?].each do |action|
+  %i[index? show? create? update? destroy? import? templates? export? duplicate? publish? validate? test? stop_executions? attachments?
+     migrate_automations?].each do |action|
     define_method(action) { admin_or_manager? }
-  end
-
-  def destroy?
-    admin_or_manager? && !(record.is_a?(Flow) && record.system?)
   end
 
   private

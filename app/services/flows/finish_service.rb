@@ -1,64 +1,56 @@
-# Ends an execution once (the first caller wins) and leaves the AI where the
-# end reason says (see the "Como o fluxo termina" table of the epic):
-#   restore  — back to what it was when the flow took over;
-#   off      — stays off (a human or a team takes over);
-#   untouched — whoever ended it already set it (AI turned on elsewhere,
-#               Secretária transferred, replaced by another flow).
-# An execution parked on the Secretária never touches the AI when it ends,
-# except "Parar fluxo" by an agent, which turns it off.
+# Ends a run once (the first caller wins). Only a run that took over the
+# conversation touches the AI when it ends, as the epic's table says:
+#   restore — back to what it was when the run took over;
+#   off     — stays off (a human or a team takes over).
+# Two endings turn the AI off whatever the run was doing: "Transferir para a
+# equipe" and "Parar fluxo" by an agent (whoever stopped it is taking over).
 class Flows::FinishService
   RESTORE = %w[closed resolved secretary_unavailable error loop_limit no_reply expired flow_stopped flag_disabled].freeze
-  OFF = %w[handed_to_team human_replied stopped_manually].freeze
+  OFF = %w[human_replied].freeze
+  ALWAYS_OFF = %w[handed_to_team stopped_manually].freeze
 
-  def initialize(execution, reason, replaced_by: nil)
+  def initialize(execution, reason)
     @execution = execution
     @reason = reason.to_s
-    @replaced_by = replaced_by
   end
 
   def perform
     resolve = @reason == 'closed_resolved'
     reason = resolve ? 'closed' : @reason
-    in_secretary = FlowExecution.where(id: @execution.id).pick(:waiting_for) == 'secretary'
+    held = FlowExecution.where(id: @execution.id).pick(:takeover)
     return false unless close(reason)
 
-    Flows::Actor.as(@execution.flow) do
-      apply_ai(reason, in_secretary)
-      conversation.reload.resolved! if resolve && !conversation.resolved?
+    conversation = @execution.conversation
+    if conversation
+      Flows::Actor.as(@execution.flow) do
+        apply_ai(conversation, reason, held)
+        conversation.reload.resolved! if resolve && !conversation.resolved?
+      end
     end
     @execution.log!('finished', reason: reason)
-    Flows::Broadcast.perform(conversation)
+    Flows::Broadcast.perform(conversation) if conversation
     true
   end
 
   private
 
-  def conversation
-    @execution.conversation
-  end
-
   def close(reason)
-    updated = FlowExecution.where(id: @execution.id, status: FlowExecution::UNFINISHED_STATUSES.map { |s| FlowExecution.statuses[s] })
-                           .update_all( # rubocop:disable Rails/SkipsModelValidations
-                             status: FlowExecution.statuses[FlowExecution.end_status_for(reason)], ended_reason: reason,
-                             ended_at: Time.current, replaced_by_id: @replaced_by&.id, updated_at: Time.current
-                           )
+    unfinished = FlowExecution::UNFINISHED_STATUSES.map { |status| FlowExecution.statuses[status] }
+    updated = FlowExecution.where(id: @execution.id, status: unfinished)
+                           .update_all(status: FlowExecution.statuses[FlowExecution.end_status_for(reason)], ended_reason: reason, # rubocop:disable Rails/SkipsModelValidations
+                                       ended_at: Time.current, updated_at: Time.current)
     @execution.reload if updated.positive?
     updated.positive?
   end
 
-  def apply_ai(reason, in_secretary)
-    return apply_ai_status(false) if reason == 'stopped_manually'
-    return if in_secretary
+  def apply_ai(conversation, reason, held)
+    return conversation.reload.set_ai_status!(false) if ALWAYS_OFF.include?(reason)
+    return unless held
 
     if RESTORE.include?(reason)
-      apply_ai_status(@execution.ai_enabled_before)
+      conversation.reload.set_ai_status!(@execution.ai_enabled_before)
     elsif OFF.include?(reason)
-      apply_ai_status(false)
+      conversation.reload.set_ai_status!(false)
     end
-  end
-
-  def apply_ai_status(enabled)
-    conversation.reload.set_ai_status!(enabled)
   end
 end

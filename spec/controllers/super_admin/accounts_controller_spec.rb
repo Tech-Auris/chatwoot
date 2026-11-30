@@ -309,10 +309,10 @@ RSpec.describe 'Super Admin accounts API', type: :request do
       expect(account.reload.reopen_hands_to_ai).to be(false)
     end
 
-    it 'turns the flow builder on, seeding the default flow once' do
+    it 'turns the flow builder on, bringing the delayed automations its waits need' do
       put "/super_admin/accounts/#{account.id}", params: params.deep_merge(auris_settings: { flow_builder: '1' })
       expect(account.reload).to be_feature_enabled('flow_builder')
-      expect(account.flows.where(system_key: Flow::DEFAULT_ATTENDANCE).count).to eq(1)
+      expect(account).to be_feature_enabled('delayed_automations')
     end
 
     it 'turns delayed automations on and off as an account feature flag' do
