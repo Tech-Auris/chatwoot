@@ -3,7 +3,6 @@
 # don't. Mirrors app/javascript/.../settings/flows/editor/graphValidator.js.
 # Issues are hashes: { level, code, node_id, handle, field, kind }.
 class Flows::GraphValidator
-  WAITING_TYPES = %w[question menu template wait secretary].freeze
   FIXED_TYPES = %w[start settings].freeze
   REPLY_TYPES = %w[question menu template].freeze
   KNOWN_TYPES = (FIXED_TYPES + Flows::Runner::HANDLERS.keys).uniq.freeze
@@ -25,15 +24,23 @@ class Flows::GraphValidator
     issues.select { |issue| issue[:level] == 'warning' }
   end
 
+  # A template without quick-reply buttons only sends: it neither waits nor takes the conversation over.
+  def self.waits_for_reply?(node)
+    REPLY_TYPES.include?(node&.dig('type')) && (node['type'] != 'template' || node.dig('data', 'buttons').present?)
+  end
+
+  def self.waits?(node)
+    waits_for_reply?(node) || %w[wait secretary].include?(node&.dig('type'))
+  end
+
   # Output handles of a node: [[handle, optional?], ...].
   def self.outputs(node) # rubocop:disable Metrics/CyclomaticComplexity
     data = node['data'] || {}
     case node['type']
     when 'start', 'message', 'crm_action' then [['out', false]]
+    when 'template' then data['buttons'].present? ? option_outputs(data['buttons']) : [['out', false]]
     when 'question' then [['answered', false], ['invalid', false], ['no_reply', true]]
-    when 'menu', 'template'
-      options = node['type'] == 'menu' ? data['options'] : data['buttons']
-      Array(options).map { |option| ["opt_#{option['id']}", false] } + [['invalid', false], ['no_reply', true]]
+    when 'menu' then option_outputs(data['options'])
     when 'condition' then Array(data['branches']).map { |branch| ["branch_#{branch['id']}", false] } + [['else', false]]
     when 'schedule' then schedule_outputs(data)
     when 'wait' then [['timeout', false], ['replied', true]]
@@ -42,6 +49,10 @@ class Flows::GraphValidator
     else []
     end
   end # rubocop:enable Metrics/CyclomaticComplexity
+
+  def self.option_outputs(options)
+    Array(options).map { |option| ["opt_#{option['id']}", false] } + [['invalid', false], ['no_reply', true]]
+  end
 
   def self.schedule_outputs(data)
     return [['open', false], ['closed', false]] if data['mode'] == 'inbox_hours'
@@ -180,7 +191,7 @@ class Flows::GraphValidator
   def check_cycles
     tarjan.each do |component|
       next if component.size == 1 && !self_loop?(component.first)
-      next if component.any? { |id| WAITING_TYPES.include?(node_by_id[id]&.dig('type')) }
+      next if component.any? { |id| self.class.waits?(node_by_id[id]) }
 
       add('error', 'cycle_without_wait', node: node_by_id[component.first])
     end
@@ -224,7 +235,7 @@ class Flows::GraphValidator
   def check_reachability
     reachable = reachable_ids
     @nodes.each do |node|
-      add('warning', 'no_reply_default', node: node, handle: 'no_reply') if REPLY_TYPES.include?(node['type']) && !connected?(node['id'], 'no_reply')
+      add('warning', 'no_reply_default', node: node, handle: 'no_reply') if self.class.waits_for_reply?(node) && !connected?(node['id'], 'no_reply')
       next if FIXED_TYPES.include?(node['type']) || reachable.include?(node['id'])
 
       add('warning', 'unreachable', node: node)

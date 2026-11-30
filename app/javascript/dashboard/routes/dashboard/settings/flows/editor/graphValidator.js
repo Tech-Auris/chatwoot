@@ -1,4 +1,4 @@
-import { BLOCK_TYPES, MAX_NODES, outputsFor } from './blockTypes';
+import { BLOCK_TYPES, MAX_NODES, outputsFor, waitsFor } from './blockTypes';
 import {
   OUTBOUND_TRIGGERS,
   invalidTriggerFields,
@@ -111,9 +111,7 @@ const cycleIssues = (nodes, adjacency) => {
         component.length > 1 ||
         adjacency.get(component[0]).includes(component[0])
     )
-    .filter(component =>
-      component.every(id => !BLOCK_TYPES[byId.get(id).type]?.waits)
-    )
+    .filter(component => component.every(id => !waitsFor(byId.get(id))))
     .map(component =>
       issue('error', 'cycle_without_wait', {
         node_id: component[component.length - 1],

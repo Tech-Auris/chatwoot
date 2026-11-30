@@ -14,8 +14,7 @@ class Flows::StartService
   Result = Struct.new(:execution, :reason) do
     def started? = execution.present?
   end
-  PASS_THROUGH_TYPES = %w[condition schedule message].freeze
-  REPLY_TYPES = %w[question menu template].freeze
+  PASS_THROUGH_TYPES = %w[condition schedule message template].freeze
   MAX_WALK = 20
 
   def initialize(flow:, started_by:, conversation: nil, contact: nil, version: nil, message: nil, payload: nil) # rubocop:disable Metrics/ParameterLists
@@ -105,9 +104,8 @@ class Flows::StartService
     probe = build
     node = @version.target_of('start', 'out')
     MAX_WALK.times do
-      type = node&.dig('type')
-      return true if REPLY_TYPES.include?(type)
-      return false unless PASS_THROUGH_TYPES.include?(type)
+      return true if Flows::GraphValidator.waits_for_reply?(node)
+      return false unless PASS_THROUGH_TYPES.include?(node&.dig('type'))
 
       node = @version.target_of(node['id'], next_handle(node, probe))
     end

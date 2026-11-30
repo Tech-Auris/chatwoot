@@ -1,12 +1,13 @@
 # Template WhatsApp: sends an approved template on the WhatsApp API oficial; on
 # any other inbox (QR code) sends the template's text with the variables filled
 # and the quick replies as numbered options. Each quick reply is an output; a
-# reply that is not one of them follows "Outra resposta" (`invalid`).
+# reply that is not one of them follows "Outra resposta" (`invalid`). Without
+# buttons it only sends and goes on ("Em seguida"), like a Mensagem.
 class Flows::Nodes::TemplateNode < Flows::Nodes::BaseNode
   def enter
-    runner.take_over!(node)
+    runner.take_over!(node) if buttons.any?
     cloud? ? send_template : send_text_version
-    wait_for_reply
+    buttons.any? ? wait_for_reply : continue('out')
   end
 
   def on_reply(message)

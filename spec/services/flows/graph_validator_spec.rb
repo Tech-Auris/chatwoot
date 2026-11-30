@@ -23,6 +23,16 @@ RSpec.describe Flows::GraphValidator do
     expect(errors).to include('cycle_without_wait', 'missing_edge', 'invalid_url')
   end
 
+  it 'gives a template without buttons a single "Em seguida" output that does not break a loop' do
+    template = { id: 't', type: 'template', data: { inbox_id: 1, template_name: 'aviso' } }
+    errors, warnings = issues([template, { id: 'e', type: 'end' }], [%w[start out t], %w[t out e]])
+    expect(errors).to be_empty
+    expect(warnings).not_to include('no_reply_default')
+
+    errors, = issues([template], [%w[start out t], %w[t out t]])
+    expect(errors).to include('cycle_without_wait')
+  end
+
   it 'warns on unreachable blocks' do
     _, warnings = issues([{ id: 'e', type: 'end' }, { id: 'x', type: 'end' }], [%w[start out e]])
     expect(warnings).to include('unreachable')

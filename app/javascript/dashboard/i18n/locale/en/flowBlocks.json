@@ -229,7 +229,7 @@
       "PARAMS_HINT": "Fill each template variable. Flow variables are accepted.",
       "BUTTONS": "Quick reply buttons",
       "BUTTONS_HINT": "Each button is an output of the block, besides \"Other reply\" and \"No reply\".",
-      "NO_BUTTONS": "This template has no quick reply buttons: the block follows \"Other reply\" on any answer.",
+      "NO_BUTTONS": "This template has no quick-reply buttons: the block sends it and goes on through \"Next\", without waiting for a reply or turning the AI off.",
       "OTHER_CHANNELS_HINT": "In inboxes that aren't the official API (QR code), the block sends the template text with the variables filled in, and the buttons become numbered options."
     },
     "CONDITION": {

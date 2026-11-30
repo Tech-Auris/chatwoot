@@ -216,7 +216,7 @@ const insertInParam = (key, token) => {
       </FormField>
     </template>
 
-    <NoReplyField v-model="form.no_reply_minutes" />
+    <NoReplyField v-if="form.buttons.length" v-model="form.no_reply_minutes" />
 
     <p class="mb-0 text-xs text-n-slate-11">
       {{ t('FLOW_BLOCKS.TEMPLATE.OTHER_CHANNELS_HINT') }}

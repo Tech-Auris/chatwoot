@@ -76,6 +76,19 @@ RSpec.describe Flows::Runner do
       expect(conversation.messages.activity.where("content LIKE '%IA%'")).to be_empty
     end
 
+    it 'sends a template without buttons and goes on, keeping the AI on' do
+      published_flow(account: account, trigger: clinic_trigger,
+                     nodes: [{ id: 'n_tpl', type: 'template', data: { inbox_id: inbox.id, template_name: 'aviso', body_text: 'Olá!' } },
+                             { id: 'n_end', type: 'end' }],
+                     edges: [%w[start out n_tpl], %w[n_tpl out n_end]])
+      patient_says('Oi')
+      run_flow_jobs
+
+      expect(flow_messages.map(&:content)).to eq(['Olá!'])
+      expect(execution).to have_attributes(status: 'completed', takeover: false)
+      expect(conversation.reload.ai_enabled).to be(true)
+    end
+
     it 'never runs in WhatsApp groups' do
       published_flow(account: account, nodes: menu_nodes, edges: menu_edges, trigger: clinic_trigger)
       conversation.update!(group_type: :group)

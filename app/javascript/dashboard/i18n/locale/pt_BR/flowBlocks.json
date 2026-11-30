@@ -229,7 +229,7 @@
       "PARAMS_HINT": "Preencha cada variável do template. Aceita variáveis do fluxo.",
       "BUTTONS": "Botões de resposta rápida",
       "BUTTONS_HINT": "Cada botão é uma saída do bloco, além de \"Outra resposta\" e \"Sem resposta\".",
-      "NO_BUTTONS": "Este template não tem botões de resposta rápida: o bloco segue \"Outra resposta\" em qualquer resposta.",
+      "NO_BUTTONS": "Este template não tem botões de resposta rápida: o bloco envia e segue \"Em seguida\", sem esperar resposta nem desligar a IA.",
       "OTHER_CHANNELS_HINT": "Em caixas que não são da API oficial (QR code), o bloco envia o texto do template com as variáveis preenchidas e os botões viram opções numeradas."
     },
     "CONDITION": {

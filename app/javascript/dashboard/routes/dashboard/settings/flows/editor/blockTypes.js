@@ -282,7 +282,8 @@ export const BLOCK_TYPES = {
     color: COLORS.teal,
     labelKey: 'FLOW_EDITOR.BLOCKS.TEMPLATE',
     form: 'TemplateForm',
-    waits: 'reply',
+    // Without quick-reply buttons the template only sends and goes on.
+    waits: data => (data.buttons?.length ? 'reply' : null),
     hasTarget: true,
     defaultData: () => ({
       name: '',
@@ -295,11 +296,14 @@ export const BLOCK_TYPES = {
       buttons: [],
       no_reply_minutes: 720,
     }),
-    outputs: data => [
-      ...optionOutputs(data.buttons, `${OUT}.BUTTON`),
-      { handle: 'invalid', labelKey: `${OUT}.INVALID` },
-      noReplyOutput,
-    ],
+    outputs: data =>
+      data.buttons?.length
+        ? [
+            ...optionOutputs(data.buttons, `${OUT}.BUTTON`),
+            { handle: 'invalid', labelKey: `${OUT}.INVALID` },
+            noReplyOutput,
+          ]
+        : [{ handle: 'out', labelKey: `${OUT}.NEXT` }],
     summary: data => data.template_name || '',
     validate: (node, ctx = {}) => {
       const { inbox_id: inboxId, template_name: templateName } = node.data;
@@ -585,6 +589,11 @@ export const BLOCK_TYPES = {
 export const getBlockType = type => BLOCK_TYPES[type];
 
 export const isFixedNode = node => FIXED_NODE_IDS.includes(node?.type);
+
+export const waitsFor = node => {
+  const waits = BLOCK_TYPES[node.type]?.waits;
+  return typeof waits === 'function' ? waits(node.data || {}) : waits;
+};
 
 export const outputsFor = node =>
   BLOCK_TYPES[node.type]?.outputs(node.data || {}) || [];

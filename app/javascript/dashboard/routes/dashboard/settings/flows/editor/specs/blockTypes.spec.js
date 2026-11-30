@@ -1,4 +1,9 @@
-import { BLOCK_TYPES, isValidWebhookUrl, outputsFor } from '../blockTypes';
+import {
+  BLOCK_TYPES,
+  isValidWebhookUrl,
+  outputsFor,
+  waitsFor,
+} from '../blockTypes';
 
 const handles = node => outputsFor(node).map(output => output.handle);
 
@@ -64,6 +69,19 @@ describe('blockTypes', () => {
       'wait',
       'secretary',
     ]);
+  });
+
+  it('sends a template without buttons straight on, without waiting', () => {
+    const plain = { type: 'template', data: { buttons: [] } };
+    const withButtons = {
+      type: 'template',
+      data: { buttons: [{ id: 'y', title: 'Sim' }] },
+    };
+
+    expect(handles(plain)).toEqual(['out']);
+    expect(waitsFor(plain)).toBeNull();
+    expect(handles(withButtons)).toEqual(['opt_y', 'invalid', 'no_reply']);
+    expect(waitsFor(withButtons)).toBe('reply');
   });
 
   it('accepts only public https webhook URLs', () => {
