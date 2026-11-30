@@ -89,6 +89,32 @@ RSpec.describe Flows::Runner do
       expect(conversation.reload.ai_enabled).to be(true)
     end
 
+    it 'sends a Mensagem through another inbox and goes on there, giving back the conversation it held' do
+      other_inbox = create(:inbox, account: account, channel: create(:channel_api, account: account), name: 'Recepção')
+      published_flow(account: account, trigger: clinic_trigger,
+                     nodes: [{ id: 'n_q', type: 'question', data: { content: 'Seu nome?', target: { type: 'contact_name' } } },
+                             { id: 'n_msg', type: 'message',
+                               data: { inbox_id: other_inbox.id, messages: [{ kind: 'text', content: 'Oi pela recepção' }] } },
+                             { id: 'n_q2', type: 'question', data: { content: 'Qual o melhor horário?', target: { type: 'contact_name' } } },
+                             { id: 'n_end', type: 'end' }],
+                     edges: [%w[start out n_q], %w[n_q answered n_msg], %w[n_q invalid n_end], %w[n_msg out n_q2],
+                             %w[n_q2 answered n_end], %w[n_q2 invalid n_end]])
+      patient_says('Oi')
+      run_flow_jobs
+      expect(conversation.reload.ai_enabled).to be(false)
+
+      patient_says('Maria Souza')
+      run_flow_jobs
+
+      run = FlowExecution.last
+      moved = run.conversation
+      expect(moved.inbox).to eq(other_inbox)
+      expect(moved.messages.outgoing.pluck(:content)).to eq(['Oi pela recepção', 'Qual o melhor horário?'])
+      expect(run).to have_attributes(status: 'waiting', takeover: true)
+      expect(conversation.reload.ai_enabled).to be(true)
+      expect(run.events.pluck(:kind)).to include('inbox_switched')
+    end
+
     it 'never runs in WhatsApp groups' do
       published_flow(account: account, nodes: menu_nodes, edges: menu_edges, trigger: clinic_trigger)
       conversation.update!(group_type: :group)

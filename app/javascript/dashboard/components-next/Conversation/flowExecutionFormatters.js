@@ -109,6 +109,7 @@ const EVENT_PARAMS = {
     by: transferredBy(i18n, data),
     nextNodeName: data.next_node_name,
   }),
+  inbox_switched: (_, data) => ({ inboxName: data.inbox_name }),
   waiting: (i18n, data) => ({
     waitingFor: waitingForText(i18n, data.waiting_for, data.due_at),
   }),

@@ -96,7 +96,8 @@
       "SECRETARY_TRANSFERRED": "A Secretária transferiu (IA desligada por {by}). Próximo bloco: {nextNodeName}",
       "SECRETARY_TRANSFERRED_TO_TEAM": "A Secretária transferiu (IA desligada por {by}): fluxo encerrado, conversa com a equipe",
       "WAITING": "Aguardando {waitingFor}",
-      "FINISHED": "Fluxo encerrado: {reason}"
+      "FINISHED": "Fluxo encerrado: {reason}",
+      "INBOX_SWITCHED": "Seguiu para a caixa {inboxName}"
     },
     "STARTED_BY": {
       "TRIGGER": "gatilho",

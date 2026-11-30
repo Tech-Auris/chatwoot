@@ -107,7 +107,7 @@ class Flows::References
     when 'transfer'
       value_ref(data, 'team_id', 'team', &)
       value_ref(data, 'agent_id', 'agent', &)
-    when 'template' then value_ref(data, 'inbox_id', 'inbox', &)
+    when 'template', 'message' then value_ref(data, 'inbox_id', 'inbox', &)
     when 'crm_action'
       Array(data['actions']).each do |action|
         kind = STAGE_ACTIONS[action['action_name']]

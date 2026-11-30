@@ -99,7 +99,10 @@ export const settingsDefaults = t => ({
   default_inbox_id: null,
 });
 
-export const messageDefaults = () => ({ messages: [newBalloon()] });
+export const messageDefaults = () => ({
+  inbox_id: null,
+  messages: [newBalloon()],
+});
 
 export const questionDefaults = () => ({
   content: '',

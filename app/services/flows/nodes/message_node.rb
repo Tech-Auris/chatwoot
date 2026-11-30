@@ -1,10 +1,13 @@
 # Mensagem: 1 to 5 balloons sent in order, each with an optional pause before
 # it (0..60 s, "digitando…" where the channel allows). A pause parks the
-# execution and the runner comes back to the next balloon (on_resume).
+# execution and the runner comes back to the next balloon (on_resume). With an
+# inbox chosen ("Enviar pela caixa"), the run moves to the contact's
+# conversation in that inbox first (Flows::Runner#use_inbox!).
 class Flows::Nodes::MessageNode < Flows::Nodes::BaseNode
   MAX_DELAY = 60
 
   def enter
+    runner.use_inbox!(data['inbox_id']) if data['inbox_id'].present?
     deliver_from(0, paused: false)
   end
 

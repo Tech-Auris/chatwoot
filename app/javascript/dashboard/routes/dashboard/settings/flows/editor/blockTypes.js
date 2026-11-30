@@ -170,6 +170,7 @@ export const BLOCK_TYPES = {
     hasTarget: true,
     defaultData: () => ({
       name: '',
+      inbox_id: null,
       messages: [
         {
           id: randomId(6),
@@ -194,7 +195,11 @@ export const BLOCK_TYPES = {
         count: messages.length - 1,
       });
     },
-    validate: node => {
+    validate: (node, ctx = {}) => {
+      const inboxId = node.data.inbox_id;
+      if (inboxId && referenceMissing(ctx.inboxes, inboxId)) {
+        return [missingReference(node, 'inbox_id', 'inbox')];
+      }
       const messages = node.data.messages || [];
       const incomplete = messages.some(message =>
         message.kind === 'attachment'

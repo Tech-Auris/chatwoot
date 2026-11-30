@@ -170,7 +170,10 @@
       "CAPTION": "Caption",
       "DELAY": "Pause before (seconds)",
       "DELAY_HINT": "From 0 to {max} s. Shows \"typing…\" when the channel allows.",
-      "ADD_BALLOON": "Add balloon"
+      "ADD_BALLOON": "Add balloon",
+      "INBOX": "Send through inbox",
+      "INBOX_PLACEHOLDER": "Conversation inbox",
+      "INBOX_HINT": "Empty: sends in the current conversation. With an inbox chosen, the flow goes on in the contact's conversation in that inbox (opening one if needed) and the next replies are awaited there. On the official WhatsApp API, outside the 24 h window only a template is delivered."
     },
     "QUESTION": {
       "CONTENT": "Question",

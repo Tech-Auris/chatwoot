@@ -1,12 +1,14 @@
 <script setup>
 import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useMapGetter } from 'dashboard/composables/store';
 import Draggable from 'vuedraggable';
 import FlowsAPI from 'dashboard/api/flows';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import FormField from './shared/FormField.vue';
+import IdSelect from './shared/IdSelect.vue';
 import TextWithVariables from './shared/TextWithVariables.vue';
 import SegmentedChoice from './shared/SegmentedChoice.vue';
 import { useNodeForm } from './shared/useNodeForm';
@@ -50,6 +52,11 @@ const fileInput = ref(null);
 const pendingBalloonId = ref(null);
 const uploadingId = ref(null);
 const uploadErrors = reactive({});
+
+const inboxes = useMapGetter('inboxes/getInboxes');
+const inboxOptions = computed(() =>
+  (inboxes.value || []).map(inbox => ({ id: inbox.id, name: inbox.name }))
+);
 
 const canAdd = computed(() => form.messages.length < MAX_BALLOONS);
 
@@ -127,6 +134,17 @@ const onFileChosen = async event => {
       :accept="ACCEPT"
       @change="onFileChosen"
     />
+    <FormField
+      :label="t('FLOW_BLOCKS.MESSAGE.INBOX')"
+      :hint="t('FLOW_BLOCKS.MESSAGE.INBOX_HINT')"
+    >
+      <IdSelect
+        v-model="form.inbox_id"
+        :options="inboxOptions"
+        :placeholder="t('FLOW_BLOCKS.MESSAGE.INBOX_PLACEHOLDER')"
+      />
+    </FormField>
+
     <p class="mb-0 text-xs text-n-slate-11">
       {{ t('FLOW_BLOCKS.MESSAGE.INTRO', { max: MAX_BALLOONS }) }}
     </p>

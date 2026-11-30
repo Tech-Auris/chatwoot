@@ -122,6 +122,20 @@ class Flows::Runner
     save_state!
   end
 
+  # A block that sends through a chosen inbox moves the run to the contact's conversation there
+  # (opened when there is none), so the next answers are awaited there too. A conversation the
+  # run held on the way gets its AI back, as if the run had ended there.
+  def use_inbox!(inbox_id) # rubocop:disable Metrics/AbcSize
+    return if conversation&.inbox_id == inbox_id.to_i
+    raise ArgumentError, 'flow run without contact' if execution.contact.nil?
+
+    give_back_conversation! if execution.takeover?
+    target = execution.contact.conversations.where(inbox_id: inbox_id).order(last_activity_at: :desc, id: :desc).first
+    execution.conversation = target || Flows::ConversationOpener.new(execution.contact, inbox_id).perform
+    save_state!
+    execution.log!('inbox_switched', inbox_name: conversation.inbox.name)
+  end
+
   # A run started for a contact (pipeline, scheduled, webhook) gets the contact's latest conversation,
   # or a new one in the given inbox (or the flow's default inbox), the first time it needs one.
   def ensure_conversation!(inbox_id = nil, open: true)
@@ -166,6 +180,13 @@ class Flows::Runner
   end
 
   private
+
+  def give_back_conversation!
+    previous = conversation
+    release_conversation!
+    previous.reload.set_ai_status!(execution.ai_enabled_before)
+    Flows::Broadcast.perform(previous)
+  end
 
   def kind
     @input[:kind].to_s

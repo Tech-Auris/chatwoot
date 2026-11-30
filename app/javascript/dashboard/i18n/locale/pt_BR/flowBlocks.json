@@ -170,7 +170,10 @@
       "CAPTION": "Legenda",
       "DELAY": "Pausa antes (segundos)",
       "DELAY_HINT": "De 0 a {max} s. Mostra \"digitando…\" quando o canal permite.",
-      "ADD_BALLOON": "Adicionar balão"
+      "ADD_BALLOON": "Adicionar balão",
+      "INBOX": "Enviar pela caixa",
+      "INBOX_PLACEHOLDER": "Caixa da conversa",
+      "INBOX_HINT": "Vazio: envia na conversa em andamento. Com uma caixa escolhida, o fluxo segue na conversa do contato nessa caixa (abre uma se não houver) e as próximas respostas são esperadas lá. Na API oficial do WhatsApp, fora da janela de 24 h só um template é entregue."
     },
     "QUESTION": {
       "CONTENT": "Pergunta",

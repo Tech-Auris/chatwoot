@@ -84,6 +84,22 @@ describe('blockTypes', () => {
     expect(waitsFor(withButtons)).toBe('reply');
   });
 
+  it('flags a Mensagem sent through an inbox that no longer exists', () => {
+    const node = {
+      id: 'm',
+      type: 'message',
+      data: { inbox_id: 9, messages: [{ kind: 'text', content: 'Oi' }] },
+    };
+    const validate = BLOCK_TYPES.message.validate;
+
+    expect(validate(node, { inboxes: [{ id: 9, name: 'Recepção' }] })).toEqual(
+      []
+    );
+    expect(validate(node, { inboxes: [{ id: 1, name: 'Outra' }] })).toEqual([
+      expect.objectContaining({ field: 'inbox_id' }),
+    ]);
+  });
+
   it('accepts only public https webhook URLs', () => {
     expect(isValidWebhookUrl('https://api.example.com/hook')).toBe(true);
     expect(isValidWebhookUrl('http://api.example.com/hook')).toBe(false);

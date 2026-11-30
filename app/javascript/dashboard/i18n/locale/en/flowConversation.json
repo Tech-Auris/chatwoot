@@ -96,7 +96,8 @@
       "SECRETARY_TRANSFERRED": "The Secretary transferred (AI turned off by {by}). Next block: {nextNodeName}",
       "SECRETARY_TRANSFERRED_TO_TEAM": "The Secretary transferred (AI turned off by {by}): flow ended, conversation with the team",
       "WAITING": "Waiting for {waitingFor}",
-      "FINISHED": "Flow ended: {reason}"
+      "FINISHED": "Flow ended: {reason}",
+      "INBOX_SWITCHED": "Moved to the {inboxName} inbox"
     },
     "STARTED_BY": {
       "TRIGGER": "trigger",
