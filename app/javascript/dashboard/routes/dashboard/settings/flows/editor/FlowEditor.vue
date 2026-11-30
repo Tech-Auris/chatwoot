@@ -409,7 +409,7 @@ const hasChanges = computed(
 );
 const savedTime = computed(() =>
   editor.savedAt.value
-    ? editor.savedAt.value.toLocaleTimeString(locale.value, {
+    ? editor.savedAt.value.toLocaleTimeString(locale.value.replace('_', '-'), {
         hour: '2-digit',
         minute: '2-digit',
       })
