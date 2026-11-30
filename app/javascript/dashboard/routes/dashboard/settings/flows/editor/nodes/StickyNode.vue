@@ -1,7 +1,11 @@
 <script setup>
+// The package's JS does not load its own styles (control positions and cursors).
+import '@vue-flow/node-resizer/dist/style.css';
+
 import { computed, inject, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { NodeResizeControl } from '@vue-flow/node-resizer';
+import Button from 'dashboard/components-next/button/Button.vue';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
 import { STICKY_COLORS } from '../blockTypes';
 import { FLOW_EDITOR_CONTEXT } from '../context';
@@ -106,20 +110,20 @@ const onResizeEnd = ({ params }) => {
           v-for="(classes, color) in STICKY_COLORS"
           :key="color"
           type="button"
-          class="border rounded-full size-4"
+          class="!p-0 !border !rounded-full size-4 shrink-0"
           :class="[classes, data.color === color ? 'ring-2 ring-n-brand' : '']"
           :title="t(`FLOW_EDITOR.STICKY.COLORS.${color.toUpperCase()}`)"
           @click.stop="setColor(color)"
         />
         <span class="w-px h-4 mx-0.5 bg-n-weak" />
-        <button
-          type="button"
-          class="flex items-center justify-center rounded size-5 text-n-slate-11 hover:text-n-ruby-11 hover:bg-n-alpha-2"
+        <Button
+          ghost
+          ruby
+          xs
+          icon="i-lucide-trash-2"
           :title="t('FLOW_EDITOR.STICKY.DELETE')"
           @click.stop="noteActions.remove(id)"
-        >
-          <span class="i-lucide-trash-2 size-3.5" />
-        </button>
+        />
       </div>
     </template>
     <textarea
