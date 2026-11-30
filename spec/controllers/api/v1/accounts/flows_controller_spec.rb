@@ -45,6 +45,14 @@ RSpec.describe 'Flows API', type: :request do
     expect(json['updated_by']['name']).to eq(admin.name)
   end
 
+  it 'numbers the name of a flow created without one, like n8n' do
+    create(:flow, account: account, name: 'Flow 2')
+    create(:flow, account: account, name: 'Flow 2b')
+
+    post base, headers: headers, as: :json
+    expect(json['name']).to eq('Flow 3')
+  end
+
   it 'refuses to publish an invalid draft and activates after publishing' do
     post base, params: { name: 'Vazio' }, headers: headers, as: :json
     id = json['id']

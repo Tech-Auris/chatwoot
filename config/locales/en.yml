@@ -1033,6 +1033,8 @@ en:
         body_html: Your account has been locked due to an excessive number of unsuccessful sign in attempts.
         action_prompt_html: "Click the link below to unlock your account:"
         unlock_account: Unlock my account
+  flows:
+    default_name: 'Flow %{number}'
   virtual_clinic:
     layout:
       errors:

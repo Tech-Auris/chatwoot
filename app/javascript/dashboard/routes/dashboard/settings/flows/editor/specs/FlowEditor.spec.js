@@ -176,6 +176,24 @@ describe('FlowEditor', () => {
     wrapper.unmount();
   });
 
+  it('shows the name as text and edits it on click', async () => {
+    const wrapper = await mountEditor();
+    const nameButton = wrapper.find('button[title="Click to rename"]');
+    expect(nameButton.text()).toBe('Atendimento');
+    expect(wrapper.find('input[type="text"]').exists()).toBe(false);
+
+    await nameButton.trigger('click');
+    const input = wrapper.find('input[type="text"]');
+    expect(input.element.value).toBe('Atendimento');
+
+    await input.setValue('Triagem');
+    await input.trigger('blur');
+    expect(wrapper.find('button[title="Click to rename"]').text()).toBe(
+      'Triagem'
+    );
+    wrapper.unmount();
+  });
+
   it('opens on the Executions tab when the URL asks for it', async () => {
     route.query = { tab: 'executions' };
     const wrapper = await mountEditor();

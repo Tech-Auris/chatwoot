@@ -91,6 +91,14 @@ class Flow < ApplicationRecord
   scope :kept, -> { where(deleted_at: nil) }
   scope :live, -> { kept.where(status: %i[active testing]) }
 
+  # "Fluxo 1", "Fluxo 2"… (like n8n's "My workflow N"): renamed in the editor.
+  def self.default_name(account)
+    prefix = I18n.t('flows.default_name', number: '')
+    taken = account.flows.where('name LIKE ?', "#{sanitize_sql_like(prefix)}%").pluck(:name)
+    numbers = taken.filter_map { |name| name.delete_prefix(prefix)[/\A\d+\z/]&.to_i }
+    I18n.t('flows.default_name', number: (numbers.max || 0) + 1)
+  end
+
   def self.empty_graph
     {
       'nodes' => [
@@ -135,6 +143,7 @@ class Flow < ApplicationRecord
   private
 
   def apply_defaults
+    self.name = self.class.default_name(account) if name.blank? && account
     self.trigger = DEFAULT_TRIGGER.deep_merge(trigger.presence || {})
     self.settings = DEFAULT_SETTINGS.deep_merge(settings.presence || {})
     self.draft_graph = self.class.empty_graph if draft_graph.blank? || draft_graph['nodes'].blank?

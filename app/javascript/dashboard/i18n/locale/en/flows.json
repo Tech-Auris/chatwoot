@@ -116,9 +116,6 @@
     },
     "NEW": {
       "TITLE": "New flow",
-      "NAME_LABEL": "Name",
-      "NAME_PLACEHOLDER": "E.g. First appointment triage",
-      "NAME_ERROR": "Give the flow a name",
       "DESCRIPTION_LABEL": "Description",
       "DESCRIPTION_PLACEHOLDER": "What this flow is for",
       "START_FROM_LABEL": "Start from",

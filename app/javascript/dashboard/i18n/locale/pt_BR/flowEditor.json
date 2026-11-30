@@ -68,7 +68,8 @@
       "SAVED": "Rascunho salvo",
       "SAVE_ERROR": "Não foi possível salvar o rascunho",
       "PUBLISH": "Publicar versão {version}",
-      "MORE": "Mais opções"
+      "MORE": "Mais opções",
+      "RENAME": "Clique para renomear"
     },
     "STATUS": {
       "DRAFT": "Rascunho",

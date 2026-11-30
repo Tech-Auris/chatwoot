@@ -116,9 +116,6 @@
     },
     "NEW": {
       "TITLE": "Novo fluxo",
-      "NAME_LABEL": "Nome",
-      "NAME_PLACEHOLDER": "Ex.: Triagem de primeira consulta",
-      "NAME_ERROR": "Dê um nome ao fluxo",
       "DESCRIPTION_LABEL": "Descrição",
       "DESCRIPTION_PLACEHOLDER": "Para que serve este fluxo",
       "START_FROM_LABEL": "Começar de",

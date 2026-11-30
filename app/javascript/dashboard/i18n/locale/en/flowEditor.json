@@ -68,7 +68,8 @@
       "SAVED": "Draft saved",
       "SAVE_ERROR": "Could not save the draft",
       "PUBLISH": "Publish version {version}",
-      "MORE": "More options"
+      "MORE": "More options",
+      "RENAME": "Click to rename"
     },
     "STATUS": {
       "DRAFT": "Draft",

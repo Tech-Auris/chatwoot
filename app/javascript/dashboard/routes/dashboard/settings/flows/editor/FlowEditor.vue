@@ -500,7 +500,25 @@ const saveStateLabel = computed(() => {
   return '';
 });
 
+const editingName = ref(false);
+const nameInputRef = ref(null);
+
+const startEditingName = async () => {
+  nameDraft.value = flow.value.name;
+  editingName.value = true;
+  await nextTick();
+  nameInputRef.value?.focus();
+  nameInputRef.value?.select();
+};
+
+const cancelName = () => {
+  nameDraft.value = flow.value.name;
+  editingName.value = false;
+};
+
 const commitName = () => {
+  if (!editingName.value) return;
+  editingName.value = false;
   const name = nameDraft.value.trim();
   if (!name) {
     nameDraft.value = flow.value.name;
@@ -671,15 +689,34 @@ onBeforeUnmount(() => {
         />
         <div class="flex flex-col flex-1 min-w-0">
           <div class="flex items-center min-w-0 gap-2">
-            <input
-              v-model="nameDraft"
-              type="text"
-              :aria-label="t('FLOW_EDITOR.TOP_BAR.NAME')"
+            <!-- The name reads as text; a click turns it into a field sized to it (like n8n). -->
+            <div v-if="editingName" class="inline-grid min-w-0 max-w-md">
+              <span
+                class="invisible col-start-1 row-start-1 px-1.5 py-0.5 text-sm font-medium truncate whitespace-pre border border-transparent"
+              >
+                {{ nameDraft || ' ' }}
+              </span>
+              <input
+                ref="nameInputRef"
+                v-model="nameDraft"
+                type="text"
+                :aria-label="t('FLOW_EDITOR.TOP_BAR.NAME')"
+                class="w-full min-w-0 col-start-1 row-start-1 px-1.5 py-0.5 text-sm font-medium border rounded-md outline-none reset-base bg-n-solid-1 border-n-brand text-n-slate-12"
+                @blur="commitName"
+                @keydown.enter="$event.target.blur()"
+                @keydown.esc="cancelName"
+              />
+            </div>
+            <button
+              v-else
+              type="button"
+              class="min-w-0 px-1.5 py-0.5 text-sm font-medium truncate border border-transparent rounded-md max-w-md text-n-slate-12 hover:bg-n-alpha-2 disabled:hover:bg-transparent"
+              :title="t('FLOW_EDITOR.TOP_BAR.RENAME')"
               :disabled="Boolean(conflict)"
-              class="min-w-0 px-1 py-0.5 -mx-1 text-base font-medium bg-transparent border-0 rounded-md outline-none text-n-slate-12 hover:bg-n-alpha-2 focus:bg-n-alpha-2 w-56 xl:w-80"
-              @blur="commitName"
-              @keydown.enter="$event.target.blur()"
-            />
+              @click="startEditingName"
+            >
+              {{ flow.name }}
+            </button>
             <div
               v-on-clickaway="() => (showFlowMenu = false)"
               class="relative flex items-center"
@@ -749,11 +786,13 @@ onBeforeUnmount(() => {
         class="absolute bottom-0 -translate-x-1/2 translate-y-1/2 left-1/2"
         data-test="flow-editor-tabs"
       >
-        <TabBar
-          :tabs="tabs"
-          :initial-active-tab="showExecutions ? 1 : 0"
-          @tab-changed="switchTab"
-        />
+        <div class="p-0.5 border shadow-sm rounded-[10px] border-n-weak bg-n-solid-2">
+          <TabBar
+            :tabs="tabs"
+            :initial-active-tab="showExecutions ? 1 : 0"
+            @tab-changed="switchTab"
+          />
+        </div>
       </div>
     </header>
 
