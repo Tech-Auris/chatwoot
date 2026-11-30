@@ -6,6 +6,7 @@ vi.mock('@vue-flow/node-resizer', () => ({
   NodeResizeControl: {
     name: 'NodeResizeControl',
     props: {
+      nodeId: String,
       position: String,
       variant: String,
       keepAspectRatio: Boolean,
@@ -36,6 +37,8 @@ describe('StickyNode', () => {
     const controls = wrapper.findAllComponents({ name: 'NodeResizeControl' });
 
     expect(controls.filter(c => c.props('variant') === 'line')).toHaveLength(4);
+    // Without it the control renders but never resizes.
+    expect(controls.every(c => c.props('nodeId') === 'n_note')).toBe(true);
     const corners = controls.filter(c => c.props('variant') !== 'line');
     expect(corners).toHaveLength(4);
     expect(corners.every(c => c.props('keepAspectRatio'))).toBe(true);

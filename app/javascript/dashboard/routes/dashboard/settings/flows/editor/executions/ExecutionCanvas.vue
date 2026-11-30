@@ -3,7 +3,12 @@ import { computed, inject, markRaw, provide } from 'vue';
 import { VueFlow, useVueFlow, MarkerType } from '@vue-flow/core';
 import { Controls } from '@vue-flow/controls';
 import { Background } from '@vue-flow/background';
-import { BLOCK_TYPES, STICKY_SIZE, isNote } from '../blockTypes';
+import {
+  BLOCK_TYPES,
+  NOTE_Z_INDEX,
+  STICKY_SIZE,
+  isNote,
+} from '../blockTypes';
 import { FLOW_EDITOR_CONTEXT } from '../context';
 import BlockNode from '../nodes/BlockNode.vue';
 import SecretaryNode from '../nodes/SecretaryNode.vue';
@@ -66,6 +71,7 @@ const canvasNodes = computed(() => {
       ...(isNote(node) && {
         width: node.data.width || STICKY_SIZE.width,
         height: node.data.height || STICKY_SIZE.height,
+        zIndex: NOTE_Z_INDEX,
       }),
     })
   );

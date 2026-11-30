@@ -1,5 +1,6 @@
 <script setup>
-// The package's JS does not load its own styles (control positions and cursors).
+// The package's JS does not load its own styles (control positions and cursors),
+// and a NodeResizeControl used on its own only resizes with an explicit node-id.
 import '@vue-flow/node-resizer/dist/style.css';
 
 import { computed, inject, nextTick, ref } from 'vue';
@@ -85,6 +86,7 @@ const onResizeEnd = ({ params }) => {
       <NodeResizeControl
         v-for="side in SIDES"
         :key="side.position"
+        :node-id="id"
         variant="line"
         :position="side.position"
         :min-width="MIN_SIZE.width"
@@ -96,6 +98,7 @@ const onResizeEnd = ({ params }) => {
       <NodeResizeControl
         v-for="corner in CORNERS"
         :key="corner"
+        :node-id="id"
         :position="corner"
         keep-aspect-ratio
         :min-width="MIN_SIZE.width"

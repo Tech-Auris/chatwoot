@@ -31,7 +31,13 @@ import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import TabBar from 'dashboard/components-next/tabbar/TabBar.vue';
 import FlowsAPI from 'dashboard/api/flows';
 
-import { BLOCK_TYPES, STICKY_SIZE, isFixedNode, isNote } from './blockTypes';
+import {
+  BLOCK_TYPES,
+  NOTE_Z_INDEX,
+  STICKY_SIZE,
+  isFixedNode,
+  isNote,
+} from './blockTypes';
 import { validateGraph } from './graphValidator';
 import { layoutGraph } from './autoLayout';
 import { useFlowEditor } from './useFlowEditor';
@@ -172,7 +178,6 @@ const nodeTypes = Object.fromEntries(
   ])
 );
 
-// Notes come first so the blocks are drawn over them.
 const canvasNodes = computed(() =>
   [...nodes.value.filter(isNote), ...nodes.value.filter(n => !isNote(n))].map(
     node => ({
@@ -186,6 +191,8 @@ const canvasNodes = computed(() =>
       ...(isNote(node) && {
         width: node.data.width || STICKY_SIZE.width,
         height: node.data.height || STICKY_SIZE.height,
+        // Behind the blocks, but in front while selected so its sides and corners can be grabbed.
+        zIndex: node.id === editor.selectedNodeId.value ? 0 : NOTE_Z_INDEX,
       }),
     })
   )
@@ -786,7 +793,9 @@ onBeforeUnmount(() => {
         class="absolute bottom-0 -translate-x-1/2 translate-y-1/2 left-1/2"
         data-test="flow-editor-tabs"
       >
-        <div class="p-0.5 border shadow-sm rounded-[10px] border-n-weak bg-n-solid-2">
+        <div
+          class="p-0.5 border shadow-sm rounded-[10px] border-n-weak bg-n-solid-2"
+        >
           <TabBar
             :tabs="tabs"
             :initial-active-tab="showExecutions ? 1 : 0"
