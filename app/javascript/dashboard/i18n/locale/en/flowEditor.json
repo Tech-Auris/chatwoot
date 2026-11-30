@@ -250,7 +250,8 @@
         "RUBY": "Red",
         "IRIS": "Purple",
         "SLATE": "Gray"
-      }
+      },
+      "DELETE": "Delete note"
     }
   }
 }

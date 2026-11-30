@@ -156,7 +156,11 @@ provide(FLOW_EDITOR_CONTEXT, {
   edges,
   issuesByNode,
   referenceContext,
-  noteActions: { update: editor.updateNodeData, resize: editor.resizeNode },
+  noteActions: {
+    update: editor.updateNodeData,
+    resize: editor.resizeNode,
+    remove: id => editor.removeNodes([id]),
+  },
 });
 
 // Canvas projection of the draft graph
@@ -654,7 +658,7 @@ onBeforeUnmount(() => {
 
   <div v-else class="flex flex-col w-full h-screen bg-n-background">
     <header
-      class="flex flex-col gap-2 px-4 pt-3 pb-2 border-b border-n-weak bg-n-solid-1"
+      class="relative z-10 flex flex-col px-4 py-3 border-b border-n-weak bg-n-solid-1"
     >
       <div class="flex items-center gap-4">
         <Button
@@ -665,7 +669,7 @@ onBeforeUnmount(() => {
           :label="t('FLOW_EDITOR.BACK')"
           @click="goBack"
         />
-        <div class="flex flex-col flex-1 min-w-0 gap-0.5">
+        <div class="flex flex-col flex-1 min-w-0">
           <div class="flex items-center min-w-0 gap-2">
             <input
               v-model="nameDraft"
@@ -702,30 +706,6 @@ onBeforeUnmount(() => {
               class="hidden"
               @change="onFileChange"
             />
-          </div>
-          <div class="flex items-center min-w-0 gap-2 text-xs text-n-slate-11">
-            <span class="shrink-0">{{ statusLabel }}</span>
-            <template v-if="conflict">
-              <span class="rounded-full size-1 bg-n-slate-8 shrink-0" />
-              <span class="truncate text-n-ruby-11">
-                {{
-                  t('FLOW_EDITOR.TOP_BAR.CONFLICT', {
-                    name: conflict.name || t('FLOW_EDITOR.TOP_BAR.SOMEONE'),
-                  })
-                }}
-              </span>
-              <Button
-                link
-                ruby
-                xs
-                :label="t('FLOW_EDITOR.TOP_BAR.RELOAD')"
-                @click="reload"
-              />
-            </template>
-            <template v-else-if="saveStateLabel">
-              <span class="rounded-full size-1 bg-n-slate-8 shrink-0" />
-              <span class="truncate">{{ saveStateLabel }}</span>
-            </template>
           </div>
         </div>
         <div v-show="!showExecutions">
@@ -764,7 +744,11 @@ onBeforeUnmount(() => {
           @click="publish"
         />
       </div>
-      <div class="flex justify-center" data-test="flow-editor-tabs">
+      <!-- Sits on the line between the top bar and the canvas. -->
+      <div
+        class="absolute bottom-0 -translate-x-1/2 translate-y-1/2 left-1/2"
+        data-test="flow-editor-tabs"
+      >
         <TabBar
           :tabs="tabs"
           :initial-active-tab="showExecutions ? 1 : 0"
@@ -773,12 +757,11 @@ onBeforeUnmount(() => {
       </div>
     </header>
 
-
     <FlowExecutions v-if="showExecutions" :flow-id="flow.id" />
     <div v-show="!showExecutions" class="flex flex-1 min-h-0">
       <div
         ref="canvasRef"
-        class="relative flex-1 min-w-0"
+        class="relative flex-1 min-w-0 bg-n-slate-4"
         @dragover.prevent="onDragOver"
         @drop.prevent="onDrop"
       >
@@ -814,7 +797,7 @@ onBeforeUnmount(() => {
               <span class="i-lucide-brush-cleaning size-3.5" />
             </ControlButton>
           </Controls>
-          <Panel position="top-left" class="flex gap-1">
+          <Panel position="top-left" class="flex items-center gap-1">
             <Button
               faded
               slate
@@ -833,6 +816,32 @@ onBeforeUnmount(() => {
               :disabled="Boolean(conflict) || !editor.canRedo.value"
               @click="editor.redo"
             />
+            <div
+              class="flex items-center min-w-0 gap-2 ms-2 text-xs text-n-slate-11"
+            >
+              <span class="shrink-0">{{ statusLabel }}</span>
+              <template v-if="conflict">
+                <span class="rounded-full size-1 bg-n-slate-8 shrink-0" />
+                <span class="truncate text-n-ruby-11">
+                  {{
+                    t('FLOW_EDITOR.TOP_BAR.CONFLICT', {
+                      name: conflict.name || t('FLOW_EDITOR.TOP_BAR.SOMEONE'),
+                    })
+                  }}
+                </span>
+                <Button
+                  link
+                  ruby
+                  xs
+                  :label="t('FLOW_EDITOR.TOP_BAR.RELOAD')"
+                  @click="reload"
+                />
+              </template>
+              <template v-else-if="saveStateLabel">
+                <span class="rounded-full size-1 bg-n-slate-8 shrink-0" />
+                <span class="truncate">{{ saveStateLabel }}</span>
+              </template>
+            </div>
           </Panel>
           <Panel
             v-if="!conflict"

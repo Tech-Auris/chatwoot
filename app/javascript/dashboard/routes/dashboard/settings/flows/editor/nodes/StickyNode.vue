@@ -1,16 +1,15 @@
 <script setup>
-import '@vue-flow/node-resizer/dist/style.css';
-
 import { computed, inject, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { NodeResizer } from '@vue-flow/node-resizer';
+import { NodeResizeControl } from '@vue-flow/node-resizer';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
 import { STICKY_COLORS } from '../blockTypes';
 import { FLOW_EDITOR_CONTEXT } from '../context';
 
 // A note on the canvas (like n8n's sticky notes): Markdown text, a color and a
-// size. Double-click edits it; the editor provides `noteActions`, the read-only
-// canvas of the Executions tab does not.
+// size. Double-click edits it; the sides stretch it one way, the corners keep
+// its proportions. The editor provides `noteActions`, the read-only canvas of
+// the Executions tab does not.
 const props = defineProps({
   id: { type: String, required: true },
   data: { type: Object, default: () => ({}) },
@@ -22,6 +21,15 @@ defineOptions({ inheritAttrs: false });
 const { t } = useI18n();
 const { formatMessage } = useMessageFormatter();
 const { noteActions } = inject(FLOW_EDITOR_CONTEXT);
+
+const MIN_SIZE = { width: 160, height: 80 };
+const SIDES = [
+  { position: 'left', class: '!w-3' },
+  { position: 'right', class: '!w-3' },
+  { position: 'top', class: '!h-3' },
+  { position: 'bottom', class: '!h-3' },
+];
+const CORNERS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
 
 const editing = ref(false);
 const draft = ref('');
@@ -52,6 +60,8 @@ const setColor = color => {
   }
 };
 
+const editable = computed(() => Boolean(noteActions) && props.selected);
+
 const onResizeEnd = ({ params }) => {
   noteActions.resize(props.id, {
     width: Math.round(params.width),
@@ -67,28 +77,51 @@ const onResizeEnd = ({ params }) => {
     :class="[colorClass, selected ? 'ring-2 ring-n-brand/40' : '']"
     @dblclick.stop="startEditing"
   >
-    <NodeResizer
-      v-if="noteActions"
-      :is-visible="selected && !editing"
-      :min-width="160"
-      :min-height="80"
-      color="transparent"
-      @resize-end="onResizeEnd"
-    />
-    <div
-      v-if="selected && noteActions && !editing"
-      class="absolute left-0 flex items-center gap-1 p-1 border rounded-lg shadow-sm -top-9 bg-n-solid-1 border-n-weak nodrag"
-    >
-      <button
-        v-for="(classes, color) in STICKY_COLORS"
-        :key="color"
-        type="button"
-        class="border rounded-full size-4"
-        :class="[classes, data.color === color ? 'ring-2 ring-n-brand' : '']"
-        :title="t(`FLOW_EDITOR.STICKY.COLORS.${color.toUpperCase()}`)"
-        @click.stop="setColor(color)"
+    <template v-if="editable && !editing">
+      <NodeResizeControl
+        v-for="side in SIDES"
+        :key="side.position"
+        variant="line"
+        :position="side.position"
+        :min-width="MIN_SIZE.width"
+        :min-height="MIN_SIZE.height"
+        class="!border-transparent"
+        :class="side.class"
+        @resize-end="onResizeEnd"
       />
-    </div>
+      <NodeResizeControl
+        v-for="corner in CORNERS"
+        :key="corner"
+        :position="corner"
+        keep-aspect-ratio
+        :min-width="MIN_SIZE.width"
+        :min-height="MIN_SIZE.height"
+        class="!size-2.5 !rounded-sm !border !border-n-brand !bg-n-solid-1"
+        @resize-end="onResizeEnd"
+      />
+      <div
+        class="absolute left-0 flex items-center gap-1 p-1 border rounded-lg shadow-sm -top-10 bg-n-solid-1 border-n-weak nodrag"
+      >
+        <button
+          v-for="(classes, color) in STICKY_COLORS"
+          :key="color"
+          type="button"
+          class="border rounded-full size-4"
+          :class="[classes, data.color === color ? 'ring-2 ring-n-brand' : '']"
+          :title="t(`FLOW_EDITOR.STICKY.COLORS.${color.toUpperCase()}`)"
+          @click.stop="setColor(color)"
+        />
+        <span class="w-px h-4 mx-0.5 bg-n-weak" />
+        <button
+          type="button"
+          class="flex items-center justify-center rounded size-5 text-n-slate-11 hover:text-n-ruby-11 hover:bg-n-alpha-2"
+          :title="t('FLOW_EDITOR.STICKY.DELETE')"
+          @click.stop="noteActions.remove(id)"
+        >
+          <span class="i-lucide-trash-2 size-3.5" />
+        </button>
+      </div>
+    </template>
     <textarea
       v-if="editing"
       ref="textareaRef"

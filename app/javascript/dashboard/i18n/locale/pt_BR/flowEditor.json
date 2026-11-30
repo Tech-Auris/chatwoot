@@ -250,7 +250,8 @@
         "RUBY": "Vermelho",
         "IRIS": "Roxo",
         "SLATE": "Cinza"
-      }
+      },
+      "DELETE": "Excluir nota"
     }
   }
 }
