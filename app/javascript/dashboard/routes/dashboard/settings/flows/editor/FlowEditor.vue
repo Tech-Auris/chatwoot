@@ -582,90 +582,89 @@ onBeforeUnmount(() => {
 
   <div v-else class="flex flex-col w-full h-screen bg-n-background">
     <header
-      class="relative flex items-center gap-4 px-4 py-3 border-b border-n-weak bg-n-solid-1"
+      class="flex flex-col gap-2 px-4 pt-3 pb-2 border-b border-n-weak bg-n-solid-1"
     >
-      <Button
-        ghost
-        slate
-        sm
-        icon="i-lucide-arrow-left"
-        :label="t('FLOW_EDITOR.BACK')"
-        @click="goBack"
-      />
-      <div class="flex flex-col flex-1 min-w-0 gap-0.5">
-        <div class="flex items-center min-w-0 gap-2">
-          <input
-            v-model="nameDraft"
-            type="text"
-            :aria-label="t('FLOW_EDITOR.TOP_BAR.NAME')"
-            :disabled="Boolean(conflict)"
-            class="min-w-0 px-1 py-0.5 -mx-1 text-base font-medium bg-transparent border-0 rounded-md outline-none text-n-slate-12 hover:bg-n-alpha-2 focus:bg-n-alpha-2 w-56 xl:w-80"
-            @blur="commitName"
-            @keydown.enter="$event.target.blur()"
-          />
-        </div>
-        <div class="flex items-center min-w-0 gap-2 text-xs text-n-slate-11">
-          <span class="shrink-0">{{ statusLabel }}</span>
-          <template v-if="conflict">
-            <span class="rounded-full size-1 bg-n-slate-8 shrink-0" />
-            <span class="truncate text-n-ruby-11">
-              {{
-                t('FLOW_EDITOR.TOP_BAR.CONFLICT', {
-                  name: conflict.name || t('FLOW_EDITOR.TOP_BAR.SOMEONE'),
-                })
-              }}
-            </span>
-            <Button
-              link
-              ruby
-              xs
-              :label="t('FLOW_EDITOR.TOP_BAR.RELOAD')"
-              @click="reload"
+      <div class="flex items-center gap-4">
+        <Button
+          ghost
+          slate
+          sm
+          icon="i-lucide-arrow-left"
+          :label="t('FLOW_EDITOR.BACK')"
+          @click="goBack"
+        />
+        <div class="flex flex-col flex-1 min-w-0 gap-0.5">
+          <div class="flex items-center min-w-0 gap-2">
+            <input
+              v-model="nameDraft"
+              type="text"
+              :aria-label="t('FLOW_EDITOR.TOP_BAR.NAME')"
+              :disabled="Boolean(conflict)"
+              class="min-w-0 px-1 py-0.5 -mx-1 text-base font-medium bg-transparent border-0 rounded-md outline-none text-n-slate-12 hover:bg-n-alpha-2 focus:bg-n-alpha-2 w-56 xl:w-80"
+              @blur="commitName"
+              @keydown.enter="$event.target.blur()"
             />
-          </template>
-          <template v-else-if="saveStateLabel">
-            <span class="rounded-full size-1 bg-n-slate-8 shrink-0" />
-            <span class="truncate">{{ saveStateLabel }}</span>
-          </template>
+          </div>
+          <div class="flex items-center min-w-0 gap-2 text-xs text-n-slate-11">
+            <span class="shrink-0">{{ statusLabel }}</span>
+            <template v-if="conflict">
+              <span class="rounded-full size-1 bg-n-slate-8 shrink-0" />
+              <span class="truncate text-n-ruby-11">
+                {{
+                  t('FLOW_EDITOR.TOP_BAR.CONFLICT', {
+                    name: conflict.name || t('FLOW_EDITOR.TOP_BAR.SOMEONE'),
+                  })
+                }}
+              </span>
+              <Button
+                link
+                ruby
+                xs
+                :label="t('FLOW_EDITOR.TOP_BAR.RELOAD')"
+                @click="reload"
+              />
+            </template>
+            <template v-else-if="saveStateLabel">
+              <span class="rounded-full size-1 bg-n-slate-8 shrink-0" />
+              <span class="truncate">{{ saveStateLabel }}</span>
+            </template>
+          </div>
         </div>
+        <Button
+          faded
+          slate
+          sm
+          icon="i-lucide-flask-conical"
+          :label="t('FLOW_EDITOR.TOP_BAR.TEST')"
+          :disabled="Boolean(conflict)"
+          @click="openTest"
+        />
+        <Button
+          faded
+          slate
+          sm
+          icon="i-lucide-save"
+          :label="t('FLOW_EDITOR.TOP_BAR.SAVE_DRAFT')"
+          :is-loading="saving"
+          :disabled="Boolean(conflict) || !dirty"
+          @click="saveDraft"
+        />
+        <Button
+          sm
+          icon="i-lucide-rocket"
+          :label="t('FLOW_EDITOR.TOP_BAR.PUBLISH', { version: nextVersion })"
+          :is-loading="publishing"
+          :disabled="Boolean(conflict) || !hasChanges"
+          @click="publish"
+        />
       </div>
-      <div
-        class="absolute -translate-x-1/2 -translate-y-1/2 left-1/2 top-1/2"
-        data-test="flow-editor-tabs"
-      >
+      <div class="flex justify-center" data-test="flow-editor-tabs">
         <TabBar
           :tabs="tabs"
           :initial-active-tab="showExecutions ? 1 : 0"
           @tab-changed="switchTab"
         />
       </div>
-      <Button
-        faded
-        slate
-        sm
-        icon="i-lucide-flask-conical"
-        :label="t('FLOW_EDITOR.TOP_BAR.TEST')"
-        :disabled="Boolean(conflict)"
-        @click="openTest"
-      />
-      <Button
-        faded
-        slate
-        sm
-        icon="i-lucide-save"
-        :label="t('FLOW_EDITOR.TOP_BAR.SAVE_DRAFT')"
-        :is-loading="saving"
-        :disabled="Boolean(conflict) || !dirty"
-        @click="saveDraft"
-      />
-      <Button
-        sm
-        icon="i-lucide-rocket"
-        :label="t('FLOW_EDITOR.TOP_BAR.PUBLISH', { version: nextVersion })"
-        :is-loading="publishing"
-        :disabled="Boolean(conflict) || !hasChanges"
-        @click="publish"
-      />
     </header>
 
     <FlowToolbar
