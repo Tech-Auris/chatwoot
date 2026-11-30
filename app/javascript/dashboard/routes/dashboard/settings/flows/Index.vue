@@ -9,7 +9,6 @@ import SettingsLayout from '../SettingsLayout.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
-import Banner from 'dashboard/components-next/banner/Banner.vue';
 import { BaseTable } from 'dashboard/components-next/table';
 import FlowRow from './components/FlowRow.vue';
 import NewFlowDialog from './NewFlowDialog.vue';
@@ -30,7 +29,6 @@ const router = useRouter();
 const flows = useMapGetter('flows/getFlows');
 const uiFlags = useMapGetter('flows/getUIFlags');
 const inboxes = useMapGetter('inboxes/getInboxes');
-const automationsToMigrate = useMapGetter('flows/getAutomationsToMigrate');
 
 const searchQuery = ref('');
 const statusFilter = ref('');
@@ -40,15 +38,12 @@ const newFlowDialogRef = ref(null);
 const fileInputRef = ref(null);
 const confirmDialogRef = ref(null);
 const importDialogRef = ref(null);
-const migrateDialogRef = ref(null);
-const migrationReportRef = ref(null);
 
 const confirmation = ref({ title: '', description: '', confirmLabel: '' });
 const isConfirming = ref(false);
 let pendingConfirmation = null;
 
 const importResult = ref({ flow: null, unresolved: [] });
-const migrationReport = ref({ migrated: [], skipped: [] });
 
 const statusOptions = computed(() => [
   { value: '', label: t('FLOWS.FILTERS.ALL_STATUSES') },
@@ -123,19 +118,6 @@ const changeStatus = async (flow, status) => {
 
 const onToggle = flow =>
   changeStatus(flow, flow.status === 'paused' ? 'active' : 'paused');
-
-// "Trazer automações": every standalone rule becomes a flow; the report lists what stayed behind.
-const migrateAutomations = async () => {
-  try {
-    migrationReport.value = await store.dispatch('flows/migrateAutomations');
-    migrateDialogRef.value?.close();
-    migrationReportRef.value?.open();
-    // The Automações menu retires once no standalone rule is left.
-    store.dispatch('accounts/get', { silent: true });
-  } catch (error) {
-    useAlert(errorMessage(error));
-  }
-};
 
 const duplicateFlow = async flow => {
   try {
@@ -287,24 +269,6 @@ onMounted(() => {
         </template>
       </BaseSettingsHeader>
     </template>
-    <template #preBody>
-      <Banner
-        v-if="automationsToMigrate > 0"
-        color="blue"
-        class="mb-4"
-        data-test="migrate-automations-banner"
-        :action-label="$t('FLOWS.MIGRATE.BUTTON')"
-        @action="migrateDialogRef?.open()"
-      >
-        {{
-          $t(
-            'FLOWS.MIGRATE.BANNER',
-            { count: automationsToMigrate },
-            automationsToMigrate
-          )
-        }}
-      </Banner>
-    </template>
     <template #body>
       <BaseTable
         :headers="tableHeaders"
@@ -336,91 +300,6 @@ onMounted(() => {
       :is-loading="isConfirming"
       @confirm="onConfirm"
     />
-
-    <Dialog
-      ref="migrateDialogRef"
-      :title="$t('FLOWS.MIGRATE.CONFIRM_TITLE')"
-      :description="
-        $t(
-          'FLOWS.MIGRATE.CONFIRM_DESCRIPTION',
-          { count: automationsToMigrate },
-          automationsToMigrate
-        )
-      "
-      :confirm-button-label="$t('FLOWS.MIGRATE.CONFIRM')"
-      :is-loading="uiFlags.isMigrating"
-      @confirm="migrateAutomations"
-    />
-
-    <Dialog
-      ref="migrationReportRef"
-      :title="$t('FLOWS.MIGRATE.REPORT_TITLE')"
-      :show-cancel-button="false"
-      :confirm-button-label="$t('FLOWS.MIGRATE.CLOSE')"
-      @confirm="migrationReportRef?.close()"
-    >
-      <div class="flex flex-col gap-4" data-test="migration-report">
-        <section
-          v-if="migrationReport.migrated.length"
-          class="flex flex-col gap-1"
-        >
-          <h4 class="mb-0 text-sm font-medium text-n-slate-12">
-            {{
-              $t(
-                'FLOWS.MIGRATE.MIGRATED',
-                { count: migrationReport.migrated.length },
-                migrationReport.migrated.length
-              )
-            }}
-          </h4>
-          <ul class="flex flex-col gap-1 mb-0 list-none ltr:ml-0 rtl:mr-0">
-            <li
-              v-for="item in migrationReport.migrated"
-              :key="item.rule_id"
-              class="text-sm text-n-slate-11"
-            >
-              {{ item.name }}
-            </li>
-          </ul>
-        </section>
-        <section
-          v-if="migrationReport.skipped.length"
-          class="flex flex-col gap-1"
-        >
-          <h4 class="mb-0 text-sm font-medium text-n-ruby-11">
-            {{
-              $t(
-                'FLOWS.MIGRATE.SKIPPED',
-                { count: migrationReport.skipped.length },
-                migrationReport.skipped.length
-              )
-            }}
-          </h4>
-          <ul class="flex flex-col gap-1 mb-0 list-none ltr:ml-0 rtl:mr-0">
-            <li
-              v-for="item in migrationReport.skipped"
-              :key="item.rule_id"
-              class="text-sm text-n-slate-11"
-            >
-              {{
-                $t('FLOWS.MIGRATE.SKIPPED_ITEM', {
-                  name: item.name,
-                  reason: item.reason,
-                })
-              }}
-            </li>
-          </ul>
-        </section>
-        <p
-          v-if="
-            !migrationReport.migrated.length && !migrationReport.skipped.length
-          "
-          class="mb-0 text-sm text-n-slate-11"
-        >
-          {{ $t('FLOWS.MIGRATE.NOTHING') }}
-        </p>
-      </div>
-    </Dialog>
 
     <Dialog
       ref="importDialogRef"

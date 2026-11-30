@@ -1,12 +1,11 @@
 class Api::V1::Accounts::FlowsController < Api::V1::Accounts::BaseController
   before_action :ensure_flow_builder
-  before_action :fetch_flow, except: %i[index create import templates migrate_automations]
+  before_action :fetch_flow, except: %i[index create import templates]
   before_action -> { authorize(@flow || Flow) }
 
   def index
     render json: { payload: Flows::Serializer.flows(Current.account.flows.kept.includes(:published_version, :created_by, :updated_by)
-                                                          .order(updated_at: :desc).to_a),
-                   automations_to_migrate: Current.account.automation_rules.standalone.count }
+                                                          .order(updated_at: :desc).to_a) }
   end
 
   def templates
@@ -57,11 +56,6 @@ class Api::V1::Accounts::FlowsController < Api::V1::Accounts::BaseController
     render json: { flow: Flows::Serializer.flow(flow, full: true), unresolved: unresolved }
   rescue ArgumentError => e
     render json: { error: e.message }, status: :unprocessable_entity
-  end
-
-  # Brings the account's Automations into Fluxos (Flows::AutomationMigrator).
-  def migrate_automations
-    render json: Flows::AutomationMigrator.new(Current.account, user: Current.user).perform
   end
 
   def export

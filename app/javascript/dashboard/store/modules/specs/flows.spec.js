@@ -25,9 +25,9 @@ describe('#flows store', () => {
   });
 
   describe('actions', () => {
-    it('loads the list and the automations still to migrate', async () => {
+    it('loads the list', async () => {
       axios.get.mockResolvedValue({
-        data: { payload: [flow(1)], automations_to_migrate: 3 },
+        data: { payload: [flow(1)] },
       });
 
       await actions.get({ commit });
@@ -35,7 +35,6 @@ describe('#flows store', () => {
       expect(commit.mock.calls).toEqual([
         [types.SET_FLOW_UI_FLAG, { isFetching: true }],
         [types.SET_FLOWS, [flow(1)]],
-        [types.SET_AUTOMATIONS_TO_MIGRATE, 3],
         [types.SET_FLOW_UI_FLAG, { isFetched: true }],
         [types.SET_FLOW_UI_FLAG, { isFetching: false }],
       ]);
@@ -169,26 +168,6 @@ describe('#flows store', () => {
       expect(stopped).toBe(3);
       expect(dispatch).toHaveBeenCalledWith('show', 1);
     });
-
-    it('migrates the automations and reloads the list', async () => {
-      const report = {
-        migrated: [{ rule_id: 1, flow_id: 7, name: 'Boas-vindas' }],
-        skipped: [{ rule_id: 2, name: 'Antiga', reason: 'Invalid' }],
-      };
-      axios.post.mockResolvedValue({ data: report });
-
-      const result = await actions.migrateAutomations({ commit, dispatch });
-
-      expect(axios.post).toHaveBeenCalledWith(
-        expect.stringContaining('/flows/migrate_automations')
-      );
-      expect(dispatch).toHaveBeenCalledWith('get');
-      expect(result).toEqual(report);
-      expect(commit.mock.calls).toEqual([
-        [types.SET_FLOW_UI_FLAG, { isMigrating: true }],
-        [types.SET_FLOW_UI_FLAG, { isMigrating: false }],
-      ]);
-    });
   });
 
   describe('getters', () => {
@@ -203,12 +182,6 @@ describe('#flows store', () => {
 
     it('lists the flows as loaded', () => {
       expect(getters.getFlows(state).map(({ id }) => id)).toEqual([1, 2, 3, 4]);
-    });
-
-    it('counts the automations still to migrate', () => {
-      expect(getters.getAutomationsToMigrate({ automationsToMigrate: 2 })).toBe(
-        2
-      );
     });
 
     it('lists the flows that start conversations: active and testing', () => {

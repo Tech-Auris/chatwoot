@@ -125,19 +125,6 @@
       "BLANK": "Blank",
       "TEMPLATE_OPTION": "Template: {name}",
       "CONFIRM": "Create and open the editor"
-    },
-    "MIGRATE": {
-      "BANNER": "You have {count} automation. Bring it into Flows: it becomes a flow with the same trigger, conditions and actions. | You have {count} automations. Bring them into Flows: each automation becomes a flow with the same trigger, conditions and actions.",
-      "BUTTON": "Bring automations",
-      "CONFIRM_TITLE": "Bring the automations into Flows?",
-      "CONFIRM_DESCRIPTION": "The automation becomes a flow, active or paused as it is today, and keeps running the same way. The Automations menu leaves the sidebar once none is left. | The {count} automations become flows, active or paused as they are today, and keep running the same way. The Automations menu leaves the sidebar once none is left.",
-      "CONFIRM": "Bring automations",
-      "REPORT_TITLE": "Automations brought into Flows",
-      "MIGRATED": "{count} automation became a flow | {count} automations became flows",
-      "SKIPPED": "{count} automation was not brought | {count} automations were not brought",
-      "SKIPPED_ITEM": "{name}: {reason}",
-      "NOTHING": "There was no automation left to bring.",
-      "CLOSE": "Close"
     }
   }
 }

@@ -14,10 +14,12 @@
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
 #  account_id              :bigint           not null
+#  flow_id                 :bigint
 #
 # Indexes
 #
 #  index_automation_rules_on_account_id  (account_id)
+#  index_automation_rules_on_flow_id     (flow_id)
 #
 class AutomationRule < ApplicationRecord
   include Auditable
@@ -59,6 +61,7 @@ class AutomationRule < ApplicationRecord
   validate :execution_delay_trigger_supported_event
 
   after_update_commit :reauthorized!, if: -> { saved_change_to_conditions? }
+  after_create_commit -> { Flows::MigrateAutomationsJob.perform_later(account) }, if: -> { flow_id.nil? && account.feature_flow_builder? }
   # Discard rows armed under the old definition; they re-arm on the next matching event.
   after_update :discard_stale_pending_executions, if: :execution_config_changed?
 

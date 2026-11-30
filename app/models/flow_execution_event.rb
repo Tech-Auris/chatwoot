@@ -11,7 +11,7 @@
 #  node_type         :string
 #  created_at        :datetime         not null
 #  account_id        :bigint           not null
-#  conversation_id   :bigint           not null
+#  conversation_id   :bigint
 #  flow_execution_id :bigint           not null
 #  node_id           :string
 #
