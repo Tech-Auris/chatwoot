@@ -3,9 +3,11 @@ import {
   executionNextStep,
   executionSituation,
   flowEventText,
+  flowTimelineItem,
   formatFlowTime,
   holdsConversation,
   isConductingFlow,
+  isFailedFlowEvent,
 } from '../flowExecutionFormatters';
 
 const KNOWN_KEYS = [
@@ -205,5 +207,50 @@ describe('execution texts', () => {
     expect(
       flowEventText(i18n, event('crm_action', { action_name: 'assign_team' }))
     ).toContain('AUTOMATION.ACTIONS.ASSIGN_TEAM');
+  });
+});
+
+describe('flowTimelineItem', () => {
+  it('builds a timeline line with the node, time and text', () => {
+    const now = Math.floor(Date.now() / 1000);
+    const item = flowTimelineItem(i18n, {
+      id: 4,
+      kind: 'option_matched',
+      node_id: 'n_menu',
+      data: { node_name: 'Menu', option_title: 'Agendar' },
+      created_at: now,
+    });
+
+    expect(item).toEqual({
+      id: 4,
+      nodeId: 'n_menu',
+      time: formatFlowTime(now),
+      text: 'FLOW_CONVERSATION.EVENTS.OPTION_MATCHED {"nodeName":"Menu","optionTitle":"Agendar"}',
+      failed: false,
+    });
+  });
+
+  it('shows the day for events before today', () => {
+    expect(flowTimelineItem(i18n, event('finished', {})).time).toMatch(
+      /^\d{1,2} \w{3}, \d{2}:\d{2}$/
+    );
+  });
+});
+
+describe('isFailedFlowEvent', () => {
+  it('flags failures and error endings only', () => {
+    expect(isFailedFlowEvent(event('crm_action_failed', {}))).toBe(true);
+    expect(isFailedFlowEvent(event('http_request', { error: 'timeout' }))).toBe(
+      true
+    );
+    expect(isFailedFlowEvent(event('http_request', { status: 200 }))).toBe(
+      false
+    );
+    expect(isFailedFlowEvent(event('finished', { reason: 'error' }))).toBe(
+      true
+    );
+    expect(isFailedFlowEvent(event('finished', { reason: 'closed' }))).toBe(
+      false
+    );
   });
 });

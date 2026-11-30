@@ -1,7 +1,6 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { fromUnixTime, isToday } from 'date-fns';
 import { useStore } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
 import { useAdmin } from 'dashboard/composables/useAdmin';
@@ -19,8 +18,7 @@ import {
   endedReasonText,
   executionNextStep,
   executionSituation,
-  flowEventText,
-  formatFlowTime,
+  flowTimelineItem,
   holdsConversation,
   isConductingFlow,
   isWithSecretary,
@@ -123,18 +121,9 @@ const timelineTitle = computed(() =>
 );
 
 const timeline = computed(() =>
-  events.value.map(event => ({
-    id: event.id,
-    time: isToday(fromUnixTime(event.created_at))
-      ? formatFlowTime(event.created_at)
-      : messageStamp(
-          event.created_at,
-          'd MMM, HH:mm',
-          resolveDateFnsLocale(locale.value)
-        ),
-    text: flowEventText(i18n, event),
-    failed: ['crm_action_failed', 'secretary_unavailable'].includes(event.kind),
-  }))
+  events.value.map(event =>
+    flowTimelineItem(i18n, event, resolveDateFnsLocale(locale.value))
+  )
 );
 
 // "29/11/2026, 14:32 · Um agente respondeu"

@@ -159,8 +159,8 @@ Rails.application.routes.draw do
             collection do
               get :templates
               post :import
-              post :migrate_automations
             end
+            resources :executions, only: [:index, :show], controller: 'flow_executions'
             member do
               post :duplicate
               get :export

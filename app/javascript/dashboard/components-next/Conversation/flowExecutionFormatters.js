@@ -1,3 +1,4 @@
+import { fromUnixTime, isToday } from 'date-fns';
 import { messageStamp } from 'shared/helpers/timeHelper';
 import { AUTOMATION_ACTION_TYPES } from 'dashboard/routes/dashboard/settings/automation/constants';
 
@@ -133,6 +134,26 @@ export const flowEventText = (i18n, event) => {
   const params = EVENT_PARAMS[event.kind]?.(i18n, data) || {};
   return i18n.t(key, params);
 };
+
+const FAILED_KINDS = ['crm_action_failed', 'secretary_unavailable'];
+const FAILED_END_REASONS = ['error', 'loop_limit'];
+
+export const isFailedFlowEvent = ({ kind, data }) =>
+  FAILED_KINDS.includes(kind) ||
+  (kind === 'http_request' && Boolean(data?.error)) ||
+  (kind === 'finished' && FAILED_END_REASONS.includes(data?.reason));
+
+// One line of an execution timeline ("14:32" today, "29 nov, 14:32" before),
+// shared by the conversation panel and the editor's Executions tab.
+export const flowTimelineItem = (i18n, event, dateLocale) => ({
+  id: event.id,
+  nodeId: event.node_id || null,
+  time: isToday(fromUnixTime(event.created_at))
+    ? formatFlowTime(event.created_at)
+    : messageStamp(event.created_at, 'd MMM, HH:mm', dateLocale),
+  text: flowEventText(i18n, event),
+  failed: isFailedFlowEvent(event),
+});
 
 export const isWithSecretary = execution =>
   execution?.waiting_for === 'secretary';

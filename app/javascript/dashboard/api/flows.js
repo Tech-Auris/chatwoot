@@ -18,10 +18,6 @@ class FlowsAPI extends ApiClient {
     return axios.post(`${this.url}/import`, { flow });
   }
 
-  migrateAutomations() {
-    return axios.post(`${this.url}/migrate_automations`);
-  }
-
   export(flowId) {
     return axios.get(`${this.url}/${flowId}/export`);
   }
@@ -44,6 +40,14 @@ class FlowsAPI extends ApiClient {
 
   stopExecutions(flowId) {
     return axios.post(`${this.url}/${flowId}/stop_executions`);
+  }
+
+  getExecutions(flowId, params) {
+    return axios.get(`${this.url}/${flowId}/executions`, { params });
+  }
+
+  getExecution(flowId, executionId) {
+    return axios.get(`${this.url}/${flowId}/executions/${executionId}`);
   }
 
   uploadAttachment(flowId, file) {

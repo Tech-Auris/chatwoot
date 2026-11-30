@@ -3,6 +3,57 @@
     "BACK": "Flows",
     "SMALL_SCREEN": "Open the editor on a computer",
     "LOAD_ERROR": "Could not load this flow",
+    "TABS": {
+      "EDITOR": "Editor",
+      "EXECUTIONS": "Executions"
+    },
+    "EXECUTIONS": {
+      "TITLE": "Executions",
+      "REFRESH": "Refresh",
+      "LOAD_MORE": "Load more",
+      "LOAD_ERROR": "Could not load the executions",
+      "EMPTY": "No executions",
+      "EMPTY_FILTERED": "No execution matches the filters. Try clearing them.",
+      "EMPTY_HINT": "Runs of this flow, including tests, show up here.",
+      "SELECT_HINT": "Select an execution to see its details",
+      "IN_PROGRESS": "in progress",
+      "VERSION": "v{number}",
+      "TEST_BADGE": "Test",
+      "CONVERSATION": "Conversation #{id}",
+      "NO_CONTACT": "No contact",
+      "STARTED_AT": "Started {time}",
+      "ENDED_AT": "Ended {time}",
+      "DURATION": "Duration {duration}",
+      "STARTED_BY": "Origin: {origin}",
+      "STOP": "Stop",
+      "STOP_SUCCESS": "Execution stopped",
+      "STOP_ERROR": "Could not stop the execution",
+      "LOG_TITLE": "Events",
+      "LOG_EMPTY": "No events recorded.",
+      "STATUS": {
+        "FAILED": "Error",
+        "STOPPED": "Canceled",
+        "RUNNING": "Queued",
+        "EXECUTING": "Running",
+        "COMPLETED": "Success",
+        "WAITING": "Waiting"
+      },
+      "DURATION_UNITS": {
+        "SECONDS": "{seconds}s",
+        "MINUTES": "{minutes}min {seconds}s",
+        "HOURS": "{hours}h {minutes}min",
+        "DAYS": "{days}d {hours}h"
+      },
+      "FILTERS": {
+        "BUTTON": "Filters",
+        "STATUS": "Status",
+        "ANY_STATUS": "Any status",
+        "STARTED": "Execution start",
+        "EARLIEST": "Earliest",
+        "LATEST": "Latest",
+        "CLEAR": "Clear filters"
+      }
+    },
     "TOP_BAR": {
       "NAME": "Flow name",
       "STATUS_VERSION": "{status} · version {version}",

@@ -3,6 +3,57 @@
     "BACK": "Fluxos",
     "SMALL_SCREEN": "Abra o editor em um computador",
     "LOAD_ERROR": "Não foi possível carregar este fluxo",
+    "TABS": {
+      "EDITOR": "Editor",
+      "EXECUTIONS": "Execuções"
+    },
+    "EXECUTIONS": {
+      "TITLE": "Execuções",
+      "REFRESH": "Atualizar",
+      "LOAD_MORE": "Carregar mais",
+      "LOAD_ERROR": "Não foi possível carregar as execuções",
+      "EMPTY": "Nenhuma execução",
+      "EMPTY_FILTERED": "Nenhuma execução corresponde aos filtros. Tente limpá-los.",
+      "EMPTY_HINT": "As execuções deste fluxo, inclusive os testes, aparecem aqui.",
+      "SELECT_HINT": "Selecione uma execução para ver os detalhes",
+      "IN_PROGRESS": "em andamento",
+      "VERSION": "v{number}",
+      "TEST_BADGE": "Teste",
+      "CONVERSATION": "Conversa #{id}",
+      "NO_CONTACT": "Sem contato",
+      "STARTED_AT": "Início {time}",
+      "ENDED_AT": "Fim {time}",
+      "DURATION": "Duração {duration}",
+      "STARTED_BY": "Origem: {origin}",
+      "STOP": "Parar",
+      "STOP_SUCCESS": "Execução parada",
+      "STOP_ERROR": "Não foi possível parar a execução",
+      "LOG_TITLE": "Eventos",
+      "LOG_EMPTY": "Nenhum evento registrado.",
+      "STATUS": {
+        "FAILED": "Erro",
+        "STOPPED": "Cancelada",
+        "RUNNING": "Na fila",
+        "EXECUTING": "Executando",
+        "COMPLETED": "Sucesso",
+        "WAITING": "Aguardando"
+      },
+      "DURATION_UNITS": {
+        "SECONDS": "{seconds}s",
+        "MINUTES": "{minutes}min {seconds}s",
+        "HOURS": "{hours}h {minutes}min",
+        "DAYS": "{days}d {hours}h"
+      },
+      "FILTERS": {
+        "BUTTON": "Filtros",
+        "STATUS": "Status",
+        "ANY_STATUS": "Qualquer status",
+        "STARTED": "Início da execução",
+        "EARLIEST": "Mais antiga",
+        "LATEST": "Mais recente",
+        "CLEAR": "Limpar filtros"
+      }
+    },
     "TOP_BAR": {
       "NAME": "Nome do fluxo",
       "STATUS_VERSION": "{status} · versão {version}",

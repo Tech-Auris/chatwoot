@@ -27,6 +27,7 @@ import { useMapGetter, useStore } from 'dashboard/composables/store';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import TabBar from 'dashboard/components-next/tabbar/TabBar.vue';
 import FlowsAPI from 'dashboard/api/flows';
 
 import { BLOCK_TYPES, isFixedNode } from './blockTypes';
@@ -40,6 +41,7 @@ import BlockPanel from './BlockPanel.vue';
 import TestFlowDialog from './TestFlowDialog.vue';
 import BlockNode from './nodes/BlockNode.vue';
 import SecretaryNode from './nodes/SecretaryNode.vue';
+import FlowExecutions from './executions/FlowExecutions.vue';
 
 const VUE_FLOW_ID = 'flow-editor';
 const ADD_NEXT_GAP = 80;
@@ -64,6 +66,24 @@ const {
 } = useVueFlow(VUE_FLOW_ID);
 
 const flowId = computed(() => route.params.flowId);
+
+// "Editor | Execuções", kept in the URL (?tab=executions) so a reload stays put.
+// The editor stays mounted behind the Executions tab, so switching back is instant.
+const EXECUTIONS_TAB = 'executions';
+const showExecutions = computed(() => route.query?.tab === EXECUTIONS_TAB);
+const tabs = computed(() => [
+  { key: 'editor', label: t('FLOW_EDITOR.TABS.EDITOR') },
+  { key: EXECUTIONS_TAB, label: t('FLOW_EDITOR.TABS.EXECUTIONS') },
+]);
+const switchTab = ({ key }) => {
+  router.replace({
+    query: {
+      ...route.query,
+      tab: key === EXECUTIONS_TAB ? EXECUTIONS_TAB : undefined,
+    },
+  });
+};
+
 const loading = ref(true);
 const paletteOpen = ref(true);
 const panelNodeId = ref(null);
@@ -504,10 +524,12 @@ watch(editor.saveError, error => {
 
 useKeyboardEvents({
   '$mod+KeyZ': event => {
+    if (showExecutions.value) return;
     event.preventDefault();
     editor.undo();
   },
   '$mod+Shift+KeyZ': event => {
+    if (showExecutions.value) return;
     event.preventDefault();
     editor.redo();
   },
@@ -560,7 +582,7 @@ onBeforeUnmount(() => {
 
   <div v-else class="flex flex-col w-full h-screen bg-n-background">
     <header
-      class="flex items-center gap-4 px-4 py-3 border-b border-n-weak bg-n-solid-1"
+      class="relative flex items-center gap-4 px-4 py-3 border-b border-n-weak bg-n-solid-1"
     >
       <Button
         ghost
@@ -577,7 +599,7 @@ onBeforeUnmount(() => {
             type="text"
             :aria-label="t('FLOW_EDITOR.TOP_BAR.NAME')"
             :disabled="Boolean(conflict)"
-            class="min-w-0 px-1 py-0.5 -mx-1 text-base font-medium bg-transparent border-0 rounded-md outline-none text-n-slate-12 hover:bg-n-alpha-2 focus:bg-n-alpha-2 w-80"
+            class="min-w-0 px-1 py-0.5 -mx-1 text-base font-medium bg-transparent border-0 rounded-md outline-none text-n-slate-12 hover:bg-n-alpha-2 focus:bg-n-alpha-2 w-56 xl:w-80"
             @blur="commitName"
             @keydown.enter="$event.target.blur()"
           />
@@ -606,6 +628,16 @@ onBeforeUnmount(() => {
             <span class="truncate">{{ saveStateLabel }}</span>
           </template>
         </div>
+      </div>
+      <div
+        class="absolute -translate-x-1/2 -translate-y-1/2 left-1/2 top-1/2"
+        data-test="flow-editor-tabs"
+      >
+        <TabBar
+          :tabs="tabs"
+          :initial-active-tab="showExecutions ? 1 : 0"
+          @tab-changed="switchTab"
+        />
       </div>
       <Button
         faded
@@ -637,6 +669,7 @@ onBeforeUnmount(() => {
     </header>
 
     <FlowToolbar
+      v-show="!showExecutions"
       ref="toolbarRef"
       :palette-open="paletteOpen"
       :can-undo="editor.canUndo.value"
@@ -653,7 +686,8 @@ onBeforeUnmount(() => {
       @select-node="focusNode"
     />
 
-    <div class="flex flex-1 min-h-0">
+    <FlowExecutions v-if="showExecutions" :flow-id="flow.id" />
+    <div v-show="!showExecutions" class="flex flex-1 min-h-0">
       <BlockPalette v-if="paletteOpen && !conflict" @add="addBlock" />
       <div
         ref="canvasRef"
@@ -690,7 +724,7 @@ onBeforeUnmount(() => {
     </div>
 
     <BlockPanel
-      v-if="panelNode"
+      v-if="panelNode && !showExecutions"
       :key="panelNode.id"
       :node="panelNode"
       :flow="panelFlow"
