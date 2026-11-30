@@ -298,6 +298,14 @@ const autoLayout = async () => {
   fitView({ padding: 0.2, duration: 300 });
 };
 
+// Opening a flow always shows the whole graph centered, not the saved corner.
+let centeredOnOpen = false;
+const centerOnOpen = () => {
+  if (centeredOnOpen) return;
+  centeredOnOpen = true;
+  fitView({ padding: 0.2, maxZoom: 1 });
+};
+
 const focusNode = id => {
   const node = nodes.value.find(item => item.id === id);
   if (!node) return;
@@ -671,6 +679,7 @@ onBeforeUnmount(() => {
           @node-drag-stop="onNodeDragStop"
           @node-click="({ node }) => openPanel(node.id)"
           @pane-click="editor.select(null)"
+          @nodes-initialized="centerOnOpen"
           @viewport-change-end="editor.setViewport"
         >
           <Background :gap="20" />
