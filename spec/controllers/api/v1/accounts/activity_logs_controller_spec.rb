@@ -4,6 +4,7 @@ RSpec.describe 'Activity Logs API', type: :request do
   let(:account) { create(:account) }
   let!(:admin) { create(:user, account: account, role: :administrator) }
   let!(:agent) { create(:user, account: account, role: :agent) }
+  let!(:manager) { create(:user, account: account, role: :manager) }
   let(:base_url) { "/api/v1/accounts/#{account.id}/activity_logs" }
 
   def create_log(**attributes)
@@ -19,6 +20,12 @@ RSpec.describe 'Activity Logs API', type: :request do
       get base_url, headers: agent.create_new_auth_token, as: :json
 
       expect(response).to have_http_status(:unauthorized)
+    end
+
+    it 'allows managers' do
+      get base_url, headers: manager.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
     end
 
     it 'lists the account logs, newest first, with the filter options' do
