@@ -5,7 +5,6 @@
     "LOAD_ERROR": "Não foi possível carregar este fluxo",
     "TOP_BAR": {
       "NAME": "Nome do fluxo",
-      "DEFAULT_BADGE": "Padrão",
       "STATUS_VERSION": "{status} · versão {version}",
       "SAVING": "Salvando…",
       "UNSAVED": "Alterações não salvas",
@@ -89,7 +88,7 @@
       "CONDITION": "Condição",
       "SCHEDULE": "Tabela de horários",
       "WAIT": "Espera",
-      "CRM_ACTION": "Ação no CRM",
+      "CRM_ACTION": "Ações",
       "WEBHOOK": "Webhook (HTTP)",
       "SECRETARY": "Secretária Auris",
       "TRANSFER": "Transferir para a equipe",
@@ -118,9 +117,6 @@
     },
     "SUMMARY": {
       "EMPTY": "Clique para configurar",
-      "START_CONVERSATION": "Quando uma conversa começa",
-      "START_KEYWORD": "Palavra-chave: {keywords}",
-      "START_MANUAL": "Iniciado por automação",
       "SETTINGS": "Tentativas: {attempts} · Sem resposta: {minutes} min",
       "MESSAGES_MORE": "{text} (+{count})",
       "BRANCHES": "Caminhos: {count}",
@@ -129,7 +125,6 @@
       "WAIT_WORKING": "Até o próximo horário de atendimento",
       "WAIT_UNTIL": "Até {time}",
       "WAIT_DURATION": "Espera de {amount} {unit}",
-      "ACTIONS": "Ações: {count}",
       "SECRETARY": "A Secretária conduz a conversa",
       "END": "Encerra o fluxo"
     },
@@ -181,9 +176,17 @@
       "MISSING_START": "O fluxo não tem o bloco Início",
       "UNREACHABLE": "Este bloco não é alcançado a partir do Início",
       "NO_REPLY_DEFAULT": "“{output}” usa o padrão do fluxo",
-      "AUTOMATION_WITHOUT_TEMPLATE": "Fluxo iniciado por automação deve começar com um Template WhatsApp (janela de 24 h)",
-      "DEFAULT_FLOW_WITHOUT_SECRETARY": "Nenhum caminho chega à Secretária Auris: este fluxo substitui a Secretária em todas as conversas novas",
-      "TEMPLATE_NOT_APPROVED": "O template não está aprovado"
+      "AUTOMATION_WITHOUT_TEMPLATE": "Este fluxo não começa pela mensagem do contato: comece com um Template WhatsApp, não com Menu ou Pergunta (janela de 24 h)",
+      "TEMPLATE_NOT_APPROVED": "O template não está aprovado",
+      "INVALID_TRIGGER": {
+        "TYPE": "Escolha quando o fluxo começa",
+        "EVENT": "Complete o evento e as condições",
+        "KEYWORDS": "Adicione pelo menos uma palavra-chave",
+        "PIPELINE_STAGE_IDS": "Escolha pelo menos uma etapa do pipeline",
+        "SCHEDULE_TIME": "Escolha o horário do agendamento",
+        "SCHEDULE_DAYS": "Escolha pelo menos um dia do agendamento",
+        "SCHEDULE_AUDIENCE": "Escolha quem recebe o fluxo agendado"
+      }
     }
   }
 }

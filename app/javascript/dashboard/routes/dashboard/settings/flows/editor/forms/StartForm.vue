@@ -3,6 +3,9 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useStore } from 'vuex';
 import { useMapGetter } from 'dashboard/composables/store';
+import { useAlert } from 'dashboard/composables';
+import { copyTextToClipboard } from 'shared/helpers/clipboard';
+import Button from 'dashboard/components-next/button/Button.vue';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import RadioCard from 'dashboard/components-next/radioCard/RadioCard.vue';
@@ -11,8 +14,11 @@ import TagInput from 'dashboard/components-next/taginput/TagInput.vue';
 import FormField from './shared/FormField.vue';
 import IdMultiSelect from './shared/IdMultiSelect.vue';
 import SegmentedChoice from './shared/SegmentedChoice.vue';
+import WeekdayPicker from './shared/WeekdayPicker.vue';
+import FlowEventTrigger from './shared/FlowEventTrigger.vue';
 import { useNodeForm } from './shared/useNodeForm';
 import { triggerDefaults } from './shared/defaults';
+import { TRIGGER_TYPES, scheduleAudienceSize } from './shared/validators';
 
 const props = defineProps({
   modelValue: { type: Object, default: () => ({}) },
@@ -22,7 +28,7 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue']);
 
 // Edits `flow.trigger` (the Início block).
-// The panel passes node/flow to every form; this one does not need them.
+// The panel passes node/flow to every form; this one does not need the node.
 defineOptions({ inheritAttrs: false });
 
 const { t } = useI18n();
@@ -34,11 +40,25 @@ const pipelines = useMapGetter('pipelines/getPipelines');
 
 const form = useNodeForm(() => props.modelValue, emit, triggerDefaults);
 
-const isManual = computed(() => form.type === 'manual');
 const isKeyword = computed(() => form.type === 'keyword');
-const isSystemFlow = computed(() => !!props.flow?.system_key);
+// Only the patient's message starts these, so only they have inbox, audience and exclusions.
+const isMessageTrigger = computed(() =>
+  ['conversation_started', 'keyword'].includes(form.type)
+);
 
-const TRIGGER_TYPES = ['conversation_started', 'keyword', 'manual'];
+// The server gives the URL to a flow saved with the webhook trigger; it answers once published.
+const webhookUrl = computed(() =>
+  props.flow?.trigger?.type === 'webhook' ? props.flow.webhook_url : ''
+);
+
+const WEBHOOK_BODY = JSON.stringify(
+  {
+    contact: { phone_number: '+5511999999999', name: 'Maria Silva' },
+    data: { procedimento: 'Botox' },
+  },
+  null,
+  2
+);
 
 const scopeOptions = computed(() => [
   { value: 'secretary', label: t('FLOW_BLOCKS.START.INBOX_SCOPE_SECRETARY') },
@@ -83,19 +103,34 @@ const pipelineStageOptions = computed(() =>
   )
 );
 
-const inboxError = computed(() =>
-  !isManual.value &&
-  form.inbox_scope === 'selected' &&
-  !(form.inbox_ids || []).length
-    ? t('FLOW_BLOCKS.START.INBOX_REQUIRED')
-    : ''
-);
-
 const keywordsError = computed(() =>
   isKeyword.value && !(form.keywords || []).length
     ? t('FLOW_BLOCKS.START.KEYWORDS_REQUIRED')
     : ''
 );
+
+const pipelineStagesError = computed(() =>
+  (form.pipeline_stage_ids || []).length
+    ? ''
+    : t('FLOW_BLOCKS.START.PIPELINE_STAGES_REQUIRED')
+);
+
+const scheduleDaysError = computed(() =>
+  (form.schedule.days || []).length
+    ? ''
+    : t('FLOW_BLOCKS.SCHEDULE.NO_DAYS_ERROR')
+);
+
+const scheduleAudienceError = computed(() =>
+  scheduleAudienceSize(form.schedule)
+    ? ''
+    : t('FLOW_BLOCKS.START.SCHEDULE_AUDIENCE_REQUIRED')
+);
+
+const copyWebhookUrl = async () => {
+  await copyTextToClipboard(webhookUrl.value);
+  useAlert(t('FLOW_BLOCKS.START.WEBHOOK_COPIED'));
+};
 
 // "Uma vez por contato a cada N horas/dias", saved as minutes.
 const DAY = 24 * 60;
@@ -147,15 +182,8 @@ onMounted(() => {
 
 <template>
   <div class="flex flex-col gap-5">
-    <div
-      v-if="isSystemFlow"
-      class="p-3 text-xs rounded-lg bg-n-amber-2 text-n-amber-11"
-    >
-      {{ t('FLOW_BLOCKS.START.SYSTEM_FLOW_NOTE') }}
-    </div>
-
     <FormField :label="t('FLOW_BLOCKS.START.TRIGGER')">
-      <div class="flex flex-col gap-2">
+      <div class="grid gap-2 sm:grid-cols-2">
         <RadioCard
           v-for="type in TRIGGER_TYPES"
           :id="`flow-trigger-${type}`"
@@ -170,37 +198,141 @@ onMounted(() => {
       </div>
     </FormField>
 
-    <template v-if="isKeyword">
+    <FlowEventTrigger v-if="form.type === 'event'" v-model="form.event" />
+
+    <FormField
+      v-else-if="form.type === 'pipeline_stage'"
+      :label="t('FLOW_BLOCKS.START.PIPELINE_STAGES')"
+      :hint="t('FLOW_BLOCKS.START.PIPELINE_STAGES_HINT')"
+      :error="pipelineStagesError"
+    >
+      <IdMultiSelect
+        v-model="form.pipeline_stage_ids"
+        :options="pipelineStageOptions"
+      />
+    </FormField>
+
+    <template v-else-if="form.type === 'scheduled'">
       <FormField
-        :label="t('FLOW_BLOCKS.START.KEYWORDS')"
-        :hint="t('FLOW_BLOCKS.START.KEYWORDS_HINT')"
-        :error="keywordsError"
+        :label="t('FLOW_BLOCKS.START.SCHEDULE_WHEN')"
+        :hint="t('FLOW_BLOCKS.START.SCHEDULE_WHEN_HINT')"
+        :error="scheduleDaysError"
       >
-        <TagInput
-          v-model="form.keywords"
-          :placeholder="t('FLOW_BLOCKS.START.KEYWORDS_PLACEHOLDER')"
-          :auto-open-dropdown="false"
-        />
+        <div class="flex flex-col gap-2">
+          <WeekdayPicker v-model="form.schedule.days" />
+          <Input
+            v-model="form.schedule.time"
+            type="time"
+            size="sm"
+            class="w-32"
+          />
+        </div>
       </FormField>
-      <div class="flex flex-wrap gap-2">
-        <Select v-model="form.keyword_match" :options="keywordMatchOptions" />
-        <Select v-model="form.keyword_scope" :options="keywordScopeOptions" />
-      </div>
+      <FormField
+        :label="t('FLOW_BLOCKS.START.SCHEDULE_AUDIENCE')"
+        :hint="t('FLOW_BLOCKS.START.SCHEDULE_AUDIENCE_HINT')"
+        :error="scheduleAudienceError"
+      >
+        <div class="flex flex-col gap-3">
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-n-slate-11">
+              {{ t('FLOW_BLOCKS.START.SCHEDULE_LABELS') }}
+            </span>
+            <IdMultiSelect
+              v-model="form.schedule.label_ids"
+              :options="labelOptions"
+            />
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-n-slate-11">
+              {{ t('FLOW_BLOCKS.START.SCHEDULE_FUNNEL_STAGES') }}
+            </span>
+            <IdMultiSelect
+              v-model="form.schedule.funnel_stage_ids"
+              :options="funnelStageOptions"
+            />
+          </div>
+          <div v-if="pipelineStageOptions.length" class="flex flex-col gap-1">
+            <span class="text-xs text-n-slate-11">
+              {{ t('FLOW_BLOCKS.START.SCHEDULE_PIPELINE_STAGES') }}
+            </span>
+            <IdMultiSelect
+              v-model="form.schedule.pipeline_stage_ids"
+              :options="pipelineStageOptions"
+            />
+          </div>
+        </div>
+      </FormField>
     </template>
 
-    <p v-if="isManual" class="mb-0 text-xs text-n-slate-11">
+    <template v-else-if="form.type === 'webhook'">
+      <FormField :label="t('FLOW_BLOCKS.START.WEBHOOK_URL')">
+        <div v-if="webhookUrl" class="flex items-center gap-2">
+          <code
+            class="flex-1 min-w-0 px-2 py-1.5 text-xs break-all rounded-md bg-n-alpha-1 text-n-slate-12"
+            data-test="webhook-url"
+          >
+            {{ webhookUrl }}
+          </code>
+          <Button
+            type="button"
+            icon="i-lucide-copy"
+            size="xs"
+            variant="faded"
+            color="slate"
+            :label="t('FLOW_BLOCKS.START.WEBHOOK_COPY')"
+            @click="copyWebhookUrl"
+          />
+        </div>
+        <p v-else class="mb-0 text-xs text-n-slate-11">
+          {{ t('FLOW_BLOCKS.START.WEBHOOK_URL_PENDING') }}
+        </p>
+        <p class="mb-0 text-xs text-n-slate-11">
+          {{ t('FLOW_BLOCKS.START.WEBHOOK_URL_HINT') }}
+        </p>
+      </FormField>
+      <FormField
+        :label="t('FLOW_BLOCKS.START.WEBHOOK_BODY')"
+        :hint="t('FLOW_BLOCKS.START.WEBHOOK_BODY_HINT')"
+      >
+        <div
+          class="p-3 overflow-x-auto font-mono text-xs rounded-md bg-n-alpha-1 text-n-slate-12"
+        >
+          <span class="whitespace-pre">{{ WEBHOOK_BODY }}</span>
+        </div>
+      </FormField>
+    </template>
+
+    <p v-else-if="form.type === 'manual'" class="mb-0 text-xs text-n-slate-11">
       {{ t('FLOW_BLOCKS.START.MANUAL_HINT') }}
     </p>
 
-    <template v-else>
+    <template v-if="isMessageTrigger">
+      <template v-if="isKeyword">
+        <FormField
+          :label="t('FLOW_BLOCKS.START.KEYWORDS')"
+          :hint="t('FLOW_BLOCKS.START.KEYWORDS_HINT')"
+          :error="keywordsError"
+        >
+          <TagInput
+            v-model="form.keywords"
+            :placeholder="t('FLOW_BLOCKS.START.KEYWORDS_PLACEHOLDER')"
+            :auto-open-dropdown="false"
+          />
+        </FormField>
+        <div class="flex flex-wrap gap-2">
+          <Select v-model="form.keyword_match" :options="keywordMatchOptions" />
+          <Select v-model="form.keyword_scope" :options="keywordScopeOptions" />
+        </div>
+      </template>
+
       <FormField
         :label="t('FLOW_BLOCKS.START.INBOXES')"
         :hint="
           form.inbox_scope === 'secretary'
             ? t('FLOW_BLOCKS.START.INBOX_SCOPE_SECRETARY_HINT')
-            : ''
+            : t('FLOW_BLOCKS.START.INBOX_ANY_HINT')
         "
-        :error="inboxError"
       >
         <SegmentedChoice v-model="form.inbox_scope" :options="scopeOptions" />
         <IdMultiSelect

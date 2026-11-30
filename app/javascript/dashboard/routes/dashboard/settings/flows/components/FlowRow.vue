@@ -30,14 +30,7 @@ const emit = defineEmits(['edit', 'toggle', 'action']);
 const { t } = useI18n();
 const [showMenu, toggleMenu] = useToggle();
 
-const isSystem = computed(() => Boolean(props.flow.system_key));
 const isDraft = computed(() => props.flow.status === 'draft');
-
-const description = computed(() =>
-  isSystem.value
-    ? props.flow.description || t('FLOWS.SYSTEM_DESCRIPTION')
-    : props.flow.description
-);
 
 const isRunning = computed({
   get: () => ['active', 'testing'].includes(props.flow.status),
@@ -94,15 +87,11 @@ const menuItems = computed(() => {
           },
         ]
       : []),
-    ...(isSystem.value
-      ? []
-      : [
-          {
-            label: t('FLOWS.ACTIONS.DELETE'),
-            action: 'delete',
-            icon: 'i-lucide-trash',
-          },
-        ]),
+    {
+      label: t('FLOWS.ACTIONS.DELETE'),
+      action: 'delete',
+      icon: 'i-lucide-trash',
+    },
   ];
 });
 
@@ -116,23 +105,15 @@ const onMenuAction = ({ action }) => {
   <BaseTableRow :item="flow">
     <BaseTableCell class="max-w-0 w-full">
       <div class="flex flex-col min-w-0 gap-0.5">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="text-body-main text-n-slate-12 truncate">
-            {{ flow.name }}
-          </span>
-          <span
-            v-if="isSystem"
-            class="text-xs px-1.5 py-0.5 rounded-md bg-n-blue-3 text-n-blue-11 whitespace-nowrap flex-shrink-0"
-          >
-            {{ $t('FLOWS.SYSTEM_BADGE') }}
-          </span>
-        </div>
+        <span class="text-body-main text-n-slate-12 truncate">
+          {{ flow.name }}
+        </span>
         <span
-          v-if="description"
+          v-if="flow.description"
           class="text-sm text-n-slate-11 line-clamp-2"
-          :title="description"
+          :title="flow.description"
         >
-          {{ description }}
+          {{ flow.description }}
         </span>
       </div>
     </BaseTableCell>

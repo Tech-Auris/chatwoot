@@ -115,6 +115,8 @@ const mountComponent = ({ mode, automation }) =>
             close: vi.fn(),
           },
         },
+        // The trigger section is rendered for real: it holds the run type and the wait.
+        AutomationTriggerSection: false,
         AutomationInstantTrigger: triggerStub,
         AutomationWaitCondition: waitConditionStub,
         WootInput: true,

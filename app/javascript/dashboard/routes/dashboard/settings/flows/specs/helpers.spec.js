@@ -42,6 +42,82 @@ describe('flows list helpers', () => {
       ).toBe('FLOWS.TRIGGER_SUMMARY.KEYWORD {"keywords":"botox, preço"}');
     });
 
+    it('names the event and its wait', () => {
+      expect(
+        triggerSummary(
+          {
+            type: 'event',
+            event: {
+              event_name: 'conversation_created',
+              execution_delay: 120,
+            },
+          },
+          t
+        )
+      ).toBe(
+        'FLOWS.TRIGGER_SUMMARY.EVENT {"event":"AUTOMATION.EVENTS.CONVERSATION_CREATED"} · FLOWS.TRIGGER_SUMMARY.EVENT_WAIT {"duration":"FLOWS.TRIGGER_SUMMARY.DURATION.HOURS {\\"n\\":2}"}'
+      );
+    });
+
+    it('reads an inactivity wait and an appointment lead time apart', () => {
+      expect(
+        triggerSummary(
+          {
+            type: 'event',
+            event: {
+              event_name: 'conversation_updated',
+              execution_delay: 30,
+              execution_delay_trigger: 'inactivity',
+            },
+          },
+          t
+        )
+      ).toContain('FLOWS.TRIGGER_SUMMARY.EVENT_INACTIVE');
+      expect(
+        triggerSummary(
+          {
+            type: 'event',
+            event: {
+              event_name: 'appointment_upcoming',
+              execution_delay: 1440,
+            },
+          },
+          t
+        )
+      ).toContain('FLOWS.TRIGGER_SUMMARY.EVENT_BEFORE');
+    });
+
+    it('names an instant event without a wait', () => {
+      expect(
+        triggerSummary(
+          { type: 'event', event: { event_name: 'message_created' } },
+          t
+        )
+      ).toBe(
+        'FLOWS.TRIGGER_SUMMARY.EVENT {"event":"AUTOMATION.EVENTS.MESSAGE_CREATED"}'
+      );
+    });
+
+    it('describes the pipeline, scheduled and webhook triggers', () => {
+      expect(
+        triggerSummary(
+          { type: 'pipeline_stage', pipeline_stage_ids: [4, 5] },
+          t
+        )
+      ).toBe('FLOWS.TRIGGER_SUMMARY.PIPELINE_STAGE {"count":2}');
+      expect(
+        triggerSummary(
+          { type: 'scheduled', schedule: { time: '09:00', days: [0, 1] } },
+          t
+        )
+      ).toBe(
+        'FLOWS.TRIGGER_SUMMARY.SCHEDULED {"days":"FLOW_BLOCKS.SCHEDULE.DAYS.D1, FLOW_BLOCKS.SCHEDULE.DAYS.D0","time":"09:00"}'
+      );
+      expect(triggerSummary({ type: 'webhook' }, t)).toBe(
+        'FLOWS.TRIGGER_SUMMARY.WEBHOOK'
+      );
+    });
+
     it('describes a manual flow, also when the trigger is missing', () => {
       expect(triggerSummary({ type: 'manual' }, t)).toBe(
         'FLOWS.TRIGGER_SUMMARY.MANUAL'
@@ -76,18 +152,20 @@ describe('flows list helpers', () => {
       ).toBe('Pós-venda, Comercial');
     });
 
-    it('says when no inbox is selected', () => {
+    it('says any inbox when none is selected', () => {
       expect(
         inboxSummary(
           { type: 'keyword', inbox_scope: 'selected', inbox_ids: [] },
           inboxes,
           t
         )
-      ).toBe('FLOWS.INBOX_SUMMARY.NONE');
+      ).toBe('FLOWS.INBOX_SUMMARY.ANY');
     });
 
-    it('shows a dash for a manual flow', () => {
-      expect(inboxSummary({ type: 'manual' }, inboxes, t)).toBe('—');
+    it('shows a dash for the triggers not started by a message', () => {
+      ['manual', 'event', 'pipeline_stage', 'scheduled', 'webhook'].forEach(
+        type => expect(inboxSummary({ type }, inboxes, t)).toBe('—')
+      );
     });
   });
 
@@ -119,23 +197,17 @@ describe('flows list helpers', () => {
   describe('sortFlows and filterFlows', () => {
     const flows = [
       { id: 1, name: 'Botox', status: 'active', updated_at: 10 },
-      {
-        id: 2,
-        name: 'Atendimento',
-        status: 'active',
-        system_key: 'default_attendance',
-        updated_at: 1,
-      },
+      { id: 2, name: 'Atendimento', status: 'active', updated_at: 1 },
       { id: 3, name: 'Confirmação', status: 'draft', updated_at: 30 },
     ];
 
-    it('keeps the system flow first, then the most recently updated', () => {
+    it('sorts by the most recently updated', () => {
       expect(sortFlows(flows, 'updated').map(({ id }) => id)).toEqual([
-        2, 3, 1,
+        3, 1, 2,
       ]);
     });
 
-    it('keeps the system flow first, then by name', () => {
+    it('sorts by name', () => {
       expect(sortFlows(flows, 'name').map(({ id }) => id)).toEqual([2, 1, 3]);
     });
 

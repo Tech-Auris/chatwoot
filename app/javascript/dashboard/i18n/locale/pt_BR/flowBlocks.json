@@ -26,7 +26,8 @@
         "CONVERSATION_ATTRIBUTES": "Atributos da conversa",
         "OTHER": "Caixa e clínica",
         "APPOINTMENT": "Consulta",
-        "ANSWERS": "Respostas neste fluxo"
+        "ANSWERS": "Respostas neste fluxo",
+        "WEBHOOK": "Dados do webhook"
       },
       "CONTACT_NAME": "Nome",
       "CONTACT_FIRST_NAME": "Primeiro nome",
@@ -37,7 +38,8 @@
       "APPOINTMENT_DATE": "Data da consulta",
       "APPOINTMENT_TIME": "Horário da consulta",
       "APPOINTMENT_PROFESSIONAL": "Profissional",
-      "APPOINTMENT_PROCEDURE": "Procedimento"
+      "APPOINTMENT_PROCEDURE": "Procedimento",
+      "WEBHOOK_DATA": "Um campo de \"data\" (troque \"campo\")"
     },
     "TARGET": {
       "PLACEHOLDER": "Escolha onde guardar",
@@ -56,15 +58,22 @@
       "OPTION": "Opção {number}"
     },
     "START": {
-      "SYSTEM_FLOW_NOTE": "Este é o fluxo padrão da conta. Um fluxo da clínica com o mesmo gatilho na mesma caixa vence este: o padrão só inicia quando nenhum fluxo da clínica bate.",
       "TRIGGER": "Quando o fluxo começa",
       "TRIGGERS": {
         "CONVERSATION_STARTED": "Contato inicia atendimento",
-        "CONVERSATION_STARTED_DESCRIPTION": "Conversa nova, ou conversa resolvida que o contato reabre com uma mensagem, numa das caixas abaixo.",
+        "CONVERSATION_STARTED_DESCRIPTION": "Conversa nova, ou conversa resolvida que o contato reabre com uma mensagem.",
         "KEYWORD": "Palavra-chave",
         "KEYWORD_DESCRIPTION": "A mensagem do contato é igual a, ou contém, uma das palavras (sem diferenciar maiúsculas e acentos).",
-        "MANUAL": "Só por automação ou manual",
-        "MANUAL_DESCRIPTION": "O fluxo não inicia sozinho. Inicia pela ação \"Iniciar fluxo\" de uma Automação ou pelo botão na conversa."
+        "MANUAL": "Manual",
+        "MANUAL_DESCRIPTION": "O fluxo não inicia sozinho: pelo botão na conversa ou pela ação \"Iniciar fluxo\" de outro fluxo.",
+        "EVENT": "Evento",
+        "EVENT_DESCRIPTION": "Tudo o que as Automações faziam: conversa criada ou atualizada, mensagem, funil, consulta chegando, com condições e esperas.",
+        "PIPELINE_STAGE": "Contato no pipeline",
+        "PIPELINE_STAGE_DESCRIPTION": "O contato entra, ou é movido, para uma das etapas do pipeline da clínica.",
+        "SCHEDULED": "Agendado",
+        "SCHEDULED_DESCRIPTION": "Nos dias e no horário escolhidos, para cada contato de um público (etiquetas ou etapas).",
+        "WEBHOOK": "Webhook de entrada",
+        "WEBHOOK_DESCRIPTION": "Outro sistema (ERP, n8n) chama o endereço do fluxo para um contato."
       },
       "KEYWORDS": "Palavras-chave",
       "KEYWORDS_HINT": "Aperte Enter ou vírgula depois de cada palavra.",
@@ -74,12 +83,11 @@
       "KEYWORD_MATCH_CONTAINS": "Mensagem contém",
       "KEYWORD_SCOPE_FIRST": "Só na primeira mensagem do atendimento",
       "KEYWORD_SCOPE_ANY": "Em qualquer mensagem",
-      "MANUAL_HINT": "A ação \"Iniciar fluxo\" e o botão na conversa ignoram os filtros de caixa, público e exclusão: quem montou a automação já filtrou.",
+      "MANUAL_HINT": "O botão na conversa e a ação \"Iniciar fluxo\" ignoram os filtros de caixa, público e exclusão.",
       "INBOXES": "Caixas de entrada",
       "INBOX_SCOPE_SECRETARY": "Caixas em que a Secretária atende",
       "INBOX_SCOPE_SELECTED": "Caixas escolhidas",
       "INBOX_SCOPE_SECRETARY_HINT": "Acompanha o Super Admin: uma caixa nova com a Secretária entra sozinha.",
-      "INBOX_REQUIRED": "Escolha pelo menos uma caixa.",
       "AUDIENCE": "Quem entra",
       "AUDIENCE_ALL": "Todos",
       "AUDIENCE_NEW": "Só contato novo (sem conversa anterior)",
@@ -92,7 +100,26 @@
       "EXCLUDE_HUMAN_ASSIGNED": "A conversa já está atribuída a um agente humano",
       "COOLDOWN": "Uma vez por contato a cada",
       "COOLDOWN_HINT": "Evita repetir o fluxo para quem volta logo depois.",
-      "COOLDOWN_NONE": "Sem limite"
+      "COOLDOWN_NONE": "Sem limite",
+      "INBOX_ANY_HINT": "Sem caixa escolhida, o fluxo inicia em qualquer caixa.",
+      "PIPELINE_STAGES": "Etapas do pipeline",
+      "PIPELINE_STAGES_HINT": "O fluxo inicia quando o contato entra, ou é movido, para uma destas etapas.",
+      "PIPELINE_STAGES_REQUIRED": "Escolha pelo menos uma etapa.",
+      "SCHEDULE_WHEN": "Dias e horário",
+      "SCHEDULE_WHEN_HINT": "No fuso horário da conta.",
+      "SCHEDULE_AUDIENCE": "Quem recebe",
+      "SCHEDULE_AUDIENCE_HINT": "Contatos em pelo menos uma das listas abaixo.",
+      "SCHEDULE_AUDIENCE_REQUIRED": "Escolha pelo menos uma etiqueta ou etapa.",
+      "SCHEDULE_LABELS": "Têm uma das etiquetas",
+      "SCHEDULE_FUNNEL_STAGES": "Estão numa das etapas do funil de Agendamento",
+      "SCHEDULE_PIPELINE_STAGES": "Estão numa das etapas do pipeline da clínica",
+      "WEBHOOK_URL": "Endereço do fluxo",
+      "WEBHOOK_URL_PENDING": "Aplique e salve o fluxo para gerar o endereço.",
+      "WEBHOOK_URL_HINT": "Ele responde depois que o fluxo é publicado e ativado. Não compartilhe: o endereço é a chave.",
+      "WEBHOOK_COPY": "Copiar",
+      "WEBHOOK_COPIED": "Endereço copiado",
+      "WEBHOOK_BODY": "Corpo da chamada (POST, JSON)",
+      "WEBHOOK_BODY_HINT": "O contato é encontrado pelo phone_number, email ou identifier (e criado se ainda não existir). Tudo o que vier em \"data\" pode ser usado nos blocos: \"Inserir variável\" → Dados do webhook (trigger.data.chave)."
     },
     "SETTINGS": {
       "INTRO": "Estas configurações valem para todos os blocos do fluxo que esperam resposta.",
@@ -122,7 +149,11 @@
       "RESTART_KEYWORDS": "Palavras que recomeçam do início",
       "RESTART_KEYWORDS_HINT": "Volta ao bloco seguinte ao Início, ex.: menu.",
       "KEYWORDS_PLACEHOLDER": "Digite e aperte Enter",
-      "SECRETARY_NOTE": "No bloco Secretária Auris, \"Sem resposta\" e as palavras de parada não valem: quem conversa ali é a Secretária, como hoje."
+      "SECRETARY_NOTE": "No bloco Secretária Auris, \"Sem resposta\" e as palavras de parada não valem: quem conversa ali é a Secretária, como hoje.",
+      "CONTACTS": "Contatos sem conversa",
+      "DEFAULT_INBOX": "Caixa para mandar mensagem",
+      "DEFAULT_INBOX_HINT": "Quando um fluxo iniciado pelo pipeline, por agendamento ou por webhook precisa mandar mensagem a um contato sem conversa, ele abre uma nesta caixa.",
+      "DEFAULT_INBOX_PLACEHOLDER": "Escolha a caixa"
     },
     "MESSAGE": {
       "INTRO": "Até {max} balões, enviados em ordem.",
@@ -295,27 +326,14 @@
       "REPLIED_OUTPUT_HINT": "\"Paciente respondeu\" (opcional): seguida quando o paciente manda mensagem durante a espera. Sem ligação, a resposta encerra o fluxo pelo destino padrão de sem resposta das Configurações, para o paciente não ficar sem ninguém."
     },
     "CRM_ACTION": {
-      "INTRO": "As ações rodam em ordem e não enviam nada ao paciente. Uma ação que falha não para o fluxo: o erro vai para o histórico.",
+      "INTRO": "As ações rodam em ordem, com as mesmas opções das Automações. Uma ação que falha não para o fluxo: o erro vai para o histórico.",
       "EMPTY": "Nenhuma ação ainda.",
       "ADD_ACTION": "Adicionar ação",
       "ACTIONS": {
-        "ADD_LABEL": "Adicionar etiqueta",
-        "REMOVE_LABEL": "Remover etiqueta",
-        "SET_CUSTOM_ATTRIBUTE": "Definir atributo",
-        "REMOVE_CUSTOM_ATTRIBUTE": "Limpar atributo",
-        "MOVE_TO_FUNNEL_STAGE": "Mover no funil",
-        "CHANGE_PRIORITY": "Definir prioridade",
-        "ASSIGN_ORIGEM": "Definir origem",
-        "ADD_PRIVATE_NOTE": "Nota privada para a equipe",
-        "TRIGGER_CONVERSION_EVENT": "Evento de conversão"
+        "SET_CUSTOM_ATTRIBUTE": "Definir atributo"
       },
       "VALUE_PLACEHOLDER": "Valor",
-      "LOSS_REASON_REQUIRED": "Esta etapa exige o motivo de perda.",
-      "PRIORITY_PLACEHOLDER": "Escolha a prioridade",
-      "ORIGEM_PLACEHOLDER": "Escolha a origem",
-      "NOTE_PLACEHOLDER": "Ex.: Paciente quer agendar dermatologia",
-      "CONVERSION_EVENT_PLACEHOLDER": "Escolha o evento",
-      "NO_CONVERSION_EVENTS": "Nenhum evento de conversão configurado para automações em Marketing Analytics."
+      "ATTRIBUTE_REQUIRED": "Escolha o atributo."
     },
     "WEBHOOK": {
       "REQUEST": "Requisição",

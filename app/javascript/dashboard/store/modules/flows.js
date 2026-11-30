@@ -8,6 +8,7 @@ export const types = {
   UPSERT_FLOW: 'UPSERT_FLOW',
   DELETE_FLOW: 'DELETE_FLOW',
   SET_FLOW_TEMPLATES: 'SET_FLOW_TEMPLATES',
+  SET_AUTOMATIONS_TO_MIGRATE: 'SET_AUTOMATIONS_TO_MIGRATE',
 };
 
 // Statuses a flow starts conversations in: the "Iniciar fluxo" pickers offer only these.
@@ -16,6 +17,8 @@ export const RUNNING_STATUSES = ['active', 'testing'];
 export const state = {
   records: [],
   templates: [],
+  // Standalone automation rules still in the account, waiting to become flows.
+  automationsToMigrate: 0,
   uiFlags: {
     isFetching: false,
     isFetched: false,
@@ -23,15 +26,13 @@ export const state = {
     isUpdating: false,
     isDeleting: false,
     isImporting: false,
+    isMigrating: false,
   },
 };
 
 export const getters = {
-  // The API sends the system flow first; a flow created here keeps that order.
   getFlows(_state) {
-    return [..._state.records].sort(
-      (a, b) => Number(Boolean(b.system_key)) - Number(Boolean(a.system_key))
-    );
+    return _state.records;
   },
   getActiveFlows(_state, _getters) {
     return _getters.getFlows.filter(flow =>
@@ -42,6 +43,9 @@ export const getters = {
     _state.records.find(flow => flow.id === Number(id)) || null,
   getTemplates(_state) {
     return _state.templates;
+  },
+  getAutomationsToMigrate(_state) {
+    return _state.automationsToMigrate;
   },
   getUIFlags(_state) {
     return _state.uiFlags;
@@ -54,6 +58,10 @@ export const actions = {
     try {
       const { data } = await FlowsAPI.get();
       commit(types.SET_FLOWS, data.payload);
+      commit(
+        types.SET_AUTOMATIONS_TO_MIGRATE,
+        data.automations_to_migrate || 0
+      );
       commit(types.SET_FLOW_UI_FLAG, { isFetched: true });
     } catch (error) {
       // Ignore error
@@ -111,6 +119,17 @@ export const actions = {
       commit(types.SET_FLOW_UI_FLAG, { isImporting: false });
     }
   },
+  // Each standalone automation rule becomes a flow; the list is fetched again to show them.
+  migrateAutomations: async ({ commit, dispatch }) => {
+    commit(types.SET_FLOW_UI_FLAG, { isMigrating: true });
+    try {
+      const { data } = await FlowsAPI.migrateAutomations();
+      await dispatch('get');
+      return { migrated: data.migrated || [], skipped: data.skipped || [] };
+    } finally {
+      commit(types.SET_FLOW_UI_FLAG, { isMigrating: false });
+    }
+  },
   export: async (_, id) => {
     const { data } = await FlowsAPI.export(id);
     return data;
@@ -137,6 +156,9 @@ export const mutations = {
   [types.DELETE_FLOW]: MutationHelpers.destroy,
   [types.SET_FLOW_TEMPLATES](_state, templates) {
     _state.templates = templates;
+  },
+  [types.SET_AUTOMATIONS_TO_MIGRATE](_state, count) {
+    _state.automationsToMigrate = count;
   },
 };
 

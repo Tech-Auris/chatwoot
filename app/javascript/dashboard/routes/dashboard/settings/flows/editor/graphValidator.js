@@ -1,4 +1,8 @@
 import { BLOCK_TYPES, MAX_NODES, outputsFor } from './blockTypes';
+import {
+  OUTBOUND_TRIGGERS,
+  invalidTriggerFields,
+} from './forms/shared/validators';
 
 // Front mirror of Flows::GraphValidator. Errors block publishing; warnings don't.
 
@@ -151,22 +155,15 @@ const flowIssues = (nodes, edges, reachable, flow) => {
       issues.push(issue('warning', 'unreachable', { node_id: node.id }))
     );
 
-  if (flow?.system_key) {
-    const reachesSecretary = [...reachable].some(
-      id => byId.get(id)?.type === 'secretary'
-    );
-    if (!reachesSecretary) {
-      issues.push(issue('warning', 'default_flow_without_secretary'));
-    }
-  }
-
-  if (flow?.trigger?.type === 'manual') {
+  // A run the patient did not start may be outside the WhatsApp 24 h window, so a first block
+  // that writes and waits for the answer should be a template.
+  if (OUTBOUND_TRIGGERS.includes(flow?.trigger?.type)) {
     const startNode = nodes.find(node => node.type === 'start');
     const firstEdge = edges.find(
       edge => edge.source === startNode?.id && edge.sourceHandle === 'out'
     );
     const firstNode = firstEdge && byId.get(firstEdge.target);
-    if (firstNode && firstNode.type !== 'template') {
+    if (['question', 'menu'].includes(firstNode?.type)) {
       issues.push(
         issue('warning', 'automation_without_template', {
           node_id: firstNode.id,
@@ -178,6 +175,15 @@ const flowIssues = (nodes, edges, reachable, flow) => {
   return issues;
 };
 
+// `flow.trigger` is checked like the server does: its issues have no block, so they match the
+// server's and are shown once.
+const triggerIssues = flow =>
+  flow?.trigger
+    ? invalidTriggerFields(flow.trigger).map(field =>
+        issue('error', 'invalid_trigger', { field })
+      )
+    : [];
+
 /**
  * @param {{ nodes: Array, edges: Array }} graph
  * @param {{ flow?: Object, teams?: Array, agents?: Array, inboxes?: Array }} ctx
@@ -188,6 +194,7 @@ export const validateGraph = ({ nodes = [], edges = [] }, ctx = {}) => {
   const startNode = nodes.find(node => node.type === 'start');
   if (!startNode) issues.push(issue('error', 'missing_start'));
   if (nodes.length > MAX_NODES) issues.push(issue('error', 'too_many_nodes'));
+  issues.push(...triggerIssues(ctx.flow));
 
   nodes.forEach(node => {
     const block = BLOCK_TYPES[node.type];

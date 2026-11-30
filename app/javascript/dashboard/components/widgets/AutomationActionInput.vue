@@ -244,6 +244,8 @@ export default {
         :initial-file-name="initialFileName"
         :conditions="conditions"
       />
+      <!-- Inputs of actions the caller edits itself (the flow builder's "Definir atributo"). -->
+      <slot />
     </div>
     <span v-if="errorMessage" class="text-sm text-n-ruby-11">
       {{ errorMessage }}

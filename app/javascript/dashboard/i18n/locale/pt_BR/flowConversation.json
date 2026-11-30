@@ -10,7 +10,9 @@
       "TIMEOUT_REPLY": "Sem resposta até {time}: segue o caminho de sem resposta.",
       "TIMEOUT_TIME": "Às {time}, o fluxo continua.",
       "ON_TRANSFER": "Se a Secretária transferir: {name}",
-      "ON_TRANSFER_TEAM": "Se a Secretária transferir: fica com a equipe"
+      "ON_TRANSFER_TEAM": "Se a Secretária transferir: fica com a equipe",
+      "TAKEOVER": "Conduzindo a conversa (IA desligada)",
+      "BACKGROUND": "Em segundo plano"
     },
     "SITUATION": {
       "RUNNING": "Em andamento",
@@ -34,7 +36,6 @@
       "PLACEHOLDER": "Escolha um fluxo",
       "BUTTON": "Iniciar",
       "TESTING_SUFFIX": "(em teste)",
-      "REPLACES_SECRETARY": "O fluxo escolhido substitui a execução atual com a Secretária.",
       "SUCCESS": "Fluxo iniciado",
       "ERROR": "Não foi possível iniciar o fluxo"
     },
@@ -63,7 +64,6 @@
       "AI_ENABLED_ELSEWHERE": "A IA foi ligada por fora do fluxo",
       "SECRETARY_TRANSFERRED": "A Secretária transferiu; conversa com a equipe",
       "SECRETARY_UNAVAILABLE": "Secretária indisponível",
-      "REPLACED": "Substituído por outro fluxo",
       "RESOLVED": "Concluído com a conversa resolvida",
       "NO_REPLY": "O contato não respondeu",
       "EXPIRED": "Prazo expirado",
@@ -71,7 +71,8 @@
       "FLOW_STOPPED": "As execuções do fluxo foram paradas",
       "FLAG_DISABLED": "Fluxos desligados na conta",
       "ERROR": "Erro na execução",
-      "LOOP_LIMIT": "Limite de repetições atingido"
+      "LOOP_LIMIT": "Limite de repetições atingido",
+      "BUSY": "Outro fluxo estava conduzindo a conversa"
     },
     "EVENTS": {
       "STARTED": "Fluxo {flowName} iniciado ({origin})",
@@ -85,8 +86,8 @@
       "INVALID_REPLY": "Resposta inválida em {nodeName} (tentativa {attempt})",
       "ATTRIBUTE_SAVED": "Atributo gravado: {key} = {value}",
       "BRANCH_TAKEN": "{nodeName}: caminho {branchName}",
-      "CRM_ACTION": "Ação de CRM: {actionName}",
-      "CRM_ACTION_FAILED": "Ação de CRM falhou: {actionName} ({error})",
+      "CRM_ACTION": "Ação: {actionName}",
+      "CRM_ACTION_FAILED": "Ação falhou: {actionName} ({error})",
       "HTTP_REQUEST": "Chamada HTTP {method} {url}: {status} em {duration} ms",
       "HTTP_REQUEST_FAILED": "Chamada HTTP {method} {url} falhou: {error}",
       "REMINDER_SENT": "Lembrete de sem resposta enviado",
@@ -94,8 +95,6 @@
       "SECRETARY_UNAVAILABLE": "Secretária indisponível: {reason}",
       "SECRETARY_TRANSFERRED": "A Secretária transferiu (IA desligada por {by}). Próximo bloco: {nextNodeName}",
       "SECRETARY_TRANSFERRED_TO_TEAM": "A Secretária transferiu (IA desligada por {by}): fluxo encerrado, conversa com a equipe",
-      "REPLACED": "Substituído pelo fluxo {newFlowName} ({origin})",
-      "REPLACED_PREVIOUS": "Substituiu o fluxo {previousFlowName}",
       "WAITING": "Aguardando {waitingFor}",
       "FINISHED": "Fluxo encerrado: {reason}"
     },
@@ -108,7 +107,11 @@
     "TRIGGER_TYPES": {
       "CONVERSATION_STARTED": "nova conversa",
       "KEYWORD": "palavra-chave",
-      "MANUAL": "manual"
+      "MANUAL": "manual",
+      "EVENT": "evento",
+      "PIPELINE_STAGE": "pipeline",
+      "SCHEDULED": "agendamento",
+      "WEBHOOK": "webhook"
     },
     "START_IGNORED_REASONS": {
       "BUSY": "outro fluxo em andamento"

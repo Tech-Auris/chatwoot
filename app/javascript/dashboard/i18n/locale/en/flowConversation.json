@@ -10,7 +10,9 @@
       "TIMEOUT_REPLY": "No reply by {time}: follows the no-reply path.",
       "TIMEOUT_TIME": "At {time}, the flow moves on.",
       "ON_TRANSFER": "If the Secretary transfers: {name}",
-      "ON_TRANSFER_TEAM": "If the Secretary transfers: stays with the team"
+      "ON_TRANSFER_TEAM": "If the Secretary transfers: stays with the team",
+      "TAKEOVER": "Leading the conversation (AI off)",
+      "BACKGROUND": "In the background"
     },
     "SITUATION": {
       "RUNNING": "Running",
@@ -34,7 +36,6 @@
       "PLACEHOLDER": "Choose a flow",
       "BUTTON": "Start",
       "TESTING_SUFFIX": "(testing)",
-      "REPLACES_SECRETARY": "The chosen flow replaces the current execution with the Secretary.",
       "SUCCESS": "Flow started",
       "ERROR": "Could not start the flow"
     },
@@ -63,7 +64,6 @@
       "AI_ENABLED_ELSEWHERE": "The AI was turned on outside the flow",
       "SECRETARY_TRANSFERRED": "The Secretary transferred; conversation with the team",
       "SECRETARY_UNAVAILABLE": "Secretary unavailable",
-      "REPLACED": "Replaced by another flow",
       "RESOLVED": "Completed and conversation resolved",
       "NO_REPLY": "No reply from the contact",
       "EXPIRED": "Deadline expired",
@@ -71,7 +71,8 @@
       "FLOW_STOPPED": "The flow's executions were stopped",
       "FLAG_DISABLED": "Flows turned off for the account",
       "ERROR": "Execution error",
-      "LOOP_LIMIT": "Repetition limit reached"
+      "LOOP_LIMIT": "Repetition limit reached",
+      "BUSY": "Another flow was leading the conversation"
     },
     "EVENTS": {
       "STARTED": "Flow {flowName} started ({origin})",
@@ -85,8 +86,8 @@
       "INVALID_REPLY": "Invalid reply in {nodeName} (attempt {attempt})",
       "ATTRIBUTE_SAVED": "Attribute saved: {key} = {value}",
       "BRANCH_TAKEN": "{nodeName}: path {branchName}",
-      "CRM_ACTION": "CRM action: {actionName}",
-      "CRM_ACTION_FAILED": "CRM action failed: {actionName} ({error})",
+      "CRM_ACTION": "Action: {actionName}",
+      "CRM_ACTION_FAILED": "Action failed: {actionName} ({error})",
       "HTTP_REQUEST": "HTTP call {method} {url}: {status} in {duration} ms",
       "HTTP_REQUEST_FAILED": "HTTP call {method} {url} failed: {error}",
       "REMINDER_SENT": "No-reply reminder sent",
@@ -94,8 +95,6 @@
       "SECRETARY_UNAVAILABLE": "Secretary unavailable: {reason}",
       "SECRETARY_TRANSFERRED": "The Secretary transferred (AI turned off by {by}). Next block: {nextNodeName}",
       "SECRETARY_TRANSFERRED_TO_TEAM": "The Secretary transferred (AI turned off by {by}): flow ended, conversation with the team",
-      "REPLACED": "Replaced by the flow {newFlowName} ({origin})",
-      "REPLACED_PREVIOUS": "Replaced the flow {previousFlowName}",
       "WAITING": "Waiting for {waitingFor}",
       "FINISHED": "Flow ended: {reason}"
     },
@@ -108,7 +107,11 @@
     "TRIGGER_TYPES": {
       "CONVERSATION_STARTED": "new conversation",
       "KEYWORD": "keyword",
-      "MANUAL": "manual"
+      "MANUAL": "manual",
+      "EVENT": "event",
+      "PIPELINE_STAGE": "pipeline",
+      "SCHEDULED": "schedule",
+      "WEBHOOK": "webhook"
     },
     "START_IGNORED_REASONS": {
       "BUSY": "another flow is running"

@@ -8,7 +8,6 @@ const flow = (id, attrs = {}) => ({
   id,
   name: `Flow ${id}`,
   status: 'draft',
-  system_key: null,
   ...attrs,
 });
 
@@ -26,14 +25,17 @@ describe('#flows store', () => {
   });
 
   describe('actions', () => {
-    it('loads the list', async () => {
-      axios.get.mockResolvedValue({ data: { payload: [flow(1)] } });
+    it('loads the list and the automations still to migrate', async () => {
+      axios.get.mockResolvedValue({
+        data: { payload: [flow(1)], automations_to_migrate: 3 },
+      });
 
       await actions.get({ commit });
 
       expect(commit.mock.calls).toEqual([
         [types.SET_FLOW_UI_FLAG, { isFetching: true }],
         [types.SET_FLOWS, [flow(1)]],
+        [types.SET_AUTOMATIONS_TO_MIGRATE, 3],
         [types.SET_FLOW_UI_FLAG, { isFetched: true }],
         [types.SET_FLOW_UI_FLAG, { isFetching: false }],
       ]);
@@ -78,11 +80,8 @@ describe('#flows store', () => {
       expect(commit).toHaveBeenCalledWith(types.UPSERT_FLOW, flow(3));
     });
 
-    it('returns the updated flow with its trigger conflicts', async () => {
-      const updated = flow(1, {
-        status: 'active',
-        trigger_conflicts: [{ id: 4, name: 'Triagem' }],
-      });
+    it('returns the updated flow', async () => {
+      const updated = flow(1, { status: 'active' });
       axios.patch.mockResolvedValue({ data: updated });
 
       const result = await actions.update(
@@ -94,7 +93,7 @@ describe('#flows store', () => {
         expect.stringContaining('/flows/1'),
         { status: 'active' }
       );
-      expect(result.trigger_conflicts).toEqual([{ id: 4, name: 'Triagem' }]);
+      expect(result).toEqual(updated);
       expect(commit).toHaveBeenCalledWith(types.UPSERT_FLOW, updated);
     });
 
@@ -170,6 +169,26 @@ describe('#flows store', () => {
       expect(stopped).toBe(3);
       expect(dispatch).toHaveBeenCalledWith('show', 1);
     });
+
+    it('migrates the automations and reloads the list', async () => {
+      const report = {
+        migrated: [{ rule_id: 1, flow_id: 7, name: 'Boas-vindas' }],
+        skipped: [{ rule_id: 2, name: 'Antiga', reason: 'Invalid' }],
+      };
+      axios.post.mockResolvedValue({ data: report });
+
+      const result = await actions.migrateAutomations({ commit, dispatch });
+
+      expect(axios.post).toHaveBeenCalledWith(
+        expect.stringContaining('/flows/migrate_automations')
+      );
+      expect(dispatch).toHaveBeenCalledWith('get');
+      expect(result).toEqual(report);
+      expect(commit.mock.calls).toEqual([
+        [types.SET_FLOW_UI_FLAG, { isMigrating: true }],
+        [types.SET_FLOW_UI_FLAG, { isMigrating: false }],
+      ]);
+    });
   });
 
   describe('getters', () => {
@@ -177,13 +196,19 @@ describe('#flows store', () => {
       records: [
         flow(1, { status: 'active' }),
         flow(2, { status: 'testing' }),
-        flow(3, { status: 'paused', system_key: 'default_attendance' }),
+        flow(3, { status: 'paused' }),
         flow(4, { status: 'draft' }),
       ],
     };
 
-    it('lists the system flow first', () => {
-      expect(getters.getFlows(state).map(({ id }) => id)).toEqual([3, 1, 2, 4]);
+    it('lists the flows as loaded', () => {
+      expect(getters.getFlows(state).map(({ id }) => id)).toEqual([1, 2, 3, 4]);
+    });
+
+    it('counts the automations still to migrate', () => {
+      expect(getters.getAutomationsToMigrate({ automationsToMigrate: 2 })).toBe(
+        2
+      );
     });
 
     it('lists the flows that start conversations: active and testing', () => {

@@ -85,4 +85,74 @@ describe('blockTypes', () => {
       expect.objectContaining({ code: 'wait_too_long', node_id: 'n_w' }),
     ]);
   });
+
+  describe('crm_action ("Ações")', () => {
+    const block = actions => ({
+      id: 'n_a',
+      type: 'crm_action',
+      data: { actions },
+    });
+    const t = (key, params) =>
+      params ? `${key} ${JSON.stringify(params)}` : key;
+
+    it('accepts any Automations action with its params', () => {
+      expect(
+        BLOCK_TYPES.crm_action.validate(
+          block([
+            { action_name: 'send_message', action_params: ['Oi!'] },
+            { action_name: 'assign_team', action_params: [4] },
+            { action_name: 'resolve_conversation', action_params: [] },
+            {
+              action_name: 'set_custom_attribute',
+              action_params: [{ target: 'contact', key: 'cpf', value: '1' }],
+            },
+          ])
+        )
+      ).toEqual([]);
+    });
+
+    it('asks for the params an action needs, and the attribute of "Definir atributo"', () => {
+      const issues = actions => BLOCK_TYPES.crm_action.validate(block(actions));
+
+      expect(issues([])).toHaveLength(1);
+      expect(
+        issues([{ action_name: 'send_message', action_params: [' '] }])
+      ).toEqual([expect.objectContaining({ field: 'actions' })]);
+      expect(
+        issues([
+          {
+            action_name: 'set_custom_attribute',
+            action_params: [{ target: 'contact', key: '', value: '' }],
+          },
+        ])
+      ).toHaveLength(1);
+    });
+
+    it('lists the actions by their Automations names', () => {
+      expect(
+        BLOCK_TYPES.crm_action.summary(
+          {
+            actions: [
+              { action_name: 'assign_team', action_params: [4] },
+              { action_name: 'set_custom_attribute', action_params: [] },
+            ],
+          },
+          t
+        )
+      ).toBe(
+        'AUTOMATION.ACTIONS.ASSIGN_TEAM · FLOW_BLOCKS.CRM_ACTION.ACTIONS.SET_CUSTOM_ATTRIBUTE'
+      );
+    });
+  });
+
+  it('summarizes the Início with the trigger', () => {
+    const t = (key, params) =>
+      params ? `${key} ${JSON.stringify(params)}` : key;
+
+    expect(
+      BLOCK_TYPES.start.summary({}, t, {
+        flow: { trigger: { type: 'webhook' } },
+      })
+    ).toBe('FLOWS.TRIGGER_SUMMARY.WEBHOOK');
+  });
 });

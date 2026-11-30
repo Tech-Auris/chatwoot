@@ -1,7 +1,7 @@
 import { shortId } from './useNodeForm';
 
 // Defaults of each block's `data`, `flow.trigger` and `flow.settings`, as in
-// tmp/flow-builder-contract.md. `t` gives the default texts in the account's
+// tmp/flow-builder-contract.md (v2). `t` gives the default texts in the account's
 // language.
 
 export const MAX_BALLOONS = 5;
@@ -54,7 +54,7 @@ export const newRange = name => ({
 });
 
 export const triggerDefaults = () => ({
-  type: 'conversation_started',
+  type: 'manual',
   inbox_scope: 'selected',
   inbox_ids: [],
   audience: 'all',
@@ -65,9 +65,23 @@ export const triggerDefaults = () => ({
     human_assigned: false,
   },
   keywords: [],
-  keyword_match: 'equals',
+  keyword_match: 'contains',
   keyword_scope: 'first_message',
   cooldown_minutes: null,
+  event: {
+    event_name: 'conversation_created',
+    conditions: [],
+    execution_delay: null,
+    execution_delay_trigger: null,
+  },
+  schedule: {
+    time: '09:00',
+    days: [1, 2, 3, 4, 5],
+    label_ids: [],
+    funnel_stage_ids: [],
+    pipeline_stage_ids: [],
+  },
+  pipeline_stage_ids: [],
 });
 
 export const settingsDefaults = t => ({
@@ -82,6 +96,7 @@ export const settingsDefaults = t => ({
   stop_keywords: [],
   stop_action: { type: 'end', team_id: null },
   restart_keywords: [],
+  default_inbox_id: null,
 });
 
 export const messageDefaults = () => ({ messages: [newBalloon()] });

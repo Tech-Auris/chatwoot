@@ -1,3 +1,7 @@
+import { validateActions } from 'dashboard/helper/validations';
+import { AUTOMATION_ACTION_TYPES } from '../../automation/constants';
+import { triggerSummary } from '../helpers';
+import { isFlowAttributeAction } from './forms/shared/validators';
 import { randomId } from './ids';
 
 // Registry of every block type the editor knows. Canvas nodes, palette, panel and validator read
@@ -109,6 +113,17 @@ export const isValidWebhookUrl = url => {
   }
 };
 
+// "Ações" lists its actions by the names the Automations give them.
+const actionLabel = (action, t) => {
+  if (action.action_name === 'set_custom_attribute') {
+    return t('FLOW_BLOCKS.CRM_ACTION.ACTIONS.SET_CUSTOM_ATTRIBUTE');
+  }
+  const type = AUTOMATION_ACTION_TYPES.find(
+    item => item.key === action.action_name
+  );
+  return type ? t(`AUTOMATION.ACTIONS.${type.label}`) : action.action_name;
+};
+
 const ruleNeedsValues = rule =>
   !['is_present', 'is_not_present'].includes(rule.operator);
 
@@ -123,18 +138,7 @@ export const BLOCK_TYPES = {
     hasTarget: false,
     defaultData: () => ({}),
     outputs: () => [{ handle: 'out', labelKey: `${OUT}.NEXT` }],
-    summary: (_data, t, ctx = {}) => {
-      const trigger = ctx.flow?.trigger || {};
-      if (trigger.type === 'keyword') {
-        return t('FLOW_EDITOR.SUMMARY.START_KEYWORD', {
-          keywords: (trigger.keywords || []).join(', '),
-        });
-      }
-      if (trigger.type === 'manual') {
-        return t('FLOW_EDITOR.SUMMARY.START_MANUAL');
-      }
-      return t('FLOW_EDITOR.SUMMARY.START_CONVERSATION');
-    },
+    summary: (_data, t, ctx = {}) => triggerSummary(ctx.flow?.trigger, t),
     validate: () => [],
   },
   settings: {
@@ -460,12 +464,22 @@ export const BLOCK_TYPES = {
     defaultData: () => ({ name: '', actions: [] }),
     outputs: () => [{ handle: 'out', labelKey: `${OUT}.NEXT` }],
     summary: (data, t) =>
-      t('FLOW_EDITOR.SUMMARY.ACTIONS', { count: (data.actions || []).length }),
+      (data.actions || []).map(action => actionLabel(action, t)).join(' · '),
     validate: node => {
       const actions = node.data.actions || [];
-      if (!actions.length || actions.some(action => !action.action_name)) {
-        return [fieldIssue(node, 'actions')];
-      }
+      const automationActions = actions.filter(
+        action => !isFlowAttributeAction(action)
+      );
+      const incomplete =
+        actions.some(action => !action.action_name) ||
+        actions.some(
+          action =>
+            isFlowAttributeAction(action) && !action.action_params?.[0]?.key
+        ) ||
+        Object.keys(validateActions(automationActions)).some(key =>
+          key.startsWith('action_')
+        );
+      if (!actions.length || incomplete) return [fieldIssue(node, 'actions')];
       return [];
     },
   },

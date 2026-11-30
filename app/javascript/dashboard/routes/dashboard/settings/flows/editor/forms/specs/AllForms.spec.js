@@ -86,7 +86,6 @@ const buildStore = () =>
 
 const FLOW = {
   id: 1,
-  system_key: null,
   draft_graph: {
     nodes: [
       {
@@ -125,12 +124,6 @@ describe('flow block forms', () => {
 
     expect(wrapper.html()).toBeTruthy();
     expect(wrapper.emitted('update:modelValue')).toBeUndefined();
-  });
-
-  it('notes on the system flow that clinic flows win over it', () => {
-    const wrapper = mountForm(StartForm, {}, { ...FLOW, system_key: 'x' });
-
-    expect(wrapper.text()).toContain('A clinic flow with the same trigger');
   });
 
   it('asks the Transfer block for a team or an agent', () => {

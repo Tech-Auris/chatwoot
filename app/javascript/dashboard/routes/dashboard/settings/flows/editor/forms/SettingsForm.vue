@@ -25,6 +25,7 @@ defineOptions({ inheritAttrs: false });
 
 const { t } = useI18n();
 const teams = useMapGetter('teams/getTeams');
+const inboxes = useMapGetter('inboxes/getInboxes');
 
 const form = useNodeForm(
   () => props.modelValue,
@@ -43,6 +44,10 @@ const actionOptions = computed(() =>
 
 const teamOptions = computed(() =>
   (teams.value || []).map(team => ({ id: team.id, name: team.name }))
+);
+
+const inboxOptions = computed(() =>
+  (inboxes.value || []).map(inbox => ({ id: inbox.id, name: inbox.name }))
 );
 
 const teamError = action =>
@@ -197,6 +202,22 @@ const toNumber = value => (value === '' ? null : Number(value));
           v-model="form.restart_keywords"
           :placeholder="t('FLOW_BLOCKS.SETTINGS.KEYWORDS_PLACEHOLDER')"
           :auto-open-dropdown="false"
+        />
+      </FormField>
+    </section>
+
+    <section class="flex flex-col gap-3">
+      <h3 class="mb-0 text-sm font-semibold text-n-slate-12">
+        {{ t('FLOW_BLOCKS.SETTINGS.CONTACTS') }}
+      </h3>
+      <FormField
+        :label="t('FLOW_BLOCKS.SETTINGS.DEFAULT_INBOX')"
+        :hint="t('FLOW_BLOCKS.SETTINGS.DEFAULT_INBOX_HINT')"
+      >
+        <IdSelect
+          v-model="form.default_inbox_id"
+          :options="inboxOptions"
+          :placeholder="t('FLOW_BLOCKS.SETTINGS.DEFAULT_INBOX_PLACEHOLDER')"
         />
       </FormField>
     </section>

@@ -26,7 +26,8 @@
         "CONVERSATION_ATTRIBUTES": "Conversation attributes",
         "OTHER": "Inbox and clinic",
         "APPOINTMENT": "Appointment",
-        "ANSWERS": "Answers in this flow"
+        "ANSWERS": "Answers in this flow",
+        "WEBHOOK": "Webhook data"
       },
       "CONTACT_NAME": "Name",
       "CONTACT_FIRST_NAME": "First name",
@@ -37,7 +38,8 @@
       "APPOINTMENT_DATE": "Appointment date",
       "APPOINTMENT_TIME": "Appointment time",
       "APPOINTMENT_PROFESSIONAL": "Professional",
-      "APPOINTMENT_PROCEDURE": "Procedure"
+      "APPOINTMENT_PROCEDURE": "Procedure",
+      "WEBHOOK_DATA": "A field of \"data\" (rename \"campo\")"
     },
     "TARGET": {
       "PLACEHOLDER": "Choose where to save",
@@ -56,15 +58,22 @@
       "OPTION": "Option {number}"
     },
     "START": {
-      "SYSTEM_FLOW_NOTE": "This is the account's default flow. A clinic flow with the same trigger in the same inbox wins over it: the default only starts when no clinic flow matches.",
       "TRIGGER": "When the flow starts",
       "TRIGGERS": {
         "CONVERSATION_STARTED": "Contact starts a conversation",
-        "CONVERSATION_STARTED_DESCRIPTION": "A new conversation, or a resolved one the contact reopens with a message, in one of the inboxes below.",
+        "CONVERSATION_STARTED_DESCRIPTION": "A new conversation, or a resolved one the contact reopens with a message.",
         "KEYWORD": "Keyword",
         "KEYWORD_DESCRIPTION": "The contact's message is, or contains, one of the words (case and accents ignored).",
-        "MANUAL": "Only by automation or manually",
-        "MANUAL_DESCRIPTION": "The flow doesn't start on its own. It starts with the \"Start flow\" action of an Automation or from the button in the conversation."
+        "MANUAL": "Manual",
+        "MANUAL_DESCRIPTION": "The flow doesn't start on its own: from the button in the conversation or from the \"Start flow\" action of another flow.",
+        "EVENT": "Event",
+        "EVENT_DESCRIPTION": "Everything the Automations did: conversation created or updated, message, funnel, upcoming appointment, with conditions and waits.",
+        "PIPELINE_STAGE": "Contact in the pipeline",
+        "PIPELINE_STAGE_DESCRIPTION": "The contact enters, or is moved to, one of the clinic pipeline stages.",
+        "SCHEDULED": "Scheduled",
+        "SCHEDULED_DESCRIPTION": "On the chosen days and time, for every contact of an audience (labels or stages).",
+        "WEBHOOK": "Incoming webhook",
+        "WEBHOOK_DESCRIPTION": "Another system (ERP, n8n) calls the flow address for a contact."
       },
       "KEYWORDS": "Keywords",
       "KEYWORDS_HINT": "Press Enter or comma after each word.",
@@ -74,12 +83,11 @@
       "KEYWORD_MATCH_CONTAINS": "Message contains",
       "KEYWORD_SCOPE_FIRST": "Only in the first message",
       "KEYWORD_SCOPE_ANY": "In any message",
-      "MANUAL_HINT": "The \"Start flow\" action and the conversation button ignore inbox, audience and exclusion filters: whoever set up the automation already filtered.",
+      "MANUAL_HINT": "The button in the conversation and the \"Start flow\" action skip the inbox, audience and exclusion filters.",
       "INBOXES": "Inboxes",
       "INBOX_SCOPE_SECRETARY": "Inboxes where the Secretary answers",
       "INBOX_SCOPE_SELECTED": "Selected inboxes",
       "INBOX_SCOPE_SECRETARY_HINT": "Follows the Super Admin: a new inbox with the Secretary is included automatically.",
-      "INBOX_REQUIRED": "Choose at least one inbox.",
       "AUDIENCE": "Who enters",
       "AUDIENCE_ALL": "Everyone",
       "AUDIENCE_NEW": "Only new contacts (no previous conversation)",
@@ -92,7 +100,26 @@
       "EXCLUDE_HUMAN_ASSIGNED": "The conversation is already assigned to a human agent",
       "COOLDOWN": "Once per contact every",
       "COOLDOWN_HINT": "Prevents repeating the flow for someone who comes back soon after.",
-      "COOLDOWN_NONE": "No limit"
+      "COOLDOWN_NONE": "No limit",
+      "INBOX_ANY_HINT": "With no inbox chosen, the flow starts in any inbox.",
+      "PIPELINE_STAGES": "Pipeline stages",
+      "PIPELINE_STAGES_HINT": "The flow starts when the contact enters or is moved to one of these stages.",
+      "PIPELINE_STAGES_REQUIRED": "Choose at least one stage.",
+      "SCHEDULE_WHEN": "Days and time",
+      "SCHEDULE_WHEN_HINT": "In the account's time zone.",
+      "SCHEDULE_AUDIENCE": "Who receives it",
+      "SCHEDULE_AUDIENCE_HINT": "Contacts in at least one of the lists below.",
+      "SCHEDULE_AUDIENCE_REQUIRED": "Choose at least one label or stage.",
+      "SCHEDULE_LABELS": "Have one of the labels",
+      "SCHEDULE_FUNNEL_STAGES": "Are in one of the Scheduling funnel stages",
+      "SCHEDULE_PIPELINE_STAGES": "Are in one of the clinic pipeline stages",
+      "WEBHOOK_URL": "Flow address",
+      "WEBHOOK_URL_PENDING": "Apply and save the flow to get the address.",
+      "WEBHOOK_URL_HINT": "It answers once the flow is published and active. Keep it private: the address is the key.",
+      "WEBHOOK_COPY": "Copy",
+      "WEBHOOK_COPIED": "Address copied",
+      "WEBHOOK_BODY": "Request body (POST, JSON)",
+      "WEBHOOK_BODY_HINT": "The contact is found by phone_number, email or identifier (created when it does not exist yet). Everything in \"data\" can be used in the blocks: \"Insert variable\" → Webhook data (trigger.data.key)."
     },
     "SETTINGS": {
       "INTRO": "These settings apply to every block of the flow that waits for a reply.",
@@ -122,7 +149,11 @@
       "RESTART_KEYWORDS": "Words that restart the flow",
       "RESTART_KEYWORDS_HINT": "Goes back to the block right after Start, e.g. menu.",
       "KEYWORDS_PLACEHOLDER": "Type and press Enter",
-      "SECRETARY_NOTE": "Inside the Auris Secretary block, \"No reply\" and the stop words don't apply: the Secretary is the one talking there, as today."
+      "SECRETARY_NOTE": "Inside the Auris Secretary block, \"No reply\" and the stop words don't apply: the Secretary is the one talking there, as today.",
+      "CONTACTS": "Contacts without a conversation",
+      "DEFAULT_INBOX": "Inbox to message from",
+      "DEFAULT_INBOX_HINT": "When a run started by the pipeline, a schedule or a webhook has to message a contact with no conversation, it opens one in this inbox.",
+      "DEFAULT_INBOX_PLACEHOLDER": "Choose the inbox"
     },
     "MESSAGE": {
       "INTRO": "Up to {max} balloons, sent in order.",
@@ -295,27 +326,14 @@
       "REPLIED_OUTPUT_HINT": "\"Patient replied\" (optional): followed when the patient sends a message during the wait. Without a connection, a reply ends the flow through the default no-reply destination in Settings, so the patient isn't left without an answer."
     },
     "CRM_ACTION": {
-      "INTRO": "Actions run in order and send nothing to the patient. An action that fails doesn't stop the flow: the error goes to the history.",
+      "INTRO": "The actions run in order, with the same options as the Automations. An action that fails doesn't stop the flow: the error goes to the history.",
       "EMPTY": "No actions yet.",
       "ADD_ACTION": "Add action",
       "ACTIONS": {
-        "ADD_LABEL": "Add label",
-        "REMOVE_LABEL": "Remove label",
-        "SET_CUSTOM_ATTRIBUTE": "Set attribute",
-        "REMOVE_CUSTOM_ATTRIBUTE": "Clear attribute",
-        "MOVE_TO_FUNNEL_STAGE": "Move in the funnel",
-        "CHANGE_PRIORITY": "Set priority",
-        "ASSIGN_ORIGEM": "Set lead origin",
-        "ADD_PRIVATE_NOTE": "Private note for the team",
-        "TRIGGER_CONVERSION_EVENT": "Conversion event"
+        "SET_CUSTOM_ATTRIBUTE": "Set attribute"
       },
       "VALUE_PLACEHOLDER": "Value",
-      "LOSS_REASON_REQUIRED": "This stage requires a loss reason.",
-      "PRIORITY_PLACEHOLDER": "Choose the priority",
-      "ORIGEM_PLACEHOLDER": "Choose the origin",
-      "NOTE_PLACEHOLDER": "e.g. Patient wants to book dermatology",
-      "CONVERSION_EVENT_PLACEHOLDER": "Choose the event",
-      "NO_CONVERSION_EVENTS": "No conversion event set up for automations in Marketing Analytics."
+      "ATTRIBUTE_REQUIRED": "Choose the attribute."
     },
     "WEBHOOK": {
       "REQUEST": "Request",

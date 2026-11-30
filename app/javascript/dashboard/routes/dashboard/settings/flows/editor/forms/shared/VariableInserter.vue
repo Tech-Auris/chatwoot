@@ -80,6 +80,19 @@ const menuSections = computed(() => {
       items: fixedItems(APPOINTMENT_VARIABLES),
     },
   ];
+  // A webhook start carries its own `data`; the key is the sender's, so the token is a template.
+  if (props.flow?.trigger?.type === 'webhook') {
+    sections.push({
+      title: t('FLOW_BLOCKS.VARIABLES.SECTIONS.WEBHOOK'),
+      items: [
+        {
+          label: t('FLOW_BLOCKS.VARIABLES.WEBHOOK_DATA'),
+          value: token('trigger.data.campo'),
+          action: 'insert',
+        },
+      ],
+    });
+  }
   if (props.includeFlowAnswers) {
     sections.push({
       title: t('FLOW_BLOCKS.VARIABLES.SECTIONS.ANSWERS'),

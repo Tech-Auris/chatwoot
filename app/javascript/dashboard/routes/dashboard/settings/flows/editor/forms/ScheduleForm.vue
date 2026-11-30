@@ -5,6 +5,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import FormField from './shared/FormField.vue';
 import SegmentedChoice from './shared/SegmentedChoice.vue';
+import WeekdayPicker from './shared/WeekdayPicker.vue';
 import { useNodeForm } from './shared/useNodeForm';
 import { newRange, scheduleDefaults } from './shared/defaults';
 
@@ -29,17 +30,6 @@ const modeOptions = computed(() => [
   { value: 'ranges', label: t('FLOW_BLOCKS.SCHEDULE.MODE_RANGES') },
   { value: 'inbox_hours', label: t('FLOW_BLOCKS.SCHEDULE.MODE_INBOX_HOURS') },
 ]);
-
-// 0 = Sunday, as in the contract; shown Monday first.
-const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
-const dayLabel = day => t(`FLOW_BLOCKS.SCHEDULE.DAYS.D${day}`);
-
-const toggleDay = (range, day) => {
-  const days = range.days || [];
-  range.days = days.includes(day)
-    ? days.filter(item => item !== day)
-    : [...days, day].sort((a, b) => a - b);
-};
 
 const rangeError = range => {
   if (!range.days?.length) return t('FLOW_BLOCKS.SCHEDULE.NO_DAYS_ERROR');
@@ -93,22 +83,7 @@ const removeRange = index => form.ranges.splice(index, 1);
             @click="removeRange(index)"
           />
         </div>
-        <div class="flex flex-wrap gap-1">
-          <button
-            v-for="day in WEEK_ORDER"
-            :key="day"
-            type="button"
-            class="px-2 py-1 text-xs rounded-md outline outline-1 transition-colors"
-            :class="
-              (range.days || []).includes(day)
-                ? 'bg-n-brand text-white outline-n-brand'
-                : 'text-n-slate-11 outline-n-weak hover:text-n-slate-12'
-            "
-            @click="toggleDay(range, day)"
-          >
-            {{ dayLabel(day) }}
-          </button>
-        </div>
+        <WeekdayPicker v-model="range.days" />
         <div class="flex items-center gap-2">
           <Input v-model="range.from" type="time" size="sm" class="w-32" />
           <span class="text-sm text-n-slate-11">

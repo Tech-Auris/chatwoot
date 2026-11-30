@@ -1,4 +1,5 @@
 import { messageStamp } from 'shared/helpers/timeHelper';
+import { AUTOMATION_ACTION_TYPES } from 'dashboard/routes/dashboard/settings/automation/constants';
 
 // Human texts for the "Fluxo" panel of a conversation. `i18n` is `{ t, te }`
 // from vue-i18n; the event `data` already carries the names (flow, block,
@@ -42,6 +43,14 @@ const waitingForText = (i18n, waitingFor, dueAt) => {
   return label(i18n, 'WAITING_FOR', waitingFor);
 };
 
+// "Ações" runs every Automations action: the flow's own wording first, then the Automations'.
+const crmActionLabel = (i18n, actionName) => {
+  const key = `${PREFIX}.CRM_ACTIONS.${String(actionName).toUpperCase()}`;
+  if (i18n.te(key)) return i18n.t(key);
+  const type = AUTOMATION_ACTION_TYPES.find(item => item.key === actionName);
+  return type ? i18n.t(`AUTOMATION.ACTIONS.${type.label}`) : actionName;
+};
+
 const transferredBy = (i18n, { by, by_name: byName }) => {
   const byLabel = label(i18n, 'TRANSFERRED_BY', by);
   return byName ? `${byLabel} (${byName})` : byLabel;
@@ -79,10 +88,10 @@ const EVENT_PARAMS = {
     branchName: data.branch_name,
   }),
   crm_action: (i18n, data) => ({
-    actionName: label(i18n, 'CRM_ACTIONS', data.action_name),
+    actionName: crmActionLabel(i18n, data.action_name),
   }),
   crm_action_failed: (i18n, data) => ({
-    actionName: label(i18n, 'CRM_ACTIONS', data.action_name),
+    actionName: crmActionLabel(i18n, data.action_name),
     error: data.error,
   }),
   http_request: (_, data) => ({
@@ -98,13 +107,6 @@ const EVENT_PARAMS = {
   secretary_transferred: (i18n, data) => ({
     by: transferredBy(i18n, data),
     nextNodeName: data.next_node_name,
-  }),
-  replaced: (i18n, data) => ({
-    newFlowName: data.new_flow_name,
-    origin: label(i18n, 'STARTED_BY', data.started_by),
-  }),
-  replaced_previous: (_, data) => ({
-    previousFlowName: data.previous_flow_name,
   }),
   waiting: (i18n, data) => ({
     waitingFor: waitingForText(i18n, data.waiting_for, data.due_at),
@@ -135,9 +137,13 @@ export const flowEventText = (i18n, event) => {
 export const isWithSecretary = execution =>
   execution?.waiting_for === 'secretary';
 
-// The flow is driving the conversation (the Secretária block is not "in flow").
-export const isConductingFlow = execution =>
-  !!execution && !isWithSecretary(execution);
+// The run took over the conversation (AI off) to talk to the patient: "Em fluxo". Runs in the
+// background and the Secretária block are not.
+export const isConductingFlow = execution => execution?.takeover === true;
+
+// The conversation's `flow_execution` is only the run holding it or parked on the Secretária.
+export const holdsConversation = execution =>
+  isConductingFlow(execution) || isWithSecretary(execution);
 
 export const executionSituation = ({ t }, execution) => {
   if (execution.waiting_for === 'secretary') {

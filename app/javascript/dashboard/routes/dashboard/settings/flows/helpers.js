@@ -1,4 +1,52 @@
-// Short description of when a flow starts, for the "Gatilho" column.
+import { AUTOMATION_RULE_EVENTS } from '../automation/constants';
+
+const MESSAGE_TRIGGERS = ['conversation_started', 'keyword'];
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+
+// "2 h", "30 min", "3 d": the wait of an "Evento" trigger, kept in minutes.
+const durationText = (minutes, t) => {
+  if (minutes % 1440 === 0) {
+    return t('FLOWS.TRIGGER_SUMMARY.DURATION.DAYS', { n: minutes / 1440 });
+  }
+  if (minutes % 60 === 0) {
+    return t('FLOWS.TRIGGER_SUMMARY.DURATION.HOURS', { n: minutes / 60 });
+  }
+  return t('FLOWS.TRIGGER_SUMMARY.DURATION.MINUTES', { n: minutes });
+};
+
+// "Evento: Conversa criada · espera 2 h"
+const eventSummary = (event, t) => {
+  if (!event) return t('FLOWS.TRIGGER_SUMMARY.EVENT', { event: '' });
+  const definition = AUTOMATION_RULE_EVENTS.find(
+    item => item.key === event.event_name
+  );
+  const name = definition
+    ? t(`AUTOMATION.EVENTS.${definition.value}`)
+    : event.event_name || '';
+  const base = t('FLOWS.TRIGGER_SUMMARY.EVENT', { event: name });
+  if (!event.execution_delay) return base;
+
+  let waitKey = 'EVENT_WAIT';
+  if (event.event_name === 'appointment_upcoming') waitKey = 'EVENT_BEFORE';
+  else if (event.execution_delay_trigger === 'inactivity') {
+    waitKey = 'EVENT_INACTIVE';
+  }
+  const duration = durationText(event.execution_delay, t);
+  return `${base} · ${t(`FLOWS.TRIGGER_SUMMARY.${waitKey}`, { duration })}`;
+};
+
+// "Agendado: Seg, Ter, Qua às 09:00"
+const scheduleSummary = (schedule, t) => {
+  const days = WEEK_ORDER.filter(day => (schedule?.days || []).includes(day))
+    .map(day => t(`FLOW_BLOCKS.SCHEDULE.DAYS.D${day}`))
+    .join(', ');
+  return t('FLOWS.TRIGGER_SUMMARY.SCHEDULED', {
+    days,
+    time: schedule?.time || '',
+  });
+};
+
+// Short description of when a flow starts, for the "Gatilho" column and the Início block.
 export const triggerSummary = (trigger, t) => {
   const type = trigger?.type || 'manual';
 
@@ -18,12 +66,24 @@ export const triggerSummary = (trigger, t) => {
     return base;
   }
 
+  if (type === 'event') return eventSummary(trigger.event, t);
+
+  if (type === 'pipeline_stage') {
+    const count = (trigger.pipeline_stage_ids || []).length;
+    return t('FLOWS.TRIGGER_SUMMARY.PIPELINE_STAGE', { count }, count);
+  }
+
+  if (type === 'scheduled') return scheduleSummary(trigger.schedule, t);
+
+  if (type === 'webhook') return t('FLOWS.TRIGGER_SUMMARY.WEBHOOK');
+
   return t('FLOWS.TRIGGER_SUMMARY.MANUAL');
 };
 
-// The "Caixas" column: the Secretária scope follows the Super Admin, so it is named, not listed.
+// The "Caixas" column, for the triggers started by a patient's message. The Secretária scope
+// follows the Super Admin, so it is named, not listed; no inbox chosen means any inbox.
 export const inboxSummary = (trigger, inboxes, t) => {
-  if (!trigger || trigger.type === 'manual') return '—';
+  if (!MESSAGE_TRIGGERS.includes(trigger?.type)) return '—';
   if (trigger.inbox_scope === 'secretary') {
     return t('FLOWS.INBOX_SUMMARY.SECRETARY');
   }
@@ -31,7 +91,7 @@ export const inboxSummary = (trigger, inboxes, t) => {
   const names = (trigger.inbox_ids || [])
     .map(id => inboxes.find(inbox => inbox.id === id)?.name)
     .filter(Boolean);
-  return names.length ? names.join(', ') : t('FLOWS.INBOX_SUMMARY.NONE');
+  return names.length ? names.join(', ') : t('FLOWS.INBOX_SUMMARY.ANY');
 };
 
 export const executionsSummary = (flow, t) => {
@@ -45,18 +105,13 @@ export const totalExecutions = flow =>
   (flow.executions_in_progress_count || 0) +
   (flow.executions_with_secretary_count || 0);
 
-// The system flow always leads; the rest follow the chosen order.
 export const sortFlows = (flows, sortBy) => {
   const compare =
     sortBy === 'name'
       ? (a, b) => a.name.localeCompare(b.name)
       : (a, b) => (b.updated_at || 0) - (a.updated_at || 0);
 
-  return [...flows].sort((a, b) => {
-    const systemOrder =
-      Number(Boolean(b.system_key)) - Number(Boolean(a.system_key));
-    return systemOrder || compare(a, b);
-  });
+  return [...flows].sort(compare);
 };
 
 export const filterFlows = (flows, { query, status }) => {

@@ -1,3 +1,4 @@
+import { validateSingleFilter } from 'dashboard/helper/validations';
 import { MAX_WAIT_MINUTES } from './defaults';
 
 const UNIT_MINUTES = { minutes: 1, hours: 60, days: 24 * 60 };
@@ -57,3 +58,73 @@ export const buildWebhookBodyTemplate = (flow, currentNodeId = null) => {
     2
   );
 };
+
+// The Início types, in the order the picker shows them.
+export const TRIGGER_TYPES = [
+  'conversation_started',
+  'keyword',
+  'event',
+  'pipeline_stage',
+  'scheduled',
+  'webhook',
+  'manual',
+];
+
+// Triggers not started by the patient's message: the run may be outside the 24 h window.
+export const OUTBOUND_TRIGGERS = [
+  'manual',
+  'event',
+  'pipeline_stage',
+  'scheduled',
+  'webhook',
+];
+
+// "Agendado" runs for the contacts of at least one of these lists.
+export const scheduleAudienceSize = (schedule = {}) =>
+  ['label_ids', 'funnel_stage_ids', 'pipeline_stage_ids'].reduce(
+    (total, key) => total + (schedule[key] || []).length,
+    0
+  );
+
+// Fields of `flow.trigger` that block publishing, as `invalid_trigger` of Flows::GraphValidator.
+// The server also checks the event as an automation rule and reports what it refuses in `kind`.
+export const invalidTriggerFields = (trigger = {}) => {
+  if (!TRIGGER_TYPES.includes(trigger.type)) return ['type'];
+  if (trigger.type === 'keyword') {
+    return (trigger.keywords || []).some(keyword => String(keyword).trim())
+      ? []
+      : ['keywords'];
+  }
+  if (trigger.type === 'pipeline_stage') {
+    return (trigger.pipeline_stage_ids || []).length
+      ? []
+      : ['pipeline_stage_ids'];
+  }
+  if (trigger.type === 'event') {
+    const event = trigger.event || {};
+    const incomplete =
+      !event.event_name ||
+      (event.conditions || []).some(condition =>
+        validateSingleFilter(condition)
+      );
+    return incomplete ? ['event'] : [];
+  }
+  if (trigger.type === 'scheduled') {
+    const schedule = trigger.schedule || {};
+    const fields = [];
+    if (!/^\d{2}:\d{2}$/.test(schedule.time || ''))
+      fields.push('schedule.time');
+    if (!(schedule.days || []).length) fields.push('schedule.days');
+    if (!scheduleAudienceSize(schedule)) fields.push('schedule.audience');
+    return fields;
+  }
+  return [];
+};
+
+// Actions the "Ações" block edits with its own inputs: "Definir atributo" and "Limpar atributo"
+// saved as `{ target, key }` rows (contact or conversation). A migrated automation's
+// "Limpar atributo" keeps plain conversation keys and the Automations' input.
+export const isFlowAttributeAction = action =>
+  action?.action_name === 'set_custom_attribute' ||
+  (action?.action_name === 'remove_custom_attribute' &&
+    (action.action_params || []).every(param => param?.target));

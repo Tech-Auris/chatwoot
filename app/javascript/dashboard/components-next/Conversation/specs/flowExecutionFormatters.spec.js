@@ -4,6 +4,7 @@ import {
   executionSituation,
   flowEventText,
   formatFlowTime,
+  holdsConversation,
   isConductingFlow,
 } from '../flowExecutionFormatters';
 
@@ -17,6 +18,7 @@ const KNOWN_KEYS = [
   'FLOW_CONVERSATION.EVENTS.FINISHED',
   'FLOW_CONVERSATION.EVENTS.WAITING',
   'FLOW_CONVERSATION.EVENTS.MESSAGE_SENT',
+  'FLOW_CONVERSATION.EVENTS.CRM_ACTION',
   'FLOW_CONVERSATION.TRIGGER_TYPES.KEYWORD',
   'FLOW_CONVERSATION.STARTED_BY.AUTOMATION',
   'FLOW_CONVERSATION.TRANSFERRED_BY.AGENT',
@@ -178,9 +180,30 @@ describe('execution texts', () => {
     ).toBe('FLOW_CONVERSATION.ENDED_STATUS.STOPPED');
   });
 
-  it('does not treat the Secretária block as being in a flow', () => {
-    expect(isConductingFlow({ waiting_for: 'secretary' })).toBe(false);
-    expect(isConductingFlow({ waiting_for: 'reply' })).toBe(true);
+  it('is "in flow" only for the run that took over the conversation', () => {
+    expect(isConductingFlow({ waiting_for: 'reply', takeover: true })).toBe(
+      true
+    );
+    expect(isConductingFlow({ waiting_for: 'time', takeover: false })).toBe(
+      false
+    );
+    expect(
+      isConductingFlow({ waiting_for: 'secretary', takeover: false })
+    ).toBe(false);
     expect(isConductingFlow(null)).toBe(false);
+  });
+
+  it('holds the conversation when it took over or waits on the Secretária', () => {
+    expect(holdsConversation({ takeover: true })).toBe(true);
+    expect(holdsConversation({ waiting_for: 'secretary' })).toBe(true);
+    expect(holdsConversation({ waiting_for: 'time', takeover: false })).toBe(
+      false
+    );
+  });
+
+  it('names every Automations action of an "Ações" block', () => {
+    expect(
+      flowEventText(i18n, event('crm_action', { action_name: 'assign_team' }))
+    ).toContain('AUTOMATION.ACTIONS.ASSIGN_TEAM');
   });
 });

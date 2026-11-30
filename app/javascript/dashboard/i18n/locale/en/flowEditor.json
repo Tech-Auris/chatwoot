@@ -5,7 +5,6 @@
     "LOAD_ERROR": "Could not load this flow",
     "TOP_BAR": {
       "NAME": "Flow name",
-      "DEFAULT_BADGE": "Default",
       "STATUS_VERSION": "{status} · version {version}",
       "SAVING": "Saving…",
       "UNSAVED": "Unsaved changes",
@@ -89,7 +88,7 @@
       "CONDITION": "Condition",
       "SCHEDULE": "Schedule table",
       "WAIT": "Wait",
-      "CRM_ACTION": "CRM action",
+      "CRM_ACTION": "Actions",
       "WEBHOOK": "Webhook (HTTP)",
       "SECRETARY": "Auris Secretary",
       "TRANSFER": "Transfer to the team",
@@ -118,9 +117,6 @@
     },
     "SUMMARY": {
       "EMPTY": "Click to set up",
-      "START_CONVERSATION": "When a conversation starts",
-      "START_KEYWORD": "Keyword: {keywords}",
-      "START_MANUAL": "Started by an automation",
       "SETTINGS": "Attempts: {attempts} · No reply: {minutes} min",
       "MESSAGES_MORE": "{text} (+{count})",
       "BRANCHES": "Paths: {count}",
@@ -129,7 +125,6 @@
       "WAIT_WORKING": "Until the next business hours",
       "WAIT_UNTIL": "Until {time}",
       "WAIT_DURATION": "Wait {amount} {unit}",
-      "ACTIONS": "Actions: {count}",
       "SECRETARY": "The Secretary leads the conversation",
       "END": "Ends the flow"
     },
@@ -181,9 +176,17 @@
       "MISSING_START": "The flow has no Start block",
       "UNREACHABLE": "This block can't be reached from Start",
       "NO_REPLY_DEFAULT": "“{output}” uses the flow default",
-      "AUTOMATION_WITHOUT_TEMPLATE": "Flows started by an automation should begin with a WhatsApp template (24-hour window)",
-      "DEFAULT_FLOW_WITHOUT_SECRETARY": "No path reaches the Auris Secretary: this flow replaces the Secretary in every new conversation",
-      "TEMPLATE_NOT_APPROVED": "The template is not approved"
+      "AUTOMATION_WITHOUT_TEMPLATE": "This flow doesn't start from the contact's message: start it with a WhatsApp Template, not a Menu or Question (24 h window)",
+      "TEMPLATE_NOT_APPROVED": "The template is not approved",
+      "INVALID_TRIGGER": {
+        "TYPE": "Choose when the flow starts",
+        "EVENT": "Complete the event and its conditions",
+        "KEYWORDS": "Add at least one keyword",
+        "PIPELINE_STAGE_IDS": "Choose at least one pipeline stage",
+        "SCHEDULE_TIME": "Choose the time of the schedule",
+        "SCHEDULE_DAYS": "Choose at least one day of the schedule",
+        "SCHEDULE_AUDIENCE": "Choose who receives the scheduled flow"
+      }
     }
   }
 }

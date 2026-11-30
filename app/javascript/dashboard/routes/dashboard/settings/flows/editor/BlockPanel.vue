@@ -67,7 +67,7 @@ onMounted(() => panelRef.value.open());
     :title="title"
     @close="emit('close')"
   >
-    <div v-if="isFixed" class="grid grid-cols-2 gap-8">
+    <div v-if="isFixed" class="flex flex-col gap-8">
       <section class="flex flex-col min-w-0 gap-4">
         <h4 class="mb-0 text-sm font-medium text-n-slate-12">
           {{ t('FLOW_EDITOR.BLOCKS.START') }}
@@ -83,7 +83,7 @@ onMounted(() => panelRef.value.open());
           {{ t('FLOW_EDITOR.PANEL.FORM_UNAVAILABLE') }}
         </p>
       </section>
-      <section class="flex flex-col min-w-0 gap-4">
+      <section class="flex flex-col min-w-0 gap-4 pt-6 border-t border-n-weak">
         <h4 class="mb-0 text-sm font-medium text-n-slate-12">
           {{ t('FLOW_EDITOR.BLOCKS.SETTINGS') }}
         </h4>

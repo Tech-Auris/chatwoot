@@ -28,7 +28,6 @@ describe('FlowEditor', () => {
         id: 7,
         name: 'Atendimento',
         status: 'active',
-        system_key: 'default_attendance',
         published_version: { id: 1, number: 3 },
         has_unpublished_changes: true,
         lock_version: 1,
@@ -88,7 +87,7 @@ describe('FlowEditor', () => {
     const text = wrapper.text();
 
     expect(FlowsAPI.show).toHaveBeenCalledWith('7');
-    expect(text).toContain('Default');
+    expect(text).toContain('Contact starts a conversation');
     expect(text).toContain('Active · version 3');
     expect(text).toContain('Publish version 4');
     expect(text).toContain('end: stays with the team');

@@ -21,11 +21,15 @@ import {
   executionSituation,
   flowEventText,
   formatFlowTime,
+  holdsConversation,
+  isConductingFlow,
   isWithSecretary,
 } from './flowExecutionFormatters';
 
 // "Fluxo" section of the conversation's right panel: the current execution,
-// its timeline, the previous executions and the manual start.
+// its timeline, the previous executions and the manual start. Runs are
+// background work, like the Automations: several can run on a conversation and
+// only one takes it over (AI off) to talk to the patient.
 const props = defineProps({
   // The conversation display_id, as everywhere in the dashboard.
   conversationId: { type: [Number, String], required: true },
@@ -83,11 +87,9 @@ useEmitter(BUS_EVENTS.FLOW_EXECUTION_UPDATED, ({ conversationId }) => {
 });
 
 const withSecretary = computed(() => isWithSecretary(current.value));
+const takesOver = computed(() => isConductingFlow(current.value));
 const canOpenEditor = computed(() => isAdmin.value || isManager.value);
-const canStart = computed(
-  () =>
-    availableFlows.value.length > 0 && (!current.value || withSecretary.value)
-);
+const canStart = computed(() => availableFlows.value.length > 0);
 
 const situation = computed(() =>
   current.value ? executionSituation(i18n, current.value) : ''
@@ -147,20 +149,22 @@ const previousSummary = execution =>
   ].join(' · ');
 
 // Keeps the header badge and the reply-box warning in step right away; the
-// cable event confirms it a moment later.
+// cable event confirms it a moment later. A background run is not the
+// conversation's `flow_execution`, so it leaves it alone.
 const patchConversation = execution => {
+  if (!holdsConversation(execution)) return;
   store.dispatch('updateConversationFlowExecution', {
     conversationId: Number(props.conversationId),
-    flowExecution:
-      execution && !execution.ended_at
-        ? {
-            id: execution.id,
-            flow_id: execution.flow_id,
-            flow_name: execution.flow_name,
-            status: execution.status,
-            waiting_for: execution.waiting_for,
-          }
-        : null,
+    flowExecution: execution.ended_at
+      ? null
+      : {
+          id: execution.id,
+          flow_id: execution.flow_id,
+          flow_name: execution.flow_name,
+          status: execution.status,
+          waiting_for: execution.waiting_for,
+          takeover: execution.takeover,
+        },
   });
 };
 
@@ -248,17 +252,35 @@ const startFlow = async () => {
               {{ t('FLOW_CONVERSATION.CURRENT.TEST_BADGE') }}
             </span>
           </div>
-          <span
-            data-test="flow-situation"
-            class="self-start px-1.5 py-0.5 text-[11px] font-medium rounded"
-            :class="
-              withSecretary
-                ? 'bg-n-teal-3 text-n-teal-11'
-                : 'bg-n-blue-3 text-n-blue-11'
-            "
-          >
-            {{ situation }}
-          </span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span
+              data-test="flow-situation"
+              class="px-1.5 py-0.5 text-[11px] font-medium rounded"
+              :class="
+                withSecretary
+                  ? 'bg-n-teal-3 text-n-teal-11'
+                  : 'bg-n-blue-3 text-n-blue-11'
+              "
+            >
+              {{ situation }}
+            </span>
+            <span
+              v-if="!withSecretary"
+              data-test="flow-takeover"
+              class="px-1.5 py-0.5 text-[11px] font-medium rounded"
+              :class="
+                takesOver
+                  ? 'bg-n-amber-3 text-n-amber-11'
+                  : 'bg-n-slate-3 text-n-slate-11'
+              "
+            >
+              {{
+                takesOver
+                  ? t('FLOW_CONVERSATION.CURRENT.TAKEOVER')
+                  : t('FLOW_CONVERSATION.CURRENT.BACKGROUND')
+              }}
+            </span>
+          </div>
           <span v-if="current.current_node" class="text-xs text-n-slate-12">
             {{
               t('FLOW_CONVERSATION.CURRENT.CURRENT_NODE', {
@@ -322,9 +344,6 @@ const startFlow = async () => {
             @click="startFlow"
           />
         </div>
-        <p v-if="withSecretary" class="m-0 text-[11px] text-n-slate-11">
-          {{ t('FLOW_CONVERSATION.START.REPLACES_SECRETARY') }}
-        </p>
       </section>
 
       <section v-if="current || events.length" class="flex flex-col gap-2">

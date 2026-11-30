@@ -46,6 +46,7 @@ const execution = overrides => ({
   ended_reason: null,
   started_at: 1732900000,
   ended_at: null,
+  takeover: true,
   ...overrides,
 });
 
@@ -89,6 +90,7 @@ describe('ConversationFlowPanel', () => {
     respond(
       execution({
         waiting_for: 'secretary',
+        takeover: false,
         current_node: { id: 'n_s', type: 'secretary', name: 'Secretária' },
         next_on_transfer: { id: 'n_cd', type: 'transfer', name: 'Recepção' },
       })
@@ -103,19 +105,29 @@ describe('ConversationFlowPanel', () => {
       'Recepção'
     );
     expect(wrapper.find('[data-test="flow-start"]').exists()).toBe(true);
-    expect(wrapper.text()).toContain(
-      'FLOW_CONVERSATION.START.REPLACES_SECRETARY'
-    );
+    expect(wrapper.find('[data-test="flow-takeover"]').exists()).toBe(false);
   });
 
-  it('hides the start while a flow drives the conversation', async () => {
+  it('says when the run leads the conversation, and still offers the start', async () => {
     respond(execution());
     const wrapper = await mountPanel();
 
     expect(wrapper.find('[data-test="flow-situation"]').text()).toBe(
       'FLOW_CONVERSATION.SITUATION.WAITING_REPLY'
     );
-    expect(wrapper.find('[data-test="flow-start"]').exists()).toBe(false);
+    expect(wrapper.find('[data-test="flow-takeover"]').text()).toBe(
+      'FLOW_CONVERSATION.CURRENT.TAKEOVER'
+    );
+    expect(wrapper.find('[data-test="flow-start"]').exists()).toBe(true);
+  });
+
+  it('shows a background run as such', async () => {
+    respond(execution({ waiting_for: 'time', takeover: false }));
+    const wrapper = await mountPanel();
+
+    expect(wrapper.find('[data-test="flow-takeover"]').text()).toBe(
+      'FLOW_CONVERSATION.CURRENT.BACKGROUND'
+    );
   });
 
   it('offers the start when there is no execution', async () => {
@@ -145,5 +157,27 @@ describe('ConversationFlowPanel', () => {
       flowExecution: null,
     });
     expect(FlowsAPI.getConversationExecutions).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves the conversation badge alone when a background run stops', async () => {
+    respond(execution({ waiting_for: 'time', takeover: false }));
+    FlowsAPI.stopExecution.mockResolvedValue({
+      data: execution({
+        status: 'stopped',
+        takeover: false,
+        ended_at: 1732900500,
+      }),
+    });
+    const wrapper = await mountPanel();
+
+    await wrapper.find('[data-test="flow-stop"]').trigger('click');
+    wrapper.findComponent({ name: 'Dialog' }).vm.$emit('confirm');
+    await flushPromises();
+
+    expect(FlowsAPI.stopExecution).toHaveBeenCalledWith(9);
+    expect(dispatch).not.toHaveBeenCalledWith(
+      'updateConversationFlowExecution',
+      expect.anything()
+    );
   });
 });

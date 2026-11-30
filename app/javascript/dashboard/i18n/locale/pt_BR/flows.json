@@ -2,7 +2,7 @@
   "FLOWS": {
     "SIDEBAR": "Fluxos",
     "HEADER": "Fluxos",
-    "DESCRIPTION": "Monte o caminho do atendimento em blocos: menus, perguntas, mensagens e a passagem para a Secretária Auris ou para a equipe.",
+    "DESCRIPTION": "Monte automações em blocos: mensagens, menus, perguntas, ações no CRM e a passagem para a Secretária Auris ou para a equipe. Cada fluxo começa por um gatilho: um evento, uma mensagem, um horário, um webhook ou à mão.",
     "SEARCH_PLACEHOLDER": "Buscar por nome",
     "LOADING": "Carregando fluxos...",
     "EMPTY": "Nenhum fluxo ainda. Crie o primeiro em “Novo fluxo”.",
@@ -30,19 +30,29 @@
       "UPDATED": "Atualizado",
       "ACTIONS": "Ações"
     },
-    "SYSTEM_BADGE": "Padrão",
-    "SYSTEM_DESCRIPTION": "Reproduz o atendimento de hoje: o contato chega e a Secretária Auris atende. Encaixe um menu ou uma triagem antes dela.",
     "UPDATED_BY": "por {name}",
     "TRIGGER_SUMMARY": {
       "CONVERSATION_STARTED": "Contato inicia atendimento",
       "AUDIENCE_NEW": "só contato novo",
       "AUDIENCE_RETURNING": "só quem já tem conversa anterior",
       "KEYWORD": "Palavra-chave: {keywords}",
-      "MANUAL": "Só por automação ou manual"
+      "MANUAL": "Manual ou por outro fluxo",
+      "EVENT": "Evento: {event}",
+      "EVENT_WAIT": "espera {duration}",
+      "EVENT_INACTIVE": "parada há {duration}",
+      "EVENT_BEFORE": "{duration} antes",
+      "DURATION": {
+        "MINUTES": "{n} min",
+        "HOURS": "{n} h",
+        "DAYS": "{n} d"
+      },
+      "PIPELINE_STAGE": "Contato no pipeline · {count} etapa | Contato no pipeline · {count} etapas",
+      "SCHEDULED": "Agendado: {days} às {time}",
+      "WEBHOOK": "Webhook de entrada"
     },
     "INBOX_SUMMARY": {
       "SECRETARY": "Caixas da Secretária",
-      "NONE": "Nenhuma caixa"
+      "ANY": "Qualquer caixa"
     },
     "EXECUTIONS": {
       "WITH_SECRETARY": "{count} com a Secretária"
@@ -65,13 +75,7 @@
     "STATUS_CHANGE": {
       "ACTIVE": "Fluxo ativado",
       "PAUSED": "Fluxo pausado. As conversas que já estão nele terminam normalmente.",
-      "TESTING": "Fluxo em teste: só roda para contatos com a etiqueta teste-fluxo.",
-      "CONFLICT": "Atenção: {names} também usa este gatilho numa caixa em comum. Vale o fluxo ativado primeiro."
-    },
-    "PAUSE_SYSTEM": {
-      "TITLE": "Pausar o fluxo padrão?",
-      "DESCRIPTION": "A conta volta ao atendimento sem fluxo: a Secretária continua atendendo como antes.",
-      "CONFIRM": "Pausar"
+      "TESTING": "Fluxo em teste: só roda para contatos com a etiqueta teste-fluxo."
     },
     "DELETE": {
       "TITLE": "Excluir “{name}”?",
@@ -121,6 +125,19 @@
       "BLANK": "Em branco",
       "TEMPLATE_OPTION": "Modelo: {name}",
       "CONFIRM": "Criar e abrir o editor"
+    },
+    "MIGRATE": {
+      "BANNER": "Você tem {count} automação. Traga-a para Fluxos: ela vira um fluxo com o mesmo gatilho, condições e ações. | Você tem {count} automações. Traga-as para Fluxos: cada automação vira um fluxo com o mesmo gatilho, condições e ações.",
+      "BUTTON": "Trazer automações",
+      "CONFIRM_TITLE": "Trazer as automações para Fluxos?",
+      "CONFIRM_DESCRIPTION": "A automação vira um fluxo, ativo ou pausado como está hoje, e continua rodando do mesmo jeito. O menu Automações sai da barra lateral quando não sobrar nenhuma. | As {count} automações viram fluxos, ativos ou pausados como estão hoje, e continuam rodando do mesmo jeito. O menu Automações sai da barra lateral quando não sobrar nenhuma.",
+      "CONFIRM": "Trazer automações",
+      "REPORT_TITLE": "Automações trazidas para Fluxos",
+      "MIGRATED": "{count} automação virou fluxo | {count} automações viraram fluxos",
+      "SKIPPED": "{count} automação não foi trazida | {count} automações não foram trazidas",
+      "SKIPPED_ITEM": "{name}: {reason}",
+      "NOTHING": "Não havia mais nenhuma automação para trazer.",
+      "CLOSE": "Fechar"
     }
   }
 }

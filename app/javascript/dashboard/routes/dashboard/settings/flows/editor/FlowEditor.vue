@@ -113,7 +113,10 @@ const issues = computed(() => {
 const issuesByNode = computed(() => {
   const map = {};
   issues.value.forEach(issue => {
-    (issue.node_ids || [issue.node_id]).filter(Boolean).forEach(id => {
+    // Trigger issues come without a block; they belong to the Início.
+    const nodeId =
+      issue.node_id || (issue.code === 'invalid_trigger' ? 'start' : null);
+    (issue.node_ids || [nodeId]).filter(Boolean).forEach(id => {
       map[id] ||= { errors: 0, warnings: 0 };
       if (issue.level === 'error') map[id].errors += 1;
       else map[id].warnings += 1;
@@ -354,7 +357,6 @@ const confirmImport = async () => {
 };
 
 // Top bar
-const isDefaultFlow = computed(() => Boolean(flow.value?.system_key));
 const nextVersion = computed(
   () => (flow.value?.published_version?.number || 0) + 1
 );
@@ -458,7 +460,10 @@ const activate = async () => {
 // Test
 const testInboxIds = computed(() => {
   const trigger = flow.value?.trigger || {};
-  if (trigger.type === 'manual' || trigger.inbox_scope !== 'selected') {
+  const startsOnMessage = ['conversation_started', 'keyword'].includes(
+    trigger.type
+  );
+  if (!startsOnMessage || trigger.inbox_scope !== 'selected') {
     return null;
   }
   return trigger.inbox_ids?.length ? trigger.inbox_ids : null;
@@ -568,12 +573,6 @@ onBeforeUnmount(() => {
             @blur="commitName"
             @keydown.enter="$event.target.blur()"
           />
-          <span
-            v-if="isDefaultFlow"
-            class="px-2 py-0.5 text-xs font-medium rounded-md bg-n-iris-3 text-n-iris-11 shrink-0"
-          >
-            {{ t('FLOW_EDITOR.TOP_BAR.DEFAULT_BADGE') }}
-          </span>
         </div>
         <div class="flex items-center min-w-0 gap-2 text-xs text-n-slate-11">
           <span class="shrink-0">{{ statusLabel }}</span>

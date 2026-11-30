@@ -18,6 +18,10 @@ class FlowsAPI extends ApiClient {
     return axios.post(`${this.url}/import`, { flow });
   }
 
+  migrateAutomations() {
+    return axios.post(`${this.url}/migrate_automations`);
+  }
+
   export(flowId) {
     return axios.get(`${this.url}/${flowId}/export`);
   }

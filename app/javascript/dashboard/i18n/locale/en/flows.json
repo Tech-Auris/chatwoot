@@ -2,7 +2,7 @@
   "FLOWS": {
     "SIDEBAR": "Flows",
     "HEADER": "Flows",
-    "DESCRIPTION": "Build the conversation path out of blocks: menus, questions, messages and the hand-off to the Auris Secretary or to your team.",
+    "DESCRIPTION": "Build automations in blocks: messages, menus, questions, CRM actions and the handoff to the Auris Secretary or the team. Each flow starts with a trigger: an event, a message, a schedule, a webhook or by hand.",
     "SEARCH_PLACEHOLDER": "Search by name",
     "LOADING": "Loading flows...",
     "EMPTY": "No flows yet. Create the first one with “New flow”.",
@@ -30,19 +30,29 @@
       "UPDATED": "Updated",
       "ACTIONS": "Actions"
     },
-    "SYSTEM_BADGE": "Default",
-    "SYSTEM_DESCRIPTION": "Reproduces today's service: the contact arrives and the Auris Secretary answers. Fit a menu or a triage in before it.",
     "UPDATED_BY": "by {name}",
     "TRIGGER_SUMMARY": {
       "CONVERSATION_STARTED": "Contact starts a conversation",
       "AUDIENCE_NEW": "new contacts only",
       "AUDIENCE_RETURNING": "returning contacts only",
       "KEYWORD": "Keyword: {keywords}",
-      "MANUAL": "Automation or manual only"
+      "MANUAL": "Manual or by another flow",
+      "EVENT": "Event: {event}",
+      "EVENT_WAIT": "waits {duration}",
+      "EVENT_INACTIVE": "idle for {duration}",
+      "EVENT_BEFORE": "{duration} before",
+      "DURATION": {
+        "MINUTES": "{n} min",
+        "HOURS": "{n} h",
+        "DAYS": "{n} d"
+      },
+      "PIPELINE_STAGE": "Contact in the pipeline · {count} stage | Contact in the pipeline · {count} stages",
+      "SCHEDULED": "Scheduled: {days} at {time}",
+      "WEBHOOK": "Incoming webhook"
     },
     "INBOX_SUMMARY": {
       "SECRETARY": "Secretary inboxes",
-      "NONE": "No inbox"
+      "ANY": "Any inbox"
     },
     "EXECUTIONS": {
       "WITH_SECRETARY": "{count} with the Secretary"
@@ -65,13 +75,7 @@
     "STATUS_CHANGE": {
       "ACTIVE": "Flow activated",
       "PAUSED": "Flow paused. Conversations already in it finish normally.",
-      "TESTING": "Flow in testing: it only runs for contacts with the teste-fluxo label.",
-      "CONFLICT": "Heads up: {names} also uses this trigger on a shared inbox. The flow activated first wins."
-    },
-    "PAUSE_SYSTEM": {
-      "TITLE": "Pause the default flow?",
-      "DESCRIPTION": "The account goes back to service without a flow: the Secretary keeps answering as before.",
-      "CONFIRM": "Pause"
+      "TESTING": "Flow in testing: it only runs for contacts with the teste-fluxo label."
     },
     "DELETE": {
       "TITLE": "Delete “{name}”?",
@@ -121,6 +125,19 @@
       "BLANK": "Blank",
       "TEMPLATE_OPTION": "Template: {name}",
       "CONFIRM": "Create and open the editor"
+    },
+    "MIGRATE": {
+      "BANNER": "You have {count} automation. Bring it into Flows: it becomes a flow with the same trigger, conditions and actions. | You have {count} automations. Bring them into Flows: each automation becomes a flow with the same trigger, conditions and actions.",
+      "BUTTON": "Bring automations",
+      "CONFIRM_TITLE": "Bring the automations into Flows?",
+      "CONFIRM_DESCRIPTION": "The automation becomes a flow, active or paused as it is today, and keeps running the same way. The Automations menu leaves the sidebar once none is left. | The {count} automations become flows, active or paused as they are today, and keep running the same way. The Automations menu leaves the sidebar once none is left.",
+      "CONFIRM": "Bring automations",
+      "REPORT_TITLE": "Automations brought into Flows",
+      "MIGRATED": "{count} automation became a flow | {count} automations became flows",
+      "SKIPPED": "{count} automation was not brought | {count} automations were not brought",
+      "SKIPPED_ITEM": "{name}: {reason}",
+      "NOTHING": "There was no automation left to bring.",
+      "CLOSE": "Close"
     }
   }
 }

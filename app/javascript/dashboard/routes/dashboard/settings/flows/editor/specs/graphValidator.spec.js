@@ -135,35 +135,141 @@ describe('validateGraph', () => {
     ]);
   });
 
-  it('warns when the default flow has no path to the Secretária', () => {
+  it('warns when a flow not started by the patient opens with a menu or question', () => {
     const graph = {
-      nodes: [start, settings, node('n_end', 'end', { message: '' })],
-      edges: [edge('start', 'out', 'n_end')],
+      nodes: [start, settings, menu('n_menu')],
+      edges: [edge('start', 'out', 'n_menu')],
+    };
+
+    ['manual', 'event', 'pipeline_stage', 'scheduled', 'webhook'].forEach(
+      type => {
+        const { warnings } = validateGraph(graph, {
+          flow: { trigger: { type } },
+        });
+        expect(warnings).toContainEqual(
+          expect.objectContaining({
+            code: 'automation_without_template',
+            node_id: 'n_menu',
+          })
+        );
+      }
+    );
+  });
+
+  it('does not warn when the outbound flow opens with a template or no reply block', () => {
+    const template = node('n_t', 'template', {
+      inbox_id: 1,
+      template_name: 'confirmacao',
+      buttons: [],
+    });
+    const withTemplate = {
+      nodes: [start, settings, template],
+      edges: [edge('start', 'out', 'n_t')],
+    };
+    const withSecretary = {
+      nodes: [start, settings, secretary('n_sec')],
+      edges: [edge('start', 'out', 'n_sec')],
+    };
+    const ctx = { flow: { trigger: { type: 'manual' } } };
+
+    expect(codes(validateGraph(withTemplate, ctx).warnings)).not.toContain(
+      'automation_without_template'
+    );
+    expect(codes(validateGraph(withSecretary, ctx).warnings)).not.toContain(
+      'automation_without_template'
+    );
+  });
+
+  it('does not warn when the patient starts the flow', () => {
+    const graph = {
+      nodes: [start, settings, menu('n_menu')],
+      edges: [edge('start', 'out', 'n_menu')],
     };
 
     const { warnings } = validateGraph(graph, {
-      flow: { system_key: 'default_attendance' },
+      flow: { trigger: { type: 'conversation_started' } },
     });
 
-    expect(codes(warnings)).toEqual(['default_flow_without_secretary']);
+    expect(codes(warnings)).not.toContain('automation_without_template');
   });
 
-  it('warns when a manual flow does not start with a template', () => {
+  describe('invalid_trigger', () => {
     const graph = {
       nodes: [start, settings, secretary('n_sec')],
       edges: [edge('start', 'out', 'n_sec')],
     };
+    const triggerFields = trigger =>
+      validateGraph(graph, { flow: { trigger } })
+        .errors.filter(issue => issue.code === 'invalid_trigger')
+        .map(issue => issue.field);
 
-    const { warnings } = validateGraph(graph, {
-      flow: { trigger: { type: 'manual' } },
+    it('rejects an unknown type and a keyword trigger without words', () => {
+      expect(triggerFields({ type: 'nope' })).toEqual(['type']);
+      expect(triggerFields({ type: 'keyword', keywords: [' '] })).toEqual([
+        'keywords',
+      ]);
     });
 
-    expect(warnings).toEqual([
-      expect.objectContaining({
-        code: 'automation_without_template',
-        node_id: 'n_sec',
-      }),
-    ]);
+    it('needs the stages of a pipeline trigger', () => {
+      expect(
+        triggerFields({ type: 'pipeline_stage', pipeline_stage_ids: [] })
+      ).toEqual(['pipeline_stage_ids']);
+      expect(
+        triggerFields({ type: 'pipeline_stage', pipeline_stage_ids: [3] })
+      ).toEqual([]);
+    });
+
+    it('needs the time, the days and an audience of a scheduled trigger', () => {
+      expect(
+        triggerFields({
+          type: 'scheduled',
+          schedule: { time: '', days: [], label_ids: [] },
+        })
+      ).toEqual(['schedule.time', 'schedule.days', 'schedule.audience']);
+      expect(
+        triggerFields({
+          type: 'scheduled',
+          schedule: { time: '09:00', days: [1], funnel_stage_ids: [2] },
+        })
+      ).toEqual([]);
+    });
+
+    it('needs an event with complete conditions', () => {
+      const event = conditions => ({
+        type: 'event',
+        event: { event_name: 'conversation_created', conditions },
+      });
+
+      expect(triggerFields(event([]))).toEqual([]);
+      expect(
+        triggerFields(
+          event([
+            {
+              attribute_key: 'status',
+              filter_operator: 'equal_to',
+              values: [],
+            },
+          ])
+        )
+      ).toEqual(['event']);
+      expect(
+        triggerFields(
+          event([
+            {
+              attribute_key: 'status',
+              filter_operator: 'equal_to',
+              values: ['open'],
+            },
+          ])
+        )
+      ).toEqual([]);
+      expect(triggerFields({ type: 'event', event: {} })).toEqual(['event']);
+    });
+
+    it('accepts the webhook and manual triggers as they are', () => {
+      expect(triggerFields({ type: 'webhook' })).toEqual([]);
+      expect(triggerFields({ type: 'manual' })).toEqual([]);
+    });
   });
 
   it('reports empty required fields', () => {
