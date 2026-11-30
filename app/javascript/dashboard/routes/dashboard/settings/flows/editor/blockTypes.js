@@ -10,6 +10,15 @@ import { randomId } from './ids';
 export const FIXED_NODE_IDS = ['start', 'settings'];
 export const MAX_NODES = 150;
 export const MAX_WAIT_MINUTES = 30 * 24 * 60;
+export const STICKY_SIZE = { width: 260, height: 180 };
+export const STICKY_COLORS = {
+  amber: 'bg-n-amber-3 border-n-amber-6',
+  blue: 'bg-n-blue-3 border-n-blue-6',
+  teal: 'bg-n-teal-3 border-n-teal-6',
+  ruby: 'bg-n-ruby-3 border-n-ruby-6',
+  iris: 'bg-n-iris-3 border-n-iris-6',
+  slate: 'bg-n-slate-3 border-n-slate-6',
+};
 
 export const CATEGORIES = [
   { key: 'messages', labelKey: 'FLOW_EDITOR.CATEGORIES.MESSAGES' },
@@ -589,11 +598,32 @@ export const BLOCK_TYPES = {
     summary: (data, t) => data.message || t('FLOW_EDITOR.SUMMARY.END'),
     validate: () => [],
   },
+  // A note on the canvas to organize the flow: never connected, never run.
+  sticky: {
+    category: 'note',
+    icon: 'i-lucide-sticky-note',
+    color: COLORS.amber,
+    labelKey: 'FLOW_EDITOR.BLOCKS.STICKY',
+    form: null,
+    waits: null,
+    hasTarget: false,
+    defaultData: t => ({
+      content: t('FLOW_EDITOR.STICKY.DEFAULT'),
+      color: 'amber',
+      width: STICKY_SIZE.width,
+      height: STICKY_SIZE.height,
+    }),
+    outputs: () => [],
+    summary: () => '',
+    validate: () => [],
+  },
 };
 
 export const getBlockType = type => BLOCK_TYPES[type];
 
 export const isFixedNode = node => FIXED_NODE_IDS.includes(node?.type);
+
+export const isNote = node => node?.type === 'sticky';
 
 export const waitsFor = node => {
   const waits = BLOCK_TYPES[node.type]?.waits;
@@ -605,5 +635,5 @@ export const outputsFor = node =>
 
 export const paletteTypes = () =>
   Object.entries(BLOCK_TYPES)
-    .filter(([, block]) => block.category !== 'fixed')
+    .filter(([, block]) => !['fixed', 'note'].includes(block.category))
     .map(([type, block]) => ({ type, ...block }));

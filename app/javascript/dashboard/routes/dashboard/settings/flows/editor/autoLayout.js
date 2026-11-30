@@ -14,7 +14,10 @@ export const layoutGraph = (nodes, edges, sizeOf = () => DEFAULT_SIZE) => {
   graph.setDefaultEdgeLabel(() => ({}));
 
   const sizes = {};
-  const laidOut = nodes.filter(node => node.type !== 'settings');
+  // Notes stay where they were put.
+  const laidOut = nodes.filter(
+    node => !['settings', 'sticky'].includes(node.type)
+  );
   laidOut.forEach(node => {
     const size = sizeOf(node.id);
     sizes[node.id] = size?.width ? size : DEFAULT_SIZE;

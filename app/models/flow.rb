@@ -111,7 +111,7 @@ class Flow < ApplicationRecord
   end
 
   def nodes_count
-    Array(draft_graph['nodes']).count { |node| %w[start settings].exclude?(node['type']) }
+    Array(draft_graph['nodes']).count { |node| Flows::GraphValidator::NOT_RUN_TYPES.exclude?(node['type']) }
   end
 
   def unpublished_changes?

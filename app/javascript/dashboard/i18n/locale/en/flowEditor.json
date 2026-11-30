@@ -67,7 +67,8 @@
       "SAVE_DRAFT": "Save draft",
       "SAVED": "Draft saved",
       "SAVE_ERROR": "Could not save the draft",
-      "PUBLISH": "Publish version {version}"
+      "PUBLISH": "Publish version {version}",
+      "MORE": "More options"
     },
     "STATUS": {
       "DRAFT": "Draft",
@@ -76,16 +77,15 @@
       "TESTING": "Testing"
     },
     "TOOLBAR": {
-      "BLOCKS": "Blocks",
       "LAYOUT": "Arrange",
-      "UNDO": "Undo",
-      "REDO": "Redo",
       "UNDO_SHORTCUT": "Undo (Ctrl+Z)",
       "REDO_SHORTCUT": "Redo (Ctrl+Shift+Z)",
       "EXPORT": "Export JSON",
       "IMPORT": "Import JSON",
       "WARNINGS": "Warnings ({count})",
-      "EXPORT_ERROR": "Could not export this flow"
+      "EXPORT_ERROR": "Could not export this flow",
+      "ADD_BLOCK": "Add block",
+      "ADD_STICKY": "Add sticky note"
     },
     "IMPORT": {
       "TITLE": "Replace the draft?",
@@ -120,7 +120,8 @@
     "PALETTE": {
       "SEARCH": "Search blocks",
       "EMPTY": "No block found",
-      "HINT": "Drag onto the canvas or click to add next to the selected block"
+      "HINT": "Drag onto the canvas or click to add next to the selected block",
+      "CLOSE": "Close"
     },
     "CATEGORIES": {
       "MESSAGES": "Messages",
@@ -143,7 +144,8 @@
       "WEBHOOK": "Webhook (HTTP)",
       "SECRETARY": "Auris Secretary",
       "TRANSFER": "Transfer to the team",
-      "END": "End"
+      "END": "End",
+      "STICKY": "Sticky note"
     },
     "OUTPUTS": {
       "NEXT": "Next",
@@ -237,6 +239,17 @@
         "SCHEDULE_TIME": "Choose the time of the schedule",
         "SCHEDULE_DAYS": "Choose at least one day of the schedule",
         "SCHEDULE_AUDIENCE": "Choose who receives the scheduled flow"
+      }
+    },
+    "STICKY": {
+      "DEFAULT": "## Note\nDouble-click to edit. Supports **Markdown**.",
+      "COLORS": {
+        "AMBER": "Yellow",
+        "BLUE": "Blue",
+        "TEAL": "Green",
+        "RUBY": "Red",
+        "IRIS": "Purple",
+        "SLATE": "Gray"
       }
     }
   }

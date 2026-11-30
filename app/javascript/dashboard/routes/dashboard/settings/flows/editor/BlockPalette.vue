@@ -1,11 +1,12 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import { CATEGORIES, paletteTypes } from './blockTypes';
 import { BLOCK_DRAG_TYPE } from './context';
 
-const emit = defineEmits(['add']);
+const emit = defineEmits(['add', 'close']);
 
 const { t } = useI18n();
 const query = ref('');
@@ -29,13 +30,24 @@ const onDragStart = (event, type) => {
 
 <template>
   <aside
-    class="flex flex-col w-64 min-h-0 border-e border-n-weak bg-n-solid-1 shrink-0"
+    class="flex flex-col w-72 min-h-0 border-s border-n-weak bg-n-solid-1 shrink-0"
+    @keydown.esc="emit('close')"
   >
-    <div class="p-3 border-b border-n-weak">
+    <div class="flex items-center gap-2 p-3 border-b border-n-weak">
       <Input
         v-model="query"
         size="sm"
+        autofocus
+        class="flex-1"
         :placeholder="t('FLOW_EDITOR.PALETTE.SEARCH')"
+      />
+      <Button
+        ghost
+        slate
+        xs
+        icon="i-lucide-x"
+        :title="t('FLOW_EDITOR.PALETTE.CLOSE')"
+        @click="emit('close')"
       />
     </div>
     <div class="flex flex-col flex-1 min-h-0 gap-4 p-3 overflow-y-auto">

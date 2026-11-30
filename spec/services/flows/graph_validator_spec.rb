@@ -33,6 +33,13 @@ RSpec.describe Flows::GraphValidator do
     expect(errors).to include('cycle_without_wait')
   end
 
+  it 'ignores sticky notes: no outputs, never unreachable' do
+    note = { id: 'n', type: 'sticky', data: { content: 'Lembrete', color: 'amber', width: 260, height: 180 } }
+    errors, warnings = issues([note, { id: 'e', type: 'end' }], [%w[start out e]])
+    expect(errors).to be_empty
+    expect(warnings).to be_empty
+  end
+
   it 'warns on unreachable blocks' do
     _, warnings = issues([{ id: 'e', type: 'end' }, { id: 'x', type: 'end' }], [%w[start out e]])
     expect(warnings).to include('unreachable')

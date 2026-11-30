@@ -260,6 +260,17 @@ export function useFlowEditor({
     });
   };
 
+  // A resized note: its size lives in `data`, and resizing from the top/left also moves it.
+  const resizeNode = (id, { width, height, position }) => {
+    commit(() => {
+      nodes.value = nodes.value.map(node =>
+        node.id === id
+          ? { ...node, position, data: { ...node.data, width, height } }
+          : node
+      );
+    });
+  };
+
   // One edge per (source, sourceHandle): connecting again replaces it.
   const connect = ({ source, sourceHandle, target }) => {
     const targetNode = nodes.value.find(node => node.id === target);
@@ -336,6 +347,7 @@ export function useFlowEditor({
     updateNodeData,
     removeNodes,
     duplicateNode,
+    resizeNode,
     moveNodes,
     connect,
     removeEdges,

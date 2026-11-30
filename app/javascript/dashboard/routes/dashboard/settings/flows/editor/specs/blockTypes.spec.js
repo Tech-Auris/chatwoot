@@ -2,6 +2,7 @@ import {
   BLOCK_TYPES,
   isValidWebhookUrl,
   outputsFor,
+  paletteTypes,
   waitsFor,
 } from '../blockTypes';
 
@@ -98,6 +99,12 @@ describe('blockTypes', () => {
     expect(validate(node, { inboxes: [{ id: 1, name: 'Outra' }] })).toEqual([
       expect.objectContaining({ field: 'inbox_id' }),
     ]);
+  });
+
+  it('keeps the sticky note out of the blocks list, unconnectable and without outputs', () => {
+    expect(paletteTypes().map(block => block.type)).not.toContain('sticky');
+    expect(BLOCK_TYPES.sticky.hasTarget).toBe(false);
+    expect(handles({ type: 'sticky', data: {} })).toEqual([]);
   });
 
   it('accepts only public https webhook URLs', () => {

@@ -90,7 +90,16 @@ const mountEditor = async () => {
     },
   });
   const wrapper = mount(FlowEditor, {
-    global: { plugins: [store], stubs: { FlowExecutions: true } },
+    global: {
+      plugins: [store],
+      stubs: { FlowExecutions: true },
+      directives: {
+        onClickaway: {},
+        dompurifyHtml: (el, { value }) => {
+          el.innerHTML = value;
+        },
+      },
+    },
     attachTo: document.body,
   });
   await flushPromises();
@@ -140,6 +149,30 @@ describe('FlowEditor', () => {
     });
     expect(wrapper.find('flow-executions-stub').exists()).toBe(false);
     expect(wrapper.find('.vue-flow').isVisible()).toBe(true);
+    wrapper.unmount();
+  });
+
+  it('opens the blocks from + only, adds a note and keeps export/import in the ⋯ menu', async () => {
+    const wrapper = await mountEditor();
+    const palette = () => wrapper.findComponent({ name: 'BlockPalette' });
+    expect(palette().exists()).toBe(false);
+
+    await wrapper.find('button[title="Add block"]').trigger('click');
+    expect(palette().exists()).toBe(true);
+    expect(palette().text()).toContain('Message');
+
+    await wrapper.find('button[title="Add sticky note"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.findComponent({ name: 'StickyNode' }).exists()).toBe(true);
+    expect(wrapper.text()).toContain('Double-click to edit');
+    // Notes never count as warnings.
+    expect(wrapper.text()).toContain('Warnings (4)');
+
+    expect(wrapper.text()).not.toContain('Export JSON');
+    await wrapper.find('button[title="More options"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.text()).toContain('Export JSON');
+    expect(wrapper.text()).toContain('Import JSON');
     wrapper.unmount();
   });
 

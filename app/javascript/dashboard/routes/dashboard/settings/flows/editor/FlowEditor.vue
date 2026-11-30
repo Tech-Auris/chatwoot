@@ -17,30 +17,32 @@ import {
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useBreakpoints, breakpointsTailwind } from '@vueuse/core';
-import { VueFlow, useVueFlow, MarkerType } from '@vue-flow/core';
+import { VueFlow, Panel, useVueFlow, MarkerType } from '@vue-flow/core';
 import { MiniMap } from '@vue-flow/minimap';
-import { Controls } from '@vue-flow/controls';
+import { Controls, ControlButton } from '@vue-flow/controls';
 import { Background } from '@vue-flow/background';
 import { useAlert } from 'dashboard/composables';
 import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
 import { useMapGetter, useStore } from 'dashboard/composables/store';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
+import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import TabBar from 'dashboard/components-next/tabbar/TabBar.vue';
 import FlowsAPI from 'dashboard/api/flows';
 
-import { BLOCK_TYPES, isFixedNode } from './blockTypes';
+import { BLOCK_TYPES, STICKY_SIZE, isFixedNode, isNote } from './blockTypes';
 import { validateGraph } from './graphValidator';
 import { layoutGraph } from './autoLayout';
 import { useFlowEditor } from './useFlowEditor';
 import { BLOCK_DRAG_TYPE, FLOW_EDITOR_CONTEXT } from './context';
-import FlowToolbar from './FlowToolbar.vue';
+import WarningsPopover from './WarningsPopover.vue';
 import BlockPalette from './BlockPalette.vue';
 import BlockPanel from './BlockPanel.vue';
 import TestFlowDialog from './TestFlowDialog.vue';
 import BlockNode from './nodes/BlockNode.vue';
 import SecretaryNode from './nodes/SecretaryNode.vue';
+import StickyNode from './nodes/StickyNode.vue';
 import FlowExecutions from './executions/FlowExecutions.vue';
 
 const VUE_FLOW_ID = 'flow-editor';
@@ -85,7 +87,7 @@ const switchTab = ({ key }) => {
 };
 
 const loading = ref(true);
-const paletteOpen = ref(true);
+const paletteOpen = ref(false);
 const panelNodeId = ref(null);
 const serverIssues = ref([]);
 const publishing = ref(false);
@@ -94,7 +96,8 @@ const nameDraft = ref('');
 const pendingImport = ref(null);
 
 const canvasRef = ref(null);
-const toolbarRef = ref(null);
+const warningsRef = ref(null);
+const fileInputRef = ref(null);
 const testDialogRef = ref(null);
 const activateDialogRef = ref(null);
 const importDialogRef = ref(null);
@@ -149,26 +152,39 @@ watch([nodes, edges], () => {
   serverIssues.value = [];
 });
 
-provide(FLOW_EDITOR_CONTEXT, { edges, issuesByNode, referenceContext });
+provide(FLOW_EDITOR_CONTEXT, {
+  edges,
+  issuesByNode,
+  referenceContext,
+  noteActions: { update: editor.updateNodeData, resize: editor.resizeNode },
+});
 
 // Canvas projection of the draft graph
+const NODE_COMPONENTS = { secretary: SecretaryNode, sticky: StickyNode };
 const nodeTypes = Object.fromEntries(
   Object.keys(BLOCK_TYPES).map(type => [
     type,
-    markRaw(type === 'secretary' ? SecretaryNode : BlockNode),
+    markRaw(NODE_COMPONENTS[type] || BlockNode),
   ])
 );
 
+// Notes come first so the blocks are drawn over them.
 const canvasNodes = computed(() =>
-  nodes.value.map(node => ({
-    id: node.id,
-    type: node.type,
-    position: { ...node.position },
-    data: node.data,
-    selected: node.id === editor.selectedNodeId.value,
-    deletable: !isFixedNode(node),
-    connectable: node.type !== 'settings',
-  }))
+  [...nodes.value.filter(isNote), ...nodes.value.filter(n => !isNote(n))].map(
+    node => ({
+      id: node.id,
+      type: node.type,
+      position: { ...node.position },
+      data: node.data,
+      selected: node.id === editor.selectedNodeId.value,
+      deletable: !isFixedNode(node),
+      connectable: !['settings', 'sticky'].includes(node.type),
+      ...(isNote(node) && {
+        width: node.data.width || STICKY_SIZE.width,
+        height: node.data.height || STICKY_SIZE.height,
+      }),
+    })
+  )
 );
 
 const canvasEdges = computed(() =>
@@ -231,7 +247,9 @@ const onNodeDragStop = ({ nodes: dragged }) => {
 
 const openPanel = id => {
   editor.select(id);
-  if (conflict.value) return;
+  paletteOpen.value = false;
+  const node = nodes.value.find(item => item.id === id);
+  if (conflict.value || isNote(node)) return;
   panelNodeId.value = id;
 };
 
@@ -290,6 +308,29 @@ const addBlock = type => {
       }
     : viewportCenter();
   editor.addNode(type, position, t);
+  paletteOpen.value = false;
+};
+
+const addSticky = () => {
+  const rect = canvasRef.value.getBoundingClientRect();
+  const point = screenToFlowCoordinate({
+    x: rect.left + rect.width / 2,
+    y: rect.top + rect.height / 2,
+  });
+  editor.addNode(
+    'sticky',
+    {
+      x: point.x - STICKY_SIZE.width / 2,
+      y: point.y - STICKY_SIZE.height / 2,
+    },
+    t
+  );
+  paletteOpen.value = false;
+};
+
+const onPaneClick = () => {
+  editor.select(null);
+  paletteOpen.value = false;
 };
 
 const onDrop = event => {
@@ -297,6 +338,7 @@ const onDrop = event => {
   if (!BLOCK_TYPES[type]) return;
   const point = screenToFlowCoordinate({ x: event.clientX, y: event.clientY });
   editor.addNode(type, { x: point.x - DEFAULT_NODE_WIDTH / 2, y: point.y }, t);
+  paletteOpen.value = false;
 };
 
 const onDragOver = event => {
@@ -305,7 +347,7 @@ const onDragOver = event => {
   }
 };
 
-// Toolbar actions
+// Canvas actions
 const autoLayout = async () => {
   const positions = layoutGraph(nodes.value, edges.value, nodeSize);
   editor.moveNodes(
@@ -374,6 +416,36 @@ const importFlow = async file => {
   } catch {
     useAlert(t('FLOW_EDITOR.IMPORT.INVALID'));
   }
+};
+
+const onFileChange = event => {
+  const [file] = event.target.files;
+  if (file) importFlow(file);
+  event.target.value = '';
+};
+
+// "⋯" next to the flow name
+const showFlowMenu = ref(false);
+const flowMenuItems = computed(() => [
+  {
+    label: t('FLOW_EDITOR.TOOLBAR.EXPORT'),
+    action: 'export',
+    icon: 'i-lucide-download',
+  },
+  ...(conflict.value
+    ? []
+    : [
+        {
+          label: t('FLOW_EDITOR.TOOLBAR.IMPORT'),
+          action: 'import',
+          icon: 'i-lucide-upload',
+        },
+      ]),
+]);
+const onFlowMenuAction = ({ action }) => {
+  showFlowMenu.value = false;
+  if (action === 'export') exportFlow();
+  else fileInputRef.value.click();
 };
 
 const confirmImport = async () => {
@@ -446,7 +518,7 @@ const reload = async () => {
 const publish = async () => {
   if (localValidation.value.errors.length) {
     useAlert(t('FLOW_EDITOR.PUBLISH.HAS_ERRORS'));
-    toolbarRef.value.openWarnings();
+    warningsRef.value?.show();
     return;
   }
   publishing.value = true;
@@ -464,7 +536,7 @@ const publish = async () => {
     if (error.response?.status === 422 && body?.errors) {
       serverIssues.value = [...body.errors, ...(body.warnings || [])];
       useAlert(t('FLOW_EDITOR.PUBLISH.HAS_ERRORS'));
-      toolbarRef.value.openWarnings();
+      warningsRef.value?.show();
     } else {
       useAlert(body?.error || t('FLOW_EDITOR.PUBLISH.ERROR'));
     }
@@ -604,6 +676,32 @@ onBeforeUnmount(() => {
               @blur="commitName"
               @keydown.enter="$event.target.blur()"
             />
+            <div
+              v-on-clickaway="() => (showFlowMenu = false)"
+              class="relative flex items-center"
+            >
+              <Button
+                ghost
+                slate
+                xs
+                icon="i-lucide-ellipsis"
+                :title="t('FLOW_EDITOR.TOP_BAR.MORE')"
+                @click="showFlowMenu = !showFlowMenu"
+              />
+              <DropdownMenu
+                v-if="showFlowMenu"
+                :menu-items="flowMenuItems"
+                class="mt-1 ltr:left-0 rtl:right-0 top-full w-52"
+                @action="onFlowMenuAction"
+              />
+            </div>
+            <input
+              ref="fileInputRef"
+              type="file"
+              accept="application/json,.json"
+              class="hidden"
+              @change="onFileChange"
+            />
           </div>
           <div class="flex items-center min-w-0 gap-2 text-xs text-n-slate-11">
             <span class="shrink-0">{{ statusLabel }}</span>
@@ -629,6 +727,14 @@ onBeforeUnmount(() => {
               <span class="truncate">{{ saveStateLabel }}</span>
             </template>
           </div>
+        </div>
+        <div v-show="!showExecutions">
+          <WarningsPopover
+            ref="warningsRef"
+            :issues="issues"
+            :nodes="nodes"
+            @select="focusNode"
+          />
         </div>
         <Button
           faded
@@ -667,27 +773,9 @@ onBeforeUnmount(() => {
       </div>
     </header>
 
-    <FlowToolbar
-      v-show="!showExecutions"
-      ref="toolbarRef"
-      :palette-open="paletteOpen"
-      :can-undo="editor.canUndo.value"
-      :can-redo="editor.canRedo.value"
-      :disabled="Boolean(conflict)"
-      :issues="issues"
-      :nodes="nodes"
-      @toggle-palette="paletteOpen = !paletteOpen"
-      @layout="autoLayout"
-      @undo="editor.undo"
-      @redo="editor.redo"
-      @export="exportFlow"
-      @import="importFlow"
-      @select-node="focusNode"
-    />
 
     <FlowExecutions v-if="showExecutions" :flow-id="flow.id" />
     <div v-show="!showExecutions" class="flex flex-1 min-h-0">
-      <BlockPalette v-if="paletteOpen && !conflict" @add="addBlock" />
       <div
         ref="canvasRef"
         class="relative flex-1 min-w-0"
@@ -711,14 +799,70 @@ onBeforeUnmount(() => {
           @connect="editor.connect"
           @node-drag-stop="onNodeDragStop"
           @node-click="({ node }) => openPanel(node.id)"
-          @pane-click="editor.select(null)"
+          @pane-click="onPaneClick"
           @nodes-initialized="centerOnOpen"
           @viewport-change-end="editor.setViewport"
         >
           <Background :gap="20" />
           <MiniMap pannable zoomable />
-          <Controls :show-interactive="false" />
+          <Controls :show-interactive="false">
+            <ControlButton
+              :title="t('FLOW_EDITOR.TOOLBAR.LAYOUT')"
+              :disabled="Boolean(conflict)"
+              @click="autoLayout"
+            >
+              <span class="i-lucide-brush-cleaning size-3.5" />
+            </ControlButton>
+          </Controls>
+          <Panel position="top-left" class="flex gap-1">
+            <Button
+              faded
+              slate
+              xs
+              icon="i-lucide-undo-2"
+              :title="t('FLOW_EDITOR.TOOLBAR.UNDO_SHORTCUT')"
+              :disabled="Boolean(conflict) || !editor.canUndo.value"
+              @click="editor.undo"
+            />
+            <Button
+              faded
+              slate
+              xs
+              icon="i-lucide-redo-2"
+              :title="t('FLOW_EDITOR.TOOLBAR.REDO_SHORTCUT')"
+              :disabled="Boolean(conflict) || !editor.canRedo.value"
+              @click="editor.redo"
+            />
+          </Panel>
+          <Panel
+            v-if="!conflict"
+            position="top-right"
+            class="flex flex-col gap-2"
+          >
+            <Button
+              faded
+              slate
+              sm
+              icon="i-lucide-plus"
+              :title="t('FLOW_EDITOR.TOOLBAR.ADD_BLOCK')"
+              @click="paletteOpen = !paletteOpen"
+            />
+            <Button
+              faded
+              slate
+              sm
+              icon="i-lucide-sticky-note"
+              :title="t('FLOW_EDITOR.TOOLBAR.ADD_STICKY')"
+              @click="addSticky"
+            />
+          </Panel>
         </VueFlow>
+        <BlockPalette
+          v-if="paletteOpen && !conflict"
+          class="absolute inset-y-0 z-10 shadow-lg end-0"
+          @add="addBlock"
+          @close="paletteOpen = false"
+        />
       </div>
     </div>
 

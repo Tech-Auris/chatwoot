@@ -4,8 +4,11 @@
 # Issues are hashes: { level, code, node_id, handle, field, kind }.
 class Flows::GraphValidator
   FIXED_TYPES = %w[start settings].freeze
+  # Canvas notes: never connected, never run.
+  NOTE_TYPES = %w[sticky].freeze
+  NOT_RUN_TYPES = (FIXED_TYPES + NOTE_TYPES).freeze
   REPLY_TYPES = %w[question menu template].freeze
-  KNOWN_TYPES = (FIXED_TYPES + Flows::Runner::HANDLERS.keys).uniq.freeze
+  KNOWN_TYPES = (NOT_RUN_TYPES + Flows::Runner::HANDLERS.keys).uniq.freeze
   MAX_WAIT = 30.days
   WAIT_UNITS = { 'minutes' => 1.minute, 'hours' => 1.hour, 'days' => 1.day }.freeze
 
@@ -81,7 +84,7 @@ class Flows::GraphValidator
   def check_structure
     add('error', 'missing_start') if @nodes.none? { |node| node['type'] == 'start' }
     check_trigger
-    add('error', 'too_many_nodes') if @nodes.count { |node| FIXED_TYPES.exclude?(node['type']) } > Flow::MAX_NODES
+    add('error', 'too_many_nodes') if @nodes.count { |node| NOT_RUN_TYPES.exclude?(node['type']) } > Flow::MAX_NODES
   end
 
   def check_node(node)
@@ -236,7 +239,7 @@ class Flows::GraphValidator
     reachable = reachable_ids
     @nodes.each do |node|
       add('warning', 'no_reply_default', node: node, handle: 'no_reply') if self.class.waits_for_reply?(node) && !connected?(node['id'], 'no_reply')
-      next if FIXED_TYPES.include?(node['type']) || reachable.include?(node['id'])
+      next if NOT_RUN_TYPES.include?(node['type']) || reachable.include?(node['id'])
 
       add('warning', 'unreachable', node: node)
     end

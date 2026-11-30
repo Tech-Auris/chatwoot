@@ -117,6 +117,21 @@ describe('validateGraph', () => {
     ]);
   });
 
+  it('ignores sticky notes', () => {
+    const note = {
+      id: 'n_note',
+      type: 'sticky',
+      position: { x: 0, y: 0 },
+      data: { content: 'Lembrete', color: 'amber', width: 260, height: 180 },
+    };
+    const graph = {
+      nodes: [start, settings, secretary('n_sec'), note],
+      edges: [edge('start', 'out', 'n_sec')],
+    };
+
+    expect(validateGraph(graph).issues).toEqual([]);
+  });
+
   it('warns when no_reply uses the flow default', () => {
     const graph = {
       nodes: [start, settings, menu('n_menu'), secretary('n_sec')],

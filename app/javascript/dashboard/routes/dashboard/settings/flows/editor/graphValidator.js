@@ -1,4 +1,10 @@
-import { BLOCK_TYPES, MAX_NODES, outputsFor, waitsFor } from './blockTypes';
+import {
+  BLOCK_TYPES,
+  MAX_NODES,
+  isNote,
+  outputsFor,
+  waitsFor,
+} from './blockTypes';
 import {
   OUTBOUND_TRIGGERS,
   invalidTriggerFields,
@@ -147,7 +153,7 @@ const flowIssues = (nodes, edges, reachable, flow) => {
   const byId = new Map(nodes.map(node => [node.id, node]));
 
   nodes
-    .filter(node => !['start', 'settings'].includes(node.type))
+    .filter(node => !['start', 'settings', 'sticky'].includes(node.type))
     .filter(node => !reachable.has(node.id))
     .forEach(node =>
       issues.push(issue('warning', 'unreachable', { node_id: node.id }))
@@ -191,7 +197,9 @@ export const validateGraph = ({ nodes = [], edges = [] }, ctx = {}) => {
   const issues = [];
   const startNode = nodes.find(node => node.type === 'start');
   if (!startNode) issues.push(issue('error', 'missing_start'));
-  if (nodes.length > MAX_NODES) issues.push(issue('error', 'too_many_nodes'));
+  if (nodes.filter(node => !isNote(node)).length > MAX_NODES) {
+    issues.push(issue('error', 'too_many_nodes'));
+  }
   issues.push(...triggerIssues(ctx.flow));
 
   nodes.forEach(node => {

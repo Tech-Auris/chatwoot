@@ -67,7 +67,8 @@
       "SAVE_DRAFT": "Salvar rascunho",
       "SAVED": "Rascunho salvo",
       "SAVE_ERROR": "Não foi possível salvar o rascunho",
-      "PUBLISH": "Publicar versão {version}"
+      "PUBLISH": "Publicar versão {version}",
+      "MORE": "Mais opções"
     },
     "STATUS": {
       "DRAFT": "Rascunho",
@@ -76,16 +77,15 @@
       "TESTING": "Em teste"
     },
     "TOOLBAR": {
-      "BLOCKS": "Blocos",
       "LAYOUT": "Organizar",
-      "UNDO": "Desfazer",
-      "REDO": "Refazer",
       "UNDO_SHORTCUT": "Desfazer (Ctrl+Z)",
       "REDO_SHORTCUT": "Refazer (Ctrl+Shift+Z)",
       "EXPORT": "Exportar JSON",
       "IMPORT": "Importar JSON",
       "WARNINGS": "Avisos ({count})",
-      "EXPORT_ERROR": "Não foi possível exportar este fluxo"
+      "EXPORT_ERROR": "Não foi possível exportar este fluxo",
+      "ADD_BLOCK": "Adicionar bloco",
+      "ADD_STICKY": "Adicionar nota"
     },
     "IMPORT": {
       "TITLE": "Substituir o rascunho?",
@@ -120,7 +120,8 @@
     "PALETTE": {
       "SEARCH": "Buscar blocos",
       "EMPTY": "Nenhum bloco encontrado",
-      "HINT": "Arraste para o canvas ou clique para adicionar ao lado do bloco selecionado"
+      "HINT": "Arraste para o canvas ou clique para adicionar ao lado do bloco selecionado",
+      "CLOSE": "Fechar"
     },
     "CATEGORIES": {
       "MESSAGES": "Mensagens",
@@ -143,7 +144,8 @@
       "WEBHOOK": "Webhook (HTTP)",
       "SECRETARY": "Secretária Auris",
       "TRANSFER": "Transferir para a equipe",
-      "END": "Encerrar"
+      "END": "Encerrar",
+      "STICKY": "Nota"
     },
     "OUTPUTS": {
       "NEXT": "Em seguida",
@@ -237,6 +239,17 @@
         "SCHEDULE_TIME": "Escolha o horário do agendamento",
         "SCHEDULE_DAYS": "Escolha pelo menos um dia do agendamento",
         "SCHEDULE_AUDIENCE": "Escolha quem recebe o fluxo agendado"
+      }
+    },
+    "STICKY": {
+      "DEFAULT": "## Nota\nClique duas vezes para editar. Aceita **Markdown**.",
+      "COLORS": {
+        "AMBER": "Amarelo",
+        "BLUE": "Azul",
+        "TEAL": "Verde",
+        "RUBY": "Vermelho",
+        "IRIS": "Roxo",
+        "SLATE": "Cinza"
       }
     }
   }

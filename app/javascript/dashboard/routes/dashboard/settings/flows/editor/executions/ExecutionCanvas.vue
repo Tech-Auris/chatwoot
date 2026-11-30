@@ -3,10 +3,11 @@ import { computed, inject, markRaw, provide } from 'vue';
 import { VueFlow, useVueFlow, MarkerType } from '@vue-flow/core';
 import { Controls } from '@vue-flow/controls';
 import { Background } from '@vue-flow/background';
-import { BLOCK_TYPES } from '../blockTypes';
+import { BLOCK_TYPES, STICKY_SIZE, isNote } from '../blockTypes';
 import { FLOW_EDITOR_CONTEXT } from '../context';
 import BlockNode from '../nodes/BlockNode.vue';
 import SecretaryNode from '../nodes/SecretaryNode.vue';
+import StickyNode from '../nodes/StickyNode.vue';
 
 // Read-only picture of the graph a run used, with the path it took. Mounted
 // once per execution (keyed by the parent), so each run starts centered.
@@ -34,15 +35,16 @@ provide(FLOW_EDITOR_CONTEXT, {
   referenceContext: editorContext.referenceContext,
 });
 
+const NODE_COMPONENTS = { secretary: SecretaryNode, sticky: StickyNode };
 const nodeTypes = Object.fromEntries(
   Object.keys(BLOCK_TYPES).map(type => [
     type,
-    markRaw(type === 'secretary' ? SecretaryNode : BlockNode),
+    markRaw(NODE_COMPONENTS[type] || BlockNode),
   ])
 );
 
 const nodeClass = node => {
-  if (node.type === 'settings') return '';
+  if (['settings', 'sticky'].includes(node.type)) return '';
   if (props.failed.has(node.id)) return 'rounded-xl ring-4 ring-n-ruby-9';
   if (node.id === props.current) {
     return 'rounded-xl ring-4 ring-n-blue-9 animate-pulse';
@@ -51,16 +53,23 @@ const nodeClass = node => {
   return 'opacity-40';
 };
 
-const canvasNodes = computed(() =>
-  (props.graph.nodes || []).map(node => ({
-    id: node.id,
-    type: node.type,
-    position: { ...node.position },
-    data: node.data,
-    class: nodeClass(node),
-    selected: node.id === props.focusedNodeId,
-  }))
-);
+const canvasNodes = computed(() => {
+  const nodes = props.graph.nodes || [];
+  return [...nodes.filter(isNote), ...nodes.filter(n => !isNote(n))].map(
+    node => ({
+      id: node.id,
+      type: node.type,
+      position: { ...node.position },
+      data: node.data,
+      class: nodeClass(node),
+      selected: node.id === props.focusedNodeId,
+      ...(isNote(node) && {
+        width: node.data.width || STICKY_SIZE.width,
+        height: node.data.height || STICKY_SIZE.height,
+      }),
+    })
+  );
+});
 
 const canvasEdges = computed(() =>
   graphEdges.value.map(edge => ({
