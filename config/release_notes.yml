@@ -1,4 +1,38 @@
 ---
+- tag: v4.15.1-auris.1.89
+  published_at: '2026-12-01T22:00:00Z'
+  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.89
+  notes:
+    en: |-
+      ### ✨ What's new
+
+      - **Each patient's value in the Funnel.** When the clinic turns this on, moving a card to Scheduled asks for the expected value, and Attended (won) asks for the realized value. Cards and column totals show these values.
+      - **Protected patient data.** People with restricted access see a shortened name, a blurred photo and only the end of the phone number, and still help the patient as usual.
+
+      ### ⚡ Improvements
+
+      - **Management menu.** The former ERP menu is now called Management, and the Schedule lives under Management → Schedule.
+      - **Faster conversation list.** The list opens faster, and message search needs at least 3 letters.
+      - **Two-step verification for administrators.** Administrators need to turn on two-step verification within 7 days. A notice shows on screen.
+
+      ### 🐛 Fixes
+
+      - **Mentions for Managers.** When someone mentions a Manager in a note, she now gets the alert in Mentions.
+    pt_BR: |-
+      ### ✨ Novidades
+
+      - **Valor de cada paciente no Funil.** Quando a clínica ativa essa opção, ao mover o card para Agendado o AurisChat pergunta o valor esperado. Em Comparecimento (ganho), pergunta o valor realizado. Os cards e os totais das colunas mostram esses valores.
+      - **Dados do paciente protegidos.** Quem tem acesso restrito vê o nome abreviado, a foto borrada e só o final do telefone, e continua atendendo o paciente normalmente.
+
+      ### ⚡ Melhorias
+
+      - **Menu Gestão.** O antigo menu ERP agora se chama Gestão, e a Agenda fica em Gestão → Agenda.
+      - **Lista de conversas mais rápida.** A lista abre mais rápido, e a busca de mensagens pede pelo menos 3 letras.
+      - **Verificação em duas etapas para administradores.** Quem é administrador precisa ativar a verificação em duas etapas em até 7 dias. Um aviso aparece na tela.
+
+      ### 🐛 Correções
+
+      - **Menções para a Gerente.** Quando alguém menciona a Gerente numa nota, ela agora recebe o aviso em Menções.
 - tag: v4.15.1-auris.1.88
   published_at: '2026-11-29T20:00:00Z'
   url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.88
@@ -429,15 +463,3 @@
       - **Imagem dos templates.** Os templates com imagem agora vão com a imagem certa, e você vê na conversa a imagem que o paciente recebeu.
       - **Sem contato repetido.** Quando o paciente responde de um número salvo sem o 9 a mais, a conversa continua no mesmo contato.
       - **Campanhas.** O horário da campanha agora é escolhido em um calendário, e a lista de contatos precisa ter o telefone com +55 na frente.
-- tag: v4.15.1-auris.1.69
-  published_at: '2026-10-09T20:00:00Z'
-  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.69
-  notes:
-    en: |-
-      ### ✨ What's new
-
-      - **Keep track of the conversation's follow-ups.** When the AI is following up with a patient who stopped replying, a small ring on the funnel card and in the conversation header shows which follow-up it is on (for example, 2 of 3). It is blue while waiting for the patient, red if the message could not be sent and amber when the follow-ups ended without an answer. Click it to see each follow-up sent and whether the patient replied.
-    pt_BR: |-
-      ### ✨ Novidades
-
-      - **Acompanhe os follow-ups da conversa.** Quando a IA está fazendo follow-up com um paciente que parou de responder, um pequeno anel no card do funil e no cabeçalho da conversa mostra em qual follow-up ela está (por exemplo, 2 de 3). Ele fica azul enquanto aguarda o paciente, vermelho se a mensagem não pôde ser enviada e âmbar quando os follow-ups terminaram sem resposta. Clique nele para ver cada follow-up enviado e se o paciente respondeu.
