@@ -8,6 +8,7 @@ export const CUSTOM_ATTRIBUTE_EVENTS = [
   'conversation_created',
   'conversation_updated',
   'conversation_opened',
+  'conversation_resolved',
 ];
 
 export const DEFAULT_MESSAGE_CREATED_CONDITION = [
