@@ -180,7 +180,8 @@
       "WAIT_UNTIL": "Until {time}",
       "WAIT_DURATION": "Wait {amount} {unit}",
       "SECRETARY": "The Secretary leads the conversation",
-      "END": "Ends the flow"
+      "END": "Ends the flow",
+      "END_ERROR": "Ends with an error: {reason}"
     },
     "UNITS": {
       "MINUTES": "minute(s)",

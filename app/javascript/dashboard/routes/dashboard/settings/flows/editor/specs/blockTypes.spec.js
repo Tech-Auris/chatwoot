@@ -107,6 +107,13 @@ describe('blockTypes', () => {
     expect(handles({ type: 'sticky', data: {} })).toEqual([]);
   });
 
+  it('sums up an Encerrar that ends with an error', () => {
+    const t = (key, params) => `${key} ${JSON.stringify(params || {})}`;
+    expect(
+      BLOCK_TYPES.end.summary({ error: true, error_message: 'Recusado' }, t)
+    ).toBe('FLOW_EDITOR.SUMMARY.END_ERROR {"reason":"Recusado"}');
+  });
+
   it('accepts only public https webhook URLs', () => {
     expect(isValidWebhookUrl('https://api.example.com/hook')).toBe(true);
     expect(isValidWebhookUrl('http://api.example.com/hook')).toBe(false);

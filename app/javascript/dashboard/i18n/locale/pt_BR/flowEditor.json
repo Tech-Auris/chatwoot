@@ -180,7 +180,8 @@
       "WAIT_UNTIL": "Até {time}",
       "WAIT_DURATION": "Espera de {amount} {unit}",
       "SECRETARY": "A Secretária conduz a conversa",
-      "END": "Encerra o fluxo"
+      "END": "Encerra o fluxo",
+      "END_ERROR": "Encerra com erro: {reason}"
     },
     "UNITS": {
       "MINUTES": "minuto(s)",

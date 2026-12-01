@@ -27,7 +27,8 @@
         "OTHER": "Caixa e clínica",
         "APPOINTMENT": "Consulta",
         "ANSWERS": "Respostas neste fluxo",
-        "WEBHOOK": "Dados do webhook"
+        "WEBHOOK": "Dados do webhook",
+        "FUNCTIONS": "Funções (datas, criptografia)"
       },
       "CONTACT_NAME": "Nome",
       "CONTACT_FIRST_NAME": "Primeiro nome",
@@ -39,7 +40,17 @@
       "APPOINTMENT_TIME": "Horário da consulta",
       "APPOINTMENT_PROFESSIONAL": "Profissional",
       "APPOINTMENT_PROCEDURE": "Procedimento",
-      "WEBHOOK_DATA": "Um campo de \"data\" (troque \"campo\")"
+      "WEBHOOK_DATA": "Um campo de \"data\" (troque \"campo\")",
+      "FUNCTIONS": {
+        "TODAY": "Data de hoje",
+        "IN_3_DAYS": "Daqui a 3 dias",
+        "DAY_BEFORE_APPOINTMENT": "Dia antes da consulta",
+        "TWO_HOURS_BEFORE": "2 horas antes da consulta (data e hora)",
+        "PHONE_DIGITS": "Telefone só com números",
+        "PHONE_SHA256": "Telefone criptografado (SHA-256)",
+        "EMAIL_SHA256": "E-mail criptografado (SHA-256)",
+        "NAME_JSON": "Nome entre aspas (corpo JSON do Webhook)"
+      }
     },
     "TARGET": {
       "PLACEHOLDER": "Escolha onde guardar",
@@ -384,7 +395,10 @@
       "MESSAGE": "Mensagem final (opcional)",
       "MESSAGE_PLACEHOLDER": "Ex.: Obrigado! Até breve 😊",
       "RESOLVE": "Resolver a conversa",
-      "HINT": "A IA volta a como estava antes do fluxo."
+      "HINT": "A IA volta a como estava antes do fluxo.",
+      "ERROR": "Encerrar com erro (a execução aparece como Erro)",
+      "ERROR_MESSAGE": "Motivo do erro",
+      "ERROR_MESSAGE_PLACEHOLDER": "Ex.: o parceiro recusou o envio"
     }
   }
 }

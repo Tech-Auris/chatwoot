@@ -27,10 +27,25 @@ const form = useNodeForm(() => props.modelValue, emit, endDefaults);
       :flow="flow"
       :node="node"
     />
-    <label class="flex items-center gap-2 text-sm text-n-slate-12">
+    <label
+      v-if="!form.error"
+      class="flex items-center gap-2 text-sm text-n-slate-12"
+    >
       <Checkbox v-model="form.resolve" />
       {{ t('FLOW_BLOCKS.END.RESOLVE') }}
     </label>
+    <label class="flex items-center gap-2 text-sm text-n-slate-12">
+      <Checkbox v-model="form.error" />
+      {{ t('FLOW_BLOCKS.END.ERROR') }}
+    </label>
+    <TextWithVariables
+      v-if="form.error"
+      v-model="form.error_message"
+      :label="t('FLOW_BLOCKS.END.ERROR_MESSAGE')"
+      :placeholder="t('FLOW_BLOCKS.END.ERROR_MESSAGE_PLACEHOLDER')"
+      :flow="flow"
+      :node="node"
+    />
     <p class="mb-0 text-xs text-n-slate-11">
       {{ t('FLOW_BLOCKS.END.HINT') }}
     </p>

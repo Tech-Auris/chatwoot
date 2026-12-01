@@ -72,7 +72,8 @@
       "FLAG_DISABLED": "Fluxos desligados na conta",
       "ERROR": "Erro na execução",
       "LOOP_LIMIT": "Limite de repetições atingido",
-      "BUSY": "Outro fluxo estava conduzindo a conversa"
+      "BUSY": "Outro fluxo estava conduzindo a conversa",
+      "ENDED_WITH_ERROR": "Encerrado com erro"
     },
     "EVENTS": {
       "STARTED": "Fluxo {flowName} iniciado ({origin})",
@@ -97,7 +98,8 @@
       "SECRETARY_TRANSFERRED_TO_TEAM": "A Secretária transferiu (IA desligada por {by}): fluxo encerrado, conversa com a equipe",
       "WAITING": "Aguardando {waitingFor}",
       "FINISHED": "Fluxo encerrado: {reason}",
-      "INBOX_SWITCHED": "Seguiu para a caixa {inboxName}"
+      "INBOX_SWITCHED": "Seguiu para a caixa {inboxName}",
+      "END_ERROR": "Erro: {message}"
     },
     "STARTED_BY": {
       "TRIGGER": "gatilho",

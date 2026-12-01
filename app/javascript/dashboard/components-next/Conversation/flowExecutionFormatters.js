@@ -110,6 +110,7 @@ const EVENT_PARAMS = {
     nextNodeName: data.next_node_name,
   }),
   inbox_switched: (_, data) => ({ inboxName: data.inbox_name }),
+  end_error: (_, data) => ({ message: data.message || '—' }),
   waiting: (i18n, data) => ({
     waitingFor: waitingForText(i18n, data.waiting_for, data.due_at),
   }),
@@ -136,8 +137,12 @@ export const flowEventText = (i18n, event) => {
   return i18n.t(key, params);
 };
 
-const FAILED_KINDS = ['crm_action_failed', 'secretary_unavailable'];
-const FAILED_END_REASONS = ['error', 'loop_limit'];
+const FAILED_KINDS = [
+  'crm_action_failed',
+  'secretary_unavailable',
+  'end_error',
+];
+const FAILED_END_REASONS = ['error', 'loop_limit', 'ended_with_error'];
 
 export const isFailedFlowEvent = ({ kind, data }) =>
   FAILED_KINDS.includes(kind) ||

@@ -61,6 +61,20 @@ describe('VariableInserter', () => {
     expect(itemLabels(wrapper)).not.toContain('Convênio');
   });
 
+  it('offers ready-made functions (dates, hashing)', async () => {
+    const wrapper = mountInserter();
+    await open(wrapper);
+
+    const button = wrapper
+      .findAll('button')
+      .find(item => item.text().trim() === 'Hashed phone (SHA-256)');
+    await button.trigger('click');
+
+    expect(wrapper.emitted('insert')[0]).toEqual([
+      '{{ contact.phone_number | digits | sha256 }}',
+    ]);
+  });
+
   it('emits the conversation attribute token with its prefix', async () => {
     const wrapper = mountInserter();
     await open(wrapper);

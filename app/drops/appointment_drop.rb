@@ -1,5 +1,5 @@
 # The next open appointment of the conversation, for `{{appointment.date}}`,
-# `{{appointment.time}}`, `{{appointment.professional_name}}` and
+# `{{appointment.time}}`, `{{appointment.starts_at}}`, `{{appointment.professional_name}}` and
 # `{{appointment.procedure_name}}` (flows and automation messages). Built from
 # the conversation and loaded only when a template reads it.
 class AppointmentDrop < BaseDrop
@@ -9,6 +9,11 @@ class AppointmentDrop < BaseDrop
 
   def time
     local_time&.strftime('%H:%M')
+  end
+
+  # Date and time with the year, for the date functions ({{ appointment.starts_at | add_days: -1 | date_br }}).
+  def starts_at
+    local_time&.iso8601
   end
 
   def professional_name

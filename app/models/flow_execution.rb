@@ -53,7 +53,7 @@ class FlowExecution < ApplicationRecord
 
   END_STATUSES = {
     'stopped' => %w[stopped_manually flow_stopped flag_disabled expired busy],
-    'failed' => %w[error loop_limit]
+    'failed' => %w[error loop_limit ended_with_error]
   }.freeze
 
   enum status: { running: 0, waiting: 1, executing: 2, completed: 3, stopped: 4, failed: 5 }

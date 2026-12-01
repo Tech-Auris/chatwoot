@@ -169,4 +169,9 @@ export const transferDefaults = () => ({
   note: '',
 });
 
-export const endDefaults = () => ({ message: '', resolve: false });
+export const endDefaults = () => ({
+  message: '',
+  resolve: false,
+  error: false,
+  error_message: '',
+});

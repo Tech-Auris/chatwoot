@@ -27,7 +27,8 @@
         "OTHER": "Inbox and clinic",
         "APPOINTMENT": "Appointment",
         "ANSWERS": "Answers in this flow",
-        "WEBHOOK": "Webhook data"
+        "WEBHOOK": "Webhook data",
+        "FUNCTIONS": "Functions (dates, hashing)"
       },
       "CONTACT_NAME": "Name",
       "CONTACT_FIRST_NAME": "First name",
@@ -39,7 +40,17 @@
       "APPOINTMENT_TIME": "Appointment time",
       "APPOINTMENT_PROFESSIONAL": "Professional",
       "APPOINTMENT_PROCEDURE": "Procedure",
-      "WEBHOOK_DATA": "A field of \"data\" (rename \"campo\")"
+      "WEBHOOK_DATA": "A field of \"data\" (rename \"campo\")",
+      "FUNCTIONS": {
+        "TODAY": "Today's date",
+        "IN_3_DAYS": "3 days from now",
+        "DAY_BEFORE_APPOINTMENT": "Day before the appointment",
+        "TWO_HOURS_BEFORE": "2 hours before the appointment (date and time)",
+        "PHONE_DIGITS": "Phone, digits only",
+        "PHONE_SHA256": "Hashed phone (SHA-256)",
+        "EMAIL_SHA256": "Hashed e-mail (SHA-256)",
+        "NAME_JSON": "Quoted name (Webhook JSON body)"
+      }
     },
     "TARGET": {
       "PLACEHOLDER": "Choose where to save",
@@ -384,7 +395,10 @@
       "MESSAGE": "Final message (optional)",
       "MESSAGE_PLACEHOLDER": "e.g. Thank you! See you soon 😊",
       "RESOLVE": "Resolve the conversation",
-      "HINT": "The AI goes back to how it was before the flow."
+      "HINT": "The AI goes back to how it was before the flow.",
+      "ERROR": "End with an error (the run shows as Error)",
+      "ERROR_MESSAGE": "Error reason",
+      "ERROR_MESSAGE_PLACEHOLDER": "E.g. the partner refused the data"
     }
   }
 }

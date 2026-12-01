@@ -596,9 +596,22 @@ export const BLOCK_TYPES = {
     form: 'EndForm',
     waits: null,
     hasTarget: true,
-    defaultData: () => ({ name: '', message: '', resolve: false }),
+    defaultData: () => ({
+      name: '',
+      message: '',
+      resolve: false,
+      error: false,
+      error_message: '',
+    }),
     outputs: () => [],
-    summary: (data, t) => data.message || t('FLOW_EDITOR.SUMMARY.END'),
+    summary: (data, t) => {
+      if (data.error) {
+        return t('FLOW_EDITOR.SUMMARY.END_ERROR', {
+          reason: data.error_message || '',
+        });
+      }
+      return data.message || t('FLOW_EDITOR.SUMMARY.END');
+    },
     validate: () => [],
   },
   // A note on the canvas to organize the flow: never connected, never run.

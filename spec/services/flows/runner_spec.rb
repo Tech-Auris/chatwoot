@@ -76,6 +76,18 @@ RSpec.describe Flows::Runner do
       expect(conversation.messages.activity.where("content LIKE '%IA%'")).to be_empty
     end
 
+    it 'ends as an error with its reason when the Encerrar says so' do
+      published_flow(account: account, trigger: clinic_trigger,
+                     nodes: [{ id: 'n_end', type: 'end', data: { error: true, error_message: 'Parceiro recusou {{contact.name}}' } }],
+                     edges: [%w[start out n_end]])
+      patient_says('Oi')
+      run_flow_jobs
+
+      expect(execution).to have_attributes(status: 'failed', ended_reason: 'ended_with_error')
+      expect(execution.events.find_by(kind: 'end_error').data['message']).to eq("Parceiro recusou #{contact.name}")
+      expect(conversation.reload.ai_enabled).to be(true)
+    end
+
     it 'sends a template without buttons and goes on, keeping the AI on' do
       published_flow(account: account, trigger: clinic_trigger,
                      nodes: [{ id: 'n_tpl', type: 'template', data: { inbox_id: inbox.id, template_name: 'aviso', body_text: 'Olá!' } },

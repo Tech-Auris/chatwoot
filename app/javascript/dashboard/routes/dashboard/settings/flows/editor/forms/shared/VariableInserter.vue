@@ -39,6 +39,18 @@ const APPOINTMENT_VARIABLES = [
   ['appointment.procedure_name', 'APPOINTMENT_PROCEDURE'],
 ];
 
+// Ready-made uses of the functions (Flows::LiquidFilters): dates, digits, SHA-256, JSON.
+const FUNCTIONS = [
+  ["'now' | date_br", 'TODAY'],
+  ["'now' | add_days: 3 | date_br", 'IN_3_DAYS'],
+  ['appointment.starts_at | add_days: -1 | date_br', 'DAY_BEFORE_APPOINTMENT'],
+  ['appointment.starts_at | add_hours: -2 | datetime_br', 'TWO_HOURS_BEFORE'],
+  ['contact.phone_number | digits', 'PHONE_DIGITS'],
+  ['contact.phone_number | digits | sha256', 'PHONE_SHA256'],
+  ['contact.email | sha256', 'EMAIL_SHA256'],
+  ['contact.name | json', 'NAME_JSON'],
+];
+
 const token = key => `{{${key}}}`;
 
 const fixedItems = list =>
@@ -56,6 +68,13 @@ const attributeItems = (model, prefix) =>
       value: token(`${prefix}.custom_attribute.${attribute.attribute_key}`),
       action: 'insert',
     }));
+
+const functionItems = () =>
+  FUNCTIONS.map(([expression, label]) => ({
+    label: t(`FLOW_BLOCKS.VARIABLES.FUNCTIONS.${label}`),
+    value: `{{ ${expression} }}`,
+    action: 'insert',
+  }));
 
 const menuSections = computed(() => {
   const sections = [
@@ -103,6 +122,10 @@ const menuSections = computed(() => {
       })),
     });
   }
+  sections.push({
+    title: t('FLOW_BLOCKS.VARIABLES.SECTIONS.FUNCTIONS'),
+    items: functionItems(),
+  });
   return sections.filter(section => section.items.length);
 });
 

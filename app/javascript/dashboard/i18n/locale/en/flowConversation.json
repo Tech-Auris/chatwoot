@@ -72,7 +72,8 @@
       "FLAG_DISABLED": "Flows turned off for the account",
       "ERROR": "Execution error",
       "LOOP_LIMIT": "Repetition limit reached",
-      "BUSY": "Another flow was leading the conversation"
+      "BUSY": "Another flow was leading the conversation",
+      "ENDED_WITH_ERROR": "Ended with an error"
     },
     "EVENTS": {
       "STARTED": "Flow {flowName} started ({origin})",
@@ -97,7 +98,8 @@
       "SECRETARY_TRANSFERRED_TO_TEAM": "The Secretary transferred (AI turned off by {by}): flow ended, conversation with the team",
       "WAITING": "Waiting for {waitingFor}",
       "FINISHED": "Flow ended: {reason}",
-      "INBOX_SWITCHED": "Moved to the {inboxName} inbox"
+      "INBOX_SWITCHED": "Moved to the {inboxName} inbox",
+      "END_ERROR": "Error: {message}"
     },
     "STARTED_BY": {
       "TRIGGER": "trigger",

@@ -5,7 +5,8 @@
 # Two endings turn the AI off whatever the run was doing: "Transferir para a
 # equipe" and "Parar fluxo" by an agent (whoever stopped it is taking over).
 class Flows::FinishService
-  RESTORE = %w[closed resolved secretary_unavailable error loop_limit no_reply expired flow_stopped flag_disabled].freeze
+  RESTORE = %w[closed resolved secretary_unavailable error loop_limit ended_with_error no_reply expired flow_stopped
+               flag_disabled].freeze
   OFF = %w[human_replied].freeze
   ALWAYS_OFF = %w[handed_to_team stopped_manually].freeze
 
