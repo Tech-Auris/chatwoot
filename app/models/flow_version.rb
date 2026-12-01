@@ -23,6 +23,8 @@
 #  index_flow_versions_on_flow_id  (flow_id)
 #
 class FlowVersion < ApplicationRecord
+  NOT_INSTANT_TYPES = %w[webhook subflow audience].freeze
+
   belongs_to :flow
   belongs_to :published_by, class_name: 'User', optional: true
   has_many :executions, class_name: 'FlowExecution', dependent: :destroy
@@ -37,6 +39,12 @@ class FlowVersion < ApplicationRecord
 
   def nodes
     Array(graph['nodes'])
+  end
+
+  # Runs start to end without stopping: no block that waits (reply, time, Secretária) or calls out
+  # (webhook, another flow, Público). Such a run can go inline (Flows::StartService `inline:`).
+  def instant?
+    nodes.none? { |node| Flows::GraphValidator.waits?(node) || NOT_INSTANT_TYPES.include?(node['type']) }
   end
 
   def start_node

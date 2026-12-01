@@ -19,12 +19,16 @@ class Flows::StartService
 
   # `parent`: the run of "Executar fluxo" that called this flow, resumed when this run ends;
   # `held`: it held the conversation and gave it up just before, so this run starts holding it;
-  # `enqueue: false`: the caller enqueues the run itself.
+  # `enqueue: false`: the caller enqueues the run itself;
+  # `inline: true`: a flow that never waits (FlowVersion#instant?) runs right here, in the caller's job.
+  # The event gatilho uses it so a migrated rule keeps its timing: its actions (turning the AI off…)
+  # land before the message reaches the n8n Secretária (WebhookListener runs after the rules).
   def initialize(flow:, started_by:, conversation: nil, contact: nil, version: nil, message: nil, payload: nil, # rubocop:disable Metrics/ParameterLists
-                 parent: nil, held: false, enqueue: true)
+                 parent: nil, held: false, enqueue: true, inline: false)
     @parent = parent
     @held = held
     @enqueue = enqueue
+    @inline = inline
     @flow = flow
     @conversation = conversation
     @contact = contact || conversation&.contact
@@ -41,12 +45,18 @@ class Flows::StartService
     execution = Flows::Actor.as(@flow) { create_execution }
     return Result.new(nil, :busy) if execution.nil?
 
-    Flows::RunJob.perform_later(execution.id, 'kind' => 'start') if @enqueue
+    run(execution) if @enqueue
     Flows::Broadcast.perform(@conversation) if execution.takeover?
     Result.new(execution, nil)
   end
 
   private
+
+  def run(execution)
+    return Flows::RunJob.perform_now(execution.id, 'kind' => 'start') if @inline && @version.instant?
+
+    Flows::RunJob.perform_later(execution.id, 'kind' => 'start')
+  end
 
   def account
     @flow.account

@@ -33,6 +33,31 @@ RSpec.describe Flows::AutomationMigrator do
     expect(conversation.reload).to have_attributes(label_list: ['vip'], priority: 'high')
   end
 
+  it 'turns the AI off before the message reaches the Secretária, as the rule did (instant flows run inline)' do
+    rule.update!(event_name: 'message_created',
+                 conditions: [{ attribute_key: 'message_type', filter_operator: 'equal_to', values: ['incoming'], query_operator: nil }],
+                 actions: [{ action_name: 'disable_ai', action_params: [] }])
+    described_class.new(account).perform
+    message = create(:message, conversation: conversation, account: account, message_type: :incoming)
+    ai_seen_by_secretary = nil
+    allow(WebhookListener.instance).to receive(:message_created) do |event|
+      ai_seen_by_secretary = event.data[:message].conversation.reload.ai_status_enabled?
+    end
+
+    AsyncDispatcher.new.tap(&:load_listeners).publish_event(Events::Types::MESSAGE_CREATED, Time.zone.now, message: message)
+
+    expect(ai_seen_by_secretary).to be(false)
+    expect(ActiveJob::Base.queue_adapter.enqueued_jobs.map { |job| job['job_class'] }).not_to include('Flows::RunJob')
+  end
+
+  it 'leaves a flow that waits to the background' do
+    version = Flow.find(described_class.new(account).perform[:migrated].first[:flow_id]).published_version
+    expect(version.instant?).to be(true)
+
+    version.graph['nodes'] << { 'id' => 'n_wait', 'type' => 'wait', 'data' => { 'mode' => 'duration', 'amount' => 1, 'unit' => 'hours' } }
+    expect(version.instant?).to be(false)
+  end
+
   it 'keeps the waits already armed on a delayed rule and is idempotent' do
     rule.update!(execution_delay: 60)
     pending = AutomationRulePendingExecution.create!(automation_rule: rule, conversation: conversation, account: account,

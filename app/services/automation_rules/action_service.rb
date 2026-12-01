@@ -66,7 +66,7 @@ class AutomationRules::ActionService < ActionService
     return if flow.nil?
 
     started_by = @rule.flow_id == flow.id ? :trigger : :automation
-    Flows::StartService.new(flow: flow, conversation: @conversation, started_by: started_by).perform
+    Flows::StartService.new(flow: flow, conversation: @conversation, started_by: started_by, inline: true).perform
   end
 
   def send_webhook_event(webhook_url)
