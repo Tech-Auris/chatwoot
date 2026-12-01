@@ -60,7 +60,7 @@ import {
 } from '../store/modules/conversations/helpers/actionHelpers';
 import {
   getUserPermissions,
-  getUserRole,
+  getFeatureAccess,
   filterItemsByPermission,
   getVisibleAssigneeTabPermissions,
 } from 'dashboard/helper/permissionsHelper.js';
@@ -123,7 +123,6 @@ const inboxesList = useMapGetter('inboxes/getInboxes');
 const campaigns = useMapGetter('campaigns/getAllCampaigns');
 const labels = useMapGetter('labels/getLabels');
 const currentAccountId = useMapGetter('getCurrentAccountId');
-const getAccount = useMapGetter('accounts/getAccount');
 // We can't useFunctionGetter here since it needs to be called on setup?
 const getTeamFn = useMapGetter('teams/getTeam');
 const getConversationById = useMapGetter('getConversationById');
@@ -208,8 +207,7 @@ const userPermissions = computed(() => {
 const assigneeTabPermissions = computed(() => {
   return getVisibleAssigneeTabPermissions({
     conversationType: props.conversationType,
-    userRole: getUserRole(currentUser.value, currentAccountId.value),
-    accountSettings: getAccount.value(currentAccountId.value)?.settings || {},
+    featureAccess: getFeatureAccess(currentUser.value, currentAccountId.value),
   });
 });
 

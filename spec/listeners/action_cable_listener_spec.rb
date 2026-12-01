@@ -461,4 +461,36 @@ describe ActionCableListener do
       expect(ActionCableBroadcastJob).not_to have_received(:perform_later)
     end
   end
+
+  describe 'conversations hidden by an access profile' do
+    let!(:restricted) { create(:user, account: account, role: :agent) }
+
+    before do
+      create(:inbox_member, inbox: inbox, user: restricted)
+      profile = create(:access_profile, account: account, permissions: { 'conversations.view_others' => false })
+      account.account_users.find_by(user: restricted).update!(access_profile: profile)
+      allow(ActionCableBroadcastJob).to receive(:perform_later)
+    end
+
+    it 'does not deliver message events to a member who cannot see the conversation' do
+      message = create(:message, message_type: 'outgoing', account: account, inbox: inbox, conversation: conversation)
+
+      listener.message_created(Events::Base.new(:'message.created', Time.zone.now, message: message))
+
+      expect(ActionCableBroadcastJob).to have_received(:perform_later)
+        .with(satisfy { |tokens| tokens.include?(agent.pubsub_token) && tokens.exclude?(restricted.pubsub_token) }, 'message.created', anything)
+        .at_least(:once)
+      expect(ActionCableBroadcastJob).not_to have_received(:perform_later)
+        .with(satisfy { |tokens| tokens.include?(restricted.pubsub_token) }, 'message.created', anything)
+    end
+
+    it 'tells the member who stops seeing the conversation after an assignment' do
+      listener.assignee_changed(Events::Base.new(:'assignee.changed', Time.zone.now, conversation: conversation))
+
+      expect(ActionCableBroadcastJob).to have_received(:perform_later)
+        .with(satisfy { |tokens| tokens.exclude?(restricted.pubsub_token) }, 'assignee.changed', anything)
+      expect(ActionCableBroadcastJob).to have_received(:perform_later)
+        .with([restricted.pubsub_token], 'conversation.hidden', { id: conversation.id, account_id: account.id })
+    end
+  end
 end

@@ -121,17 +121,8 @@ class ConversationFinder # rubocop:disable Metrics/ClassLength
       current_user,
       current_account
     ).perform
-    filter_by_hidden_assignee_tabs
     filter_by_conversation_type if params[:conversation_type]
     @conversations
-  end
-
-  # Mentions and Participating only list conversations the agent is already part
-  # of, so the hidden "Unassigned"/"All" tabs don't narrow them.
-  def filter_by_hidden_assignee_tabs
-    return if %w[mention participating].include?(params[:conversation_type])
-
-    @conversations = Conversations::AgentAssigneeTabsFilterService.new(@conversations, current_user, current_account).perform
   end
 
   def filter_by_assignee_type

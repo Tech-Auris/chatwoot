@@ -7,36 +7,20 @@ class ConversationPolicy < ApplicationPolicy
     administrator?
   end
 
+  # Inbox or team access plus the assignee rules of the member's profile, the same criteria as the
+  # conversation lists (Conversations::Visibility).
   def show?
-    administrator? || manager? || agent_bot? || agent_can_view_conversation?
+    agent_bot? || (account_user.present? && Conversations::Visibility.new(account_user).visible?(record))
   end
 
   private
-
-  def agent_can_view_conversation?
-    inbox_access? || team_access?
-  end
 
   def administrator?
     account_user&.administrator?
   end
 
-  def manager?
-    account_user&.manager?
-  end
-
   def agent_bot?
     user.is_a?(AgentBot)
-  end
-
-  def inbox_access?
-    user.inboxes.where(account_id: account&.id).exists?(id: record.inbox_id)
-  end
-
-  def team_access?
-    return false if record.team_id.blank?
-
-    user.teams.where(account_id: account&.id).exists?(id: record.team_id)
   end
 
   def assigned_to_user?
