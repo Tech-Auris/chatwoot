@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_30_150000) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_30_160000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -522,6 +522,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_150000) do
     t.integer "execution_delay"
     t.string "execution_delay_trigger"
     t.bigint "flow_id"
+    t.jsonb "flow_backup"
     t.index ["account_id"], name: "index_automation_rules_on_account_id"
     t.index ["flow_id"], name: "index_automation_rules_on_flow_id"
   end

@@ -216,6 +216,20 @@ RSpec.describe 'Accounts API', type: :request do
       # The frontend gates the "Meus Tickets" sidebar item, the flag icon
       # on messages, and the /tickets route on this flag. Ship it on the
       # account payload so no extra fetch is needed to render the shell.
+      it 'retires the Automations menu only when the flow builder is on and no standalone rule is left' do
+        rule = create(:automation_rule, account: account)
+        fetch = lambda do
+          get "/api/v1/accounts/#{account.id}", headers: admin.create_new_auth_token, as: :json
+          response.parsed_body['automations_retired']
+        end
+
+        expect(fetch.call).to be(false)
+        enable_flow_builder(account)
+        expect(fetch.call).to be(false)
+        rule.update_columns(flow_id: create(:flow, account: account).id) # rubocop:disable Rails/SkipsModelValidations
+        expect(fetch.call).to be(true)
+      end
+
       it 'reflects Integrations::Clickup::Setup.ready? as clickup_integration_enabled' do
         allow(Integrations::Clickup::Setup).to receive(:ready?).and_return(true)
 

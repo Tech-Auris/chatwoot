@@ -3,8 +3,11 @@
 # whose "Ações" block runs the rule's actions in the same order. The rule row
 # itself becomes the flow's hidden trigger rule (its only action starts the
 # flow), so waits already armed on it (AutomationRulePendingExecution) still
-# fire. Idempotent: a rule already linked to a flow is skipped.
+# fire. Idempotent: a rule already linked to a flow is skipped. The rule as it was is kept in
+# `flow_backup`, so Flows::AutomationRestorer can bring it back.
 class Flows::AutomationMigrator
+  BACKUP_ATTRIBUTES = %w[name description event_name conditions actions active execution_delay execution_delay_trigger].freeze
+
   def initialize(account, user: nil)
     @account = account
     @user = user
@@ -30,7 +33,8 @@ class Flows::AutomationMigrator
       rule.files.each { |file| flow.files.attach(file.blob) }
       publish(flow, rule.active?)
       # Callbacks skipped on purpose: changing the actions would discard the waits already armed.
-      rule.update_columns(flow_id: flow.id, actions: [{ 'action_name' => 'start_flow', 'action_params' => [flow.id] }]) # rubocop:disable Rails/SkipsModelValidations
+      rule.update_columns(flow_id: flow.id, flow_backup: rule.slice(*BACKUP_ATTRIBUTES).as_json, # rubocop:disable Rails/SkipsModelValidations
+                          actions: [{ 'action_name' => 'start_flow', 'action_params' => [flow.id] }])
       flow
     end
   end

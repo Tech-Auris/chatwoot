@@ -42,4 +42,24 @@ RSpec.describe Flows::AutomationMigrator do
     expect(AutomationRulePendingExecution.exists?(pending.id)).to be(true)
     expect(account.flows.count).to eq(1)
   end
+
+  it 'keeps the rule as it was, and the restorer brings it back once the flag is off' do
+    rule.update!(execution_delay: 60)
+    pending = AutomationRulePendingExecution.create!(automation_rule: rule, conversation: conversation, account: account,
+                                                     episode_key: 'status:x', due_at: 1.hour.from_now)
+    flow = Flow.find(described_class.new(account).perform[:migrated].first[:flow_id])
+    expect(rule.reload.flow_backup).to include('name' => 'Etiqueta VIP', 'execution_delay' => 60)
+
+    expect { Flows::AutomationRestorer.new(account).perform }.to raise_error(ArgumentError)
+
+    account.disable_features!('flow_builder')
+    report = Flows::AutomationRestorer.new(account.reload).perform
+
+    expect(report[:restored]).to eq([{ rule_id: rule.id, flow_id: flow.id, name: 'Etiqueta VIP' }])
+    expect(rule.reload).to have_attributes(flow_id: nil, flow_backup: nil, active: true, execution_delay: 60,
+                                           actions: [{ 'action_name' => 'add_label', 'action_params' => ['vip'] },
+                                                     { 'action_name' => 'change_priority', 'action_params' => ['high'] }])
+    expect(flow.reload).to be_deleted
+    expect(AutomationRulePendingExecution.exists?(pending.id)).to be(true)
+  end
 end

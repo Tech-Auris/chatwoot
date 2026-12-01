@@ -10,6 +10,7 @@
 #  event_name              :string           not null
 #  execution_delay         :integer
 #  execution_delay_trigger :string
+#  flow_backup             :jsonb
 #  name                    :string           not null
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
