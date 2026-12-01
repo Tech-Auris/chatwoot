@@ -18,6 +18,7 @@
 #  secrets              :text
 #  settings             :jsonb            not null
 #  status               :integer          default("draft"), not null
+#  tags                 :string           default([]), not null, is an Array
 #  trigger              :jsonb            not null
 #  webhook_token        :string
 #  created_at           :datetime         not null
@@ -40,6 +41,7 @@ class Flow < ApplicationRecord
 
   TEST_LABEL = 'teste-fluxo'.freeze
   MAX_NODES = 150
+  MAX_TAGS = 20
   SECRET_MASK = '••••'.freeze
 
   DEFAULT_SETTINGS = {
@@ -88,6 +90,7 @@ class Flow < ApplicationRecord
   validate :folder_in_account
 
   before_validation :apply_defaults
+  before_validation :normalize_tags
   before_save :stamp_activation
   before_save :stamp_draft, if: :draft_graph_changed?
   after_commit :sync_trigger_rule, on: :update, if: -> { saved_changes.keys.intersect?(%w[status published_version_id deleted_at]) }
@@ -145,6 +148,11 @@ class Flow < ApplicationRecord
   end
 
   private
+
+  # Free-text tags to find flows on the Fluxos screen (like n8n's).
+  def normalize_tags
+    self.tags = Array(tags).map { |tag| tag.to_s.strip.truncate(50) }.compact_blank.uniq.first(MAX_TAGS)
+  end
 
   def apply_defaults
     self.name = self.class.default_name(account) if name.blank? && account

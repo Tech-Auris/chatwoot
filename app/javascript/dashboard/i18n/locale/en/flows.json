@@ -7,11 +7,20 @@
     "LOADING": "Loading flows...",
     "EMPTY": "No flows yet. Create the first one with “New flow”.",
     "NO_RESULTS": "No flows found",
-    "COUNT": "{n} flow | {n} flows",
     "FILTERS": {
       "ALL_STATUSES": "All statuses",
-      "SORT_UPDATED": "Recently updated",
-      "SORT_NAME": "Name (A–Z)"
+      "SORT": {
+        "UPDATED": "Last updated",
+        "CREATED": "Last created",
+        "NAME": "Name (A-Z)",
+        "NAME_DESC": "Name (Z-A)"
+      },
+      "TITLE": "Filters",
+      "TAGS": "Tags",
+      "STATUS": "Status",
+      "NO_TAGS": "No flow has tags yet. Add them in the editor, next to the flow name.",
+      "CLEAR": "Clear filters",
+      "BY_TAG": "Filter by the {tag} tag"
     },
     "STATUS": {
       "DRAFT": "Draft",
@@ -24,8 +33,6 @@
       "NAME": "Name",
       "TRIGGER": "Trigger",
       "INBOXES": "Inboxes",
-      "BLOCKS": "Blocks",
-      "IN_PROGRESS": "In progress",
       "STATUS": "Status",
       "UPDATED": "Updated",
       "ACTIONS": "Actions"
@@ -53,9 +60,6 @@
     "INBOX_SUMMARY": {
       "SECRETARY": "Secretary inboxes",
       "ANY": "Any inbox"
-    },
-    "EXECUTIONS": {
-      "WITH_SECRETARY": "{count} with the Secretary"
     },
     "ACTIONS": {
       "IMPORT": "Import JSON",
@@ -122,7 +126,8 @@
       "START_FROM_LABEL": "Start from",
       "BLANK": "Blank",
       "TEMPLATE_OPTION": "Template: {name}",
-      "CONFIRM": "Create and open the editor"
+      "CONFIRM": "Create and open the editor",
+      "OR_IMPORT": "Or start from an exported file:"
     },
     "FOLDERS": {
       "NEW": "New folder",

@@ -87,6 +87,11 @@ const mountEditor = async () => {
         actions: { get: () => {} },
       },
       inboxes: { namespaced: true, getters: { getInboxes: () => [] } },
+      flows: {
+        namespaced: true,
+        getters: { getFlows: () => [{ id: 1, tags: ['marketing'] }] },
+        actions: { get: () => {} },
+      },
     },
   });
   const wrapper = mount(FlowEditor, {

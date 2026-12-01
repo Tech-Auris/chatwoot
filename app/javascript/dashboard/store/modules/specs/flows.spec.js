@@ -141,11 +141,14 @@ describe('#flows store', () => {
       axios.post.mockResolvedValue({ data: { flow: flow(7), unresolved } });
 
       const exported = { format: 'aurischat-flow', version: 1, name: 'X' };
-      const result = await actions.import({ commit }, exported);
+      const result = await actions.import(
+        { commit },
+        { flow: exported, folderId: 3 }
+      );
 
       expect(axios.post).toHaveBeenCalledWith(
         expect.stringContaining('/flows/import'),
-        { flow: exported }
+        { flow: exported, folder_id: 3 }
       );
       expect(result).toEqual({ flow: flow(7), unresolved });
       expect(commit).toHaveBeenCalledWith(types.UPSERT_FLOW, flow(7));

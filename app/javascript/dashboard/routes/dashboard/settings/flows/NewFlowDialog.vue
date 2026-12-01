@@ -6,12 +6,14 @@ import { useMapGetter, useStore } from 'dashboard/composables/store';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
+import Button from 'dashboard/components-next/button/Button.vue';
 
 const props = defineProps({
   folderId: { type: Number, default: null },
+  isImporting: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['created']);
+const emit = defineEmits(['created', 'import']);
 
 const { t } = useI18n();
 const store = useStore();
@@ -20,6 +22,7 @@ const templates = useMapGetter('flows/getTemplates');
 const uiFlags = useMapGetter('flows/getUIFlags');
 
 const dialogRef = ref(null);
+const fileInputRef = ref(null);
 const description = ref('');
 const template = ref('');
 
@@ -57,6 +60,14 @@ const create = async () => {
   }
 };
 
+const onImportFile = event => {
+  const [file] = event.target.files;
+  event.target.value = '';
+  if (!file) return;
+  dialogRef.value?.close();
+  emit('import', file);
+};
+
 defineExpose({ open });
 </script>
 
@@ -90,6 +101,24 @@ defineExpose({ open });
         >
           {{ selectedTemplate.description }}
         </p>
+      </div>
+      <div class="flex items-center gap-1 text-sm text-n-slate-11">
+        <span>{{ $t('FLOWS.NEW.OR_IMPORT') }}</span>
+        <Button
+          link
+          sm
+          icon="i-lucide-file-up"
+          :label="$t('FLOWS.ACTIONS.IMPORT')"
+          :is-loading="isImporting"
+          @click="fileInputRef?.click()"
+        />
+        <input
+          ref="fileInputRef"
+          type="file"
+          accept="application/json,.json"
+          class="hidden"
+          @change="onImportFile"
+        />
       </div>
     </div>
   </Dialog>

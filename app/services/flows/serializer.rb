@@ -10,7 +10,7 @@ module Flows::Serializer
   def flow(flow, counts: nil, full: false) # rubocop:disable Metrics/AbcSize
     counts ||= FlowExecution.unfinished.where(flow_id: flow.id).group(:flow_id, Arel.sql("waiting_for = 'secretary'")).count
     payload = {
-      id: flow.id, name: flow.name, description: flow.description, status: flow.status, folder_id: flow.folder_id,
+      id: flow.id, name: flow.name, description: flow.description, status: flow.status, folder_id: flow.folder_id, tags: flow.tags,
       trigger: flow.trigger, settings: flow.settings, published_version: version(flow.published_version),
       has_unpublished_changes: flow.unpublished_changes?, lock_version: flow.lock_version, nodes_count: flow.nodes_count,
       executions_in_progress_count: counts[[flow.id, false]].to_i + counts[[flow.id, nil]].to_i,

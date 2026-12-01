@@ -46,7 +46,7 @@ class Flows::TransferService
   def duplicate(flow)
     trigger = flow.trigger.deep_dup.merge('inbox_ids' => [])
     @account.flows.create!(name: I18n.t('flows.copy_of', name: flow.name), description: flow.description, trigger: trigger,
-                           settings: flow.settings.deep_dup, draft_graph: flow.draft_graph.deep_dup, folder_id: flow.folder_id,
+                           settings: flow.settings.deep_dup, draft_graph: flow.draft_graph.deep_dup, folder_id: flow.folder_id, tags: flow.tags,
                            secrets: flow.secrets, created_by: @user, updated_by: @user)
   end
 end

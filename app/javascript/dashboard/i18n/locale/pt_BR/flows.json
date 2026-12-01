@@ -7,11 +7,20 @@
     "LOADING": "Carregando fluxos...",
     "EMPTY": "Nenhum fluxo ainda. Crie o primeiro em “Novo fluxo”.",
     "NO_RESULTS": "Nenhum fluxo encontrado",
-    "COUNT": "{n} fluxo | {n} fluxos",
     "FILTERS": {
       "ALL_STATUSES": "Todos os status",
-      "SORT_UPDATED": "Atualizados recentemente",
-      "SORT_NAME": "Nome (A–Z)"
+      "SORT": {
+        "UPDATED": "Atualizados recentemente",
+        "CREATED": "Criados recentemente",
+        "NAME": "Nome (A-Z)",
+        "NAME_DESC": "Nome (Z-A)"
+      },
+      "TITLE": "Filtros",
+      "TAGS": "Tags",
+      "STATUS": "Status",
+      "NO_TAGS": "Nenhum fluxo tem tags ainda. Adicione tags no editor, ao lado do nome do fluxo.",
+      "CLEAR": "Limpar filtros",
+      "BY_TAG": "Filtrar pela tag {tag}"
     },
     "STATUS": {
       "DRAFT": "Rascunho",
@@ -24,8 +33,6 @@
       "NAME": "Nome",
       "TRIGGER": "Gatilho",
       "INBOXES": "Caixas",
-      "BLOCKS": "Blocos",
-      "IN_PROGRESS": "Em andamento",
       "STATUS": "Status",
       "UPDATED": "Atualizado",
       "ACTIONS": "Ações"
@@ -53,9 +60,6 @@
     "INBOX_SUMMARY": {
       "SECRETARY": "Caixas da Secretária",
       "ANY": "Qualquer caixa"
-    },
-    "EXECUTIONS": {
-      "WITH_SECRETARY": "{count} com a Secretária"
     },
     "ACTIONS": {
       "IMPORT": "Importar JSON",
@@ -122,7 +126,8 @@
       "START_FROM_LABEL": "Começar de",
       "BLANK": "Em branco",
       "TEMPLATE_OPTION": "Modelo: {name}",
-      "CONFIRM": "Criar e abrir o editor"
+      "CONFIRM": "Criar e abrir o editor",
+      "OR_IMPORT": "Ou comece de um arquivo exportado:"
     },
     "FOLDERS": {
       "NEW": "Nova pasta",

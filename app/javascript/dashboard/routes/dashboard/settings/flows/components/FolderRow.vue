@@ -55,7 +55,7 @@ const onMenuAction = ({ action }) => {
         </span>
       </button>
     </BaseTableCell>
-    <BaseTableCell v-for="index in 6" :key="index" />
+    <BaseTableCell v-for="index in 4" :key="index" />
     <BaseTableCell align="end">
       <div
         v-on-clickaway="() => toggleMenu(false)"

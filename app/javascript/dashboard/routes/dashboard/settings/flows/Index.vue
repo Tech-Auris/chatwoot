@@ -15,8 +15,11 @@ import PaginationFooter from 'dashboard/components-next/pagination/PaginationFoo
 import { BaseTable } from 'dashboard/components-next/table';
 import FlowRow from './components/FlowRow.vue';
 import FolderRow from './components/FolderRow.vue';
+import FlowFiltersPopover from './components/FlowFiltersPopover.vue';
 import NewFlowDialog from './NewFlowDialog.vue';
 import {
+  SORTS,
+  allTags,
   downloadJsonFile,
   filterFlows,
   folderContents,
@@ -41,10 +44,10 @@ const folders = useMapGetter('flows/getFolders');
 
 const searchQuery = ref('');
 const statusFilter = ref('');
+const tagFilter = ref([]);
 const sortBy = ref('updated');
 
 const newFlowDialogRef = ref(null);
-const fileInputRef = ref(null);
 const confirmDialogRef = ref(null);
 const importDialogRef = ref(null);
 
@@ -62,32 +65,44 @@ const statusOptions = computed(() => [
   })),
 ]);
 
-const sortOptions = computed(() => [
-  { value: 'updated', label: t('FLOWS.FILTERS.SORT_UPDATED') },
-  { value: 'name', label: t('FLOWS.FILTERS.SORT_NAME') },
-]);
+const sortOptions = computed(() =>
+  SORTS.map(sort => ({
+    value: sort,
+    label: t(`FLOWS.FILTERS.SORT.${sort.toUpperCase()}`),
+  }))
+);
+
+const tagOptions = computed(() => allTags(flows.value));
+const filterByTag = tag => {
+  if (!tagFilter.value.includes(tag)) tagFilter.value = [...tagFilter.value, tag];
+};
 
 // Folders, kept in the URL (?folder=ID) so a reload or "back" stays in them.
-// A search looks through every folder and lists flows only.
+// Searching or filtering looks through every folder and lists flows only.
 const currentFolderId = computed(() =>
   route.query?.folder ? Number(route.query.folder) : null
 );
 const breadcrumb = computed(() =>
   folderPath(folders.value, currentFolderId.value)
 );
-const isSearching = computed(() => Boolean(searchQuery.value.trim()));
+const isFiltering = computed(() =>
+  Boolean(
+    searchQuery.value.trim() || statusFilter.value || tagFilter.value.length
+  )
+);
 const contents = computed(() =>
   folderContents(folders.value, flows.value, currentFolderId.value)
 );
 
 const visibleFolders = computed(() =>
-  isSearching.value ? [] : contents.value.folders
+  isFiltering.value ? [] : sortFlows(contents.value.folders, sortBy.value)
 );
 const visibleFlows = computed(() =>
   sortFlows(
-    filterFlows(isSearching.value ? flows.value : contents.value.flows, {
+    filterFlows(isFiltering.value ? flows.value : contents.value.flows, {
       query: searchQuery.value,
       status: statusFilter.value,
+      tags: tagFilter.value,
     }),
     sortBy.value
   )
@@ -108,7 +123,7 @@ const pageRows = computed(() =>
     currentPage.value * PAGE_SIZE
   )
 );
-watch([searchQuery, statusFilter, sortBy, currentFolderId], () => {
+watch([searchQuery, statusFilter, tagFilter, sortBy, currentFolderId], () => {
   currentPage.value = 1;
 });
 
@@ -127,8 +142,6 @@ const tableHeaders = computed(() => [
   t('FLOWS.TABLE_HEADER.NAME'),
   t('FLOWS.TABLE_HEADER.TRIGGER'),
   t('FLOWS.TABLE_HEADER.INBOXES'),
-  t('FLOWS.TABLE_HEADER.BLOCKS'),
-  t('FLOWS.TABLE_HEADER.IN_PROGRESS'),
   t('FLOWS.TABLE_HEADER.STATUS'),
   t('FLOWS.TABLE_HEADER.UPDATED'),
   t('FLOWS.TABLE_HEADER.ACTIONS'),
@@ -336,11 +349,8 @@ const kindLabel = kind => {
   return te(key) ? t(key) : kind;
 };
 
-const onImportFile = async event => {
-  const [file] = event.target.files;
-  event.target.value = '';
-  if (!file) return;
-
+// "Importar JSON" lives in the Novo fluxo dialog; the flow lands in the open folder.
+const importFile = async file => {
   let exportedFlow;
   try {
     exportedFlow = JSON.parse(await file.text());
@@ -350,7 +360,10 @@ const onImportFile = async event => {
   }
 
   try {
-    const result = await store.dispatch('flows/import', exportedFlow);
+    const result = await store.dispatch('flows/import', {
+      flow: exportedFlow,
+      folderId: currentFolderId.value,
+    });
     if (result.unresolved.length) {
       importResult.value = result;
       importDialogRef.value?.open();
@@ -382,102 +395,99 @@ onMounted(() => {
     :no-records-message="$t('FLOWS.EMPTY')"
   >
     <template #header>
-      <BaseSettingsHeader
-        v-model:search-query="searchQuery"
-        :title="$t('FLOWS.HEADER')"
-        :description="$t('FLOWS.DESCRIPTION')"
-        :search-placeholder="$t('FLOWS.SEARCH_PLACEHOLDER')"
-      >
-        <template #filters>
-          <Select v-model="statusFilter" :options="statusOptions" />
-          <Select v-model="sortBy" :options="sortOptions" />
-        </template>
-        <template v-if="visibleFlows.length" #count>
-          <span class="text-body-main text-n-slate-11 whitespace-nowrap">
-            {{
-              $t('FLOWS.COUNT', { n: visibleFlows.length }, visibleFlows.length)
-            }}
-          </span>
-        </template>
-        <template #actions>
-          <input
-            ref="fileInputRef"
-            type="file"
-            accept="application/json,.json"
-            class="hidden"
-            @change="onImportFile"
+      <div class="flex items-start justify-between w-full gap-4">
+        <div class="flex flex-col flex-1 min-w-0">
+          <BaseSettingsHeader
+            :title="$t('FLOWS.HEADER')"
+            :description="$t('FLOWS.DESCRIPTION')"
+          />
+        </div>
+        <div
+          v-on-clickaway="() => (showNewMenu = false)"
+          class="relative flex items-center shrink-0"
+        >
+          <Button
+            :label="$t('FLOWS.ACTIONS.NEW')"
+            icon="i-lucide-plus"
+            size="sm"
+            class="ltr:!rounded-r-none rtl:!rounded-l-none"
+            @click="newFlowDialogRef?.open()"
           />
           <Button
-            :label="$t('FLOWS.ACTIONS.IMPORT')"
-            icon="i-lucide-file-up"
+            icon="i-lucide-chevron-down"
             size="sm"
-            slate
-            faded
-            :is-loading="uiFlags.isImporting"
-            @click="fileInputRef?.click()"
+            class="ltr:!rounded-l-none rtl:!rounded-r-none border-s border-n-brand/40"
+            :title="$t('FLOWS.FOLDERS.NEW_MENU')"
+            @click="showNewMenu = !showNewMenu"
           />
-          <div
-            v-on-clickaway="() => (showNewMenu = false)"
-            class="relative flex items-center"
+          <DropdownMenu
+            v-if="showNewMenu"
+            :menu-items="newMenuItems"
+            class="w-48 mt-1 ltr:right-0 rtl:left-0 top-full"
+            @action="openFolderDialog()"
+          />
+        </div>
+      </div>
+      <div class="flex items-center justify-between w-full gap-3 mt-4">
+        <nav
+          class="flex flex-wrap items-center min-w-0 gap-1 text-sm"
+          data-test="flows-breadcrumb"
+        >
+          <template v-if="breadcrumb.length && !isFiltering">
+            <button
+              type="button"
+              class="!px-1 !py-0.5 text-n-slate-11 hover:text-n-slate-12"
+              @click="openFolder(null)"
+            >
+              {{ $t('FLOWS.FOLDERS.ROOT') }}
+            </button>
+            <template v-for="(folder, index) in breadcrumb" :key="folder.id">
+              <span class="text-n-slate-9">/</span>
+              <button
+                type="button"
+                class="!px-1 !py-0.5"
+                :class="
+                  index === breadcrumb.length - 1
+                    ? 'text-n-slate-12 font-medium'
+                    : 'text-n-slate-11 hover:text-n-slate-12'
+                "
+                @click="openFolder(folder)"
+              >
+                {{ folder.name }}
+              </button>
+            </template>
+          </template>
+        </nav>
+        <div class="flex items-center gap-2 shrink-0">
+          <Input
+            v-model="searchQuery"
+            :placeholder="$t('FLOWS.SEARCH_PLACEHOLDER')"
+            size="sm"
+            type="search"
+            class="group w-56 [&>input]:ltr:!pl-8 [&>input]:rtl:!pr-8 [&>input]:!rounded-[0.625rem]"
           >
-            <Button
-              :label="$t('FLOWS.ACTIONS.NEW')"
-              icon="i-lucide-plus"
-              size="sm"
-              class="ltr:!rounded-r-none rtl:!rounded-l-none"
-              @click="newFlowDialogRef?.open()"
-            />
-            <Button
-              icon="i-lucide-chevron-down"
-              size="sm"
-              class="ltr:!rounded-l-none rtl:!rounded-r-none border-s border-n-brand/40"
-              :title="$t('FLOWS.FOLDERS.NEW_MENU')"
-              @click="showNewMenu = !showNewMenu"
-            />
-            <DropdownMenu
-              v-if="showNewMenu"
-              :menu-items="newMenuItems"
-              class="w-48 mt-1 ltr:right-0 rtl:left-0 top-full"
-              @action="openFolderDialog()"
-            />
-          </div>
-        </template>
-      </BaseSettingsHeader>
+            <template #prefix>
+              <span
+                class="absolute top-1/2 -translate-y-1/2 i-lucide-search text-n-slate-11 group-focus-within:text-n-brand size-3.5 ltr:left-2.5 rtl:right-2.5"
+              />
+            </template>
+          </Input>
+          <Select v-model="sortBy" :options="sortOptions" />
+          <FlowFiltersPopover
+            v-model:tags="tagFilter"
+            v-model:status="statusFilter"
+            :tag-options="tagOptions"
+            :status-options="statusOptions"
+          />
+        </div>
+      </div>
     </template>
     <template #body>
-      <nav
-        v-if="breadcrumb.length && !isSearching"
-        class="flex flex-wrap items-center gap-1 mb-2 text-sm"
-        data-test="flows-breadcrumb"
-      >
-        <button
-          type="button"
-          class="!px-1 !py-0.5 text-n-slate-11 hover:text-n-slate-12"
-          @click="openFolder(null)"
-        >
-          {{ $t('FLOWS.FOLDERS.ROOT') }}
-        </button>
-        <template v-for="(folder, index) in breadcrumb" :key="folder.id">
-          <span class="text-n-slate-9">/</span>
-          <button
-            type="button"
-            class="!px-1 !py-0.5"
-            :class="
-              index === breadcrumb.length - 1
-                ? 'text-n-slate-12 font-medium'
-                : 'text-n-slate-11 hover:text-n-slate-12'
-            "
-            @click="openFolder(folder)"
-          >
-            {{ folder.name }}
-          </button>
-        </template>
-      </nav>
       <BaseTable
         :headers="tableHeaders"
         :items="pageRows"
         :no-data-message="
-          isSearching || statusFilter
+          isFiltering
             ? $t('FLOWS.NO_RESULTS')
             : $t('FLOWS.FOLDERS.EMPTY')
         "
@@ -498,6 +508,7 @@ onMounted(() => {
               @edit="openEditor"
               @toggle="onToggle"
               @action="onRowAction"
+              @tag="filterByTag"
             />
           </template>
         </template>
@@ -514,7 +525,9 @@ onMounted(() => {
     <NewFlowDialog
       ref="newFlowDialogRef"
       :folder-id="currentFolderId"
+      :is-importing="uiFlags.isImporting"
       @created="openEditor"
+      @import="importFile"
     />
 
     <Dialog

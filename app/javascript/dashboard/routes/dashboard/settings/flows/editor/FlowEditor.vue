@@ -43,6 +43,8 @@ import { layoutGraph } from './autoLayout';
 import { useFlowEditor } from './useFlowEditor';
 import { BLOCK_DRAG_TYPE, FLOW_EDITOR_CONTEXT } from './context';
 import WarningsPopover from './WarningsPopover.vue';
+import FlowTagsPopover from './FlowTagsPopover.vue';
+import { allTags } from '../helpers';
 import BlockPalette from './BlockPalette.vue';
 import BlockPanel from './BlockPanel.vue';
 import TestFlowDialog from './TestFlowDialog.vue';
@@ -111,6 +113,8 @@ const importDialogRef = ref(null);
 const teams = useMapGetter('teams/getTeams');
 const agents = useMapGetter('agents/getAgents');
 const inboxes = useMapGetter('inboxes/getInboxes');
+const allFlows = useMapGetter('flows/getFlows');
+const tagSuggestions = computed(() => allTags(allFlows.value));
 
 const referenceContext = computed(() => ({
   flow: flow.value,
@@ -639,6 +643,7 @@ useKeyboardEvents({
 onMounted(async () => {
   store.dispatch('teams/get');
   store.dispatch('agents/get');
+  store.dispatch('flows/get');
   try {
     await editor.load(flowId.value);
     nameDraft.value = flow.value.name;
@@ -743,6 +748,12 @@ onBeforeUnmount(() => {
                 @action="onFlowMenuAction"
               />
             </div>
+            <FlowTagsPopover
+              :model-value="flow.tags || []"
+              :suggestions="tagSuggestions"
+              :disabled="Boolean(conflict)"
+              @update:model-value="tags => editor.updateFlow({ tags })"
+            />
             <input
               ref="fileInputRef"
               type="file"

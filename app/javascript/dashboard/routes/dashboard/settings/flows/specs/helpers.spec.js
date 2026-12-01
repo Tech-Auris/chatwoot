@@ -1,5 +1,5 @@
 import {
-  executionsSummary,
+  allTags,
   filterFlows,
   folderContents,
   folderOptions,
@@ -172,28 +172,14 @@ describe('flows list helpers', () => {
     });
   });
 
-  describe('executionsSummary', () => {
-    it('shows the Secretária count apart', () => {
-      const flow = {
-        executions_in_progress_count: 12,
-        executions_with_secretary_count: 340,
-      };
-      expect(executionsSummary(flow, t)).toBe(
-        '12 · FLOWS.EXECUTIONS.WITH_SECRETARY {"count":340}'
-      );
-      expect(totalExecutions(flow)).toBe(352);
-    });
-
-    it('shows only the flow count when nobody is with the Secretária', () => {
+  describe('totalExecutions', () => {
+    it('adds the runs with the Secretária', () => {
       expect(
-        executionsSummary(
-          {
-            executions_in_progress_count: 3,
-            executions_with_secretary_count: 0,
-          },
-          t
-        )
-      ).toBe('3');
+        totalExecutions({
+          executions_in_progress_count: 12,
+          executions_with_secretary_count: 340,
+        })
+      ).toBe(352);
     });
   });
 
@@ -212,6 +198,27 @@ describe('flows list helpers', () => {
 
     it('sorts by name', () => {
       expect(sortFlows(flows, 'name').map(({ id }) => id)).toEqual([2, 1, 3]);
+    });
+
+    it('sorts by creation and by name backwards', () => {
+      const dated = [
+        { id: 1, name: 'B', created_at: 5 },
+        { id: 2, name: 'A', created_at: 9 },
+      ];
+      expect(sortFlows(dated, 'created').map(({ id }) => id)).toEqual([2, 1]);
+      expect(sortFlows(dated, 'name_desc').map(({ id }) => id)).toEqual([1, 2]);
+    });
+
+    it('filters by any of the chosen tags and lists every tag once', () => {
+      const tagged = [
+        { id: 1, name: 'A', tags: ['marketing', 'botox'] },
+        { id: 2, name: 'B', tags: ['agenda'] },
+        { id: 3, name: 'C' },
+      ];
+      expect(
+        filterFlows(tagged, { tags: ['botox', 'agenda'] }).map(({ id }) => id)
+      ).toEqual([1, 2]);
+      expect(allTags(tagged)).toEqual(['agenda', 'botox', 'marketing']);
     });
 
     it('filters by name and status', () => {

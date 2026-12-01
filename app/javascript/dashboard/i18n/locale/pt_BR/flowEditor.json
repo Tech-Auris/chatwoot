@@ -253,6 +253,13 @@
         "SLATE": "Cinza"
       },
       "DELETE": "Excluir nota"
+    },
+    "TAGS": {
+      "ADD": "Tag",
+      "EDIT": "Tags do fluxo",
+      "SEARCH": "Buscar ou criar tag",
+      "EMPTY": "Nenhuma tag ainda",
+      "CREATE": "Criar tag \"{tag}\""
     }
   }
 }

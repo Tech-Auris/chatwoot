@@ -53,6 +53,20 @@ RSpec.describe 'Flows API', type: :request do
     expect(json['name']).to eq('Flow 3')
   end
 
+  it 'keeps tidy tags and imports into a folder' do
+    flow = create(:flow, account: account)
+    patch "#{base}/#{flow.id}", params: { tags: [' Marketing ', 'marketing', 'Marketing', ''] }, headers: headers, as: :json
+    expect(json['tags']).to eq(%w[Marketing marketing])
+
+    patch "#{base}/#{flow.id}", params: { tags: [] }, headers: headers, as: :json
+    expect(json['tags']).to eq([])
+
+    folder = account.flow_folders.create!(name: 'Importados')
+    exported = Flows::TransferService.new(account, user: admin).export(flow)
+    post "#{base}/import", params: { flow: exported, folder_id: folder.id }, headers: headers, as: :json
+    expect(json['flow']['folder_id']).to eq(folder.id)
+  end
+
   it 'refuses to publish an invalid draft and activates after publishing' do
     post base, params: { name: 'Vazio' }, headers: headers, as: :json
     id = json['id']

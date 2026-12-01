@@ -53,6 +53,7 @@ class Api::V1::Accounts::FlowsController < Api::V1::Accounts::BaseController
 
   def import
     flow, unresolved = transfer.import(params.require(:flow).to_unsafe_h)
+    flow.update!(folder_id: params[:folder_id]) if params[:folder_id].present?
     render json: { flow: Flows::Serializer.flow(flow, full: true), unresolved: unresolved }
   rescue ArgumentError => e
     render json: { error: e.message }, status: :unprocessable_entity
@@ -121,7 +122,8 @@ class Api::V1::Accounts::FlowsController < Api::V1::Accounts::BaseController
   end
 
   def flow_params
-    permitted = params.permit(:name, :description, :status, :folder_id)
+    permitted = params.permit(:name, :description, :status, :folder_id, tags: [])
+    permitted[:tags] = [] if params.key?(:tags) && params[:tags].blank?
     permitted[:trigger] = params[:trigger].to_unsafe_h if params.key?(:trigger)
     permitted[:settings] = params[:settings].to_unsafe_h if params.key?(:settings)
     permitted

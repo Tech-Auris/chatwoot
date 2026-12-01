@@ -105,10 +105,10 @@ export const actions = {
     commit(types.UPSERT_FLOW, data);
     return data;
   },
-  import: async ({ commit }, exportedFlow) => {
+  import: async ({ commit }, { flow: exportedFlow, folderId }) => {
     commit(types.SET_FLOW_UI_FLAG, { isImporting: true });
     try {
-      const { data } = await FlowsAPI.import(exportedFlow);
+      const { data } = await FlowsAPI.import(exportedFlow, folderId);
       commit(types.UPSERT_FLOW, data.flow);
       return { flow: data.flow, unresolved: data.unresolved || [] };
     } finally {

@@ -94,34 +94,39 @@ export const inboxSummary = (trigger, inboxes, t) => {
   return names.length ? names.join(', ') : t('FLOWS.INBOX_SUMMARY.ANY');
 };
 
-export const executionsSummary = (flow, t) => {
-  const inFlow = flow.executions_in_progress_count || 0;
-  const withSecretary = flow.executions_with_secretary_count || 0;
-  if (!withSecretary) return String(inFlow);
-  return `${inFlow} · ${t('FLOWS.EXECUTIONS.WITH_SECRETARY', { count: withSecretary })}`;
-};
-
 export const totalExecutions = flow =>
   (flow.executions_in_progress_count || 0) +
   (flow.executions_with_secretary_count || 0);
 
-export const sortFlows = (flows, sortBy) => {
-  const compare =
-    sortBy === 'name'
-      ? (a, b) => a.name.localeCompare(b.name)
-      : (a, b) => (b.updated_at || 0) - (a.updated_at || 0);
-
-  return [...flows].sort(compare);
+// The sort options of the Fluxos screen (like n8n's), also used for folders.
+export const SORTS = ['updated', 'created', 'name', 'name_desc'];
+const COMPARE = {
+  updated: (a, b) => (b.updated_at || 0) - (a.updated_at || 0),
+  created: (a, b) => (b.created_at || 0) - (a.created_at || 0),
+  name: (a, b) => a.name.localeCompare(b.name),
+  name_desc: (a, b) => b.name.localeCompare(a.name),
 };
 
-export const filterFlows = (flows, { query, status }) => {
+export const sortFlows = (flows, sortBy) =>
+  [...flows].sort(COMPARE[sortBy] || COMPARE.updated);
+
+// A flow passes the tags filter when it has any of the chosen tags.
+export const filterFlows = (flows, { query, status, tags = [] }) => {
   const normalizedQuery = (query || '').trim().toLowerCase();
   return flows.filter(flow => {
     if (status && flow.status !== status) return false;
+    if (tags.length && !tags.some(tag => (flow.tags || []).includes(tag))) {
+      return false;
+    }
     if (!normalizedQuery) return true;
     return flow.name.toLowerCase().includes(normalizedQuery);
   });
 };
+
+export const allTags = flows =>
+  [...new Set(flows.flatMap(flow => flow.tags || []))].sort((a, b) =>
+    a.localeCompare(b)
+  );
 
 // The folders from the root down to `folderId` (the breadcrumb).
 export const folderPath = (folders, folderId) => {

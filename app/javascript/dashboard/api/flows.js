@@ -14,8 +14,11 @@ class FlowsAPI extends ApiClient {
     return axios.post(`${this.url}/${flowId}/duplicate`);
   }
 
-  import(flow) {
-    return axios.post(`${this.url}/import`, { flow });
+  import(flow, folderId) {
+    return axios.post(
+      `${this.url}/import`,
+      folderId ? { flow, folder_id: folderId } : { flow }
+    );
   }
 
   export(flowId) {

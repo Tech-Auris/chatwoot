@@ -8,7 +8,6 @@ import ToggleSwitch from 'dashboard/components-next/switch/Switch.vue';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
 import { BaseTableRow, BaseTableCell } from 'dashboard/components-next/table';
 import {
-  executionsSummary,
   inboxSummary,
   totalExecutions,
   triggerSummary,
@@ -25,7 +24,7 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['edit', 'toggle', 'action']);
+const emit = defineEmits(['edit', 'toggle', 'action', 'tag']);
 
 const { t } = useI18n();
 const [showMenu, toggleMenu] = useToggle();
@@ -120,6 +119,18 @@ const onMenuAction = ({ action }) => {
         >
           {{ flow.description }}
         </span>
+        <div v-if="flow.tags?.length" class="flex flex-wrap gap-1 mt-1">
+          <button
+            v-for="tag in flow.tags"
+            :key="tag"
+            type="button"
+            class="!px-1.5 !py-0 text-xs border !rounded-md border-n-weak bg-n-alpha-1 text-n-slate-11 hover:text-n-slate-12"
+            :title="$t('FLOWS.FILTERS.BY_TAG', { tag })"
+            @click="emit('tag', tag)"
+          >
+            {{ tag }}
+          </button>
+        </div>
       </div>
     </BaseTableCell>
 
@@ -132,16 +143,6 @@ const onMenuAction = ({ action }) => {
     <BaseTableCell>
       <span class="text-sm text-n-slate-11 line-clamp-2 min-w-24">
         {{ inboxSummary(flow.trigger, inboxes, t) }}
-      </span>
-    </BaseTableCell>
-
-    <BaseTableCell align="center">
-      <span class="text-sm text-n-slate-12">{{ flow.nodes_count || 0 }}</span>
-    </BaseTableCell>
-
-    <BaseTableCell>
-      <span class="text-sm text-n-slate-12 whitespace-nowrap">
-        {{ executionsSummary(flow, t) }}
       </span>
     </BaseTableCell>
 

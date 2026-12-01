@@ -76,6 +76,7 @@ export function useFlowEditor({
     saveError.value = null;
     const payload = {
       name: flow.value.name,
+      tags: flow.value.tags || [],
       trigger: flow.value.trigger,
       settings: flow.value.settings,
       draft_graph: {

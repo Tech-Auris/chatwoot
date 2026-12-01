@@ -68,6 +68,9 @@ describe('Flows list', () => {
     });
     await flushPromises();
 
+    // Same number of headers and cells, without Blocos/Em andamento.
+    expect(wrapper.findAll('thead th')).toHaveLength(6);
+    expect(wrapper.findAll('tbody tr')[1].findAll('td')).toHaveLength(6);
     const rows = wrapper.findAll('tbody tr');
     expect(rows).toHaveLength(2);
     expect(rows[0].text()).toContain('Marketing');
@@ -86,6 +89,27 @@ describe('Flows list', () => {
     expect(router.push).toHaveBeenLastCalledWith({
       query: { folder: undefined },
     });
+  });
+
+  it('filters by a tag clicked on a row, across folders, folders hidden', async () => {
+    const wrapper = mountIndex({
+      flows: [
+        flow(1, { tags: ['marketing'] }),
+        flow(2, { folder_id: 7, tags: ['marketing'] }),
+        flow(3),
+      ],
+      folders: [{ id: 7, name: 'Pasta', parent_id: null }],
+    });
+    await flushPromises();
+
+    await wrapper
+      .find('button[title="Filter by the marketing tag"]')
+      .trigger('click');
+    const names = wrapper.findAll('tbody tr').map(row => row.text());
+    expect(names).toHaveLength(2);
+    expect(names.join()).toContain('Fluxo 01');
+    expect(names.join()).toContain('Fluxo 02');
+    expect(names.join()).not.toContain('Pasta');
   });
 
   it('pages the list 20 at a time', async () => {

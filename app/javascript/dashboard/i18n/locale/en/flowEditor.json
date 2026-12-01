@@ -253,6 +253,13 @@
         "SLATE": "Gray"
       },
       "DELETE": "Delete note"
+    },
+    "TAGS": {
+      "ADD": "Tag",
+      "EDIT": "Flow tags",
+      "SEARCH": "Search or create a tag",
+      "EMPTY": "No tags yet",
+      "CREATE": "Create the \"{tag}\" tag"
     }
   }
 }
