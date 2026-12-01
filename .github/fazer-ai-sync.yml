@@ -23,6 +23,7 @@ prs:
   446: { status: trazido, auris_pr: 980 }
   828: { status: trazido, auris_pr: 982 }
   849: { status: trazido, auris_pr: 983, nota: "reimplementado sobre o status IA, sem agent bot" }
+  335: { status: trazido, auris_pr: 1035, nota: "adaptado: chave em Configurações > Conta (não Super Admin); gerente também mantém" }
 
   # Fase 1, épico automações (ClickUp 17th71zb4g6)
   472: { status: trazido, auris_pr: 984 }

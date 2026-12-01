@@ -3,6 +3,7 @@ import {
   getUserPermissions,
   hasPermissions,
   filterItemsByPermission,
+  canDeleteMessages,
 } from '../permissionsHelper';
 
 describe('#getCurrentAccount', () => {
@@ -149,5 +150,29 @@ describe('filterItemsByPermission', () => {
     expect(result).toContainEqual(
       expect.objectContaining({ key: 'item1', name: 'Item 1' })
     );
+  });
+});
+
+describe('#canDeleteMessages', () => {
+  const blocked = { disable_agent_message_deletion: true };
+
+  it('allows agents when the toggle is off', () => {
+    expect(canDeleteMessages({ userRole: 'agent', accountSettings: {} })).toBe(
+      true
+    );
+  });
+
+  it('blocks agents when the toggle is on', () => {
+    expect(
+      canDeleteMessages({ userRole: 'agent', accountSettings: blocked })
+    ).toBe(false);
+  });
+
+  it('allows administrators, managers and custom roles when the toggle is on', () => {
+    ['administrator', 'manager', 'custom_role'].forEach(userRole => {
+      expect(canDeleteMessages({ userRole, accountSettings: blocked })).toBe(
+        true
+      );
+    });
   });
 });

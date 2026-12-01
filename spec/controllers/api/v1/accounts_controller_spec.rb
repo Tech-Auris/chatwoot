@@ -319,6 +319,16 @@ RSpec.describe 'Accounts API', type: :request do
         end
       end
 
+      it 'toggles the agent message deletion block' do
+        patch "/api/v1/accounts/#{account.id}",
+              params: { disable_agent_message_deletion: true },
+              headers: admin.create_new_auth_token,
+              as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(account.reload.disable_agent_message_deletion).to be(true)
+      end
+
       it 'updates onboarding step to invite_team if onboarding step is present in account custom attributes' do
         account.update!(custom_attributes: { onboarding_step: 'account_update' })
         patch "/api/v1/accounts/#{account.id}",

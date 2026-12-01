@@ -53,3 +53,20 @@ export const filterItemsByPermission = (
     .filter(([, item]) => hasRequiredPermissions(item)) // Keep only items with required permissions
     .map(([key, item]) => transformItem(key, item)); // Transform each remaining item
 };
+
+/**
+ * Whether the user may delete messages. When the account blocks deletion for
+ * agents, only users with the basic agent role lose it; administrators,
+ * managers and custom roles keep it. Mirrors `MessagePolicy#destroy?`, which
+ * enforces the same rule on the endpoint.
+ *
+ * @param {Object} params
+ * @param {String} params.userRole - Resolved user role for the account.
+ * @param {Object} [params.accountSettings] - Account settings holding the toggle.
+ * @returns {Boolean} Whether message deletion is allowed.
+ */
+export const canDeleteMessages = ({ userRole, accountSettings = {} } = {}) => {
+  if (userRole !== 'agent') return true;
+
+  return !accountSettings.disable_agent_message_deletion;
+};
