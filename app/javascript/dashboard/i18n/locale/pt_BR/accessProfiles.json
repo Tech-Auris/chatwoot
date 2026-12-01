@@ -8,7 +8,6 @@
     "NEW": "Novo perfil",
     "COPY_NAME": "{name} (cópia)",
     "ROLES": {
-      "ADMINISTRATOR": "Administrador",
       "MANAGER": "Gerente",
       "AGENT": "Agente"
     },
@@ -19,7 +18,6 @@
       "MEMBERS": "nenhum membro | 1 membro | {n} membros"
     },
     "EDITOR": {
-      "ADMINISTRATOR": "O Administrador tem acesso total à conta. Este perfil não pode ser alterado nem atribuído.",
       "BASE_HINT": "Os perfis base são fixos: são o que vale para quem não tem perfil. Duplique um para criar um perfil novo.",
       "OWN_PROFILE": "Este é o seu próprio perfil de acesso, então você não pode alterá-lo.",
       "NEW_TITLE": "Novo perfil de acesso",

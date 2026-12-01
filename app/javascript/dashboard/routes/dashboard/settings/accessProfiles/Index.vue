@@ -19,7 +19,8 @@ import {
   valuesFor,
 } from './helpers';
 
-const FIXED_PROFILES = ['administrator', 'manager', 'agent'];
+// Administrators always have full access, so they have no profile to show.
+const FIXED_PROFILES = ['manager', 'agent'];
 
 const { t } = useI18n();
 const store = useStore();
@@ -31,7 +32,7 @@ const currentUser = useMapGetter('getCurrentUser');
 const accountId = useMapGetter('getCurrentAccountId');
 
 // What the right side shows: a fixed base profile, a custom profile or a new one.
-const selection = ref({ kind: 'base', role: 'administrator' });
+const selection = ref({ kind: 'base', role: 'manager' });
 const form = ref({ name: '', description: '', base_role: 'agent', values: {} });
 const showDeletePopup = ref(false);
 
@@ -46,10 +47,6 @@ const selectedProfile = computed(() =>
     : null
 );
 
-const isAdministrator = computed(
-  () =>
-    selection.value.kind === 'base' && selection.value.role === 'administrator'
-);
 const isNew = computed(() => selection.value.kind === 'new');
 const isReadOnly = computed(
   () =>
@@ -80,7 +77,7 @@ const fillForm = ({ name = '', description = '', baseRole, permissions }) => {
 
 const selectBase = role => {
   selection.value = { kind: 'base', role };
-  if (role !== 'administrator') fillForm({ baseRole: role });
+  fillForm({ baseRole: role });
 };
 
 const selectProfile = profile => {
@@ -152,7 +149,7 @@ const confirmDeletion = async () => {
   try {
     await store.dispatch('accessProfiles/delete', selectedProfile.value.id);
     useAlert(t('ACCESS_PROFILES.DELETE.SUCCESS'));
-    selectBase('administrator');
+    selectBase('manager');
   } catch (error) {
     useAlert(error.message || t('ACCESS_PROFILES.DELETE.ERROR'));
   }
@@ -163,9 +160,10 @@ const itemClass = active =>
     ? 'bg-n-alpha-2 text-n-slate-12'
     : 'text-n-slate-11 hover:bg-n-alpha-1';
 
-onMounted(() => {
+onMounted(async () => {
   store.dispatch('accessProfiles/get');
-  store.dispatch('accessProfiles/getCatalog');
+  await store.dispatch('accessProfiles/getCatalog');
+  selectBase('manager');
 });
 </script>
 
@@ -239,130 +237,121 @@ onMounted(() => {
         </nav>
 
         <section class="flex-1 min-w-0 flex flex-col gap-5">
-          <p
-            v-if="isAdministrator"
-            class="p-4 rounded-xl bg-n-alpha-1 text-sm text-n-slate-11"
-          >
-            {{ t('ACCESS_PROFILES.EDITOR.ADMINISTRATOR') }}
-          </p>
-
-          <template v-else>
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex flex-col gap-1">
-                <h2 class="text-base font-semibold text-n-slate-12">
-                  {{
-                    isNew
-                      ? t('ACCESS_PROFILES.EDITOR.NEW_TITLE')
-                      : selectedProfile?.name || roleLabel(selection.role)
-                  }}
-                </h2>
-                <p
-                  v-if="selection.kind === 'base'"
-                  class="text-sm text-n-slate-11"
-                >
-                  {{ t('ACCESS_PROFILES.EDITOR.BASE_HINT') }}
-                </p>
-                <p v-else-if="isReadOnly" class="text-sm text-n-slate-11">
-                  {{ t('ACCESS_PROFILES.EDITOR.OWN_PROFILE') }}
-                </p>
-              </div>
-              <div v-if="!isNew" class="flex gap-2 shrink-0">
-                <Button
-                  :label="t('ACCESS_PROFILES.EDITOR.DUPLICATE')"
-                  icon="i-lucide-copy"
-                  size="sm"
-                  slate
-                  faded
-                  @click="duplicate"
-                />
-                <Button
-                  v-if="selectedProfile && !isReadOnly"
-                  :label="t('ACCESS_PROFILES.DELETE.BUTTON')"
-                  icon="i-lucide-trash-2"
-                  size="sm"
-                  ruby
-                  faded
-                  @click="showDeletePopup = true"
-                />
-              </div>
-            </div>
-
-            <div
-              v-if="selection.kind !== 'base'"
-              class="grid grid-cols-1 md:grid-cols-2 gap-4"
-            >
-              <Input
-                v-model="form.name"
-                :label="t('ACCESS_PROFILES.EDITOR.NAME')"
-                :placeholder="t('ACCESS_PROFILES.EDITOR.NAME_PLACEHOLDER')"
-                :disabled="isReadOnly"
-              />
-              <label class="flex flex-col gap-1 text-sm text-n-slate-12">
-                {{ t('ACCESS_PROFILES.EDITOR.BASE_ROLE') }}
-                <select
-                  :value="form.base_role"
-                  :disabled="!isNew"
-                  class="!mb-0"
-                  @change="changeBaseRole($event.target.value)"
-                >
-                  <option v-for="role in BASE_ROLES" :key="role" :value="role">
-                    {{ roleLabel(role) }}
-                  </option>
-                </select>
-              </label>
-              <TextArea
-                v-model="form.description"
-                class="md:col-span-2"
-                :label="t('ACCESS_PROFILES.EDITOR.DESCRIPTION')"
-                :disabled="isReadOnly"
-              />
-            </div>
-
-            <div
-              v-for="entry in groups"
-              :key="entry.group"
-              class="flex flex-col gap-2"
-            >
-              <h3 class="text-xs font-semibold uppercase text-n-slate-11">
-                {{ t(`ACCESS_PROFILES.GROUPS.${entry.group.toUpperCase()}`) }}
-              </h3>
-              <div
-                class="flex flex-col divide-y divide-n-weak border border-n-weak rounded-xl"
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex flex-col gap-1">
+              <h2 class="text-base font-semibold text-n-slate-12">
+                {{
+                  isNew
+                    ? t('ACCESS_PROFILES.EDITOR.NEW_TITLE')
+                    : selectedProfile?.name || roleLabel(selection.role)
+                }}
+              </h2>
+              <p
+                v-if="selection.kind === 'base'"
+                class="text-sm text-n-slate-11"
               >
-                <label
-                  v-for="capability in entry.capabilities"
-                  :key="capability.key"
-                  class="flex items-start gap-3 px-4 py-3"
-                >
-                  <Checkbox
-                    v-model="form.values[capability.key]"
-                    class="mt-0.5"
-                    :disabled="isReadOnly || blockedBy(capability).length > 0"
-                  />
-                  <span class="flex flex-col gap-0.5">
-                    <span class="text-sm text-n-slate-12">
-                      {{ capabilityLabel(capability.key) }}
-                    </span>
-                    <span
-                      v-if="blockedBy(capability).length"
-                      class="text-xs text-n-slate-11"
-                    >
-                      {{ requirementsMessage(capability) }}
-                    </span>
-                  </span>
-                </label>
-              </div>
+                {{ t('ACCESS_PROFILES.EDITOR.BASE_HINT') }}
+              </p>
+              <p v-else-if="isReadOnly" class="text-sm text-n-slate-11">
+                {{ t('ACCESS_PROFILES.EDITOR.OWN_PROFILE') }}
+              </p>
             </div>
-
-            <div v-if="!isReadOnly" class="flex justify-end">
+            <div v-if="!isNew" class="flex gap-2 shrink-0">
               <Button
-                :label="t('ACCESS_PROFILES.EDITOR.SAVE')"
-                :disabled="!form.name.trim() || uiFlags.isSaving"
-                :is-loading="uiFlags.isSaving"
-                @click="save"
+                :label="t('ACCESS_PROFILES.EDITOR.DUPLICATE')"
+                icon="i-lucide-copy"
+                size="sm"
+                slate
+                faded
+                @click="duplicate"
+              />
+              <Button
+                v-if="selectedProfile && !isReadOnly"
+                :label="t('ACCESS_PROFILES.DELETE.BUTTON')"
+                icon="i-lucide-trash-2"
+                size="sm"
+                ruby
+                faded
+                @click="showDeletePopup = true"
               />
             </div>
-          </template>
+          </div>
+
+          <div
+            v-if="selection.kind !== 'base'"
+            class="grid grid-cols-1 md:grid-cols-2 gap-4"
+          >
+            <Input
+              v-model="form.name"
+              :label="t('ACCESS_PROFILES.EDITOR.NAME')"
+              :placeholder="t('ACCESS_PROFILES.EDITOR.NAME_PLACEHOLDER')"
+              :disabled="isReadOnly"
+            />
+            <label class="flex flex-col gap-1 text-sm text-n-slate-12">
+              {{ t('ACCESS_PROFILES.EDITOR.BASE_ROLE') }}
+              <select
+                :value="form.base_role"
+                :disabled="!isNew"
+                class="!mb-0"
+                @change="changeBaseRole($event.target.value)"
+              >
+                <option v-for="role in BASE_ROLES" :key="role" :value="role">
+                  {{ roleLabel(role) }}
+                </option>
+              </select>
+            </label>
+            <TextArea
+              v-model="form.description"
+              class="md:col-span-2"
+              :label="t('ACCESS_PROFILES.EDITOR.DESCRIPTION')"
+              :disabled="isReadOnly"
+            />
+          </div>
+
+          <div
+            v-for="entry in groups"
+            :key="entry.group"
+            class="flex flex-col gap-2"
+          >
+            <h3 class="text-xs font-semibold uppercase text-n-slate-11">
+              {{ t(`ACCESS_PROFILES.GROUPS.${entry.group.toUpperCase()}`) }}
+            </h3>
+            <div
+              class="flex flex-col divide-y divide-n-weak border border-n-weak rounded-xl"
+            >
+              <label
+                v-for="capability in entry.capabilities"
+                :key="capability.key"
+                class="flex items-start gap-3 px-4 py-3"
+              >
+                <Checkbox
+                  v-model="form.values[capability.key]"
+                  class="mt-0.5"
+                  :disabled="isReadOnly || blockedBy(capability).length > 0"
+                />
+                <span class="flex flex-col gap-0.5">
+                  <span class="text-sm text-n-slate-12">
+                    {{ capabilityLabel(capability.key) }}
+                  </span>
+                  <span
+                    v-if="blockedBy(capability).length"
+                    class="text-xs text-n-slate-11"
+                  >
+                    {{ requirementsMessage(capability) }}
+                  </span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div v-if="!isReadOnly" class="flex justify-end">
+            <Button
+              :label="t('ACCESS_PROFILES.EDITOR.SAVE')"
+              :disabled="!form.name.trim() || uiFlags.isSaving"
+              :is-loading="uiFlags.isSaving"
+              @click="save"
+            />
+          </div>
         </section>
       </div>
     </template>

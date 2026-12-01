@@ -8,7 +8,6 @@
     "NEW": "New profile",
     "COPY_NAME": "{name} (copy)",
     "ROLES": {
-      "ADMINISTRATOR": "Administrator",
       "MANAGER": "Manager",
       "AGENT": "Agent"
     },
@@ -19,7 +18,6 @@
       "MEMBERS": "no members | 1 member | {n} members"
     },
     "EDITOR": {
-      "ADMINISTRATOR": "Administrators have full access to the account. This profile can't be changed or given to anyone.",
       "BASE_HINT": "Base profiles are fixed: they are what members without a profile get. Duplicate one to create a new profile.",
       "OWN_PROFILE": "This is your own access profile, so you can't change it.",
       "NEW_TITLE": "New access profile",
