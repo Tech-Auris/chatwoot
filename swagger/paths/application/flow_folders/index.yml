@@ -1,0 +1,23 @@
+tags:
+- Flows
+operationId: list-flow-folders
+summary: Listar pastas
+description: Só Administrador e Gerente, em contas com o Flow builder ligado.
+security:
+- userApiKey: []
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            payload:
+              type: array
+              items:
+                $ref: '#/components/schemas/flow_folder'
+  '401':
+    description: Token inválido ou papel sem permissão
+  '403':
+    description: Flow builder não está ligado na conta

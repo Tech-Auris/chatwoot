@@ -8877,6 +8877,363 @@
             }
           }
         }
+      },
+      "flow": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "description": "Só `active` e `testing` rodam. Em `testing`, os gatilhos só disparam para contatos ou conversas com a etiqueta `teste-fluxo`.",
+            "enum": [
+              "draft",
+              "active",
+              "paused",
+              "testing"
+            ]
+          },
+          "folder_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "trigger": {
+            "type": "object",
+            "description": "Gatilho do rascunho. `type`: conversation_started, keyword, event, pipeline_stage, scheduled, webhook ou manual."
+          },
+          "settings": {
+            "type": "object",
+            "description": "Configurações do fluxo (mensagem de resposta inválida, tentativas, sem resposta, palavras de parada)."
+          },
+          "published_version": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  },
+                  "number": {
+                    "type": "integer"
+                  },
+                  "published_at": {
+                    "type": "integer",
+                    "description": "Unix timestamp"
+                  }
+                }
+              }
+            ]
+          },
+          "has_unpublished_changes": {
+            "type": "boolean"
+          },
+          "lock_version": {
+            "type": "integer",
+            "description": "Envie junto do `draft_graph` para não sobrescrever a edição de outra pessoa."
+          },
+          "nodes_count": {
+            "type": "integer"
+          },
+          "executions_in_progress_count": {
+            "type": "integer"
+          },
+          "executions_with_secretary_count": {
+            "type": "integer"
+          },
+          "webhook_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "URL do webhook de entrada, quando o gatilho é `webhook`. Contém o token: trate como senha."
+          },
+          "created_by": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "updated_by": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "activated_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "archived_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "integer"
+          },
+          "draft_graph": {
+            "type": "object",
+            "description": "Blocos e ligações do rascunho. Só vem na resposta de um fluxo individual. Cabeçalhos secretos aparecem mascarados."
+          }
+        }
+      },
+      "flow_execution": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "flow_id": {
+            "type": "integer"
+          },
+          "flow_name": {
+            "type": "string"
+          },
+          "flow_version_number": {
+            "type": "integer"
+          },
+          "test": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "waiting",
+              "executing",
+              "completed",
+              "stopped",
+              "failed"
+            ]
+          },
+          "waiting_for": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "O que a execução espera (por exemplo `secretary`)."
+          },
+          "takeover": {
+            "type": "boolean",
+            "description": "A execução assumiu a conversa (IA desligada)."
+          },
+          "current_node": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "next_on_transfer": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "due_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "started_by": {
+            "type": "string",
+            "description": "`trigger`, `manual` ou `test`, entre outros."
+          },
+          "ended_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Por que terminou (por exemplo `stopped_manually`, `flow_stopped`, `expired`, `busy`, `error`, `loop_limit`)."
+          },
+          "started_at": {
+            "type": "integer"
+          },
+          "ended_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      },
+      "flow_execution_row": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/flow_execution"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "contact": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "conversation_display_id": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "flow_execution_event": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "node_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "node_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "type": "object"
+          },
+          "created_at": {
+            "type": "integer"
+          }
+        }
+      },
+      "flow_folder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parent_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "integer"
+          }
+        }
       }
     },
     "parameters": {
@@ -9232,6 +9589,7 @@
         "Webhooks",
         "Automation Rule",
         "Help Center",
+        "Flows",
         "Internal Chat Categories",
         "Internal Chat Channels",
         "Internal Chat Channel Members",

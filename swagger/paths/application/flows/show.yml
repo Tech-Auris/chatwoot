@@ -1,0 +1,20 @@
+tags:
+- Flows
+operationId: get-flow
+summary: Ver fluxo
+description: Um fluxo com o rascunho completo (`draft_graph`). Só Administrador e Gerente, em contas com o Flow builder ligado.
+security:
+- userApiKey: []
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/flow'
+  '401':
+    description: Token inválido ou papel sem permissão
+  '403':
+    description: Flow builder não está ligado na conta
+  '404':
+    description: Não encontrado
