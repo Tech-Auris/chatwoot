@@ -794,5 +794,13 @@ describe Conversations::FilterService do
       result = service.perform
       expect(result[:conversations].count).to eq 1
     end
+
+    it 'keeps an agent on their own conversations when the account hides the unassigned tab' do
+      mine = create(:conversation, account: account, inbox: inbox_1, assignee: user_1)
+      account.update!(hide_agent_unassigned_tab: true)
+
+      expect(filter_service.new(params, user_1, account).perform[:conversations]).to contain_exactly(mine)
+      expect(filter_service.new(params, admin, account).perform[:conversations].count).to eq 3
+    end
   end
 end

@@ -174,6 +174,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_180000) do
     t.string "name_owner"
     t.string "phone_contact"
     t.string "email_contact"
+    t.bigint "feature_flags_ext_1", default: 0, null: false
     t.boolean "reopen_hands_to_ai", default: false, null: false
     t.index ["erp_source_id"], name: "index_accounts_on_erp_source_id"
     t.index ["status"], name: "index_accounts_on_status"
@@ -344,6 +345,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_180000) do
     t.datetime "attended_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "expected_amount_cents"
+    t.integer "realized_amount_cents"
+    t.boolean "realized_amount_manual", default: false, null: false
     t.index ["account_id", "erp_source_id", "external_id"], name: "index_appointments_on_account_source_external", unique: true
     t.index ["account_id", "scheduled_for"], name: "index_appointments_on_account_id_and_scheduled_for"
     t.index ["contact_id"], name: "index_appointments_on_contact_id"
@@ -488,6 +492,26 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_180000) do
     t.index ["config_key"], name: "index_auris_configs_on_config_key", unique: true
   end
 
+  create_table "automation_rule_pending_executions", force: :cascade do |t|
+    t.bigint "automation_rule_id", null: false
+    t.bigint "conversation_id", null: false
+    t.bigint "account_id", null: false
+    t.bigint "message_id"
+    t.datetime "due_at", null: false
+    t.string "episode_key", null: false
+    t.integer "status", default: 0, null: false
+    t.string "skip_reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "activity_seen_at"
+    t.index ["account_id"], name: "index_automation_rule_pending_executions_on_account_id"
+    t.index ["automation_rule_id", "conversation_id", "episode_key"], name: "uniq_automation_pending_execution_episode", unique: true
+    t.index ["automation_rule_id"], name: "index_automation_rule_pending_executions_on_automation_rule_id"
+    t.index ["conversation_id"], name: "index_automation_rule_pending_executions_on_conversation_id"
+    t.index ["status", "due_at"], name: "index_automation_rule_pending_executions_on_status_and_due_at"
+    t.index ["status", "updated_at"], name: "index_automation_pending_executions_on_status_and_updated_at"
+  end
+
   create_table "automation_rules", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.string "name", null: false
@@ -498,6 +522,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_180000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "active", default: true, null: false
+    t.integer "execution_delay"
+    t.string "execution_delay_trigger"
     t.index ["account_id"], name: "index_automation_rules_on_account_id"
   end
 
@@ -1006,6 +1032,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_180000) do
     t.boolean "ai_enabled", default: true, null: false
     t.string "origem"
     t.bigint "loss_reason_id"
+    t.datetime "status_changed_at"
     t.index ["account_id", "display_id"], name: "index_conversations_on_account_id_and_display_id", unique: true
     t.index ["account_id", "funnel_stage_id"], name: "index_conversations_on_account_id_and_funnel_stage_id"
     t.index ["account_id", "group_type"], name: "index_conversations_on_account_id_and_group_type"
@@ -1239,7 +1266,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_180000) do
     t.bigint "user_id"
     t.datetime "created_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
     t.bigint "loss_reason_id"
+    t.bigint "appointment_id"
     t.index ["account_id", "conversation_id", "created_at"], name: "index_funnel_stage_changes_on_account_conv_created"
+    t.index ["appointment_id"], name: "index_funnel_stage_changes_on_appointment_id", where: "(appointment_id IS NOT NULL)"
     t.index ["contact_id"], name: "index_funnel_stage_changes_on_contact_id"
     t.index ["conversation_id"], name: "index_funnel_stage_changes_on_conversation_id"
     t.index ["loss_reason_id"], name: "index_funnel_stage_changes_on_loss_reason_id"

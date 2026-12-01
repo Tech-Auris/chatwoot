@@ -1,13 +1,19 @@
 class ActivityLogPolicy < ApplicationPolicy
   def index?
-    @account_user.administrator?
+    admin_or_manager?
   end
 
   def show?
-    @account_user.administrator?
+    admin_or_manager?
   end
 
   def export?
-    @account_user.administrator?
+    admin_or_manager?
+  end
+
+  private
+
+  def admin_or_manager?
+    @account_user.administrator? || @account_user.manager?
   end
 end

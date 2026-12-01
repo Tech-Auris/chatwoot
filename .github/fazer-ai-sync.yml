@@ -16,6 +16,8 @@ prs:
   # Trazidos antes deste controle
   343: { status: trazido, nota: "já no develop antes deste controle" }
   346: { status: trazido, nota: "já no develop antes deste controle" }
+  279: { status: trazido, auris_pr: 1036, nota: "perdido no merge eaefb5800; reaplicado" }
+  306: { status: trazido, auris_pr: 1036, nota: "perdido no merge eaefb5800; reaplicado" }
 
   # Fase 1, épico atendimento (ClickUp 17th71zb4g5)
   352: { status: trazido, auris_pr: 978 }
@@ -23,6 +25,7 @@ prs:
   446: { status: trazido, auris_pr: 980 }
   828: { status: trazido, auris_pr: 982 }
   849: { status: trazido, auris_pr: 983, nota: "reimplementado sobre o status IA, sem agent bot" }
+  335: { status: trazido, auris_pr: 1035, nota: "adaptado: chave em Configurações > Conta (não Super Admin); gerente também mantém" }
 
   # Fase 1, épico automações (ClickUp 17th71zb4g6)
   472: { status: trazido, auris_pr: 984 }
@@ -44,6 +47,7 @@ prs:
   591: { status: trazido, auris_pr: 996 }
   602: { status: trazido, auris_pr: 996, parcial: true, nota: "só ApiError e credentials_refused?" }
   394: { status: trazido, auris_pr: 997, nota: "adaptado para Baileys; baileys-api PR 11 + release v3.8.1-auris.1.10" }
+  501: { status: trazido, auris_pr: 1034, nota: "adaptado; a segunda chance vale também para as condições de funil e motivo de perda" }
 
 # Syncs do Chatwoot oficial que a fazer.ai mergeou. Ficam pendentes até a decisão
 # de mergear a versão inteira; os PRs do oficial já portados ficam anotados.

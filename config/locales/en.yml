@@ -129,6 +129,7 @@ en:
       terms_required: Accept the term to turn on the AI assistant (MCP)
       oauth_not_allowed: The AI assistant (MCP) is only for administrators and managers of an account where it is turned on, or for Auris super admins
     account:
+      average_ticket_required: must be greater than zero to calculate revenue and ROAS
       follow_up:
         invalid_steps: must have up to %{max} follow-ups, each a whole number of minutes greater than zero
         invalid_wait_minutes: must have a waiting time in whole minutes greater than zero

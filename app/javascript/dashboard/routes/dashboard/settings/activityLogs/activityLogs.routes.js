@@ -13,7 +13,7 @@ export default {
           path: '',
           name: 'activity_logs_index',
           meta: {
-            permissions: ['administrator'],
+            permissions: ['administrator', 'manager'],
           },
           component: Index,
         },

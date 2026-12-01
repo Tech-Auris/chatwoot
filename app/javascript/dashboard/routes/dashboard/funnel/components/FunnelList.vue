@@ -4,12 +4,13 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useStoreGetters } from 'dashboard/composables/store';
 import AiStatusBadge from 'dashboard/components-next/Conversation/AiStatusBadge.vue';
-import { formatCurrency } from '../funnelFormatters';
+import { formatCurrency, stageSummaryLabel } from '../funnelFormatters';
 
 const props = defineProps({
   stages: { type: Array, required: true },
   conversationsByStage: { type: Object, required: true },
-  averageTicket: { type: Number, default: 0 },
+  // The account calculates revenue: each row shows its value (Funnel::CardValue).
+  showValues: { type: Boolean, default: false },
   locale: { type: String, default: 'en' },
 });
 
@@ -31,26 +32,28 @@ const orderedStages = computed(() =>
 
 const cardsFor = stage => props.conversationsByStage[stage.name] || [];
 
-// Only prefix the summary with the projected sum when an average ticket
-// is actually configured — otherwise "R$ 0,00 · N conversas" reads as
-// broken data next to a stage that has real cards.
 const stageSummary = stage => {
   const count = stage.count || 0;
-  const countLabel = t('FUNNEL.STAGE.COUNT_LABEL', count, { count });
-  if (!props.averageTicket) return countLabel;
-  const sum = formatCurrency(count * props.averageTicket, props.locale);
-  return `${sum} · ${countLabel}`;
+  return stageSummaryLabel(
+    stage,
+    t('FUNNEL.STAGE.COUNT_LABEL', count, { count }),
+    props.locale
+  );
 };
 
-const hasAverageTicket = computed(() => Number(props.averageTicket) > 0);
-const ticketLabel = computed(() =>
-  formatCurrency(props.averageTicket, props.locale)
-);
-// The "Value" column disappears entirely when there's no ticket to show;
+const valueLabelFor = conversation => {
+  const value = conversation.value;
+  if (!value) return '';
+  const amount = formatCurrency(value.amount_cents / 100, props.locale);
+  return value.kind === 'estimated'
+    ? `${amount} ${t('FUNNEL.CARD.VALUE_ESTIMATED')}`
+    : amount;
+};
+// The "Value" column disappears when the account does not calculate revenue;
 // keep the empty-row colspan aligned with the visible column count so the
 // "no conversations" message stays centered instead of leaking outside
 // the table.
-const visibleColumnCount = computed(() => (hasAverageTicket.value ? 7 : 6));
+const visibleColumnCount = computed(() => (props.showValues ? 7 : 6));
 
 const elapsedLabelFor = conversation => {
   const createdAtSec = Number(conversation.created_at) || 0;
@@ -160,7 +163,7 @@ const goToContact = conversation => {
                   {{ t('FUNNEL.LIST.INBOX') }}
                 </th>
                 <th class="px-4 py-2 font-medium">{{ t('FUNNEL.LIST.AI') }}</th>
-                <th v-if="hasAverageTicket" class="px-4 py-2 font-medium">
+                <th v-if="showValues" class="px-4 py-2 font-medium">
                   {{ t('FUNNEL.LIST.VALUE') }}
                 </th>
                 <th class="px-4 py-2 font-medium">
@@ -192,8 +195,8 @@ const goToContact = conversation => {
                       :ai-enabled="conversation.ai_enabled !== false"
                     />
                   </td>
-                  <td v-if="hasAverageTicket" class="px-4 py-2 text-n-slate-12">
-                    {{ ticketLabel }}
+                  <td v-if="showValues" class="px-4 py-2 text-n-slate-12">
+                    {{ valueLabelFor(conversation) }}
                   </td>
                   <td class="px-4 py-2 text-n-slate-11">
                     {{ elapsedLabelFor(conversation) }}
