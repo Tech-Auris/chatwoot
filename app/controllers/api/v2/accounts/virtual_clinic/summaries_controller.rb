@@ -2,6 +2,8 @@
 # by default): daily, weekly, monthly, and at what hour. Only administrators
 # and managers: they have their numbers.
 class Api::V2::Accounts::VirtualClinic::SummariesController < Api::V1::Accounts::BaseController
+  include RequiresCapability
+  requires_capability 'module.virtual_clinic'
   before_action { authorize :virtual_clinic, :ai_team_manager? }
 
   def show

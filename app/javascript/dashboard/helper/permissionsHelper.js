@@ -1,3 +1,6 @@
+import wootConstants from 'dashboard/constants/globals';
+import { ASSIGNEE_TYPE_TAB_PERMISSIONS } from 'dashboard/constants/permissions';
+
 export const hasPermissions = (
   requiredPermissions = [],
   availablePermissions = []
@@ -16,6 +19,18 @@ export const getUserPermissions = (user, accountId) => {
   return currentAccount.permissions || [];
 };
 
+// Features this member may use (`FeatureAccess` on the server), kept apart from the native
+// `permissions` so that granting one never opens a native page.
+export const getFeatureAccess = (user, accountId) => {
+  const currentAccount = getCurrentAccount(user, accountId) || {};
+  return currentAccount.feature_access || [];
+};
+
+export const hasFeatureAccess = (user, accountId, capability) => {
+  if (!capability) return true;
+  return getFeatureAccess(user, accountId).includes(capability);
+};
+
 export const getUserRole = (user, accountId) => {
   const currentAccount = getCurrentAccount(user, accountId) || {};
   if (currentAccount.custom_role_id) {
@@ -23,6 +38,40 @@ export const getUserRole = (user, accountId) => {
   }
 
   return currentAccount.role || 'agent';
+};
+
+/**
+ * Resolves which conversation assignee tabs (Mine/Unassigned/All) a user may
+ * see from their `feature_access` (FeatureAccess on the server): "Unassigned"
+ * needs `conversations.view_unassigned` and "All" needs
+ * `conversations.view_others`. The conversation lists enforce the same rules
+ * on the server (Conversations::Visibility).
+ *
+ * Mention/Participating views only list conversations the user is already part
+ * of, so every tab stays there.
+ *
+ * @param {Object} params
+ * @param {String} params.conversationType - Current view type (mention/participating/...).
+ * @param {Array} [params.featureAccess] - Capabilities granted on the account.
+ * @returns {Object} The visible subset of ASSIGNEE_TYPE_TAB_PERMISSIONS.
+ */
+export const getVisibleAssigneeTabPermissions = ({
+  conversationType,
+  featureAccess = [],
+} = {}) => {
+  const { MENTION, PARTICIPATING } = wootConstants.CONVERSATION_TYPE;
+  if ([MENTION, PARTICIPATING].includes(conversationType)) {
+    return ASSIGNEE_TYPE_TAB_PERMISSIONS;
+  }
+
+  const { unassigned, all, ...rest } = ASSIGNEE_TYPE_TAB_PERMISSIONS;
+  return {
+    ...rest,
+    ...(featureAccess.includes('conversations.view_unassigned')
+      ? { unassigned }
+      : {}),
+    ...(featureAccess.includes('conversations.view_others') ? { all } : {}),
+  };
 };
 
 /**

@@ -18,6 +18,7 @@
 #  priority               :integer
 #  snoozed_until          :datetime
 #  status                 :integer          default("open"), not null
+#  status_changed_at      :datetime
 #  summary                :text
 #  uuid                   :uuid             not null
 #  waiting_since          :datetime
@@ -151,8 +152,10 @@ class Conversation < ApplicationRecord
   # The most recent FUP, behind the badge on the funnel card and the header.
   has_one :latest_follow_up, -> { order(created_at: :desc, id: :desc) }, class_name: 'FollowUp', inverse_of: :conversation # rubocop:disable Rails/HasManyOrHasOneDependent
   has_many :recurring_scheduled_messages, dependent: :destroy
+  has_many :automation_rule_pending_executions, dependent: :delete_all
 
   before_save :ensure_snooze_until_reset
+  before_save :set_status_changed_at
   before_create :determine_conversation_status
   before_create :ensure_waiting_since
 
@@ -284,13 +287,15 @@ class Conversation < ApplicationRecord
     # `#>>'{}'` unwraps the legacy double-encoded `content_attributes` json
     # (Rails' `store coder: JSON` on the Message model) before jsonb traversal.
     # Same pattern as Message.hide_removed_reactions.
-    messages.incoming
+    messages.where(account_id: account_id).incoming
             .where("((content_attributes#>>'{}')::jsonb -> 'referral' ->> 'ctwa_clid') <> ''")
             .maximum(:created_at)
   end
 
   def last_inbound_reply_at
-    messages.incoming.where(private: false).maximum(:created_at)
+    # `account_id` lets the lookup stop at the end of the conversation/account/type index range
+    # instead of reading every message of the conversation.
+    messages.where(account_id: account_id).incoming.where(private: false).maximum(:created_at)
   end
 
   public
@@ -474,6 +479,10 @@ class Conversation < ApplicationRecord
 
   def ensure_snooze_until_reset
     self.snoozed_until = nil unless snoozed?
+  end
+
+  def set_status_changed_at
+    self.status_changed_at = Time.current if new_record? || status_changed?
   end
 
   def ensure_waiting_since

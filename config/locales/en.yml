@@ -125,10 +125,14 @@ en:
   errors:
     agents:
       password_not_editable: This user's password can't be changed here
+    access_profiles:
+      own_profile: You can't change your own access profile
+      not_assignable: This access profile can't be given to this member
     mcp:
       terms_required: Accept the term to turn on the AI assistant (MCP)
       oauth_not_allowed: The AI assistant (MCP) is only for administrators and managers of an account where it is turned on, or for Auris super admins
     account:
+      average_ticket_required: must be greater than zero to calculate revenue and ROAS
       follow_up:
         invalid_steps: must have up to %{max} follow-ups, each a whole number of minutes greater than zero
         invalid_wait_minutes: must have a waiting time in whole minutes greater than zero
@@ -187,6 +191,7 @@ en:
       data_type:
         invalid: Invalid data type
     contacts:
+      pii_protected: Your access profile does not show the patient's data, so it can't be changed or sent from here
       import:
         failed: File is blank
       export:
@@ -274,6 +279,10 @@ en:
       feature_unavailable: MFA feature is not available. Please configure encryption keys.
       challenge_expired: The verification step expired. Sign in again.
       too_many_attempts: Too many wrong codes. Sign in again in 15 minutes.
+      setup_overdue: 'Two-factor authentication is mandatory for administrators and the setup deadline has passed. Ask the Auris team to reopen your access.'
+      setup_pending: 'Two-factor authentication is mandatory for your account. Set it up by %{date}, or you will not be able to sign in.'
+      required_for_role: 'Two-factor authentication is mandatory for administrators and cannot be disabled'
+      grace_extended: 'New 7-day window to set up MFA'
     topup:
       credits_required: Credits amount is required
       invalid_credits: Invalid credits amount

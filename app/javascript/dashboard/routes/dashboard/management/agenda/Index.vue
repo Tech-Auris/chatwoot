@@ -18,7 +18,7 @@ import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import AgendaGrid from './components/AgendaGrid.vue';
 import AppointmentDialog from './components/AppointmentDialog.vue';
 
-// ERP → Agenda: the clinic's agenda read live from its ERP or calendar, by day
+// Gestão → Agenda: the clinic's agenda read live from its ERP or calendar, by day
 // (a column per professional) or by week (a column per day). Read only.
 const { t } = useI18n();
 const { currentAccount } = useAccount();

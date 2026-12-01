@@ -4,6 +4,7 @@ import { useAccount } from 'dashboard/composables/useAccount';
 import { useConfig } from 'dashboard/composables/useConfig';
 import {
   getUserPermissions,
+  hasFeatureAccess,
   hasPermissions,
 } from 'dashboard/helper/permissionsHelper';
 import { PREMIUM_FEATURES } from 'dashboard/featureFlags';
@@ -35,6 +36,9 @@ export function usePolicy() {
     const userPermissions = getUserPermissionsForAccount();
     return hasPermissions(requiredPermissions, userPermissions);
   };
+
+  const checkFeatureAccess = capability =>
+    hasFeatureAccess(user.value, accountId.value, capability);
 
   const checkInstallationType = config => {
     if (Array.isArray(config) && config.length > 0) {
@@ -128,6 +132,7 @@ export function usePolicy() {
 
   return {
     checkPermissions,
+    checkFeatureAccess,
     shouldShowPaywall,
     isFeatureFlagEnabled,
     shouldShow,

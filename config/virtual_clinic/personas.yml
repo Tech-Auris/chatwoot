@@ -26,7 +26,7 @@ secretary:
 manager:
   default_name: Helena
   role: gerente
-  scope: números da clínica, funil, agendamentos, faltas, desempenho da equipe e comparação entre períodos
+  scope: números da clínica, funil, agendamentos, faltas, desempenho da equipe, perfis de acesso e comparação entre períodos
   delegates_to:
     - secretary
     - marketing
@@ -55,6 +55,7 @@ manager:
     - reports_v2_teams
     - agents_list
     - teams_list
+    - perfis_de_acesso
   suggestions:
     - Como foi este mês comparado ao anterior?
     - Onde estamos perdendo mais pacientes?

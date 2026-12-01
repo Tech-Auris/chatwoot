@@ -90,6 +90,12 @@ describe SearchService do
         expect(search.perform[:messages].map(&:id)).to eq([message2.id, message.id])
       end
 
+      it 'does not search messages for a term shorter than 3 characters' do
+        search = described_class.new(current_user: user, current_account: account, params: { q: 'Ha' }, search_type: 'Message')
+
+        expect(search.perform[:messages]).to be_empty
+      end
+
       context 'with feature flag for search type' do
         let(:params) { { q: 'Harry' } }
         let(:search_type) { 'Message' }

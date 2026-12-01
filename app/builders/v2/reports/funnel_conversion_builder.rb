@@ -471,8 +471,8 @@ class V2::Reports::FunnelConversionBuilder
     scope.group(:source_id).sum(:amount_cents)
   end
 
-  def average_ticket_cents
-    (account.average_ticket.to_f * 100).round
+  def attendance_revenue
+    @attendance_revenue ||= Funnel::AttendanceRevenue.new(account: account, range: range).by_conversation
   end
 
   # Pulls one row per (stage change × conversation) that carries an ad tag on
@@ -534,7 +534,7 @@ class V2::Reports::FunnelConversionBuilder
     leads = entry[:lead_ids].size
     attendance_count = entry[:bucket_ids][:attendance].size
     spend_cents = spend_by_ad[entry[:source_id]] || 0
-    revenue_cents = attendance_count * average_ticket_cents
+    revenue_cents = entry[:bucket_ids][:attendance].sum { |conversation_id| attendance_revenue[conversation_id] || 0 }
     {
       kind: 'ad',
       source_id: entry[:source_id],

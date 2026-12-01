@@ -33,6 +33,7 @@ class AccountUser < ApplicationRecord
   belongs_to :account
   belongs_to :user
   belongs_to :inviter, class_name: 'User', optional: true
+  belongs_to :access_profile, optional: true
 
   enum role: { agent: 0, administrator: 1, manager: 2 }
   scope :reportable, -> { where.not(role: :administrator).or(where(user_id: Conversation.ai_user_id)) }
@@ -42,8 +43,10 @@ class AccountUser < ApplicationRecord
   accepts_nested_attributes_for :account
 
   after_create_commit :notify_creation, :create_notification_setting, :add_to_public_internal_chat_channels
+  before_save :drop_access_profile_of_other_role, if: :will_save_change_to_role?
   after_destroy :notify_deletion, :remove_user_from_account
   after_save :update_presence_in_redis, if: :saved_change_to_availability?
+  after_update_commit :notify_feature_access_changed, if: -> { saved_change_to_role? || saved_change_to_access_profile_id? }
 
   validates :user_id, uniqueness: { scope: :account_id }
 
@@ -65,6 +68,11 @@ class AccountUser < ApplicationRecord
     ['agent']
   end
 
+  # Tells the member's open tabs to read what they may use again (FeatureAccess).
+  def notify_feature_access_changed
+    ActionCableBroadcastJob.perform_later([user.pubsub_token], 'feature_access.changed', { account_id: account_id })
+  end
+
   def push_event_data
     {
       id: id,
@@ -82,6 +90,12 @@ class AccountUser < ApplicationRecord
 
   def notify_deletion
     Rails.configuration.dispatcher.dispatch(AGENT_REMOVED, Time.zone.now, account: account)
+  end
+
+  # A profile only applies to its base role: changing the role brings the member back to the
+  # default of the new role. Administrators never carry a profile.
+  def drop_access_profile_of_other_role
+    self.access_profile_id = nil if access_profile && access_profile.base_role != role
   end
 
   def update_presence_in_redis

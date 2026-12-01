@@ -16,6 +16,7 @@ import SecretaryVersion from './components/SecretaryVersion.vue';
 import BuildInfo from './components/BuildInfo.vue';
 import AccountDelete from './components/AccountDelete.vue';
 import AudioTranscription from './components/AudioTranscription.vue';
+import AgentMessageDeletion from './components/AgentMessageDeletion.vue';
 import SectionLayout from './components/SectionLayout.vue';
 
 export default {
@@ -27,6 +28,7 @@ export default {
     BuildInfo,
     AccountDelete,
     AudioTranscription,
+    AgentMessageDeletion,
     SectionLayout,
     WithLabel,
     NextInput,
@@ -240,6 +242,7 @@ export default {
       <woot-loading-state v-if="uiFlags.isFetchingItem" />
     </div>
     <AudioTranscription v-if="showAudioTranscriptionConfig" />
+    <AgentMessageDeletion v-if="!uiFlags.isFetchingItem" />
     <AccountId />
     <SecretaryVersion />
     <div v-if="!uiFlags.isFetchingItem && isOnChatwootCloud">

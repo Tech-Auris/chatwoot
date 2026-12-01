@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useRouter, useRoute } from 'vue-router';
 import { parseBoolean } from '@chatwoot/utils';
 import mfaAPI from 'dashboard/api/mfa';
+import { useStore } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
 import MfaStatusCard from './MfaStatusCard.vue';
 import MfaSetupWizard from './MfaSetupWizard.vue';
@@ -11,6 +12,7 @@ import MfaManagementActions from './MfaManagementActions.vue';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 
 const { t } = useI18n();
+const store = useStore();
 const router = useRouter();
 const route = useRoute();
 
@@ -95,6 +97,8 @@ const completeMfaSetup = () => {
   mfaEnabled.value = true;
   backupCodesGenerated.value = true;
   showSetup.value = false;
+  // refreshes the pending-setup banner
+  store.dispatch('setUser');
   useAlert(t('MFA_SETTINGS.SETUP.SUCCESS'));
 };
 

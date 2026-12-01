@@ -342,6 +342,35 @@ RSpec.describe 'Conversation Messages API', type: :request do
       end
     end
 
+    context 'when the account blocks agent message deletion' do
+      let(:agent) { create(:user, account: account, role: :agent) }
+      let(:administrator) { create(:user, account: account, role: :administrator) }
+
+      before do
+        create(:inbox_member, inbox: conversation.inbox, user: agent)
+        account.update!(disable_agent_message_deletion: true)
+      end
+
+      it 'refuses the deletion for an agent and keeps the message' do
+        delete "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/messages/#{message.id}",
+               headers: agent.create_new_auth_token,
+               as: :json
+
+        expect(response).to have_http_status(:unauthorized)
+        expect(message.reload.deleted).to be_falsey
+        expect(Messages::DeleteOnChannelJob).not_to have_been_enqueued
+      end
+
+      it 'still lets an administrator delete' do
+        delete "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/messages/#{message.id}",
+               headers: administrator.create_new_auth_token,
+               as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(message.reload.deleted).to be true
+      end
+    end
+
     context 'when channel does not support delete_message' do
       let(:message_with_source) { create(:message, account: account, conversation: conversation, source_id: 'msg_123') }
       let(:agent) { create(:user, account: account, role: :agent) }
