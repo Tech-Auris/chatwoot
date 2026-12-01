@@ -1,0 +1,24 @@
+type: object
+properties:
+  access_profile:
+    type: object
+    properties:
+      name:
+        type: string
+        description: Único na conta, até 100 caracteres
+        maxLength: 100
+      description:
+        type: string
+      base_role:
+        type: string
+        enum:
+        - agent
+        - manager
+      permissions:
+        type: object
+        description: Capacidade → true/false. Valores iguais ao padrão da função não são guardados.
+    required:
+    - name
+    - base_role
+required:
+- access_profile
