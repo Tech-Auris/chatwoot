@@ -1,4 +1,6 @@
 class SearchService
+  MESSAGE_SEARCH_MIN_LENGTH = 3
+
   pattr_initialize [:current_user!, :current_account!, :params!, :search_type!]
 
   def account_user
@@ -47,6 +49,8 @@ class SearchService
   end
 
   def filter_messages
+    return current_account.messages.none.page(params[:page]).per(15) if message_query_too_short?
+
     @messages = if use_gin_search
                   filter_messages_with_gin
                 elsif should_run_advanced_search?
@@ -54,6 +58,11 @@ class SearchService
                 else
                   filter_messages_with_like
                 end
+  end
+
+  # A one or two character term matches almost every message, and no index can help an ILIKE on it.
+  def message_query_too_short?
+    search_query.present? && search_query.length < MESSAGE_SEARCH_MIN_LENGTH
   end
 
   def advanced_search_with_fallback

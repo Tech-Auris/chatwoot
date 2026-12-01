@@ -24,7 +24,7 @@ export function useHomeSections(fetchSection) {
   );
 
   // The last request of a section wins: a slow answer for the period picked
-  // before never overwrites the one picked last. A silent load (the minute
+  // before never overwrites the one picked last. A silent load (the periodic
   // refresh) shows no spinner, skips a section still loading and keeps the
   // numbers on a failure.
   const lastRequest = {};
