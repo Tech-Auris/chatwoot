@@ -15,15 +15,29 @@ class AutomationRuleListener < BaseListener
     process_conversation_event(event, 'conversation_resolved')
   end
 
-  # `funnel.updated` fires from Funnel::MoveConversationService whenever a
-  # conversation moves between funnel stages. Reuse the standard
-  # conversation-scoped pipeline so any condition (funnel_stage_id
-  # included) evaluates like it does on conversation_updated. A move writes
-  # only funnel_stage_id, which dispatches no conversation_updated, so it also
-  # arms the inactivity waits (a move made by a rule is armed on the way in).
+  # "Funil atualizado" covers every funnel: `funnel.updated` when a
+  # conversation moves on the Agendamento, `pipeline_entry.updated` when a
+  # contact enters or moves on a clinic pipeline. A stage condition checks where
+  # the contact is, not where it just went, so each move only runs the rules
+  # that watch the funnel that moved; a rule without a stage condition watches
+  # the Agendamento, as before.
   def funnel_updated(event)
-    process_conversation_event(event, 'funnel_updated')
-    arm_inactivity(event) unless performed_by_automation?(event)
+    conversation = event.data[:conversation]
+    cancel_scheduled_messages_off_stage(conversation.scheduled_messages)
+    run_funnel_rules(conversation, at: event.timestamp) { |rule| watches_agendamento?(rule) } unless performed_by_automation?(event)
+    # A move writes only funnel_stage_id and dispatches no conversation_updated, so it arms the inactivity waits here.
+    arm_inactivity(event)
+  end
+
+  # Clinic pipelines follow the contact, so the rules run on its latest
+  # conversation. A contact without one has nowhere to act.
+  def pipeline_entry_updated(event)
+    entry = event.data[:entry]
+    cancel_scheduled_messages_off_stage(ScheduledMessage.where(conversation: entry.contact.conversations))
+    conversation = entry.contact.conversations.order(last_activity_at: :desc, id: :desc).first
+    return if conversation.nil?
+
+    run_funnel_rules(conversation, at: event.timestamp) { |rule| watches_pipeline?(rule, entry.pipeline_id) }
   end
 
   def message_created(event)
@@ -99,6 +113,31 @@ class AutomationRuleListener < BaseListener
       AutomationRulePendingExecution.schedule(rule: rule, conversation: conversation, message: message, at: at)
     else
       ::AutomationRules::ActionService.new(rule, account, conversation).perform
+    end
+  end
+
+  def run_funnel_rules(conversation, at:, &)
+    current_account_rules('funnel_updated', conversation.account).select(&).each do |rule|
+      conditions_match = ::AutomationRules::ConditionsFilterService.new(rule, conversation).perform
+      execute_rule(rule, conversation.account, conversation, at: at) if conditions_match.present?
+    end
+  end
+
+  def watches_agendamento?(rule)
+    stage_keys = Array(rule.conditions).pluck('attribute_key') & %w[funnel_stage_id pipeline_stage_id]
+    stage_keys.empty? || stage_keys.include?('funnel_stage_id')
+  end
+
+  def watches_pipeline?(rule, pipeline_id)
+    stage_ids = rule.condition_stage_ids('pipeline_stage_id')
+    stage_ids.any? && PipelineStage.exists?(id: stage_ids, pipeline_id: pipeline_id)
+  end
+
+  # Messages an automation scheduled with "cancel if the contact leaves the
+  # stage" are canceled as soon as the contact moves off that stage.
+  def cancel_scheduled_messages_off_stage(scheduled_messages)
+    scheduled_messages.pending.where.not(watched_stage_id: nil).find_each do |scheduled_message|
+      scheduled_message.cancel_for_left_stage! if scheduled_message.left_watched_stage?
     end
   end
 

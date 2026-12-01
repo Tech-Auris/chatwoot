@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_29_120000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -175,6 +175,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
     t.string "phone_contact"
     t.string "email_contact"
     t.bigint "feature_flags_ext_1", default: 0, null: false
+    t.boolean "reopen_hands_to_ai", default: false, null: false
     t.index ["erp_source_id"], name: "index_accounts_on_erp_source_id"
     t.index ["status"], name: "index_accounts_on_status"
     t.index ["stripe_customer_id"], name: "index_accounts_on_stripe_customer_id", unique: true, where: "(stripe_customer_id IS NOT NULL)"
@@ -1378,6 +1379,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
     t.boolean "ai_schedule_enabled", default: false, null: false
     t.bigint "ai_schedule_team_id"
     t.boolean "ai_paused", default: false, null: false
+    t.boolean "drop_assignee_outside_team_on_reopen", default: false, null: false
     t.index ["account_id"], name: "index_inboxes_on_account_id"
     t.index ["ai_schedule_team_id"], name: "index_inboxes_on_ai_schedule_team_id"
     t.index ["channel_id", "channel_type"], name: "index_inboxes_on_channel_id_and_channel_type"
@@ -2129,13 +2131,15 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
 
   create_table "sales_discounts", force: :cascade do |t|
     t.string "name", null: false
-    t.decimal "percent", precision: 5, scale: 2, null: false
+    t.decimal "percent", precision: 5, scale: 2
     t.string "stripe_product_ids", default: [], null: false, array: true
     t.boolean "expires_with_reservation", default: false, null: false
     t.boolean "active", default: true, null: false
     t.integer "position", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "kind", default: "percent", null: false
+    t.integer "amount_cents"
   end
 
   create_table "sales_quote_events", force: :cascade do |t|
@@ -2239,6 +2243,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
     t.bigint "recurring_scheduled_message_id"
     t.boolean "hold_on_reply", default: false, null: false
     t.string "failure_reason"
+    t.boolean "marketing", default: false, null: false
+    t.string "watched_stage_type"
+    t.bigint "watched_stage_id"
     t.index ["account_id", "status"], name: "index_scheduled_messages_on_account_id_and_status"
     t.index ["account_id"], name: "index_scheduled_messages_on_account_id"
     t.index ["author_type", "author_id", "status"], name: "idx_on_author_type_author_id_status_6997d67ef6"
@@ -2315,7 +2322,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
     t.text "instrucao"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["account_id", "name"], name: "index_secretary_special_scenarios_on_account_id_and_name"
+    t.index "account_id, lower((name)::text)", name: "index_secretary_special_scenarios_on_account_id_and_lower_name", unique: true
   end
 
   create_table "secretary_versions", force: :cascade do |t|

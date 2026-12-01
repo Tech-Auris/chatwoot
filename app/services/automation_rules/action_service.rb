@@ -28,6 +28,15 @@ class AutomationRules::ActionService < ActionService
 
   private
 
+  # The stage of the rule's "Etapa do funil" condition the contact is on now.
+  def scheduled_message_watched_stage
+    pipeline_stage_ids = @rule.condition_stage_ids('pipeline_stage_id')
+    entry = @conversation.contact.pipeline_entries.open_entries.find_by(pipeline_stage_id: pipeline_stage_ids) if pipeline_stage_ids.any?
+    return entry.stage if entry
+
+    @conversation.funnel_stage if @rule.condition_stage_ids('funnel_stage_id').include?(@conversation.funnel_stage_id)
+  end
+
   def account_locale
     locale = @account&.locale.presence
     return I18n.default_locale unless locale
@@ -53,14 +62,20 @@ class AutomationRules::ActionService < ActionService
     WebhookJob.perform_later(webhook_url[0], payload)
   end
 
-  # `[text, template_params]`: the template is a fallback, sent only when
-  # WhatsApp Cloud would refuse the text (24h window closed).
+  # `[text, template_params, { marketing: true }]`: the template is a fallback,
+  # sent only when WhatsApp Cloud would refuse the text (24h window closed). A
+  # marketing message is not sent to a contact who opted out of marketing.
   def send_message(message)
     return if conversation_a_tweet?
+    return if marketing_option?(message[2]) && @conversation.contact.marketing_opt_out?
 
     params = { content: message[0], private: false, content_attributes: { automation_rule_id: @rule.id } }
     params[:template_params] = message[1] if message[1].present? && @conversation.requires_whatsapp_template?
     Messages::MessageBuilder.new(nil, @conversation, params).perform
+  end
+
+  def marketing_option?(options)
+    options.is_a?(Hash) && options.with_indifferent_access[:marketing].to_s == 'true'
   end
 
   def add_private_note(message)

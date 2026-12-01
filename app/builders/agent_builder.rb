@@ -9,7 +9,10 @@ class AgentBuilder
   # @param inviter [User] the user who is inviting the agent (Current.user in most cases).
   # @param availability [String] the availability status of the user, defaults to 'offline' if not provided.
   # @param auto_offline [Boolean] the auto offline status of the user.
-  pattr_initialize [:email, { name: '' }, :inviter, :account, { role: :agent }, { availability: :offline }, { auto_offline: false }]
+  # @param password [String] set by whoever creates the agent; the new user is confirmed right away.
+  #   Ignored when the email already belongs to a user, who keeps their own password.
+  pattr_initialize [:email, { name: '' }, :inviter, :account, { role: :agent }, { availability: :offline }, { auto_offline: false },
+                    :password]
 
   # Creates a user and account user in a transaction.
   # @return [User] the created user.
@@ -23,15 +26,21 @@ class AgentBuilder
 
   private
 
-  # Finds a user by email or creates a new one with a temporary password.
+  # Finds a user by email or creates a new one, with the given password or a temporary one.
   # @return [User] the found or created user.
   def find_or_create_user
     user = User.from_email(email)
     return user if user
 
     @name = email.split('@').first if @name.blank?
-    temp_password = "1!aA#{SecureRandom.alphanumeric(12)}"
-    User.create!(email: email, name: @name, password: temp_password, password_confirmation: temp_password)
+    user = User.new(email: email, name: @name, password: new_user_password, password_confirmation: new_user_password)
+    user.skip_confirmation! if password.present?
+    user.save!
+    user
+  end
+
+  def new_user_password
+    @new_user_password ||= password.presence || "1!aA#{SecureRandom.alphanumeric(12)}"
   end
 
   # Checks if the user needs confirmation.

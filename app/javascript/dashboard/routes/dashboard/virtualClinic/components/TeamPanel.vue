@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
 import PeopleList from './PeopleList.vue';
+import PersonaInfo from './PersonaInfo.vue';
 import { faceLines, formatReais, isFaded } from '../teamStatus';
 
 const props = defineProps({
@@ -22,6 +23,7 @@ const emit = defineEmits([
   'editAvatar',
   'editProfile',
   'memberSettings',
+  'ask',
 ]);
 const { t } = useI18n();
 const members = computed(() => props.aiTeam?.members || []);
@@ -128,7 +130,7 @@ const select = member => {
             {{ member.name.charAt(0) }}
           </span>
           <span class="flex flex-col min-w-0">
-            <span class="pr-12 text-sm font-medium text-n-slate-12">
+            <span class="pr-16 text-sm font-medium text-n-slate-12">
               {{ member.name }}
               <span
                 v-if="alertCounts[member.persona]"
@@ -162,6 +164,13 @@ const select = member => {
           </span>
         </button>
         <span class="absolute flex top-2 right-1">
+          <PersonaInfo
+            :member="member"
+            :team="members"
+            :chat-enabled="chatEnabled"
+            :chat-missing="aiTeam.chat_missing"
+            @ask="emit('ask', { persona: member.persona, question: $event })"
+          />
           <Button
             v-if="aiTeam.manages_team"
             icon="i-lucide-settings"

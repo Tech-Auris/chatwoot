@@ -246,6 +246,65 @@
       "WAIT": "Aguarde ser chamado pela sua senha",
       "HISTORY": "Histórico de chamadas",
       "TICKER": "Bem-vindo(a) à {clinic} · Aguarde ser chamado pela sua senha · Mantenha o celular no silencioso · Chegue 15 minutos antes da consulta"
+    },
+    "ABOUT": {
+      "TITLE": "Sobre {name}",
+      "OPEN": "Sobre {name}",
+      "DOES": "O que faz",
+      "ACCESS": "O que consulta",
+      "WHY": "Por quê",
+      "NO_ACCESS": "O que não vê",
+      "CAN_ASK": "Pode perguntar para: {names}",
+      "ASK": "Pergunte, por exemplo",
+      "FOOTER": "Só consulta dados, não envia mensagens nem altera nada. Responde a administradores e gerentes.",
+      "FOOTER_OFF": {
+        "MCP": "A conversa está desligada: ative o Assistente IA para conversar.",
+        "OPENAI_KEY": "A conversa está desligada: cadastre uma chave da OpenAI para conversar.",
+        "ROLE": "Só administradores e gerentes podem conversar com a equipe de IA."
+      },
+      "SECRETARY": {
+        "DOES": "Acompanha o atendimento do dia: quem está sendo atendido, quem espera resposta, follow-ups e o que foi passado para a equipe.",
+        "WHY": "É o que a secretária precisa para cuidar da fila de pacientes. Números de gestão ficam com {manager} e marketing com {marketing}.",
+        "NO_ACCESS": [
+          "campanhas e anúncios",
+          "funil e conversão",
+          "desempenho da equipe"
+        ],
+        "QUESTIONS": [
+          "Quem está esperando resposta há mais tempo?",
+          "Resume a conversa da Maria Souza.",
+          "Quais follow-ups saem hoje?",
+          "Quem você passou para um humano hoje?",
+          "Quais mensagens estão agendadas para hoje?"
+        ]
+      },
+      "MANAGER": {
+        "DOES": "Olha a clínica como um todo: leads, funil, agendamentos, faltas, equipe e comparação entre períodos.",
+        "WHY": "A gerência precisa da visão completa para decidir. Não conversa com pacientes nem mexe em nada.",
+        "NO_ACCESS": ["dados financeiros (até o ERP ter o financeiro)"],
+        "QUESTIONS": [
+          "Como foi este mês comparado ao anterior?",
+          "Onde estamos perdendo mais pacientes?",
+          "Quais atendentes converteram mais este mês?",
+          "Qual o horário de pico da clínica?",
+          "Qual nossa taxa de faltas?"
+        ]
+      },
+      "MARKETING": {
+        "DOES": "Acompanha campanhas de anúncios e de WhatsApp, templates, conversões do Pixel e públicos.",
+        "WHY": "Marketing tem dados próprios (investimento, custo por agendamento) que só fazem sentido juntos.",
+        "NO_ACCESS": [
+          "conversas dos pacientes",
+          "dados de contato dos pacientes"
+        ],
+        "QUESTIONS": [
+          "Qual campanha trouxe mais pacientes?",
+          "Quanto estou pagando por agendamento?",
+          "Como foi o último disparo?",
+          "Algum template foi rejeitado?",
+          "O Pixel está enviando as conversões?"
+        ]
+      }
     }
   }
 }

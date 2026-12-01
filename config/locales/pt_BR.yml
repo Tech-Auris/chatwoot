@@ -24,6 +24,8 @@ pt_BR:
     connecting: "Este número está reconectando."
   scheduled_messages:
     not_sent: 'A mensagem agendada não foi enviada: %{reason}'
+    left_stage: 'Cancelada: o contato saiu da etapa do funil antes do envio.'
+    marketing_opt_out: 'O contato pediu para não receber mensagens de marketing.'
   hello: 'Olá, mundo'
   activerecord:
     attributes:
@@ -55,6 +57,12 @@ pt_BR:
       operations_notification:
         one: 'notificação'
         other: 'Central de Notificações'
+    errors:
+      models:
+        secretary_special_scenario:
+          attributes:
+            name:
+              taken: 'já existe nesta conta: edite o cenário existente em vez de criar outro'
   # Administrate column/row labels on the super-admin index/show pages.
   helpers:
     label:
@@ -89,8 +97,11 @@ pt_BR:
     reset_password_saml_user: Esta conta usa autenticação SAML. A redefinição de senha não está disponível. Por favor, contate o administrador.
     login_saml_user: Esta conta usa autenticação SAML. Por favor, faça login através do provedor SAML da sua organização.
     saml_not_available: A autenticação SAML não está disponível nesta instalação.
+    mfa_sign_in_required: Sua conta exige autenticação em dois fatores. Entre para continuar.
     inbox_deletetion_response: Seu pedido de exclusão da caixa de entrada será processado dentro de algum tempo.
   errors:
+    agents:
+      password_not_editable: A senha deste usuário não pode ser alterada por aqui
     mcp:
       terms_required: Aceite o termo para ligar o assistente de IA (MCP)
       oauth_not_allowed: O assistente de IA (MCP) é só para administradores e gerentes de uma conta em que ele esteja ligado, ou para super admins da Auris
@@ -461,6 +472,9 @@ pt_BR:
         self_assigned: '%{user_name} atribuiu a si mesmo essa conversa'
         assigned: 'Atribuído a %{assignee_name} por %{user_name}'
         removed: 'Conversa desatribuída por %{user_name}'
+        removed_not_in_conversation_team: 'Conversa desatribuída de %{assignee_name} porque não é membro do time da conversa, %{team_name}'
+        handed_to_ai_on_reopen: 'Conversa devolvida à IA porque o paciente voltou a escrever'
+        handed_to_ai_on_reopen_from: 'Conversa devolvida à IA porque o paciente voltou a escrever (antes com %{assignee_name})'
       team:
         assigned: 'Atribuído a %{team_name} por %{user_name}'
         assigned_with_assignee: 'Atribuído a %{assignee_name} via %{team_name} por %{user_name}'

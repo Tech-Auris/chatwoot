@@ -9,6 +9,7 @@ import WootMessageEditor from 'dashboard/components/widgets/WootWriter/Editor.vu
 import DurationInput from 'dashboard/components-next/input/DurationInput.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import AutomationActionTemplateFallback from './AutomationActionTemplateFallback.vue';
+import AutomationActionToggle from './AutomationActionToggle.vue';
 import { DURATION_UNITS } from 'dashboard/components-next/input/constants';
 import { DEFAULT_SCHEDULED_MESSAGE_DELAY_MINUTES } from 'dashboard/routes/dashboard/settings/automation/constants.js';
 
@@ -55,6 +56,22 @@ const content = computed({
   },
   set: value => updateParams({ content: value }),
 });
+
+const marketing = computed({
+  get: () => !!normalizedParams.value.marketing,
+  set: value => updateParams({ marketing: value }),
+});
+
+const cancelOnStageExit = computed({
+  get: () => !!normalizedParams.value.cancel_on_stage_exit,
+  set: value => updateParams({ cancel_on_stage_exit: value }),
+});
+
+const hasStageCondition = computed(() =>
+  props.conditions.some(condition =>
+    ['funnel_stage_id', 'pipeline_stage_id'].includes(condition.attribute_key)
+  )
+);
 
 const delayMinutes = computed({
   get: () =>
@@ -223,6 +240,24 @@ const onTemplateChange = (value, message) => {
       :model-value="templateParams"
       :conditions="conditions"
       @update:model-value="onTemplateChange"
+    />
+
+    <AutomationActionToggle
+      v-model="marketing"
+      class="mt-2"
+      :label="$t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_MARKETING_LABEL')"
+      :description="$t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_MARKETING_HELP')"
+    />
+
+    <AutomationActionToggle
+      v-if="hasStageCondition"
+      v-model="cancelOnStageExit"
+      :label="
+        $t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_CANCEL_ON_STAGE_EXIT_LABEL')
+      "
+      :description="
+        $t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_CANCEL_ON_STAGE_EXIT_HELP')
+      "
     />
   </div>
 </template>

@@ -42,6 +42,10 @@ class V2::Reports::Home::MetricsBuilder
     send(ENTRY_SOURCES.fetch(metric))
   end
 
+  def first_responses
+    V2::Reports::Home::FirstResponses.new(scope: scope, period: period)
+  end
+
   private
 
   attr_reader :scope, :period
@@ -164,7 +168,7 @@ class V2::Reports::Home::MetricsBuilder
     ai = V2::Reports::Home::AiActivity.new(scope: scope, period: period)
     acted = counted(ai.acted_rows)
     {
-      response_time: ai.response_time,
+      response_time: first_responses.summary,
       ai_conversations: acted.merge(share: share(acted[:total], lead_count(period.range)),
                                     previous_share: share(acted[:previous], lead_count(period.previous))),
       handoff: ai.handoff
