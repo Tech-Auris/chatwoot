@@ -195,8 +195,7 @@ const canvasNodes = computed(() =>
       ...(isNote(node) && {
         width: node.data.width || STICKY_SIZE.width,
         height: node.data.height || STICKY_SIZE.height,
-        // Behind the blocks, but in front while selected so its sides and corners can be grabbed.
-        zIndex: node.id === editor.selectedNodeId.value ? 0 : NOTE_Z_INDEX,
+        zIndex: NOTE_Z_INDEX,
       }),
     })
   )

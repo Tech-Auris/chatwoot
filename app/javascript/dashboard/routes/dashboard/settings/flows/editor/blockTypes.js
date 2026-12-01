@@ -11,8 +11,9 @@ export const FIXED_NODE_IDS = ['start', 'settings'];
 export const MAX_NODES = 150;
 export const MAX_WAIT_MINUTES = 30 * 24 * 60;
 export const STICKY_SIZE = { width: 260, height: 180 };
-// Notes sit behind the blocks and the arrows (Vue Flow lifts a selected node by 1000).
-export const NOTE_Z_INDEX = -1000;
+// Notes always sit behind the blocks and the arrows, even selected: Vue Flow lifts a
+// selected node by 1000, which still leaves a note below everything else.
+export const NOTE_Z_INDEX = -2000;
 export const STICKY_COLORS = {
   amber: 'bg-n-amber-3 border-n-amber-6',
   blue: 'bg-n-blue-3 border-n-blue-6',
