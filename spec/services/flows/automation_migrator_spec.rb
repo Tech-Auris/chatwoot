@@ -25,6 +25,12 @@ RSpec.describe Flows::AutomationMigrator do
     expect(Flows::GraphValidator.new(flow).errors).to be_empty
   end
 
+  it "names the blocks in the account's language" do
+    account.update!(locale: 'pt_BR')
+    flow = Flow.find(described_class.new(account).perform[:migrated].first[:flow_id])
+    expect(flow.published_version.node('n_actions')['data']['name']).to eq(I18n.t('flows.migration.actions_name', locale: :pt_BR))
+  end
+
   it 'behaves like the rule did' do
     described_class.new(account).perform
     AutomationRules::ActionService.new(rule.reload, account, conversation).perform
@@ -48,6 +54,14 @@ RSpec.describe Flows::AutomationMigrator do
 
     expect(ai_seen_by_secretary).to be(false)
     expect(ActiveJob::Base.queue_adapter.enqueued_jobs.map { |job| job['job_class'] }).not_to include('Flows::RunJob')
+  end
+
+  it 'moves a rule once when two migrations of the account overlap' do
+    stale = AutomationRule.find(rule.id)
+    described_class.new(account).perform
+
+    expect(described_class.new(account).send(:migrate, stale)).to be_nil
+    expect(account.flows.count).to eq(1)
   end
 
   it 'leaves a flow that waits to the background' do

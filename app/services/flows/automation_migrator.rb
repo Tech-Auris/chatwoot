@@ -14,9 +14,17 @@ class Flows::AutomationMigrator
   end
 
   def perform
+    I18n.with_locale(@account.locale.presence || I18n.default_locale) { migrate_all }
+  end
+
+  private
+
+  def migrate_all
     report = { migrated: [], skipped: [] }
     @account.automation_rules.standalone.order(:id).find_each do |rule|
       flow = migrate(rule)
+      next if flow.nil?
+
       report[:migrated] << { rule_id: rule.id, flow_id: flow.id, name: flow.name }
     rescue StandardError => e
       report[:skipped] << { rule_id: rule.id, name: rule.name, reason: e.message.truncate(200) }
@@ -24,10 +32,13 @@ class Flows::AutomationMigrator
     report
   end
 
-  private
-
+  # The rule row is locked and re-read: two migrations of the same account can run at once (the flag
+  # turned on and a rule created right after, or two rules created in a row), and only one may move it.
   def migrate(rule)
     Flow.transaction do
+      rule.lock!
+      next if rule.flow_id.present?
+
       flow = @account.flows.create!(name: rule.name, description: rule.description, trigger: trigger(rule), draft_graph: graph(rule),
                                     created_by: @user, updated_by: @user)
       rule.files.each { |file| flow.files.attach(file.blob) }
