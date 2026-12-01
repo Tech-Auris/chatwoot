@@ -409,6 +409,14 @@ const assistantGraph = computed(() => ({
   edges: edges.value,
 }));
 
+// The OpenAI key may have been set up after the page loaded: re-read the account on open.
+const toggleAssistant = () => {
+  assistantOpen.value = !assistantOpen.value;
+  if (assistantOpen.value && !assistantAvailable.value) {
+    store.dispatch('accounts/get', { silent: true });
+  }
+};
+
 const applyAssistant = async ({ graph, trigger }) => {
   const positions = layoutGraph(graph.nodes, graph.edges);
   const laidOut = graph.nodes.map(node => ({
@@ -1022,7 +1030,7 @@ onBeforeUnmount(() => {
               icon="i-lucide-sparkles"
               data-test="assistant-toggle"
               :title="t('FLOW_EDITOR.ASSISTANT.OPEN')"
-              @click="assistantOpen = !assistantOpen"
+              @click="toggleAssistant"
             />
           </Panel>
         </VueFlow>
