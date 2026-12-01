@@ -10,7 +10,8 @@ module MfaTasks
     user.update!(
       otp_required_for_login: false,
       otp_secret: nil,
-      otp_backup_codes: nil
+      otp_backup_codes: nil,
+      mfa_required_since: nil
     )
   end
 
@@ -36,6 +37,12 @@ module MfaTasks
     puts "✓ MFA has been reset for #{count} user(s)"
   end
 
+  def self.extend_grace_period(args)
+    user = find_user_or_exit(args[:email])
+    Mfa::EnforcementService.new(user: user).restart_grace_period!
+    puts "✓ #{args[:email]} has #{Mfa::EnforcementService::GRACE_PERIOD.inspect} to set up MFA"
+  end
+
   def self.generate_backup_codes(args)
     user = find_user_or_exit(args[:email])
     abort "Error: MFA is not enabled for #{args[:email]}" unless user.otp_required_for_login?
@@ -56,6 +63,11 @@ namespace :mfa do
   desc 'Reset MFA for all users in the system'
   task reset_all: :environment do
     MfaTasks.reset_all
+  end
+
+  desc 'Give a user a new window to set up the mandatory MFA'
+  task :extend, [:email] => :environment do |_task, args|
+    MfaTasks.extend_grace_period(args)
   end
 
   desc 'Generate new backup codes for a user'

@@ -9,6 +9,13 @@ internal_check_new_versions_job:
   class: 'Internal::TriggerDailyScheduledItemsJob'
   queue: scheduled_jobs
 
+# every hour
+# signs out administrators whose MFA setup window has run out
+mfa_enforce_deadline_job:
+  cron: '15 * * * *'
+  class: 'Mfa::EnforceDeadlineJob'
+  queue: scheduled_jobs
+
 # executed daily at 0300 UTC
 # computes the per-account health score snapshot consumed by the
 # super_admin Health Score report (one row per account per day)

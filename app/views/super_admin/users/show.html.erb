@@ -60,6 +60,14 @@ as well as a link to its edit page.
       <span class="<%= mfa_enabled ? 'bg-green-100/70 text-green-800' : 'bg-slate-100 text-slate-700' %> inline-flex items-center px-2 h-4 leading-4 rounded-xl text-xxs font-medium">
         <%= mfa_enabled ? 'Enabled' : 'Disabled' %>
       </span>
+      <% mfa_deadline = Mfa::EnforcementService.new(user: page.resource).setup_deadline %>
+      <% if mfa_deadline %>
+        <span class="ml-2">
+          <%= mfa_deadline.past? ? 'Bloqueado desde' : 'Prazo até' %>
+          <%= mfa_deadline.in_time_zone('America/Sao_Paulo').strftime('%d/%m/%Y %H:%M') %>
+        </span>
+        <%= button_to 'Liberar mais 7 dias', extend_mfa_grace_super_admin_user_path(page.resource), method: :post, class: 'button' %>
+      <% end %>
     </dd>
   </dl>
 </section>

@@ -16,6 +16,7 @@ class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController 
 
     user = find_user_for_authentication
     return handle_mfa_required(user) if user&.mfa_enabled?
+    return if user && refuse_when_mfa_overdue(user)
     return if user && refuse_when_blocked_by_terms(user)
     return if user && enforce_session_limit_for_password_login(user)
 
@@ -64,7 +65,7 @@ class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController 
   end
 
   def handle_sso_authentication
-    return if !@impersonation && enforce_session_limit_for_password_login(@resource)
+    return if !@impersonation && (refuse_when_mfa_overdue(@resource) || enforce_session_limit_for_password_login(@resource))
 
     authenticate_resource_with_sso_token
     yield @resource if block_given?
@@ -204,6 +205,13 @@ class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController 
       "Acesso bloqueado: os termos de uso da(s) conta(s) '#{account_names}' venceram e ainda não foram assinados pelos gerentes.",
       error_code: 'terms_signature_overdue'
     )
+    true
+  end
+
+  def refuse_when_mfa_overdue(user)
+    return false unless Mfa::EnforcementService.new(user: user).overdue?
+
+    render_error(:forbidden, I18n.t('errors.mfa.setup_overdue'), error_code: 'mfa_setup_overdue')
     true
   end
 
