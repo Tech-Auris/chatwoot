@@ -182,8 +182,17 @@ class Notification < ApplicationRecord # rubocop:disable Metrics/ClassLength
     "#{sender_name}: #{content}"
   end
 
+  # A restricted recipient (no `contacts.view_pii`) gets the patient's name cut, as in the dashboard.
   def sender_name(actor)
-    actor.try(:sender)&.name || ''
+    sender = actor.try(:sender)
+    return '' if sender.nil?
+    return Contacts::PiiMasker.mask_name(sender.name) if sender.is_a?(Contact) && Contacts::PiiMasker.restricted?(recipient_membership)
+
+    sender.name || ''
+  end
+
+  def recipient_membership
+    account.account_users.find_by(user: user)
   end
 
   def message_content(actor)

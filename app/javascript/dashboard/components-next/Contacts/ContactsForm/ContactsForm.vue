@@ -8,6 +8,7 @@ import countries from 'shared/constants/countries.js';
 import languagesAPI from 'dashboard/api/languages';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { usePolicy } from 'dashboard/composables/usePolicy';
 import Input from 'dashboard/components-next/input/Input.vue';
 import ComboBox from 'dashboard/components-next/combobox/ComboBox.vue';
 import CompanySelector from 'dashboard/components-next/Companies/CompanySelector.vue';
@@ -33,6 +34,15 @@ const emit = defineEmits(['update']);
 
 const { t } = useI18n();
 const { currentAccount, isCloudFeatureEnabled } = useAccount();
+const { checkFeatureAccess } = usePolicy();
+// Without access to the patient data the name, e-mail and phone arrive masked and can't be edited.
+const canViewPii = checkFeatureAccess('contacts.view_pii');
+const PII_FORM_KEYS = [
+  'FIRST_NAME',
+  'LAST_NAME',
+  'EMAIL_ADDRESS',
+  'PHONE_NUMBER',
+];
 
 const FORM_CONFIG = {
   FIRST_NAME: { field: 'firstName' },
@@ -85,10 +95,9 @@ const defaultState = {
 
 const state = reactive({ ...defaultState });
 
-const validationRules = {
-  firstName: { required },
-  email: { email },
-};
+const validationRules = canViewPii
+  ? { firstName: { required }, email: { email } }
+  : {};
 
 const v$ = useVuelidate(validationRules, state);
 
@@ -188,12 +197,14 @@ const handleLanguageSelection = value => {
 };
 
 const editDetailsForm = computed(() =>
-  Object.keys(FORM_CONFIG).map(key => ({
-    key,
-    placeholder: t(
-      `CONTACTS_LAYOUT.CARD.EDIT_DETAILS_FORM.FORM.${key}.PLACEHOLDER`
-    ),
-  }))
+  Object.keys(FORM_CONFIG)
+    .filter(key => canViewPii || !PII_FORM_KEYS.includes(key))
+    .map(key => ({
+      key,
+      placeholder: t(
+        `CONTACTS_LAYOUT.CARD.EDIT_DETAILS_FORM.FORM.${key}.PLACEHOLDER`
+      ),
+    }))
 );
 
 const socialProfilesForm = computed(() =>

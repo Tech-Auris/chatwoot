@@ -190,6 +190,7 @@ en:
       data_type:
         invalid: Invalid data type
     contacts:
+      pii_protected: Your access profile does not show the patient's data, so it can't be changed or sent from here
       import:
         failed: File is blank
       export:

@@ -86,6 +86,8 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
   end
 
   def transcript
+    return render(json: { error: I18n.t('errors.contacts.pii_protected') }, status: :forbidden) if contact_pii_restricted?
+
     render json: { error: 'email param missing' }, status: :unprocessable_entity and return if params[:email].blank?
     return render_payment_required('Email transcript is not available on your plan') unless @conversation.account.email_transcript_enabled?
     return head :too_many_requests unless @conversation.account.within_email_rate_limit?
@@ -100,6 +102,8 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
   # state; the service caps how many run at once to avoid OOM (see
   # Conversations::TranscriptPdfService).
   def transcript_pdf
+    return render(json: { error: I18n.t('errors.contacts.pii_protected') }, status: :forbidden) if contact_pii_restricted?
+
     service = Conversations::TranscriptPdfService.new(conversation: @conversation)
     send_data service.perform,
               filename: service.filename,
