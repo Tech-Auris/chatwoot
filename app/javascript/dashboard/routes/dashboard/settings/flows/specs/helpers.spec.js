@@ -1,6 +1,9 @@
 import {
   executionsSummary,
   filterFlows,
+  folderContents,
+  folderOptions,
+  folderPath,
   inboxSummary,
   sortFlows,
   totalExecutions,
@@ -218,6 +221,44 @@ describe('flows list helpers', () => {
       expect(
         filterFlows(flows, { query: '', status: 'active' }).map(({ id }) => id)
       ).toEqual([1, 2]);
+    });
+  });
+
+  describe('folders', () => {
+    const folders = [
+      { id: 1, name: 'Marketing', parent_id: null },
+      { id: 2, name: 'Campanhas', parent_id: 1 },
+      { id: 3, name: 'Atendimento', parent_id: null },
+    ];
+
+    it('builds the breadcrumb from the root down', () => {
+      expect(folderPath(folders, 2).map(folder => folder.name)).toEqual([
+        'Marketing',
+        'Campanhas',
+      ]);
+      expect(folderPath(folders, null)).toEqual([]);
+    });
+
+    it('labels every folder with its path, sorted', () => {
+      expect(folderOptions(folders).map(option => option.label)).toEqual([
+        'Atendimento',
+        'Marketing',
+        'Marketing / Campanhas',
+      ]);
+    });
+
+    it('lists what sits directly inside a folder (null is the root)', () => {
+      const flows = [
+        { id: 10, folder_id: null },
+        { id: 11, folder_id: 1 },
+        { id: 12 },
+      ];
+      const root = folderContents(folders, flows, null);
+      expect(root.folders.map(folder => folder.id)).toEqual([1, 3]);
+      expect(root.flows.map(flow => flow.id)).toEqual([10, 12]);
+      expect(folderContents(folders, flows, 1).flows).toEqual([
+        { id: 11, folder_id: 1 },
+      ]);
     });
   });
 });

@@ -1,6 +1,7 @@
 pt_BR:
   flows:
     system_name: 'Fluxo %{name}'
+    default_name: 'Fluxo %{number}'
     copy_of: 'Cópia de %{name}'
     menu:
       footer: 'Responda com o número da opção.'

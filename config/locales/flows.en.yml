@@ -1,6 +1,7 @@
 en:
   flows:
     system_name: 'Flow %{name}'
+    default_name: 'Flow %{number}'
     copy_of: 'Copy of %{name}'
     menu:
       footer: 'Reply with the option number.'

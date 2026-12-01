@@ -1008,8 +1008,6 @@ pt_BR:
         body_html: Sua conta foi bloqueada devido a um número excessivo de tentativas de login malsucedidas.
         action_prompt_html: "Clique no link abaixo para desbloquear sua conta:"
         unlock_account: Desbloquear minha conta
-  flows:
-    default_name: 'Fluxo %{number}'
   virtual_clinic:
     layout:
       errors:

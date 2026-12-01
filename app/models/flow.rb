@@ -24,12 +24,14 @@
 #  updated_at           :datetime         not null
 #  account_id           :bigint           not null
 #  created_by_id        :bigint
+#  folder_id            :bigint
 #  published_version_id :bigint
 #  updated_by_id        :bigint
 #
 # Indexes
 #
 #  index_flows_on_account_id     (account_id)
+#  index_flows_on_folder_id      (folder_id)
 #  index_flows_on_webhook_token  (webhook_token) UNIQUE
 #
 class Flow < ApplicationRecord
@@ -62,6 +64,7 @@ class Flow < ApplicationRecord
 
   belongs_to :account
   belongs_to :published_version, class_name: 'FlowVersion', optional: true
+  belongs_to :folder, class_name: 'FlowFolder', optional: true
   belongs_to :created_by, class_name: 'User', optional: true
   belongs_to :updated_by, class_name: 'User', optional: true
   has_many :versions, class_name: 'FlowVersion', dependent: :destroy
@@ -82,6 +85,7 @@ class Flow < ApplicationRecord
 
   validates :name, presence: true, length: { maximum: 255 }
   validate :live_needs_published_version
+  validate :folder_in_account
 
   before_validation :apply_defaults
   before_save :stamp_activation
@@ -151,6 +155,10 @@ class Flow < ApplicationRecord
 
   def live_needs_published_version
     errors.add(:status, :not_published) if live? && published_version_id.nil?
+  end
+
+  def folder_in_account
+    errors.add(:folder, :invalid) if folder && folder.account_id != account_id
   end
 
   def sync_trigger_rule

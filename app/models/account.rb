@@ -105,6 +105,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :assignment_policies, dependent: :destroy_async
   has_many :automation_rules, dependent: :destroy_async
   has_many :flows, dependent: :destroy_async
+  has_many :flow_folders, dependent: :delete_all
   has_many :automation_rule_pending_executions, dependent: :delete_all
   has_many :macros, dependent: :destroy_async
   has_many :campaigns, dependent: :destroy_async

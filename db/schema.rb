@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_30_120000) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_30_140000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1269,6 +1269,16 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_120000) do
     t.index ["status", "reminder_due_at"], name: "index_flow_executions_on_status_and_reminder_due_at"
   end
 
+  create_table "flow_folders", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "parent_id"
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_flow_folders_on_account_id"
+    t.index ["parent_id"], name: "index_flow_folders_on_parent_id"
+  end
+
   create_table "flow_versions", force: :cascade do |t|
     t.bigint "flow_id", null: false
     t.integer "number", null: false
@@ -1303,7 +1313,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_120000) do
     t.datetime "deleted_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "folder_id"
     t.index ["account_id"], name: "index_flows_on_account_id"
+    t.index ["folder_id"], name: "index_flows_on_folder_id"
     t.index ["webhook_token"], name: "index_flows_on_webhook_token", unique: true
   end
 

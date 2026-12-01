@@ -67,7 +67,8 @@
       "TEST": "Set to testing",
       "ACTIVATE": "Activate for everyone",
       "STOP": "Stop the conversations in progress",
-      "DELETE": "Delete"
+      "DELETE": "Delete",
+      "MOVE": "Move to folder"
     },
     "API": {
       "ERROR": "Could not complete. Please try again."
@@ -122,6 +123,30 @@
       "BLANK": "Blank",
       "TEMPLATE_OPTION": "Template: {name}",
       "CONFIRM": "Create and open the editor"
+    },
+    "FOLDERS": {
+      "NEW": "New folder",
+      "NEW_MENU": "More options",
+      "ROOT": "Flows",
+      "NO_FOLDER": "Flows (no folder)",
+      "ITEMS": "{n} item | {n} items",
+      "EMPTY": "This folder is empty",
+      "RENAME": "Rename",
+      "DELETE": "Delete folder",
+      "NAME_LABEL": "Folder name",
+      "NAME_PLACEHOLDER": "E.g. Marketing",
+      "CREATE_TITLE": "New folder",
+      "RENAME_TITLE": "Rename folder",
+      "SAVE": "Save",
+      "CREATE": "Create folder",
+      "CREATED": "Folder created",
+      "RENAMED": "Folder renamed",
+      "DELETE_TITLE": "Delete the {name} folder?",
+      "DELETE_DESCRIPTION": "Its flows and subfolders move to {parent}. No flow is deleted.",
+      "DELETED": "Folder deleted",
+      "MOVE_TITLE": "Move {name}",
+      "MOVE_CONFIRM": "Move",
+      "MOVED": "Flow moved to {folder}"
     }
   }
 }

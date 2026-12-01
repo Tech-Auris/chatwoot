@@ -123,6 +123,35 @@ export const filterFlows = (flows, { query, status }) => {
   });
 };
 
+// The folders from the root down to `folderId` (the breadcrumb).
+export const folderPath = (folders, folderId) => {
+  const byId = new Map(folders.map(folder => [folder.id, folder]));
+  const path = [];
+  let folder = byId.get(folderId);
+  while (folder && !path.includes(folder)) {
+    path.unshift(folder);
+    folder = byId.get(folder.parent_id);
+  }
+  return path;
+};
+
+// Every folder as "Marketing / Campanhas", for the "Mover para pasta" picker.
+export const folderOptions = folders =>
+  folders
+    .map(folder => ({
+      value: folder.id,
+      label: folderPath(folders, folder.id)
+        .map(item => item.name)
+        .join(' / '),
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+
+// Flows and subfolders directly inside a folder (null is the root).
+export const folderContents = (folders, flows, folderId) => ({
+  folders: folders.filter(folder => (folder.parent_id ?? null) === folderId),
+  flows: flows.filter(flow => (flow.folder_id ?? null) === folderId),
+});
+
 export const downloadJsonFile = (fileName, content) => {
   const blob = new Blob([JSON.stringify(content, null, 2)], {
     type: 'application/json',

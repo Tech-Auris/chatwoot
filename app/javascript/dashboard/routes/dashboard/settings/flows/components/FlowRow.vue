@@ -88,6 +88,11 @@ const menuItems = computed(() => {
         ]
       : []),
     {
+      label: t('FLOWS.ACTIONS.MOVE'),
+      action: 'move',
+      icon: 'i-lucide-folder-input',
+    },
+    {
       label: t('FLOWS.ACTIONS.DELETE'),
       action: 'delete',
       icon: 'i-lucide-trash',

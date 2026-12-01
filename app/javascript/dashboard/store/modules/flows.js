@@ -1,5 +1,6 @@
 import * as MutationHelpers from 'shared/helpers/vuex/mutationHelpers';
 import FlowsAPI from '../../api/flows';
+import FlowFoldersAPI from '../../api/flowFolders';
 
 // Kept with the module rather than in the shared mutation-types: no other module commits them.
 export const types = {
@@ -8,6 +9,8 @@ export const types = {
   UPSERT_FLOW: 'UPSERT_FLOW',
   DELETE_FLOW: 'DELETE_FLOW',
   SET_FLOW_TEMPLATES: 'SET_FLOW_TEMPLATES',
+  SET_FLOW_FOLDERS: 'SET_FLOW_FOLDERS',
+  UPSERT_FLOW_FOLDER: 'UPSERT_FLOW_FOLDER',
 };
 
 // Statuses a flow starts conversations in: the "Iniciar fluxo" pickers offer only these.
@@ -16,7 +19,7 @@ export const RUNNING_STATUSES = ['active', 'testing'];
 export const state = {
   records: [],
   templates: [],
-  // Standalone automation rules still in the account, waiting to become flows.
+  folders: [],
   uiFlags: {
     isFetching: false,
     isFetched: false,
@@ -40,6 +43,9 @@ export const getters = {
     _state.records.find(flow => flow.id === Number(id)) || null,
   getTemplates(_state) {
     return _state.templates;
+  },
+  getFolders(_state) {
+    return _state.folders;
   },
   getUIFlags(_state) {
     return _state.uiFlags;
@@ -118,6 +124,24 @@ export const actions = {
     commit(types.SET_FLOW_TEMPLATES, data.payload);
     return data.payload;
   },
+  getFolders: async ({ commit }) => {
+    const { data } = await FlowFoldersAPI.get();
+    commit(types.SET_FLOW_FOLDERS, data.payload);
+  },
+  createFolder: async ({ commit }, payload) => {
+    const { data } = await FlowFoldersAPI.create(payload);
+    commit(types.UPSERT_FLOW_FOLDER, data);
+    return data;
+  },
+  renameFolder: async ({ commit }, { id, name }) => {
+    const { data } = await FlowFoldersAPI.update(id, { name });
+    commit(types.UPSERT_FLOW_FOLDER, data);
+  },
+  // What the folder held moves to its parent, so both lists are fetched again.
+  deleteFolder: async ({ dispatch }, id) => {
+    await FlowFoldersAPI.delete(id);
+    await Promise.all([dispatch('getFolders'), dispatch('get')]);
+  },
   // The counts on the row come from the flow, so it is fetched again after stopping.
   stopExecutions: async ({ dispatch }, id) => {
     const { data } = await FlowsAPI.stopExecutions(id);
@@ -135,6 +159,15 @@ export const mutations = {
   [types.DELETE_FLOW]: MutationHelpers.destroy,
   [types.SET_FLOW_TEMPLATES](_state, templates) {
     _state.templates = templates;
+  },
+  [types.SET_FLOW_FOLDERS](_state, folders) {
+    _state.folders = folders;
+  },
+  [types.UPSERT_FLOW_FOLDER](_state, folder) {
+    _state.folders = [
+      ..._state.folders.filter(item => item.id !== folder.id),
+      folder,
+    ].sort((a, b) => a.name.localeCompare(b.name));
   },
 };
 

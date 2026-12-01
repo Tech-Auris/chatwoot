@@ -20,10 +20,10 @@ class Api::V1::Accounts::FlowsController < Api::V1::Accounts::BaseController
     template = Flows::TransferService.template(params[:template]) if params[:template].present?
     if template
       @flow, = transfer.import(template, name: params[:name])
-      @flow.update!(description: params[:description]) if params.key?(:description)
+      @flow.update!(params.permit(:description, :folder_id))
     else
-      @flow = Current.account.flows.create!(name: params[:name], description: params[:description], created_by: Current.user,
-                                            updated_by: Current.user)
+      @flow = Current.account.flows.create!(name: params[:name], description: params[:description], folder_id: params[:folder_id],
+                                            created_by: Current.user, updated_by: Current.user)
     end
     render_flow
   end
@@ -121,7 +121,7 @@ class Api::V1::Accounts::FlowsController < Api::V1::Accounts::BaseController
   end
 
   def flow_params
-    permitted = params.permit(:name, :description, :status)
+    permitted = params.permit(:name, :description, :status, :folder_id)
     permitted[:trigger] = params[:trigger].to_unsafe_h if params.key?(:trigger)
     permitted[:settings] = params[:settings].to_unsafe_h if params.key?(:settings)
     permitted

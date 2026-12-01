@@ -67,7 +67,8 @@
       "TEST": "Colocar em teste",
       "ACTIVATE": "Ativar para todos",
       "STOP": "Parar as conversas em andamento",
-      "DELETE": "Excluir"
+      "DELETE": "Excluir",
+      "MOVE": "Mover para pasta"
     },
     "API": {
       "ERROR": "Não foi possível concluir. Tente de novo."
@@ -122,6 +123,30 @@
       "BLANK": "Em branco",
       "TEMPLATE_OPTION": "Modelo: {name}",
       "CONFIRM": "Criar e abrir o editor"
+    },
+    "FOLDERS": {
+      "NEW": "Nova pasta",
+      "NEW_MENU": "Mais opções",
+      "ROOT": "Fluxos",
+      "NO_FOLDER": "Fluxos (sem pasta)",
+      "ITEMS": "{n} item | {n} itens",
+      "EMPTY": "Esta pasta está vazia",
+      "RENAME": "Renomear",
+      "DELETE": "Excluir pasta",
+      "NAME_LABEL": "Nome da pasta",
+      "NAME_PLACEHOLDER": "Ex.: Marketing",
+      "CREATE_TITLE": "Nova pasta",
+      "RENAME_TITLE": "Renomear pasta",
+      "SAVE": "Salvar",
+      "CREATE": "Criar pasta",
+      "CREATED": "Pasta criada",
+      "RENAMED": "Pasta renomeada",
+      "DELETE_TITLE": "Excluir a pasta {name}?",
+      "DELETE_DESCRIPTION": "Os fluxos e as subpastas dela vão para {parent}. Nenhum fluxo é apagado.",
+      "DELETED": "Pasta excluída",
+      "MOVE_TITLE": "Mover {name}",
+      "MOVE_CONFIRM": "Mover",
+      "MOVED": "Fluxo movido para {folder}"
     }
   }
 }

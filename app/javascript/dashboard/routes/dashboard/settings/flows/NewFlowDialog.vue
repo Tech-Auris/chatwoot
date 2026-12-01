@@ -7,6 +7,10 @@ import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 
+const props = defineProps({
+  folderId: { type: Number, default: null },
+});
+
 const emit = defineEmits(['created']);
 
 const { t } = useI18n();
@@ -43,6 +47,7 @@ const create = async () => {
   try {
     const flow = await store.dispatch('flows/create', {
       description: description.value.trim(),
+      ...(props.folderId ? { folder_id: props.folderId } : {}),
       ...(template.value ? { template: template.value } : {}),
     });
     dialogRef.value?.close();
