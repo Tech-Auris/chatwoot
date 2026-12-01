@@ -121,6 +121,17 @@ describe('ActionCableConnector - Copilot Tests', () => {
     });
   });
 
+  describe('conversation.hidden', () => {
+    it('drops the conversation from the list', () => {
+      actionCable.onReceived({
+        event: 'conversation.hidden',
+        data: { id: 7, account_id: 1 },
+      });
+
+      expect(mockDispatch).toHaveBeenCalledWith('removeConversation', 7);
+    });
+  });
+
   describe('feature_access.changed', () => {
     it('asks the dashboard to read the member features again', () => {
       actionCable.onReceived({
