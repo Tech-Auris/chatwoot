@@ -1,6 +1,9 @@
 # The Início page: the day summary and the indicator cards. Every user of the
 # account can open it; the builder narrows the numbers to the caixas they see.
 class Api::V2::Accounts::HomeController < Api::V1::Accounts::BaseController
+  include RequiresCapability
+  requires_capability 'module.home'
+
   def show
     render json: builder.build
   end

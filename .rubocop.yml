@@ -225,6 +225,17 @@ Chatwoot/FeatureAccessRoleCheck:
     - 'app/controllers/api/v1/accounts/internal_chat/**/*'
     - 'app/listeners/internal_chat_listener.rb'
     - 'app/services/internal_chat/**/*'
+    - 'app/controllers/concerns/requires_capability.rb'
+    - 'app/controllers/api/v2/accounts/home_controller.rb'
+    - 'app/controllers/api/v2/accounts/virtual_clinic/**/*'
+    - 'app/controllers/api/v1/accounts/tickets_controller.rb'
+    - 'app/controllers/api/v1/accounts/agenda_controller.rb'
+    - 'app/controllers/api/v1/accounts/funnel_controller.rb'
+    - 'app/controllers/api/v1/accounts/pipelines_controller.rb'
+    - 'app/controllers/api/v1/accounts/pipelines/stages_controller.rb'
+    - 'app/controllers/api/v1/accounts/audiences_controller.rb'
+    - 'app/controllers/api/v1/accounts/contacts_controller.rb'
+    - 'app/controllers/api/v1/accounts/custom_filters_controller.rb'
 
 Style/OneClassPerFile:
   Enabled: true

@@ -14,6 +14,7 @@ export default {
           name: 'marketing_settings_index',
           meta: {
             permissions: ['administrator', 'manager'],
+            featureAccess: 'module.marketing',
           },
           component: Index,
         },

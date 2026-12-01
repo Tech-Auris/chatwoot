@@ -4,6 +4,7 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController 
   include GroupInboxAccess
   skip_before_action :ensure_group_inbox_access
   include Sift
+  include RequiresCapability
   sort_on :email, type: :string
   sort_on :name, internal_name: :order_on_name, type: :scope, scope_params: [:direction]
   sort_on :phone_number, type: :string
@@ -21,6 +22,10 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController 
   before_action :fetch_contact, only: [:show, :update, :destroy, :avatar, :contactable_inboxes, :destroy_custom_attributes, :sync_group,
                                        :marketing_opt_out, :ai_status]
   before_action :set_include_contact_inboxes, only: [:index, :active, :search, :filter, :show, :update]
+  # With the Contatos menu off the member keeps the contact panel of the conversations they see,
+  # but not the contact list, its search and filters, nor any other contact.
+  requires_capability 'module.contacts', only: [:index, :active, :search, :filter]
+  before_action :ensure_contact_reachable, only: [:show, :update]
 
   def index
     @contacts = fetch_contacts(resolved_contacts)
@@ -270,6 +275,13 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController 
                                else
                                  true
                                end
+  end
+
+  def ensure_contact_reachable
+    return if capability_allowed?('module.contacts')
+
+    conversations = Current.account.conversations.where(contact_id: @contact.id)
+    raise Pundit::NotAuthorizedError unless Conversations::PermissionFilterService.new(conversations, Current.user, Current.account).perform.exists?
   end
 
   def fetch_contact

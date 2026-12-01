@@ -21,7 +21,10 @@ export default {
       path: frontendURL('accounts/:accountId/virtual-clinic'),
       name: 'virtual_clinic_index',
       component: VirtualClinicIndex,
-      meta: { permissions: ['administrator', 'manager', 'agent'] },
+      meta: {
+        permissions: ['administrator', 'manager', 'agent'],
+        featureAccess: 'module.virtual_clinic',
+      },
       beforeEnter: guardRelease,
     },
   ],

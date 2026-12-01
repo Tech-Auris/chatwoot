@@ -12,6 +12,7 @@ export default {
       component: AgendaIndex,
       meta: {
         permissions: ['administrator', 'manager', 'agent'],
+        featureAccess: 'module.erp_agenda',
       },
       beforeEnter: (to, from, next) => {
         const accountId = Number(to.params.accountId);
