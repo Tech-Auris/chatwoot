@@ -27,7 +27,7 @@
 #  uniq_secondary_actor_per_account_notifications  (secondary_actor_type,secondary_actor_id)
 #
 
-class Notification < ApplicationRecord
+class Notification < ApplicationRecord # rubocop:disable Metrics/ClassLength
   include MessageFormatHelper
   belongs_to :account
   belongs_to :user
@@ -61,6 +61,19 @@ class Notification < ApplicationRecord
   after_update_commit :dispatch_update_event
 
   PRIMARY_ACTORS = ['Conversation', 'InternalChat::Channel', 'VirtualClinicAlert'].freeze
+
+  # A member without internal chat access keeps their internal chat notifications stored, but they are
+  # not listed, fetched or delivered while the access is off.
+  scope :visible_to, lambda { |account_user|
+    next all if account_user && FeatureAccess.new(account_user.account).allows?(account_user, 'internal_chat.access')
+
+    where.not(notification_type: INTERNAL_CHAT_NOTIFICATION_TYPES)
+  }
+
+  def visible_to_recipient?
+    INTERNAL_CHAT_NOTIFICATION_TYPES.exclude?(notification_type) ||
+      FeatureAccess.new(account).allows?(account.account_users.find_by(user: user), 'internal_chat.access')
+  end
 
   def push_event_data
     # Secondary actor could be nil for cases like system assigning conversation

@@ -1,4 +1,6 @@
 import { describe, it, beforeEach, expect, vi } from 'vitest';
+import { emitter } from 'shared/helpers/mitt';
+import { BUS_EVENTS } from 'shared/constants/busEvents';
 import ActionCableConnector from '../actionCable';
 
 vi.mock('shared/helpers/mitt', () => ({
@@ -115,6 +117,19 @@ describe('ActionCableConnector - Copilot Tests', () => {
       expect(mockDispatch).toHaveBeenCalledWith(
         'copilotMessages/upsert',
         copilotData
+      );
+    });
+  });
+
+  describe('feature_access.changed', () => {
+    it('asks the dashboard to read the member features again', () => {
+      actionCable.onReceived({
+        event: 'feature_access.changed',
+        data: { account_id: 1 },
+      });
+
+      expect(emitter.emit).toHaveBeenCalledWith(
+        BUS_EVENTS.FEATURE_ACCESS_CHANGED
       );
     });
   });

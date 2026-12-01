@@ -469,6 +469,11 @@ Rails.application.routes.draw do
             end
           end
           resources :labels, only: [:index, :show, :create, :update, :destroy]
+          resources :access_profiles, only: [:index, :show, :create, :update, :destroy] do
+            collection do
+              get :catalog
+            end
+          end
 
           resources :marketing_integrations, only: [:index, :show, :create, :update, :destroy] do
             member do

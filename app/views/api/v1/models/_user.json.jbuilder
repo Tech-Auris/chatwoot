@@ -34,6 +34,7 @@ json.accounts do
     json.role account_user.role
     json.mcp_enabled account_user.account.mcp_enabled
     json.permissions account_user.permissions
+    json.feature_access FeatureAccess.new(account_user.account).granted(account_user)
     # the actual availability user has configured
     json.availability account_user.availability
     # availability derived from presence

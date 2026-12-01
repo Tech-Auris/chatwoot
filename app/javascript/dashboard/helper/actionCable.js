@@ -40,6 +40,7 @@ class ActionCableConnector extends BaseActionCableConnector {
       'account.enrichment_completed': this.onEnrichmentCompleted,
       'inbox.provider_connection_updated':
         this.onInboxProviderConnectionUpdated,
+      'feature_access.changed': this.onFeatureAccessChanged,
       'copilot.message.created': this.onCopilotMessageCreated,
       'scheduled_message.created': this.onScheduledMessageCreated,
       'scheduled_message.updated': this.onScheduledMessageUpdated,
@@ -331,6 +332,13 @@ class ActionCableConnector extends BaseActionCableConnector {
       id: data.inbox_id,
       providerConnection: data.provider_connection,
     });
+  };
+
+  // The features this member may use changed (an access profile was edited or assigned):
+  // ReconnectService reads the user again and leaves what is no longer reachable.
+  // eslint-disable-next-line class-methods-use-this
+  onFeatureAccessChanged = () => {
+    emitter.emit(BUS_EVENTS.FEATURE_ACCESS_CHANGED);
   };
 
   onCacheInvalidate = data => {
