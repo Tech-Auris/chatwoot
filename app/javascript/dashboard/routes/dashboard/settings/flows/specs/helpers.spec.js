@@ -121,11 +121,13 @@ describe('flows list helpers', () => {
       );
     });
 
-    it('describes a manual flow, also when the trigger is missing', () => {
+    it('describes a manual flow, and a new one still without gatilho', () => {
       expect(triggerSummary({ type: 'manual' }, t)).toBe(
         'FLOWS.TRIGGER_SUMMARY.MANUAL'
       );
-      expect(triggerSummary(null, t)).toBe('FLOWS.TRIGGER_SUMMARY.MANUAL');
+      expect(triggerSummary({ type: null }, t)).toBe(
+        'FLOWS.TRIGGER_SUMMARY.NONE'
+      );
     });
   });
 

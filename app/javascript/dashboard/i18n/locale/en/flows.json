@@ -55,7 +55,8 @@
       },
       "PIPELINE_STAGE": "Contact in the pipeline · {count} stage | Contact in the pipeline · {count} stages",
       "SCHEDULED": "Scheduled: {days} at {time}",
-      "WEBHOOK": "Incoming webhook"
+      "WEBHOOK": "Incoming webhook",
+      "NONE": "No trigger"
     },
     "INBOX_SUMMARY": {
       "SECRETARY": "Secretary inboxes",

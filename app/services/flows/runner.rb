@@ -251,7 +251,7 @@ class Flows::Runner
                when :continue then follow(result.handle)
                when :wait then park(result)
                when :delay then defer(result.seconds)
-               when :finish then result.reason.in?(%w[error loop_limit]) ? fail_with_note(result.reason) : finish(result.reason)
+               when :finish then finish_or_next_branch(result.reason)
                end
       break unless result.is_a?(Flows::Result)
     end
@@ -277,13 +277,42 @@ class Flows::Runner
   end
 
   def follow(handle)
-    target = version.target_of(execution.current_node_id, handle)
-    return unconnected(handle) if target.nil?
+    targets = version.targets_of(execution.current_node_id, handle)
+    return unconnected(handle) if targets.empty?
 
     @steps += 1
     return Flows::Result.finish(:loop_limit) if @steps > MAX_STEPS
 
-    enter(target)
+    queue_branches(targets.drop(1)) if parallel?
+    enter(targets.first)
+  end
+
+  # A "Uma execução só" flow may split an output into parallel paths. They run one after the
+  # other, like n8n: each path to its end (top one first), then the next one, and the run ends
+  # with the last. The paths still to run are a stack in the context, so a path that splits
+  # again runs its own paths before going back to the earlier ones.
+  def parallel?
+    @parallel = Flows::RunMode.once?(version.trigger) if @parallel.nil?
+    @parallel
+  end
+
+  def queue_branches(nodes)
+    return if nodes.empty?
+
+    (execution.context['branches'] ||= []).concat(nodes.reverse.pluck('id'))
+  end
+
+  # An "Encerrar" that ends a path while others wait goes on with the next one.
+  def finish_or_next_branch(reason)
+    node = next_branch if reason == 'closed'
+    return enter(node) if node
+
+    reason.in?(%w[error loop_limit]) ? fail_with_note(reason) : finish(reason)
+  end
+
+  def next_branch
+    id = Array(execution.context['branches']).pop
+    id && version.node(id)
   end
 
   def enter(node)

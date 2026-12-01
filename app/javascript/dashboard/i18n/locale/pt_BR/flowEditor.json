@@ -86,7 +86,8 @@
       "WARNINGS": "Avisos ({count})",
       "EXPORT_ERROR": "Não foi possível exportar este fluxo",
       "ADD_BLOCK": "Adicionar bloco",
-      "ADD_STICKY": "Adicionar nota"
+      "ADD_STICKY": "Adicionar nota",
+      "SETTINGS": "Configurações do fluxo"
     },
     "IMPORT": {
       "TITLE": "Substituir o rascunho?",
@@ -200,13 +201,13 @@
       "MENU_FOOTER": "Responda com o número da opção."
     },
     "PANEL": {
-      "FIXED_TITLE": "Início e configurações",
       "NAME": "Nome do bloco",
       "DUPLICATE": "Duplicar",
       "DELETE": "Excluir",
       "CANCEL": "Cancelar",
       "APPLY": "Aplicar",
-      "FORM_UNAVAILABLE": "O formulário deste bloco ainda não está disponível."
+      "FORM_UNAVAILABLE": "O formulário deste bloco ainda não está disponível.",
+      "SETTINGS_TITLE": "Configurações do fluxo"
     },
     "FIELDS": {
       "CONTENT": "a mensagem",
@@ -252,7 +253,8 @@
         "SCHEDULE_AUDIENCE": "Escolha quem recebe o fluxo agendado"
       },
       "NEEDS_CONTACT": "Este bloco precisa de uma conversa. Num fluxo de uma execução só, use Público, Webhook, Espera ou Encerrar.",
-      "NEEDS_SINGLE_RUN": "O bloco Público só funciona em fluxos de uma execução só (Início Agendado ou Manual)."
+      "NEEDS_SINGLE_RUN": "O bloco Público só funciona em fluxos de uma execução só (Início Agendado ou Manual).",
+      "PARALLEL_PATHS": "A saída “{output}” vai para mais de um bloco. Caminhos paralelos só existem em fluxos de uma execução só (Agendado ou Manual)."
     },
     "STICKY": {
       "DEFAULT": "## Nota\nClique duas vezes para editar. Aceita **Markdown**.",
@@ -304,8 +306,37 @@
         "APPOINTMENT_UPCOMING": "Consulta se aproximando",
         "SCHEDULED": "Em dias e horários",
         "WEBHOOK": "Chamada de outro sistema (webhook)",
-        "MANUAL": "Manual, outro fluxo ou Executar agora"
-      }
+        "MANUAL": "Manual, outro fluxo ou Executar agora",
+        "CONVERSATION_STATUS": "Conversa parada num status",
+        "CUSTOMER_UNRESPONSIVE": "Cliente não respondeu",
+        "AGENT_UNRESPONSIVE": "Equipe não respondeu",
+        "CONVERSATION_INACTIVE": "Conversa sem atividade"
+      },
+      "HINTS": {
+        "CONVERSATION_STARTED": "Conversa nova, ou conversa resolvida que o contato reabre com uma mensagem.",
+        "KEYWORD": "A mensagem do contato é igual a, ou contém, uma das palavras (sem diferenciar maiúsculas e acentos).",
+        "CONVERSATION_CREATED": "Uma conversa nova é criada.",
+        "MESSAGE_CREATED": "Uma mensagem entra ou sai na conversa.",
+        "MESSAGE_EDITED": "Uma mensagem da conversa é editada.",
+        "CONVERSATION_UPDATED": "Algo muda na conversa: status, etiquetas, atendente ou atributos.",
+        "CONVERSATION_OPENED": "Uma conversa resolvida ou pendente volta a ficar aberta.",
+        "CONVERSATION_RESOLVED": "Uma conversa é resolvida.",
+        "CONVERSATION_STATUS": "A conversa continua no mesmo status pelo tempo escolhido.",
+        "CUSTOMER_UNRESPONSIVE": "A equipe respondeu e o cliente não escreveu de volta no tempo escolhido.",
+        "AGENT_UNRESPONSIVE": "O cliente escreveu e ninguém da equipe respondeu no tempo escolhido.",
+        "CONVERSATION_INACTIVE": "Nada acontece na conversa pelo tempo escolhido.",
+        "FUNNEL_UPDATED": "O contato muda de etapa no funil.",
+        "PIPELINE_STAGE": "O contato entra, ou é movido, para uma das etapas do pipeline da clínica.",
+        "APPOINTMENT_UPCOMING": "Algumas horas antes de uma consulta agendada.",
+        "SCHEDULED": "Nos dias e no horário escolhidos.",
+        "WEBHOOK": "Outro sistema (ERP, n8n) chama o endereço do fluxo.",
+        "MANUAL": "Pelo botão na conversa, pela ação \"Executar fluxo\" de outro fluxo ou por \"Executar agora\"."
+      },
+      "CHANGE": "Trocar gatilho"
+    },
+    "FIRST_STEP": {
+      "TITLE": "Adicionar primeiro passo",
+      "HINT": "Escolha o gatilho que inicia o fluxo"
     }
   }
 }

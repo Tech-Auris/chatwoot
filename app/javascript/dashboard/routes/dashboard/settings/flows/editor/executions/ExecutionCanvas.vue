@@ -3,12 +3,7 @@ import { computed, inject, markRaw, provide } from 'vue';
 import { VueFlow, useVueFlow, MarkerType } from '@vue-flow/core';
 import { Controls } from '@vue-flow/controls';
 import { Background } from '@vue-flow/background';
-import {
-  BLOCK_TYPES,
-  NOTE_Z_INDEX,
-  STICKY_SIZE,
-  isNote,
-} from '../blockTypes';
+import { BLOCK_TYPES, NOTE_Z_INDEX, STICKY_SIZE, isNote } from '../blockTypes';
 import { FLOW_EDITOR_CONTEXT } from '../context';
 import BlockNode from '../nodes/BlockNode.vue';
 import SecretaryNode from '../nodes/SecretaryNode.vue';
@@ -49,7 +44,7 @@ const nodeTypes = Object.fromEntries(
 );
 
 const nodeClass = node => {
-  if (['settings', 'sticky'].includes(node.type)) return '';
+  if (isNote(node)) return '';
   if (props.failed.has(node.id)) return 'rounded-xl ring-4 ring-n-ruby-9';
   if (node.id === props.current) {
     return 'rounded-xl ring-4 ring-n-blue-9 animate-pulse';
@@ -59,7 +54,10 @@ const nodeClass = node => {
 };
 
 const canvasNodes = computed(() => {
-  const nodes = props.graph.nodes || [];
+  // The Configurações are not on the canvas (the editor's "⋯" menu).
+  const nodes = (props.graph.nodes || []).filter(
+    node => node.type !== 'settings'
+  );
   return [...nodes.filter(isNote), ...nodes.filter(n => !isNote(n))].map(
     node => ({
       id: node.id,

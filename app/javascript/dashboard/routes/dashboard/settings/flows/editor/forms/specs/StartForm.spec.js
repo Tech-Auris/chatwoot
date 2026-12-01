@@ -4,7 +4,6 @@ import StartForm from '../StartForm.vue';
 import FlowEventTrigger from '../shared/FlowEventTrigger.vue';
 import AutomationInstantTrigger from 'dashboard/routes/dashboard/settings/automation/components/AutomationInstantTrigger.vue';
 import AutomationWaitCondition from 'dashboard/routes/dashboard/settings/automation/components/AutomationWaitCondition.vue';
-import { TRIGGER_TYPES } from '../shared/validators';
 import { lastEmitted } from './helpers';
 import { buildFlowStore } from './storeFixtures';
 
@@ -24,13 +23,10 @@ const errors = wrapper =>
   wrapper.findAll('[data-test="form-field-error"]').map(error => error.text());
 
 describe('StartForm', () => {
-  it('offers the seven trigger types and starts as manual', () => {
-    const wrapper = mountForm({});
+  it('shows only the settings of the gatilho picked in the +', () => {
+    const wrapper = mountForm({ type: 'manual' });
 
-    expect(TRIGGER_TYPES).toHaveLength(7);
-    TRIGGER_TYPES.forEach(type =>
-      expect(wrapper.find(`#flow-trigger-${type}`).exists()).toBe(true)
-    );
+    expect(wrapper.find('[id^="flow-trigger-"]').exists()).toBe(false);
     expect(wrapper.text()).toContain('skip the inbox, audience');
   });
 
@@ -119,6 +115,9 @@ describe('StartForm', () => {
 
     expect(wrapper.findComponent(AutomationInstantTrigger).exists()).toBe(true);
     expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    // The gatilho is the event: no event to pick, no run type to choose.
+    expect(wrapper.find('select').exists()).toBe(false);
+    expect(wrapper.text()).not.toContain('When should this rule run?');
 
     const { automation } =
       wrapper.findComponent(FlowEventTrigger).vm.$.setupState;
@@ -167,5 +166,28 @@ describe('StartForm', () => {
     await nextTick();
 
     expect(wrapper.findComponent(AutomationWaitCondition).exists()).toBe(true);
+    expect(
+      wrapper.findComponent(AutomationWaitCondition).props('lockedTrigger')
+    ).toBe('customer_unresponsive');
+    expect(wrapper.text()).not.toContain('When should this rule run?');
+  });
+
+  it('opens a new wait gatilho on the wait editor with its own wait', async () => {
+    const wrapper = mountForm({
+      type: 'event',
+      wait: 'agent_unresponsive',
+      event: { event_name: 'message_created', conditions: [] },
+    });
+    await flushPromises();
+    await nextTick();
+
+    expect(wrapper.findComponent(AutomationWaitCondition).exists()).toBe(true);
+    const event = lastEmitted(wrapper)?.event;
+    expect(event.event_name).toBe('message_created');
+    expect(event.execution_delay).toBeGreaterThan(0);
+    expect(
+      event.conditions.find(item => item.attribute_key === 'message_type')
+        .values
+    ).toEqual(['incoming']);
   });
 });

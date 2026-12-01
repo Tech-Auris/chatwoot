@@ -69,23 +69,6 @@
       "OPTION": "Option {number}"
     },
     "START": {
-      "TRIGGER": "When the flow starts",
-      "TRIGGERS": {
-        "CONVERSATION_STARTED": "Contact starts a conversation",
-        "CONVERSATION_STARTED_DESCRIPTION": "A new conversation, or a resolved one the contact reopens with a message.",
-        "KEYWORD": "Keyword",
-        "KEYWORD_DESCRIPTION": "The contact's message is, or contains, one of the words (case and accents ignored).",
-        "MANUAL": "Manual",
-        "MANUAL_DESCRIPTION": "The flow doesn't start on its own: from the button in the conversation or from the \"Start flow\" action of another flow.",
-        "EVENT": "Event",
-        "EVENT_DESCRIPTION": "Everything the Automations did: conversation created or updated, message, funnel, upcoming appointment, with conditions and waits.",
-        "PIPELINE_STAGE": "Contact in the pipeline",
-        "PIPELINE_STAGE_DESCRIPTION": "The contact enters, or is moved to, one of the clinic pipeline stages.",
-        "SCHEDULED": "Scheduled",
-        "SCHEDULED_DESCRIPTION": "On the chosen days and time, for every contact of an audience (labels or stages).",
-        "WEBHOOK": "Incoming webhook",
-        "WEBHOOK_DESCRIPTION": "Another system (ERP, n8n) calls the flow address for a contact."
-      },
       "KEYWORDS": "Keywords",
       "KEYWORDS_HINT": "Press Enter or comma after each word.",
       "KEYWORDS_PLACEHOLDER": "e.g. botox",

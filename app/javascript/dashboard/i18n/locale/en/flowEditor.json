@@ -86,7 +86,8 @@
       "WARNINGS": "Warnings ({count})",
       "EXPORT_ERROR": "Could not export this flow",
       "ADD_BLOCK": "Add block",
-      "ADD_STICKY": "Add sticky note"
+      "ADD_STICKY": "Add sticky note",
+      "SETTINGS": "Flow settings"
     },
     "IMPORT": {
       "TITLE": "Replace the draft?",
@@ -200,13 +201,13 @@
       "MENU_FOOTER": "Reply with the option number."
     },
     "PANEL": {
-      "FIXED_TITLE": "Start and settings",
       "NAME": "Block name",
       "DUPLICATE": "Duplicate",
       "DELETE": "Delete",
       "CANCEL": "Cancel",
       "APPLY": "Apply",
-      "FORM_UNAVAILABLE": "This block form is not available yet."
+      "FORM_UNAVAILABLE": "This block form is not available yet.",
+      "SETTINGS_TITLE": "Flow settings"
     },
     "FIELDS": {
       "CONTENT": "the message",
@@ -252,7 +253,8 @@
         "SCHEDULE_AUDIENCE": "Choose who receives the scheduled flow"
       },
       "NEEDS_CONTACT": "This block needs a conversation. In a single-run flow, use Audience, Webhook, Wait or End.",
-      "NEEDS_SINGLE_RUN": "The Audience block only works in single-run flows (Scheduled or Manual start)."
+      "NEEDS_SINGLE_RUN": "The Audience block only works in single-run flows (Scheduled or Manual start).",
+      "PARALLEL_PATHS": "The “{output}” output goes to more than one block. Parallel paths only exist in single-run flows (Scheduled or Manual)."
     },
     "STICKY": {
       "DEFAULT": "## Note\nDouble-click to edit. Supports **Markdown**.",
@@ -304,8 +306,37 @@
         "APPOINTMENT_UPCOMING": "Appointment coming up",
         "SCHEDULED": "On days and times",
         "WEBHOOK": "Call from another system (webhook)",
-        "MANUAL": "Manual, another flow or Run now"
-      }
+        "MANUAL": "Manual, another flow or Run now",
+        "CONVERSATION_STATUS": "Conversation stuck in a status",
+        "CUSTOMER_UNRESPONSIVE": "Customer did not reply",
+        "AGENT_UNRESPONSIVE": "Team did not reply",
+        "CONVERSATION_INACTIVE": "Conversation without activity"
+      },
+      "HINTS": {
+        "CONVERSATION_STARTED": "A new conversation, or a resolved one the contact reopens with a message.",
+        "KEYWORD": "The contact’s message equals, or contains, one of the words (ignoring case and accents).",
+        "CONVERSATION_CREATED": "A new conversation is created.",
+        "MESSAGE_CREATED": "A message comes in or goes out in the conversation.",
+        "MESSAGE_EDITED": "A message of the conversation is edited.",
+        "CONVERSATION_UPDATED": "Something changes in the conversation: status, labels, agent or attributes.",
+        "CONVERSATION_OPENED": "A resolved or pending conversation becomes open again.",
+        "CONVERSATION_RESOLVED": "A conversation is resolved.",
+        "CONVERSATION_STATUS": "The conversation stays in the same status for the chosen time.",
+        "CUSTOMER_UNRESPONSIVE": "The team replied and the customer did not write back within the chosen time.",
+        "AGENT_UNRESPONSIVE": "The customer wrote and nobody on the team replied within the chosen time.",
+        "CONVERSATION_INACTIVE": "Nothing happens in the conversation for the chosen time.",
+        "FUNNEL_UPDATED": "The contact moves to another funnel stage.",
+        "PIPELINE_STAGE": "The contact enters, or is moved to, one of the clinic pipeline stages.",
+        "APPOINTMENT_UPCOMING": "A few hours before a scheduled appointment.",
+        "SCHEDULED": "On the chosen days and time.",
+        "WEBHOOK": "Another system (ERP, n8n) calls the flow’s address.",
+        "MANUAL": "From the button in the conversation, another flow’s \"Run flow\" action or \"Run now\"."
+      },
+      "CHANGE": "Change trigger"
+    },
+    "FIRST_STEP": {
+      "TITLE": "Add first step",
+      "HINT": "Pick the trigger that starts the flow"
     }
   }
 }

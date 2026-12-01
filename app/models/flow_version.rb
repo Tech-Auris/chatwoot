@@ -45,8 +45,15 @@ class FlowVersion < ApplicationRecord
 
   # The node an output of a node leads to, or nil when the output is unconnected.
   def target_of(node_id, handle)
-    edge = Array(graph['edges']).find { |e| e['source'] == node_id && e['sourceHandle'].to_s == handle.to_s }
-    edge && node(edge['target'])
+    targets_of(node_id, handle).first
+  end
+
+  # Every block an output leads to, top to bottom on the canvas (more than one only in the
+  # parallel paths of a "Uma execução só" flow).
+  def targets_of(node_id, handle)
+    Array(graph['edges']).select { |e| e['source'] == node_id && e['sourceHandle'].to_s == handle.to_s }
+                         .filter_map { |e| node(e['target']) }
+                         .sort_by { |target| [target.dig('position', 'y').to_f, target.dig('position', 'x').to_f] }
   end
 
   def connected?(node_id, handle)

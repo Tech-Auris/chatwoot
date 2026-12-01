@@ -69,23 +69,6 @@
       "OPTION": "Opção {number}"
     },
     "START": {
-      "TRIGGER": "Quando o fluxo começa",
-      "TRIGGERS": {
-        "CONVERSATION_STARTED": "Contato inicia atendimento",
-        "CONVERSATION_STARTED_DESCRIPTION": "Conversa nova, ou conversa resolvida que o contato reabre com uma mensagem.",
-        "KEYWORD": "Palavra-chave",
-        "KEYWORD_DESCRIPTION": "A mensagem do contato é igual a, ou contém, uma das palavras (sem diferenciar maiúsculas e acentos).",
-        "MANUAL": "Manual",
-        "MANUAL_DESCRIPTION": "O fluxo não inicia sozinho: pelo botão na conversa ou pela ação \"Iniciar fluxo\" de outro fluxo.",
-        "EVENT": "Evento",
-        "EVENT_DESCRIPTION": "Tudo o que as Automações faziam: conversa criada ou atualizada, mensagem, funil, consulta chegando, com condições e esperas.",
-        "PIPELINE_STAGE": "Contato no pipeline",
-        "PIPELINE_STAGE_DESCRIPTION": "O contato entra, ou é movido, para uma das etapas do pipeline da clínica.",
-        "SCHEDULED": "Agendado",
-        "SCHEDULED_DESCRIPTION": "Nos dias e no horário escolhidos, para cada contato de um público (etiquetas ou etapas).",
-        "WEBHOOK": "Webhook de entrada",
-        "WEBHOOK_DESCRIPTION": "Outro sistema (ERP, n8n) chama o endereço do fluxo para um contato."
-      },
       "KEYWORDS": "Palavras-chave",
       "KEYWORDS_HINT": "Aperte Enter ou vírgula depois de cada palavra.",
       "KEYWORDS_PLACEHOLDER": "Ex.: botox",

@@ -5,16 +5,25 @@ import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import { getBlockType, isFixedNode } from './blockTypes';
+import { triggerEntry } from './triggerCatalog';
 
 // Mount with a `key` per node: the drafts are deep copies taken when the panel opens.
 // Each form gets `v-model` (a deep copy of node.data; flow.trigger for StartForm, flow.settings
 // for SettingsForm) plus the `node` and `flow` props, and emits `update:modelValue`.
+// The Início opens the settings of its gatilho only ("Atendimento → Conversa criada"); another
+// gatilho is picked in the "+" (`changeTrigger`).
 const props = defineProps({
   node: { type: Object, required: true },
   flow: { type: Object, required: true },
 });
 
-const emit = defineEmits(['apply', 'duplicate', 'delete', 'close']);
+const emit = defineEmits([
+  'apply',
+  'duplicate',
+  'delete',
+  'close',
+  'changeTrigger',
+]);
 
 const { t } = useI18n();
 
@@ -38,19 +47,34 @@ const draftData = ref(clone(props.node.data));
 const draftTrigger = ref(clone(props.flow.trigger));
 const draftSettings = ref(clone(props.flow.settings));
 
-const startNode = { id: 'start', type: 'start', data: {} };
-const settingsNode = { id: 'settings', type: 'settings', data: {} };
+const isStart = computed(() => props.node.type === 'start');
+const entry = computed(() => triggerEntry(props.flow.trigger));
+const entryLabels = computed(() => {
+  if (!entry.value) return null;
+  const { group, item } = entry.value;
+  const key = item.key.toUpperCase();
+  return {
+    group: t(`FLOW_EDITOR.TRIGGERS.GROUPS.${group.key.toUpperCase()}`),
+    item: t(`FLOW_EDITOR.TRIGGERS.ITEMS.${key}`),
+    hint: t(`FLOW_EDITOR.TRIGGERS.HINTS.${key}`),
+  };
+});
 
-const title = computed(() =>
-  isFixed.value ? t('FLOW_EDITOR.PANEL.FIXED_TITLE') : t(block.value.labelKey)
-);
+const title = computed(() => {
+  if (isStart.value) {
+    return entryLabels.value
+      ? `${entryLabels.value.group} → ${entryLabels.value.item}`
+      : t('FLOW_EDITOR.BLOCKS.START');
+  }
+  if (isFixed.value) return t('FLOW_EDITOR.PANEL.SETTINGS_TITLE');
+  return t(block.value.labelKey);
+});
 
 const apply = () => {
-  if (isFixed.value) {
-    emit('apply', {
-      trigger: draftTrigger.value,
-      settings: draftSettings.value,
-    });
+  if (isStart.value) {
+    emit('apply', { trigger: draftTrigger.value });
+  } else if (isFixed.value) {
+    emit('apply', { settings: draftSettings.value });
   } else {
     emit('apply', { data: { ...draftData.value, name: draftName.value } });
   }
@@ -63,42 +87,53 @@ onMounted(() => panelRef.value.open());
 <template>
   <SidePanel
     ref="panelRef"
-    :width="isFixed ? 'xl' : 'lg'"
+    :width="isStart ? 'xl' : 'lg'"
     :title="title"
     @close="emit('close')"
   >
-    <div v-if="isFixed" class="flex flex-col gap-8">
-      <section class="flex flex-col min-w-0 gap-4">
-        <h4 class="mb-0 text-sm font-medium text-n-slate-12">
-          {{ t('FLOW_EDITOR.BLOCKS.START') }}
-        </h4>
-        <component
-          :is="formFor('StartForm')"
-          v-if="formFor('StartForm')"
-          v-model="draftTrigger"
-          :node="startNode"
-          :flow="flow"
+    <div v-if="isStart" class="flex flex-col gap-6">
+      <div
+        v-if="entry"
+        class="flex items-start gap-3 p-3 rounded-xl bg-n-alpha-1"
+        data-test="trigger-entry"
+      >
+        <span
+          class="flex items-center justify-center rounded-lg size-8 shrink-0 bg-n-teal-3"
+        >
+          <span class="size-4 text-n-teal-11" :class="entry.group.icon" />
+        </span>
+        <div class="flex flex-col flex-1 min-w-0 gap-0.5">
+          <span class="text-xs text-n-slate-11">{{ entryLabels.group }}</span>
+          <span class="text-sm font-medium text-n-slate-12">
+            {{ entryLabels.item }}
+          </span>
+          <span class="text-xs text-n-slate-11">{{ entryLabels.hint }}</span>
+        </div>
+        <Button
+          faded
+          slate
+          xs
+          icon="i-lucide-replace"
+          :label="t('FLOW_EDITOR.TRIGGERS.CHANGE')"
+          @click="emit('changeTrigger')"
         />
-        <p v-else class="mb-0 text-sm text-n-slate-11">
-          {{ t('FLOW_EDITOR.PANEL.FORM_UNAVAILABLE') }}
-        </p>
-      </section>
-      <section class="flex flex-col min-w-0 gap-4 pt-6 border-t border-n-weak">
-        <h4 class="mb-0 text-sm font-medium text-n-slate-12">
-          {{ t('FLOW_EDITOR.BLOCKS.SETTINGS') }}
-        </h4>
-        <component
-          :is="formFor('SettingsForm')"
-          v-if="formFor('SettingsForm')"
-          v-model="draftSettings"
-          :node="settingsNode"
-          :flow="flow"
-        />
-        <p v-else class="mb-0 text-sm text-n-slate-11">
-          {{ t('FLOW_EDITOR.PANEL.FORM_UNAVAILABLE') }}
-        </p>
-      </section>
+      </div>
+      <component
+        :is="formFor('StartForm')"
+        v-if="formFor('StartForm')"
+        v-model="draftTrigger"
+        :node="node"
+        :flow="flow"
+      />
     </div>
+
+    <component
+      :is="formFor('SettingsForm')"
+      v-else-if="isFixed && formFor('SettingsForm')"
+      v-model="draftSettings"
+      :node="node"
+      :flow="flow"
+    />
 
     <div v-else class="flex flex-col gap-6">
       <div class="flex items-end gap-3">

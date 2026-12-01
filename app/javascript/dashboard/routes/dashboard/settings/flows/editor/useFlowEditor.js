@@ -272,17 +272,22 @@ export function useFlowEditor({
     });
   };
 
-  // One edge per (source, sourceHandle): connecting again replaces it.
-  const connect = ({ source, sourceHandle, target }) => {
+  // One edge per (source, sourceHandle): connecting again replaces it. With `parallel` (a
+  // "Uma execução só" flow) an output can lead to several blocks: connecting adds a path.
+  const connect = (
+    { source, sourceHandle, target },
+    { parallel = false } = {}
+  ) => {
     const targetNode = nodes.value.find(node => node.id === target);
     if (!targetNode || !getBlockType(targetNode.type)?.hasTarget) return;
-    const existing = edges.value.find(
+    const fromOutput = edges.value.filter(
       edge => edge.source === source && edge.sourceHandle === sourceHandle
     );
-    if (existing?.target === target) return;
+    if (fromOutput.some(edge => edge.target === target)) return;
+    const replaced = parallel ? [] : fromOutput;
     commit(() => {
       edges.value = [
-        ...edges.value.filter(edge => edge !== existing),
+        ...edges.value.filter(edge => !replaced.includes(edge)),
         { id: edgeId(), source, sourceHandle, target },
       ];
     });

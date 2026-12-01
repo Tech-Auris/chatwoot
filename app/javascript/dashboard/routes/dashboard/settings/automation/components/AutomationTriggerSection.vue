@@ -63,6 +63,16 @@ const props = defineProps({
     type: Object,
     default: () => ({}),
   },
+  // The flow builder's gatilhos pick the event (and the wait) as a block, so its screen shows
+  // only that event's settings: 'instant' or 'delayed', and the wait it is.
+  lockedRunType: {
+    type: String,
+    default: null,
+  },
+  lockedWaitTrigger: {
+    type: String,
+    default: null,
+  },
 });
 
 const automation = defineModel('automation', { type: Object, required: true });
@@ -158,7 +168,9 @@ const restoreTriggerDraft = draft => {
 // rather than read from `automation`, whose model prop only settles a tick later.
 const syncDelayState = executionDelay => {
   isSyncingDelayState.value = true;
-  isDelayed.value = Boolean(executionDelay);
+  isDelayed.value = props.lockedRunType
+    ? props.lockedRunType === 'delayed'
+    : Boolean(executionDelay);
   isSyncingDelayState.value = false;
   isSavedWait.value = props.isEditMode && Boolean(executionDelay);
   const minutes = executionDelay || DEFAULT_DELAY_MINUTES;
@@ -371,7 +383,7 @@ defineExpose({
 <template>
   <div class="flex flex-col w-full gap-6">
     <AutomationRunTypeSelector
-      v-if="allowsDelayedExecution"
+      v-if="allowsDelayedExecution && !lockedRunType"
       v-model="isDelayed"
     />
     <AutomationWaitCondition
@@ -388,6 +400,7 @@ defineExpose({
       :filter-types="filterTypes"
       :remove-filter="removeFilter"
       :is-saved-wait="isSavedWait"
+      :locked-trigger="lockedWaitTrigger"
       :has-error="Boolean(errors.execution_delay)"
     />
     <AutomationInstantTrigger
@@ -399,6 +412,7 @@ defineExpose({
       :filter-types="filterTypes"
       :errors="errors"
       :show-reset-message="showResetMessage"
+      :hide-event="Boolean(lockedRunType)"
       :append-new-condition="appendNewCondition"
       :remove-filter="removeFilter"
       :on-event-change="onEventChange"

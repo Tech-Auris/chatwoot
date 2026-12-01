@@ -66,6 +66,59 @@ RSpec.describe Flows::Nodes::AudienceNode do
     expect(SsrfFilter).to have_received(:post).once
   end
 
+  # Like n8n: one output to several blocks runs each path to its end, top one first.
+  def parallel_flow(first_path_waits: false)
+    hook = ->(id, url, y) { { id: id, type: 'webhook', position: { x: 600, y: y }, data: { method: 'POST', url: url, body: '{}' } } }
+    nodes = [{ id: 'n_pub', type: 'audience', data: { audience_ids: [first_audience.id] } },
+             hook.call('n_b', 'https://b.parceiro.com', 300), hook.call('n_a', 'https://a.parceiro.com', 0),
+             { id: 'n_ok', type: 'end' }, { id: 'n_fail', type: 'end', data: { error: true } }]
+    edges = [%w[start out n_pub], %w[n_pub out n_b], %w[n_a success n_ok], %w[n_a failure n_fail],
+             %w[n_b success n_ok], %w[n_b failure n_fail]]
+    if first_path_waits
+      nodes << { id: 'n_wait', type: 'wait', position: { x: 300, y: -100 }, data: { mode: 'duration', amount: 10, unit: 'minutes' } }
+      edges += [%w[n_pub out n_wait], %w[n_wait timeout n_a]]
+    else
+      edges << %w[n_pub out n_a]
+    end
+    published_flow(account: account, trigger: { type: 'manual', run_mode: 'once' }, nodes: nodes, edges: edges)
+  end
+
+  it 'runs parallel paths one after the other, top first, and ends with the last one' do
+    urls = []
+    allow(SsrfFilter).to receive(:post) { |url, _options| urls << url and ok }
+
+    execution = run(parallel_flow)
+
+    expect(urls).to eq(%w[https://a.parceiro.com https://b.parceiro.com])
+    expect(execution).to have_attributes(status: 'completed', ended_reason: 'closed')
+    expect(execution.events.where(kind: 'node_entered').pluck(:node_id)).to eq(%w[n_pub n_a n_ok n_b n_ok])
+  end
+
+  it 'keeps the paths still to run while one of them waits' do
+    urls = []
+    allow(SsrfFilter).to receive(:post) { |url, _options| urls << url and ok }
+
+    execution = run(parallel_flow(first_path_waits: true))
+    expect(execution).to have_attributes(status: 'waiting', waiting_for: 'time')
+    expect(urls).to be_empty
+
+    travel 11.minutes do
+      Flows::RunJob.perform_now(execution.id, 'kind' => 'timeout')
+      run_flow_jobs
+    end
+    expect(urls).to eq(%w[https://a.parceiro.com https://b.parceiro.com])
+    expect(execution.reload.status).to eq('completed')
+  end
+
+  it 'refuses parallel paths in a flow that runs per contact' do
+    flow = parallel_flow
+    flow.update!(trigger: { type: 'manual', run_mode: 'per_contact' })
+    graph = flow_graph([{ id: 'n_a', type: 'end' }, { id: 'n_b', type: 'end' }], [%w[start out n_a], %w[start out n_b]])
+    flow.update!(draft_graph: graph)
+
+    expect(Flows::GraphValidator.new(flow.reload).errors).to include(a_hash_including(code: 'parallel_paths', node_id: 'start', handle: 'out'))
+  end
+
   it 'refuses conversation blocks in a single run, and the Público in a per-contact flow' do
     flow = create(:flow, account: account, trigger: { type: 'manual', run_mode: 'once' },
                          draft_graph: flow_graph([{ id: 'n_msg', type: 'message', data: { messages: [{ kind: 'text', content: 'Oi' }] } }],

@@ -155,10 +155,17 @@ class Flows::GraphValidator
     add('error', 'invalid_url', node: node, field: 'url') unless safe_url?(data['url'].to_s)
   end
 
+  # Parallel paths (one output to several blocks) only in a run without conversation: a run that
+  # talks to the patient follows one path.
   def check_outputs(node)
     self.class.outputs(node).each do |handle, optional|
       add('error', 'missing_edge', node: node, handle: handle) unless optional || connected?(node['id'], handle)
+      add('error', 'parallel_paths', node: node, handle: handle) if !once? && targets(node['id'], handle) > 1
     end
+  end
+
+  def targets(id, handle)
+    @edges.count { |edge| edge['source'] == id && edge['sourceHandle'].to_s == handle && node_by_id.key?(edge['target']) }
   end
 
   # A run without contact only takes blocks that need none; the Público only exists there.

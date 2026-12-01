@@ -1,5 +1,5 @@
 <script setup>
-import { nextTick, onMounted, ref, useTemplateRef, watch } from 'vue';
+import { nextTick, onMounted, ref, toRaw, useTemplateRef, watch } from 'vue';
 import { useMapGetter, useStore } from 'dashboard/composables/store';
 import { useAutomation } from 'dashboard/composables/useAutomation';
 import { useEditableAutomation } from 'dashboard/composables/useEditableAutomation';
@@ -12,6 +12,10 @@ import { AUTOMATION_ACTION_TYPES } from 'dashboard/routes/dashboard/settings/aut
 
 // The Início "Evento": the Automations' own event, conditions and wait editor. `trigger.event`
 // keeps the rule exactly as the Automations save it (the backend runs it through a hidden rule).
+const props = defineProps({
+  // The gatilho's wait ("Cliente não respondeu"…), or none for an event that runs right away.
+  wait: { type: String, default: null },
+});
 const event = defineModel({ type: Object, required: true });
 
 const store = useStore();
@@ -31,6 +35,7 @@ provideDropdownTeleport();
 
 const sectionRef = useTemplateRef('sectionRef');
 const isReady = ref(false);
+let hydrated = null;
 
 // The editor works on option objects ({ id, name }); the trigger keeps the ids, as the API does.
 const toTriggerEvent = rule => ({
@@ -46,9 +51,8 @@ const hydrate = () => {
   manifestCustomAttributes();
   const saved = event.value || {};
   const eventName = saved.event_name || 'conversation_created';
-  const conditions = saved.conditions?.length
-    ? saved.conditions
-    : getDefaultConditions(eventName);
+  // The default conditions are already in the editor's format (empty values), not the saved one.
+  const conditions = saved.conditions || [];
   automation.value = formatAutomation(
     {
       event_name: eventName,
@@ -61,6 +65,10 @@ const hydrate = () => {
     automationTypes,
     AUTOMATION_ACTION_TYPES
   );
+  if (!conditions.length) {
+    automation.value.conditions = getDefaultConditions(eventName);
+  }
+  hydrated = structuredClone(toRaw(automation.value));
 };
 
 watch(
@@ -97,6 +105,13 @@ onMounted(async () => {
   );
   await nextTick();
   isReady.value = true;
+  // A gatilho just picked gets its editor's starting rule (a wait's own conditions and time),
+  // so applying it without touching anything saves that rule.
+  sectionRef.value?.syncCustomAttributeTypes();
+  const opened = toTriggerEvent(automation.value);
+  if (JSON.stringify(opened) !== JSON.stringify(toTriggerEvent(hydrated))) {
+    event.value = opened;
+  }
 });
 </script>
 
@@ -113,6 +128,8 @@ onMounted(async () => {
     :append-new-condition="appendNewCondition"
     :remove-filter="removeFilter"
     :on-event-change="onEventChange"
+    :locked-run-type="props.wait ? 'delayed' : 'instant'"
+    :locked-wait-trigger="props.wait"
     is-edit-mode
   />
 </template>

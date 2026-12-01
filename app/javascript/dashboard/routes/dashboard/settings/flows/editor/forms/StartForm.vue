@@ -8,7 +8,6 @@ import { copyTextToClipboard } from 'shared/helpers/clipboard';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
-import RadioCard from 'dashboard/components-next/radioCard/RadioCard.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import TagInput from 'dashboard/components-next/taginput/TagInput.vue';
 import FormField from './shared/FormField.vue';
@@ -18,7 +17,8 @@ import WeekdayPicker from './shared/WeekdayPicker.vue';
 import FlowEventTrigger from './shared/FlowEventTrigger.vue';
 import { useNodeForm } from './shared/useNodeForm';
 import { triggerDefaults } from './shared/defaults';
-import { TRIGGER_TYPES, scheduleAudienceSize } from './shared/validators';
+import { scheduleAudienceSize } from './shared/validators';
+import { waitKey } from '../triggerCatalog';
 
 const props = defineProps({
   modelValue: { type: Object, default: () => ({}) },
@@ -27,7 +27,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue']);
 
-// Edits `flow.trigger` (the Início block).
+// Edits `flow.trigger` (the Início block): the settings of the gatilho picked in the "+" only.
 // The panel passes node/flow to every form; this one does not need the node.
 defineOptions({ inheritAttrs: false });
 
@@ -195,23 +195,11 @@ onMounted(() => {
 
 <template>
   <div class="flex flex-col gap-5">
-    <FormField :label="t('FLOW_BLOCKS.START.TRIGGER')">
-      <div class="grid gap-2 sm:grid-cols-2">
-        <RadioCard
-          v-for="type in TRIGGER_TYPES"
-          :id="`flow-trigger-${type}`"
-          :key="type"
-          :label="t(`FLOW_BLOCKS.START.TRIGGERS.${type.toUpperCase()}`)"
-          :description="
-            t(`FLOW_BLOCKS.START.TRIGGERS.${type.toUpperCase()}_DESCRIPTION`)
-          "
-          :is-active="form.type === type"
-          @select="form.type = type"
-        />
-      </div>
-    </FormField>
-
-    <FlowEventTrigger v-if="form.type === 'event'" v-model="form.event" />
+    <FlowEventTrigger
+      v-if="form.type === 'event'"
+      v-model="form.event"
+      :wait="waitKey(form)"
+    />
 
     <FormField
       v-else-if="form.type === 'pipeline_stage'"

@@ -1,6 +1,8 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useAccount } from 'dashboard/composables/useAccount';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import { CATEGORIES, paletteTypes } from './blockTypes';
@@ -12,11 +14,14 @@ import { TRIGGER_GROUPS } from './triggerCatalog';
 // app lists) and the blocks. Picking a gatilho replaces the Início's (one per flow).
 const props = defineProps({
   runsOnce: { type: Boolean, default: false },
+  // A flow without gatilho starts by picking one: no blocks yet.
+  triggersOnly: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['add', 'trigger', 'close']);
 
 const { t } = useI18n();
+const { isCloudFeatureEnabled } = useAccount();
 const query = ref('');
 const openGroup = ref(null);
 
@@ -25,12 +30,20 @@ const groupLabel = group =>
   t(`FLOW_EDITOR.TRIGGERS.GROUPS.${group.key.toUpperCase()}`);
 const itemLabel = item =>
   t(`FLOW_EDITOR.TRIGGERS.ITEMS.${item.key.toUpperCase()}`);
+const matchLabel = ({ group, item }) =>
+  `${groupLabel(group)} → ${itemLabel(item)}`;
+const itemHint = item =>
+  t(`FLOW_EDITOR.TRIGGERS.HINTS.${item.key.toUpperCase()}`);
+// The waits ("Cliente não respondeu"…) need the account's delayed automations.
+const available = item =>
+  !item.requires || isCloudFeatureEnabled(FEATURE_FLAGS.DELAYED_AUTOMATIONS);
 
 // While searching, the matching gatilhos show flat, each with its group.
 const triggerMatches = computed(() =>
   term.value
     ? TRIGGER_GROUPS.flatMap(group =>
         group.items
+          .filter(available)
           .filter(item => itemLabel(item).toLowerCase().includes(term.value))
           .map(item => ({ group, item }))
       )
@@ -38,19 +51,25 @@ const triggerMatches = computed(() =>
 );
 
 const groupItems = computed(() =>
-  (openGroup.value?.items || []).filter(
-    item => !term.value || itemLabel(item).toLowerCase().includes(term.value)
-  )
+  (openGroup.value?.items || [])
+    .filter(available)
+    .filter(
+      item => !term.value || itemLabel(item).toLowerCase().includes(term.value)
+    )
 );
 
 const groups = computed(() => {
+  if (props.triggersOnly) return [];
   // A run without contact only takes the blocks that need none; the Público only exists there.
   const blocks = paletteTypes()
     .filter(block =>
-      props.runsOnce ? ONCE_TYPES.includes(block.type) : block.type !== 'audience'
+      props.runsOnce
+        ? ONCE_TYPES.includes(block.type)
+        : block.type !== 'audience'
     )
     .filter(
-      block => !term.value || t(block.labelKey).toLowerCase().includes(term.value)
+      block =>
+        !term.value || t(block.labelKey).toLowerCase().includes(term.value)
     );
   return CATEGORIES.map(category => ({
     ...category,
@@ -59,7 +78,8 @@ const groups = computed(() => {
 });
 
 const isEmpty = computed(
-  () => Boolean(term.value) && !groups.value.length && !triggerMatches.value.length
+  () =>
+    Boolean(term.value) && !groups.value.length && !triggerMatches.value.length
 );
 
 const pickTrigger = item => {
@@ -115,11 +135,17 @@ const onDragStart = (event, type) => {
         v-for="item in groupItems"
         :key="item.key"
         type="button"
-        class="flex items-center w-full gap-2 !px-2 !py-2 text-sm !rounded-lg text-start text-n-slate-12 hover:bg-n-alpha-2"
+        class="flex items-start w-full gap-2 !px-2 !py-2 text-sm !rounded-lg text-start text-n-slate-12 hover:bg-n-alpha-2"
         @click="pickTrigger(item)"
       >
-        <span class="size-4 shrink-0 text-n-teal-11" :class="openGroup.icon" />
-        {{ itemLabel(item) }}
+        <span
+          class="size-4 mt-0.5 shrink-0 text-n-teal-11"
+          :class="openGroup.icon"
+        />
+        <span class="flex flex-col min-w-0 gap-0.5">
+          {{ itemLabel(item) }}
+          <span class="text-xs text-n-slate-11">{{ itemHint(item) }}</span>
+        </span>
       </button>
     </div>
 
@@ -174,7 +200,7 @@ const onDragStart = (event, type) => {
             :class="match.group.icon"
           />
           <span class="flex-1 min-w-0 truncate">
-            {{ groupLabel(match.group) }} → {{ itemLabel(match.item) }}
+            {{ matchLabel(match) }}
           </span>
         </button>
       </section>

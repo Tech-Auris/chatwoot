@@ -150,6 +150,22 @@ const edgeIssues = (nodes, edges) => {
   );
 };
 
+// Parallel paths (one output to several blocks) only in a run without conversation: a run that
+// talks to the patient follows one path.
+const parallelIssues = edges => {
+  const counts = new Map();
+  edges.forEach(edge => {
+    const key = `${edge.source}:${edge.sourceHandle}`;
+    counts.set(key, (counts.get(key) || 0) + 1);
+  });
+  return [...counts.entries()]
+    .filter(([, count]) => count > 1)
+    .map(([key]) => {
+      const [nodeId, handle] = key.split(':');
+      return issue('error', 'parallel_paths', { node_id: nodeId, handle });
+    });
+};
+
 const flowIssues = (nodes, edges, reachable, flow) => {
   const issues = [];
   const byId = new Map(nodes.map(node => [node.id, node]));
@@ -224,6 +240,7 @@ export const validateGraph = ({ nodes = [], edges = [] }, ctx = {}) => {
     : new Set();
 
   issues.push(...edgeIssues(nodes, edges));
+  if (!once) issues.push(...parallelIssues(edges));
   issues.push(...cycleIssues(nodes, adjacency));
   issues.push(...flowIssues(nodes, edges, reachable, ctx.flow));
 

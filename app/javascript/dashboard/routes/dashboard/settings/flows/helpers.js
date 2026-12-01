@@ -48,7 +48,8 @@ const scheduleSummary = (schedule, t) => {
 
 // Short description of when a flow starts, for the "Gatilho" column and the Início block.
 export const triggerSummary = (trigger, t) => {
-  const type = trigger?.type || 'manual';
+  const type = trigger?.type;
+  if (!type) return t('FLOWS.TRIGGER_SUMMARY.NONE');
 
   if (type === 'keyword') {
     const keywords = (trigger.keywords || []).join(', ');

@@ -55,7 +55,8 @@
       },
       "PIPELINE_STAGE": "Contato no pipeline · {count} etapa | Contato no pipeline · {count} etapas",
       "SCHEDULED": "Agendado: {days} às {time}",
-      "WEBHOOK": "Webhook de entrada"
+      "WEBHOOK": "Webhook de entrada",
+      "NONE": "Sem gatilho"
     },
     "INBOX_SUMMARY": {
       "SECRETARY": "Caixas da Secretária",

@@ -51,6 +51,8 @@ RSpec.describe 'Flows API', type: :request do
 
     post base, headers: headers, as: :json
     expect(json['name']).to eq('Flow 3')
+    # A blank flow opens empty: no gatilho until one is picked in the editor.
+    expect(json['trigger']['type']).to be_nil
   end
 
   it 'runs a single-run flow now from its draft, and refuses a per-contact one' do
@@ -88,10 +90,10 @@ RSpec.describe 'Flows API', type: :request do
 
     post "#{base}/#{id}/publish", headers: headers, as: :json
     expect(response).to have_http_status(:unprocessable_entity)
-    expect(json['errors'].pluck('code')).to include('missing_edge')
+    expect(json['errors'].pluck('code')).to include('missing_edge', 'invalid_trigger')
 
     flow = Flow.find(id)
-    flow.update!(draft_graph: flow_graph([{ id: 'e', type: 'end' }], [%w[start out e]]))
+    flow.update!(trigger: { type: 'manual' }, draft_graph: flow_graph([{ id: 'e', type: 'end' }], [%w[start out e]]))
     post "#{base}/#{id}/publish", headers: headers, as: :json
     expect(json['version']['number']).to eq(1)
 

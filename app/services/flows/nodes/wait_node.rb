@@ -28,11 +28,14 @@ class Flows::Nodes::WaitNode < Flows::Nodes::BaseNode
   private
 
   def compute_due_at
-    clock = Flows::Clock.new(conversation.inbox)
     case data['mode']
     when 'working_hours' then clock.next_opening
     when 'until_time' then clock.next_time(data['time'], weekdays_only: data['weekdays_only'].present?)
     else Time.current + [data['amount'].to_i * UNITS.fetch(data['unit'].to_s, 1.minute), MAX_DURATION].min
     end
+  end
+
+  def clock
+    @clock ||= Flows::Clock.new(conversation&.inbox, account: flow.account)
   end
 end

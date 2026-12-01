@@ -1,15 +1,17 @@
 # Local time and working hours of a conversation's inbox for the Tabela de
 # horários and Espera blocks. An inbox without working hours enabled counts as
-# always open.
+# always open, and so does a run without conversation ("Uma execução só"),
+# which goes by the account's time zone.
 class Flows::Clock
   SCAN_DAYS = 14
 
-  def initialize(inbox)
+  def initialize(inbox, account: inbox&.account)
     @inbox = inbox
+    @account = account
   end
 
   def zone
-    @inbox.timezone.presence || @inbox.account.reporting_timezone.presence || 'America/Sao_Paulo'
+    @inbox&.timezone.presence || @account&.reporting_timezone.presence || 'America/Sao_Paulo'
   end
 
   def now
@@ -17,7 +19,7 @@ class Flows::Clock
   end
 
   def open_at?(time)
-    return true unless @inbox.working_hours_enabled?
+    return true unless @inbox&.working_hours_enabled?
 
     hour = working_hours[time.wday]
     return false if hour.nil? || hour.closed_all_day?

@@ -4,7 +4,8 @@ module FlowHelpers
   def flow_graph(nodes, edges)
     graph = Flow.empty_graph
     graph['nodes'] += nodes.map do |node|
-      { 'id' => node[:id], 'type' => node[:type], 'position' => { 'x' => 0, 'y' => 0 }, 'data' => (node[:data] || {}).deep_stringify_keys }
+      { 'id' => node[:id], 'type' => node[:type], 'position' => (node[:position] || { x: 0, y: 0 }).stringify_keys,
+        'data' => (node[:data] || {}).deep_stringify_keys }
     end
     graph['edges'] = edges.map do |source, handle, target|
       { 'id' => "e_#{source}_#{handle}", 'source' => source, 'sourceHandle' => handle, 'target' => target }

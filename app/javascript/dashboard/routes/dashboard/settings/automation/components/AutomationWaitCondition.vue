@@ -41,6 +41,11 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // The wait is already chosen elsewhere (a flow builder gatilho): no "Quando" to pick.
+  lockedTrigger: {
+    type: String,
+    default: null,
+  },
 });
 
 const eventName = defineModel('eventName', { type: String, required: true });
@@ -402,6 +407,7 @@ const resetValidation = () => {
 };
 
 hydrateFromRule();
+if (props.lockedTrigger) selectedTrigger.value = props.lockedTrigger;
 
 // A rule that wasn't saved as a wait still carries the instant editor's conditions, which can't be
 // shown here: a leftover private note filter would arm the wait on internal notes.
@@ -442,7 +448,7 @@ defineExpose({ validate, resetValidation });
     >
       <div class="grid gap-3 md:grid-cols-[minmax(0,1fr)_20rem]">
         <div class="flex flex-col min-w-0 gap-3">
-          <div class="flex items-center gap-3 min-h-8">
+          <div v-if="!lockedTrigger" class="flex items-center gap-3 min-h-8">
             <span class="text-sm w-20 shrink-0 text-n-slate-11">
               {{ $t('AUTOMATION.ADD.FORM.WAIT.WHEN_LABEL') }}
             </span>

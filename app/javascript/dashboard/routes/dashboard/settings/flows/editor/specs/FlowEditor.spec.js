@@ -28,7 +28,7 @@ window.DOMMatrixReadOnly ||= function DOMMatrixReadOnly() {
   return { m22: 1 };
 };
 
-const mountEditor = async () => {
+const mountEditor = async (flowFields = {}) => {
   window.matchMedia ||= () => ({
     matches: false,
     addEventListener() {},
@@ -45,6 +45,7 @@ const mountEditor = async () => {
       trigger: { type: 'conversation_started' },
       settings: { max_attempts: 3, no_reply: { timeout_minutes: 30 } },
       updated_at: 1732900000,
+      ...flowFields,
       draft_graph: {
         nodes: [
           { id: 'start', type: 'start', position: { x: 0, y: 0 }, data: {} },
@@ -87,6 +88,17 @@ const mountEditor = async () => {
         actions: { get: () => {} },
       },
       inboxes: { namespaced: true, getters: { getInboxes: () => [] } },
+      accounts: {
+        namespaced: true,
+        getters: {
+          getAccount: () => id => ({ id }),
+          isFeatureEnabledonAccount: () => () => false,
+        },
+      },
+      globalConfig: {
+        namespaced: true,
+        getters: { isOnChatwootCloud: () => false },
+      },
       flows: {
         namespaced: true,
         getters: { getFlows: () => [{ id: 1, tags: ['marketing'] }] },
@@ -178,6 +190,35 @@ describe('FlowEditor', () => {
     await flushPromises();
     expect(wrapper.text()).toContain('Export JSON');
     expect(wrapper.text()).toContain('Import JSON');
+    expect(wrapper.text()).toContain('Flow settings');
+    // The Configurações live in the ⋯ menu, not on the canvas.
+    expect(wrapper.find('.vue-flow__node-settings').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it('opens a new flow empty, on "Add first step", until a gatilho is picked', async () => {
+    const wrapper = await mountEditor({ trigger: { type: null } });
+    const start = () => wrapper.find('.vue-flow__node-start');
+    expect(start().exists()).toBe(false);
+
+    await wrapper.find('[data-test="first-step"]').trigger('click');
+    const palette = wrapper.findComponent({ name: 'BlockPalette' });
+    expect(palette.text()).toContain('Attendance');
+    // Only gatilhos before the first step.
+    expect(palette.text()).not.toContain('Message');
+
+    await wrapper
+      .findAll('[data-test="trigger-groups"] button')
+      .find(button => button.text().includes('Integrations'))
+      .trigger('click');
+    await wrapper
+      .findAll('[data-test="trigger-group"] button')
+      .find(button => button.text().includes('Manual'))
+      .trigger('click');
+    await flushPromises();
+
+    expect(start().exists()).toBe(true);
+    expect(wrapper.find('[data-test="first-step"]').exists()).toBe(false);
     wrapper.unmount();
   });
 

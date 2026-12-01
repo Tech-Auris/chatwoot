@@ -32,6 +32,11 @@ const props = defineProps({
     type: Function,
     required: true,
   },
+  // The event is already chosen elsewhere (a flow builder gatilho).
+  hideEvent: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const eventName = defineModel('eventName', { type: String, required: true });
@@ -67,7 +72,7 @@ defineExpose({ validate, resetValidation });
 
 <template>
   <div class="flex flex-col gap-5">
-    <div>
+    <div v-if="!hideEvent">
       <label :class="{ error: errors.event_name }">
         {{ $t('AUTOMATION.ADD.FORM.EVENT.LABEL') }}
         <select v-model="selectedEvent" class="m-0">

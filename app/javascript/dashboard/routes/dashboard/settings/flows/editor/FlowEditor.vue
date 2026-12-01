@@ -165,18 +165,6 @@ watch([nodes, edges], () => {
   serverIssues.value = [];
 });
 
-provide(FLOW_EDITOR_CONTEXT, {
-  edges,
-  issuesByNode,
-  referenceContext,
-  runNow: () => runNow(),
-  noteActions: {
-    update: editor.updateNodeData,
-    resize: editor.resizeNode,
-    remove: id => editor.removeNodes([id]),
-  },
-});
-
 // Canvas projection of the draft graph
 const NODE_COMPONENTS = { secretary: SecretaryNode, sticky: StickyNode };
 const nodeTypes = Object.fromEntries(
@@ -186,9 +174,16 @@ const nodeTypes = Object.fromEntries(
   ])
 );
 
+// A new flow has no gatilho yet: its Início only shows once one is picked in the "+" (like
+// n8n's "Add first step"). The Configurações open from the "⋯" menu, not from the canvas.
+const hasTrigger = computed(() => Boolean(flow.value?.trigger?.type));
+const onCanvas = node =>
+  node.type !== 'settings' && (node.type !== 'start' || hasTrigger.value);
+
 const canvasNodes = computed(() =>
-  [...nodes.value.filter(isNote), ...nodes.value.filter(n => !isNote(n))].map(
-    node => ({
+  [...nodes.value.filter(isNote), ...nodes.value.filter(n => !isNote(n))]
+    .filter(onCanvas)
+    .map(node => ({
       id: node.id,
       type: node.type,
       position: { ...node.position },
@@ -201,8 +196,7 @@ const canvasNodes = computed(() =>
         height: node.data.height || STICKY_SIZE.height,
         zIndex: NOTE_Z_INDEX,
       }),
-    })
-  )
+    }))
 );
 
 const canvasEdges = computed(() =>
@@ -294,6 +288,12 @@ const onApply = payload => {
   else editor.updateFlow(payload);
 };
 
+// "Trocar gatilho" in the Início: the "+" opens on the gatilhos.
+const changeTrigger = () => {
+  closePanel();
+  paletteOpen.value = true;
+};
+
 const onDuplicate = id => {
   editor.duplicateNode(id);
   closePanel();
@@ -329,6 +329,25 @@ const addBlock = type => {
   paletteOpen.value = false;
 };
 
+const focusNode = id => {
+  if (id === 'settings') {
+    openPanel(id);
+    return;
+  }
+  const node = nodes.value.find(item => item.id === id);
+  if (!node) return;
+  editor.select(id);
+  const size = nodeSize(id) || { width: DEFAULT_NODE_WIDTH, height: 140 };
+  setCenter(
+    node.position.x + size.width / 2,
+    node.position.y + size.height / 2,
+    {
+      zoom: 1,
+      duration: 300,
+    }
+  );
+};
+
 // A gatilho picked in the "+" replaces the Início's, which opens to be set up.
 const setTrigger = item => {
   editor.updateFlow({ trigger: applyTriggerItem(flow.value.trigger, item) });
@@ -353,6 +372,9 @@ const addSticky = () => {
   );
   paletteOpen.value = false;
 };
+
+const onConnect = params =>
+  editor.connect(params, { parallel: runsOnce(flow.value.trigger) });
 
 const onPaneClick = () => {
   editor.select(null);
@@ -392,21 +414,6 @@ const centerOnOpen = () => {
   if (centeredOnOpen) return;
   centeredOnOpen = true;
   fitView({ padding: 0.2, maxZoom: 1 });
-};
-
-const focusNode = id => {
-  const node = nodes.value.find(item => item.id === id);
-  if (!node) return;
-  editor.select(id);
-  const size = nodeSize(id) || { width: DEFAULT_NODE_WIDTH, height: 140 };
-  setCenter(
-    node.position.x + size.width / 2,
-    node.position.y + size.height / 2,
-    {
-      zoom: 1,
-      duration: 300,
-    }
-  );
 };
 
 const downloadJson = (data, name) => {
@@ -467,10 +474,21 @@ const flowMenuItems = computed(() => [
           icon: 'i-lucide-upload',
         },
       ]),
+  // A run without conversation has no replies to wait for: nothing to set up there.
+  ...(conflict.value || runsOnce(flow.value?.trigger)
+    ? []
+    : [
+        {
+          label: t('FLOW_EDITOR.TOOLBAR.SETTINGS'),
+          action: 'settings',
+          icon: 'i-lucide-settings-2',
+        },
+      ]),
 ]);
 const onFlowMenuAction = ({ action }) => {
   showFlowMenu.value = false;
   if (action === 'export') exportFlow();
+  else if (action === 'settings') openPanel('settings');
   else fileInputRef.value.click();
 };
 
@@ -620,6 +638,18 @@ const runNow = async () => {
     }
   }
 };
+
+provide(FLOW_EDITOR_CONTEXT, {
+  edges,
+  issuesByNode,
+  referenceContext,
+  runNow: () => runNow(),
+  noteActions: {
+    update: editor.updateNodeData,
+    resize: editor.resizeNode,
+    remove: id => editor.removeNodes([id]),
+  },
+});
 
 // Test
 const testInboxIds = computed(() => {
@@ -775,7 +805,7 @@ onBeforeUnmount(() => {
               <DropdownMenu
                 v-if="showFlowMenu"
                 :menu-items="flowMenuItems"
-                class="mt-1 ltr:left-0 rtl:right-0 top-full w-52"
+                class="mt-1 ltr:left-0 rtl:right-0 top-full w-60"
                 @action="onFlowMenuAction"
               />
             </div>
@@ -869,7 +899,7 @@ onBeforeUnmount(() => {
           class="w-full h-full"
           @nodes-change="onNodesChange"
           @edges-change="onEdgesChange"
-          @connect="editor.connect"
+          @connect="onConnect"
           @node-drag-stop="onNodeDragStop"
           @node-click="({ node }) => openPanel(node.id)"
           @pane-click="onPaneClick"
@@ -956,10 +986,34 @@ onBeforeUnmount(() => {
             />
           </Panel>
         </VueFlow>
+        <div
+          v-if="!hasTrigger && !conflict"
+          class="absolute inset-0 flex items-center justify-center pointer-events-none"
+        >
+          <button
+            type="button"
+            class="flex flex-col items-center gap-3 !p-4 pointer-events-auto !rounded-xl group"
+            data-test="first-step"
+            @click="paletteOpen = true"
+          >
+            <span
+              class="flex items-center justify-center border-2 border-dashed size-24 rounded-2xl border-n-slate-8 bg-n-solid-1/60 group-hover:border-n-brand group-hover:text-n-brand text-n-slate-10"
+            >
+              <span class="i-lucide-plus size-8" />
+            </span>
+            <span class="text-sm font-medium text-n-slate-12">
+              {{ t('FLOW_EDITOR.FIRST_STEP.TITLE') }}
+            </span>
+            <span class="max-w-60 text-xs text-n-slate-11">
+              {{ t('FLOW_EDITOR.FIRST_STEP.HINT') }}
+            </span>
+          </button>
+        </div>
         <BlockPalette
           v-if="paletteOpen && !conflict"
           class="absolute inset-y-0 z-10 shadow-lg end-0"
           :runs-once="runsOnce(flow.trigger)"
+          :triggers-only="!hasTrigger"
           @add="addBlock"
           @trigger="setTrigger"
           @close="paletteOpen = false"
@@ -973,6 +1027,7 @@ onBeforeUnmount(() => {
       :node="panelNode"
       :flow="panelFlow"
       @apply="onApply"
+      @change-trigger="changeTrigger"
       @duplicate="onDuplicate"
       @delete="onDelete"
       @close="closePanel"
