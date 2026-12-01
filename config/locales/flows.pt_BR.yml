@@ -16,6 +16,7 @@ pt_BR:
       stale: 'Este fluxo foi alterado por outra pessoa. Recarregue para continuar editando.'
       archived: 'Um fluxo arquivado não roda. Desarquive para ativar.'
       archive_first: 'Arquive o fluxo antes de excluir.'
+      assistant_no_key: 'Configure a OpenAI em Configurações → Integrações para usar o assistente.'
     start_errors:
       busy: 'Já existe outro fluxo em andamento nesta conversa.'
       group: 'Fluxos nunca rodam em grupos do WhatsApp.'

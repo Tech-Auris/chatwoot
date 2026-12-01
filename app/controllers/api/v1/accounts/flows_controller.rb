@@ -123,6 +123,16 @@ class Api::V1::Accounts::FlowsController < Api::V1::Accounts::BaseController
     render json: { stopped: stop_all(:flow_stopped) }
   end
 
+  # The AI assistant answers through ActionCable (`flow_assistant.reply`), matched by request_id.
+  def assistant
+    if Flows::AssistantService.api_key(Current.account).blank?
+      return render json: { error: I18n.t('flows.errors.assistant_no_key') }, status: :unprocessable_entity
+    end
+
+    Flows::AssistantJob.perform_later(@flow, Current.user, params.require(:request_id).to_s, assistant_input)
+    head :accepted
+  end
+
   def attachments
     blob = ActiveStorage::Blob.create_and_upload!(io: params[:attachment], filename: params[:attachment].original_filename,
                                                   content_type: params[:attachment].content_type)
@@ -155,6 +165,11 @@ class Api::V1::Accounts::FlowsController < Api::V1::Accounts::BaseController
     permitted[:trigger] = params[:trigger].to_unsafe_h if params.key?(:trigger)
     permitted[:settings] = params[:settings].to_unsafe_h if params.key?(:settings)
     permitted
+  end
+
+  def assistant_input
+    { 'messages' => Array(params[:messages]).map { |message| message.permit(:role, :content).to_h },
+      'draft_graph' => params[:draft_graph]&.to_unsafe_h&.to_h, 'trigger' => params[:trigger]&.to_unsafe_h&.to_h }
   end
 
   def stale_draft?

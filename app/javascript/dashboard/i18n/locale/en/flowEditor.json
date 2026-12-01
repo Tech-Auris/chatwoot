@@ -337,6 +337,31 @@
     "FIRST_STEP": {
       "TITLE": "Add first step",
       "HINT": "Pick the trigger that starts the flow"
+    },
+    "ASSISTANT": {
+      "TITLE": "AI assistant",
+      "OPEN": "AI assistant",
+      "INTRO": "I can explain this flow and what happened in its executions, or build a flow for you to review.",
+      "SUGGESTIONS": {
+        "EXPLAIN": "Explain what this flow does",
+        "LAST_RUN": "Why did the last execution stop?",
+        "CREATE": "Create a flow that welcomes new contacts and asks what they need"
+      },
+      "PLACEHOLDER": "Ask or describe the flow you want",
+      "SEND": "Send",
+      "THINKING": "Thinking…",
+      "PROPOSAL": "Proposed flow: {count} blocks",
+      "ISSUES": "{count} item(s) to fill in before publishing",
+      "APPLY": "Apply to the draft",
+      "APPLIED": "Applied",
+      "APPLY_HINT": "Replaces the draft blocks (notes stay). Undo with Ctrl+Z.",
+      "SETUP": "The assistant uses your account's OpenAI key. Set it up in Integrations to use it.",
+      "SETUP_LINK": "Set up OpenAI",
+      "ERRORS": {
+        "failed": "I couldn't answer now. Try again in a moment.",
+        "key_refused": "OpenAI refused the account key. Check it in Settings → Integrations → OpenAI.",
+        "no_key": "Set up OpenAI in Settings → Integrations to use the assistant."
+      }
     }
   }
 }

@@ -67,6 +67,7 @@ class ActionCableConnector extends BaseActionCableConnector {
       'ticket.updated': this.onTicketUpdated,
       'meta_template.status_updated': this.onMetaTemplateStatusUpdated,
       'flow_execution.updated': this.onFlowExecutionUpdated,
+      'flow_assistant.reply': this.onFlowAssistantReply,
     };
   }
 
@@ -205,6 +206,12 @@ class ActionCableConnector extends BaseActionCableConnector {
       flowExecution: data.flow_execution,
     });
     emitter.emit(BUS_EVENTS.FLOW_EXECUTION_UPDATED, { conversationId });
+  };
+
+  // The flow editor's AI assistant answered (Flows::AssistantJob).
+  // eslint-disable-next-line class-methods-use-this
+  onFlowAssistantReply = data => {
+    emitter.emit(BUS_EVENTS.FLOW_ASSISTANT_REPLY, data);
   };
 
   onScheduledMessageCreated = data => {

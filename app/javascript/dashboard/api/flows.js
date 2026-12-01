@@ -14,6 +14,10 @@ class FlowsAPI extends ApiClient {
     return axios.post(`${this.url}/${flowId}/run_now`);
   }
 
+  assistant(flowId, payload) {
+    return axios.post(`${this.url}/${flowId}/assistant`, payload);
+  }
+
   archive(flowId) {
     return axios.post(`${this.url}/${flowId}/archive`);
   }

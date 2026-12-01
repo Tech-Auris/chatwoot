@@ -337,6 +337,31 @@
     "FIRST_STEP": {
       "TITLE": "Adicionar primeiro passo",
       "HINT": "Escolha o gatilho que inicia o fluxo"
+    },
+    "ASSISTANT": {
+      "TITLE": "Assistente de IA",
+      "OPEN": "Assistente de IA",
+      "INTRO": "Posso explicar este fluxo e o que aconteceu nas execuções, ou montar um fluxo para você revisar.",
+      "SUGGESTIONS": {
+        "EXPLAIN": "Explique o que este fluxo faz",
+        "LAST_RUN": "Por que a última execução parou?",
+        "CREATE": "Crie um fluxo que dá boas-vindas a contatos novos e pergunta o que precisam"
+      },
+      "PLACEHOLDER": "Pergunte ou descreva o fluxo que você quer",
+      "SEND": "Enviar",
+      "THINKING": "Pensando…",
+      "PROPOSAL": "Fluxo proposto: {count} blocos",
+      "ISSUES": "{count} item(ns) para preencher antes de publicar",
+      "APPLY": "Aplicar no rascunho",
+      "APPLIED": "Aplicado",
+      "APPLY_HINT": "Substitui os blocos do rascunho (as notas ficam). Desfaça com Ctrl+Z.",
+      "SETUP": "O assistente usa a chave da OpenAI da sua conta. Configure em Integrações para usar.",
+      "SETUP_LINK": "Configurar a OpenAI",
+      "ERRORS": {
+        "failed": "Não consegui responder agora. Tente de novo em instantes.",
+        "key_refused": "A OpenAI recusou a chave da conta. Confira em Configurações → Integrações → OpenAI.",
+        "no_key": "Configure a OpenAI em Configurações → Integrações para usar o assistente."
+      }
     }
   }
 }

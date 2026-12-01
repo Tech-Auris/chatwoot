@@ -16,6 +16,7 @@ en:
       stale: 'This flow was changed by someone else. Reload it to keep editing.'
       archived: 'An archived flow does not run. Unarchive it to activate it.'
       archive_first: 'Archive the flow before deleting it.'
+      assistant_no_key: 'Set up OpenAI in Settings → Integrations to use the assistant.'
     start_errors:
       busy: 'Another flow is already running in this conversation.'
       group: 'Flows never run in WhatsApp groups.'

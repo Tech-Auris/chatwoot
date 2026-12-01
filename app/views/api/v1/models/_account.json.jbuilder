@@ -24,6 +24,7 @@ json.domain @account.domain
 json.features @account.enabled_features
 # With the flow builder, the Automations menu retires once every rule was brought into Fluxos.
 json.automations_retired @account.feature_flow_builder? && !@account.automation_rules.standalone.exists?
+json.flow_assistant_available @account.feature_flow_builder? && Flows::AssistantService.api_key(@account).present?
 json.id @account.id
 json.locale @account.locale
 json.name @account.name

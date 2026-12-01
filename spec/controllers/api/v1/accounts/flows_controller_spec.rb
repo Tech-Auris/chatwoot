@@ -162,4 +162,22 @@ RSpec.describe 'Flows API', type: :request do
     post "#{base}/#{flow.id}/stop_executions", headers: headers, as: :json
     expect(json['stopped']).to eq(0)
   end
+
+  it 'queues the AI assistant only with an OpenAI key and says so on the account' do
+    flow = create(:flow, account: account)
+    body = { request_id: 'r1', messages: [{ role: 'user', content: 'Explique' }], draft_graph: flow.draft_graph }
+    post "#{base}/#{flow.id}/assistant", headers: headers, params: body, as: :json
+    expect(response).to have_http_status(:unprocessable_entity)
+
+    allow(Integrations::Openai::KeyValidator).to receive(:valid?).and_return(true)
+    create(:integrations_hook, :openai, account: account, settings: { 'api_key' => 'k' })
+    expect do
+      post "#{base}/#{flow.id}/assistant", headers: headers, params: body, as: :json
+    end.to have_enqueued_job(Flows::AssistantJob)
+      .with(flow, admin, 'r1', include('messages' => [{ 'role' => 'user', 'content' => 'Explique' }], 'trigger' => nil))
+    expect(response).to have_http_status(:accepted)
+
+    get "/api/v1/accounts/#{account.id}", headers: headers, as: :json
+    expect(json['flow_assistant_available']).to be(true)
+  end
 end

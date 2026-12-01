@@ -168,6 +168,7 @@ Rails.application.routes.draw do
               post :publish
               post :test
               post :run_now
+              post :assistant
               post :archive
               post :unarchive
               post :stop_executions

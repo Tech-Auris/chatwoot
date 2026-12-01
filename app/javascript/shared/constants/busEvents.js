@@ -18,4 +18,5 @@ export const BUS_EVENTS = {
   OPEN_SIMULATOR: 'openSimulator',
   OPEN_FEEDBACK_TICKET: 'openFeedbackTicket',
   FLOW_EXECUTION_UPDATED: 'flowExecutionUpdated',
+  FLOW_ASSISTANT_REPLY: 'flowAssistantReply',
 };

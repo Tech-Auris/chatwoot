@@ -24,6 +24,7 @@ import { Background } from '@vue-flow/background';
 import { useAlert } from 'dashboard/composables';
 import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
 import { useMapGetter, useStore } from 'dashboard/composables/store';
+import { useAccount } from 'dashboard/composables/useAccount';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
@@ -48,6 +49,7 @@ import WarningsPopover from './WarningsPopover.vue';
 import FlowTagsPopover from './FlowTagsPopover.vue';
 import { allTags } from '../helpers';
 import BlockPalette from './BlockPalette.vue';
+import FlowAssistantPanel from './FlowAssistantPanel.vue';
 import BlockPanel from './BlockPanel.vue';
 import TestFlowDialog from './TestFlowDialog.vue';
 import BlockNode from './nodes/BlockNode.vue';
@@ -98,6 +100,7 @@ const switchTab = ({ key }) => {
 
 const loading = ref(true);
 const paletteOpen = ref(false);
+const assistantOpen = ref(false);
 const panelNodeId = ref(null);
 const serverIssues = ref([]);
 const publishing = ref(false);
@@ -393,6 +396,31 @@ const onDragOver = event => {
   if (event.dataTransfer.types.includes(BLOCK_DRAG_TYPE)) {
     event.dataTransfer.dropEffect = 'move';
   }
+};
+
+// AI assistant: what it sees (the draft without notes) and how a proposal lands. The proposal is
+// laid out before it replaces the draft, so applying it is a single undo step.
+const { currentAccount } = useAccount();
+const assistantAvailable = computed(() =>
+  Boolean(currentAccount.value?.flow_assistant_available)
+);
+const assistantGraph = computed(() => ({
+  nodes: nodes.value.filter(node => node.type !== 'sticky'),
+  edges: edges.value,
+}));
+
+const applyAssistant = async ({ graph, trigger }) => {
+  const positions = layoutGraph(graph.nodes, graph.edges);
+  const laidOut = graph.nodes.map(node => ({
+    ...node,
+    position: positions[node.id] || node.position,
+  }));
+  const notes = nodes.value.filter(node => node.type === 'sticky');
+  editor.replaceGraph({ nodes: [...laidOut, ...notes], edges: graph.edges });
+  if (trigger)
+    editor.updateFlow({ trigger: { ...flow.value.trigger, ...trigger } });
+  await nextTick();
+  fitView({ padding: 0.2, duration: 300 });
 };
 
 // Canvas actions
@@ -987,6 +1015,15 @@ onBeforeUnmount(() => {
               :title="t('FLOW_EDITOR.TOOLBAR.ADD_STICKY')"
               @click="addSticky"
             />
+            <Button
+              faded
+              :slate="!assistantOpen"
+              sm
+              icon="i-lucide-sparkles"
+              data-test="assistant-toggle"
+              :title="t('FLOW_EDITOR.ASSISTANT.OPEN')"
+              @click="assistantOpen = !assistantOpen"
+            />
           </Panel>
         </VueFlow>
         <div
@@ -1022,6 +1059,15 @@ onBeforeUnmount(() => {
           @close="paletteOpen = false"
         />
       </div>
+      <FlowAssistantPanel
+        v-show="assistantOpen && !conflict"
+        :flow-id="flow.id"
+        :graph="assistantGraph"
+        :trigger="flow.trigger"
+        :available="assistantAvailable"
+        @apply="applyAssistant"
+        @close="assistantOpen = false"
+      />
     </div>
 
     <BlockPanel
