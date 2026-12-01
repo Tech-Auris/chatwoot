@@ -23,6 +23,8 @@ class Api::V1::Accounts::Conversations::MessagesController < Api::V1::Accounts::
   end
 
   def destroy
+    authorize message, :destroy?
+
     # The row lock serializes this with a send still in flight, and the `source_id` is read inside it:
     # either we get there first and the send revokes the message when it persists the `source_id`, or
     # the send got there first and we see the real `source_id` here. Exactly one side revokes.

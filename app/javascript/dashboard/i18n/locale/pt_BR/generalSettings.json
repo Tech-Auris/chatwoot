@@ -109,6 +109,14 @@
           "ERROR": "Falha ao atualizar configuração de transcrição de áudio"
         }
       },
+      "AGENT_MESSAGE_DELETION": {
+        "TITLE": "Desabilitar exclusão de mensagem por agente",
+        "NOTE": "Quando ativado, os agentes não conseguem mais apagar mensagens nas conversas (incluindo o \"apagar para todos\" do WhatsApp). Administradores e gerentes continuam com a opção.",
+        "API": {
+          "SUCCESS": "Configuração de exclusão de mensagens atualizada com sucesso",
+          "ERROR": "Falha ao atualizar configuração de exclusão de mensagens"
+        }
+      },
       "AUTO_RESOLVE_DURATION": {
         "LABEL": "Tempo de inatividade para resolução",
         "HELP": "Tempo de inatividade após o qual a conversa deve ser encerrada automaticamente",

@@ -1,8 +1,11 @@
+import { ASSIGNEE_TYPE_TAB_PERMISSIONS } from 'dashboard/constants/permissions';
 import {
+  getVisibleAssigneeTabPermissions,
   getCurrentAccount,
   getUserPermissions,
   hasPermissions,
   filterItemsByPermission,
+  canDeleteMessages,
 } from '../permissionsHelper';
 
 describe('#getCurrentAccount', () => {
@@ -23,6 +26,73 @@ describe('#getUserPermissions', () => {
     expect(getUserPermissions(user, 1)).toEqual(['conversations_manage']);
     expect(getUserPermissions(user, '3')).toEqual(['contacts_manage']);
     expect(getUserPermissions(user, 2)).toEqual([]);
+  });
+});
+
+describe('#getVisibleAssigneeTabPermissions', () => {
+  const hideBoth = {
+    hide_agent_unassigned_tab: true,
+    hide_agent_all_tab: true,
+  };
+
+  it('returns all tabs for non-agent roles regardless of settings', () => {
+    ['administrator', 'manager', 'custom_role'].forEach(userRole => {
+      expect(
+        getVisibleAssigneeTabPermissions({
+          userRole,
+          accountSettings: hideBoth,
+        })
+      ).toEqual(ASSIGNEE_TYPE_TAB_PERMISSIONS);
+    });
+  });
+
+  it('returns all tabs for agents when no toggle is set', () => {
+    expect(
+      getVisibleAssigneeTabPermissions({
+        userRole: 'agent',
+        accountSettings: {},
+      })
+    ).toEqual(ASSIGNEE_TYPE_TAB_PERMISSIONS);
+  });
+
+  it('hides unassigned and all when the unassigned toggle is on', () => {
+    const result = getVisibleAssigneeTabPermissions({
+      userRole: 'agent',
+      accountSettings: { hide_agent_unassigned_tab: true },
+    });
+
+    expect(Object.keys(result)).toEqual(['me']);
+  });
+
+  it('hides only all when the all toggle is on by itself', () => {
+    const result = getVisibleAssigneeTabPermissions({
+      userRole: 'agent',
+      accountSettings: { hide_agent_all_tab: true },
+    });
+
+    expect(Object.keys(result)).toEqual(['me', 'unassigned']);
+  });
+
+  it('keeps all tabs on the mention and participating views', () => {
+    ['mention', 'participating'].forEach(conversationType => {
+      expect(
+        getVisibleAssigneeTabPermissions({
+          conversationType,
+          userRole: 'agent',
+          accountSettings: hideBoth,
+        })
+      ).toEqual(ASSIGNEE_TYPE_TAB_PERMISSIONS);
+    });
+  });
+
+  it('still applies the toggles on the unattended view', () => {
+    const result = getVisibleAssigneeTabPermissions({
+      conversationType: 'unattended',
+      userRole: 'agent',
+      accountSettings: hideBoth,
+    });
+
+    expect(Object.keys(result)).toEqual(['me']);
   });
 });
 
@@ -149,5 +219,29 @@ describe('filterItemsByPermission', () => {
     expect(result).toContainEqual(
       expect.objectContaining({ key: 'item1', name: 'Item 1' })
     );
+  });
+});
+
+describe('#canDeleteMessages', () => {
+  const blocked = { disable_agent_message_deletion: true };
+
+  it('allows agents when the toggle is off', () => {
+    expect(canDeleteMessages({ userRole: 'agent', accountSettings: {} })).toBe(
+      true
+    );
+  });
+
+  it('blocks agents when the toggle is on', () => {
+    expect(
+      canDeleteMessages({ userRole: 'agent', accountSettings: blocked })
+    ).toBe(false);
+  });
+
+  it('allows administrators, managers and custom roles when the toggle is on', () => {
+    ['administrator', 'manager', 'custom_role'].forEach(userRole => {
+      expect(canDeleteMessages({ userRole, accountSettings: blocked })).toBe(
+        true
+      );
+    });
   });
 });

@@ -52,6 +52,67 @@ describe CsatSurveyListener do
 
         listener.conversation_status_changed(event)
       end
+
+      it 'does not schedule a retry when the survey was not blocked by the rules' do
+        event = Events::Base.new(event_name, Time.zone.now, conversation: resolved_conversation)
+        allow(csat_service).to receive(:perform).and_return(:not_eligible)
+        allow(CsatSurveyService).to receive(:new).and_return(csat_service)
+
+        expect { listener.conversation_status_changed(event) }.not_to have_enqueued_job(Conversations::CsatSurveyRetryJob)
+      end
+
+      it 'schedules one delayed retry when the survey rules blocked the survey' do
+        event = Events::Base.new(event_name, Time.zone.now, conversation: resolved_conversation)
+        allow(csat_service).to receive(:perform).and_return(:blocked_by_survey_rules)
+        allow(CsatSurveyService).to receive(:new).and_return(csat_service)
+
+        expect { listener.conversation_status_changed(event) }
+          .to have_enqueued_job(Conversations::CsatSurveyRetryJob)
+          .with(resolved_conversation)
+          .at(a_value_within(5.seconds).of(described_class::CSAT_RETRY_DELAY.from_now))
+      end
+    end
+
+    # The label the rule tests is applied by another job, a few seconds after the resolution.
+    # The block form of `perform_enqueued_jobs` would run the retry before the label lands, so
+    # each example enqueues, changes the conversation, then drains: the real sequence.
+    context 'when the survey rules label arrives after the resolution' do
+      let(:csat_messages) { resolved_conversation.reload.messages.where(content_type: :input_csat) }
+
+      before do
+        csat_enabled_inbox.update!(csat_config: { 'survey_rules' => { 'operator' => 'contains', 'values' => ['humano'] } })
+        allow(resolved_conversation).to receive(:can_reply?).and_return(true)
+      end
+
+      it 'sends the survey once on the retry' do
+        listener.conversation_status_changed(Events::Base.new(event_name, Time.zone.now, conversation: resolved_conversation))
+        expect(csat_messages).to be_empty
+
+        resolved_conversation.add_labels(['humano'])
+        perform_enqueued_jobs(only: Conversations::CsatSurveyRetryJob)
+
+        expect(csat_messages.count).to eq 1
+      end
+
+      it 'does not send a second survey when the conversation was already surveyed' do
+        listener.conversation_status_changed(Events::Base.new(event_name, Time.zone.now, conversation: resolved_conversation))
+        create(:message, account: account, inbox: csat_enabled_inbox, conversation: resolved_conversation,
+                         message_type: :outgoing, content_type: :input_csat)
+
+        resolved_conversation.add_labels(['humano'])
+        perform_enqueued_jobs(only: Conversations::CsatSurveyRetryJob)
+
+        expect(csat_messages.count).to eq 1
+      end
+
+      it 'does not send the survey when the label that arrives does not match the rules' do
+        listener.conversation_status_changed(Events::Base.new(event_name, Time.zone.now, conversation: resolved_conversation))
+
+        resolved_conversation.add_labels(['resolvido-pela-ia'])
+        perform_enqueued_jobs(only: Conversations::CsatSurveyRetryJob)
+
+        expect(csat_messages).to be_empty
+      end
     end
 
     context 'when conversation is not resolved' do

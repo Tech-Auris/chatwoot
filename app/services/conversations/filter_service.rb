@@ -44,11 +44,12 @@ class Conversations::FilterService < FilterService
     # contact_id is already a FK — one extra LEFT JOIN per query.
     conversations = conversations.left_outer_joins(:contact) if references_contact_attributes?
 
-    Conversations::PermissionFilterService.new(
+    conversations = Conversations::PermissionFilterService.new(
       conversations,
       @user,
       @account
     ).perform
+    Conversations::AgentAssigneeTabsFilterService.new(conversations, @user, @account).perform
   end
 
   def current_page
