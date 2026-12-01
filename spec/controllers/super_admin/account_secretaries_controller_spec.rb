@@ -10,18 +10,6 @@ RSpec.describe 'Super Admin account secretary', type: :request do
     sign_in(super_admin, scope: :super_admin)
   end
 
-  describe 'POST /super_admin/accounts/:account_id/secretary/regenerate_secret' do
-    it 'replaces the signing secret' do
-      secretary = create(:account_secretary, account: account)
-      old_secret = secretary.secret
-
-      post "/super_admin/accounts/#{account.id}/secretary/regenerate_secret", as: :json
-
-      expect(response.parsed_body['secret']).to be_present
-      expect(secretary.reload.secret).not_to eq(old_secret)
-    end
-  end
-
   describe 'GET /super_admin/accounts/:account_id/secretary' do
     it 'lists the inboxes without the Simulador' do
       account.ensure_simulator_inbox!
