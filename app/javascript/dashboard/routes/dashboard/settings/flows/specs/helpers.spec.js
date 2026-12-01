@@ -211,6 +211,17 @@ describe('flows list helpers', () => {
       expect(sortFlows(dated, 'name_desc').map(({ id }) => id)).toEqual([1, 2]);
     });
 
+    it('leaves the archived flows out unless asked for', () => {
+      const listed = [
+        { id: 1, name: 'A', status: 'active' },
+        { id: 2, name: 'B', status: 'paused', archived_at: 5 },
+      ];
+      expect(filterFlows(listed, {}).map(({ id }) => id)).toEqual([1]);
+      expect(
+        filterFlows(listed, { archived: true }).map(({ id }) => id)
+      ).toEqual([1, 2]);
+    });
+
     it('filters by any of the chosen tags and lists every tag once', () => {
       const tagged = [
         { id: 1, name: 'A', tags: ['marketing', 'botox'] },

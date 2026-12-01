@@ -14,11 +14,14 @@ en:
       error: 'The flow "%{flow_name}" stopped because of an error. Please take over this conversation.'
     errors:
       stale: 'This flow was changed by someone else. Reload it to keep editing.'
+      archived: 'An archived flow does not run. Unarchive it to activate it.'
+      archive_first: 'Archive the flow before deleting it.'
     start_errors:
       busy: 'Another flow is already running in this conversation.'
       group: 'Flows never run in WhatsApp groups.'
       not_published: 'This flow has no published version yet.'
       deleted: 'This flow was deleted.'
+      archived: 'This flow is archived.'
       not_single_run: '"Run now" is for single-run flows (Scheduled or Manual).'
       not_test_contact: 'This flow is in test and only runs for contacts with the test label.'
       flag_disabled: 'The flow builder is not enabled for this account.'

@@ -14,6 +14,14 @@ class FlowsAPI extends ApiClient {
     return axios.post(`${this.url}/${flowId}/run_now`);
   }
 
+  archive(flowId) {
+    return axios.post(`${this.url}/${flowId}/archive`);
+  }
+
+  unarchive(flowId) {
+    return axios.post(`${this.url}/${flowId}/unarchive`);
+  }
+
   duplicate(flowId) {
     return axios.post(`${this.url}/${flowId}/duplicate`);
   }

@@ -16,7 +16,7 @@ module Flows::Serializer
       executions_in_progress_count: counts[[flow.id, false]].to_i + counts[[flow.id, nil]].to_i,
       executions_with_secretary_count: counts[[flow.id, true]].to_i,
       webhook_url: webhook_url(flow), created_by: user(flow.created_by), updated_by: user(flow.updated_by),
-      activated_at: flow.activated_at&.to_i, created_at: flow.created_at.to_i, updated_at: flow.updated_at.to_i
+      activated_at: flow.activated_at&.to_i, archived_at: flow.archived_at&.to_i, created_at: flow.created_at.to_i, updated_at: flow.updated_at.to_i
     }
     payload[:draft_graph] = Flows::SecretHeaders.mask(flow, flow.draft_graph) if full
     payload

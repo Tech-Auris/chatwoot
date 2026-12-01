@@ -6,7 +6,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 
-// The funnel next to the sort on the Fluxos screen (like n8n's): tags and status.
+// The funnel next to the sort on the Fluxos screen (like n8n's): tags, status and the archived.
 defineProps({
   tagOptions: { type: Array, required: true },
   statusOptions: { type: Array, required: true },
@@ -14,11 +14,12 @@ defineProps({
 
 const tags = defineModel('tags', { type: Array, default: () => [] });
 const status = defineModel('status', { type: String, default: '' });
+const archived = defineModel('archived', { type: Boolean, default: false });
 
 const { t } = useI18n();
 
 const activeCount = computed(
-  () => tags.value.length + (status.value ? 1 : 0)
+  () => tags.value.length + (status.value ? 1 : 0) + (archived.value ? 1 : 0)
 );
 
 const toggleTag = (tag, checked) => {
@@ -30,6 +31,7 @@ const toggleTag = (tag, checked) => {
 const clear = () => {
   tags.value = [];
   status.value = '';
+  archived.value = false;
 };
 </script>
 
@@ -76,6 +78,12 @@ const clear = () => {
             :options="statusOptions"
             class="!w-full [&>select]:w-full"
           />
+          <label
+            class="flex items-center gap-2 mt-1 text-sm font-normal cursor-pointer text-n-slate-12"
+          >
+            <Checkbox v-model="archived" />
+            {{ t('FLOWS.FILTERS.SHOW_ARCHIVED') }}
+          </label>
         </section>
         <Button
           v-if="activeCount"

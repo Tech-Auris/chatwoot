@@ -511,7 +511,9 @@ const STATUS_LABELS = {
   testing: () => t('FLOW_EDITOR.STATUS.TESTING'),
 };
 const statusLabel = computed(() => {
-  const status = STATUS_LABELS[flow.value.status]?.() || flow.value.status;
+  const status = flow.value.archived_at
+    ? t('FLOWS.STATUS.ARCHIVED')
+    : STATUS_LABELS[flow.value.status]?.() || flow.value.status;
   const version = flow.value.published_version?.number;
   return version
     ? t('FLOW_EDITOR.TOP_BAR.STATUS_VERSION', { status, version })

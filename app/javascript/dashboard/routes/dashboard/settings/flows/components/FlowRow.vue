@@ -7,11 +7,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import ToggleSwitch from 'dashboard/components-next/switch/Switch.vue';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
 import { BaseTableRow, BaseTableCell } from 'dashboard/components-next/table';
-import {
-  inboxSummary,
-  totalExecutions,
-  triggerSummary,
-} from '../helpers';
+import { inboxSummary, totalExecutions, triggerSummary } from '../helpers';
 
 const props = defineProps({
   flow: {
@@ -30,6 +26,7 @@ const { t } = useI18n();
 const [showMenu, toggleMenu] = useToggle();
 
 const isDraft = computed(() => props.flow.status === 'draft');
+const isArchived = computed(() => Boolean(props.flow.archived_at));
 
 const isRunning = computed({
   get: () => ['active', 'testing'].includes(props.flow.status),
@@ -46,7 +43,27 @@ const updatedAt = computed(() =>
     : ''
 );
 
+// Like n8n: a flow is archived, not deleted; an archived one is unarchived or deleted for good.
+const archivedMenuItems = () => [
+  {
+    label: t('FLOWS.ACTIONS.UNARCHIVE'),
+    action: 'unarchive',
+    icon: 'i-lucide-archive-restore',
+  },
+  {
+    label: t('FLOWS.ACTIONS.EXPORT'),
+    action: 'export',
+    icon: 'i-lucide-download',
+  },
+  {
+    label: t('FLOWS.ACTIONS.DELETE'),
+    action: 'delete',
+    icon: 'i-lucide-trash',
+  },
+];
+
 const menuItems = computed(() => {
+  if (isArchived.value) return archivedMenuItems();
   const { status } = props.flow;
   return [
     {
@@ -92,9 +109,9 @@ const menuItems = computed(() => {
       icon: 'i-lucide-folder-input',
     },
     {
-      label: t('FLOWS.ACTIONS.DELETE'),
-      action: 'delete',
-      icon: 'i-lucide-trash',
+      label: t('FLOWS.ACTIONS.ARCHIVE'),
+      action: 'archive',
+      icon: 'i-lucide-archive',
     },
   ];
 });
@@ -151,15 +168,25 @@ const onMenuAction = ({ action }) => {
         class="flex items-center gap-2 whitespace-nowrap"
         :title="isDraft ? $t('FLOWS.STATUS.DRAFT_HINT') : ''"
       >
-        <ToggleSwitch v-model="isRunning" :disabled="isDraft" />
         <span
-          class="text-sm"
-          :class="
-            flow.status === 'testing' ? 'text-n-amber-11' : 'text-n-slate-11'
-          "
+          v-if="isArchived"
+          class="flex items-center gap-1 px-2 py-0.5 text-xs rounded-md bg-n-alpha-2 text-n-slate-11"
+          data-test="archived-badge"
         >
-          {{ statusLabel }}
+          <span class="i-lucide-archive size-3" />
+          {{ $t('FLOWS.STATUS.ARCHIVED') }}
         </span>
+        <template v-else>
+          <ToggleSwitch v-model="isRunning" :disabled="isDraft" />
+          <span
+            class="text-sm"
+            :class="
+              flow.status === 'testing' ? 'text-n-amber-11' : 'text-n-slate-11'
+            "
+          >
+            {{ statusLabel }}
+          </span>
+        </template>
       </div>
     </BaseTableCell>
 

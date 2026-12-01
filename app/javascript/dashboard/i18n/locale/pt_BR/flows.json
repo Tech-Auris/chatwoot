@@ -20,14 +20,16 @@
       "STATUS": "Status",
       "NO_TAGS": "Nenhum fluxo tem tags ainda. Adicione tags no editor, ao lado do nome do fluxo.",
       "CLEAR": "Limpar filtros",
-      "BY_TAG": "Filtrar pela tag {tag}"
+      "BY_TAG": "Filtrar pela tag {tag}",
+      "SHOW_ARCHIVED": "Mostrar fluxos arquivados"
     },
     "STATUS": {
       "DRAFT": "Rascunho",
       "ACTIVE": "Ativo",
       "PAUSED": "Pausado",
       "TESTING": "Em teste",
-      "DRAFT_HINT": "Publique o fluxo no editor para poder ativá-lo."
+      "DRAFT_HINT": "Publique o fluxo no editor para poder ativá-lo.",
+      "ARCHIVED": "Arquivado"
     },
     "TABLE_HEADER": {
       "NAME": "Nome",
@@ -73,7 +75,9 @@
       "ACTIVATE": "Ativar para todos",
       "STOP": "Parar as conversas em andamento",
       "DELETE": "Excluir",
-      "MOVE": "Mover para pasta"
+      "MOVE": "Mover para pasta",
+      "ARCHIVE": "Arquivar",
+      "UNARCHIVE": "Desarquivar"
     },
     "API": {
       "ERROR": "Não foi possível concluir. Tente de novo."
@@ -84,9 +88,8 @@
       "TESTING": "Fluxo em teste: só roda para contatos com a etiqueta teste-fluxo."
     },
     "DELETE": {
-      "TITLE": "Excluir “{name}”?",
-      "DESCRIPTION": "O fluxo sai da lista. O histórico das conversas continua mostrando o nome dele.",
-      "WITH_EXECUTIONS": "1 conversa em andamento será encerrada, com a IA voltando ao estado de antes do fluxo. Se ela estiver com a Secretária, termina sem mexer na IA. | {count} conversas em andamento serão encerradas, com a IA voltando ao estado de antes do fluxo. As que estão com a Secretária terminam sem mexer na IA.",
+      "TITLE": "Excluir “{name}” definitivamente?",
+      "DESCRIPTION": "O fluxo some de vez, inclusive dos arquivados. O histórico das conversas continua mostrando o nome dele.",
       "CONFIRM": "Excluir",
       "SUCCESS": "Fluxo excluído"
     },
@@ -155,6 +158,14 @@
       "MOVE_TITLE": "Mover {name}",
       "MOVE_CONFIRM": "Mover",
       "MOVED": "Fluxo movido para {folder}"
+    },
+    "ARCHIVE": {
+      "TITLE": "Arquivar “{name}”?",
+      "DESCRIPTION": "O fluxo para de rodar e sai da lista. Ele fica em Filtros → Mostrar fluxos arquivados, de onde pode ser desarquivado ou excluído.",
+      "WITH_EXECUTIONS": "1 conversa em andamento será encerrada, com a IA voltando ao estado de antes do fluxo. Se ela estiver com a Secretária, termina sem mexer na IA. | {count} conversas em andamento serão encerradas, com a IA voltando ao estado de antes do fluxo. As que estão com a Secretária terminam sem mexer na IA.",
+      "CONFIRM": "Arquivar",
+      "SUCCESS": "Fluxo arquivado",
+      "UNARCHIVED": "Fluxo desarquivado. Ele volta pausado: ative quando quiser."
     }
   }
 }

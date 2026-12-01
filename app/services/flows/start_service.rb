@@ -56,6 +56,7 @@ class Flows::StartService
     return :flag_disabled unless account.feature_flow_builder?
     return :group if @conversation&.group_type_group?
     return :deleted if @flow.deleted?
+    return :archived if @flow.archived?
     return :not_published if @version.nil?
 
     :not_test_contact if @started_by == 'trigger' && @flow.testing? && !test_contact?

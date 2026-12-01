@@ -112,9 +112,14 @@ export const sortFlows = (flows, sortBy) =>
   [...flows].sort(COMPARE[sortBy] || COMPARE.updated);
 
 // A flow passes the tags filter when it has any of the chosen tags.
-export const filterFlows = (flows, { query, status, tags = [] }) => {
+// Archived flows only show with "Mostrar fluxos arquivados" (like n8n).
+export const filterFlows = (
+  flows,
+  { query, status, tags = [], archived = false }
+) => {
   const normalizedQuery = (query || '').trim().toLowerCase();
   return flows.filter(flow => {
+    if (flow.archived_at && !archived) return false;
     if (status && flow.status !== status) return false;
     if (tags.length && !tags.some(tag => (flow.tags || []).includes(tag))) {
       return false;

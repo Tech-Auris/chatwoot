@@ -20,14 +20,16 @@
       "STATUS": "Status",
       "NO_TAGS": "No flow has tags yet. Add them in the editor, next to the flow name.",
       "CLEAR": "Clear filters",
-      "BY_TAG": "Filter by the {tag} tag"
+      "BY_TAG": "Filter by the {tag} tag",
+      "SHOW_ARCHIVED": "Show archived flows"
     },
     "STATUS": {
       "DRAFT": "Draft",
       "ACTIVE": "Active",
       "PAUSED": "Paused",
       "TESTING": "Testing",
-      "DRAFT_HINT": "Publish the flow in the editor before activating it."
+      "DRAFT_HINT": "Publish the flow in the editor before activating it.",
+      "ARCHIVED": "Archived"
     },
     "TABLE_HEADER": {
       "NAME": "Name",
@@ -73,7 +75,9 @@
       "ACTIVATE": "Activate for everyone",
       "STOP": "Stop the conversations in progress",
       "DELETE": "Delete",
-      "MOVE": "Move to folder"
+      "MOVE": "Move to folder",
+      "ARCHIVE": "Archive",
+      "UNARCHIVE": "Unarchive"
     },
     "API": {
       "ERROR": "Could not complete. Please try again."
@@ -84,9 +88,8 @@
       "TESTING": "Flow in testing: it only runs for contacts with the teste-fluxo label."
     },
     "DELETE": {
-      "TITLE": "Delete “{name}”?",
-      "DESCRIPTION": "The flow leaves the list. Conversation history keeps showing its name.",
-      "WITH_EXECUTIONS": "1 conversation in progress will be ended, with the AI going back to how it was before the flow. If it is with the Secretary, it ends without touching the AI. | {count} conversations in progress will be ended, with the AI going back to how it was before the flow. Those with the Secretary end without touching the AI.",
+      "TITLE": "Delete “{name}” for good?",
+      "DESCRIPTION": "The flow is gone for good, also from the archived ones. The conversation history keeps showing its name.",
       "CONFIRM": "Delete",
       "SUCCESS": "Flow deleted"
     },
@@ -155,6 +158,14 @@
       "MOVE_TITLE": "Move {name}",
       "MOVE_CONFIRM": "Move",
       "MOVED": "Flow moved to {folder}"
+    },
+    "ARCHIVE": {
+      "TITLE": "Archive “{name}”?",
+      "DESCRIPTION": "The flow stops running and leaves the list. It stays under Filters → Show archived flows, where it can be unarchived or deleted.",
+      "WITH_EXECUTIONS": "1 conversation in progress will be ended, with the AI going back to how it was before the flow. If it is with the Secretary, it ends without touching the AI. | {count} conversations in progress will be ended, with the AI going back to how it was before the flow. Those with the Secretary end without touching the AI.",
+      "CONFIRM": "Archive",
+      "SUCCESS": "Flow archived",
+      "UNARCHIVED": "Flow unarchived. It comes back paused: activate it when you want."
     }
   }
 }

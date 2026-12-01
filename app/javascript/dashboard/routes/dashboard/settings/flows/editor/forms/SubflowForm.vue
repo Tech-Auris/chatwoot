@@ -10,22 +10,33 @@ import { useNodeForm } from './shared/useNodeForm';
 // this one waits for it to end (Flows::Nodes::SubflowNode).
 const props = defineProps({
   modelValue: { type: Object, default: () => ({}) },
-  node: { type: Object, default: null },
   flow: { type: Object, default: null },
 });
 
 const emit = defineEmits(['update:modelValue']);
 
+// The panel passes node/flow to every form; this one does not need the node.
+defineOptions({ inheritAttrs: false });
+
 const { t } = useI18n();
-const form = useNodeForm(() => props.modelValue, emit, () => ({
-  name: '',
-  flow_id: null,
-}));
+const form = useNodeForm(
+  () => props.modelValue,
+  emit,
+  () => ({
+    name: '',
+    flow_id: null,
+  })
+);
 
 const flows = useMapGetter('flows/getFlows');
 const options = computed(() =>
   flows.value
-    .filter(item => item.id !== props.flow?.id && item.published_version)
+    .filter(
+      item =>
+        item.id !== props.flow?.id &&
+        item.published_version &&
+        !item.archived_at
+    )
     .map(item => ({ id: item.id, name: item.name }))
 );
 </script>

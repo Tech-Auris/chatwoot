@@ -22,13 +22,39 @@ RSpec.describe 'Flows API', type: :request do
     expect(response).to have_http_status(:forbidden)
   end
 
-  it 'lists the flows and deletes softly' do
+  it 'lists the flows and deletes softly only an archived one' do
     flow = create(:flow, account: account, name: 'Triagem')
     get base, headers: headers, as: :json
 
     expect(json['payload'].pluck('name')).to eq(['Triagem'])
     delete "#{base}/#{flow.id}", headers: headers, as: :json
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(flow.reload.deleted_at).to be_nil
+
+    flow.update!(archived_at: Time.current)
+    delete "#{base}/#{flow.id}", headers: headers, as: :json
     expect(flow.reload.deleted_at).to be_present
+  end
+
+  it 'archives like n8n: pauses, stops the runs in progress, never activates, and unarchives' do
+    flow = published_flow(account: account, nodes: [{ id: 'e', type: 'end' }], edges: [%w[start out e]])
+    conversation = create(:conversation, account: account)
+    execution = FlowExecution.create!(account: account, flow: flow, flow_version: flow.published_version, conversation: conversation,
+                                      contact: conversation.contact, started_by: 'manual', started_at: Time.current, status: :waiting,
+                                      current_node_id: 'start', context: {})
+
+    post "#{base}/#{flow.id}/archive", headers: headers, as: :json
+    expect(json).to include('status' => 'paused', 'archived_at' => be_present)
+    expect(execution.reload.status).to eq('stopped')
+
+    patch "#{base}/#{flow.id}", params: { status: 'active' }, headers: headers, as: :json
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(Flows::StartService.new(flow: flow.reload, started_by: :manual, conversation: conversation).perform.reason).to eq(:archived)
+
+    post "#{base}/#{flow.id}/unarchive", headers: headers, as: :json
+    expect(json['archived_at']).to be_nil
+    patch "#{base}/#{flow.id}", params: { status: 'active' }, headers: headers, as: :json
+    expect(json['status']).to eq('active')
   end
 
   it 'creates from a template, saves the draft with lock_version and detects conflicts' do

@@ -112,6 +112,33 @@ describe('Flows list', () => {
     expect(names.join()).not.toContain('Pasta');
   });
 
+  it('archives instead of deleting, and shows the archived only with the filter', async () => {
+    const wrapper = mountIndex({
+      flows: [flow(1), flow(2, { archived_at: 1732900500, status: 'paused' })],
+      folders: [],
+    });
+    await flushPromises();
+    const menus = () =>
+      Object.fromEntries(
+        wrapper
+          .findAllComponents({ name: 'FlowRow' })
+          .map(row => [
+            row.props('flow').id,
+            row.vm.$.setupState.menuItems.map(item => item.action),
+          ])
+      );
+    expect(Object.keys(menus())).toEqual(['1']);
+    expect(menus()[1]).toContain('archive');
+    expect(menus()[1]).not.toContain('delete');
+
+    await wrapper
+      .findComponent({ name: 'FlowFiltersPopover' })
+      .vm.$emit('update:archived', true);
+    await flushPromises();
+    expect(menus()[2]).toEqual(['unarchive', 'export', 'delete']);
+    expect(wrapper.find('[data-test="archived-badge"]').exists()).toBe(true);
+  });
+
   it('pages the list 20 at a time', async () => {
     const flows = Array.from({ length: 25 }, (_, index) => flow(index + 1));
     const wrapper = mountIndex({ flows, folders: [] });

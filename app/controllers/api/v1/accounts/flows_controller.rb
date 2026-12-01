@@ -41,10 +41,23 @@ class Api::V1::Accounts::FlowsController < Api::V1::Accounts::BaseController
     render_flow
   end
 
+  # Only an archived flow is deleted: archiving first (it stops running) avoids deleting by mistake.
   def destroy
-    stop_all(:flow_stopped)
-    @flow.update!(deleted_at: Time.current, status: :paused)
+    return render json: { error: I18n.t('flows.errors.archive_first') }, status: :unprocessable_entity unless @flow.archived?
+
+    @flow.update!(deleted_at: Time.current)
     head :ok
+  end
+
+  def archive
+    stop_all(:flow_stopped)
+    @flow.update!(archived_at: Time.current, status: @flow.live? ? :paused : @flow.status, updated_by: Current.user)
+    render_flow
+  end
+
+  def unarchive
+    @flow.update!(archived_at: nil, updated_by: Current.user)
+    render_flow
   end
 
   def duplicate

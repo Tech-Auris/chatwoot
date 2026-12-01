@@ -100,6 +100,17 @@ export const actions = {
       commit(types.SET_FLOW_UI_FLAG, { isDeleting: false });
     }
   },
+  // Like n8n: archiving takes a flow out of the list (and stops it); only then it can be deleted.
+  archive: async ({ commit }, id) => {
+    const { data } = await FlowsAPI.archive(id);
+    commit(types.UPSERT_FLOW, data);
+    return data;
+  },
+  unarchive: async ({ commit }, id) => {
+    const { data } = await FlowsAPI.unarchive(id);
+    commit(types.UPSERT_FLOW, data);
+    return data;
+  },
   duplicate: async ({ commit }, id) => {
     const { data } = await FlowsAPI.duplicate(id);
     commit(types.UPSERT_FLOW, data);

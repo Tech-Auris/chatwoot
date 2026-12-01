@@ -193,7 +193,7 @@ class Flows::GraphValidator
     required(node, 'flow_id', data['flow_id'].present?)
     return if data['flow_id'].blank?
 
-    called = account.flows.kept.where.not(published_version_id: nil).find_by(id: data['flow_id'])
+    called = account.flows.kept.where(archived_at: nil).where.not(published_version_id: nil).find_by(id: data['flow_id'])
     reference(node, 'flow', called.present? && called.id != @flow.id)
   end
 

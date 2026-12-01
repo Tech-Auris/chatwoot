@@ -8,6 +8,7 @@
 #
 #  id                   :bigint           not null, primary key
 #  activated_at         :datetime
+#  archived_at          :datetime
 #  deleted_at           :datetime
 #  description          :text
 #  draft_graph          :jsonb            not null
@@ -87,6 +88,7 @@ class Flow < ApplicationRecord
 
   validates :name, presence: true, length: { maximum: 255 }
   validate :live_needs_published_version
+  validate :archived_never_live
   validate :folder_in_account
 
   before_validation :apply_defaults
@@ -123,6 +125,12 @@ class Flow < ApplicationRecord
 
   def deleted?
     deleted_at.present?
+  end
+
+  # Archived (like n8n): out of the list and never running, until it is unarchived. Only an
+  # archived flow can be deleted.
+  def archived?
+    archived_at.present?
   end
 
   def nodes_count
@@ -163,6 +171,10 @@ class Flow < ApplicationRecord
 
   def live_needs_published_version
     errors.add(:status, :not_published) if live? && published_version_id.nil?
+  end
+
+  def archived_never_live
+    errors.add(:status, I18n.t('flows.errors.archived')) if live? && archived?
   end
 
   def folder_in_account

@@ -45,6 +45,13 @@ const folders = useMapGetter('flows/getFolders');
 const searchQuery = ref('');
 const statusFilter = ref('');
 const tagFilter = ref([]);
+const showArchived = ref(false);
+// Archived flows (like n8n's) only show with the filter, also in the folders' counts.
+const listedFlows = computed(() =>
+  showArchived.value
+    ? flows.value
+    : flows.value.filter(flow => !flow.archived_at)
+);
 const sortBy = ref('updated');
 
 const newFlowDialogRef = ref(null);
@@ -74,7 +81,8 @@ const sortOptions = computed(() =>
 
 const tagOptions = computed(() => allTags(flows.value));
 const filterByTag = tag => {
-  if (!tagFilter.value.includes(tag)) tagFilter.value = [...tagFilter.value, tag];
+  if (!tagFilter.value.includes(tag))
+    tagFilter.value = [...tagFilter.value, tag];
 };
 
 // Folders, kept in the URL (?folder=ID) so a reload or "back" stays in them.
@@ -91,7 +99,7 @@ const isFiltering = computed(() =>
   )
 );
 const contents = computed(() =>
-  folderContents(folders.value, flows.value, currentFolderId.value)
+  folderContents(folders.value, listedFlows.value, currentFolderId.value)
 );
 
 const visibleFolders = computed(() =>
@@ -99,10 +107,11 @@ const visibleFolders = computed(() =>
 );
 const visibleFlows = computed(() =>
   sortFlows(
-    filterFlows(isFiltering.value ? flows.value : contents.value.flows, {
+    filterFlows(isFiltering.value ? listedFlows.value : contents.value.flows, {
       query: searchQuery.value,
       status: statusFilter.value,
       tags: tagFilter.value,
+      archived: showArchived.value,
     }),
     sortBy.value
   )
@@ -123,12 +132,15 @@ const pageRows = computed(() =>
     currentPage.value * PAGE_SIZE
   )
 );
-watch([searchQuery, statusFilter, tagFilter, sortBy, currentFolderId], () => {
-  currentPage.value = 1;
-});
+watch(
+  [searchQuery, statusFilter, tagFilter, showArchived, sortBy, currentFolderId],
+  () => {
+    currentPage.value = 1;
+  }
+);
 
 const itemsCount = folder => {
-  const inside = folderContents(folders.value, flows.value, folder.id);
+  const inside = folderContents(folders.value, listedFlows.value, folder.id);
   return inside.folders.length + inside.flows.length;
 };
 
@@ -205,13 +217,36 @@ const exportFlow = async flow => {
   }
 };
 
-const deleteFlow = flow => {
+// Like n8n: archiving stops the flow and takes it out of the list; deleting is only for an
+// archived one, so nobody deletes a flow in use by mistake.
+const archiveFlow = flow => {
   const count = totalExecutions(flow);
   askConfirmation({
-    title: t('FLOWS.DELETE.TITLE', { name: flow.name }),
+    title: t('FLOWS.ARCHIVE.TITLE', { name: flow.name }),
     description: count
-      ? t('FLOWS.DELETE.WITH_EXECUTIONS', { count }, count)
-      : t('FLOWS.DELETE.DESCRIPTION'),
+      ? `${t('FLOWS.ARCHIVE.DESCRIPTION')} ${t('FLOWS.ARCHIVE.WITH_EXECUTIONS', { count }, count)}`
+      : t('FLOWS.ARCHIVE.DESCRIPTION'),
+    confirmLabel: t('FLOWS.ARCHIVE.CONFIRM'),
+    onConfirm: async () => {
+      await store.dispatch('flows/archive', flow.id);
+      useAlert(t('FLOWS.ARCHIVE.SUCCESS'));
+    },
+  });
+};
+
+const unarchiveFlow = async flow => {
+  try {
+    await store.dispatch('flows/unarchive', flow.id);
+    useAlert(t('FLOWS.ARCHIVE.UNARCHIVED'));
+  } catch (error) {
+    useAlert(errorMessage(error));
+  }
+};
+
+const deleteFlow = flow => {
+  askConfirmation({
+    title: t('FLOWS.DELETE.TITLE', { name: flow.name }),
+    description: t('FLOWS.DELETE.DESCRIPTION'),
     confirmLabel: t('FLOWS.DELETE.CONFIRM'),
     onConfirm: async () => {
       await store.dispatch('flows/delete', flow.id);
@@ -339,6 +374,8 @@ const ROW_ACTIONS = {
   test: flow => changeStatus(flow, 'testing'),
   activate: flow => changeStatus(flow, 'active'),
   stop: stopExecutions,
+  archive: archiveFlow,
+  unarchive: unarchiveFlow,
   delete: deleteFlow,
 };
 
@@ -476,6 +513,7 @@ onMounted(() => {
           <FlowFiltersPopover
             v-model:tags="tagFilter"
             v-model:status="statusFilter"
+            v-model:archived="showArchived"
             :tag-options="tagOptions"
             :status-options="statusOptions"
           />
@@ -487,9 +525,7 @@ onMounted(() => {
         :headers="tableHeaders"
         :items="pageRows"
         :no-data-message="
-          isFiltering
-            ? $t('FLOWS.NO_RESULTS')
-            : $t('FLOWS.FOLDERS.EMPTY')
+          isFiltering ? $t('FLOWS.NO_RESULTS') : $t('FLOWS.FOLDERS.EMPTY')
         "
       >
         <template #row="{ items }">
