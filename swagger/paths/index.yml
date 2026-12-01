@@ -1160,6 +1160,35 @@
             schema:
               $ref: '#/components/schemas/conversation_messages'
 
+# Access Profiles
+/api/v1/accounts/{account_id}/access_profiles:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+  get:
+    $ref: ./application/access_profiles/index.yml
+  post:
+    $ref: ./application/access_profiles/create.yml
+/api/v1/accounts/{account_id}/access_profiles/catalog:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+  get:
+    $ref: ./application/access_profiles/catalog.yml
+/api/v1/accounts/{account_id}/access_profiles/{id}:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: ID do perfil
+  get:
+    $ref: ./application/access_profiles/show.yml
+  patch:
+    $ref: ./application/access_profiles/update.yml
+  delete:
+    $ref: ./application/access_profiles/delete.yml
+
 # Flows
 /api/v1/accounts/{account_id}/flows:
   parameters:

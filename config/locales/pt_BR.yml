@@ -102,10 +102,14 @@ pt_BR:
   errors:
     agents:
       password_not_editable: A senha deste usuário não pode ser alterada por aqui
+    access_profiles:
+      own_profile: Você não pode alterar o seu próprio perfil de acesso
+      not_assignable: Este perfil de acesso não pode ser atribuído a este membro
     mcp:
       terms_required: Aceite o termo para ligar o assistente de IA (MCP)
       oauth_not_allowed: O assistente de IA (MCP) é só para administradores e gerentes de uma conta em que ele esteja ligado, ou para super admins da Auris
     account:
+      average_ticket_required: deve ser maior que zero para calcular faturamento e ROAS
       follow_up:
         invalid_steps: deve ter até %{max} follow-ups, cada um em minutos inteiros maiores que zero
         invalid_wait_minutes: deve ter um tempo de espera em minutos inteiros maior que zero
@@ -162,6 +166,7 @@ pt_BR:
       data_type:
         invalid: Tipo de dado inválido
     contacts:
+      pii_protected: Seu perfil de acesso não mostra os dados do paciente, então eles não podem ser alterados nem enviados por aqui
       import:
         failed: Arquivo vazio
       export:
@@ -249,6 +254,10 @@ pt_BR:
       feature_unavailable: O recurso MFA não está disponível. Por favor, configure as chaves de criptografia.
       challenge_expired: A etapa de verificação expirou. Entre novamente.
       too_many_attempts: Muitos códigos incorretos. Entre novamente em 15 minutos.
+      setup_overdue: 'A autenticação em dois fatores é obrigatória para administradores e o prazo de configuração venceu. Peça à equipe Auris para reabrir seu acesso.'
+      setup_pending: 'A autenticação em dois fatores é obrigatória para o seu acesso. Configure até %{date}, ou você não conseguirá mais entrar.'
+      required_for_role: 'A autenticação em dois fatores é obrigatória para administradores e não pode ser desativada'
+      grace_extended: 'Novo prazo de 7 dias para configurar o MFA'
     topup:
       credits_required: A quantidade de créditos é obrigatória
       invalid_credits: Quantidade de créditos inválida

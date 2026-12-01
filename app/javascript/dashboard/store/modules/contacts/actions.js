@@ -8,6 +8,40 @@ import ContactAPI from '../../../api/contacts';
 import AnalyticsHelper from '../../../helper/AnalyticsHelper';
 import { CONTACTS_EVENTS } from '../../../helper/AnalyticsHelper/events';
 import types from '../../mutation-types';
+import { hasFeatureAccess } from '../../../helper/permissionsHelper';
+
+const PII_FIELDS = [
+  'name',
+  'email',
+  'phone_number',
+  'identifier',
+  'avatar',
+  'avatar_url',
+];
+// Marker the server puts in place of a sensitive custom attribute (Contacts::PiiMasker).
+const HIDDEN_VALUE = '•••••';
+
+// A member without access to the patient data only holds masked values, so they are never sent
+// back: the server refuses them, and saving them would overwrite the real data.
+const withoutMaskedPii = (params, rootGetters) => {
+  const user = rootGetters?.getCurrentUser;
+  if (
+    !user ||
+    hasFeatureAccess(user, rootGetters.getCurrentAccountId, 'contacts.view_pii')
+  ) {
+    return params;
+  }
+  const safeParams = { ...params };
+  PII_FIELDS.forEach(field => delete safeParams[field]);
+  if (safeParams.custom_attributes) {
+    safeParams.custom_attributes = Object.fromEntries(
+      Object.entries(safeParams.custom_attributes).filter(
+        ([, value]) => value !== HIDDEN_VALUE
+      )
+    );
+  }
+  return safeParams;
+};
 
 const buildContactFormData = contactParams => {
   const formData = new FormData();
@@ -131,13 +165,19 @@ export const actions = {
     }
   },
 
-  update: async ({ commit }, { id, isFormData = false, ...contactParams }) => {
+  update: async (
+    { commit, rootGetters },
+    { id, isFormData = false, ...contactParams }
+  ) => {
     const { avatar, customAttributes, ...paramsToDecamelize } = contactParams;
-    const decamelizedContactParams = {
-      ...snakecaseKeys(paramsToDecamelize, { deep: true }),
-      ...(customAttributes && { custom_attributes: customAttributes }),
-      ...(avatar && { avatar }),
-    };
+    const decamelizedContactParams = withoutMaskedPii(
+      {
+        ...snakecaseKeys(paramsToDecamelize, { deep: true }),
+        ...(customAttributes && { custom_attributes: customAttributes }),
+        ...(avatar && { avatar }),
+      },
+      rootGetters
+    );
     commit(types.SET_CONTACT_UI_FLAG, { isUpdating: true });
     try {
       const response = await ContactAPI.update(

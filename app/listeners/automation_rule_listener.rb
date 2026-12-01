@@ -26,6 +26,7 @@ class AutomationRuleListener < BaseListener
     conversation = event.data[:conversation]
     cancel_scheduled_messages_off_stage(conversation.scheduled_messages)
     run_funnel_rules(conversation, at: event.timestamp) { |rule| watches_agendamento?(rule) } unless performed_by_automation?(event)
+    # A move writes only funnel_stage_id and dispatches no conversation_updated, so it arms the inactivity waits here.
     arm_inactivity(event)
   end
 

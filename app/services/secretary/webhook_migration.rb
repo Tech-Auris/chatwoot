@@ -1,6 +1,6 @@
 # One-shot move of the secretary account webhooks into the Super Admin
 # secretary config: per account, the version, the inboxes it answers on and
-# the webhook secret are copied, then the webhook is deleted — in a single
+# the LLM are set up, then the webhook is deleted — in a single
 # transaction, so a message is never delivered twice nor dropped.
 #
 # Suspended accounts end up with no secretary. Dry run unless `apply: true`.
@@ -59,7 +59,6 @@ class Secretary::WebhookMigration
   def migrate(row, version)
     account = row.webhook.account
     secretary = account.account_secretary || account.build_account_secretary
-    secretary.secret = row.webhook.secret if row.webhook.secret.present?
     secretary.secretary_version = row.suspended ? nil : version
     # A secretary needs an LLM; the n8n default holds until `secretary:import_llm`.
     secretary.ai_model ||= AiModel.find_by(key: Secretary::LlmSupabaseImport::LEGACY_INDEX_KEYS[Secretary::LlmSupabaseImport::DEFAULT_INDEX])

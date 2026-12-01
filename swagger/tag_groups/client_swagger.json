@@ -2212,6 +2212,7 @@
             "type": "string",
             "enum": [
               "agent",
+              "manager",
               "administrator"
             ],
             "description": "The role of the agent"
@@ -2226,6 +2227,19 @@
               "null"
             ],
             "description": "The custom role id of the agent"
+          },
+          "access_profile_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Perfil de acesso do membro"
+          },
+          "access_profile_name": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -5241,6 +5255,7 @@
             "type": "string",
             "enum": [
               "agent",
+              "manager",
               "administrator"
             ],
             "description": "Whether its administrator or agent",
@@ -5260,6 +5275,13 @@
             "type": "boolean",
             "description": "Whether the availability status of agent is configured to go offline automatically when away.",
             "example": true
+          },
+          "access_profile_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Perfil de acesso do membro. Precisa ser da mesma função-base; envie vazio para voltar ao padrão da função. Ninguém altera o próprio."
           }
         }
       },
@@ -5273,6 +5295,7 @@
             "type": "string",
             "enum": [
               "agent",
+              "manager",
               "administrator"
             ],
             "description": "Whether its administrator or agent",
@@ -5292,6 +5315,13 @@
             "type": "boolean",
             "description": "Whether the availability status of agent is configured to go offline automatically when away.",
             "example": true
+          },
+          "access_profile_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Perfil de acesso do membro. Precisa ser da mesma função-base; envie vazio para voltar ao padrão da função. Ninguém altera o próprio."
           }
         }
       },
@@ -8864,6 +8894,111 @@
             "type": "integer"
           }
         }
+      },
+      "access_profile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "base_role": {
+            "type": "string",
+            "description": "Função-base. Um perfil só pode ser atribuído a quem tem essa função.",
+            "enum": [
+              "agent",
+              "manager"
+            ]
+          },
+          "permissions": {
+            "type": "object",
+            "description": "Só o que difere do padrão da função-base, como `{\"contacts.view_pii\": false}`. As chaves vêm de `/access_profiles/catalog`."
+          },
+          "members_count": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "integer"
+          }
+        }
+      },
+      "access_profile_create_payload": {
+        "type": "object",
+        "properties": {
+          "access_profile": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Único na conta, até 100 caracteres",
+                "maxLength": 100
+              },
+              "description": {
+                "type": "string"
+              },
+              "base_role": {
+                "type": "string",
+                "enum": [
+                  "agent",
+                  "manager"
+                ]
+              },
+              "permissions": {
+                "type": "object",
+                "description": "Capacidade → true/false. Valores iguais ao padrão da função não são guardados."
+              }
+            },
+            "required": [
+              "name",
+              "base_role"
+            ]
+          }
+        },
+        "required": [
+          "access_profile"
+        ]
+      },
+      "access_profile_update_payload": {
+        "type": "object",
+        "properties": {
+          "access_profile": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "description": {
+                "type": "string"
+              },
+              "base_role": {
+                "type": "string",
+                "enum": [
+                  "agent",
+                  "manager"
+                ]
+              },
+              "permissions": {
+                "type": "object",
+                "description": "Substitui as escolhas do perfil."
+              }
+            }
+          }
+        },
+        "required": [
+          "access_profile"
+        ]
       }
     },
     "parameters": {
@@ -9212,6 +9347,7 @@
         "Automation Rule",
         "Help Center",
         "Flows",
+        "Access Profiles",
         "Internal Chat Categories",
         "Internal Chat Channels",
         "Internal Chat Channel Members",

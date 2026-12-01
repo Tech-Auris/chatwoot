@@ -1,13 +1,20 @@
 class ActionCableListener < BaseListener # rubocop:disable Metrics/ClassLength
   include Events::Types
 
+  # Sent to members who stop seeing a conversation, so their list drops it.
+  CONVERSATION_HIDDEN = 'conversation.hidden'.freeze
+
   def notification_created(event)
+    return unless event.data[:notification].visible_to_recipient?
+
     notification, account, unread_count, count = extract_notification_and_account(event)
     tokens = [event.data[:notification].user.pubsub_token]
     broadcast(account, tokens, NOTIFICATION_CREATED, { notification: notification.push_event_data, unread_count: unread_count, count: count })
   end
 
   def notification_updated(event)
+    return unless event.data[:notification].visible_to_recipient?
+
     notification, account, unread_count, count = extract_notification_and_account(event)
     tokens = [event.data[:notification].user.pubsub_token]
     broadcast(account, tokens, NOTIFICATION_UPDATED, { notification: notification.push_event_data, unread_count: unread_count, count: count })
@@ -94,7 +101,7 @@ class ActionCableListener < BaseListener # rubocop:disable Metrics/ClassLength
   def message_created(event)
     message, account = extract_message_and_account(event)
     conversation = message.conversation
-    tokens = user_tokens(account, conversation.inbox.members) + contact_tokens(conversation.contact_inbox, message)
+    tokens = user_tokens(account, conversation.inbox.members, conversation) + contact_tokens(conversation.contact_inbox, message)
 
     broadcast(account, tokens, MESSAGE_CREATED, message.push_event_data)
   end
@@ -102,7 +109,7 @@ class ActionCableListener < BaseListener # rubocop:disable Metrics/ClassLength
   def message_updated(event)
     message, account = extract_message_and_account(event)
     conversation = message.conversation
-    tokens = user_tokens(account, conversation.inbox.members) + contact_tokens(conversation.contact_inbox, message)
+    tokens = user_tokens(account, conversation.inbox.members, conversation) + contact_tokens(conversation.contact_inbox, message)
 
     broadcast(account, tokens, MESSAGE_UPDATED, message.push_event_data.merge(previous_changes: event.data[:previous_changes]))
   end
@@ -110,7 +117,7 @@ class ActionCableListener < BaseListener # rubocop:disable Metrics/ClassLength
   def scheduled_message_created(event)
     scheduled_message = event.data[:scheduled_message]
     account = scheduled_message.account
-    tokens = user_tokens(account, scheduled_message.conversation.inbox.members)
+    tokens = user_tokens(account, scheduled_message.conversation.inbox.members, scheduled_message.conversation)
 
     broadcast(account, tokens, SCHEDULED_MESSAGE_CREATED, scheduled_message.push_event_data)
   end
@@ -118,7 +125,7 @@ class ActionCableListener < BaseListener # rubocop:disable Metrics/ClassLength
   def scheduled_message_updated(event)
     scheduled_message = event.data[:scheduled_message]
     account = scheduled_message.account
-    tokens = user_tokens(account, scheduled_message.conversation.inbox.members)
+    tokens = user_tokens(account, scheduled_message.conversation.inbox.members, scheduled_message.conversation)
 
     broadcast(account, tokens, SCHEDULED_MESSAGE_UPDATED, scheduled_message.push_event_data)
   end
@@ -126,7 +133,7 @@ class ActionCableListener < BaseListener # rubocop:disable Metrics/ClassLength
   def scheduled_message_deleted(event)
     scheduled_message = event.data[:scheduled_message]
     account = scheduled_message.account
-    tokens = user_tokens(account, scheduled_message.conversation.inbox.members)
+    tokens = user_tokens(account, scheduled_message.conversation.inbox.members, scheduled_message.conversation)
 
     broadcast(account, tokens, SCHEDULED_MESSAGE_DELETED, scheduled_message.push_event_data)
   end
@@ -134,7 +141,7 @@ class ActionCableListener < BaseListener # rubocop:disable Metrics/ClassLength
   def recurring_scheduled_message_created(event)
     recurring = event.data[:recurring_scheduled_message]
     account = recurring.account
-    tokens = user_tokens(account, recurring.conversation.inbox.members)
+    tokens = user_tokens(account, recurring.conversation.inbox.members, recurring.conversation)
 
     broadcast(account, tokens, RECURRING_SCHEDULED_MESSAGE_CREATED, recurring.push_event_data)
   end
@@ -142,7 +149,7 @@ class ActionCableListener < BaseListener # rubocop:disable Metrics/ClassLength
   def recurring_scheduled_message_updated(event)
     recurring = event.data[:recurring_scheduled_message]
     account = recurring.account
-    tokens = user_tokens(account, recurring.conversation.inbox.members)
+    tokens = user_tokens(account, recurring.conversation.inbox.members, recurring.conversation)
 
     broadcast(account, tokens, RECURRING_SCHEDULED_MESSAGE_UPDATED, recurring.push_event_data)
   end
@@ -150,7 +157,7 @@ class ActionCableListener < BaseListener # rubocop:disable Metrics/ClassLength
   def recurring_scheduled_message_deleted(event)
     recurring = event.data[:recurring_scheduled_message]
     account = recurring.account
-    tokens = user_tokens(account, recurring.conversation.inbox.members)
+    tokens = user_tokens(account, recurring.conversation.inbox.members, recurring.conversation)
 
     broadcast(account, tokens, RECURRING_SCHEDULED_MESSAGE_DELETED, recurring.push_event_data)
   end
@@ -158,28 +165,28 @@ class ActionCableListener < BaseListener # rubocop:disable Metrics/ClassLength
   def first_reply_created(event)
     message, account = extract_message_and_account(event)
     conversation = message.conversation
-    tokens = user_tokens(account, conversation.inbox.members)
+    tokens = user_tokens(account, conversation.inbox.members, conversation)
 
     broadcast(account, tokens, FIRST_REPLY_CREATED, message.push_event_data)
   end
 
   def conversation_created(event)
     conversation, account = extract_conversation_and_account(event)
-    tokens = user_tokens(account, conversation.inbox.members) + contact_inbox_tokens(conversation.contact_inbox)
+    tokens = user_tokens(account, conversation.inbox.members, conversation) + contact_inbox_tokens(conversation.contact_inbox)
 
     broadcast(account, tokens, CONVERSATION_CREATED, conversation.push_event_data)
   end
 
   def conversation_read(event)
     conversation, account = extract_conversation_and_account(event)
-    tokens = user_tokens(account, conversation.inbox.members)
+    tokens = user_tokens(account, conversation.inbox.members, conversation)
 
     broadcast(account, tokens, CONVERSATION_READ, conversation.push_event_data)
   end
 
   def conversation_status_changed(event)
     conversation, account = extract_conversation_and_account(event)
-    tokens = user_tokens(account, conversation.inbox.members) + contact_inbox_tokens(conversation.contact_inbox)
+    tokens = user_tokens(account, conversation.inbox.members, conversation) + contact_inbox_tokens(conversation.contact_inbox)
 
     broadcast(account, tokens, CONVERSATION_STATUS_CHANGED, conversation.push_event_data)
   end
@@ -193,7 +200,7 @@ class ActionCableListener < BaseListener # rubocop:disable Metrics/ClassLength
 
   def conversation_updated(event)
     conversation, account = extract_conversation_and_account(event)
-    tokens = user_tokens(account, conversation.inbox.members) + contact_inbox_tokens(conversation.contact_inbox)
+    tokens = user_tokens(account, conversation.inbox.members, conversation) + contact_inbox_tokens(conversation.contact_inbox)
 
     payload = conversation.push_event_data
     metadata = event.data[:broadcast_metadata]
@@ -258,23 +265,27 @@ class ActionCableListener < BaseListener # rubocop:disable Metrics/ClassLength
     )
   end
 
+  # Whoever stops seeing the conversation with the new assignee (access profile rules) gets a light
+  # event instead, so their list drops it.
   def assignee_changed(event)
     conversation, account = extract_conversation_and_account(event)
     tokens = user_tokens(account, conversation.inbox.members)
+    hidden = hidden_conversation_tokens(account, conversation)
 
-    broadcast(account, tokens, ASSIGNEE_CHANGED, conversation.push_event_data)
+    broadcast(account, tokens - hidden, ASSIGNEE_CHANGED, conversation.push_event_data)
+    broadcast(account, tokens & hidden, CONVERSATION_HIDDEN, { id: conversation.id })
   end
 
   def team_changed(event)
     conversation, account = extract_conversation_and_account(event)
-    tokens = user_tokens(account, conversation.inbox.members)
+    tokens = user_tokens(account, conversation.inbox.members, conversation)
 
     broadcast(account, tokens, TEAM_CHANGED, conversation.push_event_data)
   end
 
   def conversation_contact_changed(event)
     conversation, account = extract_conversation_and_account(event)
-    tokens = user_tokens(account, conversation.inbox.members)
+    tokens = user_tokens(account, conversation.inbox.members, conversation)
 
     broadcast(account, tokens, CONVERSATION_CONTACT_CHANGED, conversation.push_event_data)
   end
@@ -334,15 +345,27 @@ class ActionCableListener < BaseListener # rubocop:disable Metrics/ClassLength
                            user.pubsub_token
                          end
 
-    tokens = user_tokens(account, conversation.inbox.members) + [conversation.contact_inbox.pubsub_token]
+    tokens = user_tokens(account, conversation.inbox.members, conversation) + [conversation.contact_inbox.pubsub_token]
     current_user_token.present? ? tokens - [current_user_token] : tokens
   end
 
-  def user_tokens(account, agents)
+  # With a conversation, members whose profile hides it (Conversations::Visibility) are left out.
+  def user_tokens(account, agents, conversation = nil)
     agent_tokens = agents.pluck(:pubsub_token)
     admin_tokens = account.administrators.pluck(:pubsub_token)
     manager_tokens = account.managers.pluck(:pubsub_token)
-    (agent_tokens + admin_tokens + manager_tokens).uniq
+    tokens = (agent_tokens + admin_tokens + manager_tokens).uniq
+    conversation ? tokens - hidden_conversation_tokens(account, conversation) : tokens
+  end
+
+  # Only access profiles and the Super Admin tab toggles narrow anyone, so most accounts skip the lookup.
+  def hidden_conversation_tokens(account, conversation)
+    return [] unless account.hides_agent_assignee_tabs? || account.account_users.where.not(access_profile_id: nil).exists?
+
+    account.account_users.where.not(role: :administrator).includes(:user, :account, :access_profile).filter_map do |account_user|
+      visibility = Conversations::Visibility.new(account_user)
+      account_user.user.pubsub_token if visibility.narrowed? && !visibility.visible?(conversation)
+    end
   end
 
   def contact_tokens(contact_inbox, message)

@@ -1,5 +1,7 @@
 {
   "CONTACT_PANEL": {
+    "PROTECTED": "protegido",
+    "PROTECTED_NOTICE": "Telefone, e-mail, documentos, nome completo e foto do paciente ficam protegidos pelo seu perfil de acesso.",
     "AI_DISABLED": {
       "TITLE": "IA responde este contato",
       "HELP": "Ligado, a Auris responde este contato em todas as caixas e conversas. Desligue para que as mensagens dele cheguem com a IA desligada e fiquem só com a equipe.",

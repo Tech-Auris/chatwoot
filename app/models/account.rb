@@ -12,7 +12,6 @@
 #  domain                           :string(100)
 #  email_contact                    :string
 #  environment                      :integer          default("test"), not null
-#  erp_menu_enabled                 :boolean          default(FALSE), not null
 #  feature_flags                    :bigint           default(0), not null
 #  feature_flags_ext_1              :bigint           default(0), not null
 #  funnel_enabled                   :boolean          default(FALSE), not null
@@ -21,6 +20,7 @@
 #  internal_attributes              :jsonb            not null
 #  limits                           :jsonb
 #  locale                           :integer          default("pt_BR")
+#  management_menu_enabled          :boolean          default(FALSE), not null
 #  mcp_enabled                      :boolean          default(FALSE), not null
 #  mcp_enabled_at                   :datetime
 #  multi_language_ai                :boolean          default(FALSE), not null
@@ -68,6 +68,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   include AccountSettingsSchema
   include AccountFollowUp
   include AccountAiConfig
+  include AccountAgentAssigneeTabs
 
   DEFAULT_QUERY_SETTING = {
     flag_query_mode: :bit_operator,
@@ -95,9 +96,13 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # Whether the secretary swaps the prompt's <special_scenarios> block for the
   # list of SecretarySpecialScenario (instructions fetched on demand by the AI).
   store_accessor :settings, :allow_dynamic_special_scenario
+  # When true, agents (role `agent`, no custom role) can no longer delete messages; see MessagePolicy.
+  store_accessor :settings, :disable_agent_message_deletion
   include AccountCaptainAutoResolve
+  include AccountRevenueTracking
 
   has_many :account_users, dependent: :destroy_async
+  has_many :access_profiles, dependent: :destroy_async
   has_many :agent_bot_inboxes, dependent: :destroy_async
   has_many :agent_bots, dependent: :destroy_async
   has_many :api_channels, dependent: :destroy_async, class_name: '::Channel::Api'

@@ -585,7 +585,13 @@
         "ATTENDED": "Attended",
         "NO_SHOW": "No-show",
         "CANCELED": "Canceled"
-      }
+      },
+      "EXPECTED_AMOUNT": "Expected value",
+      "REALIZED_AMOUNT": "Realized value",
+      "EDIT_AMOUNT": "Edit value",
+      "SAVE": "Save",
+      "CANCEL": "Cancel",
+      "SAVE_ERROR": "Could not save the value."
     }
   },
   "SCHEDULED_MESSAGES": {

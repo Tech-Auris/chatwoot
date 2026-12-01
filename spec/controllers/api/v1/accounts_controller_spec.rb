@@ -333,6 +333,34 @@ RSpec.describe 'Accounts API', type: :request do
         end
       end
 
+      it 'saves the revenue settings with the average ticket' do
+        revenue = { average_ticket: 350, revenue_tracking_enabled: true, revenue_estimate_enabled: false,
+                    ask_expected_amount: true, ask_realized_amount: true }
+        patch "/api/v1/accounts/#{account.id}", params: revenue, headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(account.reload).to have_attributes(average_ticket: 350, revenue_tracking?: true, revenue_estimate?: false)
+        expect(account.settings).to include('ask_expected_amount' => true, 'ask_realized_amount' => true)
+      end
+
+      it 'refuses to calculate revenue without an average ticket' do
+        patch "/api/v1/accounts/#{account.id}", params: { average_ticket: 0, revenue_tracking_enabled: true },
+                                                headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(account.reload.revenue_tracking?).to be(false)
+      end
+
+      it 'toggles the agent message deletion block' do
+        patch "/api/v1/accounts/#{account.id}",
+              params: { disable_agent_message_deletion: true },
+              headers: admin.create_new_auth_token,
+              as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(account.reload.disable_agent_message_deletion).to be(true)
+      end
+
       it 'updates onboarding step to invite_team if onboarding step is present in account custom attributes' do
         account.update!(custom_attributes: { onboarding_step: 'account_update' })
         patch "/api/v1/accounts/#{account.id}",

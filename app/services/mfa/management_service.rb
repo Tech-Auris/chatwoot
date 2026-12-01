@@ -10,6 +10,7 @@ class Mfa::ManagementService
     user.otp_secret = nil
     user.otp_required_for_login = false
     user.otp_backup_codes = nil
+    user.mfa_required_since = nil
     user.save!
   end
 

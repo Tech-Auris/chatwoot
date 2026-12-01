@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { useVuelidate } from '@vuelidate/core';
 import { required, minLength } from '@vuelidate/validators';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
@@ -9,6 +9,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import AgentMembershipsFields from './AgentMembershipsFields.vue';
 import AgentPasswordFields from './AgentPasswordFields.vue';
 import { useAgentRoles } from './useAgentRoles';
+import AgentAccessProfileField from './AgentAccessProfileField.vue';
 import AgentAPI from 'dashboard/api/agents';
 import Auth from '../../../../api/auth';
 import wootConstants from 'dashboard/constants/globals';
@@ -42,6 +43,10 @@ const props = defineProps({
     type: Number,
     default: null,
   },
+  accessProfileId: {
+    type: Number,
+    default: null,
+  },
 });
 
 const emit = defineEmits(['close']);
@@ -70,6 +75,8 @@ const selectedRoleId = ref(props.customRoleId || props.type);
 const agentCredentials = ref({ email: props.email });
 const password = ref('');
 const passwordConfirmation = ref('');
+const accessProfileId = ref(props.accessProfileId || '');
+const currentUserId = useMapGetter('getCurrentUserID');
 
 const rules = {
   agentName: { required, minLength: minLength(1) },
@@ -96,6 +103,11 @@ const selectedRole = computed(() =>
       role.id === selectedRoleId.value || role.name === selectedRoleId.value
   )
 );
+
+// A profile belongs to one base role, so another role starts again from its default.
+watch(selectedRoleId, () => {
+  accessProfileId.value = '';
+});
 
 const statusList = computed(() => {
   return [
@@ -133,6 +145,12 @@ const editAgent = async () => {
     } else {
       payload.role = selectedRole.value.name;
       payload.custom_role_id = null;
+      if (
+        payload.role !== 'administrator' &&
+        props.id !== currentUserId.value
+      ) {
+        payload.access_profile_id = accessProfileId.value;
+      }
     }
 
     if (password.value) {
@@ -191,6 +209,12 @@ const resetPassword = async () => {
           </span>
         </label>
       </div>
+
+      <AgentAccessProfileField
+        v-model="accessProfileId"
+        :role="selectedRole?.name"
+        :disabled="id === currentUserId"
+      />
 
       <div class="w-full">
         <label :class="{ error: v$.agentAvailability.$error }">

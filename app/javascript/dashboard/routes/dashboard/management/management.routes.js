@@ -2,16 +2,17 @@ import store from 'dashboard/store';
 import { frontendURL } from 'dashboard/helper/URLHelper';
 import AgendaIndex from './agenda/Index.vue';
 
-// The ERP menu. The Agenda opens for any account whose ERP or calendar has an
+// The Gestão menu. The Agenda opens for any account whose ERP or calendar has an
 // agenda source (`agenda_enabled`), even without the ERP itself.
 export default {
   routes: [
     {
-      path: frontendURL('accounts/:accountId/erp/agenda'),
-      name: 'erp_agenda',
+      path: frontendURL('accounts/:accountId/management/agenda'),
+      name: 'management_agenda',
       component: AgendaIndex,
       meta: {
         permissions: ['administrator', 'manager', 'agent'],
+        featureAccess: 'module.erp_agenda',
       },
       beforeEnter: (to, from, next) => {
         const accountId = Number(to.params.accountId);

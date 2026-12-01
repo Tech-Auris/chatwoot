@@ -26,7 +26,13 @@ class RoomChannel < ApplicationCable::Channel
 
   def ensure_stream
     stream_from pubsub_token
-    stream_from "account_#{@current_account.id}" if @current_account.present? && @current_user.is_a?(User)
+    stream_from "account_#{@current_account.id}" if @current_account.present? && @current_user.is_a?(User) && !pii_restricted?
+  end
+
+  # The account stream carries contact events with the patient's data; a restricted user gets them
+  # masked on their own token instead (ActionCableBroadcastJob).
+  def pii_restricted?
+    Contacts::PiiMasker.restricted?(@current_account.account_users.find_by(user_id: @current_user.id))
   end
 
   def update_subscription

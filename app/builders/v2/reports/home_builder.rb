@@ -12,7 +12,7 @@ class V2::Reports::HomeBuilder
   end
 
   # The top of the page: it ignores the filters, so the page only asks for it
-  # when it opens and on the minute refresh.
+  # when it opens and on the periodic refresh.
   def build
     {
       timezone: home_scope.zone.tzinfo.name,

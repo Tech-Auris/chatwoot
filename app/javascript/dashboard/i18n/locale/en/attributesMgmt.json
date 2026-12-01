@@ -68,6 +68,9 @@
         "ENABLE_REGEX": {
           "LABEL": "Enable regex validation"
         },
+        "SENSITIVE": {
+          "LABEL": "Sensitive data (hidden from profiles without access to the patient data)"
+        },
         "BADGES": {
           "PRE_CHAT": "Pre-chat",
           "RESOLUTION": "Resolution"

@@ -51,6 +51,7 @@
       "EXPORT": "Não foi possível exportar o histórico de alterações."
     },
     "TYPES": {
+      "AccessProfile": "Perfil de acesso",
       "Account": "Conta",
       "AccountUser": "Agente",
       "AccountSecretary": "Secretária",
@@ -114,7 +115,10 @@
       "to_minutes": "Até",
       "subscriptions": "Eventos",
       "outgoing_url": "URL do webhook",
-      "access_token": "Token de acesso"
+      "access_token": "Token de acesso",
+      "access_profile_id": "Perfil de acesso",
+      "base_role": "Função-base",
+      "permissions": "Permissões"
     }
   }
 }

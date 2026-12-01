@@ -1,0 +1,46 @@
+tags:
+- Access Profiles
+operationId: get-access-profile-catalog
+summary: Catálogo de permissões
+description: As capacidades que a conta oferece, por grupo, com o padrão e o teto de cada função-base e as dependências. Só
+  Administrador e Gerente, sempre dentro da própria conta.
+security:
+- userApiKey: []
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            groups:
+              type: array
+              items:
+                type: string
+            payload:
+              type: array
+              items:
+                type: object
+                properties:
+                  key:
+                    type: string
+                  group:
+                    type: string
+                  requires:
+                    type: array
+                    items:
+                      type: string
+                  defaults:
+                    type: object
+                    properties:
+                      agent:
+                        type: boolean
+                      manager:
+                        type: boolean
+                  grantable_to:
+                    type: array
+                    items:
+                      type: string
+  '401':
+    description: Token inválido ou papel sem permissão

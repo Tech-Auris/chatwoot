@@ -21,6 +21,7 @@ class ActionCableConnector extends BaseActionCableConnector {
       'user:logout': this.onLogout,
       'page:reload': this.onReload,
       'assignee.changed': this.onAssigneeChanged,
+      'conversation.hidden': this.onConversationHidden,
       'conversation.typing_on': this.onTypingOn,
       'conversation.typing_off': this.onTypingOff,
       'conversation.recording': this.onRecording,
@@ -40,6 +41,7 @@ class ActionCableConnector extends BaseActionCableConnector {
       'account.enrichment_completed': this.onEnrichmentCompleted,
       'inbox.provider_connection_updated':
         this.onInboxProviderConnectionUpdated,
+      'feature_access.changed': this.onFeatureAccessChanged,
       'copilot.message.created': this.onCopilotMessageCreated,
       'scheduled_message.created': this.onScheduledMessageCreated,
       'scheduled_message.updated': this.onScheduledMessageUpdated,
@@ -112,6 +114,12 @@ class ActionCableConnector extends BaseActionCableConnector {
     if (id) {
       this.app.$store.dispatch('updateConversation', payload);
     }
+    this.fetchConversationStats();
+  };
+
+  // The member's access profile no longer lets them see the conversation.
+  onConversationHidden = ({ id }) => {
+    this.app.$store.dispatch('removeConversation', id);
     this.fetchConversationStats();
   };
 
@@ -352,6 +360,13 @@ class ActionCableConnector extends BaseActionCableConnector {
       id: data.inbox_id,
       providerConnection: data.provider_connection,
     });
+  };
+
+  // The features this member may use changed (an access profile was edited or assigned):
+  // ReconnectService reads the user again and leaves what is no longer reachable.
+  // eslint-disable-next-line class-methods-use-this
+  onFeatureAccessChanged = () => {
+    emitter.emit(BUS_EVENTS.FEATURE_ACCESS_CHANGED);
   };
 
   onCacheInvalidate = data => {

@@ -391,6 +391,10 @@ const actions = {
     }
   },
 
+  removeConversation({ commit }, conversationId) {
+    commit(types.DELETE_CONVERSATION, conversationId);
+  },
+
   addConversation({ commit, state, dispatch, rootState }, conversation) {
     const { currentInbox, appliedFilters } = state;
     const {

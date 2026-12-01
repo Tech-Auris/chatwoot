@@ -1,6 +1,6 @@
 require 'json'
 
-class FilterService
+class FilterService # rubocop:disable Metrics/ClassLength
   include Filters::FilterHelper
   include Filters::CustomAttributeFilterHelper
   include CustomExceptions::CustomFilter
@@ -202,7 +202,22 @@ class FilterService
 
   def validate_query_operator
     @params[:payload].each do |query_hash|
+      validate_pii_condition(query_hash)
       validate_single_condition(query_hash)
     end
+  end
+
+  PII_FILTER_KEYS = %w[phone_number email identifier].freeze
+
+  # A restricted user (no `contacts.view_pii`) can't filter by the patient's data: conditions on it
+  # would let them rebuild the hidden values.
+  def validate_pii_condition(query_hash)
+    return unless @user.is_a?(User) && @account
+
+    key = query_hash['attribute_key']
+    return unless PII_FILTER_KEYS.include?(key) || @account.custom_attribute_definitions.exists?(attribute_key: key, sensitive: true)
+    return unless Contacts::PiiMasker.restricted?(@account.account_users.find_by(user: @user))
+
+    raise CustomExceptions::CustomFilter::InvalidAttribute.new(key: key, allowed_keys: [])
   end
 end

@@ -40,6 +40,7 @@ import inboxes from './modules/inboxes';
 import inboxMembers from './modules/inboxMembers';
 import integrations from './modules/integrations';
 import labels from './modules/labels';
+import accessProfiles from './modules/accessProfiles';
 import macros from './modules/macros';
 import marketingIntegrations from './modules/marketingIntegrations';
 import conversionEvents from './modules/conversionEvents';
@@ -121,6 +122,7 @@ export default createStore({
     inboxMembers,
     integrations,
     labels,
+    accessProfiles,
     macros,
     marketingIntegrations,
     conversionEvents,

@@ -7,6 +7,7 @@ import {
 import account from './account/account.routes';
 import activityLogs from './activityLogs/activityLogs.routes';
 import agent from './agents/agent.routes';
+import accessProfiles from './accessProfiles/accessProfiles.routes';
 import assignmentPolicy from './assignmentPolicy/assignmentPolicy.routes';
 import agentBot from './agentBots/agentBot.routes';
 import attributes from './attributes/attributes.routes';
@@ -53,6 +54,7 @@ export default {
     ...account.routes,
     ...activityLogs.routes,
     ...agent.routes,
+    ...accessProfiles.routes,
     ...assignmentPolicy.routes,
     ...agentBot.routes,
     ...attributes.routes,

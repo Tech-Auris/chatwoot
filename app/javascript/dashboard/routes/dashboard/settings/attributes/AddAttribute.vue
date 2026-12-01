@@ -43,6 +43,7 @@ export default {
       regexPattern: null,
       regexCue: null,
       regexEnabled: false,
+      sensitive: false,
       values: [],
       show: true,
       tagInputTouched: false,
@@ -145,6 +146,7 @@ export default {
           attribute_values: this.attributeListValues,
           regex_pattern: normalizeRegexPattern(this.regexPattern),
           regex_cue: this.regexCue,
+          sensitive: this.sensitive,
         });
         this.alertMessage = this.$t('ATTRIBUTES_MGMT.ADD.API.SUCCESS_MESSAGE');
         this.onClose();
@@ -249,6 +251,10 @@ export default {
               {{ $t('ATTRIBUTES_MGMT.ADD.FORM.TYPE.LIST.ERROR') }}
             </label>
           </div>
+          <label class="flex items-center gap-2 mb-4">
+            <input v-model="sensitive" type="checkbox" />
+            {{ $t('ATTRIBUTES_MGMT.ADD.FORM.SENSITIVE.LABEL') }}
+          </label>
           <div v-if="isAttributeTypeText">
             <input
               v-model="regexEnabled"

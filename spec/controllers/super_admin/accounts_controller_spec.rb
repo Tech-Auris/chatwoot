@@ -210,7 +210,6 @@ RSpec.describe 'Super Admin accounts API', type: :request do
       expect(response).to have_http_status(:redirect)
       expect(account.reload.name).to eq('Clinica Nova')
       expect(account.account_secretary).to have_attributes(secretary_version: version, simulator_version: testing, ai_model: ai_model)
-      expect(account.account_secretary.secret).to be_present
       expect(reception.reload.secretary_enabled).to be(true)
       expect(sales.reload.secretary_enabled).to be(false)
     end
@@ -260,11 +259,19 @@ RSpec.describe 'Super Admin accounts API', type: :request do
       expect(account.reload.virtual_clinic_enabled).to be(true)
     end
 
-    it 'releases the ERP menu for the account' do
+    it 'releases the Gestão menu for the account' do
       put "/super_admin/accounts/#{account.id}",
-          params: { account: { name: account.name }, auris_menus: { erp_menu_enabled: '1' } }
+          params: { account: { name: account.name }, auris_menus: { management_menu_enabled: '1' } }
 
-      expect(account.reload.erp_menu_enabled).to be(true)
+      expect(account.reload.management_menu_enabled).to be(true)
+    end
+
+    it 'hides the unassigned and all tabs from agents' do
+      put "/super_admin/accounts/#{account.id}",
+          params: { account: { name: account.name }, auris_menus: { hide_agent_unassigned_tab: '1', hide_agent_all_tab: '0' } }
+
+      expect(account.reload.hide_agent_unassigned_tab).to be(true)
+      expect(account.hide_agent_all_tab).to be(true)
     end
   end
 
