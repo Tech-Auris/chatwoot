@@ -275,6 +275,37 @@
     },
     "RUN_NOW": "Run now",
     "RUN_NOW_STARTED": "Run started. Follow it in the Executions tab.",
-    "RUN_NOW_ERROR": "Could not run the flow now"
+    "RUN_NOW_ERROR": "Could not run the flow now",
+    "TRIGGERS": {
+      "TITLE": "Trigger",
+      "HINT": "A flow has one trigger: picking another replaces the Start one.",
+      "BACK": "Back",
+      "SOON": "Coming soon",
+      "GROUPS": {
+        "ATTENDANCE": "Attendance",
+        "PIPELINE": "Funnel and pipeline",
+        "AGENDA": "Agenda",
+        "SCHEDULE": "Scheduled",
+        "INTEGRATIONS": "Integrations and manual",
+        "ERP": "Management (ERP)",
+        "VIRTUAL_CLINIC": "Virtual Clinic"
+      },
+      "ITEMS": {
+        "CONVERSATION_STARTED": "Contact starts a conversation",
+        "KEYWORD": "Keyword in the message",
+        "CONVERSATION_CREATED": "Conversation created",
+        "MESSAGE_CREATED": "Message created",
+        "MESSAGE_EDITED": "Message edited",
+        "CONVERSATION_UPDATED": "Conversation updated",
+        "CONVERSATION_OPENED": "Conversation reopened",
+        "CONVERSATION_RESOLVED": "Conversation resolved",
+        "FUNNEL_UPDATED": "Funnel stage changed",
+        "PIPELINE_STAGE": "Contact entered a pipeline stage",
+        "APPOINTMENT_UPCOMING": "Appointment coming up",
+        "SCHEDULED": "On days and times",
+        "WEBHOOK": "Call from another system (webhook)",
+        "MANUAL": "Manual, another flow or Run now"
+      }
+    }
   }
 }

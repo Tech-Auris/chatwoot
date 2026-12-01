@@ -199,6 +199,27 @@ describe('FlowEditor', () => {
     wrapper.unmount();
   });
 
+  it('shows the gatilho on the Início and swaps it from the + (Atendimento → Conversa criada)', async () => {
+    const wrapper = await mountEditor();
+    const start = () => wrapper.find('.vue-flow__node-start');
+    expect(start().text()).toContain('Attendance');
+    expect(start().text()).toContain('Contact starts a conversation');
+
+    await wrapper.find('button[title="Add block"]').trigger('click');
+    const groupButton = wrapper
+      .findAll('[data-test="trigger-groups"] button')
+      .find(button => button.text().includes('Attendance'));
+    await groupButton.trigger('click');
+    const eventButton = wrapper
+      .findAll('[data-test="trigger-group"] button')
+      .find(button => button.text().includes('Conversation created'));
+    await eventButton.trigger('click');
+    await flushPromises();
+
+    expect(start().text()).toContain('Conversation created');
+    wrapper.unmount();
+  });
+
   it('opens on the Executions tab when the URL asks for it', async () => {
     route.query = { tab: 'executions' };
     const wrapper = await mountEditor();

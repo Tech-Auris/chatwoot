@@ -42,6 +42,7 @@ import { validateGraph } from './graphValidator';
 import { layoutGraph } from './autoLayout';
 import { useFlowEditor } from './useFlowEditor';
 import { runsOnce } from './forms/shared/validators';
+import { applyTriggerItem } from './triggerCatalog';
 import { BLOCK_DRAG_TYPE, FLOW_EDITOR_CONTEXT } from './context';
 import WarningsPopover from './WarningsPopover.vue';
 import FlowTagsPopover from './FlowTagsPopover.vue';
@@ -326,6 +327,14 @@ const addBlock = type => {
     : viewportCenter();
   editor.addNode(type, position, t);
   paletteOpen.value = false;
+};
+
+// A gatilho picked in the "+" replaces the Início's, which opens to be set up.
+const setTrigger = item => {
+  editor.updateFlow({ trigger: applyTriggerItem(flow.value.trigger, item) });
+  paletteOpen.value = false;
+  focusNode('start');
+  openPanel('start');
 };
 
 const addSticky = () => {
@@ -952,6 +961,7 @@ onBeforeUnmount(() => {
           class="absolute inset-y-0 z-10 shadow-lg end-0"
           :runs-once="runsOnce(flow.trigger)"
           @add="addBlock"
+          @trigger="setTrigger"
           @close="paletteOpen = false"
         />
       </div>

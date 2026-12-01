@@ -275,6 +275,37 @@
     },
     "RUN_NOW": "Executar agora",
     "RUN_NOW_STARTED": "Execução iniciada. Acompanhe na aba Execuções.",
-    "RUN_NOW_ERROR": "Não foi possível executar o fluxo agora"
+    "RUN_NOW_ERROR": "Não foi possível executar o fluxo agora",
+    "TRIGGERS": {
+      "TITLE": "Gatilho",
+      "HINT": "Um fluxo tem um gatilho: escolher outro troca o do Início.",
+      "BACK": "Voltar",
+      "SOON": "Em breve",
+      "GROUPS": {
+        "ATTENDANCE": "Atendimento",
+        "PIPELINE": "Funil e pipeline",
+        "AGENDA": "Agenda",
+        "SCHEDULE": "Agendado",
+        "INTEGRATIONS": "Integrações e manual",
+        "ERP": "Gestão (ERP)",
+        "VIRTUAL_CLINIC": "Clínica Virtual"
+      },
+      "ITEMS": {
+        "CONVERSATION_STARTED": "Contato inicia atendimento",
+        "KEYWORD": "Palavra-chave na mensagem",
+        "CONVERSATION_CREATED": "Conversa criada",
+        "MESSAGE_CREATED": "Mensagem criada",
+        "MESSAGE_EDITED": "Mensagem editada",
+        "CONVERSATION_UPDATED": "Conversa atualizada",
+        "CONVERSATION_OPENED": "Conversa reaberta",
+        "CONVERSATION_RESOLVED": "Conversa resolvida",
+        "FUNNEL_UPDATED": "Etapa do funil mudou",
+        "PIPELINE_STAGE": "Contato entrou numa etapa do pipeline",
+        "APPOINTMENT_UPCOMING": "Consulta se aproximando",
+        "SCHEDULED": "Em dias e horários",
+        "WEBHOOK": "Chamada de outro sistema (webhook)",
+        "MANUAL": "Manual, outro fluxo ou Executar agora"
+      }
+    }
   }
 }
