@@ -53,6 +53,18 @@ RSpec.describe 'Flows API', type: :request do
     expect(json['name']).to eq('Flow 3')
   end
 
+  it 'runs a single-run flow now from its draft, and refuses a per-contact one' do
+    flow = create(:flow, account: account, trigger: { type: 'manual', run_mode: 'once' },
+                         draft_graph: flow_graph([{ id: 'n_end', type: 'end' }], [%w[start out n_end]]))
+    post "#{base}/#{flow.id}/run_now", headers: headers, as: :json
+    expect(response).to have_http_status(:success)
+    expect(json).to include('test' => true, 'started_by' => 'manual')
+
+    flow.update!(trigger: { type: 'manual', run_mode: 'per_contact' })
+    post "#{base}/#{flow.id}/run_now", headers: headers, as: :json
+    expect(json['reason']).to eq('not_single_run')
+  end
+
   it 'keeps tidy tags and imports into a folder' do
     flow = create(:flow, account: account)
     patch "#{base}/#{flow.id}", params: { tags: [' Marketing ', 'marketing', 'Marketing', ''] }, headers: headers, as: :json

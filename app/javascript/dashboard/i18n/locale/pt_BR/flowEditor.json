@@ -147,7 +147,8 @@
       "TRANSFER": "Transferir para a equipe",
       "END": "Encerrar",
       "STICKY": "Nota",
-      "SUBFLOW": "Executar fluxo"
+      "SUBFLOW": "Executar fluxo",
+      "AUDIENCE": "Público"
     },
     "OUTPUTS": {
       "NEXT": "Em seguida",
@@ -170,7 +171,8 @@
       "SECRETARY_TRANSFERRED": "Quando a Secretária transferir para a equipe",
       "SECRETARY_TRANSFERRED_HINT": "fim: fica com a equipe",
       "SUBFLOW_DONE": "Concluído",
-      "SUBFLOW_FAILED": "Erro ou parado"
+      "SUBFLOW_FAILED": "Erro ou parado",
+      "AUDIENCE_EMPTY": "Público vazio"
     },
     "SUMMARY": {
       "EMPTY": "Clique para configurar",
@@ -185,7 +187,8 @@
       "SECRETARY": "A Secretária conduz a conversa",
       "END": "Encerra o fluxo",
       "END_ERROR": "Encerra com erro: {reason}",
-      "SUBFLOW": "Executa: {name}"
+      "SUBFLOW": "Executa: {name}",
+      "AUDIENCES": "{count} público | {count} públicos"
     },
     "UNITS": {
       "MINUTES": "minuto(s)",
@@ -220,7 +223,8 @@
       "URL": "a URL",
       "TEAM_ID": "o time ou o agente",
       "AGENT_ID": "o agente",
-      "FLOW_ID": "O fluxo escolhido"
+      "FLOW_ID": "O fluxo escolhido",
+      "AUDIENCE_IDS": "Os públicos"
     },
     "ISSUES": {
       "FLOW": "Fluxo",
@@ -246,7 +250,9 @@
         "SCHEDULE_TIME": "Escolha o horário do agendamento",
         "SCHEDULE_DAYS": "Escolha pelo menos um dia do agendamento",
         "SCHEDULE_AUDIENCE": "Escolha quem recebe o fluxo agendado"
-      }
+      },
+      "NEEDS_CONTACT": "Este bloco precisa de uma conversa. Num fluxo de uma execução só, use Público, Webhook, Espera ou Encerrar.",
+      "NEEDS_SINGLE_RUN": "O bloco Público só funciona em fluxos de uma execução só (Início Agendado ou Manual)."
     },
     "STICKY": {
       "DEFAULT": "## Nota\nClique duas vezes para editar. Aceita **Markdown**.",
@@ -266,6 +272,9 @@
       "SEARCH": "Buscar ou criar tag",
       "EMPTY": "Nenhuma tag ainda",
       "CREATE": "Criar tag \"{tag}\""
-    }
+    },
+    "RUN_NOW": "Executar agora",
+    "RUN_NOW_STARTED": "Execução iniciada. Acompanhe na aba Execuções.",
+    "RUN_NOW_ERROR": "Não foi possível executar o fluxo agora"
   }
 }

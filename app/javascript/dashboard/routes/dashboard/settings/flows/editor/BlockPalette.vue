@@ -5,6 +5,11 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import { CATEGORIES, paletteTypes } from './blockTypes';
 import { BLOCK_DRAG_TYPE } from './context';
+import { ONCE_TYPES } from './forms/shared/validators';
+
+const props = defineProps({
+  runsOnce: { type: Boolean, default: false },
+});
 
 const emit = defineEmits(['add', 'close']);
 
@@ -13,9 +18,12 @@ const query = ref('');
 
 const groups = computed(() => {
   const term = query.value.trim().toLowerCase();
-  const blocks = paletteTypes().filter(
-    block => !term || t(block.labelKey).toLowerCase().includes(term)
-  );
+  // A run without contact only takes the blocks that need none; the Público only exists there.
+  const blocks = paletteTypes()
+    .filter(block =>
+      props.runsOnce ? ONCE_TYPES.includes(block.type) : block.type !== 'audience'
+    )
+    .filter(block => !term || t(block.labelKey).toLowerCase().includes(term));
   return CATEGORIES.map(category => ({
     ...category,
     blocks: blocks.filter(block => block.category === category.key),

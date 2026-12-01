@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { Handle, Position } from '@vue-flow/core';
 import { getBlockType, outputsFor } from '../blockTypes';
 import { FLOW_EDITOR_CONTEXT } from '../context';
+import { runsOnce } from '../forms/shared/validators';
 import NodeOutputs from './NodeOutputs.vue';
 
 const props = defineProps({
@@ -17,7 +18,7 @@ const props = defineProps({
 defineOptions({ inheritAttrs: false });
 
 const { t } = useI18n();
-const { issuesByNode, referenceContext } = inject(FLOW_EDITOR_CONTEXT);
+const { issuesByNode, referenceContext, runNow } = inject(FLOW_EDITOR_CONTEXT);
 
 const block = computed(() => getBlockType(props.type));
 const outputs = computed(() =>
@@ -27,6 +28,14 @@ const summary = computed(
   () => block.value.summary(props.data, t, referenceContext.value) || ''
 );
 const issues = computed(() => issuesByNode.value[props.id]);
+
+// "Executar agora" (like n8n's "Execute workflow"): only in the editor, which provides runNow.
+const showRunNow = computed(
+  () =>
+    Boolean(runNow) &&
+    props.type === 'start' &&
+    runsOnce(referenceContext.value?.flow?.trigger)
+);
 
 const cardClass = computed(() => {
   if (props.selected) return 'border-n-brand ring-2 ring-n-brand/30';
@@ -40,6 +49,15 @@ const cardClass = computed(() => {
     class="relative border border-t-4 shadow-sm w-64 rounded-xl bg-n-solid-1"
     :class="[block.color.accent, cardClass]"
   >
+    <button
+      v-if="showRunNow"
+      type="button"
+      class="absolute left-0 flex items-center gap-1.5 !px-3 !py-1.5 mb-3 text-xs font-medium text-white shadow-sm !rounded-lg bottom-full bg-n-brand whitespace-nowrap nodrag"
+      @click.stop="runNow"
+    >
+      <span class="i-lucide-play size-3.5" />
+      {{ t('FLOW_EDITOR.RUN_NOW') }}
+    </button>
     <Handle
       v-if="block.hasTarget"
       type="target"

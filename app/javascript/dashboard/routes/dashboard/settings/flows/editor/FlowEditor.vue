@@ -41,6 +41,7 @@ import {
 import { validateGraph } from './graphValidator';
 import { layoutGraph } from './autoLayout';
 import { useFlowEditor } from './useFlowEditor';
+import { runsOnce } from './forms/shared/validators';
 import { BLOCK_DRAG_TYPE, FLOW_EDITOR_CONTEXT } from './context';
 import WarningsPopover from './WarningsPopover.vue';
 import FlowTagsPopover from './FlowTagsPopover.vue';
@@ -167,6 +168,7 @@ provide(FLOW_EDITOR_CONTEXT, {
   edges,
   issuesByNode,
   referenceContext,
+  runNow: () => runNow(),
   noteActions: {
     update: editor.updateNodeData,
     resize: editor.resizeNode,
@@ -590,6 +592,26 @@ const activate = async () => {
   }
 };
 
+// "Executar agora" of a flow that runs once for a whole list: the draft runs now, then the
+// Executions tab shows it.
+const runNow = async () => {
+  if (!(await editor.flush())) return;
+  try {
+    await FlowsAPI.runNow(flow.value.id);
+    useAlert(t('FLOW_EDITOR.RUN_NOW_STARTED'));
+    switchTab({ key: EXECUTIONS_TAB });
+  } catch (error) {
+    const body = error.response?.data;
+    if (body?.errors) {
+      serverIssues.value = [...body.errors, ...(body.warnings || [])];
+      useAlert(t('FLOW_EDITOR.PUBLISH.HAS_ERRORS'));
+      warningsRef.value?.show();
+    } else {
+      useAlert(body?.error || t('FLOW_EDITOR.RUN_NOW_ERROR'));
+    }
+  }
+};
+
 // Test
 const testInboxIds = computed(() => {
   const trigger = flow.value?.trigger || {};
@@ -928,6 +950,7 @@ onBeforeUnmount(() => {
         <BlockPalette
           v-if="paletteOpen && !conflict"
           class="absolute inset-y-0 z-10 shadow-lg end-0"
+          :runs-once="runsOnce(flow.trigger)"
           @add="addBlock"
           @close="paletteOpen = false"
         />

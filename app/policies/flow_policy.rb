@@ -1,7 +1,7 @@
 # Same audience as the Automations: administrators and managers.
 class FlowPolicy < ApplicationPolicy
   %i[index? show? create? update? destroy? import? templates? export? duplicate? publish? validate? test? stop_executions?
-     attachments?].each do |action|
+     attachments? run_now?].each do |action|
     define_method(action) { admin_or_manager? }
   end
 

@@ -53,8 +53,8 @@ class Flows::Nodes::BaseNode
     execution.log!(kind, node: node, node_name: node_name, **payload)
   end
 
-  def render(text)
-    Flows::Text.render(text, execution)
+  def render(text, assigns = {})
+    Flows::Text.render(text, execution, assigns)
   end
 
   def send_text(content, **)

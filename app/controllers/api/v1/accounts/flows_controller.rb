@@ -76,6 +76,20 @@ class Api::V1::Accounts::FlowsController < Api::V1::Accounts::BaseController
     render json: { flow: Flows::Serializer.flow(@flow.reload, full: true), version: Flows::Serializer.version(result.version) }
   end
 
+  # "Executar agora" of a run without contact ("Uma execução só"): the current draft runs now, as a
+  # test version like "Testar", without waiting for the schedule.
+  def run_now
+    return render_start_error(:not_single_run) unless Flows::RunMode.once?(@flow.trigger)
+
+    result = Flows::PublishService.new(@flow, user: Current.user, test: true).perform
+    return render json: { errors: result.errors, warnings: result.warnings }, status: :unprocessable_entity unless result.success?
+
+    outcome = Flows::StartService.new(flow: @flow, started_by: :manual, version: result.version).perform
+    return render_start_error(outcome.reason) unless outcome.started?
+
+    render json: outcome.execution.as_json_payload
+  end
+
   def test
     conversation = Current.account.conversations.find_by!(display_id: params[:conversation_id])
     ensure_test_label

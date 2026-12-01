@@ -167,6 +167,7 @@ Rails.application.routes.draw do
               post :validate
               post :publish
               post :test
+              post :run_now
               post :stop_executions
               post :attachments
             end

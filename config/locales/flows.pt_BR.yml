@@ -19,6 +19,8 @@ pt_BR:
       group: 'Fluxos nunca rodam em grupos do WhatsApp.'
       not_published: 'Este fluxo ainda não tem versão publicada.'
       deleted: 'Este fluxo foi excluído.'
+      not_single_run: '"Executar agora" é para fluxos de uma execução só (Agendado ou Manual).'
+      not_test_contact: 'Este fluxo está em teste e só roda para contatos com a etiqueta de teste.'
       flag_disabled: 'O construtor de fluxos não está ligado nesta conta.'
       secretary_unavailable: 'O fluxo vai direto para a Secretária, que não pode atender esta conversa agora.'
     migration:

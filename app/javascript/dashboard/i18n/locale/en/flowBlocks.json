@@ -130,7 +130,12 @@
       "WEBHOOK_COPY": "Copy",
       "WEBHOOK_COPIED": "Address copied",
       "WEBHOOK_BODY": "Request body (POST, JSON)",
-      "WEBHOOK_BODY_HINT": "The contact is found by phone_number, email or identifier (created when it does not exist yet). Everything in \"data\" can be used in the blocks: \"Insert variable\" → Webhook data (trigger.data.key)."
+      "WEBHOOK_BODY_HINT": "The contact is found by phone_number, email or identifier (created when it does not exist yet). Everything in \"data\" can be used in the blocks: \"Insert variable\" → Webhook data (trigger.data.key).",
+      "RUN_MODE": "How it runs",
+      "RUN_MODE_PER_CONTACT": "One run per contact",
+      "RUN_MODE_ONCE": "A single run",
+      "RUN_MODE_PER_CONTACT_HINT": "To talk: each contact of the audience gets the flow (messages, menus).",
+      "RUN_MODE_ONCE_HINT": "For integrations: the flow runs once, without a conversation. Use the Audience block to load the lists."
     },
     "SETTINGS": {
       "INTRO": "These settings apply to every block of the flow that waits for a reply.",
@@ -367,7 +372,10 @@
       "SAVE_HINT": "Paths of the response JSON, e.g. patient.id, saved in custom attributes.",
       "SAVE_PATH_PLACEHOLDER": "e.g. patient.id",
       "ADD_SAVE": "Add field",
-      "OUTPUTS_HINT": "Time limit of 10 s. \"Success\" on a 2xx response; \"Failure\" on any other response, timeout or network error. There is no automatic retry."
+      "OUTPUTS_HINT": "Time limit of 10 s. \"Success\" on a 2xx response; \"Failure\" on any other response, timeout or network error. There is no automatic retry.",
+      "BATCH": "Send in batches",
+      "BATCH_HINT": "After an Audience block, sends N contacts per call (lote.contatos in the body). Empty: a single call.",
+      "BATCH_PLACEHOLDER": "E.g. 500"
     },
     "SECRETARY": {
       "INTRO": "The Secretary takes over the conversation and answers on her own. The flow stays in this block and sends nothing else.",
@@ -406,6 +414,24 @@
       "FLOW_HINT": "Published flows only. It runs for the same contact and conversation.",
       "NONE_PUBLISHED": "No other published flow yet.",
       "HINT": "This flow waits for the other one to end and goes on by \"Completed\" or \"Error or stopped\". A conversation this flow was leading goes to the other one and back, without the AI coming on in between."
+    },
+    "AUDIENCE": {
+      "AUDIENCES": "Audiences",
+      "AUDIENCES_HINT": "From Marketing → Audiences. Dynamic ones are worked out when the run starts.",
+      "DEDUPE": "Remove repeated contacts (someone in several audiences counts once)",
+      "TOTAL": "Up to {count} contacts",
+      "TOTAL_HINT": "Adding up the chosen audiences, before removing repeats.",
+      "FIELDS": "Available to the next blocks",
+      "FIELDS_LIST": "contatos: nome, telefone, email, etiquetas, atributos, publico\ntotal\nlote.numero, lote.total, lote.contatos (in a batched Webhook)",
+      "ONLY_LABELS": "Only who has the label",
+      "ONLY_LABELS_HINT": "Empty: everyone. With several, any of them is enough.",
+      "EXCEPT_LABELS": "Leave out who has the label",
+      "SORT": "Sort by",
+      "SORT_LAST_ACTIVITY": "Last conversation",
+      "SORT_CREATED": "Newest contact",
+      "SORT_NAME": "Name (A-Z)",
+      "LIMIT": "At most",
+      "LIMIT_PLACEHOLDER": "No limit"
     }
   }
 }

@@ -19,6 +19,8 @@ en:
       group: 'Flows never run in WhatsApp groups.'
       not_published: 'This flow has no published version yet.'
       deleted: 'This flow was deleted.'
+      not_single_run: '"Run now" is for single-run flows (Scheduled or Manual).'
+      not_test_contact: 'This flow is in test and only runs for contacts with the test label.'
       flag_disabled: 'The flow builder is not enabled for this account.'
       secretary_unavailable: 'The flow goes straight to the Secretária, who can''t answer this conversation now.'
     migration:

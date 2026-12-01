@@ -5,7 +5,7 @@ class Flows::References
   MODELS = {
     'inbox' => ->(account) { account.inboxes }, 'team' => ->(account) { account.teams },
     'agent' => ->(account) { account.users }, 'label' => ->(account) { account.labels },
-    'flow' => ->(account) { account.flows.kept },
+    'flow' => ->(account) { account.flows.kept }, 'audience' => ->(account) { account.audiences },
     'funnel_stage' => ->(_account) { FunnelStage.all },
     'pipeline_stage' => ->(account) { PipelineStage.joins(:pipeline).where(pipelines: { account_id: account.id }) }
   }.freeze
@@ -110,6 +110,7 @@ class Flows::References
       value_ref(data, 'agent_id', 'agent', &)
     when 'template', 'message' then value_ref(data, 'inbox_id', 'inbox', &)
     when 'subflow' then value_ref(data, 'flow_id', 'flow', &)
+    when 'audience' then audience_refs(data, &)
     when 'crm_action'
       Array(data['actions']).each do |action|
         kind = STAGE_ACTIONS[action['action_name']]
@@ -122,4 +123,10 @@ class Flows::References
       end
     end
   end # rubocop:enable Metrics/AbcSize,Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity
+
+  def audience_refs(data, &)
+    list_refs(data, 'audience_ids', 'audience', &)
+    list_refs(data, 'only_label_ids', 'label', &)
+    list_refs(data, 'except_label_ids', 'label', &)
+  end
 end

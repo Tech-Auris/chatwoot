@@ -101,6 +101,8 @@ const EVENT_PARAMS = {
     status: data.status,
     duration: data.duration_ms,
     error: data.error,
+    batch: data.batch,
+    batches: data.batches,
   }),
   secretary_unavailable: (i18n, data) => ({
     reason: label(i18n, 'SECRETARY_UNAVAILABLE_REASONS', data.reason),
@@ -119,6 +121,7 @@ const EVENT_PARAMS = {
   subflow_failed: (i18n, data) => ({
     reason: label(i18n, 'SUBFLOW_FAILED_REASONS', data.reason),
   }),
+  audience_loaded: (_, data) => ({ total: data.total }),
   waiting: (i18n, data) => ({
     waitingFor: waitingForText(i18n, data.waiting_for, data.due_at),
   }),
@@ -129,6 +132,11 @@ const EVENT_PARAMS = {
 
 // Some kinds read differently depending on the outcome.
 const eventKey = ({ kind, data }) => {
+  if (kind === 'http_request' && data.batch) {
+    return data.error || data.status >= 300
+      ? 'HTTP_REQUEST_BATCH_FAILED'
+      : 'HTTP_REQUEST_BATCH';
+  }
   if (kind === 'http_request' && data.error) return 'HTTP_REQUEST_FAILED';
   if (kind === 'secretary_transferred' && !data.next_node_name) {
     return 'SECRETARY_TRANSFERRED_TO_TEAM';
@@ -155,7 +163,8 @@ const FAILED_END_REASONS = ['error', 'loop_limit', 'ended_with_error'];
 
 export const isFailedFlowEvent = ({ kind, data }) =>
   FAILED_KINDS.includes(kind) ||
-  (kind === 'http_request' && Boolean(data?.error)) ||
+  (kind === 'http_request' &&
+    (Boolean(data?.error) || (Boolean(data?.batch) && data.status >= 300))) ||
   (kind === 'finished' && FAILED_END_REASONS.includes(data?.reason));
 
 // One line of an execution timeline ("14:32" today, "29 nov, 14:32" before),

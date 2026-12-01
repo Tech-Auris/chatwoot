@@ -6,8 +6,10 @@ import {
   waitsFor,
 } from './blockTypes';
 import {
+  ONCE_TYPES,
   OUTBOUND_TRIGGERS,
   invalidTriggerFields,
+  runsOnce,
 } from './forms/shared/validators';
 
 // Front mirror of Flows::GraphValidator. Errors block publishing; warnings don't.
@@ -202,7 +204,16 @@ export const validateGraph = ({ nodes = [], edges = [] }, ctx = {}) => {
   }
   issues.push(...triggerIssues(ctx.flow));
 
+  const once = runsOnce(ctx.flow?.trigger);
   nodes.forEach(node => {
+    if (once && !ONCE_TYPES.includes(node.type)) {
+      issues.push(issue('error', 'needs_contact', { node_id: node.id }));
+      return;
+    }
+    if (!once && node.type === 'audience') {
+      issues.push(issue('error', 'needs_single_run', { node_id: node.id }));
+      return;
+    }
     const block = BLOCK_TYPES[node.type];
     if (block) issues.push(...block.validate(node, ctx));
   });

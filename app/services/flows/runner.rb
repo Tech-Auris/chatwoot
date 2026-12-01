@@ -23,7 +23,7 @@ class Flows::Runner
     'menu' => 'Flows::Nodes::MenuNode', 'template' => 'Flows::Nodes::TemplateNode', 'condition' => 'Flows::Nodes::ConditionNode',
     'schedule' => 'Flows::Nodes::ScheduleNode', 'wait' => 'Flows::Nodes::WaitNode', 'crm_action' => 'Flows::Nodes::CrmActionNode',
     'webhook' => 'Flows::Nodes::WebhookNode', 'secretary' => 'Flows::Nodes::SecretaryNode', 'transfer' => 'Flows::Nodes::TransferNode',
-    'subflow' => 'Flows::Nodes::SubflowNode', 'end' => 'Flows::Nodes::EndNode'
+    'subflow' => 'Flows::Nodes::SubflowNode', 'audience' => 'Flows::Nodes::AudienceNode', 'end' => 'Flows::Nodes::EndNode'
   }.freeze
 
   class Aborted < StandardError; end

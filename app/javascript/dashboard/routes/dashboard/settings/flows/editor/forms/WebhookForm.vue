@@ -11,6 +11,7 @@ import VariableInserter from './shared/VariableInserter.vue';
 import AttributeTargetPicker from './shared/AttributeTargetPicker.vue';
 import { shortId, useNodeForm } from './shared/useNodeForm';
 import { SECRET_MASK, webhookDefaults } from './shared/defaults';
+import { runsOnce } from './shared/validators';
 import { appendToken } from './shared/textHelpers';
 import {
   buildWebhookBodyTemplate,
@@ -184,6 +185,20 @@ const fillBodyTemplate = () => {
         class="w-fit"
         :label="t('FLOW_BLOCKS.WEBHOOK.ADD_HEADER')"
         @click="addHeader"
+      />
+    </FormField>
+
+    <FormField
+      v-if="runsOnce(flow?.trigger)"
+      :label="t('FLOW_BLOCKS.WEBHOOK.BATCH')"
+      :hint="t('FLOW_BLOCKS.WEBHOOK.BATCH_HINT')"
+    >
+      <Input
+        v-model.number="form.batch_size"
+        type="number"
+        size="sm"
+        class="w-32"
+        :placeholder="t('FLOW_BLOCKS.WEBHOOK.BATCH_PLACEHOLDER')"
       />
     </FormField>
 

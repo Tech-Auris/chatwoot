@@ -50,6 +50,7 @@ class Flows::GraphValidator
     when 'webhook' then [['success', false], ['failure', false]]
     when 'secretary' then [['transferred', true]]
     when 'subflow' then [['done', false], ['failed', false]]
+    when 'audience' then [['out', false], ['empty', true]]
     else []
     end
   end # rubocop:enable Metrics/CyclomaticComplexity
@@ -90,12 +91,9 @@ class Flows::GraphValidator
 
   def check_node(node)
     return add('error', 'required_field', node: node, field: 'type') unless KNOWN_TYPES.include?(node['type'])
+    return if wrong_run_mode?(node)
 
-    self.class.outputs(node).each do |handle, optional|
-      next if optional || connected?(node['id'], handle)
-
-      add('error', 'missing_edge', node: node, handle: handle)
-    end
+    check_outputs(node)
     send("check_#{node['type']}", node, node['data'] || {}) if respond_to?("check_#{node['type']}", true)
   end
 
@@ -155,6 +153,32 @@ class Flows::GraphValidator
 
   def check_webhook(node, data)
     add('error', 'invalid_url', node: node, field: 'url') unless safe_url?(data['url'].to_s)
+  end
+
+  def check_outputs(node)
+    self.class.outputs(node).each do |handle, optional|
+      add('error', 'missing_edge', node: node, handle: handle) unless optional || connected?(node['id'], handle)
+    end
+  end
+
+  # A run without contact only takes blocks that need none; the Público only exists there.
+  def wrong_run_mode?(node)
+    code = if once? then ('needs_contact' if Flows::RunMode::ONCE_TYPES.exclude?(node['type']))
+           elsif node['type'] == 'audience' then 'needs_single_run'
+           end
+    add('error', code, node: node) if code
+    code.present?
+  end
+
+  def check_audience(node, data)
+    ids = Array(data['audience_ids'])
+    required(node, 'audience_ids', ids.any?)
+    reference(node, 'audience', account.audiences.where(id: ids).count == ids.uniq.size) if ids.any?
+  end
+
+  def once?
+    @once = Flows::RunMode.once?(@flow.trigger) if @once.nil?
+    @once
   end
 
   # A published flow of the account other than this one (a flow calling itself never ends).
@@ -271,17 +295,18 @@ class Flows::GraphValidator
     case trigger['type']
     when 'event'
       Flows::TriggerRuleSync.errors_for(@flow, trigger).each { |message| add('error', 'invalid_trigger', field: 'event', kind: message) }
-    when 'scheduled' then check_trigger_schedule(trigger['schedule'] || {})
+    when 'scheduled' then check_trigger_schedule(trigger['schedule'] || {}, once: Flows::RunMode.once?(trigger))
     when 'pipeline_stage' then add('error', 'invalid_trigger', field: 'pipeline_stage_ids') if Array(trigger['pipeline_stage_ids']).empty?
     when 'keyword' then add('error', 'invalid_trigger', field: 'keywords') if Array(trigger['keywords']).compact_blank.empty?
     end
   end # rubocop:enable Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity
 
-  def check_trigger_schedule(schedule)
+  # A run without contact ("Uma execução só") takes its list from a Público block, not the schedule.
+  def check_trigger_schedule(schedule, once:)
     add('error', 'invalid_trigger', field: 'schedule.time') unless schedule['time'].to_s.match?(/\A\d{2}:\d{2}\z/)
     add('error', 'invalid_trigger', field: 'schedule.days') if Array(schedule['days']).empty?
     audience = %w[label_ids funnel_stage_ids pipeline_stage_ids].sum { |key| Array(schedule[key]).size }
-    add('error', 'invalid_trigger', field: 'schedule.audience') if audience.zero?
+    add('error', 'invalid_trigger', field: 'schedule.audience') if audience.zero? && !once
   end
 
   def reachable_ids

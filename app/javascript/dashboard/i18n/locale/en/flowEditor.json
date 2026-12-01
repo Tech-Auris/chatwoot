@@ -147,7 +147,8 @@
       "TRANSFER": "Transfer to the team",
       "END": "End",
       "STICKY": "Sticky note",
-      "SUBFLOW": "Run flow"
+      "SUBFLOW": "Run flow",
+      "AUDIENCE": "Audience"
     },
     "OUTPUTS": {
       "NEXT": "Next",
@@ -170,7 +171,8 @@
       "SECRETARY_TRANSFERRED": "When the Secretary transfers to the team",
       "SECRETARY_TRANSFERRED_HINT": "end: stays with the team",
       "SUBFLOW_DONE": "Completed",
-      "SUBFLOW_FAILED": "Error or stopped"
+      "SUBFLOW_FAILED": "Error or stopped",
+      "AUDIENCE_EMPTY": "Empty audience"
     },
     "SUMMARY": {
       "EMPTY": "Click to set up",
@@ -185,7 +187,8 @@
       "SECRETARY": "The Secretary leads the conversation",
       "END": "Ends the flow",
       "END_ERROR": "Ends with an error: {reason}",
-      "SUBFLOW": "Runs: {name}"
+      "SUBFLOW": "Runs: {name}",
+      "AUDIENCES": "{count} audience | {count} audiences"
     },
     "UNITS": {
       "MINUTES": "minute(s)",
@@ -220,7 +223,8 @@
       "URL": "the URL",
       "TEAM_ID": "the team or agent",
       "AGENT_ID": "the agent",
-      "FLOW_ID": "The chosen flow"
+      "FLOW_ID": "The chosen flow",
+      "AUDIENCE_IDS": "The audiences"
     },
     "ISSUES": {
       "FLOW": "Flow",
@@ -246,7 +250,9 @@
         "SCHEDULE_TIME": "Choose the time of the schedule",
         "SCHEDULE_DAYS": "Choose at least one day of the schedule",
         "SCHEDULE_AUDIENCE": "Choose who receives the scheduled flow"
-      }
+      },
+      "NEEDS_CONTACT": "This block needs a conversation. In a single-run flow, use Audience, Webhook, Wait or End.",
+      "NEEDS_SINGLE_RUN": "The Audience block only works in single-run flows (Scheduled or Manual start)."
     },
     "STICKY": {
       "DEFAULT": "## Note\nDouble-click to edit. Supports **Markdown**.",
@@ -266,6 +272,9 @@
       "SEARCH": "Search or create a tag",
       "EMPTY": "No tags yet",
       "CREATE": "Create the \"{tag}\" tag"
-    }
+    },
+    "RUN_NOW": "Run now",
+    "RUN_NOW_STARTED": "Run started. Follow it in the Executions tab.",
+    "RUN_NOW_ERROR": "Could not run the flow now"
   }
 }

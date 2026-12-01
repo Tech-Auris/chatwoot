@@ -102,7 +102,10 @@
       "END_ERROR": "Erro: {message}",
       "SUBFLOW_STARTED": "Chamou o fluxo {flowName}",
       "SUBFLOW_FINISHED": "O fluxo {flowName} terminou: {status}",
-      "SUBFLOW_FAILED": "Não conseguiu chamar o fluxo: {reason}"
+      "SUBFLOW_FAILED": "Não conseguiu chamar o fluxo: {reason}",
+      "AUDIENCE_LOADED": "Público carregado: {total} contatos",
+      "HTTP_REQUEST_BATCH": "Chamada HTTP {method} {url} (lote {batch} de {batches}): {status} em {duration} ms",
+      "HTTP_REQUEST_BATCH_FAILED": "Chamada HTTP {method} {url} (lote {batch} de {batches}) falhou: {status}{error}"
     },
     "STARTED_BY": {
       "TRIGGER": "gatilho",

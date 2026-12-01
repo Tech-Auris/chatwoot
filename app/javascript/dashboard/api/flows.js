@@ -10,6 +10,10 @@ class FlowsAPI extends ApiClient {
     return axios.get(`${this.url}/templates`);
   }
 
+  runNow(flowId) {
+    return axios.post(`${this.url}/${flowId}/run_now`);
+  }
+
   duplicate(flowId) {
     return axios.post(`${this.url}/${flowId}/duplicate`);
   }

@@ -1,6 +1,6 @@
 # Início "Agendado": every 5 minutes, runs each scheduled flow whose time of
-# day (account timezone, on the chosen weekdays) passed since its last run,
-# once per contact of its audience: contacts with one of the labels (on the
+# day (account timezone, on the chosen weekdays) passed since its last run:
+# once in all ("Uma execução só", Flows::RunMode), or once per contact of its audience: contacts with one of the labels (on the
 # contact or a conversation), contacts
 # whose conversation is on one of the Agendamento stages, or on one of the
 # clinic pipeline stages. A run missed by more than CATCH_UP is skipped.
@@ -18,6 +18,8 @@ class Flows::ScheduledTriggerJob < ApplicationJob
       next if run_at.nil?
 
       flow.update_columns(last_scheduled_at: run_at) # rubocop:disable Rails/SkipsModelValidations
+      next start_once(flow) if Flows::RunMode.once?(flow.published_version.trigger)
+
       contacts(flow).each { |contact| start(flow, contact) }
     end
   end
@@ -54,6 +56,13 @@ class Flows::ScheduledTriggerJob < ApplicationJob
     end
     account.contacts.where(id: ids.first(MAX_CONTACTS)).includes(:conversations)
   end # rubocop:enable Metrics/AbcSize
+
+  # "Uma execução só": one run for the whole list, unless the last one is still going.
+  def start_once(flow)
+    return if flow.executions.unfinished.exists?
+
+    Flows::StartService.new(flow: flow, started_by: :trigger).perform
+  end
 
   def start(flow, contact)
     conversation = contact.conversations.max_by { |c| [c.last_activity_at.to_i, c.id] }

@@ -117,6 +117,31 @@ describe('validateGraph', () => {
     ]);
   });
 
+  it('keeps single-run flows to blocks without conversation, and the Público to them', () => {
+    const audience = {
+      id: 'n_pub',
+      type: 'audience',
+      position: { x: 0, y: 0 },
+      data: { audience_ids: [1] },
+    };
+    const graph = {
+      nodes: [start, settings, audience, secretary('n_sec')],
+      edges: [edge('start', 'out', 'n_pub'), edge('n_pub', 'out', 'n_sec')],
+    };
+    const once = { trigger: { type: 'manual', run_mode: 'once' } };
+    const errorsFor = flow =>
+      validateGraph(graph, { flow }).errors.map(({ code, node_id: id }) => [
+        code,
+        id,
+      ]);
+
+    expect(errorsFor(once)).toEqual([['needs_contact', 'n_sec']]);
+    expect(errorsFor({ trigger: { type: 'manual' } })).toContainEqual([
+      'needs_single_run',
+      'n_pub',
+    ]);
+  });
+
   it('ignores sticky notes', () => {
     const note = {
       id: 'n_note',

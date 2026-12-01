@@ -18,11 +18,12 @@ module Flows::Text
     end
   end
 
-  def render(template, execution)
-    return template.to_s if template.blank? || template.to_s.exclude?('{{')
+  # `assigns`: extra variables, like the Webhook's `lote` when it sends a Público in batches.
+  def render(template, execution, assigns = {})
+    return template.to_s if template.blank? || !template.to_s.match?(/{{|{%/)
 
     Time.use_zone(time_zone(execution.account)) do
-      Liquid::Template.parse(template.to_s).render(drops(execution), filters: [Flows::LiquidFilters])
+      Liquid::Template.parse(template.to_s).render(drops(execution).merge(assigns), filters: [Flows::LiquidFilters])
     end
   rescue Liquid::Error
     template.to_s
@@ -34,7 +35,10 @@ module Flows::Text
 
   def drops(execution)
     conversation = execution.conversation
-    return { 'contact' => ContactDrop.new(execution.contact), 'trigger' => execution.context['trigger'] || {} } if conversation.nil?
+    if conversation.nil?
+      return { 'contact' => ContactDrop.new(execution.contact), 'trigger' => execution.context['trigger'] || {},
+               'total' => execution.context.dig('audience', 'total') }
+    end
 
     {
       'contact' => ContactDrop.new(conversation.contact),

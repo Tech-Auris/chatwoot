@@ -60,6 +60,19 @@ const WEBHOOK_BODY = JSON.stringify(
   2
 );
 
+// Agendado and Manual: one run per contact (talks to each) or one run for the whole list
+// (integrations, Flows::RunMode), which loads its contacts with a Público block.
+const runModeOptions = computed(() => [
+  { value: 'per_contact', label: t('FLOW_BLOCKS.START.RUN_MODE_PER_CONTACT') },
+  { value: 'once', label: t('FLOW_BLOCKS.START.RUN_MODE_ONCE') },
+]);
+const runMode = computed({
+  get: () => form.run_mode || 'per_contact',
+  set: value => {
+    form.run_mode = value;
+  },
+});
+
 const scopeOptions = computed(() => [
   { value: 'secretary', label: t('FLOW_BLOCKS.START.INBOX_SCOPE_SECRETARY') },
   { value: 'selected', label: t('FLOW_BLOCKS.START.INBOX_SCOPE_SELECTED') },
@@ -229,6 +242,7 @@ onMounted(() => {
         </div>
       </FormField>
       <FormField
+        v-if="runMode !== 'once'"
         :label="t('FLOW_BLOCKS.START.SCHEDULE_AUDIENCE')"
         :hint="t('FLOW_BLOCKS.START.SCHEDULE_AUDIENCE_HINT')"
         :error="scheduleAudienceError"
@@ -306,6 +320,18 @@ onMounted(() => {
     <p v-else-if="form.type === 'manual'" class="mb-0 text-xs text-n-slate-11">
       {{ t('FLOW_BLOCKS.START.MANUAL_HINT') }}
     </p>
+
+    <FormField
+      v-if="['scheduled', 'manual'].includes(form.type)"
+      :label="t('FLOW_BLOCKS.START.RUN_MODE')"
+      :hint="
+        runMode === 'once'
+          ? t('FLOW_BLOCKS.START.RUN_MODE_ONCE_HINT')
+          : t('FLOW_BLOCKS.START.RUN_MODE_PER_CONTACT_HINT')
+      "
+    >
+      <SegmentedChoice v-model="runMode" :options="runModeOptions" />
+    </FormField>
 
     <template v-if="isMessageTrigger">
       <template v-if="isKeyword">

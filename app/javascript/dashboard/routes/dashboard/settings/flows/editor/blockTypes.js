@@ -563,6 +563,29 @@ export const BLOCK_TYPES = {
       return [];
     },
   },
+  // Loads Públicos for a run without contact ("Uma execução só"), for the Webhook to send.
+  audience: {
+    category: 'actions',
+    icon: 'i-lucide-users',
+    color: COLORS.violet,
+    labelKey: 'FLOW_EDITOR.BLOCKS.AUDIENCE',
+    form: 'AudienceForm',
+    waits: null,
+    hasTarget: true,
+    defaultData: () => ({ name: '', audience_ids: [], dedupe: true }),
+    outputs: () => [
+      { handle: 'out', labelKey: `${OUT}.NEXT` },
+      { handle: 'empty', labelKey: `${OUT}.AUDIENCE_EMPTY`, optional: true },
+    ],
+    summary: (data, t) =>
+      t('FLOW_EDITOR.SUMMARY.AUDIENCES', {
+        count: (data.audience_ids || []).length,
+      }),
+    validate: node =>
+      (node.data.audience_ids || []).length
+        ? []
+        : [fieldIssue(node, 'audience_ids')],
+  },
   secretary: {
     category: 'attendance',
     icon: 'i-lucide-sparkles',

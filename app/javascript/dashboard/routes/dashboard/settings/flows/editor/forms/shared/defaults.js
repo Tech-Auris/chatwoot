@@ -68,6 +68,7 @@ export const triggerDefaults = () => ({
   keyword_match: 'contains',
   keyword_scope: 'first_message',
   cooldown_minutes: null,
+  run_mode: 'per_contact',
   event: {
     event_name: 'conversation_created',
     conditions: [],

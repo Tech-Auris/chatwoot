@@ -102,7 +102,10 @@
       "END_ERROR": "Error: {message}",
       "SUBFLOW_STARTED": "Called the {flowName} flow",
       "SUBFLOW_FINISHED": "The {flowName} flow ended: {status}",
-      "SUBFLOW_FAILED": "Could not call the flow: {reason}"
+      "SUBFLOW_FAILED": "Could not call the flow: {reason}",
+      "AUDIENCE_LOADED": "Audience loaded: {total} contacts",
+      "HTTP_REQUEST_BATCH": "HTTP call {method} {url} (batch {batch} of {batches}): {status} in {duration} ms",
+      "HTTP_REQUEST_BATCH_FAILED": "HTTP call {method} {url} (batch {batch} of {batches}) failed: {status}{error}"
     },
     "STARTED_BY": {
       "TRIGGER": "trigger",

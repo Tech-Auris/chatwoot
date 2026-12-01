@@ -55,7 +55,7 @@ class Flow < ApplicationRecord
   }.freeze
 
   DEFAULT_TRIGGER = {
-    'type' => 'manual', 'inbox_scope' => 'selected', 'inbox_ids' => [], 'audience' => 'all',
+    'type' => 'manual', 'run_mode' => 'per_contact', 'inbox_scope' => 'selected', 'inbox_ids' => [], 'audience' => 'all',
     'exclude' => { 'label_ids' => [], 'funnel_stage_ids' => [], 'pipeline_stage_ids' => [], 'human_assigned' => false },
     'keywords' => [], 'keyword_match' => 'contains', 'keyword_scope' => 'first_message', 'cooldown_minutes' => nil,
     'event' => { 'event_name' => 'conversation_created', 'conditions' => [], 'execution_delay' => nil, 'execution_delay_trigger' => nil },

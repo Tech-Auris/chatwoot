@@ -117,7 +117,8 @@
         "template": "Template",
         "loss_reason": "Loss reason",
         "conversion_event": "Conversion event",
-        "flow": "Flow"
+        "flow": "Flow",
+        "audience": "Audience"
       }
     },
     "NEW": {

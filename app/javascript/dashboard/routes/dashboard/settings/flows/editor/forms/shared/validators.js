@@ -80,6 +80,20 @@ export const OUTBOUND_TRIGGERS = [
 ];
 
 // "Agendado" runs for the contacts of at least one of these lists.
+// Mirror of Flows::RunMode: a run without contact for the whole list ("Uma execução só").
+export const ONCE_TRIGGERS = ['scheduled', 'manual'];
+export const ONCE_TYPES = [
+  'start',
+  'settings',
+  'sticky',
+  'audience',
+  'webhook',
+  'wait',
+  'end',
+];
+export const runsOnce = trigger =>
+  ONCE_TRIGGERS.includes(trigger?.type) && trigger?.run_mode === 'once';
+
 export const scheduleAudienceSize = (schedule = {}) =>
   ['label_ids', 'funnel_stage_ids', 'pipeline_stage_ids'].reduce(
     (total, key) => total + (schedule[key] || []).length,
@@ -115,7 +129,9 @@ export const invalidTriggerFields = (trigger = {}) => {
     if (!/^\d{2}:\d{2}$/.test(schedule.time || ''))
       fields.push('schedule.time');
     if (!(schedule.days || []).length) fields.push('schedule.days');
-    if (!scheduleAudienceSize(schedule)) fields.push('schedule.audience');
+    if (!runsOnce(trigger) && !scheduleAudienceSize(schedule)) {
+      fields.push('schedule.audience');
+    }
     return fields;
   }
   return [];

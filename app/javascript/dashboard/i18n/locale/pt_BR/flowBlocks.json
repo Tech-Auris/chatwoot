@@ -130,7 +130,12 @@
       "WEBHOOK_COPY": "Copiar",
       "WEBHOOK_COPIED": "Endereço copiado",
       "WEBHOOK_BODY": "Corpo da chamada (POST, JSON)",
-      "WEBHOOK_BODY_HINT": "O contato é encontrado pelo phone_number, email ou identifier (e criado se ainda não existir). Tudo o que vier em \"data\" pode ser usado nos blocos: \"Inserir variável\" → Dados do webhook (trigger.data.chave)."
+      "WEBHOOK_BODY_HINT": "O contato é encontrado pelo phone_number, email ou identifier (e criado se ainda não existir). Tudo o que vier em \"data\" pode ser usado nos blocos: \"Inserir variável\" → Dados do webhook (trigger.data.chave).",
+      "RUN_MODE": "Como roda",
+      "RUN_MODE_PER_CONTACT": "Uma execução por contato",
+      "RUN_MODE_ONCE": "Uma execução só",
+      "RUN_MODE_PER_CONTACT_HINT": "Para conversar: cada contato do público recebe o fluxo (mensagens, menus).",
+      "RUN_MODE_ONCE_HINT": "Para integrações: o fluxo roda uma vez, sem conversa. Use o bloco Público para carregar as listas."
     },
     "SETTINGS": {
       "INTRO": "Estas configurações valem para todos os blocos do fluxo que esperam resposta.",
@@ -367,7 +372,10 @@
       "SAVE_HINT": "Caminhos do JSON de resposta, ex.: paciente.id, gravados em atributos personalizados.",
       "SAVE_PATH_PLACEHOLDER": "Ex.: paciente.id",
       "ADD_SAVE": "Adicionar campo",
-      "OUTPUTS_HINT": "Tempo limite de 10 s. \"Sucesso\" com resposta 2xx; \"Falha\" com outra resposta, tempo esgotado ou erro de rede. Não há nova tentativa automática."
+      "OUTPUTS_HINT": "Tempo limite de 10 s. \"Sucesso\" com resposta 2xx; \"Falha\" com outra resposta, tempo esgotado ou erro de rede. Não há nova tentativa automática.",
+      "BATCH": "Enviar em lotes",
+      "BATCH_HINT": "Com um bloco Público antes, manda N contatos por chamada (lote.contatos no corpo). Vazio: uma chamada só.",
+      "BATCH_PLACEHOLDER": "Ex.: 500"
     },
     "SECRETARY": {
       "INTRO": "A Secretária assume a conversa e responde ela mesma. O fluxo fica parado neste bloco e não envia mais nada.",
@@ -406,6 +414,24 @@
       "FLOW_HINT": "Só fluxos publicados. Ele roda para o mesmo contato e conversa.",
       "NONE_PUBLISHED": "Nenhum outro fluxo publicado ainda.",
       "HINT": "Este fluxo espera o outro terminar e segue por \"Concluído\" ou por \"Erro ou parado\". Se este fluxo estava conduzindo a conversa, ela passa para o outro e volta no fim, sem a IA ligar no meio."
+    },
+    "AUDIENCE": {
+      "AUDIENCES": "Públicos",
+      "AUDIENCES_HINT": "Os de Marketing → Públicos. Os dinâmicos são calculados na hora da execução.",
+      "DEDUPE": "Remover contatos repetidos (quem está em mais de um público entra uma vez)",
+      "TOTAL": "Até {count} contatos",
+      "TOTAL_HINT": "Somando os públicos escolhidos, antes de remover os repetidos.",
+      "FIELDS": "Disponível para os próximos blocos",
+      "FIELDS_LIST": "contatos: nome, telefone, email, etiquetas, atributos, publico\ntotal\nlote.numero, lote.total, lote.contatos (no Webhook em lotes)",
+      "ONLY_LABELS": "Só quem tem a etiqueta",
+      "ONLY_LABELS_HINT": "Vazio: todos. Com mais de uma, basta ter uma delas.",
+      "EXCEPT_LABELS": "Tirar quem tem a etiqueta",
+      "SORT": "Ordenar por",
+      "SORT_LAST_ACTIVITY": "Última conversa",
+      "SORT_CREATED": "Contato mais novo",
+      "SORT_NAME": "Nome (A-Z)",
+      "LIMIT": "No máximo",
+      "LIMIT_PLACEHOLDER": "Sem limite"
     }
   }
 }
