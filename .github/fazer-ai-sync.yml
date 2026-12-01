@@ -44,6 +44,7 @@ prs:
   591: { status: trazido, auris_pr: 996 }
   602: { status: trazido, auris_pr: 996, parcial: true, nota: "só ApiError e credentials_refused?" }
   394: { status: trazido, auris_pr: 997, nota: "adaptado para Baileys; baileys-api PR 11 + release v3.8.1-auris.1.10" }
+  501: { status: trazido, auris_pr: 1034, nota: "adaptado; a segunda chance vale também para as condições de funil e motivo de perda" }
 
 # Syncs do Chatwoot oficial que a fazer.ai mergeou. Ficam pendentes até a decisão
 # de mergear a versão inteira; os PRs do oficial já portados ficam anotados.
