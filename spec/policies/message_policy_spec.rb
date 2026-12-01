@@ -36,6 +36,22 @@ RSpec.describe MessagePolicy, type: :policy do
       it 'allows an agent bot' do
         expect(subject).to permit({ user: create(:agent_bot), account: account, account_user: nil }, message)
       end
+
+      it 'allows an agent whose access profile grants deleting' do
+        context = context_for(:agent)
+        profile = create(:access_profile, account: account, base_role: :agent, permissions: { 'messages.delete' => true })
+        context[:account_user].update!(access_profile: profile)
+
+        expect(subject).to permit(context, message)
+      end
+    end
+
+    it 'denies a manager whose access profile takes deleting away' do
+      context = context_for(:manager)
+      profile = create(:access_profile, account: account, base_role: :manager, permissions: { 'messages.delete' => false })
+      context[:account_user].update!(access_profile: profile)
+
+      expect(subject).not_to permit(context, message)
     end
   end
 end

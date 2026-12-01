@@ -7,6 +7,14 @@ class ConversationPolicy < ApplicationPolicy
     administrator?
   end
 
+  # Starting a conversation follows the member's access profile. Bots, the AI user and
+  # integrations (n8n) keep creating them; replying to an existing one is not affected.
+  def create?
+    return true unless user.is_a?(User)
+
+    FeatureAccess.new(account).allows?(account_user, 'conversations.create')
+  end
+
   def show?
     administrator? || manager? || agent_bot? || agent_can_view_conversation?
   end

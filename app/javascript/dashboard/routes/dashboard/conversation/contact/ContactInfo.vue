@@ -6,7 +6,7 @@ import {
   ExceptionWithMessage,
 } from 'shared/helpers/CustomErrors';
 import { dynamicTime } from 'shared/helpers/timeHelper';
-import { useAdmin } from 'dashboard/composables/useAdmin';
+import { usePolicy } from 'dashboard/composables/usePolicy';
 import ContactInfoRow from './ContactInfoRow.vue';
 import Avatar from 'next/avatar/Avatar.vue';
 import SocialIcons from './SocialIcons.vue';
@@ -53,9 +53,9 @@ export default {
   },
   emits: ['panelClose'],
   setup() {
-    const { isAdmin } = useAdmin();
+    const { checkFeatureAccess } = usePolicy();
     return {
-      isAdmin,
+      canDeleteContact: checkFeatureAccess('contacts.delete'),
     };
   },
   data() {
@@ -358,7 +358,7 @@ export default {
           </template>
         </ContactMergeModal>
         <ContactDeleteModal
-          v-if="isAdmin"
+          v-if="canDeleteContact"
           :contact="contact"
           @deleted="$emit('panelClose')"
         >
