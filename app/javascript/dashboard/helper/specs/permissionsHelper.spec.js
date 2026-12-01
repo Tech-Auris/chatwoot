@@ -1,4 +1,6 @@
+import { ASSIGNEE_TYPE_TAB_PERMISSIONS } from 'dashboard/constants/permissions';
 import {
+  getVisibleAssigneeTabPermissions,
   getCurrentAccount,
   getUserPermissions,
   hasPermissions,
@@ -23,6 +25,58 @@ describe('#getUserPermissions', () => {
     expect(getUserPermissions(user, 1)).toEqual(['conversations_manage']);
     expect(getUserPermissions(user, '3')).toEqual(['contacts_manage']);
     expect(getUserPermissions(user, 2)).toEqual([]);
+  });
+});
+
+describe('#getVisibleAssigneeTabPermissions', () => {
+  const both = ['conversations.view_unassigned', 'conversations.view_others'];
+
+  it('returns every tab when the member sees unassigned and others', () => {
+    expect(getVisibleAssigneeTabPermissions({ featureAccess: both })).toEqual(
+      ASSIGNEE_TYPE_TAB_PERMISSIONS
+    );
+  });
+
+  it('hides unassigned and all when neither is granted', () => {
+    const result = getVisibleAssigneeTabPermissions({ featureAccess: [] });
+
+    expect(Object.keys(result)).toEqual(['me']);
+  });
+
+  it('hides only all when conversations of others are not granted', () => {
+    const result = getVisibleAssigneeTabPermissions({
+      featureAccess: ['conversations.view_unassigned'],
+    });
+
+    expect(Object.keys(result)).toEqual(['me', 'unassigned']);
+  });
+
+  it('hides only unassigned when unassigned conversations are not granted', () => {
+    const result = getVisibleAssigneeTabPermissions({
+      featureAccess: ['conversations.view_others'],
+    });
+
+    expect(Object.keys(result)).toEqual(['me', 'all']);
+  });
+
+  it('keeps all tabs on the mention and participating views', () => {
+    ['mention', 'participating'].forEach(conversationType => {
+      expect(
+        getVisibleAssigneeTabPermissions({
+          conversationType,
+          featureAccess: [],
+        })
+      ).toEqual(ASSIGNEE_TYPE_TAB_PERMISSIONS);
+    });
+  });
+
+  it('still applies on the unattended view', () => {
+    const result = getVisibleAssigneeTabPermissions({
+      conversationType: 'unattended',
+      featureAccess: [],
+    });
+
+    expect(Object.keys(result)).toEqual(['me']);
   });
 });
 

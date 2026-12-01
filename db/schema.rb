@@ -26,6 +26,18 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_01_120100) do
       AS $func$ SELECT public.unaccent('public.unaccent', $1) $func$
   SQL
 
+  create_table "access_profiles", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.text "description"
+    t.integer "base_role", default: 0, null: false
+    t.jsonb "permissions", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "account_id, lower((name)::text)", name: "index_access_profiles_on_account_id_and_lower_name", unique: true
+    t.index ["account_id"], name: "index_access_profiles_on_account_id"
+  end
+
   create_table "access_tokens", force: :cascade do |t|
     t.string "owner_type"
     t.bigint "owner_id"
@@ -130,6 +142,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_01_120100) do
     t.boolean "auto_offline", default: true, null: false
     t.bigint "custom_role_id"
     t.bigint "agent_capacity_policy_id"
+    t.bigint "access_profile_id"
+    t.index ["access_profile_id"], name: "index_account_users_on_access_profile_id"
     t.index ["account_id", "user_id"], name: "uniq_user_id_per_account_id", unique: true
     t.index ["account_id"], name: "index_account_users_on_account_id"
     t.index ["agent_capacity_policy_id"], name: "index_account_users_on_agent_capacity_policy_id"
@@ -170,10 +184,11 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_01_120100) do
     t.datetime "mcp_enabled_at"
     t.bigint "mcp_enabled_by_id"
     t.boolean "virtual_clinic_enabled", default: false, null: false
-    t.boolean "erp_menu_enabled", default: false, null: false
+    t.boolean "management_menu_enabled", default: false, null: false
     t.string "name_owner"
     t.string "phone_contact"
     t.string "email_contact"
+    t.bigint "feature_flags_ext_1", default: 0, null: false
     t.boolean "reopen_hands_to_ai", default: false, null: false
     t.index ["erp_source_id"], name: "index_accounts_on_erp_source_id"
     t.index ["status"], name: "index_accounts_on_status"
@@ -344,6 +359,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_01_120100) do
     t.datetime "attended_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "expected_amount_cents"
+    t.integer "realized_amount_cents"
+    t.boolean "realized_amount_manual", default: false, null: false
     t.index ["account_id", "erp_source_id", "external_id"], name: "index_appointments_on_account_source_external", unique: true
     t.index ["account_id", "scheduled_for"], name: "index_appointments_on_account_id_and_scheduled_for"
     t.index ["contact_id"], name: "index_appointments_on_contact_id"
@@ -488,6 +506,26 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_01_120100) do
     t.index ["config_key"], name: "index_auris_configs_on_config_key", unique: true
   end
 
+  create_table "automation_rule_pending_executions", force: :cascade do |t|
+    t.bigint "automation_rule_id", null: false
+    t.bigint "conversation_id", null: false
+    t.bigint "account_id", null: false
+    t.bigint "message_id"
+    t.datetime "due_at", null: false
+    t.string "episode_key", null: false
+    t.integer "status", default: 0, null: false
+    t.string "skip_reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "activity_seen_at"
+    t.index ["account_id"], name: "index_automation_rule_pending_executions_on_account_id"
+    t.index ["automation_rule_id", "conversation_id", "episode_key"], name: "uniq_automation_pending_execution_episode", unique: true
+    t.index ["automation_rule_id"], name: "index_automation_rule_pending_executions_on_automation_rule_id"
+    t.index ["conversation_id"], name: "index_automation_rule_pending_executions_on_conversation_id"
+    t.index ["status", "due_at"], name: "index_automation_rule_pending_executions_on_status_and_due_at"
+    t.index ["status", "updated_at"], name: "index_automation_pending_executions_on_status_and_updated_at"
+  end
+
   create_table "automation_rules", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.string "name", null: false
@@ -498,6 +536,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_01_120100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "active", default: true, null: false
+    t.integer "execution_delay"
+    t.string "execution_delay_trigger"
     t.index ["account_id"], name: "index_automation_rules_on_account_id"
   end
 
@@ -1127,6 +1167,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_01_120100) do
     t.jsonb "attribute_values", default: []
     t.string "regex_pattern"
     t.string "regex_cue"
+    t.boolean "sensitive", default: false, null: false
     t.index ["account_id"], name: "index_custom_attribute_definitions_on_account_id"
     t.index ["attribute_key", "attribute_model", "account_id"], name: "attribute_key_model_index", unique: true
   end
@@ -1241,7 +1282,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_01_120100) do
     t.bigint "user_id"
     t.datetime "created_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
     t.bigint "loss_reason_id"
+    t.bigint "appointment_id"
     t.index ["account_id", "conversation_id", "created_at"], name: "index_funnel_stage_changes_on_account_conv_created"
+    t.index ["appointment_id"], name: "index_funnel_stage_changes_on_appointment_id", where: "(appointment_id IS NOT NULL)"
     t.index ["contact_id"], name: "index_funnel_stage_changes_on_contact_id"
     t.index ["conversation_id"], name: "index_funnel_stage_changes_on_conversation_id"
     t.index ["loss_reason_id"], name: "index_funnel_stage_changes_on_loss_reason_id"
@@ -2651,6 +2694,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_01_120100) do
     t.index ["inbox_id"], name: "index_working_hours_on_inbox_id"
   end
 
+  add_foreign_key "access_profiles", "accounts"
   add_foreign_key "account_auris_configs", "accounts"
   add_foreign_key "account_auris_configs", "auris_configs"
   add_foreign_key "account_health_scores", "accounts", on_delete: :cascade
@@ -2661,6 +2705,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_01_120100) do
   add_foreign_key "account_secretaries", "ai_models"
   add_foreign_key "account_secretaries", "secretary_versions"
   add_foreign_key "account_secretaries", "secretary_versions", column: "simulator_version_id"
+  add_foreign_key "account_users", "access_profiles", on_delete: :nullify
   add_foreign_key "accounts", "erp_sources"
   add_foreign_key "accounts", "users", column: "mcp_enabled_by_id", on_delete: :nullify
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"

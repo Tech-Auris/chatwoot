@@ -69,6 +69,21 @@ has been assigned to you"
   end
 
   context 'when push_message_body is called' do
+    it 'cuts the patient name for a recipient without access to the patient data' do
+      account = create(:account)
+      recipient = create(:user, account: account, role: :agent)
+      account.account_users.find_by(user: recipient).update!(
+        access_profile: create(:access_profile, account: account, permissions: { 'contacts.view_pii' => false })
+      )
+      conversation = create(:conversation, account: account)
+      message = create(:message, account: account, sender: create(:contact, account: account, name: 'Maria Silva'), content: 'Oi',
+                                 conversation: conversation)
+      notification = create(:notification, account: account, user: recipient, notification_type: 'assigned_conversation_new_message',
+                                           primary_actor: conversation, secondary_actor: message)
+
+      expect(notification.push_message_body).to eq 'Maria S.: Oi'
+    end
+
     it 'returns appropriate body suited for the notification type conversation_creation' do
       conversation = create(:conversation)
       message = create(:message, sender: create(:user), content: Faker::Lorem.paragraphs(number: 2), conversation: conversation)

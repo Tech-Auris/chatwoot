@@ -11,7 +11,7 @@
 #                        from campaign_referral / campaign_spend metadata
 #   * conversations_count, qualified_count, scheduled_count, confirmed_count,
 #     attendance_count
-#   * revenue_cents    — attendance_count × Account.average_ticket
+#   * revenue_cents    — value of the attendances (Funnel::AttendanceRevenue)
 #   * spend_cents      — SUM of campaign_spends.amount_cents in the period
 #   * cpl_cents, cpa_cents, roas — derived (nil when denominator is 0)
 class V2::Reports::CampaignAnalyticsBuilder
@@ -51,7 +51,7 @@ class V2::Reports::CampaignAnalyticsBuilder
     stages = stage_counts_by_ad[ad_id] || {}
     spent_cents = meta_spend_by_ad[ad_id] || 0
     attendance = stages[:attendance] || 0
-    revenue_cents = attendance * average_ticket_cents
+    revenue_cents = revenue_by_ad.fetch(ad_id, 0)
 
     {
       source_type: 'meta_ad',
@@ -129,6 +129,28 @@ class V2::Reports::CampaignAnalyticsBuilder
     end
   end
 
+  # Revenue of each ad: the value of every conversation that reached the
+  # attendance stage in the period (Funnel::AttendanceRevenue).
+  def revenue_by_ad
+    @revenue_by_ad ||= begin
+      revenue = Funnel::AttendanceRevenue.new(account: account, range: range).by_conversation
+      revenue.empty? ? {} : attended_conversations_by_ad.transform_values { |ids| ids.sum { |id| revenue[id] || 0 } }
+    end
+  end
+
+  def attended_conversations_by_ad
+    rows = ActiveRecord::Base.connection.select_all(<<~SQL.squish)
+      SELECT DISTINCT c.additional_attributes->'campaign_referral'->>'source_id' AS ad_id, fsc.conversation_id
+      FROM funnel_stage_changes fsc
+      JOIN conversations c ON c.id = fsc.conversation_id
+      WHERE fsc.account_id = #{account.id}
+        AND fsc.new_stage = '#{ATTENDANCE_STAGE_NAME}'
+        AND c.additional_attributes->'campaign_referral'->>'source_id' IS NOT NULL
+        #{period_sql('fsc.created_at')}
+    SQL
+    rows.each_with_object(Hash.new { |hash, key| hash[key] = [] }) { |row, acc| acc[row['ad_id']] << row['conversation_id'].to_i }
+  end
+
   def scheduling_stage_names_sql
     names = FunnelStage.active.where(chart_group: SCHEDULING_CHART_GROUP).pluck(:name)
     return "''" if names.empty?
@@ -175,10 +197,6 @@ class V2::Reports::CampaignAnalyticsBuilder
   end
 
   # ---- Helpers ------------------------------------------------------------
-
-  def average_ticket_cents
-    (account.average_ticket.to_f * 100).round
-  end
 
   def safe_div(numerator, denominator)
     return nil if numerator.to_i.zero? || denominator.to_i.zero?

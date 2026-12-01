@@ -24,6 +24,7 @@ import FunnelOverview from './components/FunnelOverview.vue';
 import FunnelConversion from './components/FunnelConversion.vue';
 import FunnelFilters from './components/FunnelFilters.vue';
 import LossReasonDialog from './components/LossReasonDialog.vue';
+import AmountDialog from './components/AmountDialog.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 
 const { t } = useI18n();
@@ -71,6 +72,14 @@ const accountLocale = computed(() => account.value?.locale || 'en');
 const accountAverageTicket = computed(
   () => Number(account.value?.average_ticket) || 0
 );
+// "Quero calcular Faturamento e ROAS" and what it asks when a card moves
+// (Configurações → Marketing → Pixel e Dados).
+const revenueSettings = computed(() => account.value?.settings || {});
+const revenueTracking = computed(
+  () => revenueSettings.value.revenue_tracking_enabled === true
+);
+const BOOKED_STAGE = 'Agendado';
+const ATTENDED_STAGE = 'Comparecimento (ganho)';
 
 // Board and list open with closed stages and resolved conversations hidden;
 // "Limpar filtros" goes back to this same state.
@@ -205,18 +214,107 @@ const optimisticMove = ({ conversationId, fromStageName, toStageName }) => {
   return movedConversation;
 };
 
-const callMove = async ({ conversationId, toStageName, lossReasonId }) => {
+// After a move the column totals and the moved card's value change (an
+// estimate becomes the expected value, and so on): refresh them quietly,
+// without reloading the board.
+const refreshAmounts = async () => {
+  if (!revenueTracking.value) return;
+  const { data } = await FunnelAPI.get(buildQueryParams());
+  const fresh = data?.payload?.stages || [];
+  const values = {};
+  fresh.forEach(stage => {
+    (stage.conversations || []).forEach(c => {
+      values[c.id] = c.value;
+    });
+  });
+  const amounts = Object.fromEntries(fresh.map(s => [s.id, s.amount_cents]));
+  stages.value = stages.value.map(s => ({ ...s, amount_cents: amounts[s.id] }));
+  conversationsByStage.value = Object.fromEntries(
+    Object.entries(conversationsByStage.value).map(([name, list]) => [
+      name,
+      list.map(c => (c.id in values ? { ...c, value: values[c.id] } : c)),
+    ])
+  );
+};
+
+const callMove = async ({
+  conversationId,
+  toStageName,
+  lossReasonId,
+  appointment,
+  attendance,
+}) => {
   try {
     await FunnelAPI.move({
       conversationId,
       stage: toStageName,
       source: 'web',
       lossReasonId,
+      appointment,
+      attendance,
     });
+    await refreshAmounts();
   } catch (error) {
     useAlert(t('FUNNEL.MOVE.ERROR'));
     await fetchFunnel();
   }
+};
+
+// The value typed in the AmountDialog goes on the card's appointment (the
+// next open one, by its ERP id); without one the AurisChat creates it.
+const amountDialogRef = ref(null);
+const pendingAmountMove = ref(null);
+const amountDialogKind = computed(() =>
+  pendingAmountMove.value?.toStageName === ATTENDED_STAGE
+    ? 'realized'
+    : 'expected'
+);
+const amountSuggestion = computed(() => {
+  const value = pendingAmountMove.value?.conversation?.value;
+  const cents = value?.expected_cents ?? value?.amount_cents;
+  return cents ? cents / 100 : accountAverageTicket.value;
+});
+
+const asksAmount = stageName => {
+  if (!revenueTracking.value) return false;
+  if (stageName === BOOKED_STAGE)
+    return revenueSettings.value.ask_expected_amount === true;
+  if (stageName === ATTENDED_STAGE)
+    return revenueSettings.value.ask_realized_amount === true;
+  return false;
+};
+
+const amountBlock = (conversation, kind, amount) => {
+  const next = conversation?.next_appointment;
+  const reference = next?.external_id
+    ? { source_id: next.erp_source_id, external_id: next.external_id }
+    : {};
+  return kind === 'realized'
+    ? { attendance: { ...reference, realized_amount: amount } }
+    : { appointment: { ...reference, expected_amount: amount } };
+};
+
+const finishAmountMove = async amount => {
+  const move = pendingAmountMove.value;
+  if (!move) return;
+  const kind = amountDialogKind.value;
+  // Cleared before closing: the dialog's close event must not move it twice.
+  pendingAmountMove.value = null;
+  amountDialogRef.value?.close();
+  const blocks =
+    amount === null ? {} : amountBlock(move.conversation, kind, amount);
+  optimisticMove(move);
+  await callMove({
+    conversationId: move.conversationId,
+    toStageName: move.toStageName,
+    ...blocks,
+  });
+};
+
+const onAmountConfirm = amount => finishAmountMove(amount);
+// Closing the dialog still moves the card, without a value.
+const onAmountClose = () => {
+  if (pendingAmountMove.value) finishAmountMove(null);
 };
 
 const moveConversation = async ({ id: conversationId, stage }) => {
@@ -241,6 +339,19 @@ const moveConversation = async ({ id: conversationId, stage }) => {
     };
     fetchLossReasons();
     lossReasonDialogRef.value?.open();
+    return;
+  }
+
+  if (asksAmount(stage)) {
+    pendingAmountMove.value = {
+      conversationId,
+      fromStageName: sourceStageName,
+      toStageName: stage,
+      conversation: conversationsByStage.value[sourceStageName].find(
+        c => c.id === conversationId
+      ),
+    };
+    amountDialogRef.value?.open();
     return;
   }
 
@@ -665,7 +776,6 @@ onMounted(() => {
         v-else-if="viewMode === 'board'"
         :stages="stages"
         :items-by-stage="conversationsByStage"
-        :average-ticket="accountAverageTicket"
         :locale="accountLocale"
         :loading-more-stage-ids="loadingMoreStageIds"
         @move="moveConversation"
@@ -677,7 +787,7 @@ onMounted(() => {
         v-else
         :stages="stages"
         :conversations-by-stage="conversationsByStage"
-        :average-ticket="accountAverageTicket"
+        :show-values="revenueTracking"
         :locale="accountLocale"
       />
     </template>
@@ -701,6 +811,15 @@ onMounted(() => {
       ref="addContactDialogRef"
       :pipeline="selectedPipeline"
       @added="onPipelineMembershipChanged(selectedPipelineId)"
+    />
+
+    <AmountDialog
+      ref="amountDialogRef"
+      :kind="amountDialogKind"
+      :suggestion="amountSuggestion"
+      :locale="accountLocale"
+      @confirm="onAmountConfirm"
+      @close="onAmountClose"
     />
 
     <LossReasonDialog

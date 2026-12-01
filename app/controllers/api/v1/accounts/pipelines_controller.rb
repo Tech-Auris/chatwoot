@@ -2,6 +2,8 @@
 # configuration (name, stages, archive, delete) and the board, paginated per
 # stage like Api::V1::Accounts::FunnelController.
 class Api::V1::Accounts::PipelinesController < Api::V1::Accounts::BaseController
+  include RequiresCapability
+  requires_capability 'module.funnel', except: %i[index]
   include PipelineEntriesLoader
 
   DEFAULT_PER_PAGE = 25

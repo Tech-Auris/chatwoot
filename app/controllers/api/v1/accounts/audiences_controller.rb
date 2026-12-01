@@ -2,6 +2,8 @@
 # browses them; downloading and sending a campaign to one are for
 # administrators and managers (AudiencePolicy), in the later endpoints.
 class Api::V1::Accounts::AudiencesController < Api::V1::Accounts::BaseController
+  include RequiresCapability
+  requires_capability 'module.marketing'
   CONTACTS_PER_PAGE = 25
 
   before_action :fetch_audience, except: [:index, :create, :preview, :import]

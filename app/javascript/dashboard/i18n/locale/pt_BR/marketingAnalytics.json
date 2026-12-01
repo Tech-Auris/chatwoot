@@ -36,11 +36,29 @@
     "DESCRIPTION": "Envie eventos de conversão para o Meta e o Google quando um lead atinge uma etapa do funil, recebe uma etiqueta ou uma automação dispara.",
     "GENERAL": {
       "TITLE": "Geral",
-      "DESCRIPTION": "Valores usados para calcular Receita e ROAS no relatório de Analytics.",
+      "DESCRIPTION": "Faturamento e ROAS do funil, dos relatórios e dos eventos enviados à Meta e ao Google.",
       "AVERAGE_TICKET": "Ticket médio de venda",
       "CURRENCY_PREFIX": "R$",
       "SAVE_SUCCESS": "Configuração geral salva",
-      "SAVE_ERROR": "Não foi possível salvar as configurações gerais"
+      "SAVE_ERROR": "Não foi possível salvar as configurações gerais",
+      "REVENUE_TRACKING": "Quero calcular Faturamento e ROAS",
+      "YES": "Sim",
+      "NO": "Não",
+      "AVERAGE_TICKET_REQUIRED": "Informe um ticket médio maior que zero.",
+      "CHECKLIST": {
+        "ESTIMATE": {
+          "TITLE": "Valor estimado",
+          "DESCRIPTION": "Mostra quantidade × ticket médio nas etapas antes do agendamento."
+        },
+        "EXPECTED": {
+          "TITLE": "Valor esperado",
+          "DESCRIPTION": "Pergunta o valor ao mover o card para Agendado."
+        },
+        "REALIZED": {
+          "TITLE": "Valor realizado",
+          "DESCRIPTION": "Pergunta o valor ao mover o card para Comparecimento (ganho)."
+        }
+      }
     },
     "STATUS": "Status",
     "STATUSES": {

@@ -8,13 +8,14 @@ export const CUSTOM_ATTRIBUTE_EVENTS = [
   'conversation_created',
   'conversation_updated',
   'conversation_opened',
+  'conversation_resolved',
 ];
 
 export const DEFAULT_MESSAGE_CREATED_CONDITION = [
   {
     attribute_key: 'message_type',
     filter_operator: 'equal_to',
-    values: '',
+    values: {},
     query_operator: 'and',
     custom_attribute_type: '',
   },
@@ -24,7 +25,7 @@ export const DEFAULT_CONVERSATION_CONDITION = [
   {
     attribute_key: 'browser_language',
     filter_operator: 'equal_to',
-    values: '',
+    values: {},
     query_operator: 'and',
     custom_attribute_type: '',
   },

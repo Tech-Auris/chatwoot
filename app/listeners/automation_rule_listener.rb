@@ -24,9 +24,9 @@ class AutomationRuleListener < BaseListener
   def funnel_updated(event)
     conversation = event.data[:conversation]
     cancel_scheduled_messages_off_stage(conversation.scheduled_messages)
-    return if performed_by_automation?(event)
-
-    run_funnel_rules(conversation) { |rule| watches_agendamento?(rule) }
+    run_funnel_rules(conversation, at: event.timestamp) { |rule| watches_agendamento?(rule) } unless performed_by_automation?(event)
+    # A move writes only funnel_stage_id and dispatches no conversation_updated, so it arms the inactivity waits here.
+    arm_inactivity(event)
   end
 
   # Clinic pipelines follow the contact, so the rules run on its latest
@@ -37,17 +37,19 @@ class AutomationRuleListener < BaseListener
     conversation = entry.contact.conversations.order(last_activity_at: :desc, id: :desc).first
     return if conversation.nil?
 
-    run_funnel_rules(conversation) { |rule| watches_pipeline?(rule, entry.pipeline_id) }
+    run_funnel_rules(conversation, at: event.timestamp) { |rule| watches_pipeline?(rule, entry.pipeline_id) }
   end
 
   def message_created(event)
     process_message_event(event, 'message_created')
+    arm_inactivity(event)
   end
 
   # Only rules whose trigger is "Message Edited" answer an edit: re-running message_created rules would
   # have an auto-reply answering a typo correction.
   def message_edited(event)
     process_message_event(event, 'message_edited')
+    arm_inactivity(event)
   end
 
   private
@@ -67,12 +69,12 @@ class AutomationRuleListener < BaseListener
     rules.each do |rule|
       conditions_match = ::AutomationRules::ConditionsFilterService.new(rule, message.conversation,
                                                                         { message: message, changed_attributes: changed_attributes }).perform
-      ::AutomationRules::ActionService.new(rule, account, message.conversation).perform if conditions_match.present?
+      execute_rule(rule, account, message.conversation, message: message) if conditions_match.present?
     end
   end
 
   def process_conversation_event(event, event_name)
-    return if performed_by_automation?(event)
+    return arm_inactivity(event) if performed_by_automation?(event)
 
     auto_reply_skip_events = %w[conversation_created conversation_opened]
     return if auto_reply_skip_events.include?(event_name) && ignore_auto_reply_event?(event)
@@ -81,20 +83,43 @@ class AutomationRuleListener < BaseListener
     account = conversation.account
     changed_attributes = event.data[:changed_attributes]
 
-    return unless rule_present?(event_name, account)
-
-    rules = current_account_rules(event_name, account)
+    rules = conversation_rules(event_name, account)
+    return if rules.blank?
 
     rules.each do |rule|
       conditions_match = ::AutomationRules::ConditionsFilterService.new(rule, conversation, { changed_attributes: changed_attributes }).perform
-      AutomationRules::ActionService.new(rule, account, conversation).perform if conditions_match.present?
+      execute_rule(rule, account, conversation, at: event.timestamp) if conditions_match.present?
     end
   end
 
-  def run_funnel_rules(conversation, &)
+  # A delayed conversation rule reads as "the conversation has been in this status for N minutes",
+  # so a conversation created in that status must arm it too. Creation never dispatches
+  # CONVERSATION_UPDATED, and both paths key the episode on the same status_changed_at, so a later
+  # update arming the same episode is deduped by the unique index.
+  def conversation_rules(event_name, account)
+    rules = current_account_rules(event_name, account)
+    return rules unless event_name == 'conversation_created'
+
+    rules + current_account_rules('conversation_updated', account).where.not(execution_delay: nil)
+  end
+
+  # Delayed rules record a pending execution instead of acting; the sweep re-checks and
+  # runs them at due time. Flag off means no arming and no immediate fallback — a delayed
+  # message silently becoming instant is worse than skipping.
+  def execute_rule(rule, account, conversation, message: nil, at: nil)
+    if rule.execution_delay.present?
+      return unless account.feature_enabled?('delayed_automations')
+
+      AutomationRulePendingExecution.schedule(rule: rule, conversation: conversation, message: message, at: at)
+    else
+      ::AutomationRules::ActionService.new(rule, account, conversation).perform
+    end
+  end
+
+  def run_funnel_rules(conversation, at:, &)
     current_account_rules('funnel_updated', conversation.account).select(&).each do |rule|
       conditions_match = ::AutomationRules::ConditionsFilterService.new(rule, conversation).perform
-      ::AutomationRules::ActionService.new(rule, conversation.account, conversation).perform if conditions_match.present?
+      execute_rule(rule, conversation.account, conversation, at: at) if conditions_match.present?
     end
   end
 
@@ -128,6 +153,25 @@ class AutomationRuleListener < BaseListener
       account_id: account.id,
       active: true
     )
+  end
+
+  # A message is the commonest activity there is, and neither its arrival nor its edit dispatches a
+  # conversation event: last_activity_at is written with update_columns on a create, and an edit
+  # moves no conversation timestamp at all. A wait on inactivity is conversation-level, so it arms
+  # from here or it would fire on a conversation somebody is writing in.
+  # Who wrote it is handed over rather than filtered here: which automation's writing counts as the
+  # conversation being alive is the wait's own question, and it is answered where it is asked. That
+  # is also why a rule's own conversation event reaches this after the early return above: its
+  # writing is no reason to run the rules again, but it is still activity, and a wait on silence
+  # that already ran is terminal, so no sweep will read it. The arm is the only thing left that can.
+  def arm_inactivity(event)
+    message = event.data[:message]
+    return if message && (message.activity? || message.auto_reply_email?)
+
+    conversation = message&.conversation || event.data[:conversation]
+    ::AutomationRules::InactivityArmingService.new(
+      conversation, message: message, performed_by: event.data[:performed_by], at: event.timestamp
+    ).perform
   end
 
   def performed_by_automation?(event)

@@ -489,7 +489,7 @@ RSpec.describe V2::Reports::FunnelConversionBuilder do
       # Fase 3 · F4: campaign_breakdown rows carry spend / CPL / CPA / ROAS
       # aggregated from campaign_spends for the same source_id in the period.
       it 'enriches each ad row with spend, CPL, CPA and ROAS' do
-        account.update!(average_ticket: 500)
+        account.update!(average_ticket: 500, revenue_tracking_enabled: true)
 
         conv = ad_conversation(source_id: 'FB-SPEND', title: 'Campanha $', source_url: 'https://fb.me/z')
         stage_change(conv_id: conv.id, new_stage: qualifying.name)
