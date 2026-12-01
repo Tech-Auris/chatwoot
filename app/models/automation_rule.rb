@@ -81,6 +81,14 @@ class AutomationRule < ApplicationRecord
     end
   end
 
+  # The stage ids of the "Etapa do funil" conditions: `funnel_stage_id` for the
+  # Agendamento, `pipeline_stage_id` for a clinic pipeline.
+  def condition_stage_ids(attribute_key)
+    Array(conditions).select { |condition| condition['attribute_key'] == attribute_key }
+                     .flat_map { |condition| Array(condition['values']) }
+                     .map { |value| (value.is_a?(Hash) ? value['id'] : value).to_i }
+  end
+
   private
 
   def json_conditions_format

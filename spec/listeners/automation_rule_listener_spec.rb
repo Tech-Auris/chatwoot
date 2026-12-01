@@ -76,6 +76,71 @@ describe AutomationRuleListener do
       listener.funnel_updated(event)
       expect(AutomationRules::ActionService).not_to have_received(:new)
     end
+
+    it 'skips the rules that watch only a clinic pipeline' do
+      pipeline = create(:pipeline, account: account)
+      automation_rule.update!(conditions: [pipeline_stage_condition(pipeline.stages.first.id)])
+      allow(condition_match).to receive(:present?).and_return(true)
+      listener.funnel_updated(event)
+      expect(AutomationRules::ActionService).not_to have_received(:new)
+    end
+
+    it 'cancels the messages that watch a stage the conversation left, keeping the others' do
+      allow(condition_match).to receive(:present?).and_return(false)
+      stage = create(:funnel_stage)
+      conversation.update!(funnel_stage: create(:funnel_stage))
+      left = create(:scheduled_message, account: account, inbox: conversation.inbox, conversation: conversation, watched_stage: stage)
+      current = create(:scheduled_message, account: account, inbox: conversation.inbox, conversation: conversation,
+                                           watched_stage: conversation.funnel_stage)
+
+      listener.funnel_updated(event)
+
+      expect(left.reload.status).to eq('failed')
+      expect(current.reload.status).to eq('pending')
+    end
+  end
+
+  describe 'pipeline_entry_updated' do
+    let(:pipeline) { create(:pipeline, account: account) }
+    let(:contact) { create(:contact, account: account) }
+    let!(:older_conversation) { create(:conversation, account: account, contact: contact, last_activity_at: 2.days.ago) }
+    let!(:latest_conversation) { create(:conversation, account: account, contact: contact, last_activity_at: 1.hour.ago) }
+    let(:entry) { create(:pipeline_entry, pipeline: pipeline, contact: contact) }
+    let(:event) { Events::Base.new('pipeline_entry_updated', Time.zone.now, { entry: entry, new_stage: entry.stage }) }
+
+    before { allow(condition_match).to receive(:present?).and_return(true) }
+
+    it 'runs the Funil atualizado rules on a stage of that pipeline, on the latest conversation of the contact' do
+      rule = create(:automation_rule, event_name: 'funnel_updated', account: account,
+                                      conditions: [pipeline_stage_condition(pipeline.stages.last.id)])
+      listener.pipeline_entry_updated(event)
+      expect(AutomationRules::ActionService).to have_received(:new).with(rule, account, latest_conversation)
+      expect(AutomationRules::ActionService).not_to have_received(:new).with(rule, account, older_conversation)
+    end
+
+    it 'skips the rules of the Agendamento, of another pipeline and without a stage condition' do
+      other_pipeline = create(:pipeline, account: account)
+      create(:automation_rule, event_name: 'funnel_updated', account: account,
+                               conditions: [pipeline_stage_condition(other_pipeline.stages.first.id)])
+      create(:automation_rule, event_name: 'funnel_updated', account: account,
+                               conditions: [{ 'attribute_key' => 'funnel_stage_id', 'filter_operator' => 'equal_to', 'values' => [1],
+                                              'query_operator' => nil }])
+      create(:automation_rule, event_name: 'funnel_updated', account: account)
+      listener.pipeline_entry_updated(event)
+      expect(AutomationRules::ActionService).not_to have_received(:new)
+    end
+
+    it 'does nothing when the contact has no conversation' do
+      create(:automation_rule, event_name: 'funnel_updated', account: account,
+                               conditions: [pipeline_stage_condition(pipeline.stages.first.id)])
+      entry.update!(contact: create(:contact, account: account))
+      listener.pipeline_entry_updated(event)
+      expect(AutomationRules::ActionService).not_to have_received(:new)
+    end
+  end
+
+  def pipeline_stage_condition(stage_id)
+    { 'attribute_key' => 'pipeline_stage_id', 'filter_operator' => 'equal_to', 'values' => [stage_id], 'query_operator' => nil }
   end
 
   describe 'conversation_updated' do
@@ -349,6 +414,45 @@ describe AutomationRuleListener do
       event = Events::Base.new('message_created', Time.zone.now, { message: reply })
 
       expect { listener.message_created(event) }.not_to change(AutomationRulePendingExecution, :count)
+    end
+  end
+
+  describe 'message_edited' do
+    let!(:edited_rule) { create(:automation_rule, event_name: 'message_edited', account: account) }
+    let!(:created_rule) { create(:automation_rule, event_name: 'message_created', account: account) }
+    let!(:message) { create(:message, account: account, conversation: conversation) }
+    let(:event) { Events::Base.new('message_edited', Time.zone.now, { message: message }) }
+
+    before { allow(condition_match).to receive(:present?).and_return(true) }
+
+    it 'runs only the rules whose trigger is message_edited' do
+      listener.message_edited(event)
+
+      expect(AutomationRules::ActionService).to have_received(:new).with(edited_rule, account, conversation).once
+      expect(AutomationRules::ActionService).not_to have_received(:new).with(created_rule, account, conversation)
+    end
+
+    it 'evaluates the conditions against the edited message' do
+      listener.message_edited(event)
+
+      expect(AutomationRules::ConditionsFilterService).to have_received(:new).with(edited_rule, conversation,
+                                                                                   { message: message, changed_attributes: nil })
+    end
+
+    it 'does not run the rule when the conditions do not match' do
+      allow(condition_match).to receive(:present?).and_return(false)
+
+      listener.message_edited(event)
+
+      expect(AutomationRules::ActionService).not_to have_received(:new)
+    end
+
+    it 'does not run the rule when the edit was performed by an automation' do
+      event.data[:performed_by] = edited_rule
+
+      listener.message_edited(event)
+
+      expect(AutomationRules::ActionService).not_to have_received(:new)
     end
   end
 end

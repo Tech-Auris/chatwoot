@@ -37,6 +37,8 @@ en:
     connecting: "This number is reconnecting."
   scheduled_messages:
     not_sent: 'The scheduled message was not sent: %{reason}'
+    left_stage: 'Canceled: the contact left the funnel stage before the send time.'
+    marketing_opt_out: 'The contact asked not to receive marketing messages.'
   hello: 'Hello world'
   activerecord:
     attributes:
@@ -68,6 +70,12 @@ en:
       operations_notification:
         one: 'notification'
         other: 'Notification Center'
+    errors:
+      models:
+        secretary_special_scenario:
+          attributes:
+            name:
+              taken: 'already exists in this account: edit the existing scenario instead of creating another'
   # `helpers.label.<resource>.<attribute>` is what Administrate reads to
   # render the column header on the index table and the row label on the
   # show page. Without these, it falls back to the auto-humanized
@@ -107,6 +115,7 @@ en:
     reset_password_saml_user: This account uses SAML authentication. Password reset is not available. Please contact your administrator.
     login_saml_user: This account uses SAML authentication. Please sign in through your organization's SAML provider.
     saml_not_available: SAML authentication is not available in this installation.
+    mfa_sign_in_required: Two-factor authentication is required for your account. Sign in to continue.
     inbox_deletetion_response: Your inbox deletion request will be processed in some time.
 
   profile_settings:
@@ -114,6 +123,8 @@ en:
       cannot_revoke_current: You cannot revoke the current session.
 
   errors:
+    agents:
+      password_not_editable: This user's password can't be changed here
     mcp:
       terms_required: Accept the term to turn on the AI assistant (MCP)
       oauth_not_allowed: The AI assistant (MCP) is only for administrators and managers of an account where it is turned on, or for Auris super admins
@@ -486,6 +497,9 @@ en:
         self_assigned: '%{user_name} self-assigned this conversation'
         assigned: 'Assigned to %{assignee_name} by %{user_name}'
         removed: 'Conversation unassigned by %{user_name}'
+        removed_not_in_conversation_team: "Conversation unassigned from %{assignee_name} because they are not a member of the conversation's team %{team_name}"
+        handed_to_ai_on_reopen: 'Conversation handed back to the AI because the patient wrote again'
+        handed_to_ai_on_reopen_from: 'Conversation handed back to the AI because the patient wrote again (previously with %{assignee_name})'
       team:
         assigned: 'Assigned to %{team_name} by %{user_name}'
         assigned_with_assignee: 'Assigned to %{assignee_name} via %{team_name} by %{user_name}'

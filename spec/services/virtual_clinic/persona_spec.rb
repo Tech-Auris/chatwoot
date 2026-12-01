@@ -60,6 +60,14 @@ RSpec.describe VirtualClinic::Persona do
       .to include('a Marta, a gerente, responde isso melhor')
   end
 
+  it 'tells the page which tools each persona uses and who it can ask' do
+    json = described_class.find!('manager').as_json
+
+    expect(json).to include(persona: 'manager', name: 'Helena', delegates_to: %w[secretary marketing])
+    expect(json[:tools]).to include('funil_resumo', 'horarios_pico')
+    expect(described_class.find!('secretary').as_json).to include(delegates_to: [], tools: include('atendimento_agora'))
+  end
+
   it 'refuses an unknown persona' do
     expect { described_class.find!('financeiro') }.to raise_error(ActiveRecord::RecordNotFound)
   end

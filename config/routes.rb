@@ -190,6 +190,11 @@ Rails.application.routes.draw do
             end
           end
           resources :funnel_stages, only: [:index, :show]
+          resources :appointments, only: [] do
+            collection do
+              get :pending_attendance
+            end
+          end
           resources :loss_reasons, only: [:index, :show]
           resources :secretary_resources, only: [] do
             get :lookup, on: :collection
@@ -985,7 +990,8 @@ Rails.application.routes.draw do
   require 'sidekiq/web'
   require 'sidekiq/cron/web'
 
-  devise_for :super_admins, path: 'super_admin', controllers: { sessions: 'super_admin/devise/sessions' }
+  devise_for :super_admins, path: 'super_admin', controllers: { sessions: 'super_admin/devise/sessions' },
+                            skip: [:passwords, :registrations, :confirmations]
   devise_scope :super_admin do
     get 'super_admin/logout', to: 'super_admin/devise/sessions#destroy'
     namespace :super_admin do
