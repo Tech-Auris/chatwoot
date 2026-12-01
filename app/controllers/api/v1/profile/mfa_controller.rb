@@ -2,6 +2,7 @@ class Api::V1::Profile::MfaController < Api::BaseController
   before_action :check_mfa_feature_available
   before_action :check_mfa_enabled, only: [:destroy, :backup_codes]
   before_action :check_mfa_disabled, only: [:create, :verify]
+  before_action :refuse_when_mfa_required, only: [:destroy]
   before_action :validate_password, only: [:destroy]
   before_action :validate_otp, only: [:verify, :backup_codes, :destroy]
 
@@ -43,6 +44,12 @@ class Api::V1::Profile::MfaController < Api::BaseController
 
   def check_mfa_disabled
     render_could_not_create_error(I18n.t('errors.mfa.already_enabled')) if current_user.mfa_enabled?
+  end
+
+  def refuse_when_mfa_required
+    return unless Mfa::EnforcementService.new(user: current_user).required?
+
+    render_could_not_create_error(I18n.t('errors.mfa.required_for_role'))
   end
 
   def validate_otp

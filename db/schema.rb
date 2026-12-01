@@ -2587,6 +2587,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_01_120100) do
     t.text "otp_backup_codes"
     t.string "last_seen_release_tag"
     t.string "super_admin_role"
+    t.datetime "mfa_required_since"
     t.index "f_unaccent((name)::text) gin_trgm_ops", name: "idx_users_name_unaccent_trgm", using: :gin
     t.index ["email"], name: "index_users_on_email"
     t.index ["otp_required_for_login"], name: "index_users_on_otp_required_for_login"
