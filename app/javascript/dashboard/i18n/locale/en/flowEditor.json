@@ -146,7 +146,8 @@
       "SECRETARY": "Auris Secretary",
       "TRANSFER": "Transfer to the team",
       "END": "End",
-      "STICKY": "Sticky note"
+      "STICKY": "Sticky note",
+      "SUBFLOW": "Run flow"
     },
     "OUTPUTS": {
       "NEXT": "Next",
@@ -167,7 +168,9 @@
       "SUCCESS": "Success",
       "FAILURE": "Failure",
       "SECRETARY_TRANSFERRED": "When the Secretary transfers to the team",
-      "SECRETARY_TRANSFERRED_HINT": "end: stays with the team"
+      "SECRETARY_TRANSFERRED_HINT": "end: stays with the team",
+      "SUBFLOW_DONE": "Completed",
+      "SUBFLOW_FAILED": "Error or stopped"
     },
     "SUMMARY": {
       "EMPTY": "Click to set up",
@@ -181,7 +184,8 @@
       "WAIT_DURATION": "Wait {amount} {unit}",
       "SECRETARY": "The Secretary leads the conversation",
       "END": "Ends the flow",
-      "END_ERROR": "Ends with an error: {reason}"
+      "END_ERROR": "Ends with an error: {reason}",
+      "SUBFLOW": "Runs: {name}"
     },
     "UNITS": {
       "MINUTES": "minute(s)",
@@ -215,7 +219,8 @@
       "ACTIONS": "the actions",
       "URL": "the URL",
       "TEAM_ID": "the team or agent",
-      "AGENT_ID": "the agent"
+      "AGENT_ID": "the agent",
+      "FLOW_ID": "The chosen flow"
     },
     "ISSUES": {
       "FLOW": "Flow",

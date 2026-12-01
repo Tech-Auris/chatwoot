@@ -99,13 +99,17 @@
       "WAITING": "Waiting for {waitingFor}",
       "FINISHED": "Flow ended: {reason}",
       "INBOX_SWITCHED": "Moved to the {inboxName} inbox",
-      "END_ERROR": "Error: {message}"
+      "END_ERROR": "Error: {message}",
+      "SUBFLOW_STARTED": "Called the {flowName} flow",
+      "SUBFLOW_FINISHED": "The {flowName} flow ended: {status}",
+      "SUBFLOW_FAILED": "Could not call the flow: {reason}"
     },
     "STARTED_BY": {
       "TRIGGER": "trigger",
       "AUTOMATION": "automation",
       "MANUAL": "started manually",
-      "TEST": "test"
+      "TEST": "test",
+      "SUBFLOW": "another flow"
     },
     "TRIGGER_TYPES": {
       "CONVERSATION_STARTED": "new conversation",
@@ -135,7 +139,8 @@
     "WAITING_FOR": {
       "REPLY": "the contact's reply",
       "TIME": "{time}",
-      "SECRETARY": "the Auris Secretary"
+      "SECRETARY": "the Auris Secretary",
+      "SUBFLOW": "the other flow to end"
     },
     "CRM_ACTIONS": {
       "ADD_LABEL": "add label",
@@ -159,6 +164,14 @@
     },
     "REPLY_BOX": {
       "WARNING": "If you reply, the flow stops in this conversation"
+    },
+    "SUBFLOW_FAILED_REASONS": {
+      "NOT_FOUND": "flow not found, or it is this one",
+      "TOO_DEEP": "too many flows called inside each other (3 at most)",
+      "NOT_PUBLISHED": "the flow is not published",
+      "BUSY": "another flow is leading the conversation",
+      "FLAG_DISABLED": "flows are off in the account",
+      "DELETED": "the flow was deleted"
     }
   }
 }

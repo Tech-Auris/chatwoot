@@ -1,10 +1,11 @@
 # Every account record a flow points to (inboxes, teams, agents, labels,
-# funnel and pipeline stages), so an export can carry their names and an import
+# funnel and pipeline stages, flows called by "Executar fluxo"), so an export can carry their names and an import
 # into another account can re-point them by id, else by name.
 class Flows::References
   MODELS = {
     'inbox' => ->(account) { account.inboxes }, 'team' => ->(account) { account.teams },
     'agent' => ->(account) { account.users }, 'label' => ->(account) { account.labels },
+    'flow' => ->(account) { account.flows.kept },
     'funnel_stage' => ->(_account) { FunnelStage.all },
     'pipeline_stage' => ->(account) { PipelineStage.joins(:pipeline).where(pipelines: { account_id: account.id }) }
   }.freeze
@@ -108,6 +109,7 @@ class Flows::References
       value_ref(data, 'team_id', 'team', &)
       value_ref(data, 'agent_id', 'agent', &)
     when 'template', 'message' then value_ref(data, 'inbox_id', 'inbox', &)
+    when 'subflow' then value_ref(data, 'flow_id', 'flow', &)
     when 'crm_action'
       Array(data['actions']).each do |action|
         kind = STAGE_ACTIONS[action['action_name']]

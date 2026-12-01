@@ -49,6 +49,7 @@ class Flows::GraphValidator
     when 'wait' then [['timeout', false], ['replied', true]]
     when 'webhook' then [['success', false], ['failure', false]]
     when 'secretary' then [['transferred', true]]
+    when 'subflow' then [['done', false], ['failed', false]]
     else []
     end
   end # rubocop:enable Metrics/CyclomaticComplexity
@@ -154,6 +155,15 @@ class Flows::GraphValidator
 
   def check_webhook(node, data)
     add('error', 'invalid_url', node: node, field: 'url') unless safe_url?(data['url'].to_s)
+  end
+
+  # A published flow of the account other than this one (a flow calling itself never ends).
+  def check_subflow(node, data)
+    required(node, 'flow_id', data['flow_id'].present?)
+    return if data['flow_id'].blank?
+
+    called = account.flows.kept.where.not(published_version_id: nil).find_by(id: data['flow_id'])
+    reference(node, 'flow', called.present? && called.id != @flow.id)
   end
 
   def check_transfer(node, data)

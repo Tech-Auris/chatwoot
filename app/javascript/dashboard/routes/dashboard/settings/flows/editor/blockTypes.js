@@ -474,6 +474,35 @@ export const BLOCK_TYPES = {
       return [];
     },
   },
+  // Runs another published flow for the same contact and waits for it to end.
+  subflow: {
+    category: 'logic',
+    icon: 'i-lucide-workflow',
+    color: COLORS.amber,
+    labelKey: 'FLOW_EDITOR.BLOCKS.SUBFLOW',
+    form: 'SubflowForm',
+    waits: null,
+    hasTarget: true,
+    defaultData: () => ({ name: '', flow_id: null }),
+    outputs: () => [
+      { handle: 'done', labelKey: `${OUT}.SUBFLOW_DONE` },
+      { handle: 'failed', labelKey: `${OUT}.SUBFLOW_FAILED` },
+    ],
+    summary: (data, t, ctx = {}) => {
+      const called = (ctx.flows || []).find(item => item.id === data.flow_id);
+      return called
+        ? t('FLOW_EDITOR.SUMMARY.SUBFLOW', { name: called.name })
+        : '';
+    },
+    validate: (node, ctx = {}) => {
+      const flowId = node.data.flow_id;
+      if (!flowId) return [fieldIssue(node, 'flow_id')];
+      if (flowId === ctx.flow?.id || referenceMissing(ctx.flows, flowId)) {
+        return [missingReference(node, 'flow_id', 'flow')];
+      }
+      return [];
+    },
+  },
   crm_action: {
     category: 'actions',
     icon: 'i-lucide-zap',

@@ -397,4 +397,65 @@ RSpec.describe Flows::Runner do
       expect(execution.reload.ended_reason).to eq('error')
     end
   end
+
+  describe 'Executar fluxo' do
+    let(:ask_name) { { id: 'n_name', type: 'question', data: { content: 'Qual seu nome?', target: { type: 'contact_name' } } } }
+    let!(:called) do
+      published_flow(account: account, trigger: { type: 'manual' }, nodes: [ask_name, { id: 'n_end', type: 'end' }],
+                     edges: [%w[start out n_name], %w[n_name answered n_end], %w[n_name invalid n_end]])
+    end
+
+    def caller_flow(first_nodes, first_edges, called_id: called.id)
+      published_flow(account: account, trigger: clinic_trigger,
+                     nodes: first_nodes + [{ id: 'n_sub', type: 'subflow', data: { flow_id: called_id } },
+                                           { id: 'n_back', type: 'message', data: { messages: [{ kind: 'text', content: 'Voltei' }] } },
+                                           { id: 'n_fail', type: 'message', data: { messages: [{ kind: 'text', content: 'Falhou' }] } },
+                                           { id: 'n_end', type: 'end' }],
+                     edges: first_edges + [%w[n_sub done n_back], %w[n_sub failed n_fail], %w[n_back out n_end], %w[n_fail out n_end]])
+    end
+
+    it 'runs the called flow, holding the conversation through it, and goes on by Concluído' do
+      main = caller_flow([{ id: 'n_hi', type: 'question', data: { content: 'Posso ajudar?', target: { type: 'contact_name' } } }],
+                         [%w[start out n_hi], %w[n_hi answered n_sub], %w[n_hi invalid n_end]])
+      patient_says('Oi')
+      run_flow_jobs
+      patient_says('Sim')
+      run_flow_jobs
+
+      expect(flow_messages.map(&:content)).to eq(['Posso ajudar?', 'Qual seu nome?'])
+      main_run = main.executions.last
+      expect([conversation.reload.ai_enabled, main_run.waiting_for, main_run.takeover, called.executions.last.takeover])
+        .to eq([false, 'subflow', false, true])
+
+      patient_says('Ana')
+      run_flow_jobs
+
+      expect(flow_messages.map(&:content)).to eq(['Posso ajudar?', 'Qual seu nome?', 'Voltei'])
+      expect(main_run.reload).to have_attributes(status: 'completed')
+      expect(main_run.events.where(kind: 'subflow_finished').pick(:data)).to include('status' => 'completed')
+      expect(conversation.reload.ai_enabled).to be(true)
+    end
+
+    it 'goes on by Erro when the called flow fails or cannot start' do
+      failing = published_flow(account: account, trigger: { type: 'manual' },
+                               nodes: [{ id: 'n_end', type: 'end', data: { error: true } }], edges: [%w[start out n_end]])
+      caller_flow([], [%w[start out n_sub]], called_id: failing.id)
+      patient_says('Oi')
+      run_flow_jobs
+
+      expect(flow_messages.map(&:content)).to eq(['Falhou'])
+      expect(failing.executions.last.status).to eq('failed')
+    end
+
+    it 'ends both runs when an agent answers while the called flow waits' do
+      main = caller_flow([], [%w[start out n_sub]])
+      patient_says('Oi')
+      run_flow_jobs
+      agent_says('Deixa comigo')
+
+      expect(called.executions.last.reload.ended_reason).to eq('human_replied')
+      expect(main.executions.last.reload).to have_attributes(status: 'completed', ended_reason: 'human_replied')
+      expect(conversation.reload.ai_enabled).to be(false)
+    end
+  end
 end

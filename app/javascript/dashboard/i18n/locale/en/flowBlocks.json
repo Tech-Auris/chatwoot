@@ -399,6 +399,13 @@
       "ERROR": "End with an error (the run shows as Error)",
       "ERROR_MESSAGE": "Error reason",
       "ERROR_MESSAGE_PLACEHOLDER": "E.g. the partner refused the data"
+    },
+    "SUBFLOW": {
+      "FLOW": "Flow",
+      "PLACEHOLDER": "Choose the flow",
+      "FLOW_HINT": "Published flows only. It runs for the same contact and conversation.",
+      "NONE_PUBLISHED": "No other published flow yet.",
+      "HINT": "This flow waits for the other one to end and goes on by \"Completed\" or \"Error or stopped\". A conversation this flow was leading goes to the other one and back, without the AI coming on in between."
     }
   }
 }

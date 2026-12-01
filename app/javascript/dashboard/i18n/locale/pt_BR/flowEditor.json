@@ -146,7 +146,8 @@
       "SECRETARY": "Secretária Auris",
       "TRANSFER": "Transferir para a equipe",
       "END": "Encerrar",
-      "STICKY": "Nota"
+      "STICKY": "Nota",
+      "SUBFLOW": "Executar fluxo"
     },
     "OUTPUTS": {
       "NEXT": "Em seguida",
@@ -167,7 +168,9 @@
       "SUCCESS": "Sucesso",
       "FAILURE": "Falha",
       "SECRETARY_TRANSFERRED": "Quando a Secretária transferir para a equipe",
-      "SECRETARY_TRANSFERRED_HINT": "fim: fica com a equipe"
+      "SECRETARY_TRANSFERRED_HINT": "fim: fica com a equipe",
+      "SUBFLOW_DONE": "Concluído",
+      "SUBFLOW_FAILED": "Erro ou parado"
     },
     "SUMMARY": {
       "EMPTY": "Clique para configurar",
@@ -181,7 +184,8 @@
       "WAIT_DURATION": "Espera de {amount} {unit}",
       "SECRETARY": "A Secretária conduz a conversa",
       "END": "Encerra o fluxo",
-      "END_ERROR": "Encerra com erro: {reason}"
+      "END_ERROR": "Encerra com erro: {reason}",
+      "SUBFLOW": "Executa: {name}"
     },
     "UNITS": {
       "MINUTES": "minuto(s)",
@@ -215,7 +219,8 @@
       "ACTIONS": "as ações",
       "URL": "a URL",
       "TEAM_ID": "o time ou o agente",
-      "AGENT_ID": "o agente"
+      "AGENT_ID": "o agente",
+      "FLOW_ID": "O fluxo escolhido"
     },
     "ISSUES": {
       "FLOW": "Fluxo",

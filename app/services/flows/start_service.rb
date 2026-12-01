@@ -17,7 +17,14 @@ class Flows::StartService
   PASS_THROUGH_TYPES = %w[condition schedule message template].freeze
   MAX_WALK = 20
 
-  def initialize(flow:, started_by:, conversation: nil, contact: nil, version: nil, message: nil, payload: nil) # rubocop:disable Metrics/ParameterLists
+  # `parent`: the run of "Executar fluxo" that called this flow, resumed when this run ends;
+  # `held`: it held the conversation and gave it up just before, so this run starts holding it;
+  # `enqueue: false`: the caller enqueues the run itself.
+  def initialize(flow:, started_by:, conversation: nil, contact: nil, version: nil, message: nil, payload: nil, # rubocop:disable Metrics/ParameterLists
+                 parent: nil, held: false, enqueue: true)
+    @parent = parent
+    @held = held
+    @enqueue = enqueue
     @flow = flow
     @conversation = conversation
     @contact = contact || conversation&.contact
@@ -34,7 +41,7 @@ class Flows::StartService
     execution = Flows::Actor.as(@flow) { create_execution }
     return Result.new(nil, :busy) if execution.nil?
 
-    Flows::RunJob.perform_later(execution.id, 'kind' => 'start')
+    Flows::RunJob.perform_later(execution.id, 'kind' => 'start') if @enqueue
     Flows::Broadcast.perform(@conversation) if execution.takeover?
     Result.new(execution, nil)
   end
@@ -63,9 +70,12 @@ class Flows::StartService
     execution = build
     return save_with_takeover(execution) if takes_over_now?
 
+    execution.assign_attributes(takeover: true, ai_enabled_before: @parent.ai_enabled_before) if @held
     execution.save!
     log_start(execution)
     execution
+  rescue ActiveRecord::RecordNotUnique
+    nil
   end
 
   # The conversation row is locked so two simultaneous starts can't both take it over.
@@ -120,13 +130,22 @@ class Flows::StartService
     end
   end
 
-  def build # rubocop:disable Metrics/CyclomaticComplexity
+  def build
     FlowExecution.new(account: account, flow: @flow, flow_version: @version, conversation: @conversation, contact: @contact,
                       started_by: @started_by, started_at: Time.current, status: :running, current_node_id: 'start',
                       ai_enabled_before: @conversation ? @conversation.ai_status_enabled? : true,
                       last_message_id: @message&.id || @conversation&.messages&.incoming&.maximum(:id),
-                      context: { 'trigger_message_id' => @message&.id, 'answers' => {}, 'trigger' => @payload }.compact)
+                      context: initial_context)
   end # rubocop:enable Metrics/CyclomaticComplexity
+
+  def initial_context
+    context = { 'trigger_message_id' => @message&.id, 'answers' => {}, 'trigger' => @payload }
+    if @parent
+      context['parent_execution_id'] = @parent.id
+      context['depth'] = @parent.context['depth'].to_i + 1
+    end
+    context.compact
+  end
 
   def log_start(execution)
     execution.log!('started', flow_name: @flow.name, started_by: @started_by, trigger_type: @version.trigger['type'])

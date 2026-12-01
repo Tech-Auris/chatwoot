@@ -111,6 +111,14 @@ const EVENT_PARAMS = {
   }),
   inbox_switched: (_, data) => ({ inboxName: data.inbox_name }),
   end_error: (_, data) => ({ message: data.message || '—' }),
+  subflow_started: (_, data) => ({ flowName: data.flow_name }),
+  subflow_finished: (i18n, data) => ({
+    flowName: data.flow_name,
+    status: label(i18n, 'ENDED_STATUS', data.status),
+  }),
+  subflow_failed: (i18n, data) => ({
+    reason: label(i18n, 'SUBFLOW_FAILED_REASONS', data.reason),
+  }),
   waiting: (i18n, data) => ({
     waitingFor: waitingForText(i18n, data.waiting_for, data.due_at),
   }),
@@ -141,6 +149,7 @@ const FAILED_KINDS = [
   'crm_action_failed',
   'secretary_unavailable',
   'end_error',
+  'subflow_failed',
 ];
 const FAILED_END_REASONS = ['error', 'loop_limit', 'ended_with_error'];
 

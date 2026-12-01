@@ -121,6 +121,7 @@ const referenceContext = computed(() => ({
   teams: teams.value,
   agents: agents.value,
   inboxes: inboxes.value,
+  flows: allFlows.value,
 }));
 
 // Validation

@@ -107,6 +107,21 @@ describe('blockTypes', () => {
     expect(handles({ type: 'sticky', data: {} })).toEqual([]);
   });
 
+  it('gives Executar fluxo Concluído/Erro and refuses itself or a missing flow', () => {
+    const node = { id: 'n', type: 'subflow', data: { flow_id: 7 } };
+    const ctx = { flow: { id: 7 }, flows: [{ id: 7 }, { id: 8 }] };
+    expect(handles(node)).toEqual(['done', 'failed']);
+    expect(BLOCK_TYPES.subflow.validate(node, ctx)).toEqual([
+      expect.objectContaining({ code: 'missing_reference', kind: 'flow' }),
+    ]);
+    expect(
+      BLOCK_TYPES.subflow.validate({ ...node, data: { flow_id: 8 } }, ctx)
+    ).toEqual([]);
+    expect(
+      BLOCK_TYPES.subflow.validate({ ...node, data: { flow_id: null } }, ctx)
+    ).toEqual([expect.objectContaining({ code: 'required_field' })]);
+  });
+
   it('sums up an Encerrar that ends with an error', () => {
     const t = (key, params) => `${key} ${JSON.stringify(params || {})}`;
     expect(

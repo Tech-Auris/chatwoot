@@ -399,6 +399,13 @@
       "ERROR": "Encerrar com erro (a execução aparece como Erro)",
       "ERROR_MESSAGE": "Motivo do erro",
       "ERROR_MESSAGE_PLACEHOLDER": "Ex.: o parceiro recusou o envio"
+    },
+    "SUBFLOW": {
+      "FLOW": "Fluxo",
+      "PLACEHOLDER": "Escolha o fluxo",
+      "FLOW_HINT": "Só fluxos publicados. Ele roda para o mesmo contato e conversa.",
+      "NONE_PUBLISHED": "Nenhum outro fluxo publicado ainda.",
+      "HINT": "Este fluxo espera o outro terminar e segue por \"Concluído\" ou por \"Erro ou parado\". Se este fluxo estava conduzindo a conversa, ela passa para o outro e volta no fim, sem a IA ligar no meio."
     }
   }
 }

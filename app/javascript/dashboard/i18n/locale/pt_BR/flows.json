@@ -116,7 +116,8 @@
         "pipeline_stage": "Etapa do pipeline",
         "template": "Template",
         "loss_reason": "Motivo de perda",
-        "conversion_event": "Evento de conversão"
+        "conversion_event": "Evento de conversão",
+        "flow": "Fluxo"
       }
     },
     "NEW": {

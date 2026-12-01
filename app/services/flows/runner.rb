@@ -5,7 +5,8 @@
 #   resume                — a pause between balloons is over (`token` matches);
 #   message               — the patient wrote (unread messages are pulled by id);
 #   timeout               — the sweep found the wait or its reminder due;
-#   secretary_transferred — the AI went off by someone else while the Secretária conducted.
+#   secretary_transferred — the AI went off by someone else while the Secretária conducted;
+#   subflow_done          — the flow called by "Executar fluxo" ended (`child_id`, `status`).
 #
 # The run claims the execution by moving it to `executing` under its row lock;
 # every later state write is guarded on still being `executing`, so a listener
@@ -22,7 +23,7 @@ class Flows::Runner
     'menu' => 'Flows::Nodes::MenuNode', 'template' => 'Flows::Nodes::TemplateNode', 'condition' => 'Flows::Nodes::ConditionNode',
     'schedule' => 'Flows::Nodes::ScheduleNode', 'wait' => 'Flows::Nodes::WaitNode', 'crm_action' => 'Flows::Nodes::CrmActionNode',
     'webhook' => 'Flows::Nodes::WebhookNode', 'secretary' => 'Flows::Nodes::SecretaryNode', 'transfer' => 'Flows::Nodes::TransferNode',
-    'end' => 'Flows::Nodes::EndNode'
+    'subflow' => 'Flows::Nodes::SubflowNode', 'end' => 'Flows::Nodes::EndNode'
   }.freeze
 
   class Aborted < StandardError; end
@@ -114,6 +115,26 @@ class Flows::Runner
   def busy!(holder)
     holder&.log!('start_ignored', flow_name: flow.name, reason: 'busy')
     raise Busy
+  end
+
+  # "Executar fluxo": the called flow runs for the same contact and conversation; a conversation
+  # this run holds goes to it (taken back if it does not start). It is only enqueued once this run
+  # has parked on it (park), so it can never end before there is someone waiting for it.
+  def start_subflow!(called)
+    held = execution.takeover?
+    if held
+      execution.takeover = false
+      save_state!
+    end
+    result = Flows::StartService.new(flow: called, conversation: conversation, contact: execution.contact,
+                                     started_by: :subflow, parent: execution, held: held, enqueue: false).perform
+    if result.started?
+      execution.context['subflow_execution_id'] = result.execution.id
+    elsif held
+      execution.takeover = true
+      save_state!
+    end
+    result
   end
 
   # The Secretária takes the conversation back (she turned the AI on): the run no longer holds it.
@@ -208,9 +229,14 @@ class Flows::Runner
     when 'message' then execution.waiting? && %w[reply time].include?(execution.waiting_for)
     when 'timeout' then execution.waiting? && due?
     when 'secretary_transferred' then execution.with_secretary?
+    when 'subflow_done' then waiting_for_child?
     else false
     end
   end # rubocop:enable Metrics/CyclomaticComplexity
+
+  def waiting_for_child?
+    execution.waiting? && execution.waiting_for == 'subflow' && execution.context['subflow_execution_id'].to_i == @input[:child_id].to_i
+  end
 
   def due?
     now = Time.current
@@ -231,15 +257,16 @@ class Flows::Runner
     end
   end
 
-  def initial_result
+  def initial_result # rubocop:disable Metrics/CyclomaticComplexity
     case kind
     when 'start' then follow('out')
     when 'resume' then handler(current_node).on_resume
     when 'message' then next_reply_result || Flows::Result.wait(execution.waiting_for, due_at: execution.due_at)
     when 'timeout' then timeout_result
     when 'secretary_transferred' then handler(current_node).on_secretary_transferred(@input.slice(:by, :by_name))
+    when 'subflow_done' then handler(current_node).on_subflow_done(@input[:status], @input[:flow_name])
     end
-  end
+  end # rubocop:enable Metrics/CyclomaticComplexity
 
   def current_node
     execution.flow_version.node(execution.current_node_id) || self.class.virtual_node(execution.current_node_id)
@@ -287,10 +314,15 @@ class Flows::Runner
                                 reminder_due_at: (@reminder_due_at if result.wait_for == 'reply'))
     save_state!(status: :waiting)
     execution.log!('waiting', node: current_node, waiting_for: result.wait_for, due_at: result.due_at&.to_i)
-    # A message that landed between the check above and the save found the execution busy.
-    Flows::RunJob.perform_later(execution.id, 'kind' => 'message') if %w[reply time].include?(result.wait_for) && unread_message
+    after_parking(result.wait_for)
     broadcast
     nil
+  end
+
+  def after_parking(wait_for)
+    # A message that landed between the check in park and the save found the execution busy.
+    Flows::RunJob.perform_later(execution.id, 'kind' => 'message') if %w[reply time].include?(wait_for) && unread_message
+    Flows::RunJob.perform_later(execution.context['subflow_execution_id'], 'kind' => 'start') if wait_for == 'subflow'
   end
 
   def defer(seconds)
