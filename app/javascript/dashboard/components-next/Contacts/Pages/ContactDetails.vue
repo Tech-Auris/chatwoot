@@ -185,7 +185,10 @@ const handleAvatarDelete = async () => {
       v-if="selectedContact?.id"
       :contact-id="selectedContact.id"
     />
-    <Policy :permissions="['administrator', 'manager']">
+    <Policy
+      :permissions="['administrator', 'agent']"
+      feature-access="contacts.delete"
+    >
       <div
         class="flex flex-col items-start w-full gap-4 pt-6 border-t border-n-strong"
       >

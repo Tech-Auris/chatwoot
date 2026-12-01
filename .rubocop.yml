@@ -225,6 +225,8 @@ Chatwoot/FeatureAccessRoleCheck:
     - 'app/controllers/api/v1/accounts/internal_chat/**/*'
     - 'app/listeners/internal_chat_listener.rb'
     - 'app/services/internal_chat/**/*'
+    - 'app/policies/contact_policy.rb'
+    - 'app/policies/message_policy.rb'
 
 Style/OneClassPerFile:
   Enabled: true

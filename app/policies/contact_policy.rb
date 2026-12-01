@@ -7,14 +7,14 @@ class ContactPolicy < ApplicationPolicy
     true
   end
 
-  # Managers run the contact base day to day — they already create, edit and
-  # delete contacts here — so moving the list in and out is theirs as well.
+  # Importing, exporting and deleting follow the member's access profile (FeatureAccess): by default
+  # managers do them and agents don't. Exporting also requires seeing the patient data.
   def import?
-    @account_user.administrator? || @account_user.manager?
+    allows?('contacts.import')
   end
 
   def export?
-    @account_user.administrator? || @account_user.manager?
+    allows?('contacts.export')
   end
 
   # Same data, same gate — downloading the file must not be reachable by
@@ -68,6 +68,12 @@ class ContactPolicy < ApplicationPolicy
   end
 
   def destroy?
-    @account_user.administrator? || @account_user.manager?
+    allows?('contacts.delete')
+  end
+
+  private
+
+  def allows?(capability)
+    FeatureAccess.new(account).allows?(@account_user, capability)
   end
 end

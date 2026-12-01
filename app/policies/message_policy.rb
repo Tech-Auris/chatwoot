@@ -1,21 +1,11 @@
 class MessagePolicy < ApplicationPolicy
-  # Deleting also revokes the message on the channel (WhatsApp "delete for everyone"),
-  # so the account toggle is enforced here and not only in the UI.
+  # Deleting also revokes the message on the channel (WhatsApp "delete for everyone"), so it is
+  # decided here and not only in the UI: the member's access profile, whose agent default follows
+  # the account toggle (Settings > Account). Bots and Enterprise custom roles keep deleting.
   def destroy?
-    return true unless account&.disable_agent_message_deletion
+    return true if user.is_a?(AgentBot) || account_user&.custom_role_id.present?
 
-    agent_bot? || !basic_agent?
-  end
-
-  private
-
-  def agent_bot?
-    user.is_a?(AgentBot)
-  end
-
-  # Administrators, managers and custom roles keep deleting.
-  def basic_agent?
-    account_user.blank? || (account_user.agent? && account_user.custom_role_id.blank?)
+    FeatureAccess.new(account).allows?(account_user, 'messages.delete')
   end
 end
 
