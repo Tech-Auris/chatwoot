@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_29_120000) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_29_180000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -345,6 +345,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_120000) do
     t.datetime "attended_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "expected_amount_cents"
+    t.integer "realized_amount_cents"
+    t.boolean "realized_amount_manual", default: false, null: false
     t.index ["account_id", "erp_source_id", "external_id"], name: "index_appointments_on_account_source_external", unique: true
     t.index ["account_id", "scheduled_for"], name: "index_appointments_on_account_id_and_scheduled_for"
     t.index ["contact_id"], name: "index_appointments_on_contact_id"
@@ -1263,7 +1266,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_120000) do
     t.bigint "user_id"
     t.datetime "created_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
     t.bigint "loss_reason_id"
+    t.bigint "appointment_id"
     t.index ["account_id", "conversation_id", "created_at"], name: "index_funnel_stage_changes_on_account_conv_created"
+    t.index ["appointment_id"], name: "index_funnel_stage_changes_on_appointment_id", where: "(appointment_id IS NOT NULL)"
     t.index ["contact_id"], name: "index_funnel_stage_changes_on_contact_id"
     t.index ["conversation_id"], name: "index_funnel_stage_changes_on_conversation_id"
     t.index ["loss_reason_id"], name: "index_funnel_stage_changes_on_loss_reason_id"

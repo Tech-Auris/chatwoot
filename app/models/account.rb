@@ -99,6 +99,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # When true, agents (role `agent`, no custom role) can no longer delete messages; see MessagePolicy.
   store_accessor :settings, :disable_agent_message_deletion
   include AccountCaptainAutoResolve
+  include AccountRevenueTracking
 
   has_many :account_users, dependent: :destroy_async
   has_many :agent_bot_inboxes, dependent: :destroy_async
