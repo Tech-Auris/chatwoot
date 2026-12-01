@@ -1046,6 +1046,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_01_120100) do
     t.boolean "ai_enabled", default: true, null: false
     t.string "origem"
     t.bigint "loss_reason_id"
+    t.datetime "status_changed_at"
     t.index ["account_id", "created_at", "id"], name: "idx_conversations_account_created_id"
     t.index ["account_id", "display_id"], name: "index_conversations_on_account_id_and_display_id", unique: true
     t.index ["account_id", "funnel_stage_id"], name: "index_conversations_on_account_id_and_funnel_stage_id"
