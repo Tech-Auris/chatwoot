@@ -6,7 +6,10 @@ import AudienceShow from './audiences/Show.vue';
 
 // Públicos: every account user builds and browses them; downloading one and
 // sending a campaign to it are limited inside the pages.
-const audiencesMeta = { permissions: ['administrator', 'manager', 'agent'] };
+const audiencesMeta = {
+  permissions: ['administrator', 'manager', 'agent'],
+  featureAccess: 'module.marketing',
+};
 
 // Marketing-report namespace. Split from Settings routes because the pages
 // live under the top-level Marketing sidebar menu (F1 reorg) — they are
@@ -21,6 +24,7 @@ export default {
       component: AnalyticsIndex,
       meta: {
         permissions: ['administrator', 'manager'],
+        featureAccess: 'module.marketing',
       },
     },
     {

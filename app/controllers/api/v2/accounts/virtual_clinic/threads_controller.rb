@@ -1,5 +1,7 @@
 # The conversation of the current user with one AI teammate.
 class Api::V2::Accounts::VirtualClinic::ThreadsController < Api::V1::Accounts::BaseController
+  include RequiresCapability
+  requires_capability 'module.virtual_clinic'
   MESSAGES_SHOWN = 50
 
   before_action { authorize :virtual_clinic, :ai_chat? }
