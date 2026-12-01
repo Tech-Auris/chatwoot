@@ -24,6 +24,9 @@ json.unseen_release_tag(
 )
 json.uid resource.uid
 json.type resource.type
+mfa_enforcement = Mfa::EnforcementService.new(user: resource)
+json.mfa_required mfa_enforcement.required?
+json.mfa_setup_deadline mfa_enforcement.setup_deadline
 json.accounts do
   json.array! resource.account_users do |account_user|
     json.id account_user.account_id

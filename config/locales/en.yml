@@ -274,6 +274,10 @@ en:
       feature_unavailable: MFA feature is not available. Please configure encryption keys.
       challenge_expired: The verification step expired. Sign in again.
       too_many_attempts: Too many wrong codes. Sign in again in 15 minutes.
+      setup_overdue: 'Two-factor authentication is mandatory for administrators and the setup deadline has passed. Ask the Auris team to reopen your access.'
+      setup_pending: 'Two-factor authentication is mandatory for your account. Set it up by %{date}, or you will not be able to sign in.'
+      required_for_role: 'Two-factor authentication is mandatory for administrators and cannot be disabled'
+      grace_extended: 'New 7-day window to set up MFA'
     topup:
       credits_required: Credits amount is required
       invalid_credits: Invalid credits amount
