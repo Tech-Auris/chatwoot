@@ -266,6 +266,14 @@ RSpec.describe 'Super Admin accounts API', type: :request do
 
       expect(account.reload.erp_menu_enabled).to be(true)
     end
+
+    it 'hides the unassigned and all tabs from agents' do
+      put "/super_admin/accounts/#{account.id}",
+          params: { account: { name: account.name }, auris_menus: { hide_agent_unassigned_tab: '1', hide_agent_all_tab: '0' } }
+
+      expect(account.reload.hide_agent_unassigned_tab).to be(true)
+      expect(account.hide_agent_all_tab).to be(true)
+    end
   end
 
   describe 'PUT /super_admin/accounts/{account_id} (Auris settings section)' do

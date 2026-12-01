@@ -321,4 +321,42 @@ describe ConversationFinder do
       end
     end
   end
+
+  describe 'with the agent assignee tabs hidden' do
+    before { account.update!(hide_agent_unassigned_tab: true) }
+
+    it 'returns only the agent conversations on the all tab' do
+      result = described_class.new(user_1, { assignee_type: 'all' }).perform
+
+      expect(result[:conversations].map(&:assignee_id).uniq).to eq([user_1.id])
+      expect(result[:count]).to include(mine_count: 2, unassigned_count: 0, all_count: 2)
+    end
+
+    it 'returns nothing on the unassigned tab' do
+      expect(described_class.new(user_1, { assignee_type: 'unassigned' }).perform[:conversations]).to be_empty
+    end
+
+    it 'keeps the counts of the meta endpoint in line' do
+      expect(described_class.new(user_1, {}).perform_meta_only[:count]).to include(unassigned_count: 0, all_count: 2)
+    end
+
+    it 'keeps the mentions view whole' do
+      unassigned = account.conversations.unassigned.first
+      create(:mention, user: user_1, conversation: unassigned, account: account)
+
+      result = described_class.new(user_1, { assignee_type: 'all', conversation_type: 'mention' }).perform
+
+      expect(result[:conversations].map(&:id)).to eq([unassigned.id])
+    end
+
+    it 'does not restrict administrators' do
+      expect(described_class.new(admin, { assignee_type: 'unassigned' }).perform[:conversations].length).to eq 1
+    end
+
+    it 'returns the unassigned conversations again once the toggle is off' do
+      account.update!(hide_agent_unassigned_tab: false, hide_agent_all_tab: false)
+
+      expect(described_class.new(user_1, { assignee_type: 'unassigned' }).perform[:conversations].length).to eq 1
+    end
+  end
 end
