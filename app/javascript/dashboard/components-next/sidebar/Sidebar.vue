@@ -902,6 +902,12 @@ const menuItems = computed(() => {
           to: accountScopedRoute('agent_list'),
         },
         {
+          name: 'Settings Access Profiles',
+          label: t('SIDEBAR.ACCESS_PROFILES'),
+          icon: 'i-lucide-shield-check',
+          to: accountScopedRoute('access_profiles_list'),
+        },
+        {
           name: 'Settings Teams',
           label: t('SIDEBAR.TEAMS'),
           icon: 'i-lucide-users',

@@ -10,6 +10,10 @@
       "MANAGER": "Gerente",
       "AGENT": "Agente"
     },
+    "ACCESS_PROFILE": {
+      "LABEL": "Perfil de acesso",
+      "DEFAULT": "Padrão da função"
+    },
     "PASSWORD_FIELDS": {
       "PASSWORD": {
         "LABEL": "Senha",

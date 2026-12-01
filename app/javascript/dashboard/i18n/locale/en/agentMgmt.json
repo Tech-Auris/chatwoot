@@ -10,6 +10,10 @@
       "MANAGER": "Manager",
       "AGENT": "Agent"
     },
+    "ACCESS_PROFILE": {
+      "LABEL": "Access profile",
+      "DEFAULT": "Role default"
+    },
     "PASSWORD_FIELDS": {
       "PASSWORD": {
         "LABEL": "Password",
