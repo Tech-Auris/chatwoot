@@ -29,7 +29,7 @@ class FeatureAccess
     'module.tickets' => { group: :modules, agent_default: true, manager_default: true, grantable_to: BOTH },
     'module.erp_agenda' => {
       group: :modules, agent_default: true, manager_default: true, grantable_to: BOTH,
-      available: ->(account) { account.erp_menu_enabled }
+      available: ->(account) { account.management_menu_enabled }
     },
     'module.virtual_clinic' => {
       group: :modules, agent_default: true, manager_default: true, grantable_to: BOTH,

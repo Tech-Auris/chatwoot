@@ -268,6 +268,33 @@ describe Messages::MentionService do
       end
     end
 
+    context 'when mentioned user is a manager' do
+      let!(:manager_user) { create(:user, account: account, role: :manager) }
+
+      it 'flags the mention and notifies the manager even if not an inbox member' do
+        message = build(
+          :message,
+          conversation: conversation,
+          account: account,
+          sender: admin_user,
+          content: "hi (mention://user/#{manager_user.id}/#{manager_user.name})",
+          private: true
+        )
+
+        described_class.new(message: message).perform
+
+        expect(Conversations::UserMentionJob).to have_received(:perform_later)
+          .with([manager_user.id.to_s], conversation.id, account.id, admin_user.id)
+        expect(NotificationBuilder).to have_received(:new).with(
+          notification_type: 'conversation_mention',
+          user: manager_user,
+          account: account,
+          primary_actor: message.conversation,
+          secondary_actor: message
+        )
+      end
+    end
+
     context 'when same user is mentioned multiple times' do
       it 'creates only one notification per user' do
         message = build(

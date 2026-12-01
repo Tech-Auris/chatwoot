@@ -260,11 +260,11 @@ RSpec.describe 'Super Admin accounts API', type: :request do
       expect(account.reload.virtual_clinic_enabled).to be(true)
     end
 
-    it 'releases the ERP menu for the account' do
+    it 'releases the Gestão menu for the account' do
       put "/super_admin/accounts/#{account.id}",
-          params: { account: { name: account.name }, auris_menus: { erp_menu_enabled: '1' } }
+          params: { account: { name: account.name }, auris_menus: { management_menu_enabled: '1' } }
 
-      expect(account.reload.erp_menu_enabled).to be(true)
+      expect(account.reload.management_menu_enabled).to be(true)
     end
 
     it 'hides the unassigned and all tabs from agents' do
@@ -315,6 +315,14 @@ RSpec.describe 'Super Admin accounts API', type: :request do
 
       put "/super_admin/accounts/#{account.id}", params: params.deep_merge(auris_settings: { reopen_hands_to_ai: '0' })
       expect(account.reload.reopen_hands_to_ai).to be(false)
+    end
+
+    it 'turns delayed automations on and off as an account feature flag' do
+      put "/super_admin/accounts/#{account.id}", params: params.deep_merge(auris_settings: { delayed_automations: '1' })
+      expect(account.reload).to be_feature_enabled('delayed_automations')
+
+      put "/super_admin/accounts/#{account.id}", params: params.deep_merge(auris_settings: { delayed_automations: '0' })
+      expect(account.reload).not_to be_feature_enabled('delayed_automations')
     end
 
     it 'flips the multi_language_ai column' do

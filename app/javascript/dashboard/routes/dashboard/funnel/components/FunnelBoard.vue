@@ -5,7 +5,7 @@ import Draggable from 'vuedraggable';
 
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import FunnelCard from './FunnelCard.vue';
-import { formatCurrency } from '../funnelFormatters';
+import { stageSummaryLabel } from '../funnelFormatters';
 
 const props = defineProps({
   stages: { type: Array, required: true },
@@ -14,7 +14,6 @@ const props = defineProps({
   itemsByStage: { type: Object, required: true },
   countLabelKey: { type: String, default: 'FUNNEL.STAGE.COUNT_LABEL' },
   showSaveAsAudience: { type: Boolean, default: true },
-  averageTicket: { type: Number, default: 0 },
   locale: { type: String, default: 'en' },
   // Stage ids currently fetching their next page — the button shows a
   // "carregando" state while the request is in flight so a busy click
@@ -35,15 +34,13 @@ const orderedStages = computed(() =>
 
 const cardsFor = stage => props.itemsByStage[stage.name] || [];
 
-// Only prefix the summary with the projected sum when an average ticket
-// is actually configured — otherwise "R$ 0,00 · N conversas" reads as
-// broken data next to a stage that has real cards.
 const stageSummary = stage => {
   const count = stage.count || 0;
-  const countLabel = t(props.countLabelKey, count, { count });
-  if (!props.averageTicket) return countLabel;
-  const sum = formatCurrency(count * props.averageTicket, props.locale);
-  return `${sum} · ${countLabel}`;
+  return stageSummaryLabel(
+    stage,
+    t(props.countLabelKey, count, { count }),
+    props.locale
+  );
 };
 
 const onDragEnd = (event, targetStage) => {

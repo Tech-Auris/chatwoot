@@ -216,4 +216,23 @@ RSpec.describe Marketing::GoogleAdsDispatcher do
       expect { described_class.new(dispatch: dispatch).perform }.to raise_error(/OAuth refresh failed/)
     end
   end
+
+  describe 'value of a funnel stage event' do
+    let(:attended_stage) { create(:funnel_stage, name: 'Comparecimento (ganho)', position: 7, closed: true) }
+    let(:conversion_event) do
+      create(:conversion_event, account: account, name: 'Compareceu', google_event_name: 'attended',
+                                trigger_type: :funnel_stage_reached, trigger_config: { 'funnel_stage_id' => attended_stage.id })
+    end
+
+    it 'sends the realized value of the attendance in BRL' do
+      account.update!(average_ticket: 300, revenue_tracking_enabled: true)
+      create(:appointment, account: account, conversation: conversation, status: :attended, realized_amount_cents: 150_000)
+      seed_gclid_in_conversation(gclid: 'CJ0KCQ-abc-999')
+      stub_oauth_success
+      stub_google_ads_success
+      described_class.new(dispatch: dispatch).perform
+
+      expect(JSON.parse(captured[:body])['conversions'].first).to include('conversionValue' => 1500.0, 'currencyCode' => 'BRL')
+    end
+  end
 end

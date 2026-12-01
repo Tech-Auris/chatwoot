@@ -47,6 +47,7 @@ prs:
   591: { status: trazido, auris_pr: 996 }
   602: { status: trazido, auris_pr: 996, parcial: true, nota: "só ApiError e credentials_refused?" }
   394: { status: trazido, auris_pr: 997, nota: "adaptado para Baileys; baileys-api PR 11 + release v3.8.1-auris.1.10" }
+  501: { status: trazido, auris_pr: 1034, nota: "adaptado; a segunda chance vale também para as condições de funil e motivo de perda" }
 
   # Perfis de acesso (ClickUp 17th71zbfv4)
   947: { status: trazido, auris_pr: 1043, nota: "adaptado: função Gerente, IA nunca restrita, requires, teto por função e perfil (access_profiles)" }

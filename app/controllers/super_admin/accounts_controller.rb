@@ -111,13 +111,14 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
     return if params[:auris_settings].blank?
 
     auris = params.require(:auris_settings).permit(:funnel_enabled, :ai_status_uses_attribute, :reopen_hands_to_ai, :multi_language_ai,
-                                                   :whatsapp_groups_enabled, :allow_dynamic_special_scenario)
+                                                   :whatsapp_groups_enabled, :allow_dynamic_special_scenario, :delayed_automations)
     permitted_params[:funnel_enabled] = auris[:funnel_enabled] == '1'
     permitted_params[:ai_status_uses_attribute] = auris[:ai_status_uses_attribute] == '1'
     permitted_params[:reopen_hands_to_ai] = auris[:reopen_hands_to_ai] == '1'
     permitted_params[:multi_language_ai] = auris[:multi_language_ai] == '1'
     permitted_params[:whatsapp_groups_enabled] = auris[:whatsapp_groups_enabled] == '1'
     permitted_params[:allow_dynamic_special_scenario] = auris[:allow_dynamic_special_scenario] == '1'
+    permitted_params[:feature_delayed_automations] = auris[:delayed_automations] == '1'
   end
 
   # Saves the "Configuração da IA" block into `settings.ai_config`. An account

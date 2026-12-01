@@ -3,7 +3,7 @@ require 'rails_helper'
 # Perfis de acesso, menus visíveis: a module turned off in the member's profile is closed on the
 # server too, not only hidden from the sidebar.
 RSpec.describe 'Module access by access profile', type: :request do
-  let(:account) { create(:account, virtual_clinic_enabled: true, erp_menu_enabled: true) }
+  let(:account) { create(:account, virtual_clinic_enabled: true, management_menu_enabled: true) }
   let(:administrator) { create(:user, account: account, role: :administrator) }
   let(:agent) { create(:user, account: account, role: :agent) }
   let(:v1) { "/api/v1/accounts/#{account.id}" }
