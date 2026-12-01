@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_29_120000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_01_210000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -96,7 +96,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_120000) do
     t.bigint "account_id", null: false
     t.bigint "secretary_version_id"
     t.bigint "simulator_version_id"
-    t.string "secret"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "ai_model_id"
@@ -2309,6 +2308,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_120000) do
     t.integer "status", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "secret"
     t.index ["name"], name: "index_secretary_versions_on_name", unique: true
     t.index ["webhook_url"], name: "index_secretary_versions_on_webhook_url", unique: true
   end

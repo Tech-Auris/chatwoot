@@ -18,7 +18,7 @@ if @sections.include?('secretary')
     json.simulator_version secretary&.simulator_version&.name
     json.ai_provider secretary&.ai_model&.ai_provider&.name
     json.ai_model secretary&.ai_model&.name
-    json.secret_present secretary&.secret.present? || false
+    json.secret_present secretary&.secretary_version&.secret.present? || false
     json.enabled_inboxes @account.inboxes.where(secretary_enabled: true).order(:id) do |inbox|
       json.id inbox.id
       json.name inbox.name

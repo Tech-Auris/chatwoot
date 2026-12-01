@@ -210,7 +210,6 @@ RSpec.describe 'Super Admin accounts API', type: :request do
       expect(response).to have_http_status(:redirect)
       expect(account.reload.name).to eq('Clinica Nova')
       expect(account.account_secretary).to have_attributes(secretary_version: version, simulator_version: testing, ai_model: ai_model)
-      expect(account.account_secretary.secret).to be_present
       expect(reception.reload.secretary_enabled).to be(true)
       expect(sales.reload.secretary_enabled).to be(false)
     end
