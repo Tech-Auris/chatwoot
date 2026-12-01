@@ -1,6 +1,8 @@
 # Gestão → Agenda: the clinic's agenda for up to a week, read live from its ERP
 # or calendar (see Agenda::Source). Read only.
 class Api::V1::Accounts::AgendaController < Api::V1::Accounts::BaseController
+  include RequiresCapability
+  requires_capability 'module.erp_agenda'
   before_action :set_source, :set_period
 
   def show

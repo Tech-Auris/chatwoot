@@ -1,0 +1,22 @@
+tags:
+- Access Profiles
+operationId: list-access-profiles
+summary: Listar perfis de acesso
+description: Perfis da conta em ordem alfabética, com quantos membros usam cada um. Só Administrador e Gerente, sempre dentro
+  da própria conta.
+security:
+- userApiKey: []
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            payload:
+              type: array
+              items:
+                $ref: '#/components/schemas/access_profile'
+  '401':
+    description: Token inválido ou papel sem permissão

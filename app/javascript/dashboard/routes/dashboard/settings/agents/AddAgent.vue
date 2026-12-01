@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
@@ -9,6 +9,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import AgentMembershipsFields from './AgentMembershipsFields.vue';
 import AgentPasswordFields from './AgentPasswordFields.vue';
 import { useAgentRoles } from './useAgentRoles';
+import AgentAccessProfileField from './AgentAccessProfileField.vue';
 
 const emit = defineEmits(['close']);
 
@@ -23,6 +24,7 @@ const agentEmail = ref('');
 const selectedRoleId = ref('agent');
 const password = ref('');
 const passwordConfirmation = ref('');
+const accessProfileId = ref('');
 
 const rules = {
   agentName: { required },
@@ -46,6 +48,11 @@ const selectedRole = computed(() =>
   )
 );
 
+// A profile belongs to one base role, so another role starts again from its default.
+watch(selectedRoleId, () => {
+  accessProfileId.value = '';
+});
+
 const addAgent = async () => {
   v$.value.$touch();
   if (v$.value.$invalid) return;
@@ -63,6 +70,9 @@ const addAgent = async () => {
       payload.custom_role_id = selectedRole.value.id;
     } else {
       payload.role = selectedRole.value.name;
+      if (payload.role !== 'administrator') {
+        payload.access_profile_id = accessProfileId.value;
+      }
     }
 
     await store.dispatch('agents/create', payload);
@@ -122,6 +132,11 @@ const addAgent = async () => {
           </span>
         </label>
       </div>
+
+      <AgentAccessProfileField
+        v-model="accessProfileId"
+        :role="selectedRole?.name"
+      />
 
       <div class="w-full">
         <label :class="{ error: v$.agentEmail.$error }">

@@ -2,6 +2,8 @@
 # administrators and managers, plus each one's own summaries. Opening an
 # alert on the map acknowledges it.
 class Api::V2::Accounts::VirtualClinic::AlertsController < Api::V1::Accounts::BaseController
+  include RequiresCapability
+  requires_capability 'module.virtual_clinic'
   SHOWN = 20
 
   before_action { authorize :virtual_clinic, :ai_team_manager? }

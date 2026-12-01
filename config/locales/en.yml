@@ -125,6 +125,9 @@ en:
   errors:
     agents:
       password_not_editable: This user's password can't be changed here
+    access_profiles:
+      own_profile: You can't change your own access profile
+      not_assignable: This access profile can't be given to this member
     mcp:
       terms_required: Accept the term to turn on the AI assistant (MCP)
       oauth_not_allowed: The AI assistant (MCP) is only for administrators and managers of an account where it is turned on, or for Auris super admins
@@ -188,6 +191,7 @@ en:
       data_type:
         invalid: Invalid data type
     contacts:
+      pii_protected: Your access profile does not show the patient's data, so it can't be changed or sent from here
       import:
         failed: File is blank
       export:

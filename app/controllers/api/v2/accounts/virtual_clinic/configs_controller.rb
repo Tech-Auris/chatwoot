@@ -1,6 +1,8 @@
 # What the Clínica virtual page needs to know before drawing the AI team:
 # whether this user sees it, and whether (or why not) they can talk to it.
 class Api::V2::Accounts::VirtualClinic::ConfigsController < Api::V1::Accounts::BaseController
+  include RequiresCapability
+  requires_capability 'module.virtual_clinic'
   def show
     authorize :virtual_clinic, :show?
     policy = VirtualClinicPolicy.new(pundit_user, :virtual_clinic)

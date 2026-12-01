@@ -58,6 +58,7 @@ Rails.application.routes.draw do
   end
 
   get '/health', to: 'health#show'
+  get '/contact_avatars/:token', to: 'contact_avatar_previews#show', as: :contact_avatar_preview
   get '/api', to: 'api#index'
   namespace :api, defaults: { format: 'json' } do
     namespace :v1 do
@@ -469,6 +470,11 @@ Rails.application.routes.draw do
             end
           end
           resources :labels, only: [:index, :show, :create, :update, :destroy]
+          resources :access_profiles, only: [:index, :show, :create, :update, :destroy] do
+            collection do
+              get :catalog
+            end
+          end
 
           resources :marketing_integrations, only: [:index, :show, :create, :update, :destroy] do
             member do

@@ -11474,6 +11474,285 @@
           }
         }
       }
+    },
+    "/api/v1/accounts/{account_id}/access_profiles": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Access Profiles"
+        ],
+        "operationId": "list-access-profiles",
+        "summary": "Listar perfis de acesso",
+        "description": "Perfis da conta em ordem alfabética, com quantos membros usam cada um. Só Administrador e Gerente, sempre dentro da própria conta.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/access_profile"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Access Profiles"
+        ],
+        "operationId": "create-access-profile",
+        "summary": "Criar perfil de acesso",
+        "description": "Para atribuir o perfil a um membro, envie `access_profile_id` na API de agentes. Só Administrador e Gerente, sempre dentro da própria conta.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/access_profile_create_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/access_profile"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "422": {
+            "description": "Nome repetido, ou capacidade desconhecida ou acima do teto da função-base"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/access_profiles/catalog": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Access Profiles"
+        ],
+        "operationId": "get-access-profile-catalog",
+        "summary": "Catálogo de permissões",
+        "description": "As capacidades que a conta oferece, por grupo, com o padrão e o teto de cada função-base e as dependências. Só Administrador e Gerente, sempre dentro da própria conta.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "group": {
+                            "type": "string"
+                          },
+                          "requires": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "defaults": {
+                            "type": "object",
+                            "properties": {
+                              "agent": {
+                                "type": "boolean"
+                              },
+                              "manager": {
+                                "type": "boolean"
+                              }
+                            }
+                          },
+                          "grantable_to": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/access_profiles/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          },
+          "description": "ID do perfil"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Access Profiles"
+        ],
+        "operationId": "get-access-profile",
+        "summary": "Ver perfil de acesso",
+        "description": "Só Administrador e Gerente, sempre dentro da própria conta.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/access_profile"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "404": {
+            "description": "Perfil não encontrado nesta conta"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Access Profiles"
+        ],
+        "operationId": "update-access-profile",
+        "summary": "Alterar perfil de acesso",
+        "description": "A mudança vale na hora para quem usa o perfil. Ninguém altera o perfil que usa. Só Administrador e Gerente, sempre dentro da própria conta.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/access_profile_update_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/access_profile"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "404": {
+            "description": "Perfil não encontrado nesta conta"
+          },
+          "422": {
+            "description": "Nome repetido, ou capacidade desconhecida ou acima do teto da função-base"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Access Profiles"
+        ],
+        "operationId": "delete-access-profile",
+        "summary": "Excluir perfil de acesso",
+        "description": "Quem usava o perfil volta ao padrão da função. Ninguém exclui o perfil que usa. Só Administrador e Gerente, sempre dentro da própria conta.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "404": {
+            "description": "Perfil não encontrado nesta conta"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -13055,6 +13334,7 @@
             "type": "string",
             "enum": [
               "agent",
+              "manager",
               "administrator"
             ],
             "description": "The role of the agent"
@@ -13069,6 +13349,19 @@
               "null"
             ],
             "description": "The custom role id of the agent"
+          },
+          "access_profile_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Perfil de acesso do membro"
+          },
+          "access_profile_name": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -16084,6 +16377,7 @@
             "type": "string",
             "enum": [
               "agent",
+              "manager",
               "administrator"
             ],
             "description": "Whether its administrator or agent",
@@ -16103,6 +16397,13 @@
             "type": "boolean",
             "description": "Whether the availability status of agent is configured to go offline automatically when away.",
             "example": true
+          },
+          "access_profile_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Perfil de acesso do membro. Precisa ser da mesma função-base; envie vazio para voltar ao padrão da função. Ninguém altera o próprio."
           }
         }
       },
@@ -16116,6 +16417,7 @@
             "type": "string",
             "enum": [
               "agent",
+              "manager",
               "administrator"
             ],
             "description": "Whether its administrator or agent",
@@ -16135,6 +16437,13 @@
             "type": "boolean",
             "description": "Whether the availability status of agent is configured to go offline automatically when away.",
             "example": true
+          },
+          "access_profile_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Perfil de acesso do membro. Precisa ser da mesma função-base; envie vazio para voltar ao padrão da função. Ninguém altera o próprio."
           }
         }
       },
@@ -19350,6 +19659,111 @@
             }
           }
         }
+      },
+      "access_profile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "base_role": {
+            "type": "string",
+            "description": "Função-base. Um perfil só pode ser atribuído a quem tem essa função.",
+            "enum": [
+              "agent",
+              "manager"
+            ]
+          },
+          "permissions": {
+            "type": "object",
+            "description": "Só o que difere do padrão da função-base, como `{\"contacts.view_pii\": false}`. As chaves vêm de `/access_profiles/catalog`."
+          },
+          "members_count": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "integer"
+          }
+        }
+      },
+      "access_profile_create_payload": {
+        "type": "object",
+        "properties": {
+          "access_profile": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Único na conta, até 100 caracteres",
+                "maxLength": 100
+              },
+              "description": {
+                "type": "string"
+              },
+              "base_role": {
+                "type": "string",
+                "enum": [
+                  "agent",
+                  "manager"
+                ]
+              },
+              "permissions": {
+                "type": "object",
+                "description": "Capacidade → true/false. Valores iguais ao padrão da função não são guardados."
+              }
+            },
+            "required": [
+              "name",
+              "base_role"
+            ]
+          }
+        },
+        "required": [
+          "access_profile"
+        ]
+      },
+      "access_profile_update_payload": {
+        "type": "object",
+        "properties": {
+          "access_profile": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "description": {
+                "type": "string"
+              },
+              "base_role": {
+                "type": "string",
+                "enum": [
+                  "agent",
+                  "manager"
+                ]
+              },
+              "permissions": {
+                "type": "object",
+                "description": "Substitui as escolhas do perfil."
+              }
+            }
+          }
+        },
+        "required": [
+          "access_profile"
+        ]
       }
     },
     "parameters": {
@@ -19738,6 +20152,10 @@
       "description": "Knowledge base management"
     },
     {
+      "name": "Access Profiles",
+      "description": "Perfis de acesso por membro"
+    },
+    {
       "name": "Internal Chat Categories",
       "description": "Internal chat category management APIs"
     },
@@ -19809,6 +20227,7 @@
         "Webhooks",
         "Automation Rule",
         "Help Center",
+        "Access Profiles",
         "Internal Chat Categories",
         "Internal Chat Channels",
         "Internal Chat Channel Members",

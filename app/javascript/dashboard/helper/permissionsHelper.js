@@ -19,6 +19,18 @@ export const getUserPermissions = (user, accountId) => {
   return currentAccount.permissions || [];
 };
 
+// Features this member may use (`FeatureAccess` on the server), kept apart from the native
+// `permissions` so that granting one never opens a native page.
+export const getFeatureAccess = (user, accountId) => {
+  const currentAccount = getCurrentAccount(user, accountId) || {};
+  return currentAccount.feature_access || [];
+};
+
+export const hasFeatureAccess = (user, accountId, capability) => {
+  if (!capability) return true;
+  return getFeatureAccess(user, accountId).includes(capability);
+};
+
 export const getUserRole = (user, accountId) => {
   const currentAccount = getCurrentAccount(user, accountId) || {};
   if (currentAccount.custom_role_id) {
@@ -30,41 +42,36 @@ export const getUserRole = (user, accountId) => {
 
 /**
  * Resolves which conversation assignee tabs (Mine/Unassigned/All) a user may
- * see, applying the account-level hide-tabs toggles for basic agents. The
- * conversation lists enforce the same rule on the server.
+ * see from their `feature_access` (FeatureAccess on the server): "Unassigned"
+ * needs `conversations.view_unassigned` and "All" needs
+ * `conversations.view_others`. The conversation lists enforce the same rules
+ * on the server (Conversations::Visibility).
  *
  * Mention/Participating views only list conversations the user is already part
- * of, so the toggles don't apply there: hiding Unassigned/All would strand
- * chats not assigned to the agent under an unreachable tab. Administrators,
- * managers and custom roles are never affected.
+ * of, so every tab stays there.
  *
  * @param {Object} params
  * @param {String} params.conversationType - Current view type (mention/participating/...).
- * @param {String} params.userRole - Resolved user role for the account.
- * @param {Object} [params.accountSettings] - Account settings holding the toggles.
+ * @param {Array} [params.featureAccess] - Capabilities granted on the account.
  * @returns {Object} The visible subset of ASSIGNEE_TYPE_TAB_PERMISSIONS.
  */
 export const getVisibleAssigneeTabPermissions = ({
   conversationType,
-  userRole,
-  accountSettings = {},
+  featureAccess = [],
 } = {}) => {
   const { MENTION, PARTICIPATING } = wootConstants.CONVERSATION_TYPE;
-  const isPersonalScopeView = [MENTION, PARTICIPATING].includes(
-    conversationType
-  );
-
-  if (isPersonalScopeView || userRole !== 'agent') {
+  if ([MENTION, PARTICIPATING].includes(conversationType)) {
     return ASSIGNEE_TYPE_TAB_PERMISSIONS;
   }
 
-  const hideUnassigned = Boolean(accountSettings.hide_agent_unassigned_tab);
-  const hideAll = hideUnassigned || Boolean(accountSettings.hide_agent_all_tab);
-
-  if (!hideAll) return ASSIGNEE_TYPE_TAB_PERMISSIONS;
-
   const { unassigned, all, ...rest } = ASSIGNEE_TYPE_TAB_PERMISSIONS;
-  return hideUnassigned ? rest : { ...rest, unassigned };
+  return {
+    ...rest,
+    ...(featureAccess.includes('conversations.view_unassigned')
+      ? { unassigned }
+      : {}),
+    ...(featureAccess.includes('conversations.view_others') ? { all } : {}),
+  };
 };
 
 /**
@@ -94,21 +101,4 @@ export const filterItemsByPermission = (
   return Object.entries(items)
     .filter(([, item]) => hasRequiredPermissions(item)) // Keep only items with required permissions
     .map(([key, item]) => transformItem(key, item)); // Transform each remaining item
-};
-
-/**
- * Whether the user may delete messages. When the account blocks deletion for
- * agents, only users with the basic agent role lose it; administrators,
- * managers and custom roles keep it. Mirrors `MessagePolicy#destroy?`, which
- * enforces the same rule on the endpoint.
- *
- * @param {Object} params
- * @param {String} params.userRole - Resolved user role for the account.
- * @param {Object} [params.accountSettings] - Account settings holding the toggle.
- * @returns {Boolean} Whether message deletion is allowed.
- */
-export const canDeleteMessages = ({ userRole, accountSettings = {} } = {}) => {
-  if (userRole !== 'agent') return true;
-
-  return !accountSettings.disable_agent_message_deletion;
 };

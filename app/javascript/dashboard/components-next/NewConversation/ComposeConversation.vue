@@ -7,6 +7,7 @@ import { useUISettings } from 'dashboard/composables/useUISettings';
 import { useInboxSignatures } from 'dashboard/composables/useInboxSignatures';
 import { useAlert } from 'dashboard/composables';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { usePolicy } from 'dashboard/composables/usePolicy';
 import { ExceptionWithMessage } from 'shared/helpers/CustomErrors';
 import { sendBlockReason } from 'dashboard/helper/whatsappHealth';
 import { debounce } from '@chatwoot/utils';
@@ -38,6 +39,13 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['close']);
+
+// Starting a conversation follows the member's access profile (ConversationPolicy#create?), so
+// every "new conversation" trigger disappears with it.
+const { checkFeatureAccess } = usePolicy();
+const canStartConversation = computed(() =>
+  checkFeatureAccess('conversations.create')
+);
 
 const searchContacts = createContactSearcher();
 const store = useStore();
@@ -322,8 +330,10 @@ onUnmounted(() => {
 });
 </script>
 
+<!-- eslint-disable vue/no-root-v-if -->
 <template>
   <Popover
+    v-if="canStartConversation"
     ref="popoverRef"
     :align="align"
     :show-content-border="false"

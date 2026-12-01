@@ -1,4 +1,6 @@
-class Api::V1::Accounts::FunnelController < Api::V1::Accounts::BaseController
+class Api::V1::Accounts::FunnelController < Api::V1::Accounts::BaseController # rubocop:disable Metrics/ClassLength
+  include RequiresCapability
+  requires_capability 'module.funnel', only: %i[show stage_conversations]
   before_action :authorize_funnel
 
   # First-page cap per stage. The board renders every stage side by side,

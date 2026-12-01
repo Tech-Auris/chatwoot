@@ -102,6 +102,9 @@ pt_BR:
   errors:
     agents:
       password_not_editable: A senha deste usuário não pode ser alterada por aqui
+    access_profiles:
+      own_profile: Você não pode alterar o seu próprio perfil de acesso
+      not_assignable: Este perfil de acesso não pode ser atribuído a este membro
     mcp:
       terms_required: Aceite o termo para ligar o assistente de IA (MCP)
       oauth_not_allowed: O assistente de IA (MCP) é só para administradores e gerentes de uma conta em que ele esteja ligado, ou para super admins da Auris
@@ -163,6 +166,7 @@ pt_BR:
       data_type:
         invalid: Tipo de dado inválido
     contacts:
+      pii_protected: Seu perfil de acesso não mostra os dados do paciente, então eles não podem ser alterados nem enviados por aqui
       import:
         failed: Arquivo vazio
       export:

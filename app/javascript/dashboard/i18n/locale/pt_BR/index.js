@@ -2,6 +2,7 @@ import advancedFilters from './advancedFilters.json';
 import groups from './groups.json';
 import agentBots from './agentBots.json';
 import agentMgmt from './agentMgmt.json';
+import accessProfiles from './accessProfiles.json';
 import attributesMgmt from './attributesMgmt.json';
 import activityLogs from './activityLogs.json';
 import auditLogs from './auditLogs.json';
@@ -65,6 +66,7 @@ export default {
   ...groups,
   ...agentBots,
   ...agentMgmt,
+  ...accessProfiles,
   ...attributesMgmt,
   ...activityLogs,
   ...auditLogs,

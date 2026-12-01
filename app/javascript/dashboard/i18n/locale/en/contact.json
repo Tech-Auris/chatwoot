@@ -1,5 +1,7 @@
 {
   "CONTACT_PANEL": {
+    "PROTECTED": "protected",
+    "PROTECTED_NOTICE": "Phone, e-mail, documents, full name and photo of the patient are protected by your access profile.",
     "AI_DISABLED": {
       "TITLE": "AI replies to this contact",
       "HELP": "Turned on, the AI replies to this contact in every inbox and conversation. Turn it off so their messages arrive with the AI off and stay with the team.",

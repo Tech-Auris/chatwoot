@@ -3,8 +3,10 @@
 # "Unassigned" hides "All" too, since "All" would still list every unassigned
 # conversation. Kept in `settings` because `config/features.yml` is full.
 #
-# The dashboard hides the tabs and Conversations::AgentAssigneeTabsFilterService
-# narrows the conversation lists to match, so the API can't reach them either.
+# They are the defaults of the `conversations.view_unassigned` and
+# `conversations.view_others` capabilities for agents without an access profile
+# (FeatureAccess), applied to lists, links, search and realtime events by
+# Conversations::Visibility.
 module AccountAgentAssigneeTabs
   extend ActiveSupport::Concern
 
