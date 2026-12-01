@@ -30,6 +30,10 @@ import inboxMgmt from './inboxMgmt.json';
 import integrationApps from './integrationApps.json';
 import integrations from './integrations.json';
 import funnel from './funnel.json';
+import flows from './flows.json';
+import flowEditor from './flowEditor.json';
+import flowBlocks from './flowBlocks.json';
+import flowConversation from './flowConversation.json';
 import pipelines from './pipelines.json';
 import home from './home.json';
 import internalChat from './internalChat.json';
@@ -94,6 +98,10 @@ export default {
   ...integrationApps,
   ...integrations,
   ...funnel,
+  ...flows,
+  ...flowEditor,
+  ...flowBlocks,
+  ...flowConversation,
   ...pipelines,
   ...home,
   ...internalChat,

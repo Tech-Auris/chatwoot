@@ -98,7 +98,8 @@
         "DELAYED": "Runs after a wait"
       },
       "DELAY_BADGE": "Runs after {delay}",
-      "DELAY_DISABLED_BANNER": "Delayed execution is turned off for this account, so the rules below that run after a wait are paused until it is turned back on."
+      "DELAY_DISABLED_BANNER": "Delayed execution is turned off for this account, so the rules below that run after a wait are paused until it is turned back on.",
+      "APPOINTMENT_BADGE": "{hours}h before the appointment"
     },
     "DELETE": {
       "TITLE": "Delete Automation Rule",
@@ -204,7 +205,8 @@
       "MESSAGE_EDITED": "Message Edited",
       "CONVERSATION_RESOLVED": "Conversation Resolved",
       "CONVERSATION_OPENED": "Conversation Opened",
-      "FUNNEL_UPDATED": "Funnel Updated"
+      "FUNNEL_UPDATED": "Funnel Updated",
+      "APPOINTMENT_UPCOMING": "Appointment in N hours"
     },
     "ACTIONS": {
       "ASSIGN_AGENT": "Assign to Agent",
@@ -232,7 +234,8 @@
       "ASSIGN_ORIGEM": "Assign lead origin",
       "MOVE_TO_FUNNEL_STAGE": "Move in the funnel to",
       "TRIGGER_CONVERSION_EVENT": "Trigger marketing conversion event",
-      "REMOVE_CUSTOM_ATTRIBUTE": "Remove Custom Attribute"
+      "REMOVE_CUSTOM_ATTRIBUTE": "Remove Custom Attribute",
+      "START_FLOW": "Start flow"
     },
     "MESSAGE_TYPES": {
       "INCOMING": "Incoming Message",
@@ -273,11 +276,22 @@
       "AI_ENABLED": "AI Status",
       "FUNNEL_STAGE": "Funnel stage",
       "ORIGEM": "Lead origin",
-      "LOSS_REASON": "Loss reason"
+      "LOSS_REASON": "Loss reason",
+      "FLOW_ACTIVE": "In a flow"
     },
     "AI_STATUS_TYPES": {
       "ENABLED": "AI Enabled",
       "DISABLED": "AI Disabled"
+    },
+    "FLOW_ACTIVE_TYPES": {
+      "YES": "Yes",
+      "NO": "No"
+    },
+    "APPOINTMENT_UPCOMING": {
+      "HOURS_LABEL": "Hours before the appointment",
+      "HOURS_HELP": "Runs once per appointment, this many hours before its time (1 to 720).",
+      "HOURS_ERROR": "Enter a whole number of hours between 1 and 720",
+      "DUPLICATE_REMINDER_HINT": "If n8n already sends the lembrete_24h in this account, turning this automation on sends two reminders."
     }
   }
 }

@@ -124,6 +124,7 @@ export const getActionOptions = ({
   conversionEventOptions,
   funnelStageOptions,
   pipelineStageOptions,
+  flowOptions,
 }) => {
   const actionsMap = {
     assign_agent: addNoneToListFn ? addNoneToListFn(agents) : agents,
@@ -142,6 +143,7 @@ export const getActionOptions = ({
     remove_custom_attribute: generateCustomAttributeOptions(
       conversationCustomAttributes
     ),
+    start_flow: flowOptions,
   };
   return actionsMap[type];
 };
@@ -167,6 +169,7 @@ export const getConditionOptions = ({
   messageTypeOptions,
   senderTypeOptions,
   origemOptions,
+  flowActiveOptions,
 }) => {
   if (isCustomAttributeCheckbox(customAttributes, type)) {
     return booleanFilterOptions;
@@ -212,6 +215,7 @@ export const getConditionOptions = ({
     })),
     loss_reason_id: (lossReasons || []).map(({ id, name }) => ({ id, name })),
     origem: origemOptions,
+    flow_active: flowActiveOptions,
   };
 
   return conditionFilterMaps[type];
@@ -282,6 +286,12 @@ export const generateAutomationPayload = payload => {
   automation.actions = actionQueryGenerator(automation.actions);
   return automation;
 };
+
+// "Consulta em N horas" keeps its lead time in `execution_delay`, yet runs instantly: it is not a
+// rule that waits after an event, so it is listed, badged and edited as an instant one.
+export const isDelayedRule = automation =>
+  Boolean(automation?.execution_delay) &&
+  automation.event_name !== 'appointment_upcoming';
 
 export const formatDelay = minutes => {
   if (minutes % 1440 === 0) return `${minutes / 1440}d`;

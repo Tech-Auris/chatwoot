@@ -58,6 +58,9 @@ module AiStatusActivityMessageHandler
   # already names them through `automation.system_name`, so the AI status
   # message keeps the same wording instead of dropping the actor.
   def automation_actor_name
-    I18n.t('automation.system_name') if Current.executed_by.instance_of?(AutomationRule)
+    case Current.executed_by
+    when AutomationRule then I18n.t('automation.system_name')
+    when Flow then I18n.t('flows.system_name', name: Current.executed_by.name)
+    end
   end
 end

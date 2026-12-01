@@ -1,0 +1,19 @@
+allOf:
+- $ref: '#/components/schemas/flow_execution'
+- type: object
+  properties:
+    contact:
+      oneOf:
+      - type: 'null'
+      - type: object
+        properties:
+          id:
+            type: integer
+          name:
+            type:
+            - string
+            - 'null'
+    conversation_display_id:
+      type:
+      - integer
+      - 'null'

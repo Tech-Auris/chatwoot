@@ -56,6 +56,8 @@ tags:
     description: Manage automation rules
   - name: Help Center
     description: Manage help center
+  - name: Flows
+    description: Visual flows
   - name: Access Profiles
     description: Manage access profiles
 paths:

@@ -20,7 +20,8 @@ class AutomationRuleListener < BaseListener
   # contact enters or moves on a clinic pipeline. A stage condition checks where
   # the contact is, not where it just went, so each move only runs the rules
   # that watch the funnel that moved; a rule without a stage condition watches
-  # the Agendamento, as before.
+  # the Agendamento, as before. A move writes only funnel_stage_id, which
+  # dispatches no conversation_updated, so it also arms the inactivity waits.
   def funnel_updated(event)
     conversation = event.data[:conversation]
     cancel_scheduled_messages_off_stage(conversation.scheduled_messages)

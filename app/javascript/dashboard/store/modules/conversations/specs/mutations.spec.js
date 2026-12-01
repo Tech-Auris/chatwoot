@@ -2,6 +2,22 @@ import { mutations } from '../index';
 import types from '../../../mutation-types';
 
 describe('#mutations', () => {
+  describe('#UPDATE_CONVERSATION_FLOW_EXECUTION', () => {
+    it('patches the flow execution of the conversation', () => {
+      const state = { allConversations: [{ id: 1, flow_execution: null }] };
+      const flowExecution = {
+        id: 9,
+        flow_name: 'Triagem',
+        waiting_for: 'reply',
+      };
+      mutations[types.UPDATE_CONVERSATION_FLOW_EXECUTION](state, {
+        conversationId: 1,
+        flowExecution,
+      });
+      expect(state.allConversations[0].flow_execution).toEqual(flowExecution);
+    });
+  });
+
   describe('#UPDATE_MESSAGE_CALL_STATUS', () => {
     it('does nothing if conversation is not found', () => {
       const state = { allConversations: [] };

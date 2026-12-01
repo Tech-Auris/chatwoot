@@ -1,0 +1,18 @@
+tags:
+- Flows
+operationId: stop-flow-execution
+summary: Parar uma execução
+description: A IA da conversa continua desligada, porque quem parou vai atender. Quem vê a conversa pode parar.
+security:
+- userApiKey: []
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/flow_execution_row'
+  '401':
+    description: Token inválido ou papel sem permissão
+  '404':
+    description: Não encontrado

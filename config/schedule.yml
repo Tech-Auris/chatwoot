@@ -60,6 +60,30 @@ trigger_scheduled_messages_job:
   class: 'ScheduledMessages::TriggerScheduledMessagesJob'
   queue: scheduled_jobs
 
+# executed every minute: flow waits ("sem resposta", Espera) and stuck runs.
+flows_trigger_due_executions_job:
+  cron: '* * * * *'
+  class: 'Flows::TriggerDueExecutionsJob'
+  queue: scheduled_jobs
+
+# executed every 5 minutes: flows with the "Agendado" trigger.
+flows_scheduled_trigger_job:
+  cron: '*/5 * * * *'
+  class: 'Flows::ScheduledTriggerJob'
+  queue: scheduled_jobs
+
+# executed every 5 minutes: automations "Consulta em N horas".
+automation_appointment_upcoming_job:
+  cron: '*/5 * * * *'
+  class: 'AutomationRules::AppointmentUpcomingJob'
+  queue: scheduled_jobs
+
+# executed daily at 0330 UTC: flow history older than 90 days.
+flows_purge_events_job:
+  cron: '30 3 * * *'
+  class: 'Flows::PurgeEventsJob'
+  queue: purgable
+
 # executed hourly for scheduled jobs that do not need minute-level cadence
 trigger_hourly_scheduled_items_job:
   cron: '0 * * * *'

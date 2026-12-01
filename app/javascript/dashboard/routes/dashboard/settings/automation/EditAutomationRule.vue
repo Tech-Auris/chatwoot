@@ -50,7 +50,7 @@ const syncAutomationFromSelected = (source = props.selectedResponse) => {
 // automation still holds the previously selected rule (its execution_delay hydrates the form).
 const open = rule => {
   syncAutomationFromSelected(rule);
-  formRef.value?.open(rule?.execution_delay);
+  formRef.value?.open(rule?.execution_delay, rule?.event_name);
 };
 const close = () => formRef.value?.close();
 

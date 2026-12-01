@@ -1,0 +1,31 @@
+pt_BR:
+  flows:
+    system_name: 'Fluxo %{name}'
+    default_name: 'Fluxo %{number}'
+    copy_of: 'Cópia de %{name}'
+    menu:
+      footer: 'Responda com o número da opção.'
+    branch:
+      else: 'Senão'
+      default: 'Padrão (fora das faixas)'
+      open: 'Aberto'
+      closed: 'Fechado'
+    notes:
+      error: 'O fluxo "%{flow_name}" parou por um erro. Assuma esta conversa, por favor.'
+    errors:
+      stale: 'Este fluxo foi alterado por outra pessoa. Recarregue para continuar editando.'
+      archived: 'Um fluxo arquivado não roda. Desarquive para ativar.'
+      archive_first: 'Arquive o fluxo antes de excluir.'
+      assistant_no_key: 'Configure a OpenAI em Configurações → Integrações para usar o assistente.'
+    start_errors:
+      busy: 'Já existe outro fluxo em andamento nesta conversa.'
+      group: 'Fluxos nunca rodam em grupos do WhatsApp.'
+      not_published: 'Este fluxo ainda não tem versão publicada.'
+      deleted: 'Este fluxo foi excluído.'
+      archived: 'Este fluxo está arquivado.'
+      not_single_run: '"Executar agora" é para fluxos de uma execução só (Agendado ou Manual).'
+      not_test_contact: 'Este fluxo está em teste e só roda para contatos com a etiqueta de teste.'
+      flag_disabled: 'O construtor de fluxos não está ligado nesta conta.'
+      secretary_unavailable: 'O fluxo vai direto para a Secretária, que não pode atender esta conversa agora.'
+    migration:
+      actions_name: 'Ações'

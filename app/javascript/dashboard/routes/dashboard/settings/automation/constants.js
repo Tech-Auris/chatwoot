@@ -938,6 +938,30 @@ export const AUTOMATIONS = {
   },
 };
 
+// "Em fluxo": the conversation has an unfinished flow execution that is not waiting on the
+// Secretária. Only offered with the flow_builder flag (AutomationRuleForm filters it out).
+export const FLOW_ACTIVE_CONDITION = {
+  key: 'flow_active',
+  name: 'FLOW_ACTIVE',
+  inputType: 'search_select',
+  filterOperators: [{ value: 'equal_to', label: 'Equal to' }],
+};
+
+// Events and actions that only exist with the flow_builder flag.
+export const FLOW_BUILDER_EVENTS = ['appointment_upcoming'];
+export const FLOW_BUILDER_ACTIONS = ['start_flow'];
+
+// "Consulta em N horas" runs once per appointment, N hours before it. The lead time is kept in
+// `execution_delay` (minutes), but the rule is instant: it is not a wait after an event.
+export const APPOINTMENT_UPCOMING_EVENT = 'appointment_upcoming';
+export const DEFAULT_APPOINTMENT_LEAD_HOURS = 24;
+export const MIN_APPOINTMENT_LEAD_HOURS = 1;
+export const MAX_APPOINTMENT_LEAD_HOURS = 720;
+
+Object.values(AUTOMATIONS).forEach(automationType => {
+  automationType.conditions.push(FLOW_ACTIVE_CONDITION);
+});
+
 // `funnel_updated` fires when a conversation moves between funnel stages.
 // It shares the same condition + action set as `conversation_updated`
 // because the same shape of match / act rules apply — the only
@@ -951,6 +975,11 @@ AUTOMATIONS.funnel_updated = {
 // conditions and actions. A copy, not the same object: the custom attributes reach it through
 // `CUSTOM_ATTRIBUTE_EVENTS`.
 AUTOMATIONS.message_edited = structuredClone(AUTOMATIONS.message_created);
+
+// The appointment's conversation is matched like any updated conversation.
+AUTOMATIONS.appointment_upcoming = structuredClone(
+  AUTOMATIONS.conversation_updated
+);
 
 export const AUTOMATION_RULE_EVENTS = [
   {
@@ -980,6 +1009,10 @@ export const AUTOMATION_RULE_EVENTS = [
   {
     key: 'funnel_updated',
     value: 'FUNNEL_UPDATED',
+  },
+  {
+    key: 'appointment_upcoming',
+    value: 'APPOINTMENT_UPCOMING',
   },
 ];
 
@@ -1121,6 +1154,11 @@ export const AUTOMATION_ACTION_TYPES = [
     key: 'remove_custom_attribute',
     label: 'REMOVE_CUSTOM_ATTRIBUTE',
     inputType: 'multi_select',
+  },
+  {
+    key: 'start_flow',
+    label: 'START_FLOW',
+    inputType: 'search_select',
   },
 ];
 

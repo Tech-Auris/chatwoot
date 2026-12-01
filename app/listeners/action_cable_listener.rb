@@ -191,6 +191,13 @@ class ActionCableListener < BaseListener # rubocop:disable Metrics/ClassLength
     broadcast(account, tokens, CONVERSATION_STATUS_CHANGED, conversation.push_event_data)
   end
 
+  def flow_execution_updated(event)
+    conversation, account = extract_conversation_and_account(event)
+    tokens = user_tokens(account, conversation.inbox.members)
+    payload = { id: conversation.id, display_id: conversation.display_id, flow_execution: conversation.active_flow_execution&.push_data }
+    broadcast(account, tokens, FLOW_EXECUTION_UPDATED, payload)
+  end
+
   def conversation_updated(event)
     conversation, account = extract_conversation_and_account(event)
     tokens = user_tokens(account, conversation.inbox.members, conversation) + contact_inbox_tokens(conversation.contact_inbox)

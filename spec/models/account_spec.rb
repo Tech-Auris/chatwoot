@@ -232,7 +232,7 @@ RSpec.describe Account do
 
     it 'configures the account feature flag extension column' do
       expect(described_class.flag_columns).to include('feature_flags', 'feature_flags_ext_1')
-      expect(described_class.flag_mapping['feature_flags_ext_1']).to eq(feature_delayed_automations: 1)
+      expect(described_class.flag_mapping['feature_flags_ext_1']).to eq(feature_delayed_automations: 1, feature_flow_builder: 2)
     end
 
     it 'keeps existing feature flags on the original column' do

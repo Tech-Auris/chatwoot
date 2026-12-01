@@ -1,28 +1,15 @@
 <script setup>
-import { ref, computed, h, shallowRef, useTemplateRef, watch } from 'vue';
+import { ref, computed, nextTick, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAccount } from 'dashboard/composables/useAccount';
-import { useMapGetter } from 'dashboard/composables/store';
-import { useOperators } from 'dashboard/components-next/filter/operators';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
-import {
-  generateAutomationPayload,
-  getAttributes,
-  offersLossReasonCondition,
-} from 'dashboard/helper/automationHelper';
+import { generateAutomationPayload } from 'dashboard/helper/automationHelper';
 import { provideDropdownTeleport } from 'dashboard/components-next/dropdown-menu/base/provider';
 import { isEmptyValue, validateAutomation } from 'dashboard/helper/validations';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
-import { DURATION_UNITS } from 'dashboard/components-next/input/constants';
-import {
-  AUTOMATION_RULE_EVENTS,
-  AUTOMATION_ACTION_TYPES,
-  DEFAULT_DELAY_MINUTES,
-} from './constants';
-import AutomationRunTypeSelector from './components/AutomationRunTypeSelector.vue';
-import AutomationWaitCondition from './components/AutomationWaitCondition.vue';
-import AutomationInstantTrigger from './components/AutomationInstantTrigger.vue';
+import { AUTOMATION_ACTION_TYPES, FLOW_BUILDER_ACTIONS } from './constants';
+import AutomationTriggerSection from './components/AutomationTriggerSection.vue';
 import AutomationActions from './components/AutomationActions.vue';
 
 const props = defineProps({
@@ -72,125 +59,20 @@ const props = defineProps({
 const emit = defineEmits(['save']);
 const automation = defineModel('automation', { type: Object, default: null });
 
-const INPUT_TYPE_MAP = {
-  multi_select: 'multiSelect',
-  search_select: 'searchSelect',
-  plain_text: 'plainText',
-  comma_separated_plain_text: 'plainText',
-  date: 'date',
-  funnel_stage: 'funnelStage',
-};
-
 const { t } = useI18n();
 const { isCloudFeatureEnabled } = useAccount();
-const { operators } = useOperators();
 
 provideDropdownTeleport();
 
 const panelRef = ref(null);
-const instantTriggerRef = useTemplateRef('instantTriggerRef');
-const waitConditionRef = useTemplateRef('waitConditionRef');
+const triggerSectionRef = useTemplateRef('triggerSectionRef');
 const errors = ref({});
 
 const isEditMode = computed(() => props.mode === 'edit');
 
-const allowsDelayedExecution = computed(() =>
-  isCloudFeatureEnabled(FEATURE_FLAGS.DELAYED_AUTOMATIONS)
+const isFlowBuilderEnabled = computed(() =>
+  isCloudFeatureEnabled(FEATURE_FLAGS.FLOW_BUILDER)
 );
-
-// The wait lives here rather than in the wait section so that switching between the two run
-// types doesn't discard a duration the user already typed in.
-const isDelayed = ref(false);
-const isSavedWait = ref(false);
-const delayMinutes = ref(DEFAULT_DELAY_MINUTES);
-const delayUnit = ref(DURATION_UNITS.HOURS);
-const instantTriggerDraft = shallowRef(null);
-const waitTriggerDraft = shallowRef(null);
-const isSyncingDelayState = ref(false);
-// Bumped on every open() so the wait section remounts and re-reads the rule it is given.
-const waitSectionKey = ref(0);
-
-const executionDelayInvalid = computed(
-  () => isDelayed.value && !Number.isFinite(delayMinutes.value)
-);
-
-const statusOptions = computed(() =>
-  (props.getConditionDropdownValues('status') || [])
-    .filter(option => option.id !== 'all')
-    .map(option => ({ value: option.id, label: option.name }))
-);
-
-const inboxOptions = computed(
-  () => props.getConditionDropdownValues('inbox_id') || []
-);
-
-const cloneConditions = conditions => JSON.parse(JSON.stringify(conditions));
-
-const captureTriggerDraft = () => {
-  if (!automation.value) return null;
-
-  return {
-    eventName: automation.value.event_name,
-    delayTrigger: automation.value.execution_delay_trigger,
-    conditions: cloneConditions(automation.value.conditions),
-  };
-};
-
-const restoreTriggerDraft = draft => {
-  if (!automation.value || !draft) return;
-
-  automation.value.event_name = draft.eventName;
-  automation.value.execution_delay_trigger = draft.delayTrigger;
-  automation.value.conditions = cloneConditions(draft.conditions);
-};
-
-// Show the wait in the largest whole unit (240 min → 4 hours). The delay is passed in by open()
-// rather than read from `automation`, whose model prop only settles a tick later.
-const syncDelayState = executionDelay => {
-  isSyncingDelayState.value = true;
-  isDelayed.value = Boolean(executionDelay);
-  isSyncingDelayState.value = false;
-  isSavedWait.value = isEditMode.value && Boolean(executionDelay);
-  const minutes = executionDelay || DEFAULT_DELAY_MINUTES;
-  if (minutes % 1440 === 0) delayUnit.value = DURATION_UNITS.DAYS;
-  else if (minutes % 60 === 0) delayUnit.value = DURATION_UNITS.HOURS;
-  else delayUnit.value = DURATION_UNITS.MINUTES;
-  delayMinutes.value = minutes;
-  waitSectionKey.value += 1;
-
-  // Drafts are captured when the run type actually changes, so they start empty: seeding them
-  // here would read `automation` before its model prop settles and keep the previous rule.
-  instantTriggerDraft.value = null;
-  waitTriggerDraft.value = null;
-};
-
-watch(
-  isDelayed,
-  (nextIsDelayed, previousIsDelayed) => {
-    if (isSyncingDelayState.value) return;
-
-    const currentDraft = captureTriggerDraft();
-    if (previousIsDelayed) waitTriggerDraft.value = currentDraft;
-    else instantTriggerDraft.value = currentDraft;
-
-    const nextDraft = nextIsDelayed
-      ? waitTriggerDraft.value
-      : instantTriggerDraft.value;
-    restoreTriggerDraft(nextDraft);
-    // A restored in-form wait draft must hydrate like a saved wait instead of being reset on mount.
-    isSavedWait.value = nextIsDelayed && Boolean(nextDraft);
-  },
-  { flush: 'sync' }
-);
-
-watch([isDelayed, delayMinutes], () => {
-  if (!automation.value || !allowsDelayedExecution.value) return;
-  automation.value.execution_delay = isDelayed.value
-    ? delayMinutes.value
-    : null;
-  // The trigger describes how a wait is anchored, so an instant rule carries none.
-  if (!isDelayed.value) automation.value.execution_delay_trigger = null;
-});
 
 const titleKey = computed(() =>
   isEditMode.value ? 'AUTOMATION.EDIT.TITLE' : 'AUTOMATION.ADD.TITLE'
@@ -204,85 +86,6 @@ const submitKey = computed(() =>
   isEditMode.value ? 'AUTOMATION.EDIT.SUBMIT' : 'AUTOMATION.ADD.SUBMIT'
 );
 
-const getTranslatedAttributes = (type, event) => {
-  return getAttributes(type, event).map(attribute => {
-    const skipTranslation =
-      attribute.customAttributeType ||
-      ['contact_custom_attribute', 'conversation_custom_attribute'].includes(
-        attribute.key
-      );
-    return {
-      ...attribute,
-      name: skipTranslation
-        ? attribute.name
-        : t(`AUTOMATION.ATTRIBUTES.${attribute.name}`),
-    };
-  });
-};
-
-const eventName = computed(() => automation.value?.event_name);
-
-const funnelStages = useMapGetter('funnelStages/getFunnelStages');
-
-// The loss reason only means something on a lost conversation, so it is
-// offered once a condition picks a stage that asks for one (Perdido) — and
-// kept for a rule that already uses it.
-const offersLossReason = computed(() =>
-  offersLossReasonCondition(automation.value?.conditions, funnelStages.value)
-);
-
-const filterTypes = computed(() => {
-  const event = eventName.value;
-  if (!event || !props.automationTypes[event]) return [];
-
-  const attributes = getTranslatedAttributes(
-    props.automationTypes,
-    event
-  ).filter(attr => attr.key !== 'loss_reason_id' || offersLossReason.value);
-
-  return attributes.map(attr => {
-    if (attr.disabled) {
-      return { value: attr.key, label: attr.name, disabled: true };
-    }
-
-    const mappedInputType = INPUT_TYPE_MAP[attr.inputType] || 'plainText';
-    const options = props.getConditionDropdownValues(attr.key) || [];
-
-    const filterOperators = (attr.filterOperators || []).map(op => {
-      const enriched = operators.value[op.value];
-      if (enriched) return enriched;
-      return {
-        value: op.value,
-        label: t(`FILTER.OPERATOR_LABELS.${op.value}`),
-        hasInput: true,
-        inputOverride: null,
-        icon: h('span', { class: 'i-ph-equals-bold !text-n-blue-11' }),
-      };
-    });
-
-    return {
-      attributeKey: attr.key,
-      value: attr.key,
-      attributeName: attr.name,
-      label: attr.name,
-      inputType: mappedInputType,
-      // Automations keep the funnel stage in an array.
-      multiple: mappedInputType === 'funnelStage',
-      options,
-      filterOperators,
-      dataType: 'text',
-      attributeModel: attr.customAttributeType || 'standard',
-    };
-  });
-});
-
-const automationRuleEvents = computed(() =>
-  AUTOMATION_RULE_EVENTS.map(event => ({
-    ...event,
-    value: t(`AUTOMATION.EVENTS.${event.value}`),
-  }))
-);
-
 const hasAutomationMutated = computed(() => {
   return Boolean(
     !isEmptyValue(automation.value?.conditions[0]?.values) ||
@@ -291,9 +94,11 @@ const hasAutomationMutated = computed(() => {
 });
 
 const automationActionTypes = computed(() => {
-  const actionTypes = isCloudFeatureEnabled('sla')
-    ? AUTOMATION_ACTION_TYPES
-    : AUTOMATION_ACTION_TYPES.filter(({ key }) => key !== 'add_sla');
+  const actionTypes = AUTOMATION_ACTION_TYPES.filter(
+    ({ key }) =>
+      (key !== 'add_sla' || isCloudFeatureEnabled('sla')) &&
+      (!FLOW_BUILDER_ACTIONS.includes(key) || isFlowBuilderEnabled.value)
+  );
 
   return actionTypes.map(action => ({
     ...action,
@@ -311,32 +116,18 @@ watch(
   { deep: true }
 );
 
-const isConditionsValid = () =>
-  (isDelayed.value ? waitConditionRef : instantTriggerRef).value?.validate() ??
-  true;
-
 const resetValidation = () => {
   errors.value = {};
-  instantTriggerRef.value?.resetValidation();
-  waitConditionRef.value?.resetValidation();
+  triggerSectionRef.value?.resetValidation();
 };
 
-const syncCustomAttributeTypes = () => {
-  automation.value.conditions.forEach(condition => {
-    const filterType = filterTypes.value.find(
-      ft => ft.attributeKey === condition.attribute_key
-    );
-    condition.custom_attribute_type =
-      filterType?.attributeModel === 'standard'
-        ? ''
-        : filterType?.attributeModel || '';
-  });
-};
-
-const open = (executionDelay = null) => {
+// The trigger section mounts with the rule (`v-if="automation"`), so it opens a tick later, once
+// the rule given to the form has reached it.
+const open = async (executionDelay = null, event = null) => {
   resetValidation();
-  syncDelayState(executionDelay);
   panelRef.value?.open();
+  await nextTick();
+  triggerSectionRef.value?.open(executionDelay, event);
 };
 
 const close = () => {
@@ -345,19 +136,14 @@ const close = () => {
 };
 
 const emitSaveAutomation = () => {
-  syncCustomAttributeTypes();
-  const conditionsValid = isConditionsValid();
-  errors.value = validateAutomation(automation.value);
-  if (allowsDelayedExecution.value && executionDelayInvalid.value) {
-    errors.value.execution_delay = true;
-  }
+  triggerSectionRef.value.syncCustomAttributeTypes();
+  const { conditionsValid, errors: triggerErrors } =
+    triggerSectionRef.value.validate();
+  errors.value = { ...validateAutomation(automation.value), ...triggerErrors };
   if (Object.keys(errors.value).length === 0 && conditionsValid) {
-    const payload = generateAutomationPayload(automation.value);
-    // The API rejects the param when the feature is off; existing values are kept server-side.
-    if (!allowsDelayedExecution.value) {
-      delete payload.execution_delay;
-      delete payload.execution_delay_trigger;
-    }
+    const payload = triggerSectionRef.value.applyDelay(
+      generateAutomationPayload(automation.value)
+    );
     emit('save', payload, props.mode);
   }
 };
@@ -388,38 +174,17 @@ defineExpose({ open, close });
           :placeholder="$t('AUTOMATION.ADD.FORM.DESC.PLACEHOLDER')"
         />
       </div>
-      <AutomationRunTypeSelector
-        v-if="allowsDelayedExecution"
-        v-model="isDelayed"
-      />
-      <AutomationWaitCondition
-        v-if="isDelayed"
-        :key="waitSectionKey"
-        ref="waitConditionRef"
-        v-model:event-name="automation.event_name"
-        v-model:conditions="automation.conditions"
-        v-model:delay-trigger="automation.execution_delay_trigger"
-        v-model:delay="delayMinutes"
-        v-model:unit="delayUnit"
-        :status-options="statusOptions"
-        :inbox-options="inboxOptions"
-        :filter-types="filterTypes"
-        :remove-filter="removeFilter"
-        :is-saved-wait="isSavedWait"
-        :has-error="Boolean(errors.execution_delay)"
-      />
-      <AutomationInstantTrigger
-        v-else
-        ref="instantTriggerRef"
-        v-model:event-name="automation.event_name"
-        v-model:conditions="automation.conditions"
-        :events="automationRuleEvents"
-        :filter-types="filterTypes"
-        :errors="errors"
-        :show-reset-message="!isEditMode && hasAutomationMutated"
+      <AutomationTriggerSection
+        ref="triggerSectionRef"
+        v-model:automation="automation"
+        :automation-types="automationTypes"
+        :get-condition-dropdown-values="getConditionDropdownValues"
         :append-new-condition="appendNewCondition"
         :remove-filter="removeFilter"
         :on-event-change="onEventChange"
+        :is-edit-mode="isEditMode"
+        :show-reset-message="!isEditMode && hasAutomationMutated"
+        :errors="errors"
       />
       <AutomationActions
         v-model="automation.actions"

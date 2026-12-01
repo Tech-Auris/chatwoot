@@ -57,6 +57,18 @@ class AutomationRules::ActionService < ActionService
     Messages::MessageBuilder.new(nil, @conversation, params).perform
   end
 
+  # "Iniciar fluxo". The hidden rule of a flow's "Evento" trigger (Flows::TriggerRuleSync) starts its
+  # own flow through here too, as the flow's trigger.
+  def start_flow(flow_ids)
+    return unless @account.feature_flow_builder?
+
+    flow = @account.flows.live.find_by(id: Array(flow_ids).first)
+    return if flow.nil?
+
+    started_by = @rule.flow_id == flow.id ? :trigger : :automation
+    Flows::StartService.new(flow: flow, conversation: @conversation, started_by: started_by, inline: true).perform
+  end
+
   def send_webhook_event(webhook_url)
     payload = @conversation.webhook_data.merge(event: "automation_event.#{@rule.event_name}")
     WebhookJob.perform_later(webhook_url[0], payload)

@@ -6,7 +6,7 @@ class Api::V1::Accounts::AutomationRulesController < Api::V1::Accounts::BaseCont
   before_action :ensure_execution_delay_allowed, only: [:create, :update]
 
   def index
-    @automation_rules = Current.account.automation_rules
+    @automation_rules = Current.account.automation_rules.standalone
   end
 
   def show; end
@@ -47,7 +47,7 @@ class Api::V1::Accounts::AutomationRulesController < Api::V1::Accounts::BaseCont
   end
 
   def clone
-    automation_rule = Current.account.automation_rules.find_by(id: params[:automation_rule_id])
+    automation_rule = Current.account.automation_rules.standalone.find_by(id: params[:automation_rule_id])
     # Dropping the delay here would clone a paused wait into a rule that fires instantly on the
     # next matching event, so refuse rather than rewrite what the rule means.
     return render_delayed_automations_error if automation_rule.execution_delay.present? && !delayed_automations_enabled?
@@ -72,6 +72,7 @@ class Api::V1::Accounts::AutomationRulesController < Api::V1::Accounts::BaseCont
   def ensure_execution_delay_allowed
     return if delayed_automations_enabled?
     return if params[:execution_delay].blank?
+    return if (params[:event_name] || @automation_rule&.event_name) == AutomationRule::APPOINTMENT_UPCOMING_EVENT
 
     render_delayed_automations_error
   end
@@ -85,6 +86,6 @@ class Api::V1::Accounts::AutomationRulesController < Api::V1::Accounts::BaseCont
   end
 
   def fetch_automation_rule
-    @automation_rule = Current.account.automation_rules.find_by(id: params[:id])
+    @automation_rule = Current.account.automation_rules.standalone.find_by(id: params[:id])
   end
 end

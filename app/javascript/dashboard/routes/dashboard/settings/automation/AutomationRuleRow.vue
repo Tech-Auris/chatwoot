@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { messageStamp } from 'shared/helpers/timeHelper';
-import { formatDelay } from 'dashboard/helper/automationHelper';
+import { formatDelay, isDelayedRule } from 'dashboard/helper/automationHelper';
 import Button from 'dashboard/components-next/button/Button.vue';
 import ToggleSwitch from 'dashboard/components-next/switch/Switch.vue';
 import { BaseTableRow, BaseTableCell } from 'dashboard/components-next/table';
@@ -49,9 +49,13 @@ const automationActive = computed({
             class="text-xs px-1.5 py-0.5 rounded-md bg-n-alpha-2 text-n-slate-11 whitespace-nowrap flex-shrink-0"
           >
             {{
-              $t('AUTOMATION.LIST.DELAY_BADGE', {
-                delay: formatDelay(automation.execution_delay),
-              })
+              isDelayedRule(automation)
+                ? $t('AUTOMATION.LIST.DELAY_BADGE', {
+                    delay: formatDelay(automation.execution_delay),
+                  })
+                : $t('AUTOMATION.LIST.APPOINTMENT_BADGE', {
+                    hours: automation.execution_delay / 60,
+                  })
             }}
           </span>
           <div class="w-px h-3 rounded-lg bg-n-weak flex-shrink-0" />

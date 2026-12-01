@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, onBeforeMount } from 'vue';
+import { computed, inject, ref, onBeforeMount } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useStore } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
@@ -34,6 +34,10 @@ const MAX_DELAY_MINUTES = 999 * 24 * 60; // 999 days
 
 const { t } = useI18n();
 const store = useStore();
+// The flow builder keeps the files on the flow and provides its own upload (resolves to the blob id).
+const uploadAttachment = inject('automationUploadAttachment', file =>
+  store.dispatch('automations/uploadAttachment', file)
+);
 
 const normalizedParams = computed(() => {
   const value = props.modelValue;
@@ -139,7 +143,7 @@ const onFileUpload = async file => {
 
   attachmentState.value = 'uploading';
   try {
-    const id = await store.dispatch('automations/uploadAttachment', file.file);
+    const id = await uploadAttachment(file.file);
     updateParams({ blob_id: id });
     attachmentState.value = 'uploaded';
     attachmentFileName.value = file.file.name;

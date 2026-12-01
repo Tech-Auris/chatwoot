@@ -98,7 +98,8 @@
         "DELAYED": "Executam após espera"
       },
       "DELAY_BADGE": "Executa após {delay}",
-      "DELAY_DISABLED_BANNER": "As automações com espera estão desligadas nesta conta. As regras com espera abaixo ficam pausadas até que sejam religadas."
+      "DELAY_DISABLED_BANNER": "As automações com espera estão desligadas nesta conta. As regras com espera abaixo ficam pausadas até que sejam religadas.",
+      "APPOINTMENT_BADGE": "{hours}h antes da consulta"
     },
     "DELETE": {
       "TITLE": "Excluir regra de automação",
@@ -204,7 +205,8 @@
       "MESSAGE_EDITED": "Mensagem Editada",
       "CONVERSATION_RESOLVED": "Conversa Resolvida",
       "CONVERSATION_OPENED": "Conversa Aberta",
-      "FUNNEL_UPDATED": "Funil Atualizado"
+      "FUNNEL_UPDATED": "Funil Atualizado",
+      "APPOINTMENT_UPCOMING": "Consulta em N horas"
     },
     "ACTIONS": {
       "ASSIGN_AGENT": "Atribuir ao Agente",
@@ -232,7 +234,8 @@
       "ASSIGN_ORIGEM": "Atribuir Origem do lead",
       "MOVE_TO_FUNNEL_STAGE": "Mover no funil para",
       "TRIGGER_CONVERSION_EVENT": "Disparar evento de conversão",
-      "REMOVE_CUSTOM_ATTRIBUTE": "Remover atributo personalizado"
+      "REMOVE_CUSTOM_ATTRIBUTE": "Remover atributo personalizado",
+      "START_FLOW": "Iniciar fluxo"
     },
     "MESSAGE_TYPES": {
       "INCOMING": "Mensagem Recebida",
@@ -273,11 +276,22 @@
       "AI_ENABLED": "Status da IA",
       "FUNNEL_STAGE": "Etapa do funil",
       "ORIGEM": "Origem do lead",
-      "LOSS_REASON": "Motivo da perda"
+      "LOSS_REASON": "Motivo da perda",
+      "FLOW_ACTIVE": "Em fluxo"
     },
     "AI_STATUS_TYPES": {
       "ENABLED": "IA Ativada",
       "DISABLED": "IA Desativada"
+    },
+    "FLOW_ACTIVE_TYPES": {
+      "YES": "Sim",
+      "NO": "Não"
+    },
+    "APPOINTMENT_UPCOMING": {
+      "HOURS_LABEL": "Horas antes da consulta",
+      "HOURS_HELP": "Roda uma vez por consulta, essa quantidade de horas antes do horário marcado (de 1 a 720).",
+      "HOURS_ERROR": "Informe um número inteiro de horas entre 1 e 720",
+      "DUPLICATE_REMINDER_HINT": "Se o n8n já envia o lembrete_24h nesta conta, ativar esta automação manda dois lembretes."
     }
   }
 }

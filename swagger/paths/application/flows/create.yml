@@ -1,0 +1,35 @@
+tags:
+- Flows
+operationId: create-flow
+summary: Criar fluxo
+description: Cria um fluxo em rascunho, vazio ou a partir de um modelo. Só Administrador e Gerente, em contas com o Flow builder
+  ligado.
+security:
+- userApiKey: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          name:
+            type: string
+          description:
+            type: string
+          folder_id:
+            type: integer
+          template:
+            type: string
+            description: Chave de um modelo de `/flows/templates`.
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/flow'
+  '401':
+    description: Token inválido ou papel sem permissão
+  '403':
+    description: Flow builder não está ligado na conta

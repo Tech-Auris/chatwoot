@@ -580,7 +580,25 @@ class Message < ApplicationRecord
     Current.executed_by = sender if conversation.inbox.api? && reopened_by_contact?
     conversation.hand_reopen_to_ai unless private?
     conversation.open!
+    @reopened_conversation = true
   end
+
+  public
+
+  # This message reopened a resolved conversation (read by the flow trigger "contato inicia atendimento").
+  def reopened_conversation?
+    @reopened_conversation.present?
+  end
+
+  def sent_by_flow?
+    content_attributes['flow_execution_id'].present?
+  end
+
+  def human_reply?
+    human_response?
+  end
+
+  private
 
   def reopened_by_contact?
     incoming? && !private? && Current.user.class != sender.class && sender.instance_of?(Contact)

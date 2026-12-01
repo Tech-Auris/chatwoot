@@ -57,6 +57,7 @@ import sidebarSortPreferences from './modules/sidebarSortPreferences';
 import summaryReports from './modules/summaryReports';
 import teamMembers from './modules/teamMembers';
 import teams from './modules/teams';
+import flows from './modules/flows';
 import funnelStages from './modules/funnelStages';
 import pipelines from './modules/pipelines';
 import lossReasons from './modules/lossReasons';
@@ -138,6 +139,7 @@ export default createStore({
     summaryReports,
     teamMembers,
     teams,
+    flows,
     funnelStages,
     pipelines,
     lossReasons,
