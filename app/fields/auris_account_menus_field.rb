@@ -16,7 +16,7 @@ class AurisAccountMenusField < Administrate::Field::Base
     campaigns_sms_menu_enabled: 'Campanhas / SMS',
     settings_macros_menu_enabled: 'Configurações / Macros',
     virtual_clinic_enabled: 'Clínica virtual',
-    erp_menu_enabled: 'ERP (Agenda)'
+    management_menu_enabled: 'Gestão (Agenda)'
   }.freeze
 
   def options

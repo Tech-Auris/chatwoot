@@ -260,11 +260,11 @@ RSpec.describe 'Super Admin accounts API', type: :request do
       expect(account.reload.virtual_clinic_enabled).to be(true)
     end
 
-    it 'releases the ERP menu for the account' do
+    it 'releases the Gestão menu for the account' do
       put "/super_admin/accounts/#{account.id}",
-          params: { account: { name: account.name }, auris_menus: { erp_menu_enabled: '1' } }
+          params: { account: { name: account.name }, auris_menus: { management_menu_enabled: '1' } }
 
-      expect(account.reload.erp_menu_enabled).to be(true)
+      expect(account.reload.management_menu_enabled).to be(true)
     end
   end
 

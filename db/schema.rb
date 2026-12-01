@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_29_120000) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_29_180000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -170,7 +170,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_29_120000) do
     t.datetime "mcp_enabled_at"
     t.bigint "mcp_enabled_by_id"
     t.boolean "virtual_clinic_enabled", default: false, null: false
-    t.boolean "erp_menu_enabled", default: false, null: false
+    t.boolean "management_menu_enabled", default: false, null: false
     t.string "name_owner"
     t.string "phone_contact"
     t.string "email_contact"
