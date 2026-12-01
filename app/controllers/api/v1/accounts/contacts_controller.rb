@@ -21,6 +21,9 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController 
   before_action :fetch_contact, only: [:show, :update, :destroy, :avatar, :contactable_inboxes, :destroy_custom_attributes, :sync_group,
                                        :marketing_opt_out, :ai_status]
   before_action :set_include_contact_inboxes, only: [:index, :active, :search, :filter, :show, :update]
+  before_action :ensure_pii_untouched, only: [:create, :update, :avatar, :destroy_custom_attributes]
+
+  PII_FIELDS = %w[name avatar avatar_url phone_number email identifier].freeze
 
   def index
     @contacts = fetch_contacts(resolved_contacts)
@@ -30,10 +33,14 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController 
   def search
     render json: { error: 'Specify search string with parameter q' }, status: :unprocessable_entity if params[:q].blank? && return
 
-    contacts = Current.account.contacts.where(
-      'name ILIKE :search OR email ILIKE :search OR phone_number ILIKE :search OR contacts.identifier LIKE :search',
-      search: "%#{params[:q].strip}%"
-    )
+    contacts = if contact_pii_restricted?
+                 Current.account.contacts.where(*Contacts::PiiSearch.condition(params[:q]))
+               else
+                 Current.account.contacts.where(
+                   'name ILIKE :search OR email ILIKE :search OR phone_number ILIKE :search OR contacts.identifier LIKE :search',
+                   search: "%#{params[:q].strip}%"
+                 )
+               end
     @contacts = fetch_contacts_with_has_more(contacts)
   end
 
@@ -280,6 +287,24 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController 
 
   def process_avatar_from_url
     ::Avatar::AvatarFromUrlJob.perform_later(@contact, params[:avatar_url]) if params[:avatar_url].present?
+  end
+
+  # The restricted user only sees the masked name, photo, phone, e-mail and sensitive attributes, so
+  # saving them back would write the masked value over the real one.
+  def ensure_pii_untouched
+    return unless contact_pii_restricted?
+    return unless action_name == 'avatar' || params.keys.intersect?(PII_FIELDS) || custom_attribute_keys.intersect?(sensitive_attribute_keys)
+
+    render json: { error: I18n.t('errors.contacts.pii_protected') }, status: :forbidden
+  end
+
+  def custom_attribute_keys
+    attributes = params[:custom_attributes]
+    attributes.respond_to?(:keys) ? attributes.keys : Array(attributes).map(&:to_s)
+  end
+
+  def sensitive_attribute_keys
+    Current.account.custom_attribute_definitions.where(sensitive: true).pluck(:attribute_key)
   end
 
   def render_error(error, error_status)

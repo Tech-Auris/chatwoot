@@ -7,6 +7,7 @@ import {
 } from 'shared/helpers/CustomErrors';
 import { dynamicTime } from 'shared/helpers/timeHelper';
 import { useAdmin } from 'dashboard/composables/useAdmin';
+import { usePolicy } from 'dashboard/composables/usePolicy';
 import ContactInfoRow from './ContactInfoRow.vue';
 import Avatar from 'next/avatar/Avatar.vue';
 import SocialIcons from './SocialIcons.vue';
@@ -54,8 +55,10 @@ export default {
   emits: ['panelClose'],
   setup() {
     const { isAdmin } = useAdmin();
+    const { checkFeatureAccess } = usePolicy();
     return {
       isAdmin,
+      canViewPii: checkFeatureAccess('contacts.view_pii'),
     };
   },
   data() {
@@ -135,6 +138,7 @@ export default {
       }
     },
     startEditingName() {
+      if (!this.canViewPii) return;
       this.editName = this.contact.name || '';
       this.isEditingName = true;
       this.$nextTick(() => {
@@ -200,10 +204,18 @@ export default {
           :name="contact.name"
           :status="contact.availability_status"
           :size="48"
+          :class="{ 'blur-[2px]': !canViewPii }"
           hide-offline-status
           rounded-full
         />
       </div>
+      <p
+        v-if="!canViewPii"
+        class="flex items-center gap-1.5 mb-0 text-xs text-n-slate-11"
+      >
+        <span class="i-lucide-shield-check text-sm" />
+        {{ $t('CONTACT_PANEL.PROTECTED_NOTICE') }}
+      </p>
 
       <div class="flex flex-col items-start gap-1.5 min-w-0 w-full">
         <div v-if="showAvatar" class="flex items-center w-full min-w-0 gap-3">
@@ -219,14 +231,22 @@ export default {
           />
           <h3
             v-else
-            class="group/name flex-shrink max-w-full min-w-0 my-0 text-base capitalize break-words text-n-slate-12 cursor-pointer hover:text-n-slate-12/80"
-            :title="$t('CONTACT_PANEL.CLICK_TO_EDIT')"
+            class="group/name flex-shrink max-w-full min-w-0 my-0 text-base capitalize break-words text-n-slate-12"
+            :class="{ 'cursor-pointer hover:text-n-slate-12/80': canViewPii }"
+            :title="canViewPii ? $t('CONTACT_PANEL.CLICK_TO_EDIT') : ''"
             @click="startEditingName"
           >
             {{ contact.name }}
             <span
+              v-if="canViewPii"
               class="i-lucide-pencil text-xs text-n-slate-10 opacity-0 group-hover/name:opacity-100 transition-opacity ml-1 align-middle"
             />
+            <span
+              v-else
+              class="px-1.5 ml-1 text-xs normal-case rounded-md bg-n-alpha-2 text-n-slate-11 align-middle"
+            >
+              {{ $t('CONTACT_PANEL.PROTECTED') }}
+            </span>
           </h3>
           <div class="flex flex-row items-center gap-2">
             <span
@@ -254,23 +274,29 @@ export default {
         </p>
         <div class="flex flex-col items-start w-full gap-2">
           <ContactInfoRow
-            :href="contact.email ? `mailto:${contact.email}` : ''"
+            :href="contact.email && canViewPii ? `mailto:${contact.email}` : ''"
             :value="contact.email"
             icon="mail"
             emoji="✉️"
             :title="$t('CONTACT_PANEL.EMAIL_ADDRESS')"
-            show-copy
-            editable
+            :show-copy="canViewPii"
+            :editable="canViewPii"
+            :is-protected="!canViewPii"
             @update="value => onFieldUpdate('email', value)"
           />
           <ContactInfoRow
-            :href="contact.phone_number ? `tel:${contact.phone_number}` : ''"
+            :href="
+              contact.phone_number && canViewPii
+                ? `tel:${contact.phone_number}`
+                : ''
+            "
             :value="contact.phone_number"
             icon="call"
             emoji="📞"
             :title="$t('CONTACT_PANEL.PHONE_NUMBER')"
-            show-copy
-            editable
+            :show-copy="canViewPii"
+            :editable="canViewPii"
+            :is-protected="!canViewPii"
             @update="value => onFieldUpdate('phone_number', value)"
           />
           <ContactInfoRow
@@ -279,6 +305,7 @@ export default {
             icon="contact-identify"
             emoji="🪪"
             :title="$t('CONTACT_PANEL.IDENTIFIER')"
+            :is-protected="!canViewPii"
           />
           <ContactInfoRow
             :value="additionalAttributes.company_name"
@@ -338,6 +365,7 @@ export default {
           faded
         />
         <NextButton
+          v-if="canViewPii"
           v-tooltip.top-end="$t('EDIT_CONTACT.BUTTON_LABEL')"
           icon="i-ph-pencil-simple"
           slate
@@ -345,7 +373,7 @@ export default {
           sm
           @click="toggleEditModal"
         />
-        <ContactMergeModal :primary-contact="contact">
+        <ContactMergeModal v-if="canViewPii" :primary-contact="contact">
           <template #trigger>
             <NextButton
               v-tooltip.top-end="$t('CONTACT_PANEL.MERGE_CONTACT')"

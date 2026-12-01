@@ -33,8 +33,7 @@ class SearchService
   def filter_conversations
     conversations_query = current_account.conversations.where(inbox_id: accessable_inbox_ids)
                                          .joins('INNER JOIN contacts ON conversations.contact_id = contacts.id')
-                                         .where("cast(conversations.display_id as text) ILIKE :search OR contacts.name ILIKE :search OR contacts.email
-                            ILIKE :search OR contacts.phone_number ILIKE :search OR contacts.identifier ILIKE :search", search: "%#{search_query}%")
+                                         .where("cast(conversations.display_id as text) ILIKE :search OR #{contact_match.first}", contact_match.last)
 
     if current_account.feature_enabled?('advanced_search')
       conversations_query = apply_time_filter(conversations_query,
@@ -157,15 +156,21 @@ class SearchService
     accessable_inbox_ids.sort == current_account.inboxes.pluck(:id).sort
   end
 
+  # [sql, binds] matching the contact. A restricted user (no `contacts.view_pii`) finds phones and
+  # e-mails only by their whole value (Contacts::PiiSearch).
+  def contact_match
+    return Contacts::PiiSearch.condition(search_query) if current_user.is_a?(User) && Contacts::PiiMasker.restricted?(account_user)
+
+    ['contacts.name ILIKE :search OR contacts.email ILIKE :search OR contacts.phone_number ILIKE :search OR contacts.identifier ILIKE :search',
+     { search: "%#{search_query}%" }]
+  end
+
   def use_gin_search
     current_account.feature_enabled?('search_with_gin')
   end
 
   def filter_contacts
-    contacts_query = current_account.contacts.where(
-      "name ILIKE :search OR email ILIKE :search OR phone_number
-      ILIKE :search OR identifier ILIKE :search", search: "%#{search_query}%"
-    )
+    contacts_query = current_account.contacts.where(*contact_match)
 
     contacts_query = apply_time_filter(contacts_query, 'last_activity_at') if current_account.feature_enabled?('advanced_search')
 

@@ -1,3 +1,4 @@
+json.type 'contact'
 json.additional_attributes resource.additional_attributes
 json.availability_status resource.availability_status
 json.email resource.email
