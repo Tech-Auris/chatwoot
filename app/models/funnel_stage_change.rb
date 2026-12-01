@@ -34,6 +34,9 @@ class FunnelStageChange < ApplicationRecord
   belongs_to :account
   belongs_to :user, optional: true
   belongs_to :loss_reason, optional: true
+  # The appointment of this cycle: its value is what the reports and the
+  # conversion events count for the change.
+  belongs_to :appointment, optional: true
 
   validates :new_stage, presence: true
   validates :cycle, numericality: { only_integer: true, greater_than_or_equal_to: 1 }

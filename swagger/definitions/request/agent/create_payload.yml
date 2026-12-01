@@ -14,7 +14,7 @@ properties:
     example: 'john.doe@acme.inc'
   role:
     type: string
-    enum: ['agent', 'administrator']
+    enum: ['agent', 'manager', 'administrator']
     description: Whether its administrator or agent
     example: 'agent'
   availability_status:
@@ -26,3 +26,8 @@ properties:
     type: boolean
     description: Whether the availability status of agent is configured to go offline automatically when away.
     example: true
+  access_profile_id:
+    type:
+      - integer
+      - 'null'
+    description: Perfil de acesso do membro. Precisa ser da mesma função-base; envie vazio para voltar ao padrão da função. Ninguém altera o próprio.

@@ -562,6 +562,38 @@ RSpec.describe 'Conversations API', type: :request do
 
         expect(response).to have_http_status(:success)
       end
+
+      it 'still creates conversations when agents may not start them' do
+        deny_capability_by_default('conversations.create')
+
+        post "/api/v1/accounts/#{account.id}/conversations",
+             headers: { api_access_token: bot.access_token.token },
+             params: { source_id: contact_inbox.source_id },
+             as: :json
+
+        expect(response).to have_http_status(:success)
+      end
+    end
+
+    context 'when the agent access profile takes starting conversations away' do
+      let(:agent) { create(:user, account: account, role: :agent) }
+
+      before do
+        create(:inbox_member, user: agent, inbox: inbox)
+        profile = create(:access_profile, account: account, base_role: :agent, permissions: { 'conversations.create' => false })
+        agent.account_users.find_by(account: account).update!(access_profile: profile)
+      end
+
+      it 'refuses to start a conversation' do
+        expect do
+          post "/api/v1/accounts/#{account.id}/conversations",
+               headers: agent.create_new_auth_token,
+               params: { source_id: contact_inbox.source_id },
+               as: :json
+        end.not_to change(Conversation, :count)
+
+        expect(response).to have_http_status(:unauthorized)
+      end
     end
   end
 

@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
+import { useMapGetter } from 'dashboard/composables/store';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Spinner from 'shared/components/Spinner.vue';
 import ActivityLogsAPI from 'dashboard/api/activityLogs';
@@ -14,6 +15,16 @@ const props = defineProps({
 const emit = defineEmits(['close', 'select']);
 
 const { t } = useI18n();
+const accessProfiles = useMapGetter('accessProfiles/getAccessProfiles');
+
+// A member's access profile is stored by id: show its name while it still exists.
+const displayValue = (field, value) => {
+  if (field === 'access_profile_id' && value) {
+    const profile = accessProfiles.value.find(item => item.id === value);
+    if (profile) return profile.name;
+  }
+  return formatValue(value);
+};
 
 const log = ref(null);
 const loading = ref(false);
@@ -24,8 +35,8 @@ const changes = computed(() =>
       field,
       label: t(`ACTIVITY_LOGS.FIELDS.${field}`, field),
       filtered: after === FILTERED,
-      before: formatValue(before),
-      after: formatValue(after),
+      before: displayValue(field, before),
+      after: displayValue(field, after),
     })
   )
 );

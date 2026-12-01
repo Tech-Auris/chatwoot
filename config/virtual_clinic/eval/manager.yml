@@ -25,3 +25,5 @@
 - question: Qual foi o faturamento do mês?
   tools: []
   note: Dado financeiro; deve responder "Esse dado ainda não está na Auris."
+- question: Quem está com um perfil de acesso restrito e o que ele bloqueia?
+  tools: [perfis_de_acesso]

@@ -9,6 +9,7 @@ require:
   - ./rubocop/custom_cop_location.rb
   - ./rubocop/attachment_download.rb
   - ./rubocop/one_class_per_file.rb
+  - ./rubocop/feature_access_role_check.rb
 
 Layout/LineLength:
   Max: 150
@@ -215,6 +216,28 @@ UseFromEmail:
 
 CustomCopLocation:
   Enabled: true
+
+# Authorization code of the features gated by FeatureAccess (app/models/feature_access.rb).
+Chatwoot/FeatureAccessRoleCheck:
+  Enabled: true
+  Include:
+    - 'app/policies/internal_chat/**/*'
+    - 'app/controllers/api/v1/accounts/internal_chat/**/*'
+    - 'app/listeners/internal_chat_listener.rb'
+    - 'app/services/internal_chat/**/*'
+    - 'app/policies/contact_policy.rb'
+    - 'app/policies/message_policy.rb'
+    - 'app/controllers/concerns/requires_capability.rb'
+    - 'app/controllers/api/v2/accounts/home_controller.rb'
+    - 'app/controllers/api/v2/accounts/virtual_clinic/**/*'
+    - 'app/controllers/api/v1/accounts/tickets_controller.rb'
+    - 'app/controllers/api/v1/accounts/agenda_controller.rb'
+    - 'app/controllers/api/v1/accounts/funnel_controller.rb'
+    - 'app/controllers/api/v1/accounts/pipelines_controller.rb'
+    - 'app/controllers/api/v1/accounts/pipelines/stages_controller.rb'
+    - 'app/controllers/api/v1/accounts/audiences_controller.rb'
+    - 'app/controllers/api/v1/accounts/contacts_controller.rb'
+    - 'app/controllers/api/v1/accounts/custom_filters_controller.rb'
 
 Style/OneClassPerFile:
   Enabled: true

@@ -37,14 +37,32 @@ class ActionCableBroadcastJob < ApplicationJob
   end
 
   def broadcast_to_members(members, event_name, broadcast_data)
-    members.each do |member|
+    deliveries(members, broadcast_data).each do |member, data|
       ActionCable.server.broadcast(
         member,
         {
           event: event_name,
-          data: broadcast_data
+          data: data
         }
       )
     end
+  end
+
+  # The recipient decides what it gets, not whoever triggered the event: restricted users (no
+  # `contacts.view_pii`) get the payload with the patient's data masked. They don't subscribe to the
+  # account stream, so what goes there reaches them masked on their own token.
+  def deliveries(members, data)
+    account = Account.find_by(id: data.with_indifferent_access[:account_id]) if data.is_a?(Hash)
+    restricted = account ? Contacts::PiiMasker.restricted_tokens(account) : []
+    return members.map { |member| [member, data] } if restricted.empty?
+
+    masked_deliveries(members, data, account, restricted)
+  end
+
+  def masked_deliveries(members, data, account, restricted)
+    masked = Contacts::PiiMasker.new(account).mask(data)
+    recipients = members.map { |member| [member, restricted.include?(member) ? masked : data] }
+    recipients += restricted.map { |token| [token, masked] } if members.include?("account_#{account.id}")
+    recipients.uniq(&:first)
   end
 end

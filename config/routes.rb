@@ -58,6 +58,7 @@ Rails.application.routes.draw do
   end
 
   get '/health', to: 'health#show'
+  get '/contact_avatars/:token', to: 'contact_avatar_previews#show', as: :contact_avatar_preview
   get '/api', to: 'api#index'
   namespace :api, defaults: { format: 'json' } do
     namespace :v1 do
@@ -94,7 +95,7 @@ Rails.application.routes.draw do
           get 'scheduled_messages', to: 'scheduled_messages#index', defaults: { format: :json }
           post 'scheduled_messages/conversation', to: 'scheduled_messages#conversation', defaults: { format: :json }
           delete 'scheduled_messages/:id', to: 'scheduled_messages#destroy', defaults: { format: :json }
-          # ERP → Agenda: the clinic's agenda read live from its ERP or calendar.
+          # Gestão → Agenda: the clinic's agenda read live from its ERP or calendar.
           get 'agenda', to: 'agenda#show', defaults: { format: :json }
           namespace :captain do
             resource :preferences, only: [:show, :update]
@@ -469,6 +470,11 @@ Rails.application.routes.draw do
             end
           end
           resources :labels, only: [:index, :show, :create, :update, :destroy]
+          resources :access_profiles, only: [:index, :show, :create, :update, :destroy] do
+            collection do
+              get :catalog
+            end
+          end
 
           resources :marketing_integrations, only: [:index, :show, :create, :update, :destroy] do
             member do
@@ -1023,7 +1029,7 @@ Rails.application.routes.draw do
         end
 
         # The Google account the clinics share their calendars with, read by
-        # ERP → Agenda. Connected under Super Admin → Settings → Google.
+        # Gestão → Agenda. Connected under Super Admin → Settings → Google.
         resource :agenda_google, only: [], controller: 'agenda_google' do
           post :connect
           get :callback

@@ -53,7 +53,9 @@
       "OPEN_CONVERSATION": "Open conversation",
       "NEXT_APPOINTMENT": "Next appointment",
       "MORE_APPOINTMENTS_BADGE": "+{count}",
-      "MORE_APPOINTMENTS": "{count} more open appointment(s)"
+      "MORE_APPOINTMENTS": "{count} more open appointment(s)",
+      "VALUE_ESTIMATED": "(estimate)",
+      "VALUE_EXPECTED": "Expected: {value}"
     },
     "LIST": {
       "CONTACT": "Contact",
@@ -64,6 +66,23 @@
       "ELAPSED": "Time open",
       "ACTIONS": "Actions",
       "EMPTY": "No conversations in this stage."
+    },
+    "AMOUNT_DIALOG": {
+      "EXPECTED": {
+        "TITLE": "Expected value",
+        "DESCRIPTION": "How much should this patient bring in with this booking?",
+        "KEEP": "Keep {value}",
+        "TYPE": "Enter the expected value"
+      },
+      "REALIZED": {
+        "TITLE": "Realized value",
+        "DESCRIPTION": "How much did this patient bring in at the visit?",
+        "KEEP": "Keep {value}",
+        "TYPE": "Enter the realized value"
+      },
+      "CONFIRM": "Move",
+      "SKIP": "Move without a value",
+      "PLACEHOLDER": "R$ 0.00"
     }
   }
 }

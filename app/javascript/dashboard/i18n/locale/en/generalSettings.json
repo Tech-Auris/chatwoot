@@ -109,6 +109,14 @@
           "ERROR": "Failed to update audio transcription setting"
         }
       },
+      "AGENT_MESSAGE_DELETION": {
+        "TITLE": "Disable message deletion by agents",
+        "NOTE": "When enabled, agents can no longer delete messages in conversations (including the WhatsApp \"delete for everyone\"). Administrators and managers keep the option.",
+        "API": {
+          "SUCCESS": "Message deletion setting updated successfully",
+          "ERROR": "Failed to update message deletion setting"
+        }
+      },
       "AUTO_RESOLVE_DURATION": {
         "LABEL": "Inactivity duration for resolution",
         "HELP": "Duration after a conversation should auto resolve if there is no activity",
