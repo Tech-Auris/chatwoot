@@ -102,7 +102,7 @@ const isCampaignsSmsMenuEnabled = computed(
 const isVirtualClinicEnabled = computed(
   () => accountGetter.value(accountId.value)?.virtual_clinic_enabled === true
 );
-// The ERP menu shows while its only item, the Agenda, is available: the
+// The Gestão menu shows while its only item, the Agenda, is available: the
 // account's ERP or calendar has an agenda source and an integration.
 const isAgendaEnabled = computed(
   () => accountGetter.value(accountId.value)?.agenda_enabled === true
@@ -609,16 +609,16 @@ const menuItems = computed(() => {
     ...(isAgendaEnabled.value
       ? [
           {
-            name: 'Erp',
-            label: t('SIDEBAR.ERP'),
+            name: 'Management',
+            label: t('SIDEBAR.MANAGEMENT'),
             icon: 'i-lucide-briefcase-medical',
             children: [
               {
-                name: 'Erp Agenda',
-                label: t('SIDEBAR.ERP_AGENDA'),
+                name: 'Management Agenda',
+                label: t('SIDEBAR.MANAGEMENT_AGENDA'),
                 icon: 'i-lucide-calendar-days',
-                to: accountScopedRoute('erp_agenda'),
-                activeOn: ['erp_agenda'],
+                to: accountScopedRoute('management_agenda'),
+                activeOn: ['management_agenda'],
               },
             ],
           },

@@ -12,7 +12,6 @@
 #  domain                           :string(100)
 #  email_contact                    :string
 #  environment                      :integer          default("test"), not null
-#  erp_menu_enabled                 :boolean          default(FALSE), not null
 #  feature_flags                    :bigint           default(0), not null
 #  feature_flags_ext_1              :bigint           default(0), not null
 #  funnel_enabled                   :boolean          default(FALSE), not null
@@ -21,6 +20,7 @@
 #  internal_attributes              :jsonb            not null
 #  limits                           :jsonb
 #  locale                           :integer          default("pt_BR")
+#  management_menu_enabled          :boolean          default(FALSE), not null
 #  mcp_enabled                      :boolean          default(FALSE), not null
 #  mcp_enabled_at                   :datetime
 #  multi_language_ai                :boolean          default(FALSE), not null
