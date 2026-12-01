@@ -55,6 +55,7 @@ const { isManager } = useAgentRoles();
 onMounted(() => {
   store.dispatch('agents/get');
   store.dispatch('customRole/getCustomRole');
+  store.dispatch('accessProfiles/get');
 });
 
 const findCustomRole = agent =>
@@ -243,6 +244,19 @@ const confirmDeletion = () => {
                     </div>
                   </div>
                 </span>
+                <template v-if="agent.role !== 'administrator'">
+                  <div class="w-px h-3 bg-n-strong rounded-lg" />
+                  <span
+                    v-tooltip.top="$t('AGENT_MGMT.ACCESS_PROFILE.LABEL')"
+                    class="flex items-center gap-1 text-body-main text-n-slate-11"
+                  >
+                    <span class="i-lucide-shield-check size-3.5" />
+                    {{
+                      agent.access_profile_name ||
+                      $t('AGENT_MGMT.ACCESS_PROFILE.DEFAULT')
+                    }}
+                  </span>
+                </template>
                 <div class="w-px h-3 bg-n-strong rounded-lg" />
                 <span
                   v-if="agent.confirmed"
@@ -297,6 +311,7 @@ const confirmDeletion = () => {
         :email="currentAgent.email"
         :availability="currentAgent.availability_status"
         :custom-role-id="currentAgent.custom_role_id"
+        :access-profile-id="currentAgent.access_profile_id"
         @close="hideEditPopup"
       />
     </woot-modal>
