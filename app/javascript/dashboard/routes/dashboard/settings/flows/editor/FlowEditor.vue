@@ -835,6 +835,7 @@ onBeforeUnmount(() => {
           />
         </div>
         <Button
+          v-if="hasTrigger && !runsOnce(flow.trigger)"
           faded
           slate
           sm

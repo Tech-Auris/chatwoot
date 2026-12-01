@@ -222,6 +222,21 @@ describe('FlowEditor', () => {
     wrapper.unmount();
   });
 
+  it('offers "Test" on a conversation only for flows that run per contact', async () => {
+    const testButton = wrapper =>
+      wrapper.findAll('button').find(button => button.text() === 'Test');
+
+    const perContact = await mountEditor();
+    expect(testButton(perContact)).toBeTruthy();
+    perContact.unmount();
+
+    const once = await mountEditor({
+      trigger: { type: 'manual', run_mode: 'once' },
+    });
+    expect(testButton(once)).toBeUndefined();
+    once.unmount();
+  });
+
   it('shows the name as text and edits it on click', async () => {
     const wrapper = await mountEditor();
     const nameButton = wrapper.find('button[title="Click to rename"]');
