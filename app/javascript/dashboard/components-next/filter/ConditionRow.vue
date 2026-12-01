@@ -210,7 +210,7 @@ defineExpose({ validate, resetValidation });
       <div
         :class="
           currentOperator?.hasInput
-            ? 'flex items-start gap-2 min-w-0'
+            ? 'flex flex-1 basis-60 items-start gap-2 min-w-0'
             : 'contents'
         "
       >
@@ -243,7 +243,7 @@ defineExpose({ validate, resetValidation });
             v-else
             v-model="values"
             :type="inputFieldType"
-            class="[&>input]:h-8 [&>input]:py-1.5 [&>input]:outline-offset-0"
+            class="flex-1 [&>input]:h-8 [&>input]:py-1.5 [&>input]:outline-offset-0"
             :placeholder="t('FILTER.INPUT_PLACEHOLDER')"
           />
         </template>
