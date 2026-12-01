@@ -194,6 +194,7 @@ export default {
             v-model="action_params"
             type="email"
             size="sm"
+            class="flex-1"
             :placeholder="$t('AUTOMATION.ACTION.EMAIL_INPUT_PLACEHOLDER')"
           />
           <NextInput
@@ -201,6 +202,7 @@ export default {
             v-model="action_params"
             type="url"
             size="sm"
+            class="flex-1"
             :placeholder="$t('AUTOMATION.ACTION.URL_INPUT_PLACEHOLDER')"
           />
           <AutomationActionFileInput
