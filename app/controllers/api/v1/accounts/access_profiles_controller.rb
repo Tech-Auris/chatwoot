@@ -3,8 +3,9 @@ class Api::V1::Accounts::AccessProfilesController < Api::V1::Accounts::BaseContr
   before_action :check_authorization
 
   def index
-    @access_profiles = Current.account.access_profiles.order(:name)
+    @access_profiles = Current.account.access_profiles.order(default: :desc, base_role: :desc, name: :asc)
     @member_counts = Current.account.account_users.where.not(access_profile_id: nil).group(:access_profile_id).count
+                            .merge(Current.account.access_profiles.defaults.to_h { |profile| [profile.id, profile.members.count] })
   end
 
   def show; end

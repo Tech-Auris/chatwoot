@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_01_220000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_02_180000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -34,7 +34,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_01_220000) do
     t.jsonb "permissions", default: {}, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "default", default: false, null: false
     t.index "account_id, lower((name)::text)", name: "index_access_profiles_on_account_id_and_lower_name", unique: true
+    t.index ["account_id", "base_role"], name: "index_access_profiles_on_account_id_and_base_role_default", unique: true, where: "\"default\""
     t.index ["account_id"], name: "index_access_profiles_on_account_id"
   end
 

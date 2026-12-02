@@ -13,14 +13,12 @@ import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 import {
   BASE_ROLES,
+  defaultProfileReadOnly,
   capabilityKey,
   groupedCapabilities,
   missingRequirements,
   valuesFor,
 } from './helpers';
-
-// Administrators always have full access, so they have no profile to show.
-const FIXED_PROFILES = ['manager', 'agent'];
 
 const { t } = useI18n();
 const store = useStore();
@@ -31,14 +29,24 @@ const uiFlags = useMapGetter('accessProfiles/getUIFlags');
 const currentUser = useMapGetter('getCurrentUser');
 const accountId = useMapGetter('getCurrentAccountId');
 
-// What the right side shows: a fixed base profile, a custom profile or a new one.
-const selection = ref({ kind: 'base', role: 'manager' });
+// What the right side shows: a profile (default or custom) or a new one.
+const selection = ref({ kind: 'profile', id: null });
 const form = ref({ name: '', description: '', base_role: 'agent', values: {} });
 const showDeletePopup = ref(false);
 
+const currentAccount = computed(() =>
+  getCurrentAccount(currentUser.value, accountId.value)
+);
+
 // The profile the current member holds: nobody changes their own access.
-const heldProfileId = computed(
-  () => getCurrentAccount(currentUser.value, accountId.value)?.access_profile_id
+const heldProfileId = computed(() => currentAccount.value?.access_profile_id);
+
+// Administrators have no profile, so they get the default ones first in the list.
+const defaultProfiles = computed(() =>
+  profiles.value.filter(profile => profile.default)
+);
+const customProfiles = computed(() =>
+  profiles.value.filter(profile => !profile.default)
 );
 
 const selectedProfile = computed(() =>
@@ -50,8 +58,9 @@ const selectedProfile = computed(() =>
 const isNew = computed(() => selection.value.kind === 'new');
 const isReadOnly = computed(
   () =>
-    selection.value.kind === 'base' ||
-    selectedProfile.value?.id === heldProfileId.value
+    !!selectedProfile.value &&
+    (selectedProfile.value.id === heldProfileId.value ||
+      defaultProfileReadOnly(selectedProfile.value, currentAccount.value?.role))
 );
 
 const roleLabel = role => t(`ACCESS_PROFILES.ROLES.${role.toUpperCase()}`);
@@ -75,11 +84,6 @@ const fillForm = ({ name = '', description = '', baseRole, permissions }) => {
   };
 };
 
-const selectBase = role => {
-  selection.value = { kind: 'base', role };
-  fillForm({ baseRole: role });
-};
-
 const selectProfile = profile => {
   selection.value = { kind: 'profile', id: profile.id };
   fillForm({
@@ -99,9 +103,14 @@ const duplicate = () => {
   form.value = { ...form.value, name, values: { ...form.value.values } };
 };
 
+const selectDefault = role => {
+  const profile = defaultProfiles.value.find(item => item.base_role === role);
+  if (profile) selectProfile(profile);
+};
+
 const newProfile = () => {
-  selectBase('agent');
-  duplicate();
+  selection.value = { kind: 'new' };
+  fillForm({ baseRole: 'agent' });
 };
 
 const changeBaseRole = role => {
@@ -149,7 +158,7 @@ const confirmDeletion = async () => {
   try {
     await store.dispatch('accessProfiles/delete', selectedProfile.value.id);
     useAlert(t('ACCESS_PROFILES.DELETE.SUCCESS'));
-    selectBase('manager');
+    selectDefault('manager');
   } catch (error) {
     useAlert(error.message || t('ACCESS_PROFILES.DELETE.ERROR'));
   }
@@ -161,9 +170,11 @@ const itemClass = active =>
     : 'text-n-slate-11 hover:bg-n-alpha-1';
 
 onMounted(async () => {
-  store.dispatch('accessProfiles/get');
-  await store.dispatch('accessProfiles/getCatalog');
-  selectBase('manager');
+  await Promise.all([
+    store.dispatch('accessProfiles/get'),
+    store.dispatch('accessProfiles/getCatalog'),
+  ]);
+  selectDefault('manager');
 });
 </script>
 
@@ -189,71 +200,77 @@ onMounted(async () => {
     <template #body>
       <div class="flex flex-col md:flex-row gap-6 border-t border-n-weak pt-4">
         <nav class="flex flex-col gap-1 md:w-64 shrink-0">
-          <span class="px-3 py-1 text-xs font-medium uppercase text-n-slate-10">
-            {{ t('ACCESS_PROFILES.LIST.BASE') }}
-          </span>
-          <button
-            v-for="role in FIXED_PROFILES"
-            :key="role"
-            type="button"
-            class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm text-left"
-            :class="
-              itemClass(selection.kind === 'base' && selection.role === role)
-            "
-            @click="selectBase(role)"
+          <template
+            v-for="section in [
+              { key: 'BASE', items: defaultProfiles },
+              { key: 'CUSTOM', items: customProfiles },
+            ]"
+            :key="section.key"
           >
-            <span>{{ roleLabel(role) }}</span>
-            <span class="i-lucide-lock size-3.5 text-n-slate-10" />
-          </button>
-
-          <span
-            class="px-3 pt-4 pb-1 text-xs font-medium uppercase text-n-slate-10"
-          >
-            {{ t('ACCESS_PROFILES.LIST.CUSTOM') }}
-          </span>
-          <p v-if="!profiles.length" class="px-3 text-sm text-n-slate-11">
-            {{ t('ACCESS_PROFILES.LIST.EMPTY') }}
-          </p>
-          <button
-            v-for="profile in profiles"
-            :key="profile.id"
-            type="button"
-            class="flex flex-col items-start gap-0.5 px-3 py-2 rounded-lg text-sm text-left"
-            :class="itemClass(selection.id === profile.id)"
-            @click="selectProfile(profile)"
-          >
-            <span class="text-n-slate-12">{{ profile.name }}</span>
-            <span class="text-xs text-n-slate-11">
-              {{ roleLabel(profile.base_role) }} ·
-              {{
-                t(
-                  'ACCESS_PROFILES.LIST.MEMBERS',
-                  { n: profile.members_count },
-                  profile.members_count
-                )
-              }}
+            <span
+              class="px-3 pt-4 pb-1 text-xs font-medium uppercase text-n-slate-10 first:pt-1"
+            >
+              {{ t(`ACCESS_PROFILES.LIST.${section.key}`) }}
             </span>
-          </button>
+            <p
+              v-if="!section.items.length"
+              class="px-3 text-sm text-n-slate-11"
+            >
+              {{ t('ACCESS_PROFILES.LIST.EMPTY') }}
+            </p>
+            <button
+              v-for="profile in section.items"
+              :key="profile.id"
+              type="button"
+              class="flex flex-col items-start gap-0.5 px-3 py-2 rounded-lg text-sm text-left"
+              :class="itemClass(selection.id === profile.id)"
+              @click="selectProfile(profile)"
+            >
+              <span class="text-n-slate-12">{{ profile.name }}</span>
+              <span class="text-xs text-n-slate-11">
+                {{ roleLabel(profile.base_role) }} ·
+                {{
+                  t(
+                    'ACCESS_PROFILES.LIST.MEMBERS',
+                    { n: profile.members_count },
+                    profile.members_count
+                  )
+                }}
+              </span>
+            </button>
+          </template>
         </nav>
 
         <section class="flex-1 min-w-0 flex flex-col gap-5">
           <div class="flex items-start justify-between gap-3">
             <div class="flex flex-col gap-1">
-              <h2 class="text-base font-semibold text-n-slate-12">
+              <h2
+                class="flex items-center gap-2 text-base font-semibold text-n-slate-12"
+              >
                 {{
                   isNew
                     ? t('ACCESS_PROFILES.EDITOR.NEW_TITLE')
-                    : selectedProfile?.name || roleLabel(selection.role)
+                    : selectedProfile?.name
                 }}
+                <span
+                  v-if="selectedProfile?.default"
+                  class="px-2 py-0.5 text-xs font-medium rounded-full bg-n-alpha-2 text-n-slate-11"
+                >
+                  {{ t('ACCESS_PROFILES.EDITOR.DEFAULT_BADGE') }}
+                </span>
               </h2>
               <p
-                v-if="selection.kind === 'base'"
+                v-if="selectedProfile?.default"
                 class="text-sm text-n-slate-11"
               >
-                {{ t('ACCESS_PROFILES.EDITOR.BASE_HINT') }}
+                {{ t('ACCESS_PROFILES.EDITOR.DEFAULT_HINT') }}
               </p>
-              <p v-else-if="isReadOnly" class="text-sm text-n-slate-11">
-                {{ t('ACCESS_PROFILES.EDITOR.OWN_PROFILE') }}
+              <p v-if="isReadOnly" class="text-sm text-n-slate-11">
+                {{
+                  selectedProfile?.id === heldProfileId
+                    ? t('ACCESS_PROFILES.EDITOR.OWN_PROFILE')
+                    : t('ACCESS_PROFILES.EDITOR.DEFAULT_MANAGER_ADMIN_ONLY')
+                }}
               </p>
             </div>
             <div v-if="!isNew" class="flex gap-2 shrink-0">
@@ -266,7 +283,7 @@ onMounted(async () => {
                 @click="duplicate"
               />
               <Button
-                v-if="selectedProfile && !isReadOnly"
+                v-if="selectedProfile && !selectedProfile.default && !isReadOnly"
                 :label="t('ACCESS_PROFILES.DELETE.BUTTON')"
                 icon="i-lucide-trash-2"
                 size="sm"
@@ -277,10 +294,7 @@ onMounted(async () => {
             </div>
           </div>
 
-          <div
-            v-if="selection.kind !== 'base'"
-            class="grid grid-cols-1 md:grid-cols-2 gap-4"
-          >
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Input
               v-model="form.name"
               :label="t('ACCESS_PROFILES.EDITOR.NAME')"

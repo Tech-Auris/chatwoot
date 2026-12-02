@@ -126,16 +126,22 @@ class FeatureAccess
 
   private
 
+  def default_profile(role)
+    @default_profiles ||= account.access_profiles.defaults.index_by(&:base_role)
+    @default_profiles[role]
+  end
+
   def unrestricted?(account_user)
     account_user.administrator? || account_user.user_id == Conversation.ai_user_id
   end
 
-  # The member's own answer, before `requires`: the profile's choice when it has one for this
-  # capability and the capability is within the role ceiling, else the role default.
+  # The member's own answer, before `requires`: the choice of their profile (or, without one, of
+  # their role's default profile) when it has one for this capability and the capability is within
+  # the role ceiling, else the role default.
   def agent_allows?(account_user, capability, _config)
     role = account_user.role
     default = default_for(role, capability)
-    profile = account_user.access_profile
+    profile = account_user.access_profile || default_profile(role)
     return default unless profile && profile.base_role == role && grantable?(role, capability)
 
     profile.permissions.fetch(capability, default)

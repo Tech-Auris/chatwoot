@@ -30,6 +30,11 @@
 # available at https://guides.rubyonrails.org/i18n.html.
 
 en:
+  access_profiles:
+    defaults:
+      manager: Manager
+      agent: Agent
+      taken_name: '%{name} (default)'
   macros:
     message_not_sent: 'Macro "%{name}": the message was not sent. %{reason}'
   whatsapp_send_block:

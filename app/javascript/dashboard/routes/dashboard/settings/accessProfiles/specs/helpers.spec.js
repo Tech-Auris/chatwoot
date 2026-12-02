@@ -1,5 +1,6 @@
 import {
   capabilityKey,
+  defaultProfileReadOnly,
   defaultsFor,
   groupedCapabilities,
   missingRequirements,
@@ -84,5 +85,26 @@ describe('access profile helpers', () => {
 
   it('builds i18n keys from capability keys', () => {
     expect(capabilityKey('contacts.view_pii')).toBe('CONTACTS_VIEW_PII');
+  });
+});
+
+describe('defaultProfileReadOnly', () => {
+  const managerDefault = { default: true, base_role: 'manager' };
+
+  it('leaves the default manager profile to administrators', () => {
+    expect(defaultProfileReadOnly(managerDefault, 'manager')).toBe(true);
+    expect(defaultProfileReadOnly(managerDefault, 'administrator')).toBe(false);
+  });
+
+  it('lets managers edit the default agent profile and custom profiles', () => {
+    expect(
+      defaultProfileReadOnly({ default: true, base_role: 'agent' }, 'manager')
+    ).toBe(false);
+    expect(
+      defaultProfileReadOnly(
+        { default: false, base_role: 'manager' },
+        'manager'
+      )
+    ).toBe(false);
   });
 });
