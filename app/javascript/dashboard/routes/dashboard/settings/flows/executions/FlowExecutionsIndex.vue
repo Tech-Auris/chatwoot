@@ -7,7 +7,6 @@ import { useMapGetter, useStore } from 'dashboard/composables/store';
 import { messageStamp } from 'shared/helpers/timeHelper';
 import { resolveDateFnsLocale } from 'dashboard/helper/dateFnsLocale';
 import FlowsAPI from 'dashboard/api/flows';
-import BaseSettingsHeader from '../../components/BaseSettingsHeader.vue';
 import SettingsLayout from '../../SettingsLayout.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
@@ -18,7 +17,7 @@ import {
   BaseTableRow,
   BaseTableCell,
 } from 'dashboard/components-next/table';
-import FlowsTabs from '../components/FlowsTabs.vue';
+import FlowsHeader from '../components/FlowsHeader.vue';
 import ExecutionFilters from '../editor/executions/ExecutionFilters.vue';
 import {
   EMPTY_FILTERS,
@@ -210,11 +209,7 @@ onBeforeUnmount(() => clearInterval(refreshTimer));
 <template>
   <SettingsLayout>
     <template #header>
-      <BaseSettingsHeader
-        :title="$t('FLOWS.HEADER')"
-        :description="$t('FLOWS.DESCRIPTION')"
-      />
-      <FlowsTabs />
+      <FlowsHeader />
       <div class="flex items-center justify-between w-full gap-3 mt-4">
         <label
           class="flex items-center gap-2 text-sm cursor-pointer text-n-slate-12"

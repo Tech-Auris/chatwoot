@@ -1,9 +1,9 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import { useMapGetter, useStore } from 'dashboard/composables/store';
-import BaseSettingsHeader from '../../components/BaseSettingsHeader.vue';
 import SettingsLayout from '../../SettingsLayout.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
@@ -14,7 +14,7 @@ import {
   BaseTableRow,
   BaseTableCell,
 } from 'dashboard/components-next/table';
-import FlowsTabs from '../components/FlowsTabs.vue';
+import FlowsHeader from '../components/FlowsHeader.vue';
 
 // "Variáveis" tab of the Fluxos screen: fixed values of the account that every
 // flow reads as {{vars.<key>}} (n8n's $vars). Flows never change them.
@@ -22,6 +22,8 @@ const KEY_FORMAT = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 const { t } = useI18n();
 const store = useStore();
+const route = useRoute();
+const router = useRouter();
 
 const variables = useMapGetter('flows/getVariables');
 const isFetching = ref(true);
@@ -96,6 +98,17 @@ const confirmDelete = async () => {
   }
 };
 
+// The header's "Novo fluxo ▾ → Nova variável" lands here with ?new=variable.
+watch(
+  () => route.query?.new,
+  kind => {
+    if (kind !== 'variable') return;
+    router.replace({ query: { ...route.query, new: undefined } });
+    openDialog();
+  },
+  { immediate: true, flush: 'post' }
+);
+
 onMounted(async () => {
   try {
     await store.dispatch('flows/getVariables');
@@ -111,23 +124,8 @@ onMounted(async () => {
     :loading-message="$t('FLOWS.VARIABLES.LOADING')"
   >
     <template #header>
-      <div class="flex items-start justify-between w-full gap-4">
-        <div class="flex flex-col flex-1 min-w-0">
-          <BaseSettingsHeader
-            :title="$t('FLOWS.HEADER')"
-            :description="$t('FLOWS.DESCRIPTION')"
-          />
-          <FlowsTabs />
-        </div>
-        <Button
-          :label="$t('FLOWS.VARIABLES.NEW')"
-          icon="i-lucide-plus"
-          size="sm"
-          data-test="variables-new"
-          @click="openDialog()"
-        />
-      </div>
-      <p class="mt-4 mb-0 text-sm text-n-slate-11">
+      <FlowsHeader />
+      <p class="mb-0 text-sm text-n-slate-11">
         {{ $t('FLOWS.VARIABLES.HELP', { example: token('minhaVariavel') }) }}
       </p>
     </template>

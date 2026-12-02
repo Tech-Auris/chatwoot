@@ -4,12 +4,9 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import { useMapGetter, useStore } from 'dashboard/composables/store';
-import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import SettingsLayout from '../SettingsLayout.vue';
-import Button from 'dashboard/components-next/button/Button.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
-import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import PaginationFooter from 'dashboard/components-next/pagination/PaginationFooter.vue';
 import { BaseTable } from 'dashboard/components-next/table';
@@ -17,7 +14,7 @@ import FlowRow from './components/FlowRow.vue';
 import FolderRow from './components/FolderRow.vue';
 import FlowFiltersPopover from './components/FlowFiltersPopover.vue';
 import NewFlowDialog from './NewFlowDialog.vue';
-import FlowsTabs from './components/FlowsTabs.vue';
+import FlowsHeader from './components/FlowsHeader.vue';
 import {
   SORTS,
   allTags,
@@ -269,21 +266,12 @@ const stopExecutions = flow => {
   });
 };
 
-// "Nova pasta" (from the arrow next to "Novo fluxo") and "Renomear"
-const showNewMenu = ref(false);
-const newMenuItems = computed(() => [
-  {
-    label: t('FLOWS.FOLDERS.NEW'),
-    action: 'folder',
-    icon: 'i-lucide-folder-plus',
-  },
-]);
+// "Nova pasta" (from the header's "Novo fluxo ▾") and "Renomear"
 const folderDialogRef = ref(null);
 const folderName = ref('');
 const renamingFolder = ref(null);
 
 const openFolderDialog = (folder = null) => {
-  showNewMenu.value = false;
   renamingFolder.value = folder;
   folderName.value = folder?.name || '';
   folderDialogRef.value?.open();
@@ -418,6 +406,21 @@ const openImportedFlow = () => {
   openEditor(importResult.value.flow);
 };
 
+// The header's "Novo fluxo ▾" lands here with ?new=flow|folder.
+const NEW_ACTIONS = {
+  flow: () => newFlowDialogRef.value?.open(),
+  folder: () => openFolderDialog(),
+};
+watch(
+  () => route.query?.new,
+  kind => {
+    if (!NEW_ACTIONS[kind]) return;
+    router.replace({ query: { ...route.query, new: undefined } });
+    NEW_ACTIONS[kind]();
+  },
+  { immediate: true, flush: 'post' }
+);
+
 onMounted(() => {
   store.dispatch('flows/get');
   store.dispatch('flows/getFolders');
@@ -433,40 +436,7 @@ onMounted(() => {
     :no-records-message="$t('FLOWS.EMPTY')"
   >
     <template #header>
-      <div class="flex items-start justify-between w-full gap-4">
-        <div class="flex flex-col flex-1 min-w-0">
-          <BaseSettingsHeader
-            :title="$t('FLOWS.HEADER')"
-            :description="$t('FLOWS.DESCRIPTION')"
-          />
-          <FlowsTabs />
-        </div>
-        <div
-          v-on-clickaway="() => (showNewMenu = false)"
-          class="relative flex items-center shrink-0"
-        >
-          <Button
-            :label="$t('FLOWS.ACTIONS.NEW')"
-            icon="i-lucide-plus"
-            size="sm"
-            class="ltr:!rounded-r-none rtl:!rounded-l-none"
-            @click="newFlowDialogRef?.open()"
-          />
-          <Button
-            icon="i-lucide-chevron-down"
-            size="sm"
-            class="ltr:!rounded-l-none rtl:!rounded-r-none border-s border-n-brand/40"
-            :title="$t('FLOWS.FOLDERS.NEW_MENU')"
-            @click="showNewMenu = !showNewMenu"
-          />
-          <DropdownMenu
-            v-if="showNewMenu"
-            :menu-items="newMenuItems"
-            class="w-48 mt-1 ltr:right-0 rtl:left-0 top-full"
-            @action="openFolderDialog()"
-          />
-        </div>
-      </div>
+      <FlowsHeader />
       <div class="flex items-center justify-between w-full gap-3 mt-4">
         <nav
           class="flex flex-wrap items-center min-w-0 gap-1 text-sm"
