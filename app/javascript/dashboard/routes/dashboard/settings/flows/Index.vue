@@ -17,6 +17,7 @@ import FlowRow from './components/FlowRow.vue';
 import FolderRow from './components/FolderRow.vue';
 import FlowFiltersPopover from './components/FlowFiltersPopover.vue';
 import NewFlowDialog from './NewFlowDialog.vue';
+import FlowsTabs from './components/FlowsTabs.vue';
 import {
   SORTS,
   allTags,
@@ -438,6 +439,7 @@ onMounted(() => {
             :title="$t('FLOWS.HEADER')"
             :description="$t('FLOWS.DESCRIPTION')"
           />
+          <FlowsTabs />
         </div>
         <div
           v-on-clickaway="() => (showNewMenu = false)"

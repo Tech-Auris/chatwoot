@@ -217,5 +217,33 @@ describe('#flows store', () => {
 
       expect(state.records).toEqual([flow(2)]);
     });
+
+    it('keeps the account variables sorted by key and removes a deleted one', () => {
+      const state = { variables: [] };
+
+      mutations[types.UPSERT_FLOW_VARIABLE](state, { id: 1, key: 'zeta' });
+      mutations[types.UPSERT_FLOW_VARIABLE](state, { id: 2, key: 'alfa' });
+      mutations[types.UPSERT_FLOW_VARIABLE](state, { id: 1, key: 'beta' });
+      expect(state.variables.map(variable => variable.key)).toEqual([
+        'alfa',
+        'beta',
+      ]);
+
+      mutations[types.DELETE_FLOW_VARIABLE](state, 2);
+      expect(state.variables).toEqual([{ id: 1, key: 'beta' }]);
+    });
+  });
+
+  it('creates a variable through the API and stores it', async () => {
+    axios.post.mockResolvedValue({ data: { id: 3, key: 'link', value: 'x' } });
+
+    await actions.createVariable({ commit }, { key: 'link', value: 'x' });
+
+    expect(axios.post.mock.calls[0][0]).toContain('/flow_variables');
+    expect(commit).toHaveBeenCalledWith(types.UPSERT_FLOW_VARIABLE, {
+      id: 3,
+      key: 'link',
+      value: 'x',
+    });
   });
 });

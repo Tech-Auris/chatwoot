@@ -180,6 +180,14 @@ RSpec.describe AutomationRules::ActionService do
         expect(TeamNotifications::AutomationNotificationMailer).to receive(:conversation_creation).with(conversation, team, 'Hello').and_call_original
         described_class.new(rule, account, conversation).perform
       end
+
+      it 'never emails a team of another account' do
+        foreign = create(:team, account: create(:account))
+        rule.actions = [{ action_name: 'send_email_to_team', action_params: [{ team_ids: [foreign.id], message: 'Hello' }] }]
+
+        expect(TeamNotifications::AutomationNotificationMailer).not_to receive(:conversation_creation)
+        described_class.new(rule, account, conversation).perform
+      end
     end
 
     describe '#perform with remove assignment actions' do
