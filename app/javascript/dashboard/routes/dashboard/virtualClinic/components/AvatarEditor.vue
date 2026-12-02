@@ -218,7 +218,7 @@ onBeforeUnmount(() => clearInterval(timer));
 <template>
   <Dialog
     ref="dialog"
-    width="3xl"
+    width="5xl"
     :title="title"
     :confirm-button-label="
       required
@@ -239,7 +239,7 @@ onBeforeUnmount(() => clearInterval(timer));
         class="self-start"
         @tab-changed="mode = $event.key"
       />
-      <div class="flex gap-4 h-[26rem]">
+      <div class="flex gap-4 h-[32rem]">
         <nav v-if="mode === 'build'" class="flex flex-col w-48 gap-1 shrink-0">
           <button
             v-for="(key, index) in STEPS"
