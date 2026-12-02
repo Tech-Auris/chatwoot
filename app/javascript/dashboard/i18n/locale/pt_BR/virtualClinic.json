@@ -180,13 +180,17 @@
       "RANDOM": "Visual aleatório",
       "NONE": "Nenhum",
       "PARTS": {
-        "PREMADE": "Avatar",
         "BODY": "Pele",
         "EYES": "Olhos",
         "OUTFIT": "Roupa",
         "HAIR": "Cabelo",
         "ACCESSORY": "Acessório"
-      }
+      },
+      "MODES": {
+        "BUILD": "Montar",
+        "PREMADE": "Usar um pronto"
+      },
+      "OPTIONAL": "opcional"
     },
     "NEWS": {
       "NOTIFICATIONS": "Você tem 1 notificação nova | Você tem {n} notificações novas",
