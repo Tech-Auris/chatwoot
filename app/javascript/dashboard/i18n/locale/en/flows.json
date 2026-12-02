@@ -176,6 +176,7 @@
       "ALL_FLOWS": "All flows",
       "AUTO_REFRESH": "Auto refresh",
       "STOP_ALL": "Stop all",
+      "STOP_SELECTED": "Stop {count} selected | Stop {count} selected",
       "STOPPED": "{count} execution stopped | {count} executions stopped",
       "EMPTY": "No executions found. Runs of every flow of the account show up here.",
       "TABLE": {

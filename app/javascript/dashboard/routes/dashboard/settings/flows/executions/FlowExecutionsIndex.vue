@@ -48,6 +48,7 @@ const hasMore = ref(false);
 const isLoading = ref(false);
 const isLoadingMore = ref(false);
 const isStopping = ref(false);
+const selected = ref([]);
 
 const flowOptions = computed(() => [
   { value: '', label: t('FLOWS.EXECUTIONS.ALL_FLOWS') },
@@ -73,6 +74,7 @@ const load = async () => {
     executions.value = data.payload;
     page.value = 1;
     hasMore.value = data.meta.has_more;
+    selected.value = [];
   } catch {
     useAlert(t('FLOW_EDITOR.EXECUTIONS.LOAD_ERROR'));
   } finally {
@@ -122,6 +124,20 @@ const refresh = async () => {
 const stoppableIds = computed(() =>
   executions.value.filter(isUnfinished).map(execution => execution.id)
 );
+// Only the runs still going can be stopped, so only they have a checkbox.
+const allSelected = computed(
+  () =>
+    stoppableIds.value.length > 0 &&
+    stoppableIds.value.every(id => selected.value.includes(id))
+);
+const toggleAll = checked => {
+  selected.value = checked ? [...stoppableIds.value] : [];
+};
+const toggleOne = (id, checked) => {
+  selected.value = checked
+    ? [...selected.value, id]
+    : selected.value.filter(item => item !== id);
+};
 
 const replaceRow = row => {
   executions.value = executions.value.map(execution =>
@@ -143,11 +159,13 @@ const stop = async ids => {
       ? t('FLOWS.EXECUTIONS.STOPPED', { count: stopped }, stopped)
       : t('FLOW_EDITOR.EXECUTIONS.STOP_ERROR')
   );
+  selected.value = selected.value.filter(id => !ids.includes(id));
   isStopping.value = false;
 };
 
-// "Parar todas": every unfinished run listed.
-const stopAll = () => stop(stoppableIds.value);
+// "Parar todas": the selected runs, or every unfinished one listed.
+const stopAll = () =>
+  stop(selected.value.length ? selected.value : stoppableIds.value);
 
 const openExecution = execution => {
   router.push({
@@ -162,6 +180,7 @@ const startedAt = execution =>
   messageStamp(execution.started_at, 'd MMM, HH:mm:ss', dateLocale.value);
 
 const tableHeaders = computed(() => [
+  '',
   t('FLOWS.EXECUTIONS.TABLE.FLOW'),
   t('FLOWS.EXECUTIONS.TABLE.STATUS'),
   t('FLOWS.EXECUTIONS.TABLE.STARTED'),
@@ -204,7 +223,15 @@ onBeforeUnmount(() => clearInterval(refreshTimer));
             ghost
             slate
             sm
-            :label="$t('FLOWS.EXECUTIONS.STOP_ALL')"
+            :label="
+              selected.length
+                ? $t(
+                    'FLOWS.EXECUTIONS.STOP_SELECTED',
+                    { count: selected.length },
+                    selected.length
+                  )
+                : $t('FLOWS.EXECUTIONS.STOP_ALL')
+            "
             :disabled="!stoppableIds.length"
             :is-loading="isStopping"
             data-test="executions-stop-all"
@@ -232,6 +259,14 @@ onBeforeUnmount(() => clearInterval(refreshTimer));
         :items="executions"
         :no-data-message="$t('FLOWS.EXECUTIONS.EMPTY')"
       >
+        <template #header-0>
+          <Checkbox
+            :model-value="allSelected"
+            :indeterminate="selected.length > 0 && !allSelected"
+            :disabled="!stoppableIds.length"
+            @update:model-value="toggleAll"
+          />
+        </template>
         <template #row="{ items }">
           <BaseTableRow
             v-for="execution in items"
@@ -241,6 +276,13 @@ onBeforeUnmount(() => clearInterval(refreshTimer));
             class="cursor-pointer hover:bg-n-alpha-1"
             @click="openExecution(execution)"
           >
+            <BaseTableCell @click.stop>
+              <Checkbox
+                v-if="isUnfinished(execution)"
+                :model-value="selected.includes(execution.id)"
+                @update:model-value="value => toggleOne(execution.id, value)"
+              />
+            </BaseTableCell>
             <BaseTableCell class="max-w-0 w-full">
               <div class="flex items-center min-w-0 gap-2">
                 <span class="truncate text-body-main text-n-slate-12">
