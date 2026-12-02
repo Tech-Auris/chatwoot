@@ -52,7 +52,9 @@
       "NO_NAME": "Sem nome",
       "ACTIVITY": "{name} está consultando: {tool}…",
       "SHOW_DATA": "Ver dados",
-      "HIDE_DATA": "Esconder dados"
+      "HIDE_DATA": "Esconder dados",
+      "FULLSCREEN": "Tela cheia",
+      "BACK_TO_PANEL": "Voltar ao painel"
     },
     "SETTINGS": {
       "TITLE": "Clínica virtual",

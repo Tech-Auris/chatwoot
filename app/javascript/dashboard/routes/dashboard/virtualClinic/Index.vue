@@ -160,6 +160,12 @@ const askMember = ({ persona, question }) => {
   pickedQuestion.value = question;
 };
 
+const openFullscreen = persona =>
+  router.push({
+    name: 'internal_chat_ai',
+    params: { accountId: route.params.accountId, persona },
+  });
+
 const closeChat = () => {
   selectedMember.value = '';
   if (route.query.member) router.replace({ query: {} });
@@ -265,6 +271,7 @@ onMounted(() => {
       :question="pickedQuestion"
       @asked="pickedQuestion = ''"
       @thinking="thinking = $event"
+      @toggle-fullscreen="openFullscreen(openMember.persona)"
       @close="closeChat"
     />
     <NewsPanel
