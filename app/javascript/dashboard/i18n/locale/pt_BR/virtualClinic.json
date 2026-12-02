@@ -171,9 +171,12 @@
     },
     "AVATAR": {
       "TITLE": "Editar seu avatar",
+      "TITLE_FIRST": "Monte seu avatar",
+      "FIRST_HINT": "Antes de entrar na clínica, escolha sua pele, seus olhos e sua roupa. Cabelo e acessório são opcionais.",
       "TITLE_TEAM": "Aparência de {name}",
       "EDIT": "Editar aparência",
       "DONE": "Pronto",
+      "ENTER": "Entrar na clínica",
       "RANDOM": "Visual aleatório",
       "NONE": "Nenhum",
       "PARTS": {

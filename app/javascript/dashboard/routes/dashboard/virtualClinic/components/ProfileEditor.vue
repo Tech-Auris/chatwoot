@@ -7,7 +7,7 @@ import { useUISettings } from 'dashboard/composables/useUISettings';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
-import { sheetForUser } from '../engine/layout';
+import { defaultLook } from '../engine/layout';
 import { useAvatarArt } from '../composables/useAvatarArt';
 
 // Gather-style "Edit profile" from the clinic: the profile picture, the
@@ -36,9 +36,7 @@ const photoUrl = ref(currentUser.value.avatar_url || '');
 const saving = ref(false);
 const fileInput = ref(null);
 
-const look = computed(
-  () => props.avatar || { sheet: sheetForUser(currentUser.value.id) }
-);
+const look = computed(() => props.avatar || defaultLook(currentUser.value.id));
 
 const pickPhoto = event => {
   const [file] = event.target.files;

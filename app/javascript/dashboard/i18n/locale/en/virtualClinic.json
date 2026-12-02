@@ -171,9 +171,12 @@
     },
     "AVATAR": {
       "TITLE": "Edit your avatar",
+      "TITLE_FIRST": "Make your avatar",
+      "FIRST_HINT": "Before you enter the clinic, pick your skin, eyes and outfit. Hair and accessory are optional.",
       "TITLE_TEAM": "{name}'s look",
       "EDIT": "Edit look",
       "DONE": "Done",
+      "ENTER": "Enter the clinic",
       "RANDOM": "Random look",
       "NONE": "None",
       "PARTS": {

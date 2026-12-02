@@ -38,6 +38,9 @@ const props = defineProps({
   floor: { type: String, default: '' },
   // Decoration packs (clinic config): accessories out of season are hidden.
   seasons: { type: Object, default: null },
+  // The first visit: no way to close it before the look has skin, eyes and
+  // an outfit (or is a premade character).
+  required: { type: Boolean, default: false },
 });
 const emit = defineEmits(['save', 'close']);
 
@@ -54,7 +57,20 @@ const partsOf = worn =>
 const parts = ref(partsOf(props.avatar));
 const part = ref(props.avatar.sheet ? 'premade' : 'body');
 
-const MENU = [{ key: 'premade' }, ...PARTS];
+// The steps of making a look, then the premade characters as a shortcut.
+const STEPS = ['body', 'eyes', 'hair', 'outfit', 'accessory'];
+const MENU = [...STEPS.map(key => ({ key })), { key: 'premade' }];
+const REQUIRED = PARTS.filter(({ optional }) => !optional).map(
+  ({ key }) => key
+);
+const missing = key =>
+  props.required &&
+  REQUIRED.includes(key) &&
+  !look.value[key] &&
+  !look.value.sheet;
+const complete = computed(
+  () => !!look.value.sheet || REQUIRED.every(key => look.value[key])
+);
 const ICONS = {
   premade: 'i-lucide-user-round',
   body: 'i-lucide-hand',
@@ -155,6 +171,7 @@ watch(
 );
 
 const save = () => {
+  if (!complete.value) return;
   emit('save', look.value);
   dialog.value.close();
 };
@@ -187,7 +204,15 @@ onBeforeUnmount(() => clearInterval(timer));
     ref="dialog"
     width="3xl"
     :title="title"
-    :confirm-button-label="t('VIRTUAL_CLINIC.AVATAR.DONE')"
+    :confirm-button-label="
+      required
+        ? t('VIRTUAL_CLINIC.AVATAR.ENTER')
+        : t('VIRTUAL_CLINIC.AVATAR.DONE')
+    "
+    :description="required ? t('VIRTUAL_CLINIC.AVATAR.FIRST_HINT') : ''"
+    :disable-confirm-button="!complete"
+    :dismissable="!required"
+    :show-cancel-button="!required"
     @confirm="save"
     @close="emit('close')"
   >
@@ -207,6 +232,10 @@ onBeforeUnmount(() => clearInterval(timer));
         >
           <Icon :icon="ICONS[key]" class="size-4" />
           {{ t(`VIRTUAL_CLINIC.AVATAR.PARTS.${key.toUpperCase()}`) }}
+          <span
+            v-if="missing(key)"
+            class="ml-auto rounded-full size-2 bg-n-ruby-9"
+          />
         </button>
       </nav>
 

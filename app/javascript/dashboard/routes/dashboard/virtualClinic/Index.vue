@@ -15,7 +15,7 @@ import NewsPanel from './components/NewsPanel.vue';
 import ProfileEditor from './components/ProfileEditor.vue';
 import MemberSettings from './components/MemberSettings.vue';
 import { useHelenaNews } from './composables/useHelenaNews';
-import { FLOORS, sheetForUser } from './engine/layout';
+import { FLOORS, defaultLook } from './engine/layout';
 import { SUGGESTED } from './engine/seasons';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import { useClinicLayout } from './composables/useClinicLayout';
@@ -90,14 +90,23 @@ const avatarEditor = computed(() => {
   if (!avatarFor.value) return null;
   const floor = editor.layout.floors[0].block;
   const { persona } = avatarFor.value;
+  if (avatarFor.value.required) {
+    return {
+      seasons: aiTeam.value?.seasons,
+      title: t('VIRTUAL_CLINIC.AVATAR.TITLE_FIRST'),
+      name: me.value?.name,
+      avatar: {},
+      floor,
+      required: true,
+    };
+  }
   if (!persona) {
     const current = avatarFor.value.fromProfile && profileAvatar.value;
     return {
       seasons: aiTeam.value?.seasons,
       title: t('VIRTUAL_CLINIC.AVATAR.TITLE'),
       name: me.value?.name,
-      avatar: current ||
-        me.value?.avatar || { sheet: sheetForUser(me.value?.id) },
+      avatar: current || me.value?.avatar || defaultLook(me.value?.id),
       floor,
     };
   }
@@ -112,6 +121,17 @@ const avatarEditor = computed(() => {
     floor,
   };
 });
+// Everyone makes their avatar on their first visit: the editor opens and
+// can't be closed, and the map waits for the look.
+const needsAvatar = computed(() => !!me.value && !me.value.avatar);
+watch(
+  needsAvatar,
+  needed => {
+    if (needed) avatarFor.value = { persona: null, required: true };
+  },
+  { immediate: true }
+);
+
 // A teammate in a premade character keeps it as `sheet`.
 const teamLook = look =>
   look.sheet ? { sheet: look.sheet, avatar: undefined } : { avatar: look };
@@ -241,6 +261,7 @@ onMounted(() => {
       @ask="askMember"
     />
     <ClinicMap
+      v-if="!needsAvatar"
       ref="map"
       :ai-team="aiTeam"
       :status="status"
