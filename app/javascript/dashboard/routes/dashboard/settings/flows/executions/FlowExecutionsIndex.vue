@@ -48,7 +48,6 @@ const hasMore = ref(false);
 const isLoading = ref(false);
 const isLoadingMore = ref(false);
 const isStopping = ref(false);
-const selected = ref([]);
 
 const flowOptions = computed(() => [
   { value: '', label: t('FLOWS.EXECUTIONS.ALL_FLOWS') },
@@ -74,7 +73,6 @@ const load = async () => {
     executions.value = data.payload;
     page.value = 1;
     hasMore.value = data.meta.has_more;
-    selected.value = [];
   } catch {
     useAlert(t('FLOW_EDITOR.EXECUTIONS.LOAD_ERROR'));
   } finally {
@@ -124,25 +122,6 @@ const refresh = async () => {
 const stoppableIds = computed(() =>
   executions.value.filter(isUnfinished).map(execution => execution.id)
 );
-// Any row can be selected (like n8n); "Parar" only acts on the selected runs still going.
-const allSelected = computed(
-  () =>
-    executions.value.length > 0 &&
-    executions.value.every(execution => selected.value.includes(execution.id))
-);
-const selectedStoppable = computed(() =>
-  selected.value.filter(id => stoppableIds.value.includes(id))
-);
-const toggleAll = checked => {
-  selected.value = checked
-    ? executions.value.map(execution => execution.id)
-    : [];
-};
-const toggleOne = (id, checked) => {
-  selected.value = checked
-    ? [...selected.value, id]
-    : selected.value.filter(item => item !== id);
-};
 
 const replaceRow = row => {
   executions.value = executions.value.map(execution =>
@@ -164,13 +143,11 @@ const stop = async ids => {
       ? t('FLOWS.EXECUTIONS.STOPPED', { count: stopped }, stopped)
       : t('FLOW_EDITOR.EXECUTIONS.STOP_ERROR')
   );
-  selected.value = selected.value.filter(id => !ids.includes(id));
   isStopping.value = false;
 };
 
-// "Parar todas": the selected runs still going, or every unfinished one listed.
-const stopAll = () =>
-  stop(selected.value.length ? selectedStoppable.value : stoppableIds.value);
+// "Parar todas": every unfinished run listed.
+const stopAll = () => stop(stoppableIds.value);
 
 const openExecution = execution => {
   router.push({
@@ -185,7 +162,6 @@ const startedAt = execution =>
   messageStamp(execution.started_at, 'd MMM, HH:mm:ss', dateLocale.value);
 
 const tableHeaders = computed(() => [
-  '',
   t('FLOWS.EXECUTIONS.TABLE.FLOW'),
   t('FLOWS.EXECUTIONS.TABLE.STATUS'),
   t('FLOWS.EXECUTIONS.TABLE.STARTED'),
@@ -228,18 +204,8 @@ onBeforeUnmount(() => clearInterval(refreshTimer));
             ghost
             slate
             sm
-            :label="
-              selected.length
-                ? $t(
-                    'FLOWS.EXECUTIONS.STOP_SELECTED',
-                    { count: selectedStoppable.length },
-                    selectedStoppable.length
-                  )
-                : $t('FLOWS.EXECUTIONS.STOP_ALL')
-            "
-            :disabled="
-              selected.length ? !selectedStoppable.length : !stoppableIds.length
-            "
+            :label="$t('FLOWS.EXECUTIONS.STOP_ALL')"
+            :disabled="!stoppableIds.length"
             :is-loading="isStopping"
             data-test="executions-stop-all"
             @click="stopAll"
@@ -266,14 +232,6 @@ onBeforeUnmount(() => clearInterval(refreshTimer));
         :items="executions"
         :no-data-message="$t('FLOWS.EXECUTIONS.EMPTY')"
       >
-        <template #header-0>
-          <Checkbox
-            :model-value="allSelected"
-            :indeterminate="selected.length > 0 && !allSelected"
-            :disabled="!executions.length"
-            @update:model-value="toggleAll"
-          />
-        </template>
         <template #row="{ items }">
           <BaseTableRow
             v-for="execution in items"
@@ -283,12 +241,6 @@ onBeforeUnmount(() => clearInterval(refreshTimer));
             class="cursor-pointer hover:bg-n-alpha-1"
             @click="openExecution(execution)"
           >
-            <BaseTableCell @click.stop>
-              <Checkbox
-                :model-value="selected.includes(execution.id)"
-                @update:model-value="value => toggleOne(execution.id, value)"
-              />
-            </BaseTableCell>
             <BaseTableCell class="max-w-0 w-full">
               <div class="flex items-center min-w-0 gap-2">
                 <span class="truncate text-body-main text-n-slate-12">
