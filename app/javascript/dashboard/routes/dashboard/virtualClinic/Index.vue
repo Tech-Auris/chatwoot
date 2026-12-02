@@ -124,8 +124,10 @@ const saveAvatar = look => {
 };
 
 const openMember = computed(() => {
-  if (!aiTeam.value?.chat_enabled || editor.editing) return null;
-  return aiTeam.value.members.find(m => m.persona === selectedMember.value);
+  if (editor.editing) return null;
+  return aiTeam.value?.members.find(
+    m => m.persona === selectedMember.value && m.chat_enabled
+  );
 });
 
 // The manager's news for this person: notifications since they last opened

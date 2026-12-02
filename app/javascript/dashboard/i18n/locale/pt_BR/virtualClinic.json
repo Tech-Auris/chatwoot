@@ -11,7 +11,8 @@
       "ENABLE_MCP": "Ativar equipe de IA",
       "MISSING_OPENAI": "Cadastre uma chave da OpenAI para conversar com toda a equipe de IA.",
       "CONFIGURE_OPENAI": "Configurar chave OpenAI",
-      "CHAT_SECTION": "Equipe de IA"
+      "CHAT_SECTION": "Equipe de IA",
+      "ACCESS_LINK": "Quem pode conversar com a equipe"
     },
     "RAIL": {
       "MAP": "Clínica",
@@ -260,7 +261,7 @@
       "FOOTER_OFF": {
         "MCP": "A conversa está desligada: ative o Assistente IA para conversar.",
         "OPENAI_KEY": "A conversa está desligada: cadastre uma chave da OpenAI para conversar.",
-        "ROLE": "Só administradores e gerentes podem conversar com a equipe de IA."
+        "ROLE": "Seu perfil de acesso não libera conversar com esse agente."
       },
       "SECRETARY": {
         "DOES": "Acompanha o atendimento do dia: quem está sendo atendido, quem espera resposta, follow-ups e o que foi passado para a equipe.",

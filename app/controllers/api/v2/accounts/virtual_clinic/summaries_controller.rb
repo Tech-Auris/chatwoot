@@ -1,6 +1,6 @@
 # Which summaries the person wants from Helena or Luciano (`persona`, Helena
 # by default): daily, weekly, monthly, and at what hour. Only administrators
-# and managers: they have their numbers.
+# and managers whose access profile lets them talk to that teammate.
 class Api::V2::Accounts::VirtualClinic::SummariesController < Api::V1::Accounts::BaseController
   include RequiresCapability
   requires_capability 'module.virtual_clinic'
@@ -21,6 +21,7 @@ class Api::V2::Accounts::VirtualClinic::SummariesController < Api::V1::Accounts:
   def summary
     persona = params[:persona].presence || 'manager'
     raise ActiveRecord::RecordNotFound unless VirtualClinicSummary.personas.key?(persona)
+    raise Pundit::NotAuthorizedError unless VirtualClinicPolicy.new(pundit_user, :virtual_clinic).access?(persona)
 
     Current.account.virtual_clinic_summaries.find_or_initialize_by(user: Current.user, persona: persona)
   end

@@ -7,6 +7,13 @@ class VirtualClinic::AskTeammateTool < RubyLLM::Tool
   TIMEOUT = 45
   NO_ANSWER = 'Não consegui uma resposta agora. Responda com o que você já tem.'.freeze
 
+  # A teammate is only asked when the person in the conversation may talk to it
+  # (`ai_team.<persona>` in their access profile): the answer would reach them anyway.
+  def self.allowed?(thread, teammate)
+    account_user = thread.account.account_users.find_by(user: thread.user)
+    FeatureAccess.new(thread.account).allows?(account_user, "ai_team.#{teammate.key}")
+  end
+
   def initialize(answer:, asker:, teammate:)
     super()
     @answer = answer

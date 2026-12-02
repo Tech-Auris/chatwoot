@@ -140,5 +140,16 @@ RSpec.describe FeatureAccess do
       account.update!(virtual_clinic_enabled: true)
       expect(described_class.new(account).catalog.pluck(:key)).to include('module.virtual_clinic')
     end
+
+    it 'offers one AI team capability per teammate, only with the Clínica virtual' do
+      account.update!(virtual_clinic_enabled: false)
+      expect(access.catalog.pluck(:group)).not_to include(:ai_team)
+
+      account.update!(virtual_clinic_enabled: true)
+      ai_team = described_class.new(account).catalog.select { |item| item[:group] == :ai_team }
+      expect(ai_team.pluck(:key)).to eq(VirtualClinic::Persona::KEYS.map { |persona| "ai_team.#{persona}" })
+      expect(ai_team.pluck(:defaults).uniq).to eq([{ 'agent' => false, 'manager' => true }])
+      expect(ai_team.pluck(:requires).uniq).to eq([%w[module.virtual_clinic]])
+    end
   end
 end

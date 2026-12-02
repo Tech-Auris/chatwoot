@@ -44,7 +44,8 @@
       "MODULES": "Menus visíveis",
       "CONVERSATIONS": "Conversas",
       "PATIENT_DATA": "Dados do paciente",
-      "CONTACTS": "Contatos"
+      "CONTACTS": "Contatos",
+      "AI_TEAM": "Equipe de IA"
     },
     "CAPABILITIES": {
       "MODULE_HOME": "Início",
@@ -64,7 +65,10 @@
       "CONTACTS_VIEW_PII": "Ver dados do paciente (nome completo, foto, telefone, e-mail e documentos)",
       "CONTACTS_EXPORT": "Exportar contatos",
       "CONTACTS_IMPORT": "Importar contatos",
-      "CONTACTS_DELETE": "Excluir contatos"
+      "CONTACTS_DELETE": "Excluir contatos",
+      "AI_TEAM_SECRETARY": "Conversar com a Secretária",
+      "AI_TEAM_MANAGER": "Conversar com a Gerente",
+      "AI_TEAM_MARKETING": "Conversar com o Marketing"
     }
   }
 }
