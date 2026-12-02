@@ -276,9 +276,9 @@ onBeforeUnmount(() => clearInterval(timer));
             </span>
           </button>
           <Button
-            v-if="!isEmpty"
             type="button"
             icon="i-lucide-rotate-ccw"
+            :disabled="isEmpty"
             :label="t('VIRTUAL_CLINIC.AVATAR.RESTART')"
             size="sm"
             color="slate"

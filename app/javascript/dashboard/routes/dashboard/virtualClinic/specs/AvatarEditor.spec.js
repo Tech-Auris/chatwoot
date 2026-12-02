@@ -55,7 +55,7 @@ const mountEditor = async props => {
 };
 const dialogOf = wrapper => wrapper.findComponent(DialogStub);
 const dialogAttr = (wrapper, name) => dialogOf(wrapper).vm.$attrs[name];
-const stepButtons = wrapper => wrapper.findAll('nav button');
+const stepButtons = wrapper => wrapper.findAll('nav button:not([data-icon])');
 const pick = async (wrapper, step) => {
   await stepButtons(wrapper)[step].trigger('click');
   const option = wrapper
@@ -118,9 +118,9 @@ describe('AvatarEditor', () => {
     await wrapper.find('[data-icon="i-lucide-rotate-ccw"]').trigger('click');
     expect(wrapper.findAll('nav .i-lucide-check').length).toBe(0);
     expect(dialogAttr(wrapper, 'disable-confirm-button')).toBe(true);
-    expect(wrapper.find('[data-icon="i-lucide-rotate-ccw"]').exists()).toBe(
-      false
-    );
+    expect(
+      wrapper.find('[data-icon="i-lucide-rotate-ccw"]').attributes('disabled')
+    ).toBeDefined();
   });
 
   it('opens on the premade tab for someone wearing one', async () => {
