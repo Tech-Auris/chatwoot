@@ -7,7 +7,6 @@ import { useAccount } from 'dashboard/composables/useAccount';
 import { useEmitter } from 'dashboard/composables/emitter';
 import VirtualClinicShell from './components/VirtualClinicShell.vue';
 import TeamPanel from './components/TeamPanel.vue';
-import AiChatPanel from './components/AiChatPanel.vue';
 import ClinicMap from './components/ClinicMap.vue';
 import EditorPanel from './components/EditorPanel.vue';
 import AvatarEditor from './components/AvatarEditor.vue';
@@ -34,7 +33,6 @@ const pickedQuestion = ref('');
 const map = ref(null);
 // The clinic as the account arranged it, and the editor.
 const editor = reactive(useClinicLayout());
-const thinking = ref('');
 const peopleOnMap = ref([]);
 // Open alerts per AI teammate (the "❗"), kept live by the cable.
 const alertCounts = useMapGetter('virtualClinic/getAlertCounts');
@@ -123,9 +121,22 @@ const saveAvatar = look => {
   else editor.saveTeam(persona, teamLook(look));
 };
 
-const openMember = computed(() => {
+// Clicking an AI teammate opens the talk in the internal chat, in full
+// screen, like clicking a person.
+const chatMember = computed(() => {
   if (!aiTeam.value?.chat_enabled || editor.editing) return null;
-  return aiTeam.value.members.find(m => m.persona === selectedMember.value);
+  return (
+    aiTeam.value.members.find(m => m.persona === selectedMember.value) || null
+  );
+});
+watch(chatMember, member => {
+  if (!member) return;
+  // Replaced when it came from a `?member=` link, so "back" skips the map.
+  router[route.query.member ? 'replace' : 'push']({
+    name: 'internal_chat_ai',
+    params: { accountId: route.params.accountId, persona: member.persona },
+    query: pickedQuestion.value ? { question: pickedQuestion.value } : {},
+  });
 });
 
 // The manager's news for this person: notifications since they last opened
@@ -140,17 +151,17 @@ const teamAlerts = computed(() => {
     [NEWS_PERSONA]: (counts[NEWS_PERSONA] || 0) + news.count.value,
   };
 });
+// Without the chat, the manager tells her news here (with the chat, in it).
 watch(selectedMember, persona => {
-  if (persona !== NEWS_PERSONA) return;
+  if (persona !== NEWS_PERSONA || chatMember.value) return;
   shownNews.value = {
     notifications: [...news.notifications.value],
     release: news.release.value,
   };
   news.markSeen();
 });
-// Without the chat, the manager still tells her news.
 const newsMember = computed(() => {
-  if (openMember.value || editor.editing) return null;
+  if (chatMember.value || editor.editing) return null;
   if (selectedMember.value !== NEWS_PERSONA) return null;
   return aiTeam.value?.members.find(m => m.persona === NEWS_PERSONA) || null;
 });
@@ -160,18 +171,12 @@ const askMember = ({ persona, question }) => {
   pickedQuestion.value = question;
 };
 
-const openFullscreen = persona =>
-  router.push({
-    name: 'internal_chat_ai',
-    params: { accountId: route.params.accountId, persona },
-  });
-
 const closeChat = () => {
   selectedMember.value = '';
   if (route.query.member) router.replace({ query: {} });
 };
 
-// The chat list sends people here with `?member=` to open an AI teammate.
+// Old links (and the chat list, without the chat) send `?member=`.
 watch(
   () => route.query.member,
   member => {
@@ -250,8 +255,6 @@ onMounted(() => {
       ref="map"
       :ai-team="aiTeam"
       :status="status"
-      :thinking="thinking"
-      :focused="openMember?.persona || ''"
       :me="me"
       :layout="editor.layout"
       :editor="editor"
@@ -261,21 +264,8 @@ onMounted(() => {
       @people-on-map="peopleOnMap = $event"
       @layout-changed="reloadLayout"
     />
-    <AiChatPanel
-      v-if="openMember"
-      :key="openMember.persona"
-      :member="openMember"
-      :alert-count="alertCounts[openMember.persona] || 0"
-      :news="openMember.persona === NEWS_PERSONA ? shownNews : null"
-      :team="aiTeam.members"
-      :question="pickedQuestion"
-      @asked="pickedQuestion = ''"
-      @thinking="thinking = $event"
-      @toggle-fullscreen="openFullscreen(openMember.persona)"
-      @close="closeChat"
-    />
     <NewsPanel
-      v-else-if="newsMember && shownNews"
+      v-if="newsMember && shownNews"
       :member="newsMember"
       :news="shownNews"
       @close="closeChat"

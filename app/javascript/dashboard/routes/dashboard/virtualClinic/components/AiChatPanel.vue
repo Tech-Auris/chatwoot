@@ -20,10 +20,8 @@ const props = defineProps({
   team: { type: Array, default: () => [] },
   // A question picked in the ⓘ of the team list, sent once the chat opens.
   question: { type: String, default: '' },
-  // In the internal chat, taking the whole area instead of the map's side.
-  fullscreen: { type: Boolean, default: false },
 });
-const emit = defineEmits(['close', 'thinking', 'asked', 'toggleFullscreen']);
+const emit = defineEmits(['asked']);
 
 const { t, te } = useI18n();
 const { formatMessage } = useMessageFormatter();
@@ -54,8 +52,6 @@ const timeline = computed(() => {
 const roleLabel = computed(() =>
   t(`VIRTUAL_CLINIC.PERSONAS.${persona.value.toUpperCase()}`)
 );
-
-watch(isThinking, value => emit('thinking', value ? persona.value : ''));
 
 const scrollToBottom = async () => {
   await nextTick();
@@ -161,15 +157,7 @@ useEmitter('virtualClinicMessageUpdated', data => {
 </script>
 
 <template>
-  <aside
-    class="flex flex-col h-full bg-n-solid-1"
-    :class="
-      fullscreen
-        ? 'flex-1 min-w-0'
-        : 'w-[26rem] shrink-0 border-l border-n-weak'
-    "
-    @keydown.esc="emit('close')"
-  >
+  <section class="flex flex-col w-full h-full bg-n-solid-1">
     <header class="flex items-center gap-3 px-4 py-3 border-b border-n-weak">
       <span
         class="grid text-sm font-semibold rounded-full size-9 place-items-center bg-n-teal-3 text-n-teal-11"
@@ -197,33 +185,10 @@ useEmitter('virtualClinicMessageUpdated', data => {
         size="xs"
         @click="reset"
       />
-      <Button
-        :label="
-          fullscreen
-            ? t('VIRTUAL_CLINIC.CHAT.BACK_TO_PANEL')
-            : t('VIRTUAL_CLINIC.CHAT.FULLSCREEN')
-        "
-        :icon="fullscreen ? 'i-lucide-minimize-2' : 'i-lucide-maximize-2'"
-        variant="ghost"
-        size="xs"
-        data-test="toggle-fullscreen"
-        @click="emit('toggleFullscreen')"
-      />
-      <Button
-        v-if="!fullscreen"
-        icon="i-lucide-x"
-        variant="ghost"
-        color="slate"
-        size="xs"
-        @click="emit('close')"
-      />
     </header>
 
     <div ref="list" class="flex-1 overflow-y-auto">
-      <div
-        class="flex flex-col gap-3 p-4"
-        :class="{ 'w-full max-w-4xl mx-auto': fullscreen }"
-      >
+      <div class="flex flex-col gap-3 p-4 w-full max-w-4xl mx-auto">
         <template
           v-for="{ key, message, alert, news: itemNews } in timeline"
           :key="key"
@@ -351,10 +316,7 @@ useEmitter('virtualClinicMessageUpdated', data => {
       </div>
     </div>
 
-    <div
-      class="flex flex-wrap gap-1.5 px-4 pb-2"
-      :class="{ 'w-full max-w-4xl mx-auto': fullscreen }"
-    >
+    <div class="flex flex-wrap gap-1.5 px-4 pb-2 w-full max-w-4xl mx-auto">
       <button
         v-for="suggestion in member.suggestions"
         :key="suggestion"
@@ -368,15 +330,11 @@ useEmitter('virtualClinicMessageUpdated', data => {
     </div>
     <p
       v-if="notice"
-      class="px-4 pb-2 text-xs text-n-ruby-11"
-      :class="{ 'w-full max-w-4xl mx-auto': fullscreen }"
+      class="px-4 pb-2 text-xs text-n-ruby-11 w-full max-w-4xl mx-auto"
     >
       {{ notice }}
     </p>
-    <div
-      class="flex items-end gap-2 px-4 pb-4"
-      :class="{ 'w-full max-w-4xl mx-auto': fullscreen }"
-    >
+    <div class="flex items-end gap-2 px-4 pb-4 w-full max-w-4xl mx-auto">
       <textarea
         v-model="draft"
         rows="2"
@@ -393,5 +351,5 @@ useEmitter('virtualClinicMessageUpdated', data => {
         @click="send(draft)"
       />
     </div>
-  </aside>
+  </section>
 </template>

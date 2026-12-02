@@ -88,7 +88,6 @@ describe('AiChatPanel', () => {
       'Quem você está atendendo agora?'
     );
     expect(wrapper.text()).toContain('VIRTUAL_CLINIC.CHAT.THINKING');
-    expect(wrapper.emitted('thinking').at(-1)).toEqual(['secretary']);
 
     emitter.emit('virtualClinicMessageUpdated', {
       id: 2,
@@ -235,29 +234,5 @@ describe('AiChatPanel', () => {
     await flushPromises();
     expect(wrapper.findAllComponents({ name: 'ChatChart' })).toHaveLength(1);
     expect(wrapper.text()).toContain('Em outubro foram 40 leads.');
-  });
-
-  it('takes the whole area in full screen, without the close button', async () => {
-    const side = mountPanel();
-    const full = mount(AiChatPanel, {
-      props: { member, fullscreen: true },
-      global: { stubs: { Button: true, Icon: true, PersonaInfo: true } },
-    });
-    await flushPromises();
-
-    expect(side.find('aside').classes()).toContain('w-[26rem]');
-    expect(full.find('aside').classes()).toContain('flex-1');
-    expect(full.find('aside').classes()).not.toContain('w-[26rem]');
-    expect(side.findAll('button-stub')).toHaveLength(4);
-    expect(full.findAll('button-stub')).toHaveLength(3);
-  });
-
-  it('asks to switch between the panel and full screen', async () => {
-    const wrapper = mountPanel();
-    await flushPromises();
-
-    await wrapper.find('[data-test="toggle-fullscreen"]').trigger('click');
-
-    expect(wrapper.emitted('toggleFullscreen')).toHaveLength(1);
   });
 });

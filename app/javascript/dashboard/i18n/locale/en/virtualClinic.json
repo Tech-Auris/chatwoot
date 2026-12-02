@@ -52,9 +52,7 @@
       "NO_NAME": "No name",
       "ACTIVITY": "{name} is looking at: {tool}…",
       "SHOW_DATA": "See data",
-      "HIDE_DATA": "Hide data",
-      "FULLSCREEN": "Full screen",
-      "BACK_TO_PANEL": "Back to panel"
+      "HIDE_DATA": "Hide data"
     },
     "SETTINGS": {
       "TITLE": "Virtual clinic",
