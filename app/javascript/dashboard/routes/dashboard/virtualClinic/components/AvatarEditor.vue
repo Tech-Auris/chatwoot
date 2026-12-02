@@ -375,11 +375,11 @@ onBeforeUnmount(() => clearInterval(timer));
         </div>
 
         <div
-          class="relative flex flex-col items-center w-56 overflow-hidden shrink-0 rounded-xl bg-n-alpha-1"
+          class="relative flex flex-col items-center h-full aspect-[56/104] overflow-hidden shrink-0 rounded-xl bg-n-alpha-1"
         >
           <span
             v-if="name"
-            class="absolute flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-white rounded-lg top-36 bg-n-slate-12 dark:bg-n-solid-3"
+            class="absolute flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-white rounded-lg top-[31%] bg-n-slate-12 dark:bg-n-solid-3"
           >
             <span class="rounded-full size-2 bg-n-teal-9" />
             {{ name }}
