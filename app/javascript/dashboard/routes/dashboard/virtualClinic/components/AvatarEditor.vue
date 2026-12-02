@@ -240,7 +240,7 @@ onBeforeUnmount(() => clearInterval(timer));
         @tab-changed="mode = $event.key"
       />
       <div class="flex gap-4 h-[26rem]">
-        <nav v-if="mode === 'build'" class="flex flex-col w-40 gap-1 shrink-0">
+        <nav v-if="mode === 'build'" class="flex flex-col w-48 gap-1 shrink-0">
           <button
             v-for="(key, index) in STEPS"
             :key="key"
@@ -256,7 +256,7 @@ onBeforeUnmount(() => clearInterval(timer));
             <span class="w-3 text-xs tabular-nums opacity-70">
               {{ index + 1 }}
             </span>
-            <Icon :icon="ICONS[key]" class="size-4" />
+            <Icon :icon="ICONS[key]" class="size-4 shrink-0" />
             {{ t(`VIRTUAL_CLINIC.AVATAR.PARTS.${key.toUpperCase()}`) }}
             <Icon
               v-if="filled(key)"
@@ -275,6 +275,17 @@ onBeforeUnmount(() => clearInterval(timer));
               {{ t('VIRTUAL_CLINIC.AVATAR.OPTIONAL') }}
             </span>
           </button>
+          <Button
+            v-if="!isEmpty"
+            type="button"
+            icon="i-lucide-rotate-ccw"
+            :label="t('VIRTUAL_CLINIC.AVATAR.RESTART')"
+            size="sm"
+            color="slate"
+            variant="ghost"
+            class="self-start mt-2"
+            @click="restart"
+          />
         </nav>
 
         <div class="flex flex-col flex-1 min-w-0 gap-3">
@@ -389,17 +400,6 @@ onBeforeUnmount(() => clearInterval(timer));
             class="absolute bottom-3 right-3"
             :disabled="!catalog"
             @click="shuffle"
-          />
-          <Button
-            v-if="mode === 'build' && !isEmpty"
-            v-tooltip="t('VIRTUAL_CLINIC.AVATAR.RESTART')"
-            type="button"
-            icon="i-lucide-rotate-ccw"
-            size="sm"
-            color="slate"
-            variant="faded"
-            class="absolute bottom-3 left-3"
-            @click="restart"
           />
         </div>
       </div>
