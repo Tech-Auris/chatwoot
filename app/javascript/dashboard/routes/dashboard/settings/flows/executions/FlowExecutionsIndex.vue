@@ -124,13 +124,19 @@ const refresh = async () => {
 const stoppableIds = computed(() =>
   executions.value.filter(isUnfinished).map(execution => execution.id)
 );
+// Any row can be selected (like n8n); "Parar" only acts on the selected runs still going.
 const allSelected = computed(
   () =>
-    stoppableIds.value.length > 0 &&
-    stoppableIds.value.every(id => selected.value.includes(id))
+    executions.value.length > 0 &&
+    executions.value.every(execution => selected.value.includes(execution.id))
+);
+const selectedStoppable = computed(() =>
+  selected.value.filter(id => stoppableIds.value.includes(id))
 );
 const toggleAll = checked => {
-  selected.value = checked ? [...stoppableIds.value] : [];
+  selected.value = checked
+    ? executions.value.map(execution => execution.id)
+    : [];
 };
 const toggleOne = (id, checked) => {
   selected.value = checked
@@ -162,9 +168,9 @@ const stop = async ids => {
   isStopping.value = false;
 };
 
-// "Parar todas": the selected runs, or every unfinished one listed.
+// "Parar todas": the selected runs still going, or every unfinished one listed.
 const stopAll = () =>
-  stop(selected.value.length ? selected.value : stoppableIds.value);
+  stop(selected.value.length ? selectedStoppable.value : stoppableIds.value);
 
 const openExecution = execution => {
   router.push({
@@ -224,12 +230,16 @@ onBeforeUnmount(() => clearInterval(refreshTimer));
             sm
             :label="
               selected.length
-                ? $t('FLOWS.EXECUTIONS.STOP_SELECTED', {
-                    count: selected.length,
-                  })
+                ? $t(
+                    'FLOWS.EXECUTIONS.STOP_SELECTED',
+                    { count: selectedStoppable.length },
+                    selectedStoppable.length
+                  )
                 : $t('FLOWS.EXECUTIONS.STOP_ALL')
             "
-            :disabled="!stoppableIds.length"
+            :disabled="
+              selected.length ? !selectedStoppable.length : !stoppableIds.length
+            "
             :is-loading="isStopping"
             data-test="executions-stop-all"
             @click="stopAll"
@@ -260,7 +270,7 @@ onBeforeUnmount(() => clearInterval(refreshTimer));
           <Checkbox
             :model-value="allSelected"
             :indeterminate="selected.length > 0 && !allSelected"
-            :disabled="!stoppableIds.length"
+            :disabled="!executions.length"
             @update:model-value="toggleAll"
           />
         </template>
@@ -276,7 +286,6 @@ onBeforeUnmount(() => clearInterval(refreshTimer));
             <BaseTableCell @click.stop>
               <Checkbox
                 :model-value="selected.includes(execution.id)"
-                :disabled="!isUnfinished(execution)"
                 @update:model-value="value => toggleOne(execution.id, value)"
               />
             </BaseTableCell>

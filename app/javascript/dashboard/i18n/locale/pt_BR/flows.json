@@ -176,7 +176,7 @@
       "ALL_FLOWS": "Todos os fluxos",
       "AUTO_REFRESH": "Atualização automática",
       "STOP_ALL": "Parar todas",
-      "STOP_SELECTED": "Parar {count} selecionada | Parar {count} selecionadas",
+      "STOP_SELECTED": "Parar {count} em andamento | Parar {count} em andamento",
       "STOPPED": "{count} execução parada | {count} execuções paradas",
       "EMPTY": "Nenhuma execução encontrada. As execuções de todos os fluxos da conta aparecem aqui.",
       "TABLE": {
