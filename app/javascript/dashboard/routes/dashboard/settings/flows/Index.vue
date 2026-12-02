@@ -15,6 +15,7 @@ import FolderRow from './components/FolderRow.vue';
 import FlowFiltersPopover from './components/FlowFiltersPopover.vue';
 import NewFlowDialog from './NewFlowDialog.vue';
 import FlowsHeader from './components/FlowsHeader.vue';
+import { pendingCreate, takePendingCreate } from './pendingCreate';
 import {
   SORTS,
   allTags,
@@ -406,22 +407,19 @@ const openImportedFlow = () => {
   openEditor(importResult.value.flow);
 };
 
-// The header's "Novo fluxo ▾" lands here with ?new=flow|folder.
+// The header's "Novo fluxo ▾" (from this or another tab).
 const NEW_ACTIONS = {
   flow: () => newFlowDialogRef.value?.open(),
   folder: () => openFolderDialog(),
 };
-watch(
-  () => route.query?.new,
-  kind => {
-    if (!NEW_ACTIONS[kind]) return;
-    router.replace({ query: { ...route.query, new: undefined } });
-    NEW_ACTIONS[kind]();
-  },
-  { immediate: true, flush: 'post' }
-);
+const openPendingCreate = () => {
+  const kind = takePendingCreate(Object.keys(NEW_ACTIONS));
+  if (kind) NEW_ACTIONS[kind]();
+};
+watch(pendingCreate, openPendingCreate, { flush: 'post' });
 
 onMounted(() => {
+  openPendingCreate();
   store.dispatch('flows/get');
   store.dispatch('flows/getFolders');
   store.dispatch('inboxes/get');

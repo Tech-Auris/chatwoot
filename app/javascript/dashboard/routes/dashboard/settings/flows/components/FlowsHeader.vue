@@ -6,10 +6,11 @@ import BaseSettingsHeader from '../../components/BaseSettingsHeader.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
 import FlowsTabs from './FlowsTabs.vue';
+import { pendingCreate } from '../pendingCreate';
 
 // Same header on the three tabs (Fluxos, Execuções, Variáveis), so the page
 // never shifts. "Novo fluxo ▾" works from any tab: it goes to the tab that
-// owns what is created, with `?new=<kind>`, and that page opens its dialog.
+// owns what is created, and that page opens its dialog (pendingCreate).
 const TARGETS = {
   flow: 'flows_list',
   folder: 'flows_list',
@@ -36,14 +37,11 @@ const newMenuItems = computed(() => [
 
 const create = kind => {
   showNewMenu.value = false;
+  pendingCreate.value = kind;
   const name = TARGETS[kind];
-  // Staying on the same tab keeps its query (e.g. the open folder).
-  const query = name === route.name ? { ...route.query } : {};
-  router.push({
-    name,
-    params: { accountId: route.params.accountId },
-    query: { ...query, new: kind },
-  });
+  if (name !== route.name) {
+    router.push({ name, params: { accountId: route.params.accountId } });
+  }
 };
 </script>
 

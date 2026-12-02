@@ -1,6 +1,5 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import { useMapGetter, useStore } from 'dashboard/composables/store';
@@ -15,6 +14,7 @@ import {
   BaseTableCell,
 } from 'dashboard/components-next/table';
 import FlowsHeader from '../components/FlowsHeader.vue';
+import { pendingCreate, takePendingCreate } from '../pendingCreate';
 
 // "Variáveis" tab of the Fluxos screen: fixed values of the account that every
 // flow reads as {{vars.<key>}} (n8n's $vars). Flows never change them.
@@ -22,8 +22,6 @@ const KEY_FORMAT = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 const { t } = useI18n();
 const store = useStore();
-const route = useRoute();
-const router = useRouter();
 
 const variables = useMapGetter('flows/getVariables');
 const isFetching = ref(true);
@@ -98,18 +96,14 @@ const confirmDelete = async () => {
   }
 };
 
-// The header's "Novo fluxo ▾ → Nova variável" lands here with ?new=variable.
-watch(
-  () => route.query?.new,
-  kind => {
-    if (kind !== 'variable') return;
-    router.replace({ query: { ...route.query, new: undefined } });
-    openDialog();
-  },
-  { immediate: true, flush: 'post' }
-);
+// The header's "Novo fluxo ▾ → Nova variável" (from this or another tab).
+const openPendingCreate = () => {
+  if (takePendingCreate(['variable'])) openDialog();
+};
+watch(pendingCreate, openPendingCreate, { flush: 'post' });
 
 onMounted(async () => {
+  openPendingCreate();
   try {
     await store.dispatch('flows/getVariables');
   } finally {

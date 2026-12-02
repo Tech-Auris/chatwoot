@@ -15,6 +15,8 @@ export default {
     {
       path: frontendURL('accounts/:accountId/settings/flows'),
       component: SettingsWrapper,
+      // No keep-alive: a cached tab would keep its dialogs (teleported to the body) alive.
+      props: { keepAlive: false },
       children: [
         {
           path: '',
