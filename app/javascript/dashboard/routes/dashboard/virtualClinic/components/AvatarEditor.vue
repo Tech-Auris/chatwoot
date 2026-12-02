@@ -132,6 +132,14 @@ const choosePremade = sheet => {
   parts.value = partsOf(look.value) || parts.value;
 };
 const shuffle = () => wear(randomAvatar(catalog.value));
+// Back to the empty figure, on the first step.
+const isEmpty = computed(() => !Object.keys(look.value).length);
+const restart = () => {
+  tints.value = {};
+  wear({});
+  part.value = 'body';
+  mode.value = 'build';
+};
 const preview = option => ({ ...parts.value, [part.value]: option });
 
 // The preview: the floor, and the look breathing (standing frames).
@@ -381,6 +389,17 @@ onBeforeUnmount(() => clearInterval(timer));
             class="absolute bottom-3 right-3"
             :disabled="!catalog"
             @click="shuffle"
+          />
+          <Button
+            v-if="mode === 'build' && !isEmpty"
+            v-tooltip="t('VIRTUAL_CLINIC.AVATAR.RESTART')"
+            type="button"
+            icon="i-lucide-rotate-ccw"
+            size="sm"
+            color="slate"
+            variant="faded"
+            class="absolute bottom-3 left-3"
+            @click="restart"
           />
         </div>
       </div>

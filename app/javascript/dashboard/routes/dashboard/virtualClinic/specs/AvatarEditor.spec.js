@@ -36,12 +36,18 @@ const DialogStub = defineComponent({
   },
 });
 const TabBarStub = defineComponent({ setup: () => () => h('div') });
+const ButtonStub = defineComponent({
+  setup:
+    (_, { attrs }) =>
+    () =>
+      h('button', { 'data-icon': attrs.icon }),
+});
 
 const mountEditor = async props => {
   const wrapper = mount(AvatarEditor, {
     props: { title: 'Avatar', ...props },
     global: {
-      stubs: { Dialog: DialogStub, TabBar: TabBarStub, Button: true },
+      stubs: { Dialog: DialogStub, TabBar: TabBarStub, Button: ButtonStub },
     },
   });
   await flushPromises();
@@ -99,6 +105,22 @@ describe('AvatarEditor', () => {
     expect(wrapper.emitted('save')[0][0]).toEqual({
       sheet: '8_pessoas/pessoa_03.png',
     });
+  });
+
+  it('starts over from the empty figure after a premade one', async () => {
+    const wrapper = await mountEditor({ avatar: {}, required: true });
+    const tabBar = wrapper.findComponent(TabBarStub);
+    await tabBar.vm.$emit('tabChanged', { key: 'premade' });
+    await wrapper.find('.grid button').trigger('click');
+    await tabBar.vm.$emit('tabChanged', { key: 'build' });
+    expect(wrapper.findAll('nav .i-lucide-check').length).toBe(4);
+
+    await wrapper.find('[data-icon="i-lucide-rotate-ccw"]').trigger('click');
+    expect(wrapper.findAll('nav .i-lucide-check').length).toBe(0);
+    expect(dialogAttr(wrapper, 'disable-confirm-button')).toBe(true);
+    expect(wrapper.find('[data-icon="i-lucide-rotate-ccw"]').exists()).toBe(
+      false
+    );
   });
 
   it('opens on the premade tab for someone wearing one', async () => {
