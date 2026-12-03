@@ -148,6 +148,7 @@
     "UNSUPPORTED_MESSAGE_FACEBOOK": "This message is unsupported. You can view this message on the Facebook Messenger app.",
     "UNSUPPORTED_MESSAGE_INSTAGRAM": "This message is unsupported. You can view this message on the Instagram app.",
     "UNSUPPORTED_MESSAGE_TIKTOK": "This message is unsupported. You can view this message on the TikTok app.",
+    "VIEW_ONCE_MESSAGE_WHATSAPP": "WhatsApp does not deliver view-once messages to linked devices. This message can only be opened on the paired phone.",
     "SUCCESS_DELETE_MESSAGE": "Message deleted successfully",
     "FAIL_DELETE_MESSSAGE": "Couldn't delete message! Try again",
     "NO_RESPONSE": "No response",
@@ -430,7 +431,9 @@
         "NOT_CONNECTED": "WhatsApp is not connected. Please link your device again.",
         "NOT_CONNECTED_CONTACT_ADMIN": "WhatsApp is not connected. Click this button to try to reconnect, or please contact your administrator to link your device again.",
         "LINK_DEVICE": "Link device",
-        "RECONNECT_FAILED": "Failed to reconnect. Please contact your administrator to link your device again."
+        "RECONNECT_FAILED": "Failed to reconnect. Please contact your administrator to link your device again.",
+        "SEND_STALL": "WhatsApp is connected but cannot send messages. If it does not recover on its own in a few minutes, disconnect and link the device again.",
+        "SEND_STALL_CONTACT_ADMIN": "WhatsApp is connected but cannot send messages. Your replies will not be delivered: contact your administrator to link the device again."
       },
       "WHATSAPP_REACHOUT_RESTRICTION": {
         "RESTRICTED": "WhatsApp has temporarily restricted starting new conversations from this number.",
@@ -584,7 +587,13 @@
         "ATTENDED": "Attended",
         "NO_SHOW": "No-show",
         "CANCELED": "Canceled"
-      }
+      },
+      "EXPECTED_AMOUNT": "Expected value",
+      "REALIZED_AMOUNT": "Realized value",
+      "EDIT_AMOUNT": "Edit value",
+      "SAVE": "Save",
+      "CANCEL": "Cancel",
+      "SAVE_ERROR": "Could not save the value."
     }
   },
   "SCHEDULED_MESSAGES": {

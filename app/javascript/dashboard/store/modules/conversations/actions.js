@@ -391,6 +391,10 @@ const actions = {
     }
   },
 
+  removeConversation({ commit }, conversationId) {
+    commit(types.DELETE_CONVERSATION, conversationId);
+  },
+
   addConversation({ commit, state, dispatch, rootState }, conversation) {
     const { currentInbox, appliedFilters } = state;
     const {
@@ -437,6 +441,16 @@ const actions = {
     });
 
     if (sender) dispatch('contacts/setContact', sender);
+  },
+
+  updateConversationFlowExecution(
+    { commit },
+    { conversationId, flowExecution }
+  ) {
+    commit(types.UPDATE_CONVERSATION_FLOW_EXECUTION, {
+      conversationId,
+      flowExecution,
+    });
   },
 
   updateConversationLastActivity(

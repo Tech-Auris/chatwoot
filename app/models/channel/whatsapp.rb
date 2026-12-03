@@ -219,9 +219,13 @@ class Channel::Whatsapp < ApplicationRecord # rubocop:disable Metrics/ClassLengt
     data[:health] = provider_connection['health'] if provider_connection['health'].present?
     data[:reachout_time_lock] = provider_connection['reachout_time_lock'] if provider_connection['reachout_time_lock'].present?
     data[:new_chat_cap] = provider_connection['new_chat_cap'] if provider_connection['new_chat_cap'].present?
+    # Agent-visible: a stall carries no credential, and `connection` still reads 'open' throughout,
+    # so without it the conversation has nothing to warn the agent with.
+    data[:send_stall] = provider_connection['send_stall'] if provider_connection['send_stall'].present?
     # Auris: managers also need the QR/error to manage Baileys pairings, not just administrators.
     if Current.account_user&.administrator? || Current.account_user&.manager?
       data[:qr_data_url] = provider_connection['qr_data_url']
+      data[:pairing_code] = provider_connection['pairing_code']
       data[:error] = provider_connection['error']
       data[:history_import] = history_import_state if history_import_state.present?
     end
@@ -432,6 +436,7 @@ class Channel::Whatsapp < ApplicationRecord # rubocop:disable Metrics/ClassLengt
 
   delegate :setup_channel_provider, to: :provider_service
   delegate :import_session, to: :provider_service
+  delegate :request_pairing_code, to: :provider_service
   delegate :presence_subscribe, to: :provider_service
   delegate :send_message, to: :provider_service
   delegate :send_template, to: :provider_service
@@ -462,10 +467,21 @@ class Channel::Whatsapp < ApplicationRecord # rubocop:disable Metrics/ClassLengt
     perform_webhook_setup
   rescue StandardError => e
     Rails.logger.error "[WHATSAPP] Webhook setup failed: #{e.message}"
-    prompt_reauthorization!
+    prompt_reauthorization! if credentials_refused?(e)
   end
 
   private
+
+  # Reauthorization makes Webhooks::WhatsappEventsJob drop every inbound webhook until someone
+  # reconnects, so only a missing credential (the ArgumentError from WebhookSetupService) or Meta
+  # refusing it asks for it; a timeout or a 5xx does not. Meta's error sits under the `cause` of the
+  # "Webhook setup failed" re-raise.
+  def credentials_refused?(error)
+    return true if error.is_a?(ArgumentError)
+
+    error = error.cause until error.nil? || error.is_a?(Whatsapp::ApiError)
+    error.present? && error.credentials_refused?
+  end
 
   # The realtime event above only reaches clients connected at that instant, while the
   # inbox payload lives in the browser's IndexedDB behind an account-level cache key

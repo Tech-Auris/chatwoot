@@ -1,0 +1,27 @@
+tags:
+- Flows
+operationId: delete-flow
+summary: Excluir fluxo
+description: Só um fluxo arquivado pode ser excluído. Só Administrador e Gerente, em contas com o Flow builder ligado.
+security:
+- userApiKey: []
+responses:
+  '200':
+    description: Success
+  '401':
+    description: Token inválido ou papel sem permissão
+  '403':
+    description: Flow builder não está ligado na conta
+  '404':
+    description: Não encontrado
+  '422':
+    description: O fluxo não está arquivado
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            error:
+              type: string
+            reason:
+              type: string

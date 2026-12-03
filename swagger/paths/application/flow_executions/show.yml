@@ -1,0 +1,27 @@
+tags:
+- Flows
+operationId: get-flow-execution
+summary: Ver uma execução
+description: A execução com o histórico passo a passo e os blocos da versão que rodou. Só Administrador e Gerente.
+security:
+- userApiKey: []
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          allOf:
+          - $ref: '#/components/schemas/flow_execution_row'
+          - type: object
+            properties:
+              events:
+                type: array
+                items:
+                  $ref: '#/components/schemas/flow_execution_event'
+              graph:
+                type: object
+  '401':
+    description: Token inválido ou papel sem permissão
+  '404':
+    description: Não encontrado

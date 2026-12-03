@@ -7,6 +7,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import PaginationFooter from 'dashboard/components-next/pagination/PaginationFooter.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import HomeAPI from 'dashboard/api/home';
+import { formatDuration } from '../homeFormatters';
 
 // The conversations behind one card of the Início page, same look as the
 // Conversão do funil drill-down. Same period and filters as the page, so the
@@ -31,6 +32,11 @@ const COLUMNS = {
   no_shows: { date: 'NO_SHOW_AT', detail: 'MOVED_BY' },
   attendances: { date: 'ATTENDED_AT', detail: 'MOVED_BY' },
   losses: { date: 'LOST_AT', detail: 'LOSS_REASON' },
+  slowest_first_responses: {
+    duration: 'FIRST_RESPONSE',
+    date: 'ARRIVED_AT',
+    detail: 'ANSWERED_BY',
+  },
 };
 
 const dialogRef = ref(null);
@@ -42,13 +48,18 @@ const failed = ref(false);
 
 const columns = computed(() => COLUMNS[target.value?.metric] || {});
 
-const title = computed(() =>
-  target.value
-    ? t('HOME_OVERVIEW.DRILLDOWN.TITLE', {
-        card: target.value.title,
-        count: meta.value.total_count,
-      })
-    : ''
+// A card can bring its own heading and description instead of "card: N".
+const title = computed(() => {
+  if (!target.value) return '';
+  if (target.value.heading) return target.value.heading;
+  return t('HOME_OVERVIEW.DRILLDOWN.TITLE', {
+    card: target.value.title,
+    count: meta.value.total_count,
+  });
+});
+
+const description = computed(
+  () => target.value?.description || t('HOME_OVERVIEW.DRILLDOWN.DESCRIPTION')
 );
 
 const fetchPage = async page => {
@@ -69,7 +80,7 @@ const fetchPage = async page => {
   }
 };
 
-// `next` is { metric, title, count }.
+// `next` is { metric, title, count }, or { metric, heading, description, count }.
 const open = next => {
   target.value = next;
   rows.value = [];
@@ -89,7 +100,19 @@ const formatDateTime = timestamp =>
 
 const dash = value => value || t('HOME_OVERVIEW.WAITING_DIALOG.DASH');
 
+const RESPONDERS = {
+  ai: () => t('HOME_OVERVIEW.DRILLDOWN.RESPONDERS.AI'),
+  phone: () => t('HOME_OVERVIEW.DRILLDOWN.RESPONDERS.PHONE'),
+  team: row =>
+    t('HOME_OVERVIEW.DRILLDOWN.RESPONDERS.TEAM', {
+      name: dash(row.replier_name),
+    }),
+};
+
 const formatDetail = row => {
+  if (columns.value.detail === 'ANSWERED_BY') {
+    return RESPONDERS[row.responder](row);
+  }
   if (columns.value.detail === 'STATUS') {
     return t(`HOME_OVERVIEW.DRILLDOWN.STATUSES.${row.detail.toUpperCase()}`);
   }
@@ -104,12 +127,7 @@ defineExpose({ open });
 </script>
 
 <template>
-  <Dialog
-    ref="dialogRef"
-    :title="title"
-    :description="t('HOME_OVERVIEW.DRILLDOWN.DESCRIPTION')"
-    width="7xl"
-  >
+  <Dialog ref="dialogRef" :title="title" :description="description" width="7xl">
     <div class="flex flex-col gap-3">
       <div
         v-if="failed"
@@ -142,6 +160,12 @@ defineExpose({ open });
               </th>
               <th class="px-3 py-2 font-medium text-left whitespace-nowrap">
                 {{ t('HOME_OVERVIEW.WAITING_DIALOG.COLUMNS.CONTACT') }}
+              </th>
+              <th
+                v-if="columns.duration"
+                class="px-3 py-2 font-medium text-left whitespace-nowrap"
+              >
+                {{ t(`HOME_OVERVIEW.DRILLDOWN.COLUMNS.${columns.duration}`) }}
               </th>
               <th class="px-3 py-2 font-medium text-left whitespace-nowrap">
                 {{ t(`HOME_OVERVIEW.DRILLDOWN.COLUMNS.${columns.date}`) }}
@@ -179,6 +203,12 @@ defineExpose({ open });
                 <div v-if="row.contact_phone" class="text-xs text-n-slate-11">
                   {{ row.contact_phone }}
                 </div>
+              </td>
+              <td
+                v-if="columns.duration"
+                class="px-3 py-2 font-medium whitespace-nowrap"
+              >
+                {{ formatDuration(row.duration) }}
               </td>
               <td class="px-3 py-2 whitespace-nowrap">
                 {{ formatDateTime(row.at) }}

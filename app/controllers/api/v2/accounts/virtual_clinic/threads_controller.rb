@@ -1,9 +1,11 @@
 # The conversation of the current user with one AI teammate.
 class Api::V2::Accounts::VirtualClinic::ThreadsController < Api::V1::Accounts::BaseController
+  include RequiresCapability
+  requires_capability 'module.virtual_clinic'
   MESSAGES_SHOWN = 50
 
-  before_action { authorize :virtual_clinic, :ai_chat? }
   before_action :set_persona
+  before_action :authorize_persona
 
   def show
     render_thread(current_thread)
@@ -29,6 +31,11 @@ class Api::V2::Accounts::VirtualClinic::ThreadsController < Api::V1::Accounts::B
 
   def set_persona
     @persona = ::VirtualClinic::Persona.find!(params[:persona], account: Current.account)
+  end
+
+  # The access profile decides who talks to each teammate (`ai_team.<persona>`).
+  def authorize_persona
+    raise Pundit::NotAuthorizedError unless VirtualClinicPolicy.new(pundit_user, :virtual_clinic).chat_with?(@persona.key)
   end
 
   def current_thread

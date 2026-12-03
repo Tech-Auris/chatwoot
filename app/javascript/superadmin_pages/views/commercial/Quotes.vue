@@ -16,6 +16,9 @@ const prospectTerm = ref('');
 const prospectResults = ref([]);
 const selectedProspect = ref(null);
 const searching = ref(false);
+// The term of the last search that came back empty, so "not found" reads
+// differently from "not searched yet".
+const emptySearchTerm = ref('');
 
 const prices = ref([]);
 const coupons = ref([]);
@@ -110,18 +113,21 @@ onMounted(() => {
 let searchTimer = null;
 const searchProspects = () => {
   clearTimeout(searchTimer);
+  emptySearchTerm.value = '';
   if (prospectTerm.value.trim().length < 2) {
     prospectResults.value = [];
     return;
   }
 
   searchTimer = setTimeout(async () => {
+    const term = prospectTerm.value;
     searching.value = true;
     try {
       const body = await request(
-        `${props.componentData.prospects_url}?q=${encodeURIComponent(prospectTerm.value)}`
+        `${props.componentData.prospects_url}?q=${encodeURIComponent(term)}`
       );
       prospectResults.value = body.prospects || [];
+      if (!prospectResults.value.length) emptySearchTerm.value = term;
     } catch (e) {
       error.value = e.message;
     } finally {
@@ -472,6 +478,11 @@ const discountAmount = id =>
 
 const formatPercent = percent => `${Number(percent)}%`;
 
+const formatDiscountValue = discount =>
+  discount.kind === 'fixed'
+    ? formatAmount(discount.amount_cents)
+    : formatPercent(discount.percent);
+
 const refreshTotals = async () => {
   if (!cart.value.length) {
     totals.value = {
@@ -592,6 +603,7 @@ const startOver = () => {
   couponId.value = '';
   selectedProspect.value = null;
   prospectTerm.value = '';
+  emptySearchTerm.value = '';
 };
 </script>
 
@@ -807,6 +819,9 @@ const startOver = () => {
             <p v-if="searching" class="text-xs text-slate-500 mt-2">
               Buscando…
             </p>
+            <p v-else-if="emptySearchTerm" class="text-xs text-slate-500 mt-2">
+              Nenhum lead em aberto encontrado para “{{ emptySearchTerm }}”.
+            </p>
 
             <div v-if="selectedProspect" class="text-sm text-slate-700 mt-3">
               <span class="text-slate-500">Selecionado:</span>
@@ -952,7 +967,7 @@ const startOver = () => {
                 <span class="text-slate-800">
                   {{ discount.name }}
                   <span class="text-xs text-slate-500">
-                    {{ formatPercent(discount.percent) }}
+                    {{ formatDiscountValue(discount) }}
                     <template v-if="discount.expires_with_reservation">
                       · vence com a reserva
                     </template>
@@ -1004,7 +1019,7 @@ const startOver = () => {
                   >
                     <span>{{ discount.name }}</span>
                     <span class="text-xs text-slate-400">
-                      {{ formatPercent(discount.percent) }}
+                      {{ formatDiscountValue(discount) }}
                     </span>
                   </button>
                 </li>

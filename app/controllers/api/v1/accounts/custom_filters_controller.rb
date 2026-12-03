@@ -1,7 +1,11 @@
 class Api::V1::Accounts::CustomFiltersController < Api::V1::Accounts::BaseController
+  include RequiresCapability
+
   before_action :fetch_custom_filter, only: [:show, :update, :destroy]
   before_action :check_authorization
   before_action :fetch_custom_filters, only: [:index]
+  # Contact segments belong to the Contatos menu; conversation folders stay open.
+  requires_capability 'module.contacts', if: :contact_filter?
 
   def index; end
 
@@ -25,6 +29,10 @@ class Api::V1::Accounts::CustomFiltersController < Api::V1::Accounts::BaseContro
   end
 
   private
+
+  def contact_filter?
+    (@custom_filter&.filter_type || params.dig(:custom_filter, :filter_type) || params[:filter_type]).to_s == 'contact'
+  end
 
   def fetch_custom_filters
     @custom_filters = CustomFilter.with_visibility(Current.user, permitted_params)

@@ -40,6 +40,11 @@ export default {
       type: String,
       default: '',
     },
+    // Masked by the server for a member without access to the patient data.
+    isProtected: {
+      type: Boolean,
+      default: false,
+    },
   },
   emits: ['update'],
   data() {
@@ -155,6 +160,12 @@ export default {
       />
       <span v-else class="text-sm text-n-slate-11">
         {{ $t('CONTACT_PANEL.NOT_AVAILABLE') }}
+      </span>
+      <span
+        v-if="isProtected && value"
+        class="px-1.5 text-xs rounded-md bg-n-alpha-2 text-n-slate-11"
+      >
+        {{ $t('CONTACT_PANEL.PROTECTED') }}
       </span>
       <NextButton
         v-if="editable"

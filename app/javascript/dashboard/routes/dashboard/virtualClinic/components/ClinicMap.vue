@@ -36,8 +36,10 @@ import { corners, findPath } from '../engine/pathfinding';
 import { createAvatar } from '../engine/movement';
 import { seatAt, seatsOf, withoutSeats } from '../engine/seats';
 import { inSeason } from '../engine/seasons';
+import { CALL_SCREEN, CLOCK, clockTime } from '../engine/livePieces';
+import CallScreenPanel from './CallScreenPanel.vue';
 import { useClinicPresence } from '../composables/useClinicPresence';
-import { faceLines, formatReais, isFaded } from '../teamStatus';
+import { canChat, faceLines, formatReais, isFaded } from '../teamStatus';
 
 const props = defineProps({
   aiTeam: { type: Object, default: null },
@@ -68,8 +70,13 @@ const loading = ref(true);
 const failed = ref(false);
 const scale = ref(1);
 const fitScale = ref(1);
-const userZoomed = ref(false);
+// What the view frames while the user hasn't zoomed: `me` (opening the
+// clinic: close on the user's own avatar), `clinic` (the fit button) or
+// `null` once the user zoomed or scrolled the wheel.
+const framing = ref('me');
 const MAX_SCALE = 4;
+// How much closer than "fit" the view opens on the user's avatar.
+const ME_ZOOM = 2;
 // "Fit" frames the clinic only; zooming out shows the garden around it
 // (all of it at `sceneScale`) and then the plan view.
 const sceneScale = ref(1);
@@ -103,9 +110,10 @@ const hasWalked = ref(false);
 const members = computed(() =>
   props.aiTeam?.visible ? props.aiTeam.members : []
 );
-// Talking to them needs the clinic's OpenAI key (their "Assistente"); they
-// are only faded when every face is off (see teamStatus.js).
-const chatEnabled = computed(() => props.aiTeam?.chat_enabled === true);
+// Talking to them needs the clinic's OpenAI key (their "Assistente") and an
+// access profile that lets the user talk to each one; they are only faded
+// when every face is off (see teamStatus.js).
+const chatWith = persona => canChat(persona, props.aiTeam);
 
 const editing = computed(() => props.editor?.editing === true);
 
@@ -162,9 +170,10 @@ const characters = computed(() => [...team.value, ...people.value]);
 
 // The AI teammate within four tiles of the avatar: "Conversar com a Clara (E)".
 const nearMember = computed(() => {
-  if (!mine.value || !chatEnabled.value || editing.value) return null;
+  if (!mine.value || editing.value) return null;
   const feet = feetOf(mine.value);
   const member = members.value.find(({ persona }) => {
+    if (!chatWith(persona)) return false;
     const other = feetOf(placeOf(persona));
     return Math.hypot(other.x - feet.x, other.y - feet.y) <= NEAR;
   });
@@ -288,8 +297,13 @@ const agents = useMapGetter('agents/getAgents');
 const photoOf = userId =>
   (agents.value || []).find(agent => agent.id === userId)?.thumbnail || '';
 
+// The clinic's time zone: the recepção clock and the call screen follow it.
+const timeZone = computed(() => props.aiTeam?.timezone || 'America/Sao_Paulo');
+
 const render = () =>
-  draw?.(characters.value, tick.value, selectedBox.value, overview.value);
+  draw?.(characters.value, tick.value, selectedBox.value, overview.value, {
+    timeZone: timeZone.value,
+  });
 watch([characters, tick, selectedBox, overview], render);
 
 const sizesOf = items =>
@@ -545,8 +559,8 @@ const onKeyDown = event => {
 const onKeyUp = event => avatar?.release(event.key);
 const onBlur = () => avatar?.releaseAll();
 
-// The map fills the area by default; the user can zoom in and out from
-// there (wheel or the +/- control), like in Gather.
+// The map opens close on the user's avatar; the user can zoom in and out
+// from there (wheel or the +/- control), like in Gather, or fit the clinic.
 // Scrolls so the clinic sits in the middle of the view.
 const centerClinic = () =>
   requestAnimationFrame(() => {
@@ -558,15 +572,31 @@ const centerClinic = () =>
       GARDEN * scale.value -
       (box.clientHeight - WORLD.height * scale.value) / 2;
   });
+// Scrolls so the user's avatar sits in the middle of the view.
+const centerMe = () =>
+  requestAnimationFrame(() => {
+    const box = viewport.value;
+    if (!box || !mine.value) return;
+    box.scrollLeft =
+      (mine.value.x + 16 - SCENE.x) * scale.value - box.clientWidth / 2;
+    box.scrollTop =
+      (mine.value.y + 32 - SCENE.y) * scale.value - box.clientHeight / 2;
+  });
+const frame = () => {
+  if (framing.value === 'me' && mine.value) {
+    scale.value = Math.min(MAX_SCALE, fitScale.value * ME_ZOOM);
+    centerMe();
+  } else if (framing.value) {
+    scale.value = fitScale.value;
+    centerClinic();
+  }
+};
 const fit = () => {
   const width = viewport.value?.clientWidth || WORLD.width;
   const height = viewport.value?.clientHeight || WORLD.height;
   fitScale.value = Math.min(width / WORLD.width, height / WORLD.height);
   sceneScale.value = Math.min(width / SCENE.width, height / SCENE.height);
-  if (!userZoomed.value) {
-    scale.value = fitScale.value;
-    centerClinic();
-  }
+  frame();
 };
 
 // Keeps the point under the cursor (or the center) in place while zooming.
@@ -580,7 +610,7 @@ const zoomTo = (next, anchor) => {
   };
   const worldX = (box.scrollLeft + point.x - rect.left) / scale.value;
   const worldY = (box.scrollTop + point.y - rect.top) / scale.value;
-  userZoomed.value = true;
+  framing.value = null;
   scale.value = target;
   requestAnimationFrame(() => {
     box.scrollLeft = worldX * target - (point.x - rect.left);
@@ -595,9 +625,8 @@ const onWheel = event => {
   });
 };
 const resetZoom = () => {
-  userZoomed.value = false;
-  scale.value = fitScale.value;
-  centerClinic();
+  framing.value = 'clinic';
+  frame();
 };
 
 const toWorld = event => {
@@ -671,16 +700,39 @@ const moveDrag = event => {
   viewport.value.scrollTop = drag.top - dy;
 };
 
-// Clicking a teammate opens the chat; clicking the floor walks there.
+// The piece of furniture under the pointer (its art), if any.
+const pieceAt = event => {
+  const point = toWorld(event);
+  const index = itemAt(point.x, point.y, props.layout.items, sprites);
+  return index === -1 ? null : props.layout.items[index].sprite;
+};
+
+// Pointing at the clock tells the time; the call screen can be opened.
+const hovered = ref(null);
+const clockLabel = ref('');
+const onHover = event => {
+  hovered.value = sprites && !editing.value ? pieceAt(event) : null;
+  if (hovered.value !== CLOCK) return;
+  const { hours, minutes } = clockTime(new Date(), timeZone.value);
+  clockLabel.value = `${hours}:${String(minutes).padStart(2, '0')}`;
+};
+const callScreenOpen = ref(false);
+
+// Clicking a teammate opens the chat, the call screen opens big; clicking
+// the floor walks there.
 const onClick = event => {
   if (dragged || editing.value) return;
   const point = toWorld(event);
   const persona = hitTest(point.x, point.y, characters.value);
   if (persona) {
     // The manager also opens without the chat: she has the person's news.
-    if (chatEnabled.value || persona === 'manager') {
+    if (chatWith(persona) || persona === 'manager') {
       emit('selectMember', persona);
     }
+    return;
+  }
+  if (pieceAt(event) === CALL_SCREEN) {
+    callScreenOpen.value = true;
     return;
   }
   walkTowards(point);
@@ -698,6 +750,7 @@ onMounted(async () => {
     sprites = {};
     await rebuild();
     await startAvatar();
+    frame();
     animationFrame = requestAnimationFrame(animate);
     rotateTimer = setInterval(() => {
       rotation.value += 1;
@@ -772,7 +825,10 @@ onBeforeUnmount(() => {
           :width="SCENE.width"
           :height="SCENE.height"
           class="block w-full h-full [image-rendering:pixelated]"
+          :class="{ 'cursor-pointer': hovered === CALL_SCREEN }"
+          :title="hovered === CLOCK ? clockLabel : undefined"
           @click="onClick"
+          @mousemove="onHover"
         />
         <template v-if="!loading && !failed">
           <span
@@ -811,11 +867,13 @@ onBeforeUnmount(() => {
               type="button"
               class="px-2 py-0.5 text-xs font-semibold text-white rounded-full shadow whitespace-nowrap pointer-events-auto bg-n-iris-9"
               :class="[
-                chatEnabled ? '' : 'cursor-default',
+                chatWith(member.persona) ? '' : 'cursor-default',
                 isFaded(member.persona, status, aiTeam) ? 'opacity-50' : '',
               ]"
               @click="
-                chatEnabled && !editing && emit('selectMember', member.persona)
+                chatWith(member.persona) &&
+                  !editing &&
+                  emit('selectMember', member.persona)
               "
             >
               <span
@@ -926,5 +984,10 @@ onBeforeUnmount(() => {
       <Spinner v-if="loading" />
       <span v-else>{{ t('VIRTUAL_CLINIC.MAP.LOAD_ERROR') }}</span>
     </div>
+    <CallScreenPanel
+      v-if="callScreenOpen"
+      :time-zone="timeZone"
+      @close="callScreenOpen = false"
+    />
   </div>
 </template>

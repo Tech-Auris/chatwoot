@@ -1,4 +1,6 @@
 <script setup>
+import HomeDrillButton from './HomeDrillButton.vue';
+
 // A card with one value already formatted (a duration, a percentage) and its
 // change against the previous period, in % or in percentage points.
 const props = defineProps({
@@ -8,10 +10,15 @@ const props = defineProps({
   delta: { type: Number, default: null },
   deltaUnit: { type: String, default: '%' },
   lowerIsBetter: { type: Boolean, default: false },
+  // One line per `\n`.
   detail: { type: String, default: '' },
   // The previous period's value, already formatted, for the badge tooltip.
   previousLabel: { type: String, default: '' },
+  // Shows the "open details" icon next to the number.
+  drillable: { type: Boolean, default: false },
 });
+
+const emit = defineEmits(['drill']);
 
 const isGood = () => (props.lowerIsBetter ? props.delta < 0 : props.delta > 0);
 </script>
@@ -35,7 +42,14 @@ const isGood = () => (props.lowerIsBetter ? props.delta < 0 : props.delta > 0);
       >
         {{ delta > 0 ? '▲' : '▼' }} {{ Math.abs(delta) }} {{ deltaUnit }}
       </span>
+      <HomeDrillButton v-if="drillable" @click="emit('drill')" />
     </div>
-    <div v-if="detail" class="text-xs text-n-slate-10">{{ detail }}</div>
+    <div
+      v-for="line in detail.split('\n').filter(Boolean)"
+      :key="line"
+      class="text-xs text-n-slate-10"
+    >
+      {{ line }}
+    </div>
   </div>
 </template>

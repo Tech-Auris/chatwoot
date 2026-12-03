@@ -30,6 +30,11 @@
 # available at https://guides.rubyonrails.org/i18n.html.
 
 en:
+  access_profiles:
+    defaults:
+      manager: Manager
+      agent: Agent
+      taken_name: '%{name} (default)'
   macros:
     message_not_sent: 'Macro "%{name}": the message was not sent. %{reason}'
   whatsapp_send_block:
@@ -37,6 +42,8 @@ en:
     connecting: "This number is reconnecting."
   scheduled_messages:
     not_sent: 'The scheduled message was not sent: %{reason}'
+    left_stage: 'Canceled: the contact left the funnel stage before the send time.'
+    marketing_opt_out: 'The contact asked not to receive marketing messages.'
   hello: 'Hello world'
   activerecord:
     attributes:
@@ -68,6 +75,12 @@ en:
       operations_notification:
         one: 'notification'
         other: 'Notification Center'
+    errors:
+      models:
+        secretary_special_scenario:
+          attributes:
+            name:
+              taken: 'already exists in this account: edit the existing scenario instead of creating another'
   # `helpers.label.<resource>.<attribute>` is what Administrate reads to
   # render the column header on the index table and the row label on the
   # show page. Without these, it falls back to the auto-humanized
@@ -84,6 +97,10 @@ en:
         ai_model_label: 'Model AI'
         erp_source: 'ERP'
         erp_source_id: 'ERP'
+        ai_config: 'AI setup'
+        name_owner: 'Owner'
+        phone_contact: 'Contact phone'
+        email_contact: 'Contact email'
   internal_chat:
     default_category_name: 'Channels'
     default_channel_name: 'General'
@@ -103,6 +120,7 @@ en:
     reset_password_saml_user: This account uses SAML authentication. Password reset is not available. Please contact your administrator.
     login_saml_user: This account uses SAML authentication. Please sign in through your organization's SAML provider.
     saml_not_available: SAML authentication is not available in this installation.
+    mfa_sign_in_required: Two-factor authentication is required for your account. Sign in to continue.
     inbox_deletetion_response: Your inbox deletion request will be processed in some time.
 
   profile_settings:
@@ -110,10 +128,16 @@ en:
       cannot_revoke_current: You cannot revoke the current session.
 
   errors:
+    agents:
+      password_not_editable: This user's password can't be changed here
+    access_profiles:
+      own_profile: You can't change your own access profile
+      not_assignable: This access profile can't be given to this member
     mcp:
       terms_required: Accept the term to turn on the AI assistant (MCP)
       oauth_not_allowed: The AI assistant (MCP) is only for administrators and managers of an account where it is turned on, or for Auris super admins
     account:
+      average_ticket_required: must be greater than zero to calculate revenue and ROAS
       follow_up:
         invalid_steps: must have up to %{max} follow-ups, each a whole number of minutes greater than zero
         invalid_wait_minutes: must have a waiting time in whole minutes greater than zero
@@ -165,6 +189,8 @@ en:
         loss_reason_required: Moving to this funnel stage needs a loss reason
     scheduled_messages:
       cannot_delete_processed: Cannot delete a scheduled message that has already been sent or failed
+    database:
+      query_canceled: 'The request took too long to complete. Please try again.'
     saml:
       feature_not_enabled: SAML feature not enabled for this account
       sso_not_enabled: SAML SSO is not enabled for this installation
@@ -172,6 +198,7 @@ en:
       data_type:
         invalid: Invalid data type
     contacts:
+      pii_protected: Your access profile does not show the patient's data, so it can't be changed or sent from here
       import:
         failed: File is blank
       export:
@@ -196,6 +223,15 @@ en:
     slack:
       invalid_channel_id: 'Invalid slack channel. Please try again'
     whatsapp:
+      outgoing:
+        provider_error: 'WhatsApp could not send this message right now.'
+        provider_unreachable: 'Could not reach the WhatsApp provider.'
+        send_timed_out: 'The send timed out and may have reached WhatsApp. Check the conversation on WhatsApp before sending it again.'
+        send_outcome_unknown: 'The send timed out and may have gone through. Check the conversation on WhatsApp before sending it again.'
+        send_stalled: 'The WhatsApp connection is not accepting sends right now.'
+        media_too_large: 'The attachment is too large to send.'
+        invalid_payload: 'WhatsApp rejected the message content.'
+        still_processing: 'The message was still being sent and could not be confirmed. Check the conversation on WhatsApp before sending it again.'
       token_exchange_failed: 'Failed to exchange code for access token. Please try again.'
       invalid_token_permissions: 'The access token does not have the required permissions for WhatsApp.'
       phone_info_fetch_failed: 'Failed to fetch phone number information. Please try again.'
@@ -230,6 +266,7 @@ en:
         provider_connection:
           wrong_phone_number: The phone number you are trying to link is not the same as the one you have configured. Please make sure the phone number is correct before scanning the QR code.
           reconnect_loop_detected: The connection could not be re-established after several attempts. Automatic retries continue at increasing intervals. If this persists, disconnect the inbox and pair it again by scanning a new QR code.
+          send_stall_detected: This connection is receiving messages but cannot send them. If it does not clear on its own within a few minutes, disconnect the inbox and connect again by scanning a new QR code.
     meta_templates:
       non_cloud_inbox: This endpoint is only available for inboxes using the WhatsApp Cloud provider.
       sync_failed: Could not refresh templates from Meta. Please try again in a few seconds.
@@ -259,6 +296,10 @@ en:
       feature_unavailable: MFA feature is not available. Please configure encryption keys.
       challenge_expired: The verification step expired. Sign in again.
       too_many_attempts: Too many wrong codes. Sign in again in 15 minutes.
+      setup_overdue: 'Two-factor authentication is mandatory for administrators and the setup deadline has passed. Ask the Auris team to reopen your access.'
+      setup_pending: 'Two-factor authentication is mandatory for your account. Set it up by %{date}, or you will not be able to sign in.'
+      required_for_role: 'Two-factor authentication is mandatory for administrators and cannot be disabled'
+      grace_extended: 'New 7-day window to set up MFA'
     topup:
       credits_required: Credits amount is required
       invalid_credits: Invalid credits amount
@@ -482,6 +523,9 @@ en:
         self_assigned: '%{user_name} self-assigned this conversation'
         assigned: 'Assigned to %{assignee_name} by %{user_name}'
         removed: 'Conversation unassigned by %{user_name}'
+        removed_not_in_conversation_team: "Conversation unassigned from %{assignee_name} because they are not a member of the conversation's team %{team_name}"
+        handed_to_ai_on_reopen: 'Conversation handed back to the AI because the patient wrote again'
+        handed_to_ai_on_reopen_from: 'Conversation handed back to the AI because the patient wrote again (previously with %{assignee_name})'
       team:
         assigned: 'Assigned to %{team_name} by %{user_name}'
         assigned_with_assignee: 'Assigned to %{assignee_name} via %{team_name} by %{user_name}'

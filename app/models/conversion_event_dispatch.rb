@@ -76,4 +76,19 @@ class ConversionEventDispatch < ApplicationRecord
     short = provider.to_s == 'meta_capi' ? 'meta' : 'gads'
     "cev-#{conversion_event_id}-conv-#{conversation_id}-#{short}"
   end
+
+  # Value (BRL) sent with a funnel-stage event from "Agendado" on: the card's
+  # value in that stage (Funnel::CardValue) — the expected value when booked,
+  # the realized value when attended. Nil when the account does not
+  # calculate revenue.
+  def value_cents
+    return unless conversion_event.funnel_stage_reached?
+
+    stage = FunnelStage.find_by(id: conversion_event.trigger_config['funnel_stage_id'])
+    booked_position = Funnel::CardValue.booked_position
+    return if stage.nil? || (booked_position && stage.position < booked_position)
+
+    Funnel::CardValue.new(account: account, stage: stage, appointments: conversation.appointments.to_a)
+                     .to_h(booked_position: booked_position)&.dig(:amount_cents)
+  end
 end

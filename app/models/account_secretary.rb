@@ -7,7 +7,6 @@
 # Table name: account_secretaries
 #
 #  id                   :bigint           not null, primary key
-#  secret               :string
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
 #  account_id           :bigint           not null
@@ -32,8 +31,6 @@
 class AccountSecretary < ApplicationRecord
   include Auditable
   auditable label: ->(record) { record.secretary_version&.name }
-
-  include WebhookSecretable
 
   belongs_to :account
   belongs_to :secretary_version, optional: true

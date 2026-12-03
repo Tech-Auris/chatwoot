@@ -10,6 +10,22 @@
       "MANAGER": "Gerente",
       "AGENT": "Agente"
     },
+    "ACCESS_PROFILE": {
+      "LABEL": "Perfil de acesso",
+      "DEFAULT": "Padrão da função"
+    },
+    "PASSWORD_FIELDS": {
+      "PASSWORD": {
+        "LABEL": "Senha",
+        "PLACEHOLDER": "Defina a senha do agente"
+      },
+      "CONFIRMATION": {
+        "LABEL": "Confirmar senha",
+        "PLACEHOLDER": "Digite a senha de novo",
+        "ERROR": "As senhas não conferem"
+      },
+      "KEEP_HINT": "Deixe em branco para manter a senha atual."
+    },
     "COUNT": "{n} agente | {n} agentes",
     "LIST": {
       "404": "Não existem agentes associados a esta conta",

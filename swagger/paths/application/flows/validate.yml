@@ -1,0 +1,39 @@
+tags:
+- Flows
+operationId: validate-flow
+summary: Validar fluxo
+description: Valida o rascunho salvo, ou o `draft_graph` enviado, sem publicar. Só Administrador e Gerente, em contas com
+  o Flow builder ligado.
+security:
+- userApiKey: []
+requestBody:
+  required: false
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          draft_graph:
+            type: object
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            errors:
+              type: array
+              items:
+                type: object
+            warnings:
+              type: array
+              items:
+                type: object
+  '401':
+    description: Token inválido ou papel sem permissão
+  '403':
+    description: Flow builder não está ligado na conta
+  '404':
+    description: Não encontrado

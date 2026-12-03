@@ -1,6 +1,7 @@
 <script>
 import { useVuelidate } from '@vuelidate/core';
 import { required, minLength } from '@vuelidate/validators';
+import { MIN_PASSWORD_LENGTH } from 'shared/helpers/Validators';
 import { useAlert } from 'dashboard/composables';
 import FormInput from '../../../components/Form/Input.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
@@ -44,11 +45,11 @@ export default {
     credentials: {
       password: {
         required,
-        minLength: minLength(6),
+        minLength: minLength(MIN_PASSWORD_LENGTH),
       },
       confirmPassword: {
         required,
-        minLength: minLength(6),
+        minLength: minLength(MIN_PASSWORD_LENGTH),
         isEqPassword(value) {
           if (value !== this.credentials.password) {
             return false;
@@ -72,8 +73,8 @@ export default {
         resetPasswordToken: this.resetPasswordToken,
       };
       setNewPassword(credentials)
-        .then(() => {
-          window.location = DEFAULT_REDIRECT_URL;
+        .then(result => {
+          window.location = result?.redirectUrl || DEFAULT_REDIRECT_URL;
         })
         .catch(error => {
           this.showAlertMessage(

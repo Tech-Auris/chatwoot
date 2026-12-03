@@ -18,7 +18,7 @@ class Secretary::WebhookRestore
     account = secretary.account
     version = secretary.secretary_version
     webhook = account.webhooks.new(url: version.webhook_url, inbox_ids: enabled_inbox_ids(account), name: "Secretária #{version.name}",
-                                   subscriptions: ['message_created'], secret: secretary.secret)
+                                   subscriptions: ['message_created'], secret: version.secret)
     # The URL belongs to a secretary version, which the webhook validation refuses.
     webhook.save!(validate: false)
     secretary.update!(secretary_version: nil)

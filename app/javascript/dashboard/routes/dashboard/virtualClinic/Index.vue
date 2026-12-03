@@ -7,7 +7,6 @@ import { useAccount } from 'dashboard/composables/useAccount';
 import { useEmitter } from 'dashboard/composables/emitter';
 import VirtualClinicShell from './components/VirtualClinicShell.vue';
 import TeamPanel from './components/TeamPanel.vue';
-import AiChatPanel from './components/AiChatPanel.vue';
 import ClinicMap from './components/ClinicMap.vue';
 import EditorPanel from './components/EditorPanel.vue';
 import AvatarEditor from './components/AvatarEditor.vue';
@@ -15,7 +14,7 @@ import NewsPanel from './components/NewsPanel.vue';
 import ProfileEditor from './components/ProfileEditor.vue';
 import MemberSettings from './components/MemberSettings.vue';
 import { useHelenaNews } from './composables/useHelenaNews';
-import { FLOORS, sheetForUser } from './engine/layout';
+import { FLOORS, defaultLook } from './engine/layout';
 import { SUGGESTED } from './engine/seasons';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import { useClinicLayout } from './composables/useClinicLayout';
@@ -29,10 +28,11 @@ const store = useStore();
 const { currentAccount } = useAccount();
 const { configs, load } = useVirtualClinicConfig();
 const selectedMember = ref('');
+// A question picked in a teammate's ⓘ, sent when that chat opens.
+const pickedQuestion = ref('');
 const map = ref(null);
 // The clinic as the account arranged it, and the editor.
 const editor = reactive(useClinicLayout());
-const thinking = ref('');
 const peopleOnMap = ref([]);
 // Open alerts per AI teammate (the "❗"), kept live by the cable.
 const alertCounts = useMapGetter('virtualClinic/getAlertCounts');
@@ -88,14 +88,23 @@ const avatarEditor = computed(() => {
   if (!avatarFor.value) return null;
   const floor = editor.layout.floors[0].block;
   const { persona } = avatarFor.value;
+  if (avatarFor.value.required) {
+    return {
+      seasons: aiTeam.value?.seasons,
+      title: t('VIRTUAL_CLINIC.AVATAR.TITLE_FIRST'),
+      name: me.value?.name,
+      avatar: {},
+      floor,
+      required: true,
+    };
+  }
   if (!persona) {
     const current = avatarFor.value.fromProfile && profileAvatar.value;
     return {
       seasons: aiTeam.value?.seasons,
       title: t('VIRTUAL_CLINIC.AVATAR.TITLE'),
       name: me.value?.name,
-      avatar: current ||
-        me.value?.avatar || { sheet: sheetForUser(me.value?.id) },
+      avatar: current || me.value?.avatar || defaultLook(me.value?.id),
       floor,
     };
   }
@@ -110,6 +119,17 @@ const avatarEditor = computed(() => {
     floor,
   };
 });
+// Everyone makes their avatar on their first visit: the editor opens and
+// can't be closed, and the map waits for the look.
+const needsAvatar = computed(() => !!me.value && !me.value.avatar);
+watch(
+  needsAvatar,
+  needed => {
+    if (needed) avatarFor.value = { persona: null, required: true };
+  },
+  { immediate: true }
+);
+
 // A teammate in a premade character keeps it as `sheet`.
 const teamLook = look =>
   look.sheet ? { sheet: look.sheet, avatar: undefined } : { avatar: look };
@@ -121,9 +141,24 @@ const saveAvatar = look => {
   else editor.saveTeam(persona, teamLook(look));
 };
 
-const openMember = computed(() => {
-  if (!aiTeam.value?.chat_enabled || editor.editing) return null;
-  return aiTeam.value.members.find(m => m.persona === selectedMember.value);
+// Clicking an AI teammate opens the talk in the internal chat, in full
+// screen, like clicking a person.
+const chatMember = computed(() => {
+  if (editor.editing) return null;
+  return (
+    aiTeam.value?.members.find(
+      m => m.persona === selectedMember.value && m.chat_enabled
+    ) || null
+  );
+});
+watch(chatMember, member => {
+  if (!member) return;
+  // Replaced when it came from a `?member=` link, so "back" skips the map.
+  router[route.query.member ? 'replace' : 'push']({
+    name: 'internal_chat_ai',
+    params: { accountId: route.params.accountId, persona: member.persona },
+    query: pickedQuestion.value ? { question: pickedQuestion.value } : {},
+  });
 });
 
 // The manager's news for this person: notifications since they last opened
@@ -138,27 +173,32 @@ const teamAlerts = computed(() => {
     [NEWS_PERSONA]: (counts[NEWS_PERSONA] || 0) + news.count.value,
   };
 });
+// Without the chat, the manager tells her news here (with the chat, in it).
 watch(selectedMember, persona => {
-  if (persona !== NEWS_PERSONA) return;
+  if (persona !== NEWS_PERSONA || chatMember.value) return;
   shownNews.value = {
     notifications: [...news.notifications.value],
     release: news.release.value,
   };
   news.markSeen();
 });
-// Without the chat, the manager still tells her news.
 const newsMember = computed(() => {
-  if (openMember.value || editor.editing) return null;
+  if (chatMember.value || editor.editing) return null;
   if (selectedMember.value !== NEWS_PERSONA) return null;
   return aiTeam.value?.members.find(m => m.persona === NEWS_PERSONA) || null;
 });
+
+const askMember = ({ persona, question }) => {
+  selectedMember.value = persona;
+  pickedQuestion.value = question;
+};
 
 const closeChat = () => {
   selectedMember.value = '';
   if (route.query.member) router.replace({ query: {} });
 };
 
-// The chat list sends people here with `?member=` to open an AI teammate.
+// Old links (and the chat list, without the chat) send `?member=`.
 watch(
   () => route.query.member,
   member => {
@@ -231,13 +271,13 @@ onMounted(() => {
       @edit-avatar="avatarFor = { persona: $event || null }"
       @edit-profile="openProfile"
       @member-settings="settingsFor = $event"
+      @ask="askMember"
     />
     <ClinicMap
+      v-if="!needsAvatar"
       ref="map"
       :ai-team="aiTeam"
       :status="status"
-      :thinking="thinking"
-      :focused="openMember?.persona || ''"
       :me="me"
       :layout="editor.layout"
       :editor="editor"
@@ -247,17 +287,8 @@ onMounted(() => {
       @people-on-map="peopleOnMap = $event"
       @layout-changed="reloadLayout"
     />
-    <AiChatPanel
-      v-if="openMember"
-      :key="openMember.persona"
-      :member="openMember"
-      :alert-count="alertCounts[openMember.persona] || 0"
-      :news="openMember.persona === NEWS_PERSONA ? shownNews : null"
-      @thinking="thinking = $event"
-      @close="closeChat"
-    />
     <NewsPanel
-      v-else-if="newsMember && shownNews"
+      v-if="newsMember && shownNews"
       :member="newsMember"
       :news="shownNews"
       @close="closeChat"

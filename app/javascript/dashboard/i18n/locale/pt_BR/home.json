@@ -40,7 +40,9 @@
       "ORIGINS": "Origem dos leads",
       "LOSS_REASONS": "Motivos de perda",
       "RESPONSE_TIME": "Tempo de primeira resposta",
+      "RESPONSE_TIME_P90": "Tempo de primeira resposta (P90)",
       "RESPONSE_TIME_SPLIT": "IA {ai} · equipe {team}",
+      "RESPONSE_TIME_ANSWERED": "Leads respondidos: {count}",
       "EMPTY": "Nada neste período",
       "OFF_HOURS_LEADS": "Leads fora do horário",
       "OFF_HOURS_APPOINTMENTS": "Agendamentos fora do horário",
@@ -96,6 +98,8 @@
     "DRILLDOWN": {
       "TITLE": "{card}: {count} conversas",
       "DESCRIPTION": "Mesmo período e filtros da página. Uma linha por conversa, com a entrada mais recente no período.",
+      "SLOWEST_TITLE": "10 conversas com maior tempo de primeira resposta",
+      "SLOWEST_DESCRIPTION": "Leads que chegaram no período, com os mesmos filtros da página. O tempo vai da primeira mensagem do paciente até a primeira resposta.",
       "ERROR": "Não foi possível carregar as conversas. Tente novamente em instantes.",
       "STEP": "{step}º follow-up",
       "COLUMNS": {
@@ -110,12 +114,19 @@
         "ATTENDED_AT": "Compareceu em",
         "MOVED_BY": "Movido por",
         "LOST_AT": "Perdido em",
-        "LOSS_REASON": "Motivo"
+        "LOSS_REASON": "Motivo",
+        "FIRST_RESPONSE": "Tempo de 1ª resposta",
+        "ANSWERED_BY": "Respondido por"
       },
       "STATUSES": {
         "SCHEDULED": "Agendado",
         "RESCHEDULED": "Reagendado",
         "CONFIRMED": "Confirmado"
+      },
+      "RESPONDERS": {
+        "AI": "IA",
+        "PHONE": "Equipe · Telefone",
+        "TEAM": "Equipe · {name}"
       }
     }
   }

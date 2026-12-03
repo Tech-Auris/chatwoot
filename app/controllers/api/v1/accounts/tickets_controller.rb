@@ -1,4 +1,6 @@
 class Api::V1::Accounts::TicketsController < Api::V1::Accounts::BaseController
+  include RequiresCapability
+  requires_capability 'module.tickets', only: %i[index show add_comment]
   before_action :fetch_message, only: [:create]
   before_action :fetch_ticket, only: [:show, :add_comment]
 

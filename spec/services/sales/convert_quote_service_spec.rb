@@ -30,6 +30,14 @@ RSpec.describe Sales::ConvertQuoteService do
     expect(account.reload.stripe_customer_id).to eq('cus_1')
   end
 
+  it 'records the customer as who answers for the clinic' do
+    quote.update!(prospect_phone: '+5511988887777')
+    account = described_class.new(quote: quote).perform.account.reload
+
+    expect(account).to have_attributes(name_owner: 'Felicia Macedo', phone_contact: '+5511988887777',
+                                       email_contact: 'contato@clinicacinco.com.br')
+  end
+
   it 'gives the payer a login on the new account' do
     account = described_class.new(quote: quote).perform.account
 
@@ -43,6 +51,12 @@ RSpec.describe Sales::ConvertQuoteService do
     expect(account.reporting_timezone).to eq('America/Sao_Paulo')
     expect(account.funnel_enabled).to be(true)
     expect(account.custom_attributes).not_to have_key('onboarding_step')
+  end
+
+  it 'starts the AI setup at its defaults, answering audio with audio' do
+    account = described_class.new(quote: quote).perform.account.reload
+
+    expect(account.ai_config).to eq(Account::AI_CONFIG_FIELDS.keys.index_with { nil }.merge('flag_audio_on_off' => true))
   end
 
   it 'makes the customer a manager and the Auris user the administrator' do

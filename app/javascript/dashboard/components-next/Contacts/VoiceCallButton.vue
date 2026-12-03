@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, useAttrs } from 'vue';
+import { usePolicy } from 'dashboard/composables/usePolicy';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useMapGetter, useStore } from 'dashboard/composables/store';
@@ -38,8 +39,15 @@ const voiceInboxes = computed(() =>
 );
 const hasVoiceInboxes = computed(() => voiceInboxes.value.length > 0);
 
-// Unified behavior: hide when no phone
-const shouldRender = computed(() => hasVoiceInboxes.value && !!props.phone);
+// Unified behavior: hide when no phone, or when the phone arrives masked
+// (no access to the patient data).
+const { checkFeatureAccess } = usePolicy();
+const shouldRender = computed(
+  () =>
+    hasVoiceInboxes.value &&
+    !!props.phone &&
+    checkFeatureAccess('contacts.view_pii')
+);
 
 const isInitiatingCall = computed(() => {
   return contactsUiFlags.value?.isInitiatingCall || false;

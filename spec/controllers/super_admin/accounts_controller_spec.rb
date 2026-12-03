@@ -210,7 +210,6 @@ RSpec.describe 'Super Admin accounts API', type: :request do
       expect(response).to have_http_status(:redirect)
       expect(account.reload.name).to eq('Clinica Nova')
       expect(account.account_secretary).to have_attributes(secretary_version: version, simulator_version: testing, ai_model: ai_model)
-      expect(account.account_secretary.secret).to be_present
       expect(reception.reload.secretary_enabled).to be(true)
       expect(sales.reload.secretary_enabled).to be(false)
     end
@@ -260,11 +259,19 @@ RSpec.describe 'Super Admin accounts API', type: :request do
       expect(account.reload.virtual_clinic_enabled).to be(true)
     end
 
-    it 'releases the ERP menu for the account' do
+    it 'releases the Gestão menu for the account' do
       put "/super_admin/accounts/#{account.id}",
-          params: { account: { name: account.name }, auris_menus: { erp_menu_enabled: '1' } }
+          params: { account: { name: account.name }, auris_menus: { management_menu_enabled: '1' } }
 
-      expect(account.reload.erp_menu_enabled).to be(true)
+      expect(account.reload.management_menu_enabled).to be(true)
+    end
+
+    it 'hides the unassigned and all tabs from agents' do
+      put "/super_admin/accounts/#{account.id}",
+          params: { account: { name: account.name }, auris_menus: { hide_agent_unassigned_tab: '1', hide_agent_all_tab: '0' } }
+
+      expect(account.reload.hide_agent_unassigned_tab).to be(true)
+      expect(account.hide_agent_all_tab).to be(true)
     end
   end
 
@@ -299,6 +306,28 @@ RSpec.describe 'Super Admin accounts API', type: :request do
 
       expect(account.reload.settings['allow_dynamic_special_scenario']).to be(true)
       expect(account.webhook_data.dig(:settings, :allow_dynamic_special_scenario)).to be(true)
+    end
+
+    it 'turns the reopen handoff to the AI on and off' do
+      put "/super_admin/accounts/#{account.id}", params: params.deep_merge(auris_settings: { reopen_hands_to_ai: '1' })
+      expect(account.reload.reopen_hands_to_ai).to be(true)
+
+      put "/super_admin/accounts/#{account.id}", params: params.deep_merge(auris_settings: { reopen_hands_to_ai: '0' })
+      expect(account.reload.reopen_hands_to_ai).to be(false)
+    end
+
+    it 'turns the flow builder on, bringing the delayed automations its waits need' do
+      put "/super_admin/accounts/#{account.id}", params: params.deep_merge(auris_settings: { flow_builder: '1' })
+      expect(account.reload).to be_feature_enabled('flow_builder')
+      expect(account).to be_feature_enabled('delayed_automations')
+    end
+
+    it 'turns delayed automations on and off as an account feature flag' do
+      put "/super_admin/accounts/#{account.id}", params: params.deep_merge(auris_settings: { delayed_automations: '1' })
+      expect(account.reload).to be_feature_enabled('delayed_automations')
+
+      put "/super_admin/accounts/#{account.id}", params: params.deep_merge(auris_settings: { delayed_automations: '0' })
+      expect(account.reload).not_to be_feature_enabled('delayed_automations')
     end
 
     it 'flips the multi_language_ai column' do
@@ -376,6 +405,94 @@ RSpec.describe 'Super Admin accounts API', type: :request do
 
       expect(response.body).to include('account[reporting_timezone]')
       expect(response.body).to include('America/Mexico_City')
+    end
+  end
+
+  describe 'PUT /super_admin/accounts/{account_id} (AI setup section)' do
+    let(:blank_ai_config) { Account::AI_CONFIG_FIELDS.keys.index_with { '' } }
+
+    before { sign_in(super_admin, scope: :super_admin) }
+
+    it 'saves the AI setup with its types, blank inputs as nil' do
+      ai_config = blank_ai_config.merge('prompt_identity' => 'Você é Lia', 'bounce_seconds' => '0', 'flag_audio_on_off' => 'false',
+                                        'time_padrao_de_escala' => '29')
+      put "/super_admin/accounts/#{account.id}", params: { account: { name: account.name }, ai_config: ai_config }
+
+      expect(response).to have_http_status(:redirect)
+      expect(account.reload.ai_config).to eq(
+        'prompt_identity' => 'Você é Lia', 'bounce_seconds' => 0, 'flag_audio_on_off' => false,
+        'chatwoot_id_conversa_alerta' => nil, 'mensagem_de_escala_para_o_usuario' => nil, 'time_padrao_de_escala' => 29,
+        'calendar_instructions' => nil, 'mensagens_fixas' => nil
+      )
+    end
+
+    it 'never stores the audio flag as nil, defaulting it to true' do
+      account.update!(ai_config: { prompt_identity: 'Você é Lia', flag_audio_on_off: false })
+
+      put "/super_admin/accounts/#{account.id}", params: { account: { name: account.name }, ai_config: blank_ai_config }
+
+      expect(account.reload.ai_config['flag_audio_on_off']).to be(true)
+    end
+
+    it 'keeps an account without the AI setup without it when only the audio flag is at its default' do
+      put "/super_admin/accounts/#{account.id}", params: { account: { name: account.name },
+                                                           ai_config: blank_ai_config.merge('flag_audio_on_off' => 'true') }
+
+      expect(account.reload.ai_config).to be_nil
+    end
+
+    it 'saves the fixed messages as a list, dropping blank inputs' do
+      put "/super_admin/accounts/#{account.id}",
+          params: { account: { name: account.name },
+                    ai_config: blank_ai_config.merge('mensagens_fixas' => ['Vim pelo anúncio', '', "Oi!\nQuero o cupom"]) }
+
+      expect(account.reload.ai_config['mensagens_fixas']).to eq(['Vim pelo anúncio', "Oi!\nQuero o cupom"])
+    end
+
+    it 'keeps an account without the AI setup without it when the fixed messages are blank too' do
+      put "/super_admin/accounts/#{account.id}",
+          params: { account: { name: account.name }, ai_config: blank_ai_config.merge('mensagens_fixas' => ['', '']) }
+
+      expect(account.reload.ai_config).to be_nil
+    end
+
+    it 'selects Sim on the audio flag of an account without the AI setup' do
+      get "/super_admin/accounts/#{account.id}/edit"
+
+      expect(response.body).to match(%r{<option selected="selected" value="true">Sim</option>})
+      expect(response.body).not_to include('(vazio)')
+    end
+
+    it 'saves who answers for the clinic' do
+      put "/super_admin/accounts/#{account.id}",
+          params: { account: { name: account.name, name_owner: 'Dra. Ana', phone_contact: '+5511988887777', email_contact: 'ana@clinica.com' } }
+
+      expect(account.reload).to have_attributes(name_owner: 'Dra. Ana', phone_contact: '+5511988887777', email_contact: 'ana@clinica.com')
+    end
+
+    it 'renders the AI setup on the edit and show pages' do
+      account.update!(ai_config: { prompt_identity: 'Você é Lia', flag_audio_on_off: false })
+
+      get "/super_admin/accounts/#{account.id}/edit"
+      expect(response.body).to include('ai_config[mensagem_de_escala_para_o_usuario]', 'Você é Lia')
+
+      get "/super_admin/accounts/#{account.id}"
+      expect(response.body).to include('AI setup', 'time_padrao_de_escala', 'Você é Lia')
+    end
+
+    it 'keeps an account without the AI setup without it when every input is blank' do
+      put "/super_admin/accounts/#{account.id}", params: { account: { name: account.name }, ai_config: blank_ai_config }
+
+      expect(response).to have_http_status(:redirect)
+      expect(account.reload.ai_config).to be_nil
+    end
+
+    it 'clears the values of an account that has the AI setup' do
+      account.update!(ai_config: { prompt_identity: 'Você é Lia' })
+
+      put "/super_admin/accounts/#{account.id}", params: { account: { name: account.name }, ai_config: blank_ai_config }
+
+      expect(account.reload.ai_config).to eq(Account::AI_CONFIG_FIELDS.keys.index_with { nil }.merge('flag_audio_on_off' => true))
     end
   end
 

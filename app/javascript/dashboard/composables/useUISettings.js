@@ -5,6 +5,7 @@ export const DEFAULT_CONVERSATION_SIDEBAR_ITEMS_ORDER = Object.freeze([
   { name: 'scheduled_messages' },
   { name: 'appointments' },
   { name: 'pipelines' },
+  { name: 'flow' },
   { name: 'conversation_actions' },
   { name: 'macros' },
   { name: 'conversation_info' },
@@ -62,6 +63,10 @@ const useConversationSidebarItemsOrder = uiSettings => {
           const index = itemsOrderCopy.findIndex(
             i => i.name === 'appointments'
           );
+          itemsOrderCopy.splice(index + 1, 0, item);
+        } else if (item.name === 'flow') {
+          // Right below the pipelines.
+          const index = itemsOrderCopy.findIndex(i => i.name === 'pipelines');
           itemsOrderCopy.splice(index + 1, 0, item);
         } else {
           itemsOrderCopy.push(item);

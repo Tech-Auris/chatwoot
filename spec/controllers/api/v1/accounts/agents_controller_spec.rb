@@ -272,4 +272,164 @@ RSpec.describe 'Agents API', type: :request do
       end
     end
   end
+
+  describe 'as a manager' do
+    let!(:manager) { create(:user, account: account, role: :manager) }
+    let(:headers) { manager.create_new_auth_token }
+    let(:other_manager) { create(:user, account: account, role: :manager) }
+    let(:agents_url) { "/api/v1/accounts/#{account.id}/agents" }
+
+    it 'creates an agent with a password, who can sign in without the confirmation email' do
+      post agents_url, params: { name: 'Juliana', email: 'juliana@example.com', role: 'agent', password: 'Secret123!' },
+                       headers: headers, as: :json
+
+      expect(response).to have_http_status(:success)
+      user = User.from_email('juliana@example.com')
+      expect(user).to be_confirmed
+      expect(user.valid_password?('Secret123!')).to be(true)
+    end
+
+    it 'creates another manager' do
+      post agents_url, params: { name: 'Rafael', email: 'rafael@example.com', role: 'manager', password: 'Secret123!' },
+                       headers: headers, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(account.account_users.find_by(user: User.from_email('rafael@example.com')).role).to eq('manager')
+    end
+
+    it 'keeps the password of an email that already has a user' do
+      existing = create(:user, email: 'someone@example.com')
+
+      post agents_url, params: { name: 'Someone', email: 'someone@example.com', role: 'agent', password: 'Changed123!' },
+                       headers: headers, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(existing.reload.valid_password?('Password1!')).to be(true)
+    end
+
+    it 'refuses a weak password' do
+      post agents_url, params: { name: 'Weak', email: 'weak@example.com', role: 'agent', password: 'Abc1!' },
+                       headers: headers, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(User.from_email('weak@example.com')).to be_nil
+    end
+
+    it 'cannot create an administrator, by name or by enum value' do
+      [:administrator, 1].each do |role|
+        post agents_url, params: { name: 'Boss', email: "boss-#{role}@example.com", role: role, password: 'Secret123!' },
+                         headers: headers, as: :json
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+      expect(User.where('email LIKE ?', 'boss-%')).to be_empty
+    end
+
+    it 'cannot promote an agent to administrator' do
+      put "#{agents_url}/#{agent.id}", params: { role: 'administrator' }, headers: headers, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(agent.account_users.find_by(account: account).role).to eq('agent')
+    end
+
+    it 'cannot promote herself to administrator' do
+      put "#{agents_url}/#{manager.id}", params: { role: 'administrator' }, headers: headers, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(manager.account_users.find_by(account: account).role).to eq('manager')
+    end
+
+    it 'cannot give a custom role' do
+      put "#{agents_url}/#{agent.id}", params: { role: 'agent', custom_role_id: 1 }, headers: headers, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it 'cannot edit, read the memberships of or remove an administrator' do
+      put "#{agents_url}/#{admin.id}", params: { name: 'Renamed' }, headers: headers, as: :json
+      expect(response).to have_http_status(:unauthorized)
+
+      get "#{agents_url}/#{admin.id}/memberships", headers: headers, as: :json
+      expect(response).to have_http_status(:unauthorized)
+
+      delete "#{agents_url}/#{admin.id}", headers: headers, as: :json
+      expect(response).to have_http_status(:unauthorized)
+
+      expect(admin.reload.name).not_to eq('Renamed')
+      expect(account.users).to include(admin)
+    end
+
+    it 'switches an agent to manager and back, and sets the inboxes and teams' do
+      inbox = create(:inbox, account: account)
+      team = create(:team, account: account)
+
+      put "#{agents_url}/#{agent.id}", params: { role: 'manager', inbox_ids: [inbox.id], team_ids: [team.id] },
+                                       headers: headers, as: :json
+      expect(response).to have_http_status(:success)
+      expect(agent.account_users.find_by(account: account).role).to eq('manager')
+      expect(inbox.members).to contain_exactly(agent)
+      expect(team.members).to contain_exactly(agent)
+
+      put "#{agents_url}/#{agent.id}", params: { role: 'agent' }, headers: headers, as: :json
+      expect(agent.account_users.find_by(account: account).role).to eq('agent')
+    end
+
+    it 'removes another manager' do
+      delete "#{agents_url}/#{other_manager.id}", headers: headers, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(account.reload.users).not_to include(other_manager)
+    end
+
+    it 'sets a new password, confirms the agent and logs it without the value' do
+      agent.update_column(:confirmed_at, nil) # rubocop:disable Rails/SkipsModelValidations
+
+      put "#{agents_url}/#{agent.id}", params: { password: 'NewSecret1!', password_confirmation: 'NewSecret1!' },
+                                       headers: headers, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(agent.reload).to be_confirmed
+      expect(agent.valid_password?('NewSecret1!')).to be(true)
+      log = ActivityLog.find_by(auditable_type: 'User', auditable_id: agent.id, account_id: account.id)
+      expect(log.audited_changes).to eq('password' => [ActivityLog::FILTERED, ActivityLog::FILTERED])
+    end
+
+    it 'does not change the password of someone who is also in another account' do
+      create(:account_user, account: create(:account), user: agent)
+
+      put "#{agents_url}/#{agent.id}", params: { name: 'Renamed', password: 'NewSecret1!', password_confirmation: 'NewSecret1!' },
+                                       headers: headers, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq(I18n.t('errors.agents.password_not_editable', locale: account.locale))
+      expect(agent.reload.valid_password?('Password1!')).to be(true)
+      expect(agent.name).not_to eq('Renamed')
+    end
+
+    it 'only reaches the users of her own account' do
+      other_account = create(:account)
+      outsider = create(:user, account: other_account, role: :agent)
+
+      get "/api/v1/accounts/#{other_account.id}/agents", headers: headers, as: :json
+      expect(response).to have_http_status(:unauthorized)
+
+      get agents_url, headers: headers, as: :json
+      expect(response.parsed_body.pluck('id')).not_to include(outsider.id)
+
+      put "#{agents_url}/#{outsider.id}", params: { name: 'Renamed', password: 'NewSecret1!' }, headers: headers, as: :json
+      expect(response).to have_http_status(:not_found)
+
+      delete "#{agents_url}/#{outsider.id}", headers: headers, as: :json
+      expect(response).to have_http_status(:not_found)
+
+      expect(outsider.reload.name).not_to eq('Renamed')
+      expect(other_account.users).to include(outsider)
+    end
+
+    it 'cannot bulk create agents' do
+      post "#{agents_url}/bulk_create", params: { emails: ['bulk@example.com'] }, headers: headers
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+  end
 end

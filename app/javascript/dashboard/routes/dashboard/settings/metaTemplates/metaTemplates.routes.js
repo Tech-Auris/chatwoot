@@ -29,6 +29,7 @@ export default {
           name: 'meta_templates_index',
           meta: {
             permissions: READ_PERMISSIONS,
+            featureAccess: 'module.marketing',
           },
           component: Index,
         },
@@ -37,6 +38,7 @@ export default {
           name: 'meta_templates_new',
           meta: {
             permissions: WRITE_PERMISSIONS,
+            featureAccess: 'module.marketing',
           },
           component: New,
         },
@@ -45,6 +47,7 @@ export default {
           name: 'meta_templates_edit',
           meta: {
             permissions: WRITE_PERMISSIONS,
+            featureAccess: 'module.marketing',
           },
           component: Edit,
         },

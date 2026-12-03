@@ -1,6 +1,7 @@
 import { frontendURL } from '../../../helper/URLHelper';
 import InternalChatLayout from './InternalChatLayout.vue';
 import DraftsList from './DraftsList.vue';
+import AiChatFullscreen from '../virtualClinic/components/AiChatFullscreen.vue';
 
 const INTERNAL_CHAT_PERMISSIONS = ['administrator', 'agent'];
 
@@ -15,6 +16,7 @@ export default {
       name: 'internal_chat',
       meta: {
         permissions: INTERNAL_CHAT_PERMISSIONS,
+        featureAccess: 'internal_chat.access',
       },
       component: InternalChatLayout,
       children: [
@@ -57,6 +59,15 @@ export default {
             permissions: INTERNAL_CHAT_PERMISSIONS,
           },
           component: DraftsList,
+        },
+        {
+          // A Clínica virtual AI teammate, in full screen.
+          path: 'ai/:persona',
+          name: 'internal_chat_ai',
+          meta: {
+            permissions: INTERNAL_CHAT_PERMISSIONS,
+          },
+          component: AiChatFullscreen,
         },
       ],
     },

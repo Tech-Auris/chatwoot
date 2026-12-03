@@ -1,4 +1,138 @@
 ---
+- tag: v4.15.1-auris.1.90
+  published_at: '2026-12-02T22:00:00Z'
+  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.90
+  notes:
+    en: |-
+      ### 🐛 Fixes
+
+      - **WhatsApp message that didn't go out.** When a message can't be sent, it now shows as failed, with the reason, instead of staying as sent. If it may have arrived anyway, the notice asks you to check WhatsApp before resending. If WhatsApp gets stuck, the conversation warns you: just ask the administrator to reconnect.
+      - **Exported reports.** Spreadsheets show & and ' exactly as they were typed.
+    pt_BR: |-
+      ### 🐛 Correções
+
+      - **Mensagem do WhatsApp que não saiu.** Quando uma mensagem não consegue sair, ela agora aparece como falhou, com o motivo, em vez de ficar como enviada. Se ela pode ter chegado mesmo assim, o aviso pede para conferir no WhatsApp antes de reenviar. Se o WhatsApp travar, a conversa avisa: é só pedir ao administrador para reconectar.
+      - **Relatórios exportados.** As planilhas mostram & e ' como foram digitados.
+- tag: v4.15.1-auris.1.89
+  published_at: '2026-12-01T22:00:00Z'
+  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.89
+  notes:
+    en: |-
+      ### ✨ What's new
+
+      - **Each patient's value in the Funnel.** When the clinic turns this on, moving a card to Scheduled asks for the expected value, and Attended (won) asks for the realized value. Cards and column totals show these values.
+      - **Protected patient data.** People with restricted access see a shortened name, a blurred photo and only the end of the phone number, and still help the patient as usual.
+
+      ### ⚡ Improvements
+
+      - **Management menu.** The former ERP menu is now called Management, and the Schedule lives under Management → Schedule.
+      - **Faster conversation list.** The list opens faster, and message search needs at least 3 letters.
+      - **Two-step verification for administrators.** Administrators need to turn on two-step verification within 7 days. A notice shows on screen.
+
+      ### 🐛 Fixes
+
+      - **Mentions for Managers.** When someone mentions a Manager in a note, she now gets the alert in Mentions.
+    pt_BR: |-
+      ### ✨ Novidades
+
+      - **Valor de cada paciente no Funil.** Quando a clínica ativa essa opção, ao mover o card para Agendado o AurisChat pergunta o valor esperado. Em Comparecimento (ganho), pergunta o valor realizado. Os cards e os totais das colunas mostram esses valores.
+      - **Dados do paciente protegidos.** Quem tem acesso restrito vê o nome abreviado, a foto borrada e só o final do telefone, e continua atendendo o paciente normalmente.
+
+      ### ⚡ Melhorias
+
+      - **Menu Gestão.** O antigo menu ERP agora se chama Gestão, e a Agenda fica em Gestão → Agenda.
+      - **Lista de conversas mais rápida.** A lista abre mais rápido, e a busca de mensagens pede pelo menos 3 letras.
+      - **Verificação em duas etapas para administradores.** Quem é administrador precisa ativar a verificação em duas etapas em até 7 dias. Um aviso aparece na tela.
+
+      ### 🐛 Correções
+
+      - **Menções para a Gerente.** Quando alguém menciona a Gerente numa nota, ela agora recebe o aviso em Menções.
+- tag: v4.15.1-auris.1.88
+  published_at: '2026-11-29T20:00:00Z'
+  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.88
+  notes:
+    en: |-
+      ### ✨ What's new
+
+      - **Managers take care of the team.** In Settings → Agents, a Manager can now add, edit and remove team members, setting their password right away. The new person can log in immediately, with no email confirmation.
+
+      ### ⚡ Improvements
+
+      - **A truer first response time.** On Home, the card shows how long it took for 90% of patients to get their first reply, split between AI and team, and one click opens the 10 conversations that waited the longest.
+      - **Better-protected accounts.** Changing the email on your profile now asks for your current password, and new passwords need 8 characters with upper and lower case letters, a number and a symbol.
+
+      ### 🐛 Fixes
+
+      - **View-once photos.** On WhatsApp QR Code, they show up in the conversation with a note that they only open on the clinic's phone, and the messages that arrive right after them are no longer lost.
+      - **Deleting a message right after sending.** If you delete a message that was still going out, the patient receives nothing, and if it had already arrived, it disappears from their WhatsApp.
+    pt_BR: |-
+      ### ✨ Novidades
+
+      - **A Gerente cuida da equipe.** Em Configurações → Agentes, a Gerente agora cadastra, edita e remove atendentes, já definindo a senha. A pessoa nova entra na hora, sem precisar confirmar e-mail.
+
+      ### ⚡ Melhorias
+
+      - **Tempo de primeira resposta mais fiel.** No Início, o card mostra em quanto tempo 90% dos pacientes receberam a primeira resposta, separando IA e equipe, e um clique abre as 10 conversas que mais esperaram.
+      - **Conta mais protegida.** Para trocar o e-mail no perfil agora é preciso digitar a senha atual, e as senhas novas precisam de 8 caracteres, com letra maiúscula, minúscula, número e símbolo.
+
+      ### 🐛 Correções
+
+      - **Fotos de visualização única.** No WhatsApp QR Code, elas aparecem na conversa com um aviso de que só abrem no celular da clínica, e as mensagens que chegam logo depois não se perdem mais.
+      - **Apagar mensagem logo depois de enviar.** Se você apaga uma mensagem que ainda estava saindo, o paciente não recebe nada, e se ela já tinha chegado, some do WhatsApp dele.
+- tag: v4.15.1-auris.1.87
+  published_at: '2026-11-27T21:00:00Z'
+  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.87
+  notes:
+    en: |-
+      ### ✨ What's new
+
+      - **Connect WhatsApp with a code.** When connecting WhatsApp by QR Code, you can now type an 8-character code on the phone, under Linked devices, instead of scanning. Great when the clinic's phone is not near the computer. For administrators and managers.
+      - **Filter by what is still missing.** In the conversation and contact filters, custom fields now have "Is present" and "Is not present", so you can quickly find, for example, the conversations that don't have the procedure noted yet.
+
+      ### 🐛 Fixes
+
+      - **Official WhatsApp no longer asks to reconnect for no reason.** When the official WhatsApp is slow, the inbox no longer shows as "needs reconnecting" and keeps receiving messages as usual.
+    pt_BR: |-
+      ### ✨ Novidades
+
+      - **Conectar o WhatsApp com um código.** Na hora de conectar o WhatsApp por QR Code, agora dá para usar um código de 8 letras e números em vez de escanear, digitando no celular em Dispositivos conectados. Ótimo quando o celular da clínica não está perto do computador. Para administradores e gerentes.
+      - **Filtre pelo que ainda falta preencher.** Nos filtros de conversas e contatos, os campos personalizados agora têm "Está presente" e "Não está presente", para achar rápido, por exemplo, as conversas que ainda não têm o procedimento anotado.
+
+      ### 🐛 Correções
+
+      - **WhatsApp oficial não pede reconexão à toa.** Quando o WhatsApp oficial está lento, a caixa não aparece mais como "precisa reconectar" e continua recebendo as mensagens normalmente.
+- tag: v4.15.1-auris.1.86
+  published_at: '2026-11-26T20:00:00Z'
+  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.86
+  notes:
+    en: |-
+      ### ✨ What's new
+
+      - **Voice notes on private notes.** You can now record audio straight into a Private note. It stays with the team and is never sent to the patient.
+
+      ### ⚡ Improvements
+
+      - **The assistant's audio arrives as a voice message.** When the assistant replies with audio, the patient gets it as a voice message, just like one recorded on the phone.
+      - **Today stands out in the Agenda.** In the Agenda's week view, today is highlighted and the days that have passed show in gray, so you can see at a glance where you are in the week. Only for clinics with their scheduling system connected.
+
+      ### 🐛 Fixes
+
+      - **Blocked contacts stay out.** On WhatsApp connected by QR Code, messages from a blocked contact no longer show up in conversations or reach the assistant. Unblock them and everything goes back to normal.
+      - **Photo albums and animated stickers.** When the patient sends several photos at once or an animated sticker, they now show up normally in the conversation instead of "unsupported message".
+    pt_BR: |-
+      ### ✨ Novidades
+
+      - **Áudio na nota privada.** Agora você pode gravar um áudio direto na Nota privada. Ele fica só para a equipe e nunca é enviado ao paciente.
+
+      ### ⚡ Melhorias
+
+      - **Áudio da assistente chega como mensagem de voz.** Quando a assistente responde em áudio, o paciente recebe como mensagem de voz, igual a um áudio gravado no celular.
+      - **Dia de hoje em destaque na Agenda.** Na visão da semana da Agenda, o dia de hoje fica destacado e os dias que já passaram aparecem em cinza, para você ver de relance em que ponto da semana está. Só para clínicas com o sistema de agenda integrado.
+
+      ### 🐛 Correções
+
+      - **Contato bloqueado não aparece mais.** No WhatsApp conectado por QR Code, as mensagens de um contato bloqueado não entram mais nas conversas nem chegam à assistente. Ao desbloquear, tudo volta ao normal.
+      - **Álbuns de fotos e figurinhas animadas.** Quando o paciente manda várias fotos de uma vez ou uma figurinha animada, elas aparecem normalmente na conversa, em vez de "mensagem não suportada".
 - tag: v4.15.1-auris.1.85
   published_at: '2026-11-25T20:00:00Z'
   url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.85
@@ -327,109 +461,3 @@
       ### ✨ Novidades
 
       - **Imagem com texto igual ao WhatsApp.** Quando uma mensagem tem foto e texto, a foto aparece grande em cima e o texto embaixo, do jeito que o paciente vê no WhatsApp.
-- tag: v4.15.1-auris.1.70
-  published_at: '2026-10-14T20:00:00Z'
-  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.70
-  notes:
-    en: |-
-      ### 🐛 Fixes
-
-      - **Template images.** Templates with an image now go out with the right image, and the conversation shows the image the patient received.
-      - **No repeated contacts.** When a patient replies from a number saved without the extra 9, the conversation stays on the same contact.
-      - **Campaigns.** The campaign time is now picked on a calendar, and the contact list needs phone numbers starting with +55.
-    pt_BR: |-
-      ### 🐛 Correções
-
-      - **Imagem dos templates.** Os templates com imagem agora vão com a imagem certa, e você vê na conversa a imagem que o paciente recebeu.
-      - **Sem contato repetido.** Quando o paciente responde de um número salvo sem o 9 a mais, a conversa continua no mesmo contato.
-      - **Campanhas.** O horário da campanha agora é escolhido em um calendário, e a lista de contatos precisa ter o telefone com +55 na frente.
-- tag: v4.15.1-auris.1.69
-  published_at: '2026-10-09T20:00:00Z'
-  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.69
-  notes:
-    en: |-
-      ### ✨ What's new
-
-      - **Keep track of the conversation's follow-ups.** When the AI is following up with a patient who stopped replying, a small ring on the funnel card and in the conversation header shows which follow-up it is on (for example, 2 of 3). It is blue while waiting for the patient, red if the message could not be sent and amber when the follow-ups ended without an answer. Click it to see each follow-up sent and whether the patient replied.
-    pt_BR: |-
-      ### ✨ Novidades
-
-      - **Acompanhe os follow-ups da conversa.** Quando a IA está fazendo follow-up com um paciente que parou de responder, um pequeno anel no card do funil e no cabeçalho da conversa mostra em qual follow-up ela está (por exemplo, 2 de 3). Ele fica azul enquanto aguarda o paciente, vermelho se a mensagem não pôde ser enviada e âmbar quando os follow-ups terminaram sem resposta. Clique nele para ver cada follow-up enviado e se o paciente respondeu.
-- tag: v4.15.1-auris.1.68
-  published_at: '2026-10-08T20:00:00Z'
-  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.68
-  notes:
-    en: |-
-      ### ✨ What's new
-
-      - **See each template's quality.** When you pick a WhatsApp template (pencil, reply box or scheduling), it shows how Meta rates it: High, Medium or Low, with a tip when it's worth caution.
-
-      ### ⚡ Improvements
-
-      - **A warning when the number can't send.** If the number has a problem, the conversation tells you before you send. A disconnected number shows a button to reconnect, and a scheduled message that couldn't go out tells you why.
-      - **Number status explained.** Hover over the number's status and quality to see what they mean.
-      - **Dates as numbers when scheduling.** Scheduling shows dates like 08/10/2026 08:00, and typing a date starts from today's date and time.
-
-      ### 🐛 Fixes
-
-      - **Notices readable in dark mode.** The text of notices that disappeared on the dark theme now shows normally.
-    pt_BR: |-
-      ### ✨ Novidades
-
-      - **Veja a qualidade de cada modelo.** Ao escolher um modelo do WhatsApp (pelo lápis, na caixa de resposta ou no agendamento), aparece a nota que o Meta dá a ele: Alta, Média ou Baixa, com uma dica quando vale tomar cuidado.
-
-      ### ⚡ Melhorias
-
-      - **Aviso quando o número não consegue enviar.** Se o número estiver com problema, a conversa avisa antes de você enviar. Um número desconectado mostra o botão para reconectar, e uma mensagem agendada que não pôde sair mostra o motivo.
-      - **Status do número explicado.** Passe o mouse sobre o status e a qualidade do número para ver o que significam.
-      - **Datas em números no agendamento.** O agendamento mostra datas como 08/10/2026 08:00, e ao digitar a data ela já vem com a data e hora de agora.
-
-      ### 🐛 Correções
-
-      - **Avisos legíveis no tema escuro.** O texto dos avisos que sumia no tema escuro agora aparece normalmente.
-- tag: v4.15.1-auris.1.67
-  published_at: '2026-10-07T18:00:00Z'
-  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.67
-  notes:
-    en: |-
-      ### ✨ What's new
-
-      - **One form to schedule messages.** Scheduling from the conversation or from the Scheduled messages screen opens the same complete form, with attachment, template, recurrence and variables (type `{{`). From the Scheduled messages screen, you pick the patient and the number right in the form.
-      - **Language in the quick contact edit.** The contact panel opened from the conversation now has the Language field.
-
-      ### ⚡ Improvements
-
-      - **Patients from ads can get a reply for 72 hours.** On official numbers, a patient who started the conversation from a WhatsApp ad can receive normal messages for up to 72 hours, as the conversation badge shows.
-      - **Numbers that work are no longer blocked.** Some official numbers were shown as blocked while still sending; they can be picked again.
-    pt_BR: |-
-      ### ✨ Novidades
-
-      - **Um só formulário para agendar mensagens.** Agendar pela conversa ou pela tela Mensagens agendadas abre o mesmo formulário completo, com anexo, modelo, recorrência e variáveis (digite `{{`). Pela tela de agendadas, você escolhe o paciente e o número no próprio formulário.
-      - **Idioma na edição rápida do contato.** O painel do contato aberto pela conversa ganhou o campo Idioma.
-
-      ### ⚡ Melhorias
-
-      - **Pacientes de anúncio podem receber resposta por 72 horas.** Nos números oficiais, quem começou a conversa por um anúncio do WhatsApp pode receber mensagens normais por até 72 horas, como mostra o selo da conversa.
-      - **Números que funcionam não aparecem mais como bloqueados.** Alguns números oficiais apareciam bloqueados mesmo enviando normalmente; eles voltam a poder ser escolhidos.
-- tag: v4.15.1-auris.1.66
-  published_at: '2026-10-06T12:00:00Z'
-  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.66
-  notes:
-    en: |-
-      ### ✨ What's new
-
-      - **See if a number is working before you send.** When starting a conversation from the pencil, each number in "Via:" shows whether it is connected or, for official numbers, its quality (High, Medium, Low or Banned).
-      - **Numbers with a problem are unavailable.** When starting a conversation, a disconnected or blocked number shows as unavailable with the reason, instead of letting the message get lost.
-
-      ### ⚡ Improvements
-
-      - **Messages and scheduled messages.** Each person edits their own messages and changes the scheduled messages they created. Admins and managers can still change all of them.
-    pt_BR: |-
-      ### ✨ Novidades
-
-      - **Veja se o número está funcionando antes de enviar.** Ao começar uma conversa pelo lápis, cada número do campo "Via:" mostra se está conectado ou, nos números oficiais, a qualidade (Alta, Média, Baixa ou Banido).
-      - **Números com problema ficam indisponíveis.** Ao começar uma conversa, um número desconectado ou bloqueado aparece apagado e mostra o motivo, em vez de deixar a mensagem se perder.
-
-      ### ⚡ Melhorias
-
-      - **Mensagens e agendamentos.** Cada pessoa edita as próprias mensagens e altera os agendamentos que criou. Administradores e gerentes continuam podendo mexer em todos.

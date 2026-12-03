@@ -48,6 +48,9 @@ export const startsWithPlus = value => value.startsWith('+');
 export const shouldBeUrl = (value = '') =>
   value ? value.startsWith('http') : true;
 
+// Mirrors Devise's config.password_length minimum.
+export const MIN_PASSWORD_LENGTH = 8;
+
 /**
  * Validates a password for complexity requirements.
  * @param {string} value - The password to validate.

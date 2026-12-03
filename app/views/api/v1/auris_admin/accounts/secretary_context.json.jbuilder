@@ -5,6 +5,7 @@ secretary = @account.account_secretary
 if @sections.include?('account')
   json.account do
     json.status @account.status
+    json.extract! @account, :name_owner, :phone_contact, :email_contact
     json.flags @account.auris_settings
     json.erp_source @account.erp_source && { id: @account.erp_source.id, name: @account.erp_source.name }
   end
@@ -17,7 +18,7 @@ if @sections.include?('secretary')
     json.simulator_version secretary&.simulator_version&.name
     json.ai_provider secretary&.ai_model&.ai_provider&.name
     json.ai_model secretary&.ai_model&.name
-    json.secret_present secretary&.secret.present? || false
+    json.secret_present secretary&.secretary_version&.secret.present? || false
     json.enabled_inboxes @account.inboxes.where(secretary_enabled: true).order(:id) do |inbox|
       json.id inbox.id
       json.name inbox.name
@@ -34,6 +35,20 @@ if @sections.include?('follow_up')
     json.end_wait_is_default end_flow['wait_minutes'].blank?
     json.summary_message end_flow['summary_message']
     json.escalation_message end_flow['escalation_message']
+  end
+end
+
+# "Configuração da IA": nil while the account still reads it from Supabase.
+json.ai_config @account.ai_config if @sections.include?('ai_config')
+
+# The n8n settings (see AurisConfig): each key with the value the account
+# gets, `own` when it is the account's and not the default.
+if @sections.include?('n8n_configs')
+  own_values = @account.account_auris_configs.where.not(value: nil).to_h { |value| [value.auris_config_id, value.value] }
+  json.n8n_configs AurisConfig.order(:id) do |config|
+    json.key config.config_key
+    json.value own_values.fetch(config.id, config.default_value)
+    json.own own_values.key?(config.id)
   end
 end
 

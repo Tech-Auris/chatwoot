@@ -5,6 +5,11 @@ export default {
   components: {
     Spinner,
   },
+  // An editor that keeps its files elsewhere (the flow builder) provides its own upload, which
+  // resolves to the blob id like the Automations' one.
+  inject: {
+    uploadAttachment: { from: 'automationUploadAttachment', default: null },
+  },
   props: {
     initialFileName: {
       type: String,
@@ -30,10 +35,9 @@ export default {
       this.label = this.$t('AUTOMATION.ATTACHMENT.LABEL_UPLOADING');
       try {
         const file = event.target.files[0];
-        const id = await this.$store.dispatch(
-          'automations/uploadAttachment',
-          file
-        );
+        const id = this.uploadAttachment
+          ? await this.uploadAttachment(file)
+          : await this.$store.dispatch('automations/uploadAttachment', file);
         this.$emit('update:modelValue', [id]);
         this.uploadState = 'uploaded';
         this.label =

@@ -1,0 +1,31 @@
+en:
+  flows:
+    system_name: 'Flow %{name}'
+    default_name: 'Flow %{number}'
+    copy_of: 'Copy of %{name}'
+    menu:
+      footer: 'Reply with the option number.'
+    branch:
+      else: 'Otherwise'
+      default: 'Default (outside the ranges)'
+      open: 'Open'
+      closed: 'Closed'
+    notes:
+      error: 'The flow "%{flow_name}" stopped because of an error. Please take over this conversation.'
+    errors:
+      stale: 'This flow was changed by someone else. Reload it to keep editing.'
+      archived: 'An archived flow does not run. Unarchive it to activate it.'
+      archive_first: 'Archive the flow before deleting it.'
+      assistant_no_key: 'Set up OpenAI in Settings → Integrations to use the assistant.'
+    start_errors:
+      busy: 'Another flow is already running in this conversation.'
+      group: 'Flows never run in WhatsApp groups.'
+      not_published: 'This flow has no published version yet.'
+      deleted: 'This flow was deleted.'
+      archived: 'This flow is archived.'
+      not_single_run: '"Run now" is for single-run flows (Scheduled or Manual).'
+      not_test_contact: 'This flow is in test and only runs for contacts with the test label.'
+      flag_disabled: 'The flow builder is not enabled for this account.'
+      secretary_unavailable: 'The flow goes straight to the Secretária, who can''t answer this conversation now.'
+    migration:
+      actions_name: 'Actions'

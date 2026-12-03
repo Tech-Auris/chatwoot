@@ -158,6 +158,75 @@ RSpec.describe Channel::Whatsapp do
     end
   end
 
+  describe '#setup_webhooks reauthorization' do
+    let(:channel) do
+      create(:channel_whatsapp, provider: 'whatsapp_cloud', validate_provider_config: false, sync_templates: false,
+                                provider_config: { 'source' => 'embedded_signup', 'api_key' => 'token',
+                                                   'business_account_id' => 'waba', 'phone_number_id' => 'phone' })
+    end
+    let(:subscribe_request) { stub_request(:post, %r{graph\.facebook\.com/.*/subscribed_apps}) }
+
+    def meta_error(code, subcode = nil)
+      { status: 400, headers: { 'Content-Type' => 'application/json' },
+        body: { error: { message: 'refused', code: code, error_subcode: subcode }.compact }.to_json }
+    end
+
+    before do
+      stub_request(:get, /graph\.facebook\.com/).to_return(
+        status: 200, headers: { 'Content-Type' => 'application/json' },
+        body: { code_verification_status: 'VERIFIED', platform_type: 'CLOUD_API', throughput: { level: 'STANDARD' } }.to_json
+      )
+    end
+
+    it 'does not prompt reauthorization when Meta times out' do
+      subscribe_request.to_timeout
+
+      channel.setup_webhooks
+
+      expect(channel.reauthorization_required?).to be(false)
+    end
+
+    it 'does not prompt reauthorization on a Meta 5xx' do
+      subscribe_request.to_return(status: 503, body: 'Service Unavailable')
+
+      channel.setup_webhooks
+
+      expect(channel.reauthorization_required?).to be(false)
+    end
+
+    it 'does not prompt reauthorization on an error that is not about the credentials' do
+      subscribe_request.to_return(meta_error(200))
+
+      channel.setup_webhooks
+
+      expect(channel.reauthorization_required?).to be(false)
+    end
+
+    it 'prompts reauthorization when the token was revoked (190)' do
+      subscribe_request.to_return(meta_error(190))
+
+      channel.setup_webhooks
+
+      expect(channel.reauthorization_required?).to be(true)
+    end
+
+    it 'prompts reauthorization when the WABA was dropped from the token (100/33)' do
+      subscribe_request.to_return(meta_error(100, 33))
+
+      channel.setup_webhooks
+
+      expect(channel.reauthorization_required?).to be(true)
+    end
+
+    it 'prompts reauthorization when a credential is missing' do
+      channel.provider_config['api_key'] = ''
+
+      channel.setup_webhooks
+
+      expect(channel.reauthorization_required?).to be(true)
+    end
+  end
+
   describe '#teardown_webhooks' do
     let(:account) { create(:account) }
 
@@ -688,12 +757,13 @@ RSpec.describe Channel::Whatsapp do
                                 provider_connection: {
                                   'connection' => 'open',
                                   'qr_data_url' => 'data:image/png;base64,test',
+                                  'pairing_code' => 'ABCD1234',
                                   'error' => 'some_error'
                                 })
     end
 
     context 'when user is an administrator' do
-      it 'includes qr_data_url and error in the response' do
+      it 'includes qr_data_url, pairing_code and error in the response' do
         account_user = create(:account_user, account: channel.account, role: :administrator)
         allow(Current).to receive(:account_user).and_return(account_user)
 
@@ -702,13 +772,23 @@ RSpec.describe Channel::Whatsapp do
         expect(data).to eq({
                              connection: 'open',
                              qr_data_url: 'data:image/png;base64,test',
+                             pairing_code: 'ABCD1234',
                              error: 'some_error'
                            })
       end
     end
 
+    context 'when user is a manager' do
+      it 'includes the pairing code too' do
+        account_user = create(:account_user, account: channel.account, role: :manager)
+        allow(Current).to receive(:account_user).and_return(account_user)
+
+        expect(channel.provider_connection_data[:pairing_code]).to eq('ABCD1234')
+      end
+    end
+
     context 'when user is not an administrator' do
-      it 'excludes qr_data_url and error from the response' do
+      it 'excludes qr_data_url, pairing_code and error from the response' do
         account_user = create(:account_user, account: channel.account, role: :agent)
         allow(Current).to receive(:account_user).and_return(account_user)
 
@@ -747,6 +827,27 @@ RSpec.describe Channel::Whatsapp do
                              connection: 'open',
                              reachout_time_lock: { 'is_active' => true, 'time_enforcement_ends' => '2026-06-19T21:52:39.000Z' }
                            })
+      end
+    end
+
+    context 'when a send stall is present' do
+      let(:channel) do
+        create(:channel_whatsapp, provider: 'baileys', validate_provider_config: false, sync_templates: false,
+                                  provider_connection: {
+                                    'connection' => 'open',
+                                    'send_stall' => { 'consecutive_timeouts' => 3, 'action' => 'suppressed' }
+                                  })
+      end
+
+      # The connection still reads 'open', so without it the agent's view has nothing to warn with.
+      it 'exposes the stall to non-administrators' do
+        account_user = create(:account_user, account: channel.account, role: :agent)
+        allow(Current).to receive(:account_user).and_return(account_user)
+
+        expect(channel.provider_connection_data).to eq({
+                                                         connection: 'open',
+                                                         send_stall: { 'consecutive_timeouts' => 3, 'action' => 'suppressed' }
+                                                       })
       end
     end
 

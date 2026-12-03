@@ -131,6 +131,23 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController #
     render json: { error: 'WhatsApp provider is currently unavailable. Please try again.' }, status: :service_unavailable
   end
 
+  # Pairs a disconnected Baileys inbox with a code typed on the phone instead of the QR.
+  # Admins and managers only, like import_whatsapp_session: the code links whatever phone
+  # types it. The number is the inbox's own, never one the request carries.
+  def request_pairing_code
+    channel = @inbox.channel
+
+    unless channel.is_a?(Channel::Whatsapp) && channel.provider == 'baileys'
+      render json: { error: 'Pairing by code is only supported for Baileys WhatsApp channels' },
+             status: :unprocessable_entity and return
+    end
+
+    channel.request_pairing_code
+    head :ok
+  rescue Whatsapp::Providers::WhatsappBaileysService::ProviderUnavailableError
+    render json: { error: 'WhatsApp provider is currently unavailable. Please try again.' }, status: :service_unavailable
+  end
+
   def disconnect_channel_provider
     channel = @inbox.channel
 
@@ -309,7 +326,7 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController #
   def inbox_attributes
     [:name, :avatar, :greeting_enabled, :greeting_message, :enable_email_collect, :csat_survey_enabled,
      :enable_auto_assignment, :working_hours_enabled, :out_of_office_message, :timezone, :allow_messages_after_resolved,
-     :lock_to_single_conversation, :portal_id, :sender_name_type, :business_name, :split_messages,
+     :lock_to_single_conversation, :drop_assignee_outside_team_on_reopen, :portal_id, :sender_name_type, :business_name, :split_messages,
      { csat_config: [:display_type, :message, :button_text, :language,
                      { survey_rules: [:operator, { values: [], conditions: [:attribute_key, :filter_operator, :query_operator, { values: [] }] }],
                        template: [:name, :template_id, :friendly_name, :content_sid, :approval_sid,

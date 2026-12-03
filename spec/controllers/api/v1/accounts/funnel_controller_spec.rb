@@ -99,6 +99,33 @@ RSpec.describe 'Funnel API', type: :request do
       expect(cards[bare.display_id]).to include('next_appointment' => nil, 'open_appointments_count' => 0)
     end
 
+    it 'ships the value of each card and the column totals when the account calculates revenue' do
+      account.update!(average_ticket: 300, revenue_tracking_enabled: true, revenue_estimate_enabled: true)
+      agendado = create(:funnel_stage, name: 'Agendado', position: 4)
+      booked = create(:conversation, account: account, inbox: inbox, funnel_stage: agendado)
+      create(:appointment, account: account, conversation: booked, scheduled_for: 1.day.from_now, expected_amount_cents: 120_000)
+      unvalued = create(:conversation, account: account, inbox: inbox, funnel_stage: agendado)
+      create(:conversation, account: account, inbox: inbox, funnel_stage: novo)
+
+      get "/api/v1/accounts/#{account.id}/funnel", headers: admin.create_new_auth_token, as: :json
+
+      stages = response.parsed_body.dig('payload', 'stages').index_by { |s| s['id'] }
+      expect(stages.transform_values { |s| s['amount_cents'] }).to include(agendado.id => 150_000, novo.id => 30_000, qualificacao.id => nil)
+      cards = stages[agendado.id]['conversations'].index_by { |c| c['id'] }
+      expect(cards[booked.display_id]['value']).to eq('amount_cents' => 120_000, 'kind' => 'expected', 'expected_cents' => 120_000)
+      expect(cards[unvalued.display_id]['value']).to eq('amount_cents' => 30_000, 'kind' => 'estimated', 'expected_cents' => nil)
+    end
+
+    it 'ships no value when the account does not calculate revenue' do
+      create(:conversation, account: account, inbox: inbox, funnel_stage: novo)
+
+      get "/api/v1/accounts/#{account.id}/funnel", headers: admin.create_new_auth_token, as: :json
+
+      stage = response.parsed_body.dig('payload', 'stages').find { |s| s['id'] == novo.id }
+      expect(stage['amount_cents']).to be_nil
+      expect(stage['conversations'].first['value']).to be_nil
+    end
+
     it 'hides the appointment of a lead in a closed stage' do
       lost = create(:conversation, account: account, inbox: inbox, funnel_stage: perdido)
       create(:appointment, account: account, conversation: lost, scheduled_for: 1.day.from_now)
@@ -177,6 +204,42 @@ RSpec.describe 'Funnel API', type: :request do
 
       expect(response).to have_http_status(:success)
       expect(conversation.appointments).to be_empty
+    end
+
+    # What the n8n attendance sweep sends from the ERP answer.
+    context 'with the attendance sweep' do
+      let(:erp) { create(:erp_source) }
+      let!(:booking) do
+        create(:appointment, account: account, conversation: conversation, erp_source: erp,
+                             external_id: 'ag_1', scheduled_for: 2.hours.ago, status: :confirmed)
+      end
+
+      it 'marks the booking attended with its procedures when the lead moves to Comparecimento' do
+        comparecimento = create(:funnel_stage, name: 'Comparecimento (ganho)', position: 5)
+
+        post "/api/v1/accounts/#{account.id}/funnel/move",
+             params: { conversation_id: conversation.display_id, stage: 'Comparecimento (ganho)', source: 'erp',
+                       attendance: { source_id: erp.id, external_id: 'ag_1', attended_at: 1.hour.ago.iso8601,
+                                     procedures: [{ name: 'Consulta', amount_paid: 350 }] } },
+             headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(conversation.reload.funnel_stage).to eq(comparecimento)
+        expect(booking.reload.status).to eq('attended')
+        expect(booking.procedures.map { |p| [p.procedure_name, p.amount_paid_cents] }).to eq([['Consulta', 35_000]])
+      end
+
+      it 'marks the booking no_show when the lead moves to No-Show' do
+        create(:funnel_stage, name: 'No-Show', position: 6)
+
+        post "/api/v1/accounts/#{account.id}/funnel/move",
+             params: { conversation_id: conversation.display_id, stage: 'No-Show', source: 'erp',
+                       appointment: { source_id: erp.id, external_id: 'ag_1', status: 'no_show' } },
+             headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(booking.reload.status).to eq('no_show')
+      end
     end
   end
 

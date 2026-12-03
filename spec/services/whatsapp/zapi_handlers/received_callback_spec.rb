@@ -906,6 +906,22 @@ describe Whatsapp::ZapiHandlers::ReceivedCallback do
       expect(original_message.content_attributes['previous_content']).to eq('Hello World')
     end
 
+    it 'runs the "Message Edited" rules on the edited text and not the "Message Created" ones' do
+      service.perform
+      conditions = [{ 'attribute_key' => 'content', 'filter_operator' => 'contains', 'values' => ['Edited'], 'query_operator' => nil }]
+      create(:automation_rule, account: inbox.account, event_name: 'message_edited', conditions: conditions,
+                               actions: [{ 'action_name' => 'add_label', 'action_params' => ['editada'] }])
+      create(:automation_rule, account: inbox.account, event_name: 'message_created', conditions: conditions,
+                               actions: [{ 'action_name' => 'add_label', 'action_params' => ['criada'] }])
+      edited_params = params.merge(isEdit: true, text: { message: 'Hello World - Edited' })
+
+      perform_enqueued_jobs(only: EventDispatcherJob) do
+        Whatsapp::IncomingMessageZapiService.new(inbox: inbox, params: edited_params).perform
+      end
+
+      expect(Message.last.conversation.reload.label_list).to eq(['editada'])
+    end
+
     it 'calls channel received_messages method for incoming messages' do
       allow(inbox.channel).to receive(:received_messages)
       service.perform
@@ -1194,6 +1210,32 @@ describe Whatsapp::ZapiHandlers::ReceivedCallback do
         service.perform
 
         expect(inbox.channel).not_to have_received(:received_messages)
+      end
+    end
+
+    # A blocked contact opens no conversation and reaches nothing fed by message_created,
+    # while the echo of a reply typed on the clinic's phone is kept.
+    context 'when the contact is blocked' do
+      before do
+        create(:account_user, account: inbox.account)
+        contact.update!(blocked: true)
+        create(:contact_inbox, inbox: inbox, contact: contact, source_id: '5511987654321')
+        allow(Rails.configuration.dispatcher).to receive(:dispatch).and_call_original
+      end
+
+      it 'files neither the message nor a conversation and dispatches no message_created' do
+        expect { service.perform }.not_to change(Message, :count)
+
+        expect(inbox.conversations).to be_empty
+        expect(Rails.configuration.dispatcher).not_to have_received(:dispatch).with(Events::Types::MESSAGE_CREATED, any_args)
+      end
+
+      it 'still files the echo of a reply typed on the phone' do
+        params[:fromMe] = true
+
+        service.perform
+
+        expect(inbox.messages.find_by(source_id: message_id)).to be_outgoing
       end
     end
 

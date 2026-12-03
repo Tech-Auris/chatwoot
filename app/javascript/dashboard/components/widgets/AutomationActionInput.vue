@@ -194,6 +194,7 @@ export default {
             v-model="action_params"
             type="email"
             size="sm"
+            class="flex-1"
             :placeholder="$t('AUTOMATION.ACTION.EMAIL_INPUT_PLACEHOLDER')"
           />
           <NextInput
@@ -201,6 +202,7 @@ export default {
             v-model="action_params"
             type="url"
             size="sm"
+            class="flex-1"
             :placeholder="$t('AUTOMATION.ACTION.URL_INPUT_PLACEHOLDER')"
           />
           <AutomationActionFileInput
@@ -244,6 +246,8 @@ export default {
         :initial-file-name="initialFileName"
         :conditions="conditions"
       />
+      <!-- Inputs of actions the caller edits itself (the flow builder's "Definir atributo"). -->
+      <slot />
     </div>
     <span v-if="errorMessage" class="text-sm text-n-ruby-11">
       {{ errorMessage }}

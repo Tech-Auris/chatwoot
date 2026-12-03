@@ -3646,6 +3646,17 @@
                     "type": "number",
                     "description": "When status is `snoozed`, schedule the reopen time as a Unix timestamp in seconds. If not provided, the conversation is snoozed until the next customer reply. The conversation always reopens when the customer replies.",
                     "example": 1757506877
+                  },
+                  "expected_status": {
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "resolved",
+                      "pending",
+                      "snoozed"
+                    ],
+                    "description": "The status the caller read before deciding. When given, the change applies only if the conversation still holds this status; otherwise nothing changes and the answer is 409 with the current status. A blank or unknown value answers 422.",
+                    "example": "pending"
                   }
                 }
               }
@@ -3682,6 +3693,45 @@
                           "type": "number"
                         }
                       }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The conversation no longer holds `expected_status`; nothing was changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "current_status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "resolved",
+                        "pending",
+                        "snoozed"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`expected_status` is not a conversation status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
                     }
                   }
                 }
@@ -11424,6 +11474,1924 @@
           }
         }
       }
+    },
+    "/api/v1/accounts/{account_id}/access_profiles": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Access Profiles"
+        ],
+        "operationId": "list-access-profiles",
+        "summary": "Listar perfis de acesso",
+        "description": "Perfis da conta em ordem alfabética, com quantos membros usam cada um. Só Administrador e Gerente, sempre dentro da própria conta.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/access_profile"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Access Profiles"
+        ],
+        "operationId": "create-access-profile",
+        "summary": "Criar perfil de acesso",
+        "description": "Para atribuir o perfil a um membro, envie `access_profile_id` na API de agentes. Só Administrador e Gerente, sempre dentro da própria conta.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/access_profile_create_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/access_profile"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "422": {
+            "description": "Nome repetido, ou capacidade desconhecida ou acima do teto da função-base"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/access_profiles/catalog": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Access Profiles"
+        ],
+        "operationId": "get-access-profile-catalog",
+        "summary": "Catálogo de permissões",
+        "description": "As capacidades que a conta oferece, por grupo, com o padrão e o teto de cada função-base e as dependências. Só Administrador e Gerente, sempre dentro da própria conta.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "group": {
+                            "type": "string"
+                          },
+                          "requires": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "defaults": {
+                            "type": "object",
+                            "properties": {
+                              "agent": {
+                                "type": "boolean"
+                              },
+                              "manager": {
+                                "type": "boolean"
+                              }
+                            }
+                          },
+                          "grantable_to": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/access_profiles/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          },
+          "description": "ID do perfil"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Access Profiles"
+        ],
+        "operationId": "get-access-profile",
+        "summary": "Ver perfil de acesso",
+        "description": "Só Administrador e Gerente, sempre dentro da própria conta.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/access_profile"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "404": {
+            "description": "Perfil não encontrado nesta conta"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Access Profiles"
+        ],
+        "operationId": "update-access-profile",
+        "summary": "Alterar perfil de acesso",
+        "description": "A mudança vale na hora para quem usa o perfil. Ninguém altera o perfil que usa. Só Administrador e Gerente, sempre dentro da própria conta.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/access_profile_update_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/access_profile"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "404": {
+            "description": "Perfil não encontrado nesta conta"
+          },
+          "422": {
+            "description": "Nome repetido, ou capacidade desconhecida ou acima do teto da função-base"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Access Profiles"
+        ],
+        "operationId": "delete-access-profile",
+        "summary": "Excluir perfil de acesso",
+        "description": "Quem usava o perfil volta ao padrão da função. Ninguém exclui o perfil que usa. Só Administrador e Gerente, sempre dentro da própria conta.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "404": {
+            "description": "Perfil não encontrado nesta conta"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/flows": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "list-flows",
+        "summary": "Listar fluxos",
+        "description": "Fluxos da conta, do alterado mais recentemente para o mais antigo. Só Administrador e Gerente, em contas com o Flow builder ligado.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/flow"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "403": {
+            "description": "Flow builder não está ligado na conta"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "create-flow",
+        "summary": "Criar fluxo",
+        "description": "Cria um fluxo em rascunho, vazio ou a partir de um modelo. Só Administrador e Gerente, em contas com o Flow builder ligado.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "folder_id": {
+                    "type": "integer"
+                  },
+                  "template": {
+                    "type": "string",
+                    "description": "Chave de um modelo de `/flows/templates`."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/flow"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "403": {
+            "description": "Flow builder não está ligado na conta"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/flows/templates": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "list-flow-templates",
+        "summary": "Listar modelos de fluxo",
+        "description": "Só Administrador e Gerente, em contas com o Flow builder ligado.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "403": {
+            "description": "Flow builder não está ligado na conta"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/flows/import": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "import-flow",
+        "summary": "Importar fluxo",
+        "description": "Cria um fluxo a partir do JSON de `/export`. Times, caixas, públicos, etiquetas e fluxos chamados são religados pelo nome; o que não for achado volta em `unresolved`. Só Administrador e Gerente, em contas com o Flow builder ligado.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "flow": {
+                    "type": "object",
+                    "description": "JSON exportado (`format: aurischat-flow`)."
+                  },
+                  "folder_id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "flow"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "flow": {
+                      "$ref": "#/components/schemas/flow"
+                    },
+                    "unresolved": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "403": {
+            "description": "Flow builder não está ligado na conta"
+          },
+          "422": {
+            "description": "Formato inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/flows/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          },
+          "description": "ID do fluxo"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "get-flow",
+        "summary": "Ver fluxo",
+        "description": "Um fluxo com o rascunho completo (`draft_graph`). Só Administrador e Gerente, em contas com o Flow builder ligado.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/flow"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "403": {
+            "description": "Flow builder não está ligado na conta"
+          },
+          "404": {
+            "description": "Não encontrado"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "update-flow",
+        "summary": "Alterar fluxo",
+        "description": "Altera nome, pasta, etiquetas, gatilho, configurações, rascunho ou situação. Para ativar, publique antes e envie `status: active`. Só Administrador e Gerente, em contas com o Flow builder ligado.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "active",
+                      "paused",
+                      "testing"
+                    ]
+                  },
+                  "folder_id": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "trigger": {
+                    "type": "object"
+                  },
+                  "settings": {
+                    "type": "object"
+                  },
+                  "draft_graph": {
+                    "type": "object"
+                  },
+                  "lock_version": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/flow"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "403": {
+            "description": "Flow builder não está ligado na conta"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "O rascunho foi alterado por outra pessoa (`lock_version` antigo)"
+          },
+          "422": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "delete-flow",
+        "summary": "Excluir fluxo",
+        "description": "Só um fluxo arquivado pode ser excluído. Só Administrador e Gerente, em contas com o Flow builder ligado.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "403": {
+            "description": "Flow builder não está ligado na conta"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "422": {
+            "description": "O fluxo não está arquivado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/flows/{id}/export": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          },
+          "description": "ID do fluxo"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "export-flow",
+        "summary": "Exportar fluxo",
+        "description": "JSON do rascunho para importar em outra conta. Valores de cabeçalhos secretos não saem. Só Administrador e Gerente, em contas com o Flow builder ligado.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "403": {
+            "description": "Flow builder não está ligado na conta"
+          },
+          "404": {
+            "description": "Não encontrado"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/flows/{id}/duplicate": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          },
+          "description": "ID do fluxo"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "duplicate-flow",
+        "summary": "Duplicar fluxo",
+        "description": "Cria uma cópia em rascunho, sem caixas de entrada selecionadas. Só Administrador e Gerente, em contas com o Flow builder ligado.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/flow"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "403": {
+            "description": "Flow builder não está ligado na conta"
+          },
+          "404": {
+            "description": "Não encontrado"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/flows/{id}/validate": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          },
+          "description": "ID do fluxo"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "validate-flow",
+        "summary": "Validar fluxo",
+        "description": "Valida o rascunho salvo, ou o `draft_graph` enviado, sem publicar. Só Administrador e Gerente, em contas com o Flow builder ligado.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "draft_graph": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "403": {
+            "description": "Flow builder não está ligado na conta"
+          },
+          "404": {
+            "description": "Não encontrado"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/flows/{id}/publish": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          },
+          "description": "ID do fluxo"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "publish-flow",
+        "summary": "Publicar fluxo",
+        "description": "Congela o rascunho numa nova versão. Não muda a situação do fluxo. Só Administrador e Gerente, em contas com o Flow builder ligado.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "flow": {
+                      "$ref": "#/components/schemas/flow"
+                    },
+                    "version": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "number": {
+                          "type": "integer"
+                        },
+                        "published_at": {
+                          "type": "integer",
+                          "description": "Unix timestamp"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "403": {
+            "description": "Flow builder não está ligado na conta"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "422": {
+            "description": "O rascunho tem erros",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/flows/{id}/run_now": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          },
+          "description": "ID do fluxo"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "run-flow-now",
+        "summary": "Executar agora (uma execução só)",
+        "description": "Roda o rascunho atual de um fluxo \"Uma execução só\" (sem contato), sem esperar o agendamento. **Envia de verdade** para os destinos do fluxo. Só Administrador e Gerente, em contas com o Flow builder ligado.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/flow_execution"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "403": {
+            "description": "Flow builder não está ligado na conta"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "422": {
+            "description": "O fluxo não é de execução única ou tem erros",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/flows/{id}/archive": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          },
+          "description": "ID do fluxo"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "archive-flow",
+        "summary": "Arquivar fluxo",
+        "description": "Encerra as execuções em andamento, pausa e arquiva. Só Administrador e Gerente, em contas com o Flow builder ligado.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/flow"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "403": {
+            "description": "Flow builder não está ligado na conta"
+          },
+          "404": {
+            "description": "Não encontrado"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/flows/{id}/unarchive": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          },
+          "description": "ID do fluxo"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "unarchive-flow",
+        "summary": "Desarquivar fluxo",
+        "description": "Só Administrador e Gerente, em contas com o Flow builder ligado.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/flow"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "403": {
+            "description": "Flow builder não está ligado na conta"
+          },
+          "404": {
+            "description": "Não encontrado"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/flows/{id}/stop_executions": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          },
+          "description": "ID do fluxo"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "stop-flow-executions",
+        "summary": "Parar todas as execuções",
+        "description": "Encerra todas as execuções em andamento do fluxo. Só Administrador e Gerente, em contas com o Flow builder ligado.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "stopped": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "403": {
+            "description": "Flow builder não está ligado na conta"
+          },
+          "404": {
+            "description": "Não encontrado"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/flows/{flow_id}/executions": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        },
+        {
+          "name": "flow_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          },
+          "description": "ID do fluxo"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "list-flow-executions",
+        "summary": "Listar execuções de um fluxo",
+        "description": "Da mais recente para a mais antiga, 50 por página. Só Administrador e Gerente.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Página, começando em 1"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "running",
+                "waiting",
+                "executing",
+                "completed",
+                "stopped",
+                "failed"
+              ]
+            },
+            "description": "Situação"
+          },
+          {
+            "name": "started_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Unix timestamp"
+          },
+          {
+            "name": "started_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Unix timestamp"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/flow_execution_row"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "page": {
+                          "type": "integer"
+                        },
+                        "has_more": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "404": {
+            "description": "Não encontrado"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/flows/{flow_id}/executions/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        },
+        {
+          "name": "flow_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          },
+          "description": "ID do fluxo"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          },
+          "description": "ID da execução"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "get-flow-execution",
+        "summary": "Ver uma execução",
+        "description": "A execução com o histórico passo a passo e os blocos da versão que rodou. Só Administrador e Gerente.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/flow_execution_row"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "events": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/flow_execution_event"
+                          }
+                        },
+                        "graph": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "404": {
+            "description": "Não encontrado"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/flow_executions/{id}/stop": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          },
+          "description": "ID da execução"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "stop-flow-execution",
+        "summary": "Parar uma execução",
+        "description": "A IA da conversa continua desligada, porque quem parou vai atender. Quem vê a conversa pode parar.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/flow_execution_row"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "404": {
+            "description": "Não encontrado"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/flow_folders": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "list-flow-folders",
+        "summary": "Listar pastas",
+        "description": "Só Administrador e Gerente, em contas com o Flow builder ligado.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/flow_folder"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "403": {
+            "description": "Flow builder não está ligado na conta"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "create-flow-folder",
+        "summary": "Criar pasta",
+        "description": "Só Administrador e Gerente, em contas com o Flow builder ligado.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "parent_id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/flow_folder"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "403": {
+            "description": "Flow builder não está ligado na conta"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/flow_folders/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          },
+          "description": "ID da pasta"
+        }
+      ],
+      "patch": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "update-flow-folder",
+        "summary": "Renomear pasta",
+        "description": "Só Administrador e Gerente, em contas com o Flow builder ligado.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/flow_folder"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "403": {
+            "description": "Flow builder não está ligado na conta"
+          },
+          "404": {
+            "description": "Não encontrado"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "delete-flow-folder",
+        "summary": "Excluir pasta",
+        "description": "Os fluxos e subpastas sobem para a pasta de cima. Só Administrador e Gerente, em contas com o Flow builder ligado.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "403": {
+            "description": "Flow builder não está ligado na conta"
+          },
+          "404": {
+            "description": "Não encontrado"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/conversations/{conversation_id}/flow_executions": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        },
+        {
+          "name": "conversation_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          },
+          "description": "display_id da conversa"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "list-conversation-flow-executions",
+        "summary": "Fluxo de uma conversa",
+        "description": "Execução atual, anteriores, histórico e os fluxos que podem ser iniciados. Qualquer usuário que enxerga a conversa, em contas com o Flow builder ligado.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "current": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "$ref": "#/components/schemas/flow_execution"
+                        }
+                      ]
+                    },
+                    "previous": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/flow_execution"
+                      }
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/flow_execution_event"
+                      }
+                    },
+                    "available_flows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "403": {
+            "description": "Flow builder não está ligado na conta"
+          },
+          "404": {
+            "description": "Não encontrado"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "start-conversation-flow",
+        "summary": "Iniciar fluxo numa conversa",
+        "description": "Inicia a versão publicada de um fluxo ativo. Qualquer usuário que enxerga a conversa, em contas com o Flow builder ligado.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "flow_id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "flow_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/flow_execution"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido ou papel sem permissão"
+          },
+          "403": {
+            "description": "Flow builder não está ligado na conta"
+          },
+          "404": {
+            "description": "Não encontrado"
+          },
+          "422": {
+            "description": "Não foi possível iniciar (`reason`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhooks/flows/{token}": {
+      "parameters": [
+        {
+          "name": "token",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Token do webhook de entrada do fluxo"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Flows"
+        ],
+        "operationId": "trigger-flow-webhook",
+        "summary": "Disparar fluxo pelo webhook de entrada",
+        "description": "Para ERP, n8n ou outro sistema iniciar um fluxo para um contato. Copie a URL no bloco de gatilho do fluxo (ou em `webhook_url`).\n\n**Não usa `api_access_token`:** o token na URL é a credencial. Trate a URL como senha.\n\n- O fluxo precisa estar publicado, ativo (ou em teste) e com gatilho de webhook.\n- O contato é procurado por `identifier`, depois `email`, depois `phone_number`. Se não existir, é criado, e para isso precisa de telefone ou e-mail.\n- Os valores de `data` ficam disponíveis nos blocos como `{{trigger.data.chave}}`.\n- Fluxo em teste só roda para contato com a etiqueta `teste-fluxo`.\n- Limite de 120 chamadas por minuto para cada URL.\n",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "contact": {
+                    "type": "object",
+                    "properties": {
+                      "phone_number": {
+                        "type": "string",
+                        "description": "Com DDI e DDD"
+                      },
+                      "email": {
+                        "type": "string"
+                      },
+                      "identifier": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "data": {
+                    "type": "object",
+                    "description": "Dados livres usados nos blocos"
+                  }
+                },
+                "required": [
+                  "contact"
+                ]
+              },
+              "example": {
+                "contact": {
+                  "phone_number": "+5511999999999",
+                  "name": "Ana"
+                },
+                "data": {
+                  "dia": "05/03"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Execução iniciada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "execution_id": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Token inválido, fluxo não ativo ou sem gatilho de webhook"
+          },
+          "422": {
+            "description": "Contato sem telefone, e-mail ou identifier, ou o fluxo não pôde iniciar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Muitas requisições"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -13005,6 +14973,7 @@
             "type": "string",
             "enum": [
               "agent",
+              "manager",
               "administrator"
             ],
             "description": "The role of the agent"
@@ -13019,6 +14988,19 @@
               "null"
             ],
             "description": "The custom role id of the agent"
+          },
+          "access_profile_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Perfil de acesso do membro"
+          },
+          "access_profile_name": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -16034,6 +18016,7 @@
             "type": "string",
             "enum": [
               "agent",
+              "manager",
               "administrator"
             ],
             "description": "Whether its administrator or agent",
@@ -16053,6 +18036,13 @@
             "type": "boolean",
             "description": "Whether the availability status of agent is configured to go offline automatically when away.",
             "example": true
+          },
+          "access_profile_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Perfil de acesso do membro. Precisa ser da mesma função-base; envie vazio para voltar ao padrão da função. Ninguém altera o próprio."
           }
         }
       },
@@ -16066,6 +18056,7 @@
             "type": "string",
             "enum": [
               "agent",
+              "manager",
               "administrator"
             ],
             "description": "Whether its administrator or agent",
@@ -16085,6 +18076,13 @@
             "type": "boolean",
             "description": "Whether the availability status of agent is configured to go offline automatically when away.",
             "example": true
+          },
+          "access_profile_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Perfil de acesso do membro. Precisa ser da mesma função-base; envie vazio para voltar ao padrão da função. Ninguém altera o próprio."
           }
         }
       },
@@ -19300,6 +21298,468 @@
             }
           }
         }
+      },
+      "flow": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "description": "Só `active` e `testing` rodam. Em `testing`, os gatilhos só disparam para contatos ou conversas com a etiqueta `teste-fluxo`.",
+            "enum": [
+              "draft",
+              "active",
+              "paused",
+              "testing"
+            ]
+          },
+          "folder_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "trigger": {
+            "type": "object",
+            "description": "Gatilho do rascunho. `type`: conversation_started, keyword, event, pipeline_stage, scheduled, webhook ou manual."
+          },
+          "settings": {
+            "type": "object",
+            "description": "Configurações do fluxo (mensagem de resposta inválida, tentativas, sem resposta, palavras de parada)."
+          },
+          "published_version": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  },
+                  "number": {
+                    "type": "integer"
+                  },
+                  "published_at": {
+                    "type": "integer",
+                    "description": "Unix timestamp"
+                  }
+                }
+              }
+            ]
+          },
+          "has_unpublished_changes": {
+            "type": "boolean"
+          },
+          "lock_version": {
+            "type": "integer",
+            "description": "Envie junto do `draft_graph` para não sobrescrever a edição de outra pessoa."
+          },
+          "nodes_count": {
+            "type": "integer"
+          },
+          "executions_in_progress_count": {
+            "type": "integer"
+          },
+          "executions_with_secretary_count": {
+            "type": "integer"
+          },
+          "webhook_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "URL do webhook de entrada, quando o gatilho é `webhook`. Contém o token: trate como senha."
+          },
+          "created_by": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "updated_by": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "activated_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "archived_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "integer"
+          },
+          "draft_graph": {
+            "type": "object",
+            "description": "Blocos e ligações do rascunho. Só vem na resposta de um fluxo individual. Cabeçalhos secretos aparecem mascarados."
+          }
+        }
+      },
+      "flow_execution": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "flow_id": {
+            "type": "integer"
+          },
+          "flow_name": {
+            "type": "string"
+          },
+          "flow_version_number": {
+            "type": "integer"
+          },
+          "test": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "waiting",
+              "executing",
+              "completed",
+              "stopped",
+              "failed"
+            ]
+          },
+          "waiting_for": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "O que a execução espera (por exemplo `secretary`)."
+          },
+          "takeover": {
+            "type": "boolean",
+            "description": "A execução assumiu a conversa (IA desligada)."
+          },
+          "current_node": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "next_on_transfer": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "due_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "started_by": {
+            "type": "string",
+            "description": "`trigger`, `manual` ou `test`, entre outros."
+          },
+          "ended_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Por que terminou (por exemplo `stopped_manually`, `flow_stopped`, `expired`, `busy`, `error`, `loop_limit`)."
+          },
+          "started_at": {
+            "type": "integer"
+          },
+          "ended_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      },
+      "flow_execution_row": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/flow_execution"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "contact": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "conversation_display_id": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "flow_execution_event": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "node_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "node_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "type": "object"
+          },
+          "created_at": {
+            "type": "integer"
+          }
+        }
+      },
+      "flow_folder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parent_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "integer"
+          }
+        }
+      },
+      "access_profile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "base_role": {
+            "type": "string",
+            "description": "Função-base. Um perfil só pode ser atribuído a quem tem essa função.",
+            "enum": [
+              "agent",
+              "manager"
+            ]
+          },
+          "permissions": {
+            "type": "object",
+            "description": "Só o que difere do padrão da função-base, como `{\"contacts.view_pii\": false}`. As chaves vêm de `/access_profiles/catalog`."
+          },
+          "members_count": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "integer"
+          }
+        }
+      },
+      "access_profile_create_payload": {
+        "type": "object",
+        "properties": {
+          "access_profile": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Único na conta, até 100 caracteres",
+                "maxLength": 100
+              },
+              "description": {
+                "type": "string"
+              },
+              "base_role": {
+                "type": "string",
+                "enum": [
+                  "agent",
+                  "manager"
+                ]
+              },
+              "permissions": {
+                "type": "object",
+                "description": "Capacidade → true/false. Valores iguais ao padrão da função não são guardados."
+              }
+            },
+            "required": [
+              "name",
+              "base_role"
+            ]
+          }
+        },
+        "required": [
+          "access_profile"
+        ]
+      },
+      "access_profile_update_payload": {
+        "type": "object",
+        "properties": {
+          "access_profile": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "description": {
+                "type": "string"
+              },
+              "base_role": {
+                "type": "string",
+                "enum": [
+                  "agent",
+                  "manager"
+                ]
+              },
+              "permissions": {
+                "type": "object",
+                "description": "Substitui as escolhas do perfil."
+              }
+            }
+          }
+        },
+        "required": [
+          "access_profile"
+        ]
       }
     },
     "parameters": {
@@ -19688,6 +22148,14 @@
       "description": "Knowledge base management"
     },
     {
+      "name": "Flows",
+      "description": "Fluxos (automações visuais), execuções, pastas e webhook de entrada"
+    },
+    {
+      "name": "Access Profiles",
+      "description": "Perfis de acesso por membro"
+    },
+    {
       "name": "Internal Chat Categories",
       "description": "Internal chat category management APIs"
     },
@@ -19759,6 +22227,8 @@
         "Webhooks",
         "Automation Rule",
         "Help Center",
+        "Flows",
+        "Access Profiles",
         "Internal Chat Categories",
         "Internal Chat Channels",
         "Internal Chat Channel Members",

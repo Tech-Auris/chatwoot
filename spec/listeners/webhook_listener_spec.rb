@@ -45,11 +45,11 @@ describe WebhookListener do
     let(:version) { create(:secretary_version) }
     let!(:secretary) { create(:account_secretary, account: account, secretary_version: version) }
 
-    it 'posts the message to the version webhook, signed with the account secret, when the inbox is enabled' do
+    it 'posts the message to the version webhook, signed with the version secret, when the inbox is enabled' do
       inbox.update!(secretary_enabled: true)
       expect(WebhookJob).to receive(:perform_later).with(
         version.webhook_url, message.webhook_data.merge(event: 'message_created'), :account_webhook,
-        secret: secretary.secret, delivery_id: instance_of(String)
+        secret: version.secret, delivery_id: instance_of(String)
       ).once
 
       listener.message_created(message_created_event)

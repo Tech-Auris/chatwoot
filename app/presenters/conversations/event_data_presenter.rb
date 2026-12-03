@@ -1,5 +1,5 @@
 class Conversations::EventDataPresenter < SimpleDelegator
-  def push_data # rubocop:disable Metrics/MethodLength
+  def push_data # rubocop:disable Metrics/MethodLength,Metrics/AbcSize
     {
       additional_attributes: additional_attributes,
       can_reply: can_reply?,
@@ -20,6 +20,7 @@ class Conversations::EventDataPresenter < SimpleDelegator
       priority: priority,
       summary: summary,
       ai_enabled: ai_status_enabled?,
+      flow_execution: flow_execution_push_data,
       follow_up: follow_up_badge,
       waiting_since: waiting_since.to_i,
       messaging_window: messaging_window,

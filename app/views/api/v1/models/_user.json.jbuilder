@@ -24,6 +24,9 @@ json.unseen_release_tag(
 )
 json.uid resource.uid
 json.type resource.type
+mfa_enforcement = Mfa::EnforcementService.new(user: resource)
+json.mfa_required mfa_enforcement.required?
+json.mfa_setup_deadline mfa_enforcement.setup_deadline
 json.accounts do
   json.array! resource.account_users do |account_user|
     json.id account_user.account_id
@@ -34,6 +37,8 @@ json.accounts do
     json.role account_user.role
     json.mcp_enabled account_user.account.mcp_enabled
     json.permissions account_user.permissions
+    json.feature_access FeatureAccess.new(account_user.account).granted(account_user)
+    json.access_profile_id account_user.access_profile_id
     # the actual availability user has configured
     json.availability account_user.availability
     # availability derived from presence
