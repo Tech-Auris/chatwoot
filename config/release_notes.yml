@@ -1,4 +1,18 @@
 ---
+- tag: v4.15.1-auris.1.90
+  published_at: '2026-12-02T22:00:00Z'
+  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.90
+  notes:
+    en: |-
+      ### 🐛 Fixes
+
+      - **WhatsApp message that didn't go out.** When a message can't be sent, it now shows as failed, with the reason, instead of staying as sent. If it may have arrived anyway, the notice asks you to check WhatsApp before resending. If WhatsApp gets stuck, the conversation warns you: just ask the administrator to reconnect.
+      - **Exported reports.** Spreadsheets show & and ' exactly as they were typed.
+    pt_BR: |-
+      ### 🐛 Correções
+
+      - **Mensagem do WhatsApp que não saiu.** Quando uma mensagem não consegue sair, ela agora aparece como falhou, com o motivo, em vez de ficar como enviada. Se ela pode ter chegado mesmo assim, o aviso pede para conferir no WhatsApp antes de reenviar. Se o WhatsApp travar, a conversa avisa: é só pedir ao administrador para reconectar.
+      - **Relatórios exportados.** As planilhas mostram & e ' como foram digitados.
 - tag: v4.15.1-auris.1.89
   published_at: '2026-12-01T22:00:00Z'
   url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.89
@@ -447,19 +461,3 @@
       ### ✨ Novidades
 
       - **Imagem com texto igual ao WhatsApp.** Quando uma mensagem tem foto e texto, a foto aparece grande em cima e o texto embaixo, do jeito que o paciente vê no WhatsApp.
-- tag: v4.15.1-auris.1.70
-  published_at: '2026-10-14T20:00:00Z'
-  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.70
-  notes:
-    en: |-
-      ### 🐛 Fixes
-
-      - **Template images.** Templates with an image now go out with the right image, and the conversation shows the image the patient received.
-      - **No repeated contacts.** When a patient replies from a number saved without the extra 9, the conversation stays on the same contact.
-      - **Campaigns.** The campaign time is now picked on a calendar, and the contact list needs phone numbers starting with +55.
-    pt_BR: |-
-      ### 🐛 Correções
-
-      - **Imagem dos templates.** Os templates com imagem agora vão com a imagem certa, e você vê na conversa a imagem que o paciente recebeu.
-      - **Sem contato repetido.** Quando o paciente responde de um número salvo sem o 9 a mais, a conversa continua no mesmo contato.
-      - **Campanhas.** O horário da campanha agora é escolhido em um calendário, e a lista de contatos precisa ter o telefone com +55 na frente.
