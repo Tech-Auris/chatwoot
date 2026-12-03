@@ -1,9 +1,11 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRoute } from 'vue-router';
 import { useAlert } from 'dashboard/composables';
 import { useMapGetter, useStore } from 'dashboard/composables/store';
 import { getCurrentAccount } from 'dashboard/helper/permissionsHelper';
+import { useVirtualClinicConfig } from 'dashboard/routes/dashboard/virtualClinic/composables/useVirtualClinicConfig';
 
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import SettingsLayout from '../SettingsLayout.vue';
@@ -24,6 +26,7 @@ const FIXED_PROFILES = ['manager', 'agent'];
 
 const { t } = useI18n();
 const store = useStore();
+const route = useRoute();
 
 const profiles = useMapGetter('accessProfiles/getAccessProfiles');
 const catalog = useMapGetter('accessProfiles/getCatalog');
@@ -55,8 +58,25 @@ const isReadOnly = computed(
 );
 
 const roleLabel = role => t(`ACCESS_PROFILES.ROLES.${role.toUpperCase()}`);
-const capabilityLabel = key =>
-  t(`ACCESS_PROFILES.CAPABILITIES.${capabilityKey(key)}`);
+// The AI teammates carry the name the clinic gave them: "Conversar com a Secretária (Clara)".
+const AI_TEAM_PREFIX = 'ai_team.';
+const { configs: clinicConfigs, load: loadClinicConfig } =
+  useVirtualClinicConfig();
+const teamNames = computed(() =>
+  Object.fromEntries(
+    (clinicConfigs.value[accountId.value]?.members || []).map(member => [
+      member.persona,
+      member.name,
+    ])
+  )
+);
+const capabilityLabel = key => {
+  const label = t(`ACCESS_PROFILES.CAPABILITIES.${capabilityKey(key)}`);
+  const name =
+    key.startsWith(AI_TEAM_PREFIX) &&
+    teamNames.value[key.slice(AI_TEAM_PREFIX.length)];
+  return name ? `${label} (${name})` : label;
+};
 
 const groups = computed(() =>
   groupedCapabilities(
@@ -164,6 +184,16 @@ onMounted(async () => {
   store.dispatch('accessProfiles/get');
   await store.dispatch('accessProfiles/getCatalog');
   selectBase('manager');
+  if (catalog.value.groups?.includes('ai_team')) {
+    loadClinicConfig(accountId.value).catch(() => {});
+  }
+  // The Clínica virtual links here with #ai_team: go straight to that block.
+  if (route.hash) {
+    await nextTick();
+    document
+      .getElementById(route.hash.slice(1))
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 });
 </script>
 
@@ -310,8 +340,9 @@ onMounted(async () => {
 
           <div
             v-for="entry in groups"
+            :id="entry.group"
             :key="entry.group"
-            class="flex flex-col gap-2"
+            class="flex flex-col gap-2 scroll-mt-4"
           >
             <h3 class="text-xs font-semibold uppercase text-n-slate-11">
               {{ t(`ACCESS_PROFILES.GROUPS.${entry.group.toUpperCase()}`) }}

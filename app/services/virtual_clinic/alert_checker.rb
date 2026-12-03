@@ -34,10 +34,17 @@ class VirtualClinic::AlertChecker
 
   def raise_hand(rule, payload)
     alert = @account.virtual_clinic_alerts.create!(persona: rule.persona, rule: rule.class.key, payload: payload)
-    users = @account.account_users.where(role: %i[administrator manager]).includes(:user).map(&:user)
+    users = recipients(alert.persona)
     users.each do |user|
       NotificationBuilder.new(notification_type: 'virtual_clinic_alert', user: user, account: @account, primary_actor: alert).perform
     end
     VirtualClinic::AlertBroadcast.new(@account, users).perform
+  end
+
+  # Administrators and managers whose access profile lets them talk to the persona.
+  def recipients(persona)
+    feature_access = FeatureAccess.new(@account)
+    @account.account_users.where(role: %i[administrator manager]).includes(:user, :access_profile)
+            .select { |account_user| feature_access.allows?(account_user, "ai_team.#{persona}") }.map(&:user)
   end
 end

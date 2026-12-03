@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { faces, faceLines, isFaded } from '../teamStatus';
+import { canChat, faces, faceLines, isFaded } from '../teamStatus';
 
 const t = (key, params) => (params ? `${key} ${JSON.stringify(params)}` : key);
 const onDuty = { secretary: { on_duty: true, active_conversations: 2 } };
@@ -7,6 +7,11 @@ const team = chat => ({
   manages_team: true,
   chat_enabled: chat,
   chat_missing: chat ? null : 'openai_key',
+  members: ['secretary', 'manager'].map(persona => ({
+    persona,
+    chat_access: true,
+    chat_enabled: chat,
+  })),
 });
 
 describe('teamStatus', () => {
@@ -46,13 +51,30 @@ describe('teamStatus', () => {
     expect(isFaded('manager', onDuty, team(false))).toBe(true);
   });
 
-  it('shows agents only the attendance and never fades the others for them', () => {
-    const agentTeam = { manages_team: false, chat_enabled: false };
+  it('shows only the attendance to who cannot talk to the teammate and never fades it for them', () => {
+    const agentTeam = {
+      manages_team: false,
+      chat_enabled: false,
+      members: [{ persona: 'secretary', chat_access: false }],
+    };
 
     expect(faces('secretary', onDuty, agentTeam).map(f => f.key)).toEqual([
       'attendance',
     ]);
     expect(isFaded('manager', onDuty, agentTeam)).toBe(false);
+  });
+
+  it('lets the user talk only to the teammates their access profile allows', () => {
+    const aiTeam = {
+      members: [
+        { persona: 'secretary', chat_access: true, chat_enabled: true },
+        { persona: 'manager', chat_access: false, chat_enabled: false },
+      ],
+    };
+
+    expect(canChat('secretary', aiTeam)).toBe(true);
+    expect(canChat('manager', aiTeam)).toBe(false);
+    expect(canChat('marketing', aiTeam)).toBe(false);
   });
 
   it('writes one line per face with the reason when off', () => {

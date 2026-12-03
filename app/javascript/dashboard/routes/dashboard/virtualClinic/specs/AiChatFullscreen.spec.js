@@ -32,12 +32,25 @@ vi.mock('../composables/useHelenaNews', () => ({
   }),
 }));
 
-const helena = { persona: 'manager', name: 'Helena', suggestions: [] };
-const clara = { persona: 'secretary', name: 'Clara', suggestions: [] };
+const member = (persona, name) => ({
+  persona,
+  name,
+  suggestions: [],
+  chat_access: true,
+  chat_enabled: true,
+});
+const helena = member('manager', 'Helena');
+const clara = member('secretary', 'Clara');
 const withTeam = chatEnabled => {
   load.mockImplementation(async () => {
     configs.value = {
-      1: { chat_enabled: chatEnabled, members: [clara, helena] },
+      1: {
+        chat_enabled: chatEnabled,
+        members: [clara, helena].map(m => ({
+          ...m,
+          chat_enabled: chatEnabled,
+        })),
+      },
     };
   });
 };

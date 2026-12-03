@@ -11,7 +11,8 @@
       "ENABLE_MCP": "Turn on AI team",
       "MISSING_OPENAI": "Add an OpenAI key to talk to the whole AI team.",
       "CONFIGURE_OPENAI": "Set up OpenAI key",
-      "CHAT_SECTION": "AI team"
+      "CHAT_SECTION": "AI team",
+      "ACCESS_LINK": "Who can talk to the AI team"
     },
     "RAIL": {
       "MAP": "Clinic",
@@ -260,7 +261,7 @@
       "FOOTER_OFF": {
         "MCP": "Chat is off: turn on the AI Assistant to chat.",
         "OPENAI_KEY": "Chat is off: add an OpenAI key to chat.",
-        "ROLE": "Only administrators and managers can chat with the AI team."
+        "ROLE": "Your access profile doesn't let you talk to this teammate."
       },
       "SECRETARY": {
         "DOES": "Follows today's service: who is being attended, who is waiting for a reply, follow-ups and what was handed to the team.",

@@ -40,6 +40,15 @@ RSpec.describe "Virtual clinic Helena's summaries API", type: :request do
     expect(response).to have_http_status(:unprocessable_entity)
   end
 
+  it 'is refused for a teammate the access profile of the manager takes away' do
+    profile = create(:access_profile, account: account, base_role: :manager, permissions: { 'ai_team.marketing' => false })
+    manager.account_users.first.update!(access_profile: profile)
+
+    get url, params: { persona: 'marketing' }, headers: manager.create_new_auth_token
+
+    expect(response).to have_http_status(:unauthorized)
+  end
+
   it 'is only for administrators and managers' do
     get url, headers: agent.create_new_auth_token, as: :json
 

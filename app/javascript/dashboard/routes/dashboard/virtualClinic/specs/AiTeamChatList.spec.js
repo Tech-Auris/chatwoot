@@ -19,7 +19,14 @@ const team = chatEnabled => ({
   1: {
     manages_team: true,
     chat_enabled: chatEnabled,
-    members: [{ persona: 'manager', name: 'Helena' }],
+    members: [
+      {
+        persona: 'manager',
+        name: 'Helena',
+        chat_access: true,
+        chat_enabled: chatEnabled,
+      },
+    ],
   },
 });
 

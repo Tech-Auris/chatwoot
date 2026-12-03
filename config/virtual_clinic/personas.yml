@@ -2,8 +2,8 @@
 # gets from the MCP Auris; `model_config_key` is the InstallationConfig
 # entry that picks its OpenAI model; `delegates_to` are the teammates it can
 # ask (one level: they can't ask back). `role` and `scope` describe the
-# persona to whoever asks it. `restricted` personas show what they are doing
-# (their numbers on the map) to administrators and managers only.
+# persona to whoever asks it. Who talks to (and sees) each persona is a
+# capability of the access profile (`ai_team.<persona>`, see FeatureAccess).
 secretary:
   default_name: Clara
   role: secretária
@@ -31,7 +31,6 @@ manager:
     - secretary
     - marketing
   charts: true
-  restricted: true
   model_config_key: VIRTUAL_CLINIC_MANAGER_MODEL
   default_model: gpt-5.1
   tools:
@@ -67,7 +66,6 @@ marketing:
   delegates_to:
     - manager
   charts: true
-  restricted: true
   model_config_key: VIRTUAL_CLINIC_MARKETING_MODEL
   default_model: gpt-5.1
   tools:

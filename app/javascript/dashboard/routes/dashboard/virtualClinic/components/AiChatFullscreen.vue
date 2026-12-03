@@ -20,10 +20,11 @@ const news = useHelenaNews(computed(() => currentUser.value?.id));
 
 const accountId = computed(() => route.params.accountId);
 const aiTeam = computed(() => configs.value[accountId.value] || null);
-const member = computed(() =>
-  aiTeam.value?.chat_enabled
-    ? aiTeam.value.members.find(m => m.persona === route.params.persona)
-    : null
+const member = computed(
+  () =>
+    aiTeam.value?.members.find(
+      m => m.persona === route.params.persona && m.chat_enabled
+    ) || null
 );
 // The manager's news for this person, shown once when her chat opens.
 const shownNews = ref(null);

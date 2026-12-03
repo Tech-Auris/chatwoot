@@ -124,9 +124,11 @@ const saveAvatar = look => {
 // Clicking an AI teammate opens the talk in the internal chat, in full
 // screen, like clicking a person.
 const chatMember = computed(() => {
-  if (!aiTeam.value?.chat_enabled || editor.editing) return null;
+  if (editor.editing) return null;
   return (
-    aiTeam.value.members.find(m => m.persona === selectedMember.value) || null
+    aiTeam.value?.members.find(
+      m => m.persona === selectedMember.value && m.chat_enabled
+    ) || null
   );
 });
 watch(chatMember, member => {

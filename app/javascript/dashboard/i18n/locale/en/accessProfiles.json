@@ -44,7 +44,8 @@
       "MODULES": "Visible menus",
       "CONVERSATIONS": "Conversations",
       "PATIENT_DATA": "Patient data",
-      "CONTACTS": "Contacts"
+      "CONTACTS": "Contacts",
+      "AI_TEAM": "AI team"
     },
     "CAPABILITIES": {
       "MODULE_HOME": "Home",
@@ -64,7 +65,10 @@
       "CONTACTS_VIEW_PII": "See the patient's data (full name, photo, phone, e-mail and documents)",
       "CONTACTS_EXPORT": "Export contacts",
       "CONTACTS_IMPORT": "Import contacts",
-      "CONTACTS_DELETE": "Delete contacts"
+      "CONTACTS_DELETE": "Delete contacts",
+      "AI_TEAM_SECRETARY": "Talk to the Secretary",
+      "AI_TEAM_MANAGER": "Talk to the Manager",
+      "AI_TEAM_MARKETING": "Talk to Marketing"
     }
   }
 }

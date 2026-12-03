@@ -63,6 +63,20 @@ RSpec.describe VirtualClinic::AnswerService do
     expect(offered.last).not_to include('perguntar_secretary', 'perguntar_manager')
   end
 
+  it 'does not offer a teammate the person in the conversation cannot talk to' do
+    offered = []
+    allow(chat).to receive(:with_tools) { |*tools| (offered << tools.map(&:name)) && chat }
+    agent = create(:user, account: account, role: :agent)
+    profile = create(:access_profile, account: account, permissions: { 'ai_team.manager' => true })
+    account.account_users.find_by(user: agent).update!(access_profile: profile)
+    manager_thread = VirtualClinicThread.create!(account: account, user: agent, persona: :manager)
+    manager_thread.messages.create!(role: :user, status: :done, content: question.content)
+
+    described_class.new(manager_thread.messages.create!(role: :assistant, status: :pending)).perform
+
+    expect(offered.first).not_to include('perguntar_secretary', 'perguntar_marketing')
+  end
+
   it 'answers a teammate without asking anyone and without pushing it to the chat' do
     described_class.new(answer, delegated: true).perform
 
