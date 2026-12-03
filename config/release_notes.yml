@@ -1,4 +1,16 @@
 ---
+- tag: v4.15.1-auris.1.91
+  published_at: '2026-12-03T20:00:00Z'
+  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.91
+  notes:
+    en: |-
+      ### ✨ What's new
+
+      - **Warning when the number has no WhatsApp.** On WhatsApp QR Code, starting a new conversation with a number that isn't on WhatsApp shows "This number does not have WhatsApp" right under "Via". You can still send. Inside the conversation, a warning with the check date stays at the top for the whole team, and it goes away once the patient writes or a message is delivered.
+    pt_BR: |-
+      ### ✨ Novidades
+
+      - **Aviso de número sem WhatsApp.** No WhatsApp QR Code, ao começar uma conversa com um número que não tem WhatsApp, aparece "Este número não tem WhatsApp" logo abaixo de "Via". O envio continua liberado. Dentro da conversa, um aviso com a data da verificação fica no topo para toda a equipe e some quando o paciente escreve ou quando uma mensagem é entregue.
 - tag: v4.15.1-auris.1.90
   published_at: '2026-12-02T22:00:00Z'
   url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.90
@@ -449,15 +461,3 @@
       ### 🐛 Correções
 
       - **"Carregar mais" do funil.** O botão agora fica no fim da coluna, depois do último card.
-- tag: v4.15.1-auris.1.71
-  published_at: '2026-10-16T20:00:00Z'
-  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.71
-  notes:
-    en: |-
-      ### ✨ What's new
-
-      - **Images with text, just like WhatsApp.** When a message has a photo and text, the photo shows large on top with the text below, the way the patient sees it on WhatsApp.
-    pt_BR: |-
-      ### ✨ Novidades
-
-      - **Imagem com texto igual ao WhatsApp.** Quando uma mensagem tem foto e texto, a foto aparece grande em cima e o texto embaixo, do jeito que o paciente vê no WhatsApp.
