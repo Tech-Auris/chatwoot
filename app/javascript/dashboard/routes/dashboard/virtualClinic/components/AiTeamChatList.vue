@@ -5,8 +5,9 @@ import { useI18n } from 'vue-i18n';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import { useVirtualClinicConfig } from '../composables/useVirtualClinicConfig';
 
-// "Equipe de IA" at the bottom of the chat list: talking to Clara or Helena
-// happens on the map, so a click goes there with the member selected.
+// "Equipe de IA" at the bottom of the chat list: a click opens the talk with
+// the teammate right here, in full screen. Without the chat (no MCP or no
+// OpenAI key) it goes to the map, where the teammate's ⓘ says why.
 const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
@@ -15,11 +16,18 @@ const { configs, load } = useVirtualClinicConfig();
 onMounted(() => load(route.params.accountId));
 
 const openMember = persona =>
-  router.push({
-    name: 'virtual_clinic_index',
-    params: { accountId: route.params.accountId },
-    query: { member: persona },
-  });
+  router.push(
+    configs.value[route.params.accountId]?.chat_enabled
+      ? {
+          name: 'internal_chat_ai',
+          params: { accountId: route.params.accountId, persona },
+        }
+      : {
+          name: 'virtual_clinic_index',
+          params: { accountId: route.params.accountId },
+          query: { member: persona },
+        }
+  );
 </script>
 
 <template>
@@ -34,7 +42,12 @@ const openMember = persona =>
       v-for="member in configs[route.params.accountId].members"
       :key="member.persona"
       type="button"
-      class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-n-slate-11 hover:bg-n-alpha-1 hover:text-n-slate-12"
+      class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm"
+      :class="
+        route.params.persona === member.persona
+          ? 'bg-n-alpha-2 text-n-slate-12 font-medium'
+          : 'text-n-slate-11 hover:bg-n-alpha-1 hover:text-n-slate-12'
+      "
       @click="openMember(member.persona)"
     >
       <span
