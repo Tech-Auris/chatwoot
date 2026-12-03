@@ -19,6 +19,12 @@ RSpec.describe AutomationRules::ActionService do
         expect(WebhookJob).to receive(:perform_later)
         described_class.new(rule, account, conversation).perform
       end
+
+      it 'signs the webhook with the automation webhook secret' do
+        expect(WebhookJob).to receive(:perform_later)
+          .with('https://example.com', hash_including(event: "automation_event.#{rule.event_name}"), secret: AutomationRules::WebhookSecret.value)
+        described_class.new(rule, account, conversation).perform
+      end
     end
 
     context 'when the account is configured to pt_BR' do
@@ -73,6 +79,12 @@ RSpec.describe AutomationRules::ActionService do
       it 'will send webhook event' do
         expect(rule.actions.pluck('action_name')).to include('send_webhook_event')
         expect(WebhookJob).to receive(:perform_later)
+        described_class.new(rule, account, conversation).perform
+      end
+
+      it 'signs the webhook with the automation webhook secret' do
+        expect(WebhookJob).to receive(:perform_later)
+          .with('https://example.com', hash_including(event: "automation_event.#{rule.event_name}"), secret: AutomationRules::WebhookSecret.value)
         described_class.new(rule, account, conversation).perform
       end
     end

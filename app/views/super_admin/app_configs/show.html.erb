@@ -14,6 +14,7 @@
 }
 </style>
 
+<% if @allowed_configs.any? %>
 <section class="main-content__body">
   <%= form_with url: super_admin_app_config_url(config: @config) , method: :post do |form| %>
     <% ungrouped_config_keys.each do |key| %>
@@ -47,6 +48,7 @@
     </div>
   <% end %>
 </section>
+<% end %>
 
 <% if @config == 'clickup' %>
   <%= render 'clickup_webhook_panel' %>
@@ -58,6 +60,10 @@
 
 <% if @config == 'autentique' %>
   <%= render 'autentique_connection_panel' %>
+<% end %>
+
+<% if @config == 'automations' %>
+  <%= render 'automation_webhook_secret_panel' %>
 <% end %>
 
 <% if @config == 'google' %>
