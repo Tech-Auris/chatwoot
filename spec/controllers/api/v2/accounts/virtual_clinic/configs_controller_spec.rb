@@ -56,6 +56,22 @@ RSpec.describe 'Virtual clinic config API', type: :request do
     expect(response.parsed_body['ai_team']).to include('chat_enabled' => true)
   end
 
+  it 'hides a teammate the clinic turned off, but lists it to those who turn it back on' do
+    VirtualClinicLayout.new(account: account, layout: { 'team' => { 'marketing' => { 'enabled' => false } } }).save!(validate: false)
+
+    get url, headers: admin.create_new_auth_token, as: :json
+
+    expect(response.parsed_body.dig('ai_team', 'members').pluck('persona')).to eq(%w[secretary manager])
+    roster = response.parsed_body.dig('ai_team', 'roster').map { |member| member.values_at('persona', 'name', 'enabled', 'can_disable') }
+    expect(roster).to eq([['secretary', 'Clara', true, false], ['manager', 'Helena', true, true], ['marketing', 'Luciano', false, true]])
+  end
+
+  it 'does not give agents the list to turn teammates on and off' do
+    get url, headers: agent.create_new_auth_token, as: :json
+
+    expect(response.parsed_body.dig('ai_team', 'roster')).to eq([])
+  end
+
   it 'lists the decoration packs in season' do
     travel_to(Time.zone.local(2026, 11, 20, 12)) { get url, headers: admin.create_new_auth_token, as: :json }
 

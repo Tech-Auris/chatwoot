@@ -16,6 +16,15 @@ RSpec.describe VirtualClinic::AskTeammateTool do
     end
   end
 
+  it 'never asks a teammate the clinic turned off' do
+    marketing = VirtualClinic::Persona.find!('marketing', account: account)
+    expect(described_class.allowed?(manager_thread, marketing)).to be(true)
+
+    VirtualClinicLayout.new(account: account, layout: { 'team' => { 'marketing' => { 'enabled' => false } } }).save!(validate: false)
+
+    expect(described_class.allowed?(manager_thread, VirtualClinic::Persona.find!('marketing', account: account.reload))).to be(false)
+  end
+
   it 'is a tool named after the teammate, describing her area' do
     expect(tool.name).to eq('perguntar_secretary')
     expect(tool.description).to include('Clara (secretária)', 'quem espera resposta')

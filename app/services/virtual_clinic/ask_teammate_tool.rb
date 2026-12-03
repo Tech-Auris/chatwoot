@@ -9,7 +9,10 @@ class VirtualClinic::AskTeammateTool < RubyLLM::Tool
 
   # A teammate is only asked when the person in the conversation may talk to it
   # (`ai_team.<persona>` in their access profile): the answer would reach them anyway.
+  # A teammate the clinic turned off is never asked.
   def self.allowed?(thread, teammate)
+    return false unless teammate.enabled?
+
     account_user = thread.account.account_users.find_by(user: thread.user)
     FeatureAccess.new(thread.account).allows?(account_user, "ai_team.#{teammate.key}")
   end

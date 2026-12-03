@@ -1,10 +1,12 @@
 # The AI team of the Clínica virtual (config/virtual_clinic/personas.yml).
 # Each persona is a seat on the map and a conversation the clinic owner can
 # open. Their names (Clara, Helena and Luciano by default) can be changed in the
-# clinic editor; that name only applies inside the Clínica virtual.
+# clinic editor; that name only applies inside the Clínica virtual. The clinic
+# can turn Helena and Luciano off (`enabled?`); Clara, the front desk, is always on.
 class VirtualClinic::Persona
   CONFIG = YAML.load_file(Rails.root.join('config/virtual_clinic/personas.yml')).freeze
   KEYS = CONFIG.keys.freeze
+  ALWAYS_ENABLED = %w[secretary].freeze
   PROMPTS_PATH = Rails.root.join('lib/virtual_clinic/prompts')
 
   attr_reader :key
@@ -26,6 +28,17 @@ class VirtualClinic::Persona
 
   def name
     @account&.virtual_clinic_layout&.team_name(key) || config['default_name']
+  end
+
+  def enabled?
+    return true if ALWAYS_ENABLED.include?(key)
+
+    layout = @account&.virtual_clinic_layout
+    layout.nil? || layout.team_enabled?(key)
+  end
+
+  def can_disable?
+    ALWAYS_ENABLED.exclude?(key)
   end
 
   def tools

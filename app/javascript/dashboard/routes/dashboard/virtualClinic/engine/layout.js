@@ -589,6 +589,8 @@ export function toSaved(layout) {
           x: Math.round(spot.x),
           y: Math.round(spot.y),
           ...(spot.name ? { name: spot.name } : {}),
+          // Turned off in "Equipe de IA" (on unless false).
+          ...(spot.enabled === false ? { enabled: false } : {}),
         },
       ])
     ),

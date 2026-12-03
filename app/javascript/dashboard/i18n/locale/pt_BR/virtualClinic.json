@@ -224,6 +224,19 @@
       "SAVED": "Configurações salvas.",
       "SAVE_ERROR": "Não foi possível salvar as configurações."
     },
+    "TEAM_SETTINGS": {
+      "OPEN": "Escolher a equipe de IA",
+      "TITLE": "Equipe de IA",
+      "DESCRIPTION": "Escolha quais agentes a clínica usa. Agente desativado some do mapa, da lista e do chat para todos.",
+      "ALWAYS_ON": "Sempre ativa: atende os pacientes e cuida da recepção",
+      "ABOUT": {
+        "MANAGER": "Indicadores, comparecimento e equipe",
+        "MARKETING": "Campanhas, origem dos leads e conversões"
+      },
+      "SAVE": "Salvar",
+      "SAVED": "Equipe de IA salva.",
+      "SAVE_ERROR": "Não foi possível salvar a equipe de IA."
+    },
     "SUMMARY": {
       "QUESTION": "Quero receber o resumo de {name}:",
       "PERIODS": {

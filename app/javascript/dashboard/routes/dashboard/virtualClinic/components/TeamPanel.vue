@@ -24,6 +24,7 @@ const emit = defineEmits([
   'editAvatar',
   'editProfile',
   'memberSettings',
+  'teamSettings',
   'ask',
 ]);
 const { t } = useI18n();
@@ -110,9 +111,21 @@ const select = member => {
     </div>
 
     <div v-if="aiTeam?.visible" class="flex flex-col gap-1">
-      <h2 class="mb-1 text-xs font-medium text-n-slate-11">
-        {{ t('VIRTUAL_CLINIC.AI_TEAM.TITLE', { count: members.length }) }}
-      </h2>
+      <div class="flex items-center gap-1 mb-1">
+        <h2 class="flex-1 text-xs font-medium text-n-slate-11">
+          {{ t('VIRTUAL_CLINIC.AI_TEAM.TITLE', { count: members.length }) }}
+        </h2>
+        <Button
+          v-if="aiTeam.roster?.length"
+          icon="i-lucide-sliders-horizontal"
+          variant="ghost"
+          color="slate"
+          size="xs"
+          class="!w-5"
+          :title="t('VIRTUAL_CLINIC.TEAM_SETTINGS.OPEN')"
+          @click="emit('teamSettings')"
+        />
+      </div>
       <div v-for="member in members" :key="member.persona" class="relative">
         <button
           type="button"
