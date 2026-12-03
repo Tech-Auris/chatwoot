@@ -1,6 +1,6 @@
 # Text helpers shared by the blocks: normalized comparison (no case, accents or
 # surrounding spaces) and Liquid rendering with the same drops as messages,
-# plus `appointment`, the flow's answers and Flows::LiquidFilters, in the
+# plus `appointment`, the flow's answers, the account's `vars` and Flows::LiquidFilters, in the
 # account's time zone.
 module Flows::Text
   module_function
@@ -23,10 +23,16 @@ module Flows::Text
     return template.to_s if template.blank? || !template.to_s.match?(/{{|{%/)
 
     Time.use_zone(time_zone(execution.account)) do
-      Liquid::Template.parse(template.to_s).render(drops(execution).merge(assigns), filters: [Flows::LiquidFilters])
+      Liquid::Template.parse(template.to_s).render(drops(execution).merge('vars' => vars(execution.account)).merge(assigns),
+                                                   filters: [Flows::LiquidFilters])
     end
   rescue Liquid::Error
     template.to_s
+  end
+
+  # The account's "Variáveis" ({{vars.<key>}}), read-only for the flows.
+  def vars(account)
+    account.flow_variables.pluck(:key, :value).to_h
   end
 
   def time_zone(account)

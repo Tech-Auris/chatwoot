@@ -176,10 +176,11 @@ Rails.application.routes.draw do
               post :attachments
             end
           end
-          resources :flow_executions, only: [] do
+          resources :flow_executions, only: [:index] do
             post :stop, on: :member
           end
           resources :flow_folders, only: [:index, :create, :update, :destroy]
+          resources :flow_variables, only: [:index, :create, :update, :destroy]
           resources :macros, only: [:index, :create, :show, :update, :destroy] do
             post :execute, on: :member
           end

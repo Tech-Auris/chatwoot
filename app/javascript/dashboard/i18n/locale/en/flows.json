@@ -166,6 +166,50 @@
       "CONFIRM": "Archive",
       "SUCCESS": "Flow archived",
       "UNARCHIVED": "Flow unarchived. It comes back paused: activate it when you want."
+    },
+    "TABS": {
+      "FLOWS": "Flows",
+      "EXECUTIONS": "Executions",
+      "VARIABLES": "Variables"
+    },
+    "EXECUTIONS": {
+      "ALL_FLOWS": "All flows",
+      "AUTO_REFRESH": "Auto refresh",
+      "STOP_ALL": "Stop all",
+      "STOP_SELECTED": "Stop {count} selected | Stop {count} selected",
+      "STOPPED": "{count} execution stopped | {count} executions stopped",
+      "EMPTY": "No executions found. Runs of every flow of the account show up here.",
+      "TABLE": {
+        "FLOW": "Flow",
+        "STATUS": "Status",
+        "STARTED": "Started",
+        "RUN_TIME": "Run time",
+        "ID": "ID"
+      }
+    },
+    "VARIABLES": {
+      "HELP": "Variables can be used to store and access data across flows. Reference them with the vars prefix (e.g. {example}). Variables are immutable and cannot be modified within your flows.",
+      "LOADING": "Loading variables...",
+      "EMPTY": "No variables yet.",
+      "NEW": "New variable",
+      "CREATE": "Create variable",
+      "EDIT": "Edit variable",
+      "SAVE": "Save",
+      "SAVED": "Variable saved",
+      "DELETE": "Delete",
+      "DELETED": "Variable deleted",
+      "DELETE_TITLE": "Delete the variable {key}?",
+      "DELETE_DESCRIPTION": "Flows that use this variable will get an empty value.",
+      "KEY_LABEL": "Key",
+      "KEY_PLACEHOLDER": "booking_link",
+      "KEY_INVALID": "Use letters, numbers and _ (no spaces or accents), starting with a letter or _.",
+      "VALUE_LABEL": "Value",
+      "VALUE_PLACEHOLDER": "https://...",
+      "TABLE": {
+        "KEY": "Key",
+        "VALUE": "Value",
+        "USAGE": "Usage"
+      }
     }
   }
 }
