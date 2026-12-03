@@ -155,6 +155,21 @@ RSpec.describe 'Profile API', type: :request do
         expect(json_response['ui_settings']['is_contact_sidebar_open']).to be(false)
       end
 
+      it 'keeps the saved ui settings a stale page leaves out' do
+        avatar = { 'body' => 'Body_32x32_01', 'eyes' => 'Eyes_32x32_01', 'outfit' => 'Outfit_01_32x32_01' }
+        agent.update!(ui_settings: { 'virtual_clinic_avatar' => avatar, 'font_size' => '14px' })
+        allow(Rails.logger).to receive(:warn)
+
+        put '/api/v1/profile',
+            params: { profile: { ui_settings: { font_size: '16px', locale: nil } } },
+            headers: agent.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(agent.reload.ui_settings).to eq('virtual_clinic_avatar' => avatar, 'font_size' => '16px', 'locale' => nil)
+        expect(Rails.logger).to have_received(:warn).with(/avatar left out user=#{agent.id} keys=font_size,locale/)
+      end
+
       it 'updates signature position in ui_settings' do
         put '/api/v1/profile',
             params: { profile: { ui_settings: { signature_position: 'bottom' } } },

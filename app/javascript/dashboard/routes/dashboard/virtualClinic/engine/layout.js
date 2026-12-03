@@ -1,4 +1,10 @@
-import { lookSheet } from './avatar';
+import {
+  HIDDEN_STYLES,
+  PREMADE_LOOKS,
+  lookSheet,
+  plainLook,
+  splitLayer,
+} from './avatar';
 
 // The Clínica virtual (MVP: the same clinic for every account), from the
 // approved draft: a 40×20 grid of 32 px tiles. Coordinates are world
@@ -377,21 +383,33 @@ export function seatedDrop(persona, place) {
 // Where people arrive: in front of the glass door of the recepção.
 export const ENTRANCE = { x: 52, y: 44 };
 
-// The clinic team walks around as LimeZu premade characters, one per user.
+// The LimeZu premade characters of the people.
 export const PEOPLE_SHEETS = Array.from(
   { length: 18 },
   (_, i) => `8_pessoas/pessoa_${String(i + 1).padStart(2, '0')}.png`
 );
-export const sheetForUser = id => PEOPLE_SHEETS[id % PEOPLE_SHEETS.length];
+// Everyone makes their avatar on their first visit; until then (and for
+// someone whose look can't be read) a premade character per user stands in,
+// without the accessories that cover the face.
+export const defaultLook = id =>
+  plainLook(PEOPLE_SHEETS[id % PEOPLE_SHEETS.length]);
+export const sheetForUser = id => lookSheet(defaultLook(id));
 
 // The premade characters the avatar editor offers ("Avatar" tab): the AI
 // teammates and the people, those the art pack has. Other sheets of the pack
-// (the hair options drawn for Helena) are left out.
+// (the hair options drawn for Helena) and those in a hidden hairstyle are
+// left out.
 export const premadeSheets = paths =>
   [
     ...Object.values(CHARACTERS).map(({ sheet }) => sheet),
     ...PEOPLE_SHEETS,
-  ].filter(sheet => paths.includes(sheet));
+  ].filter(
+    sheet =>
+      paths.includes(sheet) &&
+      !HIDDEN_STYLES.includes(
+        splitLayer(PREMADE_LOOKS[sheet]?.hair || '').style
+      )
+  );
 
 // The sheet a teammate or person is drawn with: their own look when they
 // made one in the avatar editor.
