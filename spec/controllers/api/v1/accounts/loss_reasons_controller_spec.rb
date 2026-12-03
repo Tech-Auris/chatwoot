@@ -24,6 +24,17 @@ RSpec.describe 'LossReason API', type: :request do
         expect(response.body).to include(loss_reason.name)
       end
 
+      it 'returns the AI context and the fallback flag the FUP reads' do
+        loss_reason.update!(ai_context: 'Paciente diz que o valor está alto.', ai_fallback: true)
+
+        get "/api/v1/accounts/#{account.id}/loss_reasons",
+            headers: admin.create_new_auth_token,
+            as: :json
+
+        reason = response.parsed_body['payload'].find { |item| item['id'] == loss_reason.id }
+        expect(reason).to include('ai_context' => 'Paciente diz que o valor está alto.', 'ai_fallback' => true)
+      end
+
       it 'returns the list of reasons for an agent' do
         get "/api/v1/accounts/#{account.id}/loss_reasons",
             headers: agent.create_new_auth_token,
