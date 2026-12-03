@@ -274,9 +274,11 @@
       "OPEN": "Sobre {name}",
       "DOES": "O que faz",
       "ACCESS": "O que consulta",
-      "WHY": "Por quê",
+      "WHY": "Por que existe",
       "NO_ACCESS": "O que não vê",
-      "CAN_ASK": "Pode perguntar para: {names}",
+      "CAN_ASK": "Pode perguntar para",
+      "CHAT": "Conversar com {name}",
+      "CLOSE": "Fechar",
       "ASK": "Pergunte, por exemplo",
       "FOOTER": "Só consulta dados, não envia mensagens nem altera nada. Responde a administradores e gerentes.",
       "FOOTER_OFF": {

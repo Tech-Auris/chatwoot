@@ -51,13 +51,12 @@ describe('AiChatPanel', () => {
     VirtualClinicAPI.getThread.mockResolvedValue({ data: { messages: [] } });
   });
 
-  it('sends the question picked in the ⓘ once the chat opens', async () => {
-    VirtualClinicAPI.sendMessage.mockResolvedValue({ data: { messages: [] } });
+  it('leaves the question picked in the ⓘ in the field, without sending', async () => {
     const wrapper = mountPanel(0, null, 'Quais follow-ups saem hoje?');
     await flushPromises();
 
-    expect(VirtualClinicAPI.sendMessage).toHaveBeenCalledWith(
-      'secretary',
+    expect(VirtualClinicAPI.sendMessage).not.toHaveBeenCalled();
+    expect(wrapper.find('textarea').element.value).toBe(
       'Quais follow-ups saem hoje?'
     );
     expect(wrapper.emitted('asked')).toHaveLength(1);

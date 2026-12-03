@@ -18,7 +18,7 @@ const props = defineProps({
   news: { type: Object, default: null },
   // The whole AI team (the ⓘ names who this teammate can ask).
   team: { type: Array, default: () => [] },
-  // A question picked in the ⓘ of the team list, sent once the chat opens.
+  // A question picked in the ⓘ of the team list, left in the field (not sent).
   question: { type: String, default: '' },
 });
 const emit = defineEmits(['asked']);
@@ -34,6 +34,7 @@ const openedCount = ref(0);
 const draft = ref('');
 const notice = ref('');
 const list = ref(null);
+const input = ref(null);
 
 const persona = computed(() => props.member.persona);
 const isThinking = computed(() =>
@@ -93,9 +94,17 @@ const send = async content => {
   }
 };
 
+// A sample question from the ⓘ waits in the field for the person to send.
+const fillDraft = async question => {
+  draft.value = question;
+  await nextTick();
+  input.value?.focus();
+};
+const focusInput = () => input.value?.focus();
+
 const askPicked = () => {
   if (!props.question) return;
-  send(props.question);
+  fillDraft(props.question);
   emit('asked');
 };
 watch(() => props.question, askPicked);
@@ -176,7 +185,13 @@ useEmitter('virtualClinicMessageUpdated', data => {
         </span>
       </div>
       <span class="flex ml-auto">
-        <PersonaInfo :member="member" :team="team" chat-enabled @ask="send" />
+        <PersonaInfo
+          :member="member"
+          :team="team"
+          chat-enabled
+          @ask="fillDraft"
+          @chat="focusInput"
+        />
       </span>
       <Button
         :label="t('VIRTUAL_CLINIC.CHAT.NEW')"
@@ -336,6 +351,7 @@ useEmitter('virtualClinicMessageUpdated', data => {
     </p>
     <div class="flex items-end gap-2 px-4 pb-4 w-full max-w-4xl mx-auto">
       <textarea
+        ref="input"
         v-model="draft"
         rows="2"
         class="flex-1 px-3 py-2 text-sm border rounded-xl resize-none border-n-weak bg-n-solid-2 text-n-slate-12"
