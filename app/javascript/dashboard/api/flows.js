@@ -90,6 +90,11 @@ class FlowsAPI extends ApiClient {
     );
   }
 
+  // Runs of every flow of the account (the Fluxos screen's "Execuções" tab).
+  getAccountExecutions(params) {
+    return axios.get(`${this.baseUrl()}/flow_executions`, { params });
+  }
+
   stopExecution(executionId) {
     return axios.post(`${this.baseUrl()}/flow_executions/${executionId}/stop`);
   }

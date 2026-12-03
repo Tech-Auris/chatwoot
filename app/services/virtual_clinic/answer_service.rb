@@ -106,7 +106,8 @@ class VirtualClinic::AnswerService
   def teammate_tools
     return [] if @delegated
 
-    @persona.teammates.map { |teammate| VirtualClinic::AskTeammateTool.new(answer: @answer, asker: @persona, teammate: teammate) }
+    @persona.teammates.select { |teammate| VirtualClinic::AskTeammateTool.allowed?(@thread, teammate) }
+            .map { |teammate| VirtualClinic::AskTeammateTool.new(answer: @answer, asker: @persona, teammate: teammate) }
   end
 
   def question

@@ -18,7 +18,7 @@
 #   the editor does not offer the capability.
 class FeatureAccess
   BASE_ROLES = %w[agent manager].freeze
-  GROUPS = %i[modules conversations patient_data contacts].freeze
+  GROUPS = %i[modules conversations patient_data contacts ai_team].freeze
 
   BOTH = %i[agent manager].freeze
 
@@ -64,7 +64,16 @@ class FeatureAccess
       group: :contacts, agent_default: false, manager_default: true, grantable_to: BOTH, requires: %w[contacts.view_pii]
     },
     'contacts.import' => { group: :contacts, agent_default: false, manager_default: true, grantable_to: BOTH },
-    'contacts.delete' => { group: :contacts, agent_default: false, manager_default: true, grantable_to: BOTH }
+    'contacts.delete' => { group: :contacts, agent_default: false, manager_default: true, grantable_to: BOTH },
+
+    # Equipe de IA (Clínica virtual): talking to each AI teammate. Without it, the teammate is hidden,
+    # except Clara, who stays on the map for everyone (see VirtualClinicPolicy#sees?).
+    **%w[secretary manager marketing].to_h do |persona|
+      ["ai_team.#{persona}", {
+        group: :ai_team, agent_default: false, manager_default: true, grantable_to: BOTH,
+        requires: %w[module.virtual_clinic], available: ->(account) { account.virtual_clinic_enabled }
+      }]
+    end
   }.freeze
 
   attr_reader :account

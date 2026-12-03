@@ -28,7 +28,8 @@
         "APPOINTMENT": "Consulta",
         "ANSWERS": "Respostas neste fluxo",
         "WEBHOOK": "Dados do webhook",
-        "FUNCTIONS": "Funções (datas, criptografia)"
+        "FUNCTIONS": "Funções (datas, criptografia)",
+        "ACCOUNT_VARIABLES": "Variáveis da conta"
       },
       "CONTACT_NAME": "Nome",
       "CONTACT_FIRST_NAME": "Primeiro nome",

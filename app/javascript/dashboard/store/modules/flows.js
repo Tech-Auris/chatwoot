@@ -1,6 +1,7 @@
 import * as MutationHelpers from 'shared/helpers/vuex/mutationHelpers';
 import FlowsAPI from '../../api/flows';
 import FlowFoldersAPI from '../../api/flowFolders';
+import FlowVariablesAPI from '../../api/flowVariables';
 
 // Kept with the module rather than in the shared mutation-types: no other module commits them.
 export const types = {
@@ -11,6 +12,9 @@ export const types = {
   SET_FLOW_TEMPLATES: 'SET_FLOW_TEMPLATES',
   SET_FLOW_FOLDERS: 'SET_FLOW_FOLDERS',
   UPSERT_FLOW_FOLDER: 'UPSERT_FLOW_FOLDER',
+  SET_FLOW_VARIABLES: 'SET_FLOW_VARIABLES',
+  UPSERT_FLOW_VARIABLE: 'UPSERT_FLOW_VARIABLE',
+  DELETE_FLOW_VARIABLE: 'DELETE_FLOW_VARIABLE',
 };
 
 // Statuses a flow starts conversations in: the "Iniciar fluxo" pickers offer only these.
@@ -20,6 +24,7 @@ export const state = {
   records: [],
   templates: [],
   folders: [],
+  variables: [],
   uiFlags: {
     isFetching: false,
     isFetched: false,
@@ -46,6 +51,9 @@ export const getters = {
   },
   getFolders(_state) {
     return _state.folders;
+  },
+  getVariables(_state) {
+    return _state.variables;
   },
   getUIFlags(_state) {
     return _state.uiFlags;
@@ -139,6 +147,24 @@ export const actions = {
     const { data } = await FlowFoldersAPI.get();
     commit(types.SET_FLOW_FOLDERS, data.payload);
   },
+  getVariables: async ({ commit }) => {
+    const { data } = await FlowVariablesAPI.get();
+    commit(types.SET_FLOW_VARIABLES, data.payload);
+  },
+  createVariable: async ({ commit }, payload) => {
+    const { data } = await FlowVariablesAPI.create(payload);
+    commit(types.UPSERT_FLOW_VARIABLE, data);
+    return data;
+  },
+  updateVariable: async ({ commit }, { id, ...payload }) => {
+    const { data } = await FlowVariablesAPI.update(id, payload);
+    commit(types.UPSERT_FLOW_VARIABLE, data);
+    return data;
+  },
+  deleteVariable: async ({ commit }, id) => {
+    await FlowVariablesAPI.delete(id);
+    commit(types.DELETE_FLOW_VARIABLE, id);
+  },
   createFolder: async ({ commit }, payload) => {
     const { data } = await FlowFoldersAPI.create(payload);
     commit(types.UPSERT_FLOW_FOLDER, data);
@@ -179,6 +205,18 @@ export const mutations = {
       ..._state.folders.filter(item => item.id !== folder.id),
       folder,
     ].sort((a, b) => a.name.localeCompare(b.name));
+  },
+  [types.SET_FLOW_VARIABLES](_state, variables) {
+    _state.variables = variables;
+  },
+  [types.UPSERT_FLOW_VARIABLE](_state, variable) {
+    _state.variables = [
+      ..._state.variables.filter(item => item.id !== variable.id),
+      variable,
+    ].sort((a, b) => a.key.localeCompare(b.key));
+  },
+  [types.DELETE_FLOW_VARIABLE](_state, id) {
+    _state.variables = _state.variables.filter(item => item.id !== id);
   },
 };
 

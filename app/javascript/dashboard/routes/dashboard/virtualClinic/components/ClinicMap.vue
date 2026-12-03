@@ -39,7 +39,7 @@ import { inSeason } from '../engine/seasons';
 import { CALL_SCREEN, CLOCK, clockTime } from '../engine/livePieces';
 import CallScreenPanel from './CallScreenPanel.vue';
 import { useClinicPresence } from '../composables/useClinicPresence';
-import { faceLines, formatReais, isFaded } from '../teamStatus';
+import { canChat, faceLines, formatReais, isFaded } from '../teamStatus';
 
 const props = defineProps({
   aiTeam: { type: Object, default: null },
@@ -110,9 +110,10 @@ const hasWalked = ref(false);
 const members = computed(() =>
   props.aiTeam?.visible ? props.aiTeam.members : []
 );
-// Talking to them needs the clinic's OpenAI key (their "Assistente"); they
-// are only faded when every face is off (see teamStatus.js).
-const chatEnabled = computed(() => props.aiTeam?.chat_enabled === true);
+// Talking to them needs the clinic's OpenAI key (their "Assistente") and an
+// access profile that lets the user talk to each one; they are only faded
+// when every face is off (see teamStatus.js).
+const chatWith = persona => canChat(persona, props.aiTeam);
 
 const editing = computed(() => props.editor?.editing === true);
 
@@ -169,9 +170,10 @@ const characters = computed(() => [...team.value, ...people.value]);
 
 // The AI teammate within four tiles of the avatar: "Conversar com a Clara (E)".
 const nearMember = computed(() => {
-  if (!mine.value || !chatEnabled.value || editing.value) return null;
+  if (!mine.value || editing.value) return null;
   const feet = feetOf(mine.value);
   const member = members.value.find(({ persona }) => {
+    if (!chatWith(persona)) return false;
     const other = feetOf(placeOf(persona));
     return Math.hypot(other.x - feet.x, other.y - feet.y) <= NEAR;
   });
@@ -724,7 +726,7 @@ const onClick = event => {
   const persona = hitTest(point.x, point.y, characters.value);
   if (persona) {
     // The manager also opens without the chat: she has the person's news.
-    if (chatEnabled.value || persona === 'manager') {
+    if (chatWith(persona) || persona === 'manager') {
       emit('selectMember', persona);
     }
     return;
@@ -865,11 +867,13 @@ onBeforeUnmount(() => {
               type="button"
               class="px-2 py-0.5 text-xs font-semibold text-white rounded-full shadow whitespace-nowrap pointer-events-auto bg-n-iris-9"
               :class="[
-                chatEnabled ? '' : 'cursor-default',
+                chatWith(member.persona) ? '' : 'cursor-default',
                 isFaded(member.persona, status, aiTeam) ? 'opacity-50' : '',
               ]"
               @click="
-                chatEnabled && !editing && emit('selectMember', member.persona)
+                chatWith(member.persona) &&
+                  !editing &&
+                  emit('selectMember', member.persona)
               "
             >
               <span

@@ -16,12 +16,16 @@ export const ATTRIBUTES = [
   },
 ];
 
-export const buildStore = ({ attributes = ATTRIBUTES } = {}) =>
+export const buildStore = ({ attributes = ATTRIBUTES, variables = [] } = {}) =>
   createStore({
     modules: {
       attributes: {
         namespaced: true,
         getters: { getAttributes: () => attributes },
+      },
+      flows: {
+        namespaced: true,
+        getters: { getVariables: () => variables },
       },
     },
   });

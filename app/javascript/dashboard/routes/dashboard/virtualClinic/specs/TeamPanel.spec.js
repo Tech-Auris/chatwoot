@@ -34,6 +34,10 @@ const members = [
   { persona: 'manager', name: 'Helena' },
 ];
 
+// The teammates as the API sends them to who can talk to them.
+const chatting = (list, chat = true) =>
+  list.map(member => ({ ...member, chat_access: true, chat_enabled: chat }));
+
 const mountPanel = (aiTeam, status = null) =>
   mount(TeamPanel, {
     props: { clinicName: 'Clínica Sorriso', aiTeam, status },
@@ -45,18 +49,47 @@ const rows = wrapper => wrapper.findAll('.relative > button');
 
 describe('TeamPanel', () => {
   it('lets the user pick a member when the AI team is on', async () => {
-    const wrapper = mountPanel({ visible: true, chat_enabled: true, members });
+    const wrapper = mountPanel({
+      visible: true,
+      chat_enabled: true,
+      members: chatting(members),
+    });
 
+    await rows(wrapper)[0].trigger('click');
+
+    expect(wrapper.emitted('selectMember')).toEqual([['secretary']]);
+  });
+
+  it('lets the user talk only to the teammates their access profile allows', async () => {
+    const wrapper = mountPanel({
+      visible: true,
+      chat_enabled: true,
+      members: [
+        { persona: 'secretary', name: 'Clara', chat_access: false },
+        ...chatting([{ persona: 'marketing', name: 'Luciano' }]),
+      ],
+    });
+
+    await rows(wrapper)[0].trigger('click');
     await rows(wrapper)[1].trigger('click');
 
-    expect(wrapper.emitted('selectMember')).toEqual([['manager']]);
+    expect(wrapper.emitted('selectMember')).toEqual([['marketing']]);
+    expect(wrapper.text()).toContain('VIRTUAL_CLINIC.FACES.ASSISTANT');
+  });
+
+  it('links whoever manages the team to the access profiles', () => {
+    const managing = mountPanel({ visible: true, manages_team: true, members });
+    const agent = mountPanel({ visible: true, manages_team: false, members });
+
+    expect(managing.text()).toContain('VIRTUAL_CLINIC.AI_TEAM.ACCESS_LINK');
+    expect(agent.text()).not.toContain('VIRTUAL_CLINIC.AI_TEAM.ACCESS_LINK');
   });
 
   describe("Clara's two faces (Atendimento and Assistente)", () => {
     const managerTeam = chat => ({
       visible: true,
       manages_team: true,
-      members,
+      members: chatting(members, chat),
       chat_enabled: chat,
       chat_missing: chat ? null : 'openai_key',
     });
@@ -115,7 +148,10 @@ describe('TeamPanel', () => {
   });
 
   it('lists Luciano with his campaigns and cost per appointment', async () => {
-    const team = [...members, { persona: 'marketing', name: 'Luciano' }];
+    const team = chatting([
+      ...members,
+      { persona: 'marketing', name: 'Luciano' },
+    ]);
     const wrapper = mountPanel(
       { visible: true, chat_enabled: true, members: team },
       {
@@ -138,7 +174,7 @@ describe('TeamPanel', () => {
       visible: true,
       chat_enabled: false,
       chat_missing: 'openai_key',
-      members,
+      members: chatting(members, false),
     });
 
     await rows(wrapper)[0].trigger('click');
