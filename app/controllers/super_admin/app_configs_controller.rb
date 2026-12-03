@@ -158,7 +158,10 @@ class SuperAdmin::AppConfigsController < SuperAdmin::ApplicationController
       'secretary' => %w[SECRETARY_AI_USER_ID],
       # E-signature of the semiannual/annual contracts in the hiring area. The
       # token's Autentique user is who signs for Auris, automatically.
-      'autentique' => %w[AUTENTIQUE_API_TOKEN AUTENTIQUE_WEBHOOK_SECRET AUTENTIQUE_SANDBOX]
+      'autentique' => %w[AUTENTIQUE_API_TOKEN AUTENTIQUE_WEBHOOK_SECRET AUTENTIQUE_SANDBOX],
+      # No form fields: only the generated webhook secret of automations and macros
+      # (AutomationRules::WebhookSecret), shown with copy and rotate.
+      'automations' => []
     }
   end
 

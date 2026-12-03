@@ -71,7 +71,7 @@ class AutomationRules::ActionService < ActionService
 
   def send_webhook_event(webhook_url)
     payload = @conversation.webhook_data.merge(event: "automation_event.#{@rule.event_name}")
-    WebhookJob.perform_later(webhook_url[0], payload)
+    WebhookJob.perform_later(webhook_url[0], payload, secret: AutomationRules::WebhookSecret.value)
   end
 
   # `[text, template_params, { marketing: true }]`: the template is a fallback,

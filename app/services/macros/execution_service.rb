@@ -85,6 +85,6 @@ class Macros::ExecutionService < ActionService
       macro: { id: @macro.id, name: @macro.name },
       executed_by: @user&.webhook_data
     )
-    WebhookJob.perform_later(webhook_url.first, payload)
+    WebhookJob.perform_later(webhook_url.first, payload, secret: AutomationRules::WebhookSecret.value)
   end
 end

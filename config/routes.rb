@@ -1031,6 +1031,8 @@ Rails.application.routes.draw do
       root to: 'dashboard#index'
 
       resource :app_config, only: [:show, :create]
+      # Rotates the secret the automation and macro webhooks are signed with (Settings → Automations).
+      resource :automation_webhook_secret, only: [:create]
       resource :push_diagnostics, only: [:show, :create] do
         post :destroy_subscriptions, on: :collection
       end
