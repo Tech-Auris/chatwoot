@@ -31,6 +31,7 @@ class Api::V2::Accounts::VirtualClinic::ThreadsController < Api::V1::Accounts::B
 
   def set_persona
     @persona = ::VirtualClinic::Persona.find!(params[:persona], account: Current.account)
+    raise ActiveRecord::RecordNotFound, "Persona #{@persona.key} is turned off" unless @persona.enabled?
   end
 
   # The access profile decides who talks to each teammate (`ai_team.<persona>`).

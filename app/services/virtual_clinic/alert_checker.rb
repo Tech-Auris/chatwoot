@@ -2,6 +2,7 @@
 # minutes) and raises the hand of the AI teammate when one fires: the alert
 # is stored, administrators and managers get it in the notifications, and
 # open maps update. The same rule does not fire again within its cooldown.
+# A teammate the clinic turned off raises no alerts.
 class VirtualClinic::AlertChecker
   RULES = [
     VirtualClinic::Alerts::WaitingPatients,
@@ -26,6 +27,7 @@ class VirtualClinic::AlertChecker
 
   def check(rule)
     return unless rule.due?
+    return unless VirtualClinic::Persona.find!(rule.persona, account: @account).enabled?
     return if @account.virtual_clinic_alerts.exists?(rule: rule.class.key, created_at: rule.class::COOLDOWN.ago..)
 
     payload = rule.payload

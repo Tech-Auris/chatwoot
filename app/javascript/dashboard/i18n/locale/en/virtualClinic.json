@@ -224,6 +224,19 @@
       "SAVED": "Settings saved.",
       "SAVE_ERROR": "Couldn't save the settings."
     },
+    "TEAM_SETTINGS": {
+      "OPEN": "Choose the AI team",
+      "TITLE": "AI team",
+      "DESCRIPTION": "Choose which teammates the clinic uses. A teammate turned off leaves the map, the lists and the chat for everyone.",
+      "ALWAYS_ON": "Always on: serves the patients and runs the front desk",
+      "ABOUT": {
+        "MANAGER": "Numbers, attendance and team",
+        "MARKETING": "Campaigns, where leads come from and conversions"
+      },
+      "SAVE": "Save",
+      "SAVED": "AI team saved.",
+      "SAVE_ERROR": "Couldn't save the AI team."
+    },
     "SUMMARY": {
       "QUESTION": "I'd like {name} to send me a summary:",
       "PERIODS": {

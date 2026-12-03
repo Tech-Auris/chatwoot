@@ -30,4 +30,9 @@ class VirtualClinicLayout < ApplicationRecord
   def team_name(persona)
     layout.dig('team', persona.to_s, 'name').presence
   end
+
+  # Whether the clinic left this AI teammate on (`team.<persona>.enabled`, on unless false).
+  def team_enabled?(persona)
+    layout.dig('team', persona.to_s, 'enabled') != false
+  end
 end

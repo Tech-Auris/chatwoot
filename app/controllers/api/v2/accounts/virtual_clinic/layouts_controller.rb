@@ -4,7 +4,7 @@
 class Api::V2::Accounts::VirtualClinic::LayoutsController < Api::V1::Accounts::BaseController
   include RequiresCapability
   requires_capability 'module.virtual_clinic'
-  SEAT = [:name, :sheet, :x, :y, { avatar: ::VirtualClinic::Avatar::PARTS.keys }].freeze
+  SEAT = [:name, :sheet, :x, :y, :enabled, { avatar: ::VirtualClinic::Avatar::PARTS.keys }].freeze
 
   def show
     authorize :virtual_clinic, :show?

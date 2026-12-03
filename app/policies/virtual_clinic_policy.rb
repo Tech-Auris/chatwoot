@@ -9,6 +9,8 @@
 # plus the clinic's own OpenAI key: one key for the whole AI team, never one
 # per persona. Whether Clara is serving patients (her "Atendimento") is a
 # different thing (the n8n secretary, our key; see VirtualClinic::StatusBuilder).
+# A teammate the clinic turned off (VirtualClinic::Persona#enabled?) is hidden
+# from everyone and nobody talks to it.
 class VirtualClinicPolicy < ApplicationPolicy
   ALWAYS_VISIBLE = %w[secretary].freeze
 
@@ -27,7 +29,7 @@ class VirtualClinicPolicy < ApplicationPolicy
 
   # Whether the access profile lets this member talk to the persona.
   def access?(persona)
-    show? && FeatureAccess.new(account).allows?(account_user, "ai_team.#{persona}")
+    show? && enabled?(persona) && FeatureAccess.new(account).allows?(account_user, "ai_team.#{persona}")
   end
 
   def chat_with?(persona)
@@ -35,7 +37,7 @@ class VirtualClinicPolicy < ApplicationPolicy
   end
 
   def sees?(persona)
-    show? && (ALWAYS_VISIBLE.include?(persona.to_s) || access?(persona))
+    show? && enabled?(persona) && (ALWAYS_VISIBLE.include?(persona.to_s) || access?(persona))
   end
 
   def update_settings?
@@ -52,6 +54,10 @@ class VirtualClinicPolicy < ApplicationPolicy
     return 'openai_key' if self.class.openai_api_key(account).blank?
 
     nil
+  end
+
+  def enabled?(persona)
+    VirtualClinic::Persona.find!(persona, account: account).enabled?
   end
 
   def self.openai_api_key(account)

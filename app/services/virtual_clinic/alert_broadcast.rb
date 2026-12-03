@@ -11,7 +11,9 @@ class VirtualClinic::AlertBroadcast
   def self.personas(account, user)
     feature_access = FeatureAccess.new(account)
     account_user = account.account_users.find_by(user: user)
-    VirtualClinicAlert.personas.keys.select { |persona| feature_access.allows?(account_user, "ai_team.#{persona}") }
+    VirtualClinicAlert.personas.keys.select do |persona|
+      VirtualClinic::Persona.find!(persona, account: account).enabled? && feature_access.allows?(account_user, "ai_team.#{persona}")
+    end
   end
 
   # Each person counts the team's alerts plus their own (summaries).

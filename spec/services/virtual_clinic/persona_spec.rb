@@ -25,6 +25,17 @@ RSpec.describe VirtualClinic::Persona do
       .not_to include('resumo_periodo', 'analytics_marketing', 'conversao_por_campanha', 'campanhas_whatsapp', 'publicos')
   end
 
+  it 'keeps every teammate on until the clinic turns one off, and Clara always on' do
+    expect(described_class.all(account: account).map(&:enabled?)).to eq([true, true, true])
+
+    VirtualClinicLayout.new(account: account, layout: { 'team' => { 'marketing' => { 'enabled' => false }, 'secretary' => { 'enabled' => false } } })
+                       .save!(validate: false)
+
+    expect(described_class.all(account: account.reload).to_h { |persona| [persona.key, persona.enabled?] })
+      .to eq('secretary' => true, 'manager' => true, 'marketing' => false)
+    expect(described_class.all.map(&:can_disable?)).to eq([false, true, true])
+  end
+
   it 'lets Helena and Luciano ask each other, and nobody else' do
     expect(described_class.find!('manager').teammates.map(&:key)).to eq(%w[secretary marketing])
     expect(described_class.find!('marketing').teammates.map(&:key)).to eq(%w[manager])

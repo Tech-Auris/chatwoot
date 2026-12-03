@@ -76,6 +76,14 @@ describe('saved layout', () => {
     });
   });
 
+  it('keeps a teammate the clinic turned off, and drops the flag when back on', () => {
+    const layout = applySaved({ team: { marketing: { enabled: false } } });
+    expect(toSaved(layout).team.marketing.enabled).toBe(false);
+
+    layout.team.marketing.enabled = undefined;
+    expect(toSaved(layout).team.marketing).not.toHaveProperty('enabled');
+  });
+
   it('moves the pieces an old layout left at their old default spot', () => {
     const chair = {
       sprite: '1_recepcao/cadeira_secretaria.png',

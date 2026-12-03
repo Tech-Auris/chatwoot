@@ -15,6 +15,7 @@ class Api::V2::Accounts::VirtualClinic::ConfigsController < Api::V1::Accounts::B
         daily_question_limit: ::VirtualClinic::QuestionLimit.for(Current.account),
         can_manage_settings: clinic_policy.update_settings?,
         can_edit_layout: clinic_policy.update_layout?,
+        roster: roster,
         seasons: seasons,
         timezone: time_zone.tzinfo.name
       },
@@ -41,6 +42,15 @@ class Api::V2::Accounts::VirtualClinic::ConfigsController < Api::V1::Accounts::B
 
       access = clinic_policy.access?(persona.key)
       persona.as_json.merge(chat_access: access, chat_enabled: access && clinic_policy.missing_requirement.nil?)
+    end
+  end
+
+  # Every teammate, on or off, for those who turn them on and off (the "Equipe de IA" dialog).
+  def roster
+    return [] unless clinic_policy.update_layout?
+
+    ::VirtualClinic::Persona.all(account: Current.account).map do |persona|
+      { persona: persona.key, name: persona.name, enabled: persona.enabled?, can_disable: persona.can_disable? }
     end
   end
 

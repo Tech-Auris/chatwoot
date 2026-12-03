@@ -52,6 +52,16 @@ RSpec.describe 'Virtual clinic threads API', type: :request do
     expect(response.parsed_body.dig('manager', 'month')).to include('leads', 'appointments')
   end
 
+  it 'does not open the conversation with a teammate the clinic turned off, nor give its status' do
+    VirtualClinicLayout.new(account: account, layout: { 'team' => { 'marketing' => { 'enabled' => false } } }).save!(validate: false)
+
+    get "/api/v2/accounts/#{account.id}/virtual_clinic/threads/marketing", headers: admin.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:not_found)
+
+    get "/api/v2/accounts/#{account.id}/virtual_clinic/status", headers: admin.create_new_auth_token, as: :json
+    expect(response.parsed_body.keys).not_to include('marketing')
+  end
+
   it 'gives agents only the status of the teammates they see' do
     get "/api/v2/accounts/#{account.id}/virtual_clinic/status", headers: agent.create_new_auth_token, as: :json
 

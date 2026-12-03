@@ -13,6 +13,7 @@ import AvatarEditor from './components/AvatarEditor.vue';
 import NewsPanel from './components/NewsPanel.vue';
 import ProfileEditor from './components/ProfileEditor.vue';
 import MemberSettings from './components/MemberSettings.vue';
+import AiTeamSettings from './components/AiTeamSettings.vue';
 import { useHelenaNews } from './composables/useHelenaNews';
 import { FLOORS, defaultLook } from './engine/layout';
 import { SUGGESTED } from './engine/seasons';
@@ -74,6 +75,8 @@ const avatarFor = ref(null);
 const editingProfile = ref(false);
 // The gear next to an AI teammate: their name (and the manager's summaries).
 const settingsFor = ref('');
+// "Equipe de IA": which teammates the clinic uses.
+const teamSettingsOpen = ref(false);
 const settingsName = computed(
   () =>
     aiTeam.value?.members.find(m => m.persona === settingsFor.value)?.name || ''
@@ -271,6 +274,7 @@ onMounted(() => {
       @edit-avatar="avatarFor = { persona: $event || null }"
       @edit-profile="openProfile"
       @member-settings="settingsFor = $event"
+      @team-settings="teamSettingsOpen = true"
       @ask="askMember"
     />
     <ClinicMap
@@ -300,6 +304,13 @@ onMounted(() => {
       :editor="editor"
       @renamed="load(route.params.accountId)"
       @close="settingsFor = ''"
+    />
+    <AiTeamSettings
+      v-if="teamSettingsOpen"
+      :roster="aiTeam?.roster || []"
+      :editor="editor"
+      @saved="load(route.params.accountId)"
+      @close="teamSettingsOpen = false"
     />
     <ProfileEditor
       v-if="editingProfile"

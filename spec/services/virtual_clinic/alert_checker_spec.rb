@@ -38,6 +38,15 @@ RSpec.describe VirtualClinic::AlertChecker do
     expect(agent.notifications).to be_empty
   end
 
+  it 'raises no alert for a teammate the clinic turned off' do
+    rule = VirtualClinic::Alerts::FailedFollowUps.new(account)
+    allow(rule).to receive(:persona).and_return('marketing')
+    allow(VirtualClinic::Alerts::FailedFollowUps).to receive(:new).and_return(rule)
+    VirtualClinicLayout.new(account: account, layout: { 'team' => { 'marketing' => { 'enabled' => false } } }).save!(validate: false)
+
+    expect { check }.not_to change(account.virtual_clinic_alerts, :count)
+  end
+
   it 'skips managers whose access profile takes the teammate away' do
     manager = create(:user, account: account, role: :manager)
     profile = create(:access_profile, account: account, base_role: :manager, permissions: { 'ai_team.secretary' => false })

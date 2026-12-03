@@ -50,6 +50,18 @@ RSpec.describe 'Virtual clinic layout API', type: :request do
     expect(VirtualClinic::Persona.find!('manager', account: account.reload).name).to eq('Marta')
   end
 
+  it 'lets a manager turn Luciano off and back on, but never Clara' do
+    put_layout(manager, team: { marketing: { sheet: '8_pessoas/pessoa_01.png', x: 708, y: 90, enabled: false } })
+    expect(response).to have_http_status(:ok)
+    expect(VirtualClinic::Persona.find!('marketing', account: account.reload)).not_to be_enabled
+
+    put_layout(manager, team: { marketing: { sheet: '8_pessoas/pessoa_01.png', x: 708, y: 90 } })
+    expect(VirtualClinic::Persona.find!('marketing', account: account.reload)).to be_enabled
+
+    put_layout(manager, team: { secretary: { sheet: '8_pessoas/pessoa_01.png', x: 304, y: 87, enabled: false } })
+    expect(response).to have_http_status(:unprocessable_entity)
+  end
+
   it 'saves the look a teammate got in the avatar editor' do
     look = { body: 'Body_32x32_07', eyes: 'Eyes_32x32_02', outfit: 'Outfit_05_32x32_02' }
     put_layout(manager, team: { secretary: { avatar: look, x: 304, y: 87 } })
