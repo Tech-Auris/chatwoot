@@ -172,6 +172,7 @@ const select = member => {
             :chat-enabled="chatWith(member.persona)"
             :chat-missing="member.chat_access ? aiTeam.chat_missing : null"
             @ask="emit('ask', { persona: member.persona, question: $event })"
+            @chat="emit('selectMember', member.persona)"
           />
           <Button
             v-if="aiTeam.manages_team"

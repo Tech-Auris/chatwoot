@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { mount, flushPromises } from '@vue/test-utils';
 import PersonaInfo from '../components/PersonaInfo.vue';
 
 const messages = {
@@ -46,70 +46,105 @@ const helena = {
   delegates_to: ['secretary', 'marketing'],
 };
 
-// The popover opens on click and renders its content in <body>.
+// jsdom has <dialog> but not its modal methods.
+HTMLDialogElement.prototype.showModal = function showModal() {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close = function close() {
+  this.open = false;
+};
+
+let wrapper;
+// The ⓘ opens a modal dialog, rendered in <body>.
 const open = async (props = {}) => {
-  const wrapper = mount(PersonaInfo, {
+  wrapper = mount(PersonaInfo, {
     props: { member: helena, team, ...props },
     attachTo: document.body,
   });
   await wrapper.find('button').trigger('click');
-  return wrapper;
+  await flushPromises();
 };
 const all = selector => [...document.body.querySelectorAll(selector)];
 const texts = selector => all(selector).map(el => el.textContent.trim());
+const isOpen = () => document.body.querySelector('dialog').open;
+const click = async selector => {
+  all(selector)[0].click();
+  await flushPromises();
+};
 
 describe('PersonaInfo', () => {
+  afterEach(() => wrapper.unmount());
+
+  it('opens a modal with the summary and the six sections', async () => {
+    await open({ chatEnabled: true });
+
+    expect(isOpen()).toBe(true);
+    expect(texts('[data-summary]')).toEqual([
+      'VIRTUAL_CLINIC.CHAT.SUBTITLE.MANAGER',
+    ]);
+    expect(all('dialog section')).toHaveLength(6);
+  });
+
   it('lists what she looks up from her real tools, once per label', async () => {
-    const wrapper = await open({ chatEnabled: true });
+    await open({ chatEnabled: true });
 
     expect(texts('[data-access]')).toEqual([
       'resumo do período',
       'atendimento agora',
       'times',
     ]);
-    expect(document.body.textContent).toContain('"names":"Clara, Luciano"');
-    wrapper.unmount();
+    expect(texts('[data-teammate]')).toEqual(['Clara', 'Luciano']);
   });
 
   it('drops a label when the tool leaves the persona', async () => {
-    const wrapper = await open({
-      member: { ...helena, tools: ['atendimento_agora'] },
-    });
+    await open({ member: { ...helena, tools: ['atendimento_agora'] } });
 
     expect(texts('[data-access]')).toEqual(['atendimento agora']);
-    wrapper.unmount();
   });
 
-  it('sends a sample question when the chat is on', async () => {
-    const wrapper = await open({ chatEnabled: true });
+  it('hands a sample question over and closes when the chat is on', async () => {
+    await open({ chatEnabled: true });
 
-    all('button[data-question]')[0].click();
+    await click('button[data-question]');
 
     expect(wrapper.emitted('ask')).toEqual([['Qual nossa taxa de faltas?']]);
+    expect(isOpen()).toBe(false);
+  });
+
+  it('opens the chat from the footer button', async () => {
+    await open({ chatEnabled: true });
+
     expect(texts('[data-footer]')).toEqual(['VIRTUAL_CLINIC.ABOUT.FOOTER']);
-    wrapper.unmount();
+    await click('[data-chat]');
+
+    expect(wrapper.emitted('chat')).toHaveLength(1);
+    expect(isOpen()).toBe(false);
+  });
+
+  it('closes on the X', async () => {
+    await open();
+
+    await click('[data-close]');
+
+    expect(isOpen()).toBe(false);
   });
 
   it('shows the questions as text and says why when the chat is off', async () => {
-    const wrapper = await open({
-      chatEnabled: false,
-      chatMissing: 'openai_key',
-    });
+    await open({ chatEnabled: false, chatMissing: 'openai_key' });
 
     expect(all('button[data-question]')).toHaveLength(0);
+    expect(all('[data-chat]')).toHaveLength(0);
     expect(texts('p[data-question]')).toHaveLength(2);
     expect(texts('[data-footer]')).toEqual([
       'VIRTUAL_CLINIC.ABOUT.FOOTER_OFF.OPENAI_KEY',
     ]);
-    wrapper.unmount();
   });
 
   it('tells agents only administrators and managers can chat', async () => {
-    const wrapper = await open();
+    await open();
 
     expect(texts('[data-footer]')).toEqual([
       'VIRTUAL_CLINIC.ABOUT.FOOTER_OFF.ROLE',
     ]);
-    wrapper.unmount();
   });
 });

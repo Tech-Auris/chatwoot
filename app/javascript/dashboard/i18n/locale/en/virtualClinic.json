@@ -261,9 +261,11 @@
       "OPEN": "About {name}",
       "DOES": "What it does",
       "ACCESS": "What it looks up",
-      "WHY": "Why",
+      "WHY": "Why it exists",
       "NO_ACCESS": "What it doesn't see",
-      "CAN_ASK": "Can ask: {names}",
+      "CAN_ASK": "Can ask",
+      "CHAT": "Chat with {name}",
+      "CLOSE": "Close",
       "ASK": "Ask, for example",
       "FOOTER": "Only looks up data, never sends messages or changes anything. Answers administrators and managers.",
       "FOOTER_OFF": {

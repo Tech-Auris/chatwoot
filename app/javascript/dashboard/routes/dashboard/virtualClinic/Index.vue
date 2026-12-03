@@ -28,7 +28,7 @@ const store = useStore();
 const { currentAccount } = useAccount();
 const { configs, load } = useVirtualClinicConfig();
 const selectedMember = ref('');
-// A question picked in a teammate's ⓘ, sent when that chat opens.
+// A question picked in a teammate's ⓘ, left in the chat field when it opens.
 const pickedQuestion = ref('');
 const map = ref(null);
 // The clinic as the account arranged it, and the editor.
@@ -159,6 +159,8 @@ watch(chatMember, member => {
     params: { accountId: route.params.accountId, persona: member.persona },
     query: pickedQuestion.value ? { question: pickedQuestion.value } : {},
   });
+  // Handed over once, so opening the chat later starts with an empty field.
+  pickedQuestion.value = '';
 });
 
 // The manager's news for this person: notifications since they last opened

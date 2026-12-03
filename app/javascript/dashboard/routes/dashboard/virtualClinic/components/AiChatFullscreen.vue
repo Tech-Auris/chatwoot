@@ -29,7 +29,7 @@ const member = computed(
 // The manager's news for this person, shown once when her chat opens.
 const shownNews = ref(null);
 
-// A question picked in the teammate's ⓘ on the map, sent once.
+// A question picked in the teammate's ⓘ on the map, left in the field once.
 const question = computed(() => route.query.question || '');
 const clearQuestion = () => router.replace({ query: {} });
 
