@@ -41,3 +41,10 @@ export const groupedCapabilities = (groups, capabilities, baseRole) => {
 
 // i18n keys cannot carry dots, so "contacts.view_pii" becomes "CONTACTS_VIEW_PII".
 export const capabilityKey = key => key.replace(/\./g, '_').toUpperCase();
+
+// The default "Gerente" profile is what a manager without a profile holds, so only administrators
+// change it.
+export const defaultProfileReadOnly = (profile, currentRole) =>
+  !!profile?.default &&
+  profile.base_role === 'manager' &&
+  currentRole !== 'administrator';

@@ -102,7 +102,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   include AccountRevenueTracking
 
   has_many :account_users, dependent: :destroy_async
-  has_many :access_profiles, dependent: :destroy_async
+  has_many :access_profiles, dependent: :delete_all # the foreign key would block a deferred delete
   has_many :agent_bot_inboxes, dependent: :destroy_async
   has_many :agent_bots, dependent: :destroy_async
   has_many :api_channels, dependent: :destroy_async, class_name: '::Channel::Api'
@@ -200,6 +200,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   before_validation :validate_limit_keys
   after_create_commit :notify_creation
   after_create_commit :setup_internal_chat
+  after_create_commit :create_default_access_profiles
   after_update :resume_delayed_automations, if: -> { saved_change_to_feature_delayed_automations? && feature_delayed_automations? }
   after_destroy :remove_account_sequences
   after_update_commit :clear_unread_conversation_counts_cache, if: :saved_change_to_feature_conversation_unread_counts?
@@ -372,6 +373,10 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   def setup_internal_chat
     InternalChat::DefaultChannelSetupService.new(account: self).perform
+  end
+
+  def create_default_access_profiles
+    AccessProfile.ensure_defaults!(self)
   end
 
   def clear_unread_conversation_counts_cache

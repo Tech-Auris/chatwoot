@@ -361,7 +361,7 @@ class ActionCableListener < BaseListener # rubocop:disable Metrics/ClassLength
 
   # Only access profiles and the Super Admin tab toggles narrow anyone, so most accounts skip the lookup.
   def hidden_conversation_tokens(account, conversation)
-    return [] unless account.hides_agent_assignee_tabs? || account.account_users.where.not(access_profile_id: nil).exists?
+    return [] unless account.hides_agent_assignee_tabs? || AccessProfile.in_effect?(account)
 
     account.account_users.where.not(role: :administrator).includes(:user, :account, :access_profile).filter_map do |account_user|
       visibility = Conversations::Visibility.new(account_user)
