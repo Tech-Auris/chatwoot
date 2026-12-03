@@ -97,7 +97,7 @@ class Flows::CrmActionService < ActionService
   end
 
   def send_email_to_team(params)
-    Team.where(id: params[0][:team_ids] || params[0]['team_ids']).find_each do |team|
+    @account.teams.where(id: params[0][:team_ids] || params[0]['team_ids']).find_each do |team|
       break unless @account.within_email_rate_limit?
 
       TeamNotifications::AutomationNotificationMailer.conversation_creation(@conversation, team, params[0][:message] || params[0]['message'])

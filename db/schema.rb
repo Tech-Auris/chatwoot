@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_01_220000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_02_120000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1279,6 +1279,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_01_220000) do
     t.datetime "ended_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["account_id", "started_at"], name: "index_flow_executions_on_account_id_and_started_at"
     t.index ["account_id"], name: "index_flow_executions_on_account_id"
     t.index ["contact_id", "flow_id", "started_at"], name: "index_flow_executions_on_contact_id_and_flow_id_and_started_at"
     t.index ["conversation_id", "started_at"], name: "index_flow_executions_on_conversation_id_and_started_at"
@@ -1297,6 +1298,15 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_01_220000) do
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_flow_folders_on_account_id"
     t.index ["parent_id"], name: "index_flow_folders_on_parent_id"
+  end
+
+  create_table "flow_variables", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "key", null: false
+    t.text "value", default: "", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "key"], name: "index_flow_variables_on_account_id_and_key", unique: true
   end
 
   create_table "flow_versions", force: :cascade do |t|

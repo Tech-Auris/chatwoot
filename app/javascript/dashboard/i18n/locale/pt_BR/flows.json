@@ -166,6 +166,50 @@
       "CONFIRM": "Arquivar",
       "SUCCESS": "Fluxo arquivado",
       "UNARCHIVED": "Fluxo desarquivado. Ele volta pausado: ative quando quiser."
+    },
+    "TABS": {
+      "FLOWS": "Fluxos",
+      "EXECUTIONS": "Execuções",
+      "VARIABLES": "Variáveis"
+    },
+    "EXECUTIONS": {
+      "ALL_FLOWS": "Todos os fluxos",
+      "AUTO_REFRESH": "Atualização automática",
+      "STOP_ALL": "Parar todas",
+      "STOP_SELECTED": "Parar {count} selecionada | Parar {count} selecionadas",
+      "STOPPED": "{count} execução parada | {count} execuções paradas",
+      "EMPTY": "Nenhuma execução encontrada. As execuções de todos os fluxos da conta aparecem aqui.",
+      "TABLE": {
+        "FLOW": "Fluxo",
+        "STATUS": "Status",
+        "STARTED": "Início",
+        "RUN_TIME": "Duração",
+        "ID": "ID"
+      }
+    },
+    "VARIABLES": {
+      "HELP": "As variáveis guardam dados que podem ser usados em todos os fluxos. Use o prefixo vars para referenciá-las (ex.: {example}). As variáveis não mudam durante a execução de um fluxo.",
+      "LOADING": "Carregando variáveis...",
+      "EMPTY": "Nenhuma variável criada ainda.",
+      "NEW": "Nova variável",
+      "CREATE": "Criar variável",
+      "EDIT": "Editar variável",
+      "SAVE": "Salvar",
+      "SAVED": "Variável salva",
+      "DELETE": "Excluir",
+      "DELETED": "Variável excluída",
+      "DELETE_TITLE": "Excluir a variável {key}?",
+      "DELETE_DESCRIPTION": "Os fluxos que usam essa variável passam a receber um valor vazio.",
+      "KEY_LABEL": "Chave",
+      "KEY_PLACEHOLDER": "link_agenda",
+      "KEY_INVALID": "Use letras, números e _ (sem espaços ou acentos), começando por letra ou _.",
+      "VALUE_LABEL": "Valor",
+      "VALUE_PLACEHOLDER": "https://...",
+      "TABLE": {
+        "KEY": "Chave",
+        "VALUE": "Valor",
+        "USAGE": "Uso"
+      }
     }
   }
 }

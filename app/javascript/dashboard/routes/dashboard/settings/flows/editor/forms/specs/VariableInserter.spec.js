@@ -28,6 +28,23 @@ const itemLabels = wrapper =>
   wrapper.findAll('button').map(button => button.text().trim());
 
 describe('VariableInserter', () => {
+  it('offers the account variables as vars tokens', async () => {
+    const wrapper = mount(VariableInserter, {
+      props: { flow: FLOW },
+      global: {
+        plugins: [buildStore({ variables: [{ id: 1, key: 'link_agenda' }] })],
+      },
+    });
+    await open(wrapper);
+
+    await wrapper
+      .findAll('button')
+      .find(item => item.text().trim() === 'link_agenda')
+      .trigger('click');
+
+    expect(wrapper.emitted('insert')[0]).toEqual(['{{vars.link_agenda}}']);
+  });
+
   it('stays closed until the button is clicked', async () => {
     const wrapper = mountInserter();
     expect(itemLabels(wrapper)).not.toContain('First name');
