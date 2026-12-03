@@ -32,6 +32,8 @@ const paths = [
   '9_avatar/Hairstyle_01_32x32_03.png',
   '9_avatar/Hairstyle_02_32x32_01.png',
   '9_avatar/Hairstyle_02_32x32_03.png',
+  '9_avatar/Hairstyle_18_32x32_01.png',
+  '9_avatar/Hairstyle_27_32x32_01.png',
   '9_avatar/Accessory_15_Glasses_32x32_01.png',
   '9_avatar/Smartphone_32x32_1.png',
 ];
@@ -53,6 +55,16 @@ describe('avatar looks', () => {
       'Outfit_02',
     ]);
     expect(catalog.accessory[0].style).toBe('Accessory_15_Glasses');
+  });
+
+  it('leaves the very long hairstyles out of the editor', () => {
+    expect(catalog.hair.map(({ style }) => style)).toEqual([
+      'Hairstyle_01',
+      'Hairstyle_02',
+    ]);
+    expect(
+      premadeSheets(['8_pessoas/pessoa_07.png', '8_pessoas/pessoa_08.png'])
+    ).toEqual(['8_pessoas/pessoa_08.png']);
   });
 
   it('lists the colors in the grid for skin, and styles with dots for hair', () => {

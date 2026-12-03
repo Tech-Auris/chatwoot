@@ -153,6 +153,10 @@ tags:
     description: Workflow automation rules
   - name: Help Center
     description: Knowledge base management
+  - name: Flows
+    description: Fluxos (automações visuais), execuções, pastas e webhook de entrada
+  - name: Access Profiles
+    description: Perfis de acesso por membro
   - name: Contacts API
     description: Public contact APIs
   - name: Conversations API
@@ -212,6 +216,8 @@ x-tagGroups:
       - Webhooks
       - Automation Rule
       - Help Center
+      - Flows
+      - Access Profiles
       - Internal Chat Categories
       - Internal Chat Channels
       - Internal Chat Channel Members

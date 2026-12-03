@@ -23,6 +23,8 @@ class Api::V1::Accounts::Conversations::MessagesController < Api::V1::Accounts::
   end
 
   def destroy
+    authorize message, :destroy?
+
     # The row lock serializes this with a send still in flight, and the `source_id` is read inside it:
     # either we get there first and the send revokes the message when it persists the `source_id`, or
     # the send got there first and we see the real `source_id` here. Exactly one side revokes.
@@ -70,11 +72,10 @@ class Api::V1::Accounts::Conversations::MessagesController < Api::V1::Accounts::
     return render json: { error: 'You can only edit your own messages' }, status: :forbidden unless editable_by_current_user?
 
     original_content = message.content
-    # Only save previous_content on first edit to preserve the original message
-    previous_content_to_save = message.is_edited ? message.previous_content : original_content
-    message.update!(content: new_content, is_edited: true, previous_content: previous_content_to_save)
+    write_edit(new_content)
 
     edit_message_on_channel(new_content, original_content)
+    message.announce_edit
 
     @message = message.reload
   end
@@ -124,6 +125,15 @@ class Api::V1::Accounts::Conversations::MessagesController < Api::V1::Accounts::
       message.update!(content_attributes: {}, source_id: nil)
     end
     retryable
+  end
+
+  # The write is optimistic: the rescue in `edit_message_on_channel` writes the body back when the channel
+  # refuses. Automations only hear about the edit once the channel has accepted it.
+  def write_edit(new_content)
+    # Only save previous_content on first edit to preserve the original message
+    previous_content_to_save = message.is_edited ? message.previous_content : message.content
+    message.defer_edit_announcement = true
+    message.update!(content: new_content, is_edited: true, previous_content: previous_content_to_save)
   end
 
   def edit_message_on_channel(new_content, original_content)

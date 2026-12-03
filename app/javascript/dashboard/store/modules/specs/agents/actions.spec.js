@@ -61,10 +61,16 @@ describe('#actions', () => {
         [types.default.SET_AGENT_UPDATING_STATUS, false],
       ]);
     });
-    it('sends correct actions if API is error', async () => {
-      axios.patch.mockRejectedValue({ message: 'Incorrect header' });
-      await expect(actions.update({ commit }, agentList[0])).rejects.toThrow(
-        Error
+    it('rethrows the API error with its response', async () => {
+      const error = {
+        response: {
+          status: 422,
+          data: { error: 'The password cannot be changed here' },
+        },
+      };
+      axios.patch.mockRejectedValue(error);
+      await expect(actions.update({ commit }, agentList[0])).rejects.toEqual(
+        error
       );
       expect(commit.mock.calls).toEqual([
         [types.default.SET_AGENT_UPDATING_STATUS, true],

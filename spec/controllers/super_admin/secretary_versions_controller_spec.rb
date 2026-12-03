@@ -21,4 +21,22 @@ RSpec.describe 'Super Admin secretary versions', type: :request do
 
     expect(SecretaryVersion.find_by(name: 'v3.4')).to be_testing
   end
+
+  it 'shows the signing secret of the version' do
+    version = create(:secretary_version)
+
+    get "/super_admin/secretary_versions/#{version.id}"
+
+    expect(response.body).to include(version.secret)
+  end
+
+  it 'replaces the signing secret' do
+    version = create(:secretary_version)
+    old_secret = version.secret
+
+    post "/super_admin/secretary_versions/#{version.id}/regenerate_secret"
+
+    expect(response).to redirect_to("/super_admin/secretary_versions/#{version.id}")
+    expect(version.reload.secret).to be_present.and(satisfy { |secret| secret != old_secret })
+  end
 end

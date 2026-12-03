@@ -10,6 +10,7 @@ class Mfa::ManagementService
     user.otp_secret = nil
     user.otp_required_for_login = false
     user.otp_backup_codes = nil
+    user.mfa_required_since = nil
     user.save!
   end
 
@@ -23,7 +24,7 @@ class Mfa::ManagementService
   def two_factor_provisioning_uri
     return nil if user.otp_secret.blank?
 
-    issuer = 'Chatwoot'
+    issuer = 'Auris'
     label = user.email
     user.otp_provisioning_uri(label, issuer: issuer)
   end

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useAdmin } from 'dashboard/composables/useAdmin';
+import { usePolicy } from 'dashboard/composables/usePolicy';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
@@ -10,11 +10,7 @@ const emit = defineEmits(['add', 'import', 'export']);
 
 const { t } = useI18n();
 
-const { isAdmin, isManager } = useAdmin();
-
-// Moving the whole contact base in or out is not an agent's to do, and the API
-// refuses it. Offering the option anyway only produced a failed request.
-const canMoveContactList = computed(() => isAdmin.value || isManager.value);
+const { checkFeatureAccess } = usePolicy();
 
 const contactMenuItems = computed(() =>
   [
@@ -24,7 +20,7 @@ const contactMenuItems = computed(() =>
       value: 'add',
       icon: 'i-lucide-plus',
     },
-    canMoveContactList.value && {
+    checkFeatureAccess('contacts.export') && {
       label: t(
         'CONTACTS_LAYOUT.HEADER.ACTIONS.CONTACT_CREATION.EXPORT_CONTACT'
       ),
@@ -32,7 +28,7 @@ const contactMenuItems = computed(() =>
       value: 'export',
       icon: 'i-lucide-upload',
     },
-    canMoveContactList.value && {
+    checkFeatureAccess('contacts.import') && {
       label: t(
         'CONTACTS_LAYOUT.HEADER.ACTIONS.CONTACT_CREATION.IMPORT_CONTACT'
       ),

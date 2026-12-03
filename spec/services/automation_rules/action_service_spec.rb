@@ -99,6 +99,27 @@ RSpec.describe AutomationRules::ActionService do
       end
     end
 
+    describe '#perform with send_message action marked as marketing' do
+      before { rule.update!(actions: [{ action_name: 'send_message', action_params: ['Promoção', nil, { marketing: true }] }]) }
+
+      it 'does not send it to a contact who opted out of marketing' do
+        conversation.contact.update!(marketing_opt_out: true)
+
+        expect { described_class.new(rule, account, conversation).perform }.not_to(change { conversation.messages.outgoing.count })
+      end
+
+      it 'sends it to a contact who did not opt out' do
+        expect { described_class.new(rule, account, conversation).perform }.to change { conversation.messages.outgoing.count }.by(1)
+      end
+
+      it 'sends a message that is not marketing to a contact who opted out' do
+        conversation.contact.update!(marketing_opt_out: true)
+        rule.update!(actions: [{ action_name: 'send_message', action_params: ['Lembrete'] }])
+
+        expect { described_class.new(rule, account, conversation).perform }.to change { conversation.messages.outgoing.count }.by(1)
+      end
+    end
+
     describe '#perform with send_message action and a template fallback' do
       let(:template_params) { { 'name' => 'no_show', 'language' => 'pt_BR', 'processed_params' => { 'body' => { '1' => '{{contact.name}}' } } } }
       let(:provider) { 'whatsapp_cloud' }
@@ -159,6 +180,14 @@ RSpec.describe AutomationRules::ActionService do
         expect(TeamNotifications::AutomationNotificationMailer).to receive(:conversation_creation).with(conversation, team, 'Hello').and_call_original
         described_class.new(rule, account, conversation).perform
       end
+
+      it 'never emails a team of another account' do
+        foreign = create(:team, account: create(:account))
+        rule.actions = [{ action_name: 'send_email_to_team', action_params: [{ team_ids: [foreign.id], message: 'Hello' }] }]
+
+        expect(TeamNotifications::AutomationNotificationMailer).not_to receive(:conversation_creation)
+        described_class.new(rule, account, conversation).perform
+      end
     end
 
     describe '#perform with remove assignment actions' do
@@ -178,6 +207,28 @@ RSpec.describe AutomationRules::ActionService do
 
         expect(conversation.reload.assignee).to be_nil
         expect(conversation.team).to be_nil
+      end
+    end
+
+    describe '#perform with remove_custom_attribute action' do
+      before do
+        conversation.update!(custom_attributes: { 'fechamento' => 'Em negociação', 'origem' => 'tráfego pago' })
+        rule.actions = [{ action_name: 'remove_custom_attribute', action_params: ['fechamento'] }]
+        rule.save!
+      end
+
+      # Writing an empty value instead would leave the key behind, and on a list attribute that reads
+      # as unset on screen while hiding the control an agent would use to clear it.
+      it 'drops the key instead of emptying it, and leaves the other attributes alone' do
+        described_class.new(rule, account, conversation).perform
+
+        expect(conversation.reload.custom_attributes).to eq({ 'origem' => 'tráfego pago' })
+      end
+
+      it 'does not touch the conversation when the attribute was never set' do
+        rule.update!(actions: [{ action_name: 'remove_custom_attribute', action_params: ['inexistente'] }])
+
+        expect { described_class.new(rule, account, conversation).perform }.not_to(change { conversation.reload.updated_at })
       end
     end
 

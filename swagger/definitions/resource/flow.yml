@@ -1,0 +1,95 @@
+type: object
+properties:
+  id:
+    type: integer
+  name:
+    type: string
+  description:
+    type:
+    - string
+    - 'null'
+  status:
+    type: string
+    description: Só `active` e `testing` rodam. Em `testing`, os gatilhos só disparam para contatos ou conversas com a etiqueta
+      `teste-fluxo`.
+    enum:
+    - draft
+    - active
+    - paused
+    - testing
+  folder_id:
+    type:
+    - integer
+    - 'null'
+  tags:
+    type: array
+    items:
+      type: string
+  trigger:
+    type: object
+    description: 'Gatilho do rascunho. `type`: conversation_started, keyword, event, pipeline_stage, scheduled, webhook ou
+      manual.'
+  settings:
+    type: object
+    description: Configurações do fluxo (mensagem de resposta inválida, tentativas, sem resposta, palavras de parada).
+  published_version:
+    oneOf:
+    - type: 'null'
+    - type: object
+      properties:
+        id:
+          type: integer
+        number:
+          type: integer
+        published_at:
+          type: integer
+          description: Unix timestamp
+  has_unpublished_changes:
+    type: boolean
+  lock_version:
+    type: integer
+    description: Envie junto do `draft_graph` para não sobrescrever a edição de outra pessoa.
+  nodes_count:
+    type: integer
+  executions_in_progress_count:
+    type: integer
+  executions_with_secretary_count:
+    type: integer
+  webhook_url:
+    type:
+    - string
+    - 'null'
+    description: 'URL do webhook de entrada, quando o gatilho é `webhook`. Contém o token: trate como senha.'
+  created_by:
+    oneOf:
+    - type: 'null'
+    - type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+  updated_by:
+    oneOf:
+    - type: 'null'
+    - type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+  activated_at:
+    type:
+    - integer
+    - 'null'
+  archived_at:
+    type:
+    - integer
+    - 'null'
+  created_at:
+    type: integer
+  updated_at:
+    type: integer
+  draft_graph:
+    type: object
+    description: Blocos e ligações do rascunho. Só vem na resposta de um fluxo individual. Cabeçalhos secretos aparecem mascarados.

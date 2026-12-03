@@ -14,8 +14,8 @@ class Funnel::MoveConversationService
 
     ActiveRecord::Base.transaction do
       apply_stage_change!
-      record_audit!(previous_stage&.name)
-      record_appointment!
+      appointment = record_appointment!
+      record_audit!(previous_stage&.name, appointment || current_appointment)
     end
 
     dispatch_funnel_updated_event(previous_stage)
@@ -105,7 +105,14 @@ class Funnel::MoveConversationService
     ).perform
   end
 
-  def record_audit!(previous_stage_name)
+  # Without a block, the change points at the appointment the card shows, so
+  # the reports and the conversion events read the value of this cycle.
+  def current_appointment
+    appointments = conversation.appointments.to_a
+    Appointment.next_of(appointments.select { |a| Appointment::OPEN_STATUSES.include?(a.status) }) || appointments.max_by(&:id)
+  end
+
+  def record_audit!(previous_stage_name, stage_appointment)
     @change = account.funnel_stage_changes.create!(
       inbox_id: conversation.inbox_id,
       contact_id: conversation.contact_id,
@@ -116,7 +123,8 @@ class Funnel::MoveConversationService
       reason: reason,
       source: source,
       user: user,
-      loss_reason: loss_reason
+      loss_reason: loss_reason,
+      appointment: stage_appointment
     )
   end
 
@@ -140,7 +148,8 @@ class Funnel::MoveConversationService
       source: source,
       user: user,
       change: @change,
-      loss_reason: loss_reason
+      loss_reason: loss_reason,
+      performed_by: Current.executed_by
     )
   end
 end

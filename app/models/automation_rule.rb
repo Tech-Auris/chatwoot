@@ -2,20 +2,25 @@
 #
 # Table name: automation_rules
 #
-#  id          :bigint           not null, primary key
-#  actions     :jsonb            not null
-#  active      :boolean          default(TRUE), not null
-#  conditions  :jsonb            not null
-#  description :text
-#  event_name  :string           not null
-#  name        :string           not null
-#  created_at  :datetime         not null
-#  updated_at  :datetime         not null
-#  account_id  :bigint           not null
+#  id                      :bigint           not null, primary key
+#  actions                 :jsonb            not null
+#  active                  :boolean          default(TRUE), not null
+#  conditions              :jsonb            not null
+#  description             :text
+#  event_name              :string           not null
+#  execution_delay         :integer
+#  execution_delay_trigger :string
+#  flow_backup             :jsonb
+#  name                    :string           not null
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  account_id              :bigint           not null
+#  flow_id                 :bigint
 #
 # Indexes
 #
 #  index_automation_rules_on_account_id  (account_id)
+#  index_automation_rules_on_flow_id     (flow_id)
 #
 class AutomationRule < ApplicationRecord
   include Auditable
@@ -25,9 +30,22 @@ class AutomationRule < ApplicationRecord
   include Reauthorizable
 
   MAX_SCHEDULED_MESSAGE_DELAY_MINUTES = 999 * 24 * 60 # 999 days
+  EXECUTION_DELAY_RANGE = (10..43_200) # minutes: 10 min to 30 days
+  # Conversation-level delayed rules key their episode on status; only status and attributes
+  # that never change after the delay (inbox) are safe to also filter on.
+  DELAYED_CONVERSATION_ATTRIBUTES = %w[status inbox_id].freeze
+  # A conversation-level wait that is not about a status. `inactivity` measures the time since
+  # anything at all happened on the conversation, so its episode is anchored on activity rather
+  # than on status_changed_at. Nil keeps the status episode, which is what every older rule means.
+  EXECUTION_DELAY_TRIGGERS = %w[inactivity].freeze
+  APPOINTMENT_UPCOMING_EVENT = 'appointment_upcoming'.freeze
 
   belongs_to :account
+  # Set on the hidden rule that is a flow's "Evento" trigger (Flows::TriggerRuleSync); such a rule is not
+  # listed in the Automations and its only action starts the flow.
+  belongs_to :flow, optional: true
   has_many :scheduled_messages, as: :author, dependent: :nullify
+  has_many :pending_executions, class_name: 'AutomationRulePendingExecution', dependent: :delete_all
   has_many_attached :files
 
   validate :json_conditions_format
@@ -37,15 +55,24 @@ class AutomationRule < ApplicationRecord
   validate :scheduled_message_params
   validate :funnel_move_loss_reason
   validates :account_id, presence: true
+  validates :execution_delay, numericality: { only_integer: true, in: EXECUTION_DELAY_RANGE }, allow_nil: true
+  validates :execution_delay_trigger, inclusion: { in: EXECUTION_DELAY_TRIGGERS }, allow_nil: true
+  validate :execution_delay_supported_conditions
+  validate :execution_delay_supported_event
+  validate :execution_delay_trigger_supported_event
 
   after_update_commit :reauthorized!, if: -> { saved_change_to_conditions? }
+  after_create_commit -> { Flows::MigrateAutomationsJob.perform_later(account) }, if: -> { flow_id.nil? && account.feature_flow_builder? }
+  # Discard rows armed under the old definition; they re-arm on the next matching event.
+  after_update :discard_stale_pending_executions, if: :execution_config_changed?
 
   scope :active, -> { where(active: true) }
+  scope :standalone, -> { where(flow_id: nil) }
 
   def conditions_attributes
     %w[content email country_code status message_type browser_language assignee_id team_id referer city company company_name inbox_id
        mail_subject phone_number priority conversation_language labels private_note ai_enabled funnel_stage_id loss_reason_id origem
-       pipeline_stage_id sender_id sender_type]
+       pipeline_stage_id sender_id sender_type flow_active]
   end
 
   def actions_attributes
@@ -53,7 +80,18 @@ class AutomationRule < ApplicationRecord
        remove_assigned_team send_webhook_event mute_conversation send_attachment change_status resolve_conversation
        open_conversation pending_conversation snooze_conversation change_priority send_email_transcript
        add_private_note create_scheduled_message enable_ai disable_ai assign_origem trigger_conversion_event
-       move_to_funnel_stage move_to_pipeline_stage].freeze
+       move_to_funnel_stage move_to_pipeline_stage remove_custom_attribute start_flow].freeze
+  end
+
+  # "Consulta em N horas": `execution_delay` is how many minutes before the appointment the rule runs
+  # (AutomationRules::AppointmentUpcomingJob). It is not a delayed rule.
+  def appointment_upcoming?
+    event_name == APPOINTMENT_UPCOMING_EVENT
+  end
+
+  # The wait is measured from the conversation's last activity instead of from a status change.
+  def inactivity_trigger?
+    execution_delay_trigger == 'inactivity'
   end
 
   def file_base_data
@@ -68,6 +106,14 @@ class AutomationRule < ApplicationRecord
         filename: file.filename.to_s
       }
     end
+  end
+
+  # The stage ids of the "Etapa do funil" conditions: `funnel_stage_id` for the
+  # Agendamento, `pipeline_stage_id` for a clinic pipeline.
+  def condition_stage_ids(attribute_key)
+    Array(conditions).select { |condition| condition['attribute_key'] == attribute_key }
+                     .flat_map { |condition| Array(condition['values']) }
+                     .map { |value| (value.is_a?(Hash) ? value['id'] : value).to_i }
   end
 
   private
@@ -103,6 +149,48 @@ class AutomationRule < ApplicationRecord
     conditions.each do |obj|
       validate_single_condition(obj)
     end
+  end
+
+  # The fire-time re-check cannot reconstruct changed_attributes, so delayed rules
+  # cannot use attribute_changed conditions.
+  def execution_delay_supported_conditions
+    return if execution_delay.blank? || conditions.blank?
+    return if conditions.none? { |obj| obj['filter_operator'] == 'attribute_changed' }
+
+    errors.add(:execution_delay, 'cannot be used with attribute_changed conditions.')
+  end
+
+  # Conversation-level episodes key on status_changed_at alone. Mutable attributes would collapse
+  # distinct periods into one episode, so only status and immutable filters (inbox) are allowed. An
+  # inactivity episode is anchored on activity and its conditions are re-checked at fire time, so
+  # there the whole set is safe.
+  def execution_delay_supported_event # rubocop:disable Metrics/CyclomaticComplexity
+    return if execution_delay.blank? || conditions.blank? || event_name == 'message_created' || inactivity_trigger? || appointment_upcoming?
+    return if conditions.all? { |obj| DELAYED_CONVERSATION_ATTRIBUTES.include?(obj['attribute_key']) }
+
+    errors.add(:execution_delay, 'only supports status and inbox conditions for conversation-level events.')
+  end # rubocop:enable Metrics/CyclomaticComplexity
+
+  # The trigger describes how a wait is anchored, so it means nothing without a wait, and inactivity
+  # is about the conversation rather than about a message.
+  def execution_delay_trigger_supported_event
+    return if execution_delay_trigger.blank?
+
+    errors.add(:execution_delay_trigger, 'requires an execution delay.') if execution_delay.blank?
+    errors.add(:execution_delay_trigger, 'is only supported for conversation_updated rules.') if event_name != 'conversation_updated'
+  end
+
+  # Deactivating counts: without it a rule turned off and back on before its due time would still
+  # run the actions the admin turned it off to stop.
+  def execution_config_changed?
+    saved_change_to_active? || saved_change_to_execution_delay? || saved_change_to_event_name? ||
+      saved_change_to_conditions? || saved_change_to_actions? || saved_change_to_execution_delay_trigger?
+  end
+
+  def discard_stale_pending_executions
+    # armed = pending + processing, the rows the sweep would otherwise still run. Rows already
+    # executing are left alone: their actions are in flight and cannot be called back.
+    pending_executions.armed.delete_all
   end
 
   def validate_single_condition(condition)

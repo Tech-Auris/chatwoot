@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
@@ -7,6 +7,9 @@ import { useVuelidate } from '@vuelidate/core';
 import { required, email } from '@vuelidate/validators';
 import Button from 'dashboard/components-next/button/Button.vue';
 import AgentMembershipsFields from './AgentMembershipsFields.vue';
+import AgentPasswordFields from './AgentPasswordFields.vue';
+import { useAgentRoles } from './useAgentRoles';
+import AgentAccessProfileField from './AgentAccessProfileField.vue';
 
 const emit = defineEmits(['close']);
 
@@ -19,6 +22,9 @@ const { t } = useI18n();
 const agentName = ref('');
 const agentEmail = ref('');
 const selectedRoleId = ref('agent');
+const password = ref('');
+const passwordConfirmation = ref('');
+const accessProfileId = ref('');
 
 const rules = {
   agentName: { required },
@@ -33,35 +39,7 @@ const v$ = useVuelidate(rules, {
 });
 
 const uiFlags = useMapGetter('agents/getUIFlags');
-const getCustomRoles = useMapGetter('customRole/getCustomRoles');
-
-const roles = computed(() => {
-  const defaultRoles = [
-    {
-      id: 'administrator',
-      name: 'administrator',
-      label: t('AGENT_MGMT.AGENT_TYPES.ADMINISTRATOR'),
-    },
-    {
-      id: 'manager',
-      name: 'manager',
-      label: t('AGENT_MGMT.AGENT_TYPES.MANAGER'),
-    },
-    {
-      id: 'agent',
-      name: 'agent',
-      label: t('AGENT_MGMT.AGENT_TYPES.AGENT'),
-    },
-  ];
-
-  const customRoles = getCustomRoles.value.map(role => ({
-    id: role.id,
-    name: `custom_${role.id}`,
-    label: role.name,
-  }));
-
-  return [...defaultRoles, ...customRoles];
-});
+const { roles } = useAgentRoles();
 
 const selectedRole = computed(() =>
   roles.value.find(
@@ -69,6 +47,11 @@ const selectedRole = computed(() =>
       role.id === selectedRoleId.value || role.name === selectedRoleId.value
   )
 );
+
+// A profile belongs to one base role, so another role starts again from its default.
+watch(selectedRoleId, () => {
+  accessProfileId.value = '';
+});
 
 const addAgent = async () => {
   v$.value.$touch();
@@ -78,6 +61,7 @@ const addAgent = async () => {
     const payload = {
       name: agentName.value,
       email: agentEmail.value,
+      password: password.value,
       inbox_ids: inboxIds.value,
       team_ids: teamIds.value,
     };
@@ -86,6 +70,9 @@ const addAgent = async () => {
       payload.custom_role_id = selectedRole.value.id;
     } else {
       payload.role = selectedRole.value.name;
+      if (payload.role !== 'administrator') {
+        payload.access_profile_id = accessProfileId.value;
+      }
     }
 
     await store.dispatch('agents/create', payload);
@@ -146,6 +133,11 @@ const addAgent = async () => {
         </label>
       </div>
 
+      <AgentAccessProfileField
+        v-model="accessProfileId"
+        :role="selectedRole?.name"
+      />
+
       <div class="w-full">
         <label :class="{ error: v$.agentEmail.$error }">
           {{ $t('AGENT_MGMT.ADD.FORM.EMAIL.LABEL') }}
@@ -157,6 +149,12 @@ const addAgent = async () => {
           />
         </label>
       </div>
+
+      <AgentPasswordFields
+        v-model:password="password"
+        v-model:password-confirmation="passwordConfirmation"
+        required
+      />
 
       <AgentMembershipsFields
         v-model:inbox-ids="inboxIds"

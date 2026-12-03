@@ -11,6 +11,12 @@ RSpec.describe Sales::QuoteCalculatorService do
       stripe_product_ids: products, expires_with_reservation: expires }
   end
 
+  def fixed_discount(name, amount_cents, products: [], expires: false)
+    { discount_id: name.hash, name: name, kind: 'fixed', amount_cents: amount_cents, percent: 0.0,
+      label: build(:sales_discount, name: name, kind: 'fixed', amount_cents: amount_cents).label,
+      stripe_product_ids: products, expires_with_reservation: expires }
+  end
+
   let(:cart) { [{ unit_amount: 89_700, quantity: 1 }, { unit_amount: 9900, quantity: 2 }] }
   let(:meeting) { discount('Reunião', 10, expires: true) }
   let(:referral) { discount('Indicação', 5) }
@@ -247,6 +253,90 @@ RSpec.describe Sales::QuoteCalculatorService do
         expect(result.discount).to eq(200_000)
         expect(result.total).to eq(698_200)
       end
+    end
+  end
+
+  describe 'fixed-amount discounts' do
+    let(:ten_k) { [{ unit_amount: 1_000_000, quantity: 1 }] }
+
+    it 'takes the amount off the whole order' do
+      result = calculate(ten_k, discounts: [fixed_discount('Indicação parceiro', 50_000)])
+
+      expect(result.discount).to eq(50_000)
+      expect(result.total).to eq(950_000)
+      expect(result.summary).to eq('R$ 500 indicação parceiro')
+    end
+
+    # R$ 10.000 with 10% + R$ 500: the 10% runs on the full value, then the
+    # R$ 500 comes off — whatever order the seller added them in.
+    it 'comes off after the order-wide percentages' do
+      result = calculate(ten_k, discounts: [fixed_discount('Parceiro', 50_000), meeting])
+
+      expect(result.discount).to eq(100_000 + 50_000)
+      expect(result.total).to eq(850_000)
+      expect(result.summary).to eq('10% reunião + R$ 500 parceiro')
+    end
+
+    it 'never takes the order below zero' do
+      result = calculate(ten_k, discounts: [meeting, fixed_discount('Grande', 2_000_000)])
+
+      expect(result.discount).to eq(1_000_000)
+      expect(result.total).to eq(0)
+      expect(result.applied_discounts.last[:amount]).to eq(900_000)
+    end
+
+    it 'gives the amount back when it expires with the reservation' do
+      result = calculate(ten_k, discounts: [fixed_discount('Reserva', 50_000, expires: true)])
+
+      expect(result.meeting_discount_amount).to eq(50_000)
+    end
+
+    context 'when it is tied to products' do
+      let(:products_cart) do
+        [{ unit_amount: 89_700, quantity: 1, stripe_product_id: 'prod_platform', recurring: true },
+         { unit_amount: 150_000, quantity: 1, stripe_product_id: 'prod_setup' },
+         { unit_amount: 80_000, quantity: 1, stripe_product_id: 'prod_api' }]
+      end
+
+      it 'takes one cut over those lines and counts it as a waiver' do
+        result = calculate(products_cart, discounts: [fixed_discount('Implantação', 100_000, products: %w[prod_setup prod_api])])
+
+        expect(result.discount).to eq(100_000)
+        expect(result.waivers_amount).to eq(100_000)
+        expect(result.summary).to eq('R$ 1.000 implantação')
+      end
+
+      it 'stops at the value of its lines' do
+        result = calculate(products_cart, discounts: [fixed_discount('Implantação', 500_000, products: ['prod_setup'])])
+
+        expect(result.discount).to eq(150_000)
+        expect(result.total).to eq(169_700)
+      end
+
+      it 'runs the order-wide percentages on what it left' do
+        result = calculate(products_cart, discounts: [fixed_discount('Implantação', 100_000, products: ['prod_setup']), meeting])
+
+        # 319_700 − 100_000 = 219_700 → 10% = 21_970.
+        expect(result.discount).to eq(100_000 + 21_970)
+      end
+
+      # 60% + R$ 1.000 on a R$ 1.500 line: the 60% takes 900, the fixed
+      # amount only gets the 600 still on it.
+      it 'never takes a line below zero when stacked with a percent on the same product' do
+        result = calculate(products_cart, discounts: [discount('Implantação', 60, products: ['prod_setup']),
+                                                      fixed_discount('Extra', 100_000, products: ['prod_setup'])])
+
+        expect(result.applied_discounts.map { |applied| applied[:amount] }).to eq([90_000, 60_000])
+        expect(result.total).to eq(169_700)
+        expect(result.waivers_amount).to eq(150_000)
+      end
+    end
+
+    # Proposals saved before fixed amounts existed carry no `kind`.
+    it 'reads a snapshot without a kind as a percent' do
+      legacy = discount('Reunião', 10).except(:kind)
+
+      expect(calculate(ten_k, discounts: [legacy]).discount).to eq(100_000)
     end
   end
 end

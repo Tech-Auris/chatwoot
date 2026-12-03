@@ -87,6 +87,7 @@ json.whatsapp_missing_checked_at conversation.contact_inbox&.whatsapp_missing_ch
 json.priority conversation.priority
 json.summary conversation.summary
 json.ai_enabled conversation.ai_status_enabled?
+json.flow_execution conversation.flow_execution_push_data
 json.follow_up conversation.follow_up_badge
 # Auris: the header shows and changes the funnel stage of the conversation.
 # Serialized here so opening a conversation does not cost an extra request just

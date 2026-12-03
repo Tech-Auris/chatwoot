@@ -1,4 +1,6 @@
-class Api::V1::Accounts::FunnelController < Api::V1::Accounts::BaseController
+class Api::V1::Accounts::FunnelController < Api::V1::Accounts::BaseController # rubocop:disable Metrics/ClassLength
+  include RequiresCapability
+  requires_capability 'module.funnel', only: %i[show stage_conversations]
   before_action :authorize_funnel
 
   # First-page cap per stage. The board renders every stage side by side,
@@ -14,6 +16,7 @@ class Api::V1::Accounts::FunnelController < Api::V1::Accounts::BaseController
     relation = filtered_conversations
     @conversations_by_stage, @stage_totals = paginate_by_stage(relation, per_page)
     @loss_reasons_by_conversation_id = loss_reasons_by_conversation_id(@conversations_by_stage.values.flatten)
+    @stage_amounts = Funnel::StageAmounts.new(account: Current.account, conversations: relation, stages: @stages).perform
   end
 
   # Next page of a single stage — hit by the "Carregar mais" button at
@@ -127,7 +130,7 @@ class Api::V1::Accounts::FunnelController < Api::V1::Accounts::BaseController
     # once per card, which is what pushed the endpoint past the statement
     # timeout on busy accounts.
     permitted_conversations
-      .includes(:inbox, :funnel_stage, :account, :open_appointments, contact: { avatar_attachment: :blob })
+      .includes(:inbox, :funnel_stage, :account, :open_appointments, :appointments, contact: { avatar_attachment: :blob })
       .where(funnel_stage_id: active_stage_ids)
   end
 

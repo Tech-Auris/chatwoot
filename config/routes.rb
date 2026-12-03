@@ -58,6 +58,7 @@ Rails.application.routes.draw do
   end
 
   get '/health', to: 'health#show'
+  get '/contact_avatars/:token', to: 'contact_avatar_previews#show', as: :contact_avatar_preview
   get '/api', to: 'api#index'
   namespace :api, defaults: { format: 'json' } do
     namespace :v1 do
@@ -94,7 +95,7 @@ Rails.application.routes.draw do
           get 'scheduled_messages', to: 'scheduled_messages#index', defaults: { format: :json }
           post 'scheduled_messages/conversation', to: 'scheduled_messages#conversation', defaults: { format: :json }
           delete 'scheduled_messages/:id', to: 'scheduled_messages#destroy', defaults: { format: :json }
-          # ERP → Agenda: the clinic's agenda read live from its ERP or calendar.
+          # Gestão → Agenda: the clinic's agenda read live from its ERP or calendar.
           get 'agenda', to: 'agenda#show', defaults: { format: :json }
           namespace :captain do
             resource :preferences, only: [:show, :update]
@@ -155,6 +156,31 @@ Rails.application.routes.draw do
           resources :automation_rules, only: [:index, :create, :show, :update, :destroy] do
             post :clone
           end
+          resources :flows, only: [:index, :create, :show, :update, :destroy] do
+            collection do
+              get :templates
+              post :import
+            end
+            resources :executions, only: [:index, :show], controller: 'flow_executions'
+            member do
+              post :duplicate
+              get :export
+              post :validate
+              post :publish
+              post :test
+              post :run_now
+              post :assistant
+              post :archive
+              post :unarchive
+              post :stop_executions
+              post :attachments
+            end
+          end
+          resources :flow_executions, only: [:index] do
+            post :stop, on: :member
+          end
+          resources :flow_folders, only: [:index, :create, :update, :destroy]
+          resources :flow_variables, only: [:index, :create, :update, :destroy]
           resources :macros, only: [:index, :create, :show, :update, :destroy] do
             post :execute, on: :member
           end
@@ -190,6 +216,11 @@ Rails.application.routes.draw do
             end
           end
           resources :funnel_stages, only: [:index, :show]
+          resources :appointments, only: [] do
+            collection do
+              get :pending_attendance
+            end
+          end
           resources :loss_reasons, only: [:index, :show]
           resources :secretary_resources, only: [] do
             get :lookup, on: :collection
@@ -260,6 +291,7 @@ Rails.application.routes.draw do
               resources :scheduled_messages, only: [:index, :create, :update, :destroy]
               resources :recurring_scheduled_messages, only: [:index, :create, :update, :destroy]
               resources :follow_ups, only: [:index, :create, :update]
+              resources :flow_executions, only: [:index, :create]
               resources :assignments, only: [:create]
               resources :labels, only: [:create, :index]
               resource :participants, only: [:show, :create, :update, :destroy]
@@ -464,6 +496,11 @@ Rails.application.routes.draw do
             end
           end
           resources :labels, only: [:index, :show, :create, :update, :destroy]
+          resources :access_profiles, only: [:index, :show, :create, :update, :destroy] do
+            collection do
+              get :catalog
+            end
+          end
 
           resources :marketing_integrations, only: [:index, :show, :create, :update, :destroy] do
             member do
@@ -919,6 +956,7 @@ Rails.application.routes.draw do
   post 'webhooks/twitter', to: 'api/v1/webhooks#twitter_events'
   post 'webhooks/line/:line_channel_id', to: 'webhooks/line#process_payload'
   post 'webhooks/telegram/:bot_token', to: 'webhooks/telegram#process_payload'
+  post 'webhooks/flows/:token', to: 'webhooks/flows#create'
   post 'webhooks/sms/:phone_number', to: 'webhooks/sms#process_payload'
   get 'webhooks/whatsapp/:phone_number', to: 'webhooks/whatsapp#verify'
   post 'webhooks/whatsapp/:phone_number', to: 'webhooks/whatsapp#process_payload'
@@ -985,7 +1023,8 @@ Rails.application.routes.draw do
   require 'sidekiq/web'
   require 'sidekiq/cron/web'
 
-  devise_for :super_admins, path: 'super_admin', controllers: { sessions: 'super_admin/devise/sessions' }
+  devise_for :super_admins, path: 'super_admin', controllers: { sessions: 'super_admin/devise/sessions' },
+                            skip: [:passwords, :registrations, :confirmations]
   devise_scope :super_admin do
     get 'super_admin/logout', to: 'super_admin/devise/sessions#destroy'
     namespace :super_admin do
@@ -1017,7 +1056,7 @@ Rails.application.routes.draw do
         end
 
         # The Google account the clinics share their calendars with, read by
-        # ERP → Agenda. Connected under Super Admin → Settings → Google.
+        # Gestão → Agenda. Connected under Super Admin → Settings → Google.
         resource :agenda_google, only: [], controller: 'agenda_google' do
           post :connect
           get :callback
@@ -1157,12 +1196,11 @@ Rails.application.routes.draw do
         post :seed, on: :member
         post :reset_cache, on: :member
         post :provision_simulator_inbox, on: :member
-        resource :secretary, only: [:show], controller: 'account_secretaries' do
-          post :regenerate_secret
-        end
+        resource :secretary, only: [:show], controller: 'account_secretaries'
       end
       resources :users, only: [:index, :new, :create, :show, :edit, :update, :destroy] do
         delete :avatar, on: :member, action: :destroy_avatar
+        post :extend_mfa_grace, on: :member
       end
 
       resources :access_tokens, only: [:index, :show]
@@ -1173,7 +1211,9 @@ Rails.application.routes.draw do
       resources :platform_apps, only: [:index, :new, :create, :show, :edit, :update, :destroy]
       resources :funnel_stages, only: [:index, :new, :create, :show, :edit, :update, :destroy]
       resources :loss_reasons, only: [:index, :new, :create, :show, :edit, :update, :destroy]
-      resources :secretary_versions, only: [:index, :new, :create, :show, :edit, :update]
+      resources :secretary_versions, only: [:index, :new, :create, :show, :edit, :update] do
+        post :regenerate_secret, on: :member
+      end
       resources :secretary_special_scenarios, only: [:index, :new, :create, :show, :edit, :update, :destroy]
       resources :secretary_resources, only: [:index, :new, :create, :show, :edit, :update, :destroy]
       resources :secretary_confirmations, only: [:index, :new, :create, :show, :edit, :update, :destroy]

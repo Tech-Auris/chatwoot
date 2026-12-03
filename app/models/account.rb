@@ -12,20 +12,22 @@
 #  domain                           :string(100)
 #  email_contact                    :string
 #  environment                      :integer          default("test"), not null
-#  erp_menu_enabled                 :boolean          default(FALSE), not null
 #  feature_flags                    :bigint           default(0), not null
+#  feature_flags_ext_1              :bigint           default(0), not null
 #  funnel_enabled                   :boolean          default(FALSE), not null
 #  help_center_menu_enabled         :boolean          default(FALSE), not null
 #  inbox_view_menu_enabled          :boolean          default(FALSE), not null
 #  internal_attributes              :jsonb            not null
 #  limits                           :jsonb
 #  locale                           :integer          default("pt_BR")
+#  management_menu_enabled          :boolean          default(FALSE), not null
 #  mcp_enabled                      :boolean          default(FALSE), not null
 #  mcp_enabled_at                   :datetime
 #  multi_language_ai                :boolean          default(FALSE), not null
 #  name                             :string           not null
 #  name_owner                       :string
 #  phone_contact                    :string
+#  reopen_hands_to_ai               :boolean          default(FALSE), not null
 #  settings                         :jsonb
 #  settings_macros_menu_enabled     :boolean          default(FALSE), not null
 #  status                           :integer          default("active")
@@ -56,7 +58,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   include Auditable
   auditable account: :id
 
-  # used for single column multi flags
+  # used for multi-flag bitset columns
   include FlagShihTzu
   include Reportable
   include Featurable
@@ -66,6 +68,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   include AccountSettingsSchema
   include AccountFollowUp
   include AccountAiConfig
+  include AccountAgentAssigneeTabs
 
   DEFAULT_QUERY_SETTING = {
     flag_query_mode: :bit_operator,
@@ -93,15 +96,23 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # Whether the secretary swaps the prompt's <special_scenarios> block for the
   # list of SecretarySpecialScenario (instructions fetched on demand by the AI).
   store_accessor :settings, :allow_dynamic_special_scenario
+  # When true, agents (role `agent`, no custom role) can no longer delete messages; see MessagePolicy.
+  store_accessor :settings, :disable_agent_message_deletion
   include AccountCaptainAutoResolve
+  include AccountRevenueTracking
 
   has_many :account_users, dependent: :destroy_async
+  has_many :access_profiles, dependent: :delete_all # the foreign key would block a deferred delete
   has_many :agent_bot_inboxes, dependent: :destroy_async
   has_many :agent_bots, dependent: :destroy_async
   has_many :api_channels, dependent: :destroy_async, class_name: '::Channel::Api'
   has_many :articles, dependent: :destroy_async, class_name: '::Article'
   has_many :assignment_policies, dependent: :destroy_async
   has_many :automation_rules, dependent: :destroy_async
+  has_many :flows, dependent: :destroy_async
+  has_many :flow_folders, dependent: :delete_all
+  has_many :flow_variables, dependent: :delete_all
+  has_many :automation_rule_pending_executions, dependent: :delete_all
   has_many :macros, dependent: :destroy_async
   has_many :campaigns, dependent: :destroy_async
   has_many :audiences, dependent: :destroy_async
@@ -189,9 +200,12 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   before_validation :validate_limit_keys
   after_create_commit :notify_creation
   after_create_commit :setup_internal_chat
+  after_create_commit :create_default_access_profiles
+  after_update :resume_delayed_automations, if: -> { saved_change_to_feature_delayed_automations? && feature_delayed_automations? }
   after_destroy :remove_account_sequences
   after_update_commit :clear_unread_conversation_counts_cache, if: :saved_change_to_feature_conversation_unread_counts?
   after_update_commit :push_whatsapp_groups_to_baileys, if: :saved_change_to_whatsapp_groups_enabled?
+  after_update_commit :flow_builder_toggled, if: :saved_change_to_feature_flow_builder?
   after_commit :ensure_simulator_inbox!, on: %i[create update], if: :env_test?
 
   def secretary_version_name
@@ -265,7 +279,8 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
       ai_status_uses_attribute: ai_status_uses_attribute,
       multi_language_ai: multi_language_ai,
       whatsapp_groups_enabled: whatsapp_groups_enabled,
-      allow_dynamic_special_scenario: allow_dynamic_special_scenario || false
+      allow_dynamic_special_scenario: allow_dynamic_special_scenario || false,
+      reopen_hands_to_ai: reopen_hands_to_ai
     }
   end
 
@@ -360,16 +375,33 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
     InternalChat::DefaultChannelSetupService.new(account: self).perform
   end
 
+  def create_default_access_profiles
+    AccessProfile.ensure_defaults!(self)
+  end
+
   def clear_unread_conversation_counts_cache
     ::Conversations::UnreadCounts::Store.clear_account!(id)
   end
 
   # The QR Code connections learn the switch on their next setup; re-send it
   # now so turning groups on or off in Super Admin takes effect right away.
+  # Flows reuse the delayed automations for their "Evento" waits, so the flow builder brings them on,
+  # and the Automations move into Fluxos; turning it off ends every run in progress.
+  def flow_builder_toggled
+    return Flows::DisableAccountJob.perform_later(self) unless feature_flow_builder?
+
+    enable_features!('delayed_automations') unless feature_delayed_automations?
+    Flows::MigrateAutomationsJob.perform_later(self)
+  end
+
   def push_whatsapp_groups_to_baileys
     whatsapp_channels.where(provider: 'baileys').where("provider_connection->>'connection' = ?", 'open').find_each do |channel|
       Channels::Whatsapp::BaileysConnectionCheckJob.perform_later(channel)
     end
+  end
+
+  def resume_delayed_automations
+    AutomationRulePendingExecution.reschedule_paused(self)
   end
 
   trigger.after(:insert).for_each(:row) do

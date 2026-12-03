@@ -1,10 +1,14 @@
+# Read once for every card (Funnel::CardValue).
+booked_position = Funnel::CardValue.booked_position
+
 json.payload do
   json.stage_id @stage.id
   json.conversations do
     json.array!(@conversations) do |conversation|
       json.partial! 'api/v1/accounts/funnel/conversation', formats: [:json],
                                                            conversation: conversation,
-                                                           loss_reason: @loss_reasons_by_conversation_id[conversation.id]
+                                                           loss_reason: @loss_reasons_by_conversation_id[conversation.id],
+                                                           booked_position: booked_position
     end
   end
   json.meta do

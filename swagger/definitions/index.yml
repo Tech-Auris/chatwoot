@@ -345,3 +345,23 @@ language:
   $ref: ./resource/language.yml
 languages_list_response:
   $ref: ./resource/languages_list_response.yml
+
+# Flows
+flow:
+  $ref: ./resource/flow.yml
+flow_execution:
+  $ref: ./resource/flow_execution.yml
+flow_execution_row:
+  $ref: ./resource/flow_execution_row.yml
+flow_execution_event:
+  $ref: ./resource/flow_execution_event.yml
+flow_folder:
+  $ref: ./resource/flow_folder.yml
+
+# Access Profiles
+access_profile:
+  $ref: ./resource/access_profile.yml
+access_profile_create_payload:
+  $ref: ./request/access_profile/create_payload.yml
+access_profile_update_payload:
+  $ref: ./request/access_profile/update_payload.yml

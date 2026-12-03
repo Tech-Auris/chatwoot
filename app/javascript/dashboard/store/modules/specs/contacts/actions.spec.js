@@ -110,6 +110,30 @@ describe('#actions', () => {
         [types.SET_CONTACT_UI_FLAG, { isUpdating: false }],
       ]);
     });
+    it('never sends the masked patient data back for a restricted member', async () => {
+      axios.patch.mockResolvedValue({ data: { payload: contactList[0] } });
+      const rootGetters = {
+        getCurrentAccountId: 1,
+        getCurrentUser: { accounts: [{ id: 1, feature_access: [] }] },
+      };
+      await actions.update(
+        { commit, rootGetters },
+        {
+          id: 1,
+          name: 'Maria S.',
+          phoneNumber: '+55 •• •••••-4321',
+          additionalAttributes: { city: 'Recife' },
+          customAttributes: { cpf: '•••••', plano: 'ouro' },
+        }
+      );
+      expect(axios.patch).toHaveBeenLastCalledWith(
+        expect.stringContaining('/contacts/1'),
+        {
+          additional_attributes: { city: 'Recife' },
+          custom_attributes: { plano: 'ouro' },
+        }
+      );
+    });
     it('sends correct actions if API is error', async () => {
       axios.patch.mockRejectedValue({ message: 'Incorrect header' });
       await expect(actions.update({ commit }, contactList[0])).rejects.toThrow(
@@ -302,6 +326,30 @@ describe('#actions', () => {
         [types.EDIT_CONTACT, contactList[0]],
         [types.SET_CONTACT_UI_FLAG, { isUpdating: false }],
       ]);
+    });
+    it('never sends the masked patient data back for a restricted member', async () => {
+      axios.patch.mockResolvedValue({ data: { payload: contactList[0] } });
+      const rootGetters = {
+        getCurrentAccountId: 1,
+        getCurrentUser: { accounts: [{ id: 1, feature_access: [] }] },
+      };
+      await actions.update(
+        { commit, rootGetters },
+        {
+          id: 1,
+          name: 'Maria S.',
+          phoneNumber: '+55 •• •••••-4321',
+          additionalAttributes: { city: 'Recife' },
+          customAttributes: { cpf: '•••••', plano: 'ouro' },
+        }
+      );
+      expect(axios.patch).toHaveBeenLastCalledWith(
+        expect.stringContaining('/contacts/1'),
+        {
+          additional_attributes: { city: 'Recife' },
+          custom_attributes: { plano: 'ouro' },
+        }
+      );
     });
     it('sends correct actions if API is error', async () => {
       axios.patch.mockRejectedValue({ message: 'Incorrect header' });

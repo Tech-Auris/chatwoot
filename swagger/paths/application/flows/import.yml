@@ -1,0 +1,50 @@
+tags:
+- Flows
+operationId: import-flow
+summary: Importar fluxo
+description: Cria um fluxo a partir do JSON de `/export`. Times, caixas, públicos, etiquetas e fluxos chamados são religados
+  pelo nome; o que não for achado volta em `unresolved`. Só Administrador e Gerente, em contas com o Flow builder ligado.
+security:
+- userApiKey: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          flow:
+            type: object
+            description: 'JSON exportado (`format: aurischat-flow`).'
+          folder_id:
+            type: integer
+        required:
+        - flow
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            flow:
+              $ref: '#/components/schemas/flow'
+            unresolved:
+              type: array
+              items: {}
+  '401':
+    description: Token inválido ou papel sem permissão
+  '403':
+    description: Flow builder não está ligado na conta
+  '422':
+    description: Formato inválido
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            error:
+              type: string
+            reason:
+              type: string

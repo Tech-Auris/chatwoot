@@ -11,6 +11,7 @@ import { LocalStorage } from 'shared/helpers/localStorage';
 import { ACCOUNT_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
 import { LOCAL_STORAGE_KEYS } from 'dashboard/constants/localStorage';
 import { getInboxIconByType } from 'dashboard/helper/inbox';
+import { usePolicy } from 'dashboard/composables/usePolicy';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import {
   MESSAGE_TYPES,
@@ -170,6 +171,11 @@ const isClickupIntegrationEnabled = computed(
 );
 const router = useRouter();
 const { replaceInstallationName } = useBranding();
+const { checkFeatureAccess } = usePolicy();
+
+// Mirrors `MessagePolicy#destroy?` (the member's access profile): hiding the option is a
+// convenience, the endpoint enforces the same rule.
+const canDeleteMessage = computed(() => checkFeatureAccess('messages.delete'));
 
 /**
  * Computes the message variant based on props
@@ -437,6 +443,7 @@ const contextMenuEnabledOptions = computed(() => {
   return {
     copy: hasText,
     delete:
+      canDeleteMessage.value &&
       (hasText || hasAttachments) &&
       !isFailedOrProcessing &&
       !isMessageDeleted.value,

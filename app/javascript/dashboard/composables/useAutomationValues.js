@@ -48,6 +48,12 @@ export default function useAutomationValues() {
   );
   const lossReasons = useMapGetter('lossReasons/getLossReasons');
   const slaPolicies = useMapGetter('sla/getSLA');
+  // Only the conversation's own attributes: the action clears keys on the conversation.
+  const conversationCustomAttributes = computed(() =>
+    (getters['attributes/getAttributes'].value || []).filter(
+      attribute => attribute.attribute_model === 'conversation_attribute'
+    )
+  );
 
   const booleanFilterOptions = computed(() => [
     { id: true, name: t('FILTER.ATTRIBUTE_LABELS.TRUE') },
@@ -76,13 +82,10 @@ export default function useAutomationValues() {
 
   const statusFilterOptions = computed(() => {
     const statusFilters = statusFilterItems.value;
-    return [
-      ...Object.keys(statusFilters).map(status => ({
-        id: status,
-        name: statusFilters[status].TEXT,
-      })),
-      { id: 'all', name: t('CHAT_LIST.FILTER_ALL') },
-    ];
+    return Object.keys(statusFilters).map(status => ({
+      id: status,
+      name: statusFilters[status].TEXT,
+    }));
   });
 
   const messageTypeOptions = computed(() =>
@@ -97,6 +100,18 @@ export default function useAutomationValues() {
       id: item.id,
       name: t(`AUTOMATION.SENDER_TYPES.${item.i18nKey}`),
     }))
+  );
+
+  // "Em fluxo": the API keeps the answer as the strings 'true' / 'false'.
+  const flowActiveOptions = computed(() => [
+    { id: 'true', name: t('AUTOMATION.FLOW_ACTIVE_TYPES.YES') },
+    { id: 'false', name: t('AUTOMATION.FLOW_ACTIVE_TYPES.NO') },
+  ]);
+
+  // "Iniciar fluxo" starts only flows that run: active or in testing.
+  const activeFlows = useMapGetter('flows/getActiveFlows');
+  const flowOptions = computed(() =>
+    (activeFlows.value || []).map(({ id, name }) => ({ id, name }))
   );
 
   const aiStatusOptions = computed(() => [
@@ -180,6 +195,7 @@ export default function useAutomationValues() {
       languages,
       countries,
       origemOptions: origemOptions.value,
+      flowActiveOptions: flowActiveOptions.value,
       type,
     });
   };
@@ -206,6 +222,7 @@ export default function useAutomationValues() {
       labels: labels.value,
       teams: teams.value,
       slaPolicies: slaPolicies.value,
+      conversationCustomAttributes: conversationCustomAttributes.value,
       languages,
       type,
       addNoneToListFn: addNoneToList,
@@ -214,6 +231,7 @@ export default function useAutomationValues() {
       conversionEventOptions: conversionEventOptions.value,
       funnelStageOptions: funnelStageOptions.value,
       pipelineStageOptions: pipelineStageOptions.value,
+      flowOptions: flowOptions.value,
     });
   };
 

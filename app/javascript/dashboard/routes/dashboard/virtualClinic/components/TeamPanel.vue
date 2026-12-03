@@ -1,9 +1,11 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRoute } from 'vue-router';
 import Button from 'dashboard/components-next/button/Button.vue';
 import PeopleList from './PeopleList.vue';
-import { faceLines, formatReais, isFaded } from '../teamStatus';
+import PersonaInfo from './PersonaInfo.vue';
+import { canChat, faceLines, formatReais, isFaded } from '../teamStatus';
 
 const props = defineProps({
   clinicName: { type: String, default: '' },
@@ -22,10 +24,12 @@ const emit = defineEmits([
   'editAvatar',
   'editProfile',
   'memberSettings',
+  'ask',
 ]);
 const { t } = useI18n();
+const route = useRoute();
 const members = computed(() => props.aiTeam?.members || []);
-const chatEnabled = computed(() => props.aiTeam?.chat_enabled === true);
+const chatWith = persona => canChat(persona, props.aiTeam);
 
 // Where the administrator goes to be able to talk to the AI team.
 const missingAction = computed(() => {
@@ -72,7 +76,7 @@ const monthLine = persona => {
 
 // The manager also opens without the chat: she has the person's news.
 const select = member => {
-  if (chatEnabled.value || member.persona === 'manager') {
+  if (chatWith(member.persona) || member.persona === 'manager') {
     emit('selectMember', member.persona);
   }
 };
@@ -114,7 +118,7 @@ const select = member => {
           type="button"
           class="flex items-center w-full gap-3 p-2 text-left rounded-lg"
           :class="[
-            chatEnabled || member.persona === 'manager'
+            chatWith(member.persona) || member.persona === 'manager'
               ? 'hover:bg-n-alpha-2'
               : 'cursor-default',
             isFaded(member.persona, status, aiTeam) ? 'opacity-50' : '',
@@ -128,7 +132,7 @@ const select = member => {
             {{ member.name.charAt(0) }}
           </span>
           <span class="flex flex-col min-w-0">
-            <span class="pr-12 text-sm font-medium text-n-slate-12">
+            <span class="pr-16 text-sm font-medium text-n-slate-12">
               {{ member.name }}
               <span
                 v-if="alertCounts[member.persona]"
@@ -162,6 +166,13 @@ const select = member => {
           </span>
         </button>
         <span class="absolute flex top-2 right-1">
+          <PersonaInfo
+            :member="member"
+            :team="members"
+            :chat-enabled="chatWith(member.persona)"
+            :chat-missing="member.chat_access ? aiTeam.chat_missing : null"
+            @ask="emit('ask', { persona: member.persona, question: $event })"
+          />
           <Button
             v-if="aiTeam.manages_team"
             icon="i-lucide-settings"
@@ -197,6 +208,19 @@ const select = member => {
         </router-link>
       </div>
     </div>
+
+    <router-link
+      v-if="aiTeam?.manages_team"
+      :to="{
+        name: 'access_profiles_list',
+        params: { accountId: route.params.accountId },
+        hash: '#ai_team',
+      }"
+      class="flex items-center gap-1.5 px-2 -mt-2 text-xs text-n-slate-11 hover:text-n-slate-12"
+    >
+      <span class="i-lucide-lock size-3.5" />
+      {{ t('VIRTUAL_CLINIC.AI_TEAM.ACCESS_LINK') }}
+    </router-link>
 
     <PeopleList
       :people-on-map="peopleOnMap"

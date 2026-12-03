@@ -18,6 +18,7 @@
 #  priority               :integer
 #  snoozed_until          :datetime
 #  status                 :integer          default("open"), not null
+#  status_changed_at      :datetime
 #  summary                :text
 #  uuid                   :uuid             not null
 #  waiting_since          :datetime
@@ -73,6 +74,8 @@ class Conversation < ApplicationRecord
 
   include Labelable
   include LlmFormattable
+  include ReopenTeamAssigneeHandler
+  include ReopenAiHandoffHandler
   include AssignmentHandler
   include AiAssigneeSync
   include AutoAssignmentHandler
@@ -149,8 +152,11 @@ class Conversation < ApplicationRecord
   # The most recent FUP, behind the badge on the funnel card and the header.
   has_one :latest_follow_up, -> { order(created_at: :desc, id: :desc) }, class_name: 'FollowUp', inverse_of: :conversation # rubocop:disable Rails/HasManyOrHasOneDependent
   has_many :recurring_scheduled_messages, dependent: :destroy
+  has_many :automation_rule_pending_executions, dependent: :delete_all
+  has_many :flow_executions, dependent: :destroy_async
 
   before_save :ensure_snooze_until_reset
+  before_save :set_status_changed_at
   before_create :determine_conversation_status
   before_create :ensure_waiting_since
 
@@ -229,6 +235,30 @@ class Conversation < ApplicationRecord
     set_ai_status!(!ai_status_enabled?)
   end
 
+  # The flow (Configurações → Fluxos) holding this conversation or parked on the Secretária, if any.
+  def active_flow_execution
+    flow_executions.conversational.order(:id).last
+  end
+
+  # Unfinished execution for payloads; nil when the account has no flow builder.
+  def flow_execution_push_data
+    return unless account.feature_flow_builder?
+
+    active_flow_execution&.push_data
+  end
+
+  # The Secretária would answer this conversation right now: she serves its inbox and nothing forces
+  # the AI off (Conversations::AiAutoOffService). Read on reopen and by the flow's Secretária block.
+  def secretary_can_answer?
+    secretary_unavailable_reason.nil?
+  end
+
+  def secretary_unavailable_reason
+    return :no_secretary if account.account_secretary&.version_for(inbox).blank?
+
+    Conversations::AiAutoOffService.reason_for(self)
+  end
+
   # Sets the AI status to an explicit boolean. Idempotent: a second call with
   # the same value is a noop. Respects the account's mode (legacy label vs
   # attribute column) so external integrations don't have to know which is in
@@ -282,13 +312,15 @@ class Conversation < ApplicationRecord
     # `#>>'{}'` unwraps the legacy double-encoded `content_attributes` json
     # (Rails' `store coder: JSON` on the Message model) before jsonb traversal.
     # Same pattern as Message.hide_removed_reactions.
-    messages.incoming
+    messages.where(account_id: account_id).incoming
             .where("((content_attributes#>>'{}')::jsonb -> 'referral' ->> 'ctwa_clid') <> ''")
             .maximum(:created_at)
   end
 
   def last_inbound_reply_at
-    messages.incoming.where(private: false).maximum(:created_at)
+    # `account_id` lets the lookup stop at the end of the conversation/account/type index range
+    # instead of reading every message of the conversation.
+    messages.where(account_id: account_id).incoming.where(private: false).maximum(:created_at)
   end
 
   public
@@ -472,6 +504,10 @@ class Conversation < ApplicationRecord
 
   def ensure_snooze_until_reset
     self.snoozed_until = nil unless snoozed?
+  end
+
+  def set_status_changed_at
+    self.status_changed_at = Time.current if new_record? || status_changed?
   end
 
   def ensure_waiting_since

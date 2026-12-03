@@ -16,6 +16,12 @@ export const PARTS = [
 ];
 // Drawn on top of every look: the phone of the "on a call" frames.
 const PHONE = 'Smartphone_32x32_1';
+// Very long hairstyles nobody wears: left out of the editor and of random
+// looks.
+export const HIDDEN_STYLES = ['Hairstyle_18', 'Hairstyle_27', 'Hairstyle_29'];
+// Accessories that cover the face, left out of the look people get before
+// they make their own.
+const FACE_COVERS = ['Mustache', 'Medical_Mask'];
 const KEY_PREFIX = 'avatar:';
 
 export const layerPath = name => `${AVATAR_FOLDER}/${name}.png`;
@@ -51,6 +57,7 @@ export function avatarCatalog(paths) {
       const styles = {};
       names
         .filter(name => name.startsWith(prefix) && name.includes('_32x32_'))
+        .filter(name => !HIDDEN_STYLES.includes(splitLayer(name).style))
         .sort()
         .forEach(name => {
           const { style } = splitLayer(name);
@@ -254,6 +261,17 @@ export const PREMADE_LOOKS = {
     accessory: 'Accessory_12_Mustache_32x32_02',
   },
 };
+
+// A premade character worn as its layers, without the accessories that
+// cover the face and with a short hairstyle instead of a hidden one.
+export function plainLook(sheet) {
+  const { accessory, ...look } = PREMADE_LOOKS[sheet];
+  if (HIDDEN_STYLES.includes(splitLayer(look.hair).style)) {
+    look.hair = `Hairstyle_09_32x32_${splitLayer(look.hair).color}`;
+  }
+  const covers = accessory && FACE_COVERS.some(c => accessory.includes(c));
+  return accessory && !covers ? { ...look, accessory } : look;
+}
 
 // A random look; hair always, accessory now and then.
 export function randomAvatar(catalog, random = Math.random) {

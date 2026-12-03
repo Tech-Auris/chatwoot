@@ -1,6 +1,8 @@
 # The clinic's own stages of a pipeline. Ganho / Perdido come with the
 # pipeline and stay at the end (see PipelineStage).
 class Api::V1::Accounts::Pipelines::StagesController < Api::V1::Accounts::Pipelines::BaseController
+  include RequiresCapability
+  requires_capability 'module.funnel'
   before_action -> { authorize(@pipeline, :update?) }
   before_action :fetch_stage, only: [:update, :destroy]
 

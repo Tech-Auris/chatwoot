@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_02_230000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -25,6 +25,20 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
       RETURNS text LANGUAGE sql IMMUTABLE PARALLEL SAFE STRICT
       AS $func$ SELECT public.unaccent('public.unaccent', $1) $func$
   SQL
+
+  create_table "access_profiles", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.text "description"
+    t.integer "base_role", default: 0, null: false
+    t.jsonb "permissions", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.boolean "default", default: false, null: false
+    t.index "account_id, lower((name)::text)", name: "index_access_profiles_on_account_id_and_lower_name", unique: true
+    t.index ["account_id", "base_role"], name: "index_access_profiles_on_account_id_and_base_role_default", unique: true, where: "\"default\""
+    t.index ["account_id"], name: "index_access_profiles_on_account_id"
+  end
 
   create_table "access_tokens", force: :cascade do |t|
     t.string "owner_type"
@@ -96,7 +110,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
     t.bigint "account_id", null: false
     t.bigint "secretary_version_id"
     t.bigint "simulator_version_id"
-    t.string "secret"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "ai_model_id"
@@ -130,6 +143,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
     t.boolean "auto_offline", default: true, null: false
     t.bigint "custom_role_id"
     t.bigint "agent_capacity_policy_id"
+    t.bigint "access_profile_id"
+    t.index ["access_profile_id"], name: "index_account_users_on_access_profile_id"
     t.index ["account_id", "user_id"], name: "uniq_user_id_per_account_id", unique: true
     t.index ["account_id"], name: "index_account_users_on_account_id"
     t.index ["agent_capacity_policy_id"], name: "index_account_users_on_agent_capacity_policy_id"
@@ -170,10 +185,12 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
     t.datetime "mcp_enabled_at"
     t.bigint "mcp_enabled_by_id"
     t.boolean "virtual_clinic_enabled", default: false, null: false
-    t.boolean "erp_menu_enabled", default: false, null: false
+    t.boolean "management_menu_enabled", default: false, null: false
     t.string "name_owner"
     t.string "phone_contact"
     t.string "email_contact"
+    t.bigint "feature_flags_ext_1", default: 0, null: false
+    t.boolean "reopen_hands_to_ai", default: false, null: false
     t.index ["erp_source_id"], name: "index_accounts_on_erp_source_id"
     t.index ["status"], name: "index_accounts_on_status"
     t.index ["stripe_customer_id"], name: "index_accounts_on_stripe_customer_id", unique: true, where: "(stripe_customer_id IS NOT NULL)"
@@ -343,6 +360,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
     t.datetime "attended_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "expected_amount_cents"
+    t.integer "realized_amount_cents"
+    t.boolean "realized_amount_manual", default: false, null: false
     t.index ["account_id", "erp_source_id", "external_id"], name: "index_appointments_on_account_source_external", unique: true
     t.index ["account_id", "scheduled_for"], name: "index_appointments_on_account_id_and_scheduled_for"
     t.index ["contact_id"], name: "index_appointments_on_contact_id"
@@ -487,6 +507,26 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
     t.index ["config_key"], name: "index_auris_configs_on_config_key", unique: true
   end
 
+  create_table "automation_rule_pending_executions", force: :cascade do |t|
+    t.bigint "automation_rule_id", null: false
+    t.bigint "conversation_id", null: false
+    t.bigint "account_id", null: false
+    t.bigint "message_id"
+    t.datetime "due_at", null: false
+    t.string "episode_key", null: false
+    t.integer "status", default: 0, null: false
+    t.string "skip_reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "activity_seen_at"
+    t.index ["account_id"], name: "index_automation_rule_pending_executions_on_account_id"
+    t.index ["automation_rule_id", "conversation_id", "episode_key"], name: "uniq_automation_pending_execution_episode", unique: true
+    t.index ["automation_rule_id"], name: "index_automation_rule_pending_executions_on_automation_rule_id"
+    t.index ["conversation_id"], name: "index_automation_rule_pending_executions_on_conversation_id"
+    t.index ["status", "due_at"], name: "index_automation_rule_pending_executions_on_status_and_due_at"
+    t.index ["status", "updated_at"], name: "index_automation_pending_executions_on_status_and_updated_at"
+  end
+
   create_table "automation_rules", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.string "name", null: false
@@ -497,7 +537,12 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "active", default: true, null: false
+    t.integer "execution_delay"
+    t.string "execution_delay_trigger"
+    t.bigint "flow_id"
+    t.jsonb "flow_backup"
     t.index ["account_id"], name: "index_automation_rules_on_account_id"
+    t.index ["flow_id"], name: "index_automation_rules_on_flow_id"
   end
 
   create_table "calls", force: :cascade do |t|
@@ -1006,12 +1051,15 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
     t.boolean "ai_enabled", default: true, null: false
     t.string "origem"
     t.bigint "loss_reason_id"
+    t.datetime "status_changed_at"
+    t.index ["account_id", "created_at", "id"], name: "idx_conversations_account_created_id"
     t.index ["account_id", "display_id"], name: "index_conversations_on_account_id_and_display_id", unique: true
     t.index ["account_id", "funnel_stage_id"], name: "index_conversations_on_account_id_and_funnel_stage_id"
     t.index ["account_id", "group_type"], name: "index_conversations_on_account_id_and_group_type"
     t.index ["account_id", "id"], name: "index_conversations_on_id_and_account_id"
     t.index ["account_id", "inbox_id", "status", "assignee_id"], name: "conv_acid_inbid_stat_asgnid_idx"
     t.index ["account_id", "origem"], name: "index_conversations_on_account_id_and_origem"
+    t.index ["account_id", "status", "last_activity_at"], name: "index_conversations_on_account_status_last_activity", order: { last_activity_at: :desc }
     t.index ["account_id"], name: "index_conversations_on_account_id"
     t.index ["assignee_id", "account_id"], name: "index_conversations_on_assignee_id_and_account_id"
     t.index ["campaign_id"], name: "index_conversations_on_campaign_id"
@@ -1125,6 +1173,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
     t.jsonb "attribute_values", default: []
     t.string "regex_pattern"
     t.string "regex_cue"
+    t.boolean "sensitive", default: false, null: false
     t.index ["account_id"], name: "index_custom_attribute_definitions_on_account_id"
     t.index ["attribute_key", "attribute_model", "account_id"], name: "attribute_key_model_index", unique: true
   end
@@ -1198,6 +1247,113 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
     t.index ["name"], name: "index_erp_sources_on_name", unique: true
   end
 
+  create_table "flow_execution_events", force: :cascade do |t|
+    t.bigint "flow_execution_id", null: false
+    t.bigint "account_id", null: false
+    t.bigint "conversation_id"
+    t.string "node_id"
+    t.string "node_type"
+    t.string "kind", null: false
+    t.jsonb "data", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.index ["created_at"], name: "index_flow_execution_events_on_created_at"
+    t.index ["flow_execution_id"], name: "index_flow_execution_events_on_flow_execution_id"
+  end
+
+  create_table "flow_executions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "flow_id", null: false
+    t.bigint "flow_version_id", null: false
+    t.bigint "conversation_id"
+    t.bigint "contact_id"
+    t.integer "status", default: 0, null: false
+    t.string "current_node_id"
+    t.string "waiting_for"
+    t.datetime "due_at"
+    t.datetime "reminder_due_at"
+    t.integer "attempts", default: 0, null: false
+    t.jsonb "context", default: {}, null: false
+    t.boolean "takeover", default: false, null: false
+    t.boolean "ai_enabled_before", default: true, null: false
+    t.bigint "last_message_id"
+    t.string "started_by", null: false
+    t.string "ended_reason"
+    t.datetime "started_at", null: false
+    t.datetime "ended_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "started_at"], name: "index_flow_executions_on_account_id_and_started_at"
+    t.index ["account_id"], name: "index_flow_executions_on_account_id"
+    t.index ["contact_id", "flow_id", "started_at"], name: "index_flow_executions_on_contact_id_and_flow_id_and_started_at"
+    t.index ["conversation_id", "started_at"], name: "index_flow_executions_on_conversation_id_and_started_at"
+    t.index ["conversation_id"], name: "uniq_flow_executions_takeover_conversation", unique: true, where: "(takeover AND (status = ANY (ARRAY[0, 1, 2])))"
+    t.index ["flow_id", "status"], name: "index_flow_executions_on_flow_id_and_status"
+    t.index ["flow_version_id"], name: "index_flow_executions_on_flow_version_id"
+    t.index ["status", "due_at"], name: "index_flow_executions_on_status_and_due_at"
+    t.index ["status", "reminder_due_at"], name: "index_flow_executions_on_status_and_reminder_due_at"
+  end
+
+  create_table "flow_folders", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "parent_id"
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_flow_folders_on_account_id"
+    t.index ["parent_id"], name: "index_flow_folders_on_parent_id"
+  end
+
+  create_table "flow_variables", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "key", null: false
+    t.text "value", default: "", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "key"], name: "index_flow_variables_on_account_id_and_key", unique: true
+  end
+
+  create_table "flow_versions", force: :cascade do |t|
+    t.bigint "flow_id", null: false
+    t.integer "number", null: false
+    t.jsonb "graph", default: {}, null: false
+    t.jsonb "trigger", default: {}, null: false
+    t.jsonb "settings", default: {}, null: false
+    t.boolean "test", default: false, null: false
+    t.bigint "published_by_id"
+    t.datetime "published_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["flow_id"], name: "index_flow_versions_on_flow_id"
+  end
+
+  create_table "flows", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.text "description"
+    t.integer "status", default: 0, null: false
+    t.jsonb "trigger", default: {}, null: false
+    t.jsonb "settings", default: {}, null: false
+    t.jsonb "draft_graph", default: {}, null: false
+    t.text "secrets"
+    t.bigint "published_version_id"
+    t.bigint "created_by_id"
+    t.bigint "updated_by_id"
+    t.string "webhook_token"
+    t.datetime "last_scheduled_at"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "activated_at"
+    t.datetime "draft_updated_at"
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "folder_id"
+    t.string "tags", default: [], null: false, array: true
+    t.datetime "archived_at"
+    t.index ["account_id"], name: "index_flows_on_account_id"
+    t.index ["folder_id"], name: "index_flows_on_folder_id"
+    t.index ["webhook_token"], name: "index_flows_on_webhook_token", unique: true
+  end
+
   create_table "folders", force: :cascade do |t|
     t.integer "account_id", null: false
     t.integer "category_id", null: false
@@ -1239,7 +1395,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
     t.bigint "user_id"
     t.datetime "created_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
     t.bigint "loss_reason_id"
+    t.bigint "appointment_id"
     t.index ["account_id", "conversation_id", "created_at"], name: "index_funnel_stage_changes_on_account_conv_created"
+    t.index ["appointment_id"], name: "index_funnel_stage_changes_on_appointment_id", where: "(appointment_id IS NOT NULL)"
     t.index ["contact_id"], name: "index_funnel_stage_changes_on_contact_id"
     t.index ["conversation_id"], name: "index_funnel_stage_changes_on_conversation_id"
     t.index ["loss_reason_id"], name: "index_funnel_stage_changes_on_loss_reason_id"
@@ -1355,6 +1513,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
     t.boolean "ai_schedule_enabled", default: false, null: false
     t.bigint "ai_schedule_team_id"
     t.boolean "ai_paused", default: false, null: false
+    t.boolean "drop_assignee_outside_team_on_reopen", default: false, null: false
     t.index ["account_id"], name: "index_inboxes_on_account_id"
     t.index ["ai_schedule_team_id"], name: "index_inboxes_on_ai_schedule_team_id"
     t.index ["channel_id", "channel_type"], name: "index_inboxes_on_channel_id_and_channel_type"
@@ -2106,13 +2265,15 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
 
   create_table "sales_discounts", force: :cascade do |t|
     t.string "name", null: false
-    t.decimal "percent", precision: 5, scale: 2, null: false
+    t.decimal "percent", precision: 5, scale: 2
     t.string "stripe_product_ids", default: [], null: false, array: true
     t.boolean "expires_with_reservation", default: false, null: false
     t.boolean "active", default: true, null: false
     t.integer "position", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "kind", default: "percent", null: false
+    t.integer "amount_cents"
   end
 
   create_table "sales_quote_events", force: :cascade do |t|
@@ -2216,6 +2377,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
     t.bigint "recurring_scheduled_message_id"
     t.boolean "hold_on_reply", default: false, null: false
     t.string "failure_reason"
+    t.boolean "marketing", default: false, null: false
+    t.string "watched_stage_type"
+    t.bigint "watched_stage_id"
     t.index ["account_id", "status"], name: "index_scheduled_messages_on_account_id_and_status"
     t.index ["account_id"], name: "index_scheduled_messages_on_account_id"
     t.index ["author_type", "author_id", "status"], name: "idx_on_author_type_author_id_status_6997d67ef6"
@@ -2292,7 +2456,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
     t.text "instrucao"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["account_id", "name"], name: "index_secretary_special_scenarios_on_account_id_and_name"
+    t.index "account_id, lower((name)::text)", name: "index_secretary_special_scenarios_on_account_id_and_lower_name", unique: true
   end
 
   create_table "secretary_versions", force: :cascade do |t|
@@ -2303,6 +2467,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
     t.integer "status", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "secret"
     t.index ["name"], name: "index_secretary_versions_on_name", unique: true
     t.index ["webhook_url"], name: "index_secretary_versions_on_webhook_url", unique: true
   end
@@ -2535,6 +2700,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
     t.text "otp_backup_codes"
     t.string "last_seen_release_tag"
     t.string "super_admin_role"
+    t.datetime "mfa_required_since"
     t.index "f_unaccent((name)::text) gin_trgm_ops", name: "idx_users_name_unaccent_trgm", using: :gin
     t.index ["email"], name: "index_users_on_email"
     t.index ["otp_required_for_login"], name: "index_users_on_otp_required_for_login"
@@ -2643,6 +2809,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
     t.index ["inbox_id"], name: "index_working_hours_on_inbox_id"
   end
 
+  add_foreign_key "access_profiles", "accounts"
   add_foreign_key "account_auris_configs", "accounts"
   add_foreign_key "account_auris_configs", "auris_configs"
   add_foreign_key "account_health_scores", "accounts", on_delete: :cascade
@@ -2653,6 +2820,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_190000) do
   add_foreign_key "account_secretaries", "ai_models"
   add_foreign_key "account_secretaries", "secretary_versions"
   add_foreign_key "account_secretaries", "secretary_versions", column: "simulator_version_id"
+  add_foreign_key "account_users", "access_profiles", on_delete: :nullify
   add_foreign_key "accounts", "erp_sources"
   add_foreign_key "accounts", "users", column: "mcp_enabled_by_id", on_delete: :nullify
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"

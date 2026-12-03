@@ -17,6 +17,11 @@
 #To learn more, please read the Rails Internationalization guide
 #available at https://guides.rubyonrails.org/i18n.html.
 pt_BR:
+  access_profiles:
+    defaults:
+      manager: Gerente
+      agent: Atendente
+      taken_name: '%{name} (padrão)'
   macros:
     message_not_sent: 'Macro "%{name}": a mensagem não foi enviada. %{reason}'
   whatsapp_send_block:
@@ -24,6 +29,8 @@ pt_BR:
     connecting: "Este número está reconectando."
   scheduled_messages:
     not_sent: 'A mensagem agendada não foi enviada: %{reason}'
+    left_stage: 'Cancelada: o contato saiu da etapa do funil antes do envio.'
+    marketing_opt_out: 'O contato pediu para não receber mensagens de marketing.'
   hello: 'Olá, mundo'
   activerecord:
     attributes:
@@ -55,6 +62,12 @@ pt_BR:
       operations_notification:
         one: 'notificação'
         other: 'Central de Notificações'
+    errors:
+      models:
+        secretary_special_scenario:
+          attributes:
+            name:
+              taken: 'já existe nesta conta: edite o cenário existente em vez de criar outro'
   # Administrate column/row labels on the super-admin index/show pages.
   helpers:
     label:
@@ -89,12 +102,19 @@ pt_BR:
     reset_password_saml_user: Esta conta usa autenticação SAML. A redefinição de senha não está disponível. Por favor, contate o administrador.
     login_saml_user: Esta conta usa autenticação SAML. Por favor, faça login através do provedor SAML da sua organização.
     saml_not_available: A autenticação SAML não está disponível nesta instalação.
+    mfa_sign_in_required: Sua conta exige autenticação em dois fatores. Entre para continuar.
     inbox_deletetion_response: Seu pedido de exclusão da caixa de entrada será processado dentro de algum tempo.
   errors:
+    agents:
+      password_not_editable: A senha deste usuário não pode ser alterada por aqui
+    access_profiles:
+      own_profile: Você não pode alterar o seu próprio perfil de acesso
+      not_assignable: Este perfil de acesso não pode ser atribuído a este membro
     mcp:
       terms_required: Aceite o termo para ligar o assistente de IA (MCP)
       oauth_not_allowed: O assistente de IA (MCP) é só para administradores e gerentes de uma conta em que ele esteja ligado, ou para super admins da Auris
     account:
+      average_ticket_required: deve ser maior que zero para calcular faturamento e ROAS
       follow_up:
         invalid_steps: deve ter até %{max} follow-ups, cada um em minutos inteiros maiores que zero
         invalid_wait_minutes: deve ter um tempo de espera em minutos inteiros maior que zero
@@ -144,6 +164,8 @@ pt_BR:
         content_or_attachment_required: A mensagem agendada deve ter conteúdo ou anexo
       funnel_move:
         loss_reason_required: Mover para esta etapa do funil exige um motivo da perda
+    database:
+      query_canceled: 'A solicitação demorou demais para ser concluída. Tente novamente.'
     saml:
       feature_not_enabled: SAML não está habilitado para esta conta
       sso_not_enabled: O SSO via SAML não está habilitado para esta instalação
@@ -151,6 +173,7 @@ pt_BR:
       data_type:
         invalid: Tipo de dado inválido
     contacts:
+      pii_protected: Seu perfil de acesso não mostra os dados do paciente, então eles não podem ser alterados nem enviados por aqui
       import:
         failed: Arquivo vazio
       export:
@@ -248,6 +271,10 @@ pt_BR:
       feature_unavailable: O recurso MFA não está disponível. Por favor, configure as chaves de criptografia.
       challenge_expired: A etapa de verificação expirou. Entre novamente.
       too_many_attempts: Muitos códigos incorretos. Entre novamente em 15 minutos.
+      setup_overdue: 'A autenticação em dois fatores é obrigatória para administradores e o prazo de configuração venceu. Peça à equipe Auris para reabrir seu acesso.'
+      setup_pending: 'A autenticação em dois fatores é obrigatória para o seu acesso. Configure até %{date}, ou você não conseguirá mais entrar.'
+      required_for_role: 'A autenticação em dois fatores é obrigatória para administradores e não pode ser desativada'
+      grace_extended: 'Novo prazo de 7 dias para configurar o MFA'
     topup:
       credits_required: A quantidade de créditos é obrigatória
       invalid_credits: Quantidade de créditos inválida
@@ -471,6 +498,9 @@ pt_BR:
         self_assigned: '%{user_name} atribuiu a si mesmo essa conversa'
         assigned: 'Atribuído a %{assignee_name} por %{user_name}'
         removed: 'Conversa desatribuída por %{user_name}'
+        removed_not_in_conversation_team: 'Conversa desatribuída de %{assignee_name} porque não é membro do time da conversa, %{team_name}'
+        handed_to_ai_on_reopen: 'Conversa devolvida à IA porque o paciente voltou a escrever'
+        handed_to_ai_on_reopen_from: 'Conversa devolvida à IA porque o paciente voltou a escrever (antes com %{assignee_name})'
       team:
         assigned: 'Atribuído a %{team_name} por %{user_name}'
         assigned_with_assignee: 'Atribuído a %{assignee_name} via %{team_name} por %{user_name}'

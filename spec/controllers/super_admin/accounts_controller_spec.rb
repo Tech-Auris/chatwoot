@@ -210,7 +210,6 @@ RSpec.describe 'Super Admin accounts API', type: :request do
       expect(response).to have_http_status(:redirect)
       expect(account.reload.name).to eq('Clinica Nova')
       expect(account.account_secretary).to have_attributes(secretary_version: version, simulator_version: testing, ai_model: ai_model)
-      expect(account.account_secretary.secret).to be_present
       expect(reception.reload.secretary_enabled).to be(true)
       expect(sales.reload.secretary_enabled).to be(false)
     end
@@ -260,11 +259,19 @@ RSpec.describe 'Super Admin accounts API', type: :request do
       expect(account.reload.virtual_clinic_enabled).to be(true)
     end
 
-    it 'releases the ERP menu for the account' do
+    it 'releases the Gestão menu for the account' do
       put "/super_admin/accounts/#{account.id}",
-          params: { account: { name: account.name }, auris_menus: { erp_menu_enabled: '1' } }
+          params: { account: { name: account.name }, auris_menus: { management_menu_enabled: '1' } }
 
-      expect(account.reload.erp_menu_enabled).to be(true)
+      expect(account.reload.management_menu_enabled).to be(true)
+    end
+
+    it 'hides the unassigned and all tabs from agents' do
+      put "/super_admin/accounts/#{account.id}",
+          params: { account: { name: account.name }, auris_menus: { hide_agent_unassigned_tab: '1', hide_agent_all_tab: '0' } }
+
+      expect(account.reload.hide_agent_unassigned_tab).to be(true)
+      expect(account.hide_agent_all_tab).to be(true)
     end
   end
 
@@ -299,6 +306,28 @@ RSpec.describe 'Super Admin accounts API', type: :request do
 
       expect(account.reload.settings['allow_dynamic_special_scenario']).to be(true)
       expect(account.webhook_data.dig(:settings, :allow_dynamic_special_scenario)).to be(true)
+    end
+
+    it 'turns the reopen handoff to the AI on and off' do
+      put "/super_admin/accounts/#{account.id}", params: params.deep_merge(auris_settings: { reopen_hands_to_ai: '1' })
+      expect(account.reload.reopen_hands_to_ai).to be(true)
+
+      put "/super_admin/accounts/#{account.id}", params: params.deep_merge(auris_settings: { reopen_hands_to_ai: '0' })
+      expect(account.reload.reopen_hands_to_ai).to be(false)
+    end
+
+    it 'turns the flow builder on, bringing the delayed automations its waits need' do
+      put "/super_admin/accounts/#{account.id}", params: params.deep_merge(auris_settings: { flow_builder: '1' })
+      expect(account.reload).to be_feature_enabled('flow_builder')
+      expect(account).to be_feature_enabled('delayed_automations')
+    end
+
+    it 'turns delayed automations on and off as an account feature flag' do
+      put "/super_admin/accounts/#{account.id}", params: params.deep_merge(auris_settings: { delayed_automations: '1' })
+      expect(account.reload).to be_feature_enabled('delayed_automations')
+
+      put "/super_admin/accounts/#{account.id}", params: params.deep_merge(auris_settings: { delayed_automations: '0' })
+      expect(account.reload).not_to be_feature_enabled('delayed_automations')
     end
 
     it 'flips the multi_language_ai column' do

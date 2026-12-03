@@ -53,7 +53,9 @@
       "OPEN_CONVERSATION": "Abrir conversa",
       "NEXT_APPOINTMENT": "Próximo agendamento",
       "MORE_APPOINTMENTS_BADGE": "+{count}",
-      "MORE_APPOINTMENTS": "Mais {count} agendamento(s) em aberto"
+      "MORE_APPOINTMENTS": "Mais {count} agendamento(s) em aberto",
+      "VALUE_ESTIMATED": "(estimativa)",
+      "VALUE_EXPECTED": "Esperado: {value}"
     },
     "LIST": {
       "CONTACT": "Contato",
@@ -64,6 +66,23 @@
       "ELAPSED": "Tempo desde abertura",
       "ACTIONS": "Ações",
       "EMPTY": "Nenhuma conversa nesta fase."
+    },
+    "AMOUNT_DIALOG": {
+      "EXPECTED": {
+        "TITLE": "Valor esperado",
+        "DESCRIPTION": "Quanto esse paciente deve render no agendamento?",
+        "KEEP": "Manter {value}",
+        "TYPE": "Informar o valor esperado"
+      },
+      "REALIZED": {
+        "TITLE": "Valor realizado",
+        "DESCRIPTION": "Quanto esse paciente rendeu no comparecimento?",
+        "KEEP": "Manter {value}",
+        "TYPE": "Informar o valor realizado"
+      },
+      "CONFIRM": "Mover",
+      "SKIP": "Mover sem informar",
+      "PLACEHOLDER": "R$ 0,00"
     }
   }
 }

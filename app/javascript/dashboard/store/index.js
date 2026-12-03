@@ -40,6 +40,7 @@ import inboxes from './modules/inboxes';
 import inboxMembers from './modules/inboxMembers';
 import integrations from './modules/integrations';
 import labels from './modules/labels';
+import accessProfiles from './modules/accessProfiles';
 import macros from './modules/macros';
 import marketingIntegrations from './modules/marketingIntegrations';
 import conversionEvents from './modules/conversionEvents';
@@ -56,6 +57,7 @@ import sidebarSortPreferences from './modules/sidebarSortPreferences';
 import summaryReports from './modules/summaryReports';
 import teamMembers from './modules/teamMembers';
 import teams from './modules/teams';
+import flows from './modules/flows';
 import funnelStages from './modules/funnelStages';
 import pipelines from './modules/pipelines';
 import lossReasons from './modules/lossReasons';
@@ -120,6 +122,7 @@ export default createStore({
     inboxMembers,
     integrations,
     labels,
+    accessProfiles,
     macros,
     marketingIntegrations,
     conversionEvents,
@@ -136,6 +139,7 @@ export default createStore({
     summaryReports,
     teamMembers,
     teams,
+    flows,
     funnelStages,
     pipelines,
     lossReasons,

@@ -109,8 +109,8 @@ RSpec.describe 'Super admin account setup API', type: :request do
     end
 
     it 'never returns the secret value, only whether it is filled in' do
-      secret = account.account_secretary.secret
-      account.account_secretary.update!(secret: nil)
+      secret = account.account_secretary.secretary_version.secret
+      account.account_secretary.secretary_version.update!(secret: nil)
 
       get "/api/v1/super_admin/accounts/#{account.id}/secretary_context", headers: headers, as: :json
 

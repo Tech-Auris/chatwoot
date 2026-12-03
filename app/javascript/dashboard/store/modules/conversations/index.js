@@ -151,6 +151,17 @@ export const mutations = {
     if (chat) chat.funnel_stage = stage;
   },
 
+  // Patched from the `flow_execution.updated` cable event (and after the panel
+  // starts/stops a flow), so the header badge and the reply-box warning follow
+  // the flow without refetching the conversation.
+  [types.UPDATE_CONVERSATION_FLOW_EXECUTION](
+    _state,
+    { conversationId, flowExecution }
+  ) {
+    const chat = _state.allConversations.find(c => c.id === conversationId);
+    if (chat) chat.flow_execution = flowExecution;
+  },
+
   [types.UPDATE_CONVERSATION_CUSTOM_ATTRIBUTES](
     _state,
     { conversationId, customAttributes }

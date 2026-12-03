@@ -1,0 +1,215 @@
+{
+  "FLOWS": {
+    "SIDEBAR": "Flows",
+    "HEADER": "Flows",
+    "DESCRIPTION": "Build automations in blocks: messages, menus, questions, CRM actions and the handoff to the Auris Secretary or the team. Each flow starts with a trigger: an event, a message, a schedule, a webhook or by hand.",
+    "SEARCH_PLACEHOLDER": "Search by name",
+    "LOADING": "Loading flows...",
+    "EMPTY": "No flows yet. Create the first one with “New flow”.",
+    "NO_RESULTS": "No flows found",
+    "FILTERS": {
+      "ALL_STATUSES": "All statuses",
+      "SORT": {
+        "UPDATED": "Last updated",
+        "CREATED": "Last created",
+        "NAME": "Name (A-Z)",
+        "NAME_DESC": "Name (Z-A)"
+      },
+      "TITLE": "Filters",
+      "TAGS": "Tags",
+      "STATUS": "Status",
+      "NO_TAGS": "No flow has tags yet. Add them in the editor, next to the flow name.",
+      "CLEAR": "Clear filters",
+      "BY_TAG": "Filter by the {tag} tag",
+      "SHOW_ARCHIVED": "Show archived flows"
+    },
+    "STATUS": {
+      "DRAFT": "Draft",
+      "ACTIVE": "Active",
+      "PAUSED": "Paused",
+      "TESTING": "Testing",
+      "DRAFT_HINT": "Publish the flow in the editor before activating it.",
+      "ARCHIVED": "Archived"
+    },
+    "TABLE_HEADER": {
+      "NAME": "Name",
+      "TRIGGER": "Trigger",
+      "INBOXES": "Inboxes",
+      "STATUS": "Status",
+      "UPDATED": "Updated",
+      "ACTIONS": "Actions"
+    },
+    "UPDATED_BY": "by {name}",
+    "TRIGGER_SUMMARY": {
+      "CONVERSATION_STARTED": "Contact starts a conversation",
+      "AUDIENCE_NEW": "new contacts only",
+      "AUDIENCE_RETURNING": "returning contacts only",
+      "KEYWORD": "Keyword: {keywords}",
+      "MANUAL": "Manual or by another flow",
+      "EVENT": "Event: {event}",
+      "EVENT_WAIT": "waits {duration}",
+      "EVENT_INACTIVE": "idle for {duration}",
+      "EVENT_BEFORE": "{duration} before",
+      "DURATION": {
+        "MINUTES": "{n} min",
+        "HOURS": "{n} h",
+        "DAYS": "{n} d"
+      },
+      "PIPELINE_STAGE": "Contact in the pipeline · {count} stage | Contact in the pipeline · {count} stages",
+      "SCHEDULED": "Scheduled: {days} at {time}",
+      "WEBHOOK": "Incoming webhook",
+      "NONE": "No trigger"
+    },
+    "INBOX_SUMMARY": {
+      "SECRETARY": "Secretary inboxes",
+      "ANY": "Any inbox"
+    },
+    "ACTIONS": {
+      "IMPORT": "Import JSON",
+      "NEW": "New flow",
+      "EDIT": "Edit",
+      "MORE": "More actions",
+      "DUPLICATE": "Duplicate",
+      "EXPORT": "Export JSON",
+      "TEST": "Set to testing",
+      "ACTIVATE": "Activate for everyone",
+      "STOP": "Stop the conversations in progress",
+      "DELETE": "Delete",
+      "MOVE": "Move to folder",
+      "ARCHIVE": "Archive",
+      "UNARCHIVE": "Unarchive"
+    },
+    "API": {
+      "ERROR": "Could not complete. Please try again."
+    },
+    "STATUS_CHANGE": {
+      "ACTIVE": "Flow activated",
+      "PAUSED": "Flow paused. Conversations already in it finish normally.",
+      "TESTING": "Flow in testing: it only runs for contacts with the teste-fluxo label."
+    },
+    "DELETE": {
+      "TITLE": "Delete “{name}” for good?",
+      "DESCRIPTION": "The flow is gone for good, also from the archived ones. The conversation history keeps showing its name.",
+      "CONFIRM": "Delete",
+      "SUCCESS": "Flow deleted"
+    },
+    "STOP": {
+      "TITLE": "Stop the conversations in progress?",
+      "DESCRIPTION": "1 conversation leaves the flow and the AI goes back to how it was. If it is with the Secretary, it stays as it is. | {count} conversations leave the flow and the AI goes back to how it was. Those with the Secretary stay as they are.",
+      "CONFIRM": "Stop conversations",
+      "SUCCESS": "No conversation was in the flow | 1 conversation ended | {count} conversations ended"
+    },
+    "DUPLICATE": {
+      "SUCCESS": "Copy created as a draft"
+    },
+    "IMPORT": {
+      "SUCCESS": "Flow imported as a draft",
+      "INVALID_FILE": "This file is not a valid exported flow.",
+      "UNRESOLVED_TITLE": "Flow imported with pending items",
+      "UNRESOLVED_DESCRIPTION": "The flow was created as a draft, but these items do not exist in this account and were left empty. They show up in the editor's Warnings.",
+      "UNRESOLVED_ITEM": "{kind}: {name}",
+      "OPEN_EDITOR": "Open in the editor",
+      "CLOSE": "Close",
+      "KINDS": {
+        "inbox": "Inbox",
+        "team": "Team",
+        "agent": "Agent",
+        "label": "Label",
+        "attribute": "Attribute",
+        "funnel_stage": "Funnel stage",
+        "pipeline_stage": "Pipeline stage",
+        "template": "Template",
+        "loss_reason": "Loss reason",
+        "conversion_event": "Conversion event",
+        "flow": "Flow",
+        "audience": "Audience"
+      }
+    },
+    "NEW": {
+      "TITLE": "New flow",
+      "DESCRIPTION_LABEL": "Description",
+      "DESCRIPTION_PLACEHOLDER": "What this flow is for",
+      "START_FROM_LABEL": "Start from",
+      "BLANK": "Blank",
+      "TEMPLATE_OPTION": "Template: {name}",
+      "CONFIRM": "Create and open the editor",
+      "OR_IMPORT": "Or start from an exported file:"
+    },
+    "FOLDERS": {
+      "NEW": "New folder",
+      "NEW_MENU": "More options",
+      "ROOT": "Flows",
+      "NO_FOLDER": "Flows (no folder)",
+      "ITEMS": "{n} item | {n} items",
+      "EMPTY": "This folder is empty",
+      "RENAME": "Rename",
+      "DELETE": "Delete folder",
+      "NAME_LABEL": "Folder name",
+      "NAME_PLACEHOLDER": "E.g. Marketing",
+      "CREATE_TITLE": "New folder",
+      "RENAME_TITLE": "Rename folder",
+      "SAVE": "Save",
+      "CREATE": "Create folder",
+      "CREATED": "Folder created",
+      "RENAMED": "Folder renamed",
+      "DELETE_TITLE": "Delete the {name} folder?",
+      "DELETE_DESCRIPTION": "Its flows and subfolders move to {parent}. No flow is deleted.",
+      "DELETED": "Folder deleted",
+      "MOVE_TITLE": "Move {name}",
+      "MOVE_CONFIRM": "Move",
+      "MOVED": "Flow moved to {folder}"
+    },
+    "ARCHIVE": {
+      "TITLE": "Archive “{name}”?",
+      "DESCRIPTION": "The flow stops running and leaves the list. It stays under Filters → Show archived flows, where it can be unarchived or deleted.",
+      "WITH_EXECUTIONS": "1 conversation in progress will be ended, with the AI going back to how it was before the flow. If it is with the Secretary, it ends without touching the AI. | {count} conversations in progress will be ended, with the AI going back to how it was before the flow. Those with the Secretary end without touching the AI.",
+      "CONFIRM": "Archive",
+      "SUCCESS": "Flow archived",
+      "UNARCHIVED": "Flow unarchived. It comes back paused: activate it when you want."
+    },
+    "TABS": {
+      "FLOWS": "Flows",
+      "EXECUTIONS": "Executions",
+      "VARIABLES": "Variables"
+    },
+    "EXECUTIONS": {
+      "ALL_FLOWS": "All flows",
+      "AUTO_REFRESH": "Auto refresh",
+      "STOP_ALL": "Stop all",
+      "STOP_SELECTED": "Stop {count} selected | Stop {count} selected",
+      "STOPPED": "{count} execution stopped | {count} executions stopped",
+      "EMPTY": "No executions found. Runs of every flow of the account show up here.",
+      "TABLE": {
+        "FLOW": "Flow",
+        "STATUS": "Status",
+        "STARTED": "Started",
+        "RUN_TIME": "Run time",
+        "ID": "ID"
+      }
+    },
+    "VARIABLES": {
+      "HELP": "Variables can be used to store and access data across flows. Reference them with the vars prefix (e.g. {example}). Variables are immutable and cannot be modified within your flows.",
+      "LOADING": "Loading variables...",
+      "EMPTY": "No variables yet.",
+      "NEW": "New variable",
+      "CREATE": "Create variable",
+      "EDIT": "Edit variable",
+      "SAVE": "Save",
+      "SAVED": "Variable saved",
+      "DELETE": "Delete",
+      "DELETED": "Variable deleted",
+      "DELETE_TITLE": "Delete the variable {key}?",
+      "DELETE_DESCRIPTION": "Flows that use this variable will get an empty value.",
+      "KEY_LABEL": "Key",
+      "KEY_PLACEHOLDER": "booking_link",
+      "KEY_INVALID": "Use letters, numbers and _ (no spaces or accents), starting with a letter or _.",
+      "VALUE_LABEL": "Value",
+      "VALUE_PLACEHOLDER": "https://...",
+      "TABLE": {
+        "KEY": "Key",
+        "VALUE": "Value",
+        "USAGE": "Usage"
+      }
+    }
+  }
+}

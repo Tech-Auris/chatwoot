@@ -19,7 +19,10 @@ import HomeSection from './components/HomeSection.vue';
 import { formatDuration, variation } from './homeFormatters';
 import { useHomeSections } from './useHomeSections';
 
-const REFRESH_EVERY = 60 * 1000;
+// Every open page recomputes the cards, so the refresh is slow and spread out:
+// attendants who opened the page together do not hit the database together.
+const REFRESH_EVERY = 5 * 60 * 1000;
+const REFRESH_JITTER = 30 * 1000;
 
 const { t } = useI18n();
 const currentUser = useMapGetter('getCurrentUser');
@@ -56,7 +59,7 @@ const daysAgo = days => {
 const unix = date => Math.floor(date.getTime() / 1000);
 
 // "Mês" is the last 30 days, so it always draws 4 or 5 full weeks. Read at
-// each fetch, so the minute refresh always ends at "now".
+// each fetch, so the periodic refresh always ends at "now".
 const currentRange = () => {
   const now = new Date();
   if (period.value === 'custom' && customFrom.value && customTo.value) {
@@ -98,16 +101,24 @@ const retrySection = name => loadSection(name, currentFilters());
 watch([period, customFrom, customTo, origem, inboxIds], () => reloadSections());
 
 let refreshTimer;
+const scheduleRefresh = () => {
+  refreshTimer = setTimeout(
+    () => {
+      if (!document.hidden) {
+        fetchSummary();
+        reloadSections({ silent: true });
+      }
+      scheduleRefresh();
+    },
+    REFRESH_EVERY + Math.random() * REFRESH_JITTER
+  );
+};
 onMounted(() => {
   fetchSummary();
   reloadSections();
-  refreshTimer = setInterval(() => {
-    if (document.hidden) return;
-    fetchSummary();
-    reloadSections({ silent: true });
-  }, REFRESH_EVERY);
+  scheduleRefresh();
 });
-onUnmounted(() => clearInterval(refreshTimer));
+onUnmounted(() => clearTimeout(refreshTimer));
 
 const firstName = computed(() => (currentUser.value?.name || '').split(' ')[0]);
 
@@ -169,8 +180,27 @@ const counterCards = computed(() => [
 
 const responseTime = computed(() => metrics.value.response_time);
 const responseDelta = computed(() =>
-  variation(responseTime.value.average, responseTime.value.previous)
+  variation(responseTime.value.p90, responseTime.value.previous)
 );
+const responseDetail = computed(() =>
+  [
+    t('HOME_OVERVIEW.METRICS.RESPONSE_TIME_SPLIT', {
+      ai: formatDuration(responseTime.value.ai_p90),
+      team: formatDuration(responseTime.value.team_p90),
+    }),
+    t('HOME_OVERVIEW.METRICS.RESPONSE_TIME_ANSWERED', {
+      count: responseTime.value.answered,
+    }),
+  ].join('\n')
+);
+
+const onResponseTimeDrill = () =>
+  cardDialog.value?.open({
+    metric: 'slowest_first_responses',
+    heading: t('HOME_OVERVIEW.DRILLDOWN.SLOWEST_TITLE'),
+    description: t('HOME_OVERVIEW.DRILLDOWN.SLOWEST_DESCRIPTION'),
+    count: 0,
+  });
 
 const aiShareDetail = computed(() => {
   const { share } = metrics.value.ai_conversations;
@@ -418,17 +448,14 @@ const lossSlices = computed(() =>
         >
           <StatCard
             class="h-full"
-            :title="t('HOME_OVERVIEW.METRICS.RESPONSE_TIME')"
-            :value="formatDuration(responseTime.average)"
+            :title="t('HOME_OVERVIEW.METRICS.RESPONSE_TIME_P90')"
+            :value="formatDuration(responseTime.p90)"
             :delta="responseDelta"
             :previous-label="formatDuration(responseTime.previous)"
             lower-is-better
-            :detail="
-              t('HOME_OVERVIEW.METRICS.RESPONSE_TIME_SPLIT', {
-                ai: formatDuration(responseTime.ai_average),
-                team: formatDuration(responseTime.team_average),
-              })
-            "
+            :detail="responseDetail"
+            :drillable="responseTime.answered > 0"
+            @drill="onResponseTimeDrill"
           />
         </HomeSection>
         <HomeSection

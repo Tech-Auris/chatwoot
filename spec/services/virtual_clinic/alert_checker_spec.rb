@@ -38,6 +38,17 @@ RSpec.describe VirtualClinic::AlertChecker do
     expect(agent.notifications).to be_empty
   end
 
+  it 'skips managers whose access profile takes the teammate away' do
+    manager = create(:user, account: account, role: :manager)
+    profile = create(:access_profile, account: account, base_role: :manager, permissions: { 'ai_team.secretary' => false })
+    account.account_users.find_by(user: manager).update!(access_profile: profile)
+
+    check
+
+    expect(manager.notifications).to be_empty
+    expect(admin.notifications.count).to eq(1)
+  end
+
   it 'does not repeat the same alert within 4 hours' do
     check
     travel 3.hours

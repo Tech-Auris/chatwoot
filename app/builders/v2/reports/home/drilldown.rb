@@ -4,6 +4,9 @@
 # up to the number on screen.
 class V2::Reports::Home::Drilldown
   PER_PAGE = 50
+  # The Tempo de primeira resposta card lists its longest waits instead.
+  SLOWEST_FIRST_RESPONSES = 'slowest_first_responses'.freeze
+  SLOWEST_LIMIT = 10
 
   class UnknownMetric < StandardError; end
 
@@ -16,6 +19,8 @@ class V2::Reports::Home::Drilldown
   end
 
   def build
+    return slowest_first_responses if metric == SLOWEST_FIRST_RESPONSES
+
     shown = latest_entries.slice((page - 1) * PER_PAGE, PER_PAGE) || []
     { rows: rows(shown), meta: { current_page: page, per_page: PER_PAGE, total_count: latest_entries.size } }
   end
@@ -23,6 +28,17 @@ class V2::Reports::Home::Drilldown
   private
 
   attr_reader :today, :metrics, :period, :metric, :page
+
+  def slowest_first_responses
+    slowest = metrics.first_responses.slowest(limit: SLOWEST_LIMIT)
+    conversations = Conversation.where(id: slowest.map(&:first)).includes(:contact, :inbox).index_by(&:id)
+    repliers = User.where(id: slowest.filter_map(&:last)).pluck(:id, :name).to_h
+    rows = slowest.map do |id, started_at, duration, responder, replier_id|
+      row(conversations[id], started_at, nil).merge(duration: duration, responder: responder,
+                                                    replier_name: responder == 'team' ? repliers[replier_id] : nil)
+    end
+    { rows: rows, meta: { current_page: 1, per_page: SLOWEST_LIMIT, total_count: rows.size } }
+  end
 
   def entries
     return today.entries(metric) if V2::Reports::Home::TodayBuilder::DRILLABLE.include?(metric)

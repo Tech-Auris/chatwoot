@@ -1,0 +1,21 @@
+tags:
+- Flows
+operationId: duplicate-flow
+summary: Duplicar fluxo
+description: Cria uma cópia em rascunho, sem caixas de entrada selecionadas. Só Administrador e Gerente, em contas com o Flow
+  builder ligado.
+security:
+- userApiKey: []
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/flow'
+  '401':
+    description: Token inválido ou papel sem permissão
+  '403':
+    description: Flow builder não está ligado na conta
+  '404':
+    description: Não encontrado

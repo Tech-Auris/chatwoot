@@ -20,10 +20,7 @@ const simulatorInbox = ref(null);
 const versionId = ref('');
 const simulatorVersionId = ref('');
 const selectedInboxIds = ref([]);
-const secret = ref(null);
-const showSecret = ref(false);
 const loading = ref(true);
-const message = ref(null);
 const error = ref(null);
 
 const csrfToken = () =>
@@ -41,7 +38,6 @@ const applyPayload = body => {
       ?.id || '';
   simulatorVersionId.value = body.simulator_version_id || '';
   selectedInboxIds.value = inboxes.value.filter(i => i.enabled).map(i => i.id);
-  secret.value = body.secret;
 };
 
 const request = async (url, method) => {
@@ -111,18 +107,6 @@ const clearAll = () => {
   selectedInboxIds.value = [];
 };
 
-const maskedSecret = computed(() => {
-  if (!secret.value) return 'Gerado ao salvar';
-  return showSecret.value ? secret.value : '•'.repeat(24);
-});
-
-const flash = text => {
-  message.value = text;
-  setTimeout(() => {
-    message.value = null;
-  }, 3000);
-};
-
 const load = async () => {
   loading.value = true;
   try {
@@ -131,30 +115,6 @@ const load = async () => {
     error.value = e.message;
   } finally {
     loading.value = false;
-  }
-};
-
-const regenerateSecret = async () => {
-  // eslint-disable-next-line no-alert
-  if (!window.confirm('Gerar um novo segredo? O anterior deixa de valer.'))
-    return;
-  error.value = null;
-  try {
-    const body = await request(props.componentData.regenerate_url, 'POST');
-    secret.value = body.secret;
-    showSecret.value = true;
-    flash('Novo segredo gerado');
-  } catch (e) {
-    error.value = e.message;
-  }
-};
-
-const copySecret = async () => {
-  try {
-    await navigator.clipboard.writeText(secret.value);
-    flash('Segredo copiado');
-  } catch (e) {
-    error.value = 'Não foi possível copiar o segredo';
   }
 };
 
@@ -341,57 +301,10 @@ onMounted(load);
             }}
           </p>
         </div>
-
-        <span class="text-sm text-n-slate-11 pt-2">Segredo</span>
-        <div class="flex flex-col gap-2">
-          <div class="flex flex-wrap items-center gap-3">
-            <code
-              class="px-2 py-1.5 rounded bg-n-slate-3 text-sm text-n-slate-12 font-mono break-all"
-            >
-              {{ maskedSecret }}
-            </code>
-            <template v-if="secret">
-              <span
-                role="button"
-                tabindex="0"
-                class="cursor-pointer text-sm text-woot-500"
-                @click="showSecret = !showSecret"
-                @keydown.enter="showSecret = !showSecret"
-              >
-                {{ showSecret ? 'Ocultar' : 'Mostrar' }}
-              </span>
-              <span
-                role="button"
-                tabindex="0"
-                class="cursor-pointer text-sm text-woot-500"
-                @click="copySecret"
-                @keydown.enter="copySecret"
-              >
-                Copiar
-              </span>
-              <span
-                role="button"
-                tabindex="0"
-                class="cursor-pointer text-sm text-woot-500"
-                @click="regenerateSecret"
-                @keydown.enter="regenerateSecret"
-              >
-                Gerar novo
-              </span>
-            </template>
-          </div>
-          <p class="text-xs text-n-slate-11">
-            Usado para assinar os envios (X-Chatwoot-Signature), igual ao
-            webhook em Integrações.
-          </p>
-        </div>
       </div>
 
-      <div v-if="message || error" class="flex items-center gap-4">
-        <span v-if="message" class="text-sm text-n-teal-11">
-          {{ message }}
-        </span>
-        <span v-if="error" class="text-sm text-n-ruby-11">{{ error }}</span>
+      <div v-if="error" class="flex items-center gap-4">
+        <span class="text-sm text-n-ruby-11">{{ error }}</span>
       </div>
     </template>
   </div>

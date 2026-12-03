@@ -155,6 +155,21 @@ RSpec.describe 'Profile API', type: :request do
         expect(json_response['ui_settings']['is_contact_sidebar_open']).to be(false)
       end
 
+      it 'keeps the saved ui settings a stale page leaves out' do
+        avatar = { 'body' => 'Body_32x32_01', 'eyes' => 'Eyes_32x32_01', 'outfit' => 'Outfit_01_32x32_01' }
+        agent.update!(ui_settings: { 'virtual_clinic_avatar' => avatar, 'font_size' => '14px' })
+        allow(Rails.logger).to receive(:warn)
+
+        put '/api/v1/profile',
+            params: { profile: { ui_settings: { font_size: '16px', locale: nil } } },
+            headers: agent.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(agent.reload.ui_settings).to eq('virtual_clinic_avatar' => avatar, 'font_size' => '16px', 'locale' => nil)
+        expect(Rails.logger).to have_received(:warn).with(/avatar left out user=#{agent.id} keys=font_size,locale/)
+      end
+
       it 'updates signature position in ui_settings' do
         put '/api/v1/profile',
             params: { profile: { ui_settings: { signature_position: 'bottom' } } },
@@ -203,7 +218,7 @@ RSpec.describe 'Profile API', type: :request do
       it 'populates the unconfirmed email' do
         new_email = Faker::Internet.email
         put '/api/v1/profile',
-            params: { profile: { email: new_email } },
+            params: { profile: { email: new_email, current_password: 'Test123!' } },
             headers: agent.create_new_auth_token,
             as: :json
 
@@ -211,6 +226,52 @@ RSpec.describe 'Profile API', type: :request do
         agent.reload
 
         expect(agent.unconfirmed_email).to eq(new_email)
+      end
+
+      it 'rejects the change when current password is missing' do
+        put '/api/v1/profile',
+            params: { profile: { email: Faker::Internet.email } },
+            headers: agent.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(agent.reload.unconfirmed_email).to be_nil
+      end
+
+      it 'rejects the change when current password is invalid' do
+        put '/api/v1/profile',
+            params: { profile: { email: Faker::Internet.email, name: 'new name', current_password: 'wrong' } },
+            headers: agent.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        agent.reload
+        expect(agent.unconfirmed_email).to be_nil
+        expect(agent.name).not_to eq('new name')
+      end
+
+      it 'rejects a change to an address that differs only by unicode case folding' do
+        user = create(:user, email: 'jess@example.com', password: 'Test123!', account: account, role: :agent)
+
+        put '/api/v1/profile',
+            params: { profile: { email: 'jeß@example.com' } },
+            headers: user.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(user.reload.unconfirmed_email).to be_nil
+      end
+
+      it 'does not require current password when the email is unchanged' do
+        put '/api/v1/profile',
+            params: { profile: { email: " #{agent.email.upcase} ", name: 'new name' } },
+            headers: agent.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        agent.reload
+        expect(agent.name).to eq('new name')
+        expect(agent.unconfirmed_email).to be_nil
       end
     end
   end

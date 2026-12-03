@@ -29,6 +29,7 @@ class SuperAdmin::Profile::MfaController < SuperAdmin::ApplicationController
 
   def destroy
     return redirect_with_alert(I18n.t('errors.mfa.not_enabled')) unless @mfa_service.mfa_enabled?
+    return redirect_with_alert(I18n.t('errors.mfa.required_for_role')) if Mfa::EnforcementService.new(user: current_super_admin).required?
     return redirect_with_alert(I18n.t('errors.mfa.invalid_credentials')) unless current_super_admin.valid_password?(params[:password])
     return redirect_with_alert(I18n.t('errors.mfa.invalid_code')) unless authenticate_otp(params[:otp_code])
 
