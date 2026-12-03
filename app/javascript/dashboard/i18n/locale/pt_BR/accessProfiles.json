@@ -12,14 +12,16 @@
       "AGENT": "Agente"
     },
     "LIST": {
-      "BASE": "Perfis base",
+      "BASE": "Perfis padrão",
       "CUSTOM": "Perfis personalizados",
       "EMPTY": "Nenhum perfil personalizado ainda.",
       "MEMBERS": "nenhum membro | 1 membro | {n} membros"
     },
     "EDITOR": {
-      "BASE_HINT": "Os perfis base são fixos: são o que vale para quem não tem perfil. Duplique um para criar um perfil novo.",
       "OWN_PROFILE": "Este é o seu próprio perfil de acesso, então você não pode alterá-lo.",
+      "DEFAULT_BADGE": "Padrão",
+      "DEFAULT_HINT": "Vale para todos os membros desta função sem um perfil personalizado. Pode ser editado, mas não excluído.",
+      "DEFAULT_MANAGER_ADMIN_ONLY": "Só administradores alteram o perfil padrão de gerente, porque é o acesso dos próprios gerentes.",
       "NEW_TITLE": "Novo perfil de acesso",
       "DUPLICATE": "Duplicar",
       "NAME": "Nome",
@@ -44,7 +46,8 @@
       "MODULES": "Menus visíveis",
       "CONVERSATIONS": "Conversas",
       "PATIENT_DATA": "Dados do paciente",
-      "CONTACTS": "Contatos"
+      "CONTACTS": "Contatos",
+      "AI_TEAM": "Equipe de IA"
     },
     "CAPABILITIES": {
       "MODULE_HOME": "Início",
@@ -64,7 +67,10 @@
       "CONTACTS_VIEW_PII": "Ver dados do paciente (nome completo, foto, telefone, e-mail e documentos)",
       "CONTACTS_EXPORT": "Exportar contatos",
       "CONTACTS_IMPORT": "Importar contatos",
-      "CONTACTS_DELETE": "Excluir contatos"
+      "CONTACTS_DELETE": "Excluir contatos",
+      "AI_TEAM_SECRETARY": "Conversar com a Secretária",
+      "AI_TEAM_MANAGER": "Conversar com a Gerente",
+      "AI_TEAM_MARKETING": "Conversar com o Marketing"
     }
   }
 }

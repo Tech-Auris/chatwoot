@@ -1,10 +1,13 @@
-# The flow editor's "Execuções" tab (list with status/date filters and one run's
-# detail with the graph it used), and "Parar fluxo" (from a conversation or
-# from that tab: the AI stays off, because whoever stopped it is taking over).
+# The "Execuções" tabs: the flow editor's (one flow) and the Fluxos screen's
+# (every flow of the account, optionally filtered by `flow_id`), with status
+# and date filters, one run's detail with the graph it used, and "Parar fluxo"
+# (from a conversation or from those tabs: the AI stays off, because whoever
+# stopped it is taking over).
 class Api::V1::Accounts::FlowExecutionsController < Api::V1::Accounts::BaseController
   PER_PAGE = 50
 
-  before_action :fetch_flow, only: %i[index show]
+  before_action :fetch_flow, only: :show
+  before_action :fetch_listed_flow, only: :index
 
   def index
     page = [params[:page].to_i, 1].max
@@ -33,8 +36,15 @@ class Api::V1::Accounts::FlowExecutionsController < Api::V1::Accounts::BaseContr
     authorize @flow, :show?
   end
 
+  def fetch_listed_flow
+    return fetch_flow if params[:flow_id].present?
+
+    authorize Flow, :index?
+  end
+
   def filtered
-    scope = @flow.executions.includes(:flow, :flow_version, :contact, :conversation)
+    scope = (@flow&.executions || FlowExecution.where(account_id: Current.account.id))
+            .includes(:flow, :flow_version, :contact, :conversation)
     scope = scope.where(status: params[:status]) if FlowExecution.statuses.key?(params[:status])
     scope.where(started_at: time_param(:started_from)..time_param(:started_to))
   end

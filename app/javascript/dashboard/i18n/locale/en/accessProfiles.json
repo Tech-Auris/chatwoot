@@ -12,14 +12,16 @@
       "AGENT": "Agent"
     },
     "LIST": {
-      "BASE": "Base profiles",
+      "BASE": "Default profiles",
       "CUSTOM": "Custom profiles",
       "EMPTY": "No custom profiles yet.",
       "MEMBERS": "no members | 1 member | {n} members"
     },
     "EDITOR": {
-      "BASE_HINT": "Base profiles are fixed: they are what members without a profile get. Duplicate one to create a new profile.",
       "OWN_PROFILE": "This is your own access profile, so you can't change it.",
+      "DEFAULT_BADGE": "Default",
+      "DEFAULT_HINT": "Applies to every member of this role without a custom profile. It can be edited but not deleted.",
+      "DEFAULT_MANAGER_ADMIN_ONLY": "Only administrators change the default manager profile, since it is the managers' own access.",
       "NEW_TITLE": "New access profile",
       "DUPLICATE": "Duplicate",
       "NAME": "Name",
@@ -44,7 +46,8 @@
       "MODULES": "Visible menus",
       "CONVERSATIONS": "Conversations",
       "PATIENT_DATA": "Patient data",
-      "CONTACTS": "Contacts"
+      "CONTACTS": "Contacts",
+      "AI_TEAM": "AI team"
     },
     "CAPABILITIES": {
       "MODULE_HOME": "Home",
@@ -64,7 +67,10 @@
       "CONTACTS_VIEW_PII": "See the patient's data (full name, photo, phone, e-mail and documents)",
       "CONTACTS_EXPORT": "Export contacts",
       "CONTACTS_IMPORT": "Import contacts",
-      "CONTACTS_DELETE": "Delete contacts"
+      "CONTACTS_DELETE": "Delete contacts",
+      "AI_TEAM_SECRETARY": "Talk to the Secretary",
+      "AI_TEAM_MANAGER": "Talk to the Manager",
+      "AI_TEAM_MARKETING": "Talk to Marketing"
     }
   }
 }

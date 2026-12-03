@@ -28,6 +28,17 @@ RSpec.describe 'Virtual clinic alerts API', type: :request do
     expect(account.virtual_clinic_alerts.open.pluck(:persona)).to eq(['manager'])
   end
 
+  it 'leaves out the teammates the access profile of the manager takes away' do
+    manager = create(:user, account: account, role: :manager)
+    profile = create(:access_profile, account: account, base_role: :manager, permissions: { 'ai_team.manager' => false })
+    account.account_users.find_by(user: manager).update!(access_profile: profile)
+
+    get url, headers: manager.create_new_auth_token, as: :json
+
+    expect(response.parsed_body['counts']).to eq('secretary' => 1, 'marketing' => 0)
+    expect(response.parsed_body['alerts'].pluck('persona')).to eq(['secretary'])
+  end
+
   it 'is only for administrators and managers' do
     get url, headers: agent.create_new_auth_token, as: :json
 

@@ -89,11 +89,16 @@ const tabs = computed(() => [
   { key: 'editor', label: t('FLOW_EDITOR.TABS.EDITOR') },
   { key: EXECUTIONS_TAB, label: t('FLOW_EDITOR.TABS.EXECUTIONS') },
 ]);
+// Opened from the Fluxos screen's "Execuções" tab: that run comes selected.
+const initialExecutionId = computed(() =>
+  route.query?.execution ? Number(route.query.execution) : null
+);
 const switchTab = ({ key }) => {
   router.replace({
     query: {
       ...route.query,
       tab: key === EXECUTIONS_TAB ? EXECUTIONS_TAB : undefined,
+      execution: undefined,
     },
   });
 };
@@ -743,6 +748,7 @@ onMounted(async () => {
   store.dispatch('teams/get');
   store.dispatch('agents/get');
   store.dispatch('flows/get');
+  store.dispatch('flows/getVariables');
   try {
     await editor.load(flowId.value);
     nameDraft.value = flow.value.name;
@@ -916,7 +922,11 @@ onBeforeUnmount(() => {
       </div>
     </header>
 
-    <FlowExecutions v-if="showExecutions" :flow-id="flow.id" />
+    <FlowExecutions
+      v-if="showExecutions"
+      :flow-id="flow.id"
+      :initial-execution-id="initialExecutionId"
+    />
     <div v-show="!showExecutions" class="flex flex-1 min-h-0">
       <div
         ref="canvasRef"

@@ -20,6 +20,7 @@ const emit = defineEmits(['insert']);
 
 const { t } = useI18n();
 const attributes = useMapGetter('attributes/getAttributes');
+const accountVariables = useMapGetter('flows/getVariables');
 const isOpen = ref(false);
 
 const CONTACT_VARIABLES = [
@@ -97,6 +98,15 @@ const menuSections = computed(() => {
     {
       title: t('FLOW_BLOCKS.VARIABLES.SECTIONS.APPOINTMENT'),
       items: fixedItems(APPOINTMENT_VARIABLES),
+    },
+    // The account's "Variáveis" (Fluxos screen), read-only in the flows.
+    {
+      title: t('FLOW_BLOCKS.VARIABLES.SECTIONS.ACCOUNT_VARIABLES'),
+      items: (accountVariables.value || []).map(variable => ({
+        label: variable.key,
+        value: token(`vars.${variable.key}`),
+        action: 'insert',
+      })),
     },
   ];
   // A webhook start carries its own `data`; the key is the sender's, so the token is a template.

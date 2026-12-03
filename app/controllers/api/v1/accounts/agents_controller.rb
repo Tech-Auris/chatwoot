@@ -90,6 +90,7 @@ class Api::V1::Accounts::AgentsController < Api::V1::Accounts::BaseController
 
   # An access profile goes only to an agent or manager of the profile's base role, never to the
   # member making the request (nobody changes their own access), an administrator or the AI user.
+  # A default profile is never assigned: a member without a profile already follows it.
   def ensure_assignable_access_profile
     return unless params[:agent]&.key?(:access_profile_id)
     return render(json: { error: I18n.t('errors.access_profiles.own_profile') }, status: :forbidden) if @agent && @agent.id == current_user.id
@@ -102,7 +103,7 @@ class Api::V1::Accounts::AgentsController < Api::V1::Accounts::BaseController
   end
 
   def assignable_profile?(profile)
-    return false if profile.nil? || (@agent.present? && @agent.id == Conversation.ai_user_id)
+    return false if profile.nil? || profile.default? || (@agent.present? && @agent.id == Conversation.ai_user_id)
 
     profile.base_role == target_role
   end

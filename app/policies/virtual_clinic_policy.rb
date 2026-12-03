@@ -1,13 +1,17 @@
 # Clínica virtual: the page is released per account (`virtual_clinic_enabled`)
-# and open to every role, since the internal chat lives in it. Everyone sees
-# the AI team on the map; the numbers of the restricted teammates (the
-# manager), their alerts, the editor and talking to the team are for
-# administrators and managers. Talking (each teammate's "Assistente") also
-# needs the AI assistant (MCP) on plus the clinic's own OpenAI key: one key
-# for the whole AI team, never one per persona. Whether Clara is serving
-# patients (her "Atendimento") is a different thing (the n8n secretary, our
-# key; see VirtualClinic::StatusBuilder).
+# and open to every role, since the internal chat lives in it. Who talks to
+# each AI teammate is a capability of the access profile (`ai_team.<persona>`
+# in FeatureAccess: managers yes, agents no, unless their profile says
+# otherwise; administrators always). Without it the teammate is hidden, except
+# Clara (the secretary), who stays on the map for everyone since she shows how
+# the patients are being served. The editor and the team's settings are for
+# administrators and managers. Talking also needs the AI assistant (MCP) on
+# plus the clinic's own OpenAI key: one key for the whole AI team, never one
+# per persona. Whether Clara is serving patients (her "Atendimento") is a
+# different thing (the n8n secretary, our key; see VirtualClinic::StatusBuilder).
 class VirtualClinicPolicy < ApplicationPolicy
+  ALWAYS_VISIBLE = %w[secretary].freeze
+
   def show?
     account.virtual_clinic_enabled?
   end
@@ -16,13 +20,22 @@ class VirtualClinicPolicy < ApplicationPolicy
     show?
   end
 
-  # Talking to the team, its alerts and the numbers of restricted teammates.
+  # The team's settings, its alerts and summaries (each one also needs access to the persona).
   def ai_team_manager?
     show? && (account_user.administrator? || account_user.manager?)
   end
 
-  def ai_chat?
-    ai_team_manager? && missing_requirement.nil?
+  # Whether the access profile lets this member talk to the persona.
+  def access?(persona)
+    show? && FeatureAccess.new(account).allows?(account_user, "ai_team.#{persona}")
+  end
+
+  def chat_with?(persona)
+    access?(persona) && missing_requirement.nil?
+  end
+
+  def sees?(persona)
+    show? && (ALWAYS_VISIBLE.include?(persona.to_s) || access?(persona))
   end
 
   def update_settings?

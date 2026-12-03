@@ -86,6 +86,22 @@ describe('FlowExecutions', () => {
     wrapper.unmount();
   });
 
+  it('selects the run opened from the Fluxos screen, even off the first page', async () => {
+    FlowsAPI.getExecutions.mockResolvedValue(page([row(2), row(1)]));
+    const wrapper = mount(FlowExecutions, {
+      props: { flowId: 7, initialExecutionId: 99 },
+      global: {
+        plugins: [createStore({})],
+        stubs: { ExecutionDetail: ExecutionDetailStub },
+      },
+    });
+    await flushPromises();
+
+    expect(FlowsAPI.getExecution).toHaveBeenCalledWith(7, 99);
+    expect(wrapper.find('[data-test="detail"]').text()).toBe('99');
+    wrapper.unmount();
+  });
+
   it('reloads with the filters and selects the first match', async () => {
     FlowsAPI.getExecutions.mockResolvedValueOnce(page([row(2), row(1)]));
     const wrapper = mountList();

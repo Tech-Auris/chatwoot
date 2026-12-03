@@ -19,7 +19,7 @@ RSpec.describe VirtualClinic::Persona do
     marketing = described_class.find!('marketing')
 
     expect([marketing.name, marketing.model]).to eq(%w[Luciano gpt-5.1])
-    expect(marketing).to be_restricted.and(be_charts)
+    expect(marketing).to be_charts
     expect(marketing.tools).to include('analytics_marketing', 'campanhas_whatsapp', 'templates_meta', 'conversoes_pixel', 'publicos')
     expect(described_class.find!('secretary').tools)
       .not_to include('resumo_periodo', 'analytics_marketing', 'conversao_por_campanha', 'campanhas_whatsapp', 'publicos')

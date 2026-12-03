@@ -11,10 +11,13 @@ const modelValue = defineModel({ type: [Number, String], default: '' });
 
 const accessProfiles = useMapGetter('accessProfiles/getAccessProfiles');
 
-// Administrators never get a profile, and a profile only goes to its base role.
+// Administrators never get a profile, and a profile only goes to its base role. The default
+// profile of the role is the empty choice ("role default"), never assigned by itself.
 const isAvailable = computed(() => ['agent', 'manager'].includes(props.role));
 const roleProfiles = computed(() =>
-  accessProfiles.value.filter(profile => profile.base_role === props.role)
+  accessProfiles.value.filter(
+    profile => profile.base_role === props.role && !profile.default
+  )
 );
 </script>
 

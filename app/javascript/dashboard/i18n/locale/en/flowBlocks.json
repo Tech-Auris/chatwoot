@@ -28,7 +28,8 @@
         "APPOINTMENT": "Appointment",
         "ANSWERS": "Answers in this flow",
         "WEBHOOK": "Webhook data",
-        "FUNCTIONS": "Functions (dates, hashing)"
+        "FUNCTIONS": "Functions (dates, hashing)",
+        "ACCOUNT_VARIABLES": "Account variables"
       },
       "CONTACT_NAME": "Name",
       "CONTACT_FIRST_NAME": "First name",

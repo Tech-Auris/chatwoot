@@ -18,7 +18,7 @@
 #   the editor does not offer the capability.
 class FeatureAccess
   BASE_ROLES = %w[agent manager].freeze
-  GROUPS = %i[modules conversations patient_data contacts].freeze
+  GROUPS = %i[modules conversations patient_data contacts ai_team].freeze
 
   BOTH = %i[agent manager].freeze
 
@@ -64,7 +64,16 @@ class FeatureAccess
       group: :contacts, agent_default: false, manager_default: true, grantable_to: BOTH, requires: %w[contacts.view_pii]
     },
     'contacts.import' => { group: :contacts, agent_default: false, manager_default: true, grantable_to: BOTH },
-    'contacts.delete' => { group: :contacts, agent_default: false, manager_default: true, grantable_to: BOTH }
+    'contacts.delete' => { group: :contacts, agent_default: false, manager_default: true, grantable_to: BOTH },
+
+    # Equipe de IA (Clínica virtual): talking to each AI teammate. Without it, the teammate is hidden,
+    # except Clara, who stays on the map for everyone (see VirtualClinicPolicy#sees?).
+    **%w[secretary manager marketing].to_h do |persona|
+      ["ai_team.#{persona}", {
+        group: :ai_team, agent_default: false, manager_default: true, grantable_to: BOTH,
+        requires: %w[module.virtual_clinic], available: ->(account) { account.virtual_clinic_enabled }
+      }]
+    end
   }.freeze
 
   attr_reader :account
@@ -126,16 +135,22 @@ class FeatureAccess
 
   private
 
+  def default_profile(role)
+    @default_profiles ||= account.access_profiles.defaults.index_by(&:base_role)
+    @default_profiles[role]
+  end
+
   def unrestricted?(account_user)
     account_user.administrator? || account_user.user_id == Conversation.ai_user_id
   end
 
-  # The member's own answer, before `requires`: the profile's choice when it has one for this
-  # capability and the capability is within the role ceiling, else the role default.
+  # The member's own answer, before `requires`: the choice of their profile (or, without one, of
+  # their role's default profile) when it has one for this capability and the capability is within
+  # the role ceiling, else the role default.
   def agent_allows?(account_user, capability, _config)
     role = account_user.role
     default = default_for(role, capability)
-    profile = account_user.access_profile
+    profile = account_user.access_profile || default_profile(role)
     return default unless profile && profile.base_role == role && grantable?(role, capability)
 
     profile.permissions.fetch(capability, default)

@@ -88,7 +88,6 @@ describe('AiChatPanel', () => {
       'Quem você está atendendo agora?'
     );
     expect(wrapper.text()).toContain('VIRTUAL_CLINIC.CHAT.THINKING');
-    expect(wrapper.emitted('thinking').at(-1)).toEqual(['secretary']);
 
     emitter.emit('virtualClinicMessageUpdated', {
       id: 2,

@@ -23,6 +23,8 @@ import ExecutionDetail from './ExecutionDetail.vue';
 // left, the selected one (graph it used + event log) on the right.
 const props = defineProps({
   flowId: { type: [Number, String], required: true },
+  // A run picked on the Fluxos screen; selected on the first load, even if it is not on the first page.
+  initialExecutionId: { type: Number, default: null },
 });
 
 const REFRESH_INTERVAL = 10000;
@@ -71,6 +73,8 @@ const select = id => {
   if (id) fetchDetail(id);
 };
 
+let initialPending = Boolean(props.initialExecutionId);
+
 const load = async () => {
   listRequest += 1;
   const request = listRequest;
@@ -81,7 +85,9 @@ const load = async () => {
     executions.value = data.payload;
     page.value = 1;
     hasMore.value = data.meta.has_more;
-    select(data.payload[0]?.id || null);
+    const initialId = initialPending ? props.initialExecutionId : null;
+    initialPending = false;
+    select(initialId || data.payload[0]?.id || null);
   } catch {
     useAlert(t('FLOW_EDITOR.EXECUTIONS.LOAD_ERROR'));
   } finally {

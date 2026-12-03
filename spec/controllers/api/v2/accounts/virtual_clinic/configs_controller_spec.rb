@@ -34,13 +34,26 @@ RSpec.describe 'Virtual clinic config API', type: :request do
     expect(response.parsed_body['ai_team']).to include('visible' => true, 'chat_enabled' => true, 'chat_missing' => nil)
   end
 
-  it 'shows the AI team to agents, without talking to it or managing it' do
+  it 'shows agents only Clara, without talking to her or managing the team' do
     get url, headers: agent.create_new_auth_token, as: :json
 
     expect(response.parsed_body['ai_team']).to include('visible' => true, 'chat_enabled' => false, 'chat_missing' => nil,
                                                        'manages_team' => false, 'can_edit_layout' => false)
-    restricted = response.parsed_body.dig('ai_team', 'members').to_h { |member| member.values_at('persona', 'restricted') }
-    expect(restricted).to eq('secretary' => false, 'manager' => true, 'marketing' => true)
+    members = response.parsed_body.dig('ai_team', 'members').map { |member| member.values_at('persona', 'chat_access', 'chat_enabled') }
+    expect(members).to eq([['secretary', false, false]])
+  end
+
+  it 'shows agents the teammates their access profile lets them talk to' do
+    allow(Integrations::Openai::KeyValidator).to receive(:valid?).and_return(true)
+    create(:integrations_hook, :openai, account: account)
+    profile = create(:access_profile, account: account, permissions: { 'ai_team.secretary' => true, 'ai_team.manager' => true })
+    account.account_users.find_by(user: agent).update!(access_profile: profile)
+
+    get url, headers: agent.create_new_auth_token, as: :json
+
+    members = response.parsed_body.dig('ai_team', 'members').map { |member| member.values_at('persona', 'chat_access', 'chat_enabled') }
+    expect(members).to eq([['secretary', true, true], ['manager', true, true]])
+    expect(response.parsed_body['ai_team']).to include('chat_enabled' => true)
   end
 
   it 'lists the decoration packs in season' do

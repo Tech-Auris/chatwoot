@@ -9,16 +9,20 @@ RSpec.describe 'Access profiles API', type: :request do
   let(:agent) { create(:user, account: account, role: :agent) }
   let(:base_path) { "/api/v1/accounts/#{account.id}/access_profiles" }
   let(:profile) { create(:access_profile, account: account, name: 'Recepção restrita', permissions: { 'contacts.view_pii' => false }) }
+  let(:default_agent_profile) { account.access_profiles.defaults.find_by(base_role: :agent) }
+  let(:default_manager_profile) { account.access_profiles.defaults.find_by(base_role: :manager) }
 
   describe 'GET /access_profiles' do
-    it 'lists the profiles of the account with their member count' do
+    it 'lists the default profiles first, then the others, with their member count' do
       account.account_users.find_by(user: agent).update!(access_profile: profile)
+      create(:user, account: account, role: :agent)
       create(:access_profile)
 
       get base_path, headers: manager.create_new_auth_token, as: :json
 
       expect(response).to have_http_status(:success)
-      expect(response.parsed_body['payload'].pluck('name', 'members_count')).to eq([['Recepção restrita', 1]])
+      expect(response.parsed_body['payload'].pluck('name', 'default', 'members_count'))
+        .to eq([['Gerente', true, 1], ['Atendente', true, 1], ['Recepção restrita', false, 1]])
     end
 
     it 'refuses agents' do
@@ -35,7 +39,7 @@ RSpec.describe 'Access profiles API', type: :request do
       export = response.parsed_body['payload'].find { |item| item['key'] == 'contacts.export' }
       expect(export).to include('group' => 'contacts', 'requires' => ['contacts.view_pii'],
                                 'defaults' => { 'agent' => false, 'manager' => true }, 'grantable_to' => %w[agent manager])
-      expect(response.parsed_body['groups']).to eq(%w[modules conversations patient_data contacts])
+      expect(response.parsed_body['groups']).to eq(%w[modules conversations patient_data contacts ai_team])
     end
   end
 
@@ -107,6 +111,33 @@ RSpec.describe 'Access profiles API', type: :request do
       expect(response).to have_http_status(:unauthorized)
     end
 
+    it 'lets a manager edit the default agent profile and tells the members without a profile' do
+      expect do
+        patch "#{base_path}/#{default_agent_profile.id}", params: { access_profile: { permissions: { 'contacts.export' => true } } },
+                                                          headers: manager.create_new_auth_token, as: :json
+      end.to have_enqueued_job(ActionCableBroadcastJob).with([agent.pubsub_token], 'feature_access.changed', { account_id: account.id })
+
+      expect(response).to have_http_status(:success)
+      expect(default_agent_profile.reload.permissions).to eq('contacts.export' => true)
+    end
+
+    it 'lets only administrators edit the default manager profile' do
+      params = { access_profile: { permissions: { 'contacts.delete' => false } } }
+
+      patch "#{base_path}/#{default_manager_profile.id}", params: params, headers: manager.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:unauthorized)
+
+      patch "#{base_path}/#{default_manager_profile.id}", params: params, headers: admin.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:success)
+    end
+
+    it 'refuses a new base role for a default profile' do
+      patch "#{base_path}/#{default_agent_profile.id}", params: { access_profile: { base_role: 'manager' } },
+                                                        headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+
     it 'does not reach a profile of another account' do
       other = create(:access_profile)
 
@@ -126,6 +157,13 @@ RSpec.describe 'Access profiles API', type: :request do
       expect(response).to have_http_status(:success)
       expect(membership.reload.access_profile_id).to be_nil
       expect(ActivityLog.where(auditable_type: 'AccessProfile', action: 'destroy').count).to eq(1)
+    end
+
+    it 'never deletes a default profile' do
+      delete "#{base_path}/#{default_agent_profile.id}", headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(default_agent_profile.reload).to be_present
     end
 
     it 'refuses a manager deleting the profile she holds' do

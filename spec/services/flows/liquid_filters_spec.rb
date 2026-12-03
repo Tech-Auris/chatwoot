@@ -29,4 +29,12 @@ RSpec.describe Flows::LiquidFilters do
     expect(render('{{ contact.phone_number | digits | sha256 }}')).to eq(Digest::SHA256.hexdigest('5511988887777'))
     expect(render(%q({"nota": {{ 'Disse "oi"' | json }}}))).to eq('{"nota": "Disse \\"oi\\""}')
   end
+
+  it 'reads the account variables as vars, never another account ones' do
+    account.flow_variables.create!(key: 'link_agenda', value: 'https://agenda.exemplo')
+    create(:account).flow_variables.create!(key: 'segredo', value: 'outra conta')
+
+    expect(render('Agende em {{ vars.link_agenda }}')).to eq('Agende em https://agenda.exemplo')
+    expect(render('[{{ vars.segredo }}]')).to eq('[]')
+  end
 end
