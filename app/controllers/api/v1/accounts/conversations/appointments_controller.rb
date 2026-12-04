@@ -4,7 +4,7 @@
 # the funnel move takes.
 class Api::V1::Accounts::Conversations::AppointmentsController < Api::V1::Accounts::Conversations::BaseController
   REFERENCE_KEYS = [:id, :name].freeze
-  APPOINTMENT_KEYS = [:id, :source_id, :external_id, :scheduled_for, :status, :expected_amount,
+  APPOINTMENT_KEYS = [:id, :source_id, :external_id, :previous_external_id, :scheduled_for, :status, :expected_amount,
                       { professional: REFERENCE_KEYS, procedure: REFERENCE_KEYS }].freeze
   ATTENDANCE_KEYS = [:id, :source_id, :external_id, :attended_at, :realized_amount, { procedures: [:id, :name, :amount_paid] }].freeze
 
