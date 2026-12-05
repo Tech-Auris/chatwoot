@@ -14,6 +14,8 @@ import ComboBox from 'dashboard/components-next/combobox/ComboBox.vue';
 import CompanySelector from 'dashboard/components-next/Companies/CompanySelector.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import PhoneNumberInput from 'dashboard/components-next/phonenumberinput/PhoneNumberInput.vue';
+import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
+import { formatCpf, isValidCpf } from 'shared/helpers/patientHelper';
 
 const props = defineProps({
   contactData: {
@@ -75,6 +77,11 @@ const defaultState = {
   lastName: '',
   phoneNumber: '',
   languageId: null,
+  cpf: '',
+  birthDate: '',
+  healthInsurance: '',
+  erpPatientId: '',
+  patientNotes: '',
   additionalAttributes: {
     description: '',
     companyName: '',
@@ -95,8 +102,10 @@ const defaultState = {
 
 const state = reactive({ ...defaultState });
 
+const validCpf = value => !value || isValidCpf(value);
+
 const validationRules = canViewPii
-  ? { firstName: { required }, email: { email } }
+  ? { firstName: { required }, email: { email }, cpf: { validCpf } }
   : {};
 
 const v$ = useVuelidate(validationRules, state);
@@ -132,6 +141,11 @@ const prepareStateBasedOnProps = () => {
     phoneNumber,
     languageId = null,
     companyId = '',
+    cpf,
+    birthDate,
+    healthInsurance,
+    erpPatientId,
+    patientNotes,
     additionalAttributes = {},
   } = props.contactData || {};
   const { firstName, lastName } = splitName(name || '');
@@ -157,6 +171,11 @@ const prepareStateBasedOnProps = () => {
     email: emailAddress,
     phoneNumber,
     languageId,
+    cpf: formatCpf(cpf),
+    birthDate: birthDate || '',
+    healthInsurance: healthInsurance || '',
+    erpPatientId: erpPatientId || '',
+    patientNotes: patientNotes || '',
     additionalAttributes: {
       description,
       companyName,
@@ -265,6 +284,46 @@ const getFormBinding = key => {
     },
   });
 };
+
+// Fields of the "Patient data" block, kept as typed (the CPF formatted while typing).
+const PATIENT_FIELDS = [
+  { key: 'CPF', field: 'cpf' },
+  { key: 'BIRTH_DATE', field: 'birthDate', type: 'date' },
+  { key: 'HEALTH_INSURANCE', field: 'healthInsurance' },
+  { key: 'ERP_PATIENT_ID', field: 'erpPatientId' },
+];
+
+const patientForm = computed(() =>
+  PATIENT_FIELDS.map(item => ({
+    ...item,
+    placeholder: t(
+      `CONTACTS_LAYOUT.CARD.PATIENT_DATA.FORM.${item.key}.PLACEHOLDER`
+    ),
+  }))
+);
+
+const getPatientBinding = field =>
+  computed({
+    get: () => state[field] || '',
+    set: async value => {
+      state[field] = field === 'cpf' ? formatCpf(value) : value;
+      if (field === 'cpf') v$.value.cpf.$touch();
+      await emitContactUpdate();
+    },
+  });
+
+const cpfError = computed(() =>
+  canViewPii && v$.value.cpf?.$error
+    ? t('CONTACTS_LAYOUT.CARD.PATIENT_DATA.FORM.CPF.INVALID')
+    : ''
+);
+
+const inputClass = computed(
+  () =>
+    `h-8 !pt-1 !pb-1 ${
+      !props.isDetailsView ? '[&:not(.error,.focus)]:!outline-transparent' : ''
+    }`
+);
 
 const getMessageType = key => {
   return isValidationField(key) && v$.value[getValidationKey(key)]?.$error
@@ -377,6 +436,35 @@ defineExpose({
             "
           />
         </template>
+      </div>
+    </div>
+    <div v-if="canViewPii" class="flex flex-col items-start gap-2">
+      <span class="py-1 text-sm font-medium text-n-slate-12">
+        {{ t('CONTACTS_LAYOUT.CARD.PATIENT_DATA.TITLE') }}
+      </span>
+      <div class="grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
+        <Input
+          v-for="item in patientForm"
+          :key="item.key"
+          v-model="getPatientBinding(item.field).value"
+          :type="item.type || 'text'"
+          :placeholder="item.placeholder"
+          :message="item.field === 'cpf' ? cpfError : ''"
+          :message-type="item.field === 'cpf' && cpfError ? 'error' : 'info'"
+          :custom-input-class="inputClass"
+          class="w-full"
+        />
+        <TextArea
+          v-model="getPatientBinding('patientNotes').value"
+          :placeholder="
+            t(
+              'CONTACTS_LAYOUT.CARD.PATIENT_DATA.FORM.PATIENT_NOTES.PLACEHOLDER'
+            )
+          "
+          :max-length="5000"
+          auto-height
+          class="w-full sm:col-span-2"
+        />
       </div>
     </div>
     <div class="flex flex-col items-start gap-2">

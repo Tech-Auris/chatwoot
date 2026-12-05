@@ -71,6 +71,7 @@ class Contact < ApplicationRecord # rubocop:disable Metrics/ClassLength
   validates :phone_number,
             allow_blank: true, uniqueness: { scope: [:account_id] },
             format: { with: /\+[1-9]\d{1,14}\z/, message: I18n.t('errors.contacts.phone_number.invalid') }
+  validate :cpf_checksum
 
   belongs_to :account
   belongs_to :language, optional: true
@@ -192,7 +193,7 @@ class Contact < ApplicationRecord # rubocop:disable Metrics/ClassLength
       blocked: blocked,
       ai_disabled: ai_disabled,
       type: 'contact'
-    }
+    }.merge(patient_data)
     data[:company_id] = company_id if account.feature_enabled?('companies')
     data
   end
@@ -216,7 +217,13 @@ class Contact < ApplicationRecord # rubocop:disable Metrics/ClassLength
       marketing_opt_out_at: marketing_opt_out_at&.to_i,
       marketing_opt_out_source: marketing_opt_out_source,
       ai_disabled: ai_disabled
-    }
+    }.merge(patient_data)
+  end
+
+  # The patient's record the AI reads (Secretária, n8n) and the clinic corrects.
+  def patient_data
+    { cpf: cpf, birth_date: birth_date&.iso8601, health_insurance: health_insurance, erp_patient_id: erp_patient_id,
+      patient_notes: patient_notes }
   end
 
   def self.resolved_contacts(use_crm_v2: false)
@@ -257,6 +264,11 @@ class Contact < ApplicationRecord # rubocop:disable Metrics/ClassLength
   def prepare_contact_attributes
     prepare_email_attribute
     prepare_jsonb_attributes
+    self.cpf = cpf.to_s.gsub(/\D/, '').presence
+  end
+
+  def cpf_checksum
+    errors.add(:cpf, I18n.t('errors.contacts.cpf.invalid')) if cpf.present? && !BrDocumentChecksum.valid_cpf?(cpf)
   end
 
   def prepare_email_attribute

@@ -10,6 +10,12 @@ module Contacts::PiiSearch
      { search: "%#{query}%", email: query.downcase, phones: phones(query) }]
   end
 
+  # The whole CPF, typed with or without the punctuation, for every member.
+  def self.cpf(query)
+    digits = query.to_s.gsub(/\D/, '')
+    digits.length == 11 && !query.to_s.match?(/[[:alpha:]@]/) ? digits : nil
+  end
+
   def self.phones(query)
     digits = query.gsub(/\D/, '')
     return [''] if digits.length < MIN_PHONE_DIGITS || query.match?(/[[:alpha:]@]/)

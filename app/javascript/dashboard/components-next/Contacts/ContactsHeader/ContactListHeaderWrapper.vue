@@ -107,6 +107,8 @@ const onCreate = async contact => {
         useAlert(t(`${i18nPrefix}.EMAIL_ADDRESS_DUPLICATE`));
       } else if (error.data.includes('phone_number')) {
         useAlert(t(`${i18nPrefix}.PHONE_NUMBER_DUPLICATE`));
+      } else if (error.data.includes('cpf')) {
+        useAlert(t('CONTACTS_LAYOUT.CARD.PATIENT_DATA.FORM.CPF.INVALID'));
       }
     } else if (error instanceof ExceptionWithMessage) {
       useAlert(error.data);

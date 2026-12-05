@@ -16703,6 +16703,41 @@
                   ],
                   "description": "Denormalized language code (e.g. `pt-br`) derived from the contact's language. Read-only — set via `language_id`."
                 },
+                "cpf": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The patient's CPF, digits only."
+                },
+                "birth_date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The patient's birth date (`yyyy-mm-dd`)."
+                },
+                "health_insurance": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The patient's health insurance."
+                },
+                "erp_patient_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The patient's id in the clinic's ERP."
+                },
+                "patient_notes": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Notes about the patient collected by the AI."
+                },
                 "custom_attributes": {
                   "type": "object",
                   "description": "The custom attributes of the contact",
@@ -20669,6 +20704,37 @@
             "description": "ID of the language the contact prefers. List the available languages via `GET /api/v1/languages`.",
             "example": 3
           },
+          "cpf": {
+            "type": "string",
+            "nullable": true,
+            "description": "The patient's CPF. Punctuation is dropped; a CPF with wrong check digits returns 422.",
+            "example": "529.982.247-25"
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "The patient's birth date (`yyyy-mm-dd`).",
+            "example": "1990-03-01"
+          },
+          "health_insurance": {
+            "type": "string",
+            "nullable": true,
+            "description": "The patient's health insurance (free text).",
+            "example": "Unimed"
+          },
+          "erp_patient_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "The patient's id in the clinic's ERP.",
+            "example": "12345"
+          },
+          "patient_notes": {
+            "type": "string",
+            "nullable": true,
+            "description": "Notes about the patient collected by the AI.",
+            "example": "Prefers morning appointments"
+          },
           "additional_attributes": {
             "type": "object",
             "description": "An object where you can store additional attributes for contact. example {\"type\":\"customer\", \"age\":30}",
@@ -20727,6 +20793,37 @@
             "nullable": true,
             "description": "ID of the language the contact prefers. List the available languages via `GET /api/v1/languages`. Pass `null` to clear.",
             "example": 3
+          },
+          "cpf": {
+            "type": "string",
+            "nullable": true,
+            "description": "The patient's CPF. Punctuation is dropped; a CPF with wrong check digits returns 422.",
+            "example": "529.982.247-25"
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "The patient's birth date (`yyyy-mm-dd`).",
+            "example": "1990-03-01"
+          },
+          "health_insurance": {
+            "type": "string",
+            "nullable": true,
+            "description": "The patient's health insurance (free text).",
+            "example": "Unimed"
+          },
+          "erp_patient_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "The patient's id in the clinic's ERP.",
+            "example": "12345"
+          },
+          "patient_notes": {
+            "type": "string",
+            "nullable": true,
+            "description": "Notes about the patient collected by the AI.",
+            "example": "Prefers morning appointments"
           },
           "additional_attributes": {
             "type": "object",
@@ -22982,6 +23079,41 @@
             ],
             "description": "Denormalized language code (e.g. `pt-br`) derived from the contact's language. Read-only — set via `language_id`.",
             "example": "es-es"
+          },
+          "cpf": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The patient's CPF, digits only."
+          },
+          "birth_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The patient's birth date (`yyyy-mm-dd`)."
+          },
+          "health_insurance": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The patient's health insurance."
+          },
+          "erp_patient_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The patient's id in the clinic's ERP."
+          },
+          "patient_notes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Notes about the patient collected by the AI."
           },
           "type": {
             "type": "string",

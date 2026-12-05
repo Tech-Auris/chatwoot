@@ -17,6 +17,9 @@ const PII_FIELDS = [
   'identifier',
   'avatar',
   'avatar_url',
+  'cpf',
+  'birth_date',
+  'patient_notes',
 ];
 // Marker the server puts in place of a sensitive custom attribute (Contacts::PiiMasker).
 const HIDDEN_VALUE = '•••••';

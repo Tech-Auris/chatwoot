@@ -82,7 +82,11 @@ const updateContact = async () => {
     );
     useAlert(t('CONTACTS_LAYOUT.CARD.EDIT_DETAILS_FORM.SUCCESS_MESSAGE'));
   } catch (error) {
-    useAlert(t('CONTACTS_LAYOUT.CARD.EDIT_DETAILS_FORM.ERROR_MESSAGE'));
+    useAlert(
+      error.data?.includes?.('cpf')
+        ? t('CONTACTS_LAYOUT.CARD.PATIENT_DATA.FORM.CPF.INVALID')
+        : t('CONTACTS_LAYOUT.CARD.EDIT_DETAILS_FORM.ERROR_MESSAGE')
+    );
   }
 };
 

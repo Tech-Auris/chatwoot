@@ -42,6 +42,8 @@ pt_BR:
         ai_model_label: 'Modelo de IA'
         erp_source: 'ERP'
         erp_source_id: 'ERP'
+      contact:
+        cpf: 'CPF'
     # Administrate uses `model.model_name.human(count: …)` to render both
     # the super-admin sidebar label (plural / `other`) and the "New …"
     # button label (singular / `one`). Choose forms that read naturally
@@ -182,6 +184,8 @@ pt_BR:
         invalid: E-mail inválido
       phone_number:
         invalid: deve estar no formato e164
+      cpf:
+        invalid: 'inválido (confira os dígitos)'
     companies:
       domain:
         invalid: deve ser um nome de domínio válido

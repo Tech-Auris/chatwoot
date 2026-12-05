@@ -403,6 +403,17 @@ RSpec.describe 'Contacts API', type: :request do
         expect(response.body).not_to include(contact1.email)
       end
 
+      it 'finds the patient by the whole CPF, with or without punctuation' do
+        patient = create(:contact, account: account, name: 'Paciente', cpf: '52998224725')
+
+        get "/api/v1/accounts/#{account.id}/contacts/search",
+            params: { q: '529.982.247-25' },
+            headers: admin.create_new_auth_token,
+            as: :json
+
+        expect(response.parsed_body['payload'].pluck('id')).to eq([patient.id])
+      end
+
       it 'matches the contact ignoring the case in email' do
         get "/api/v1/accounts/#{account.id}/contacts/search",
             params: { q: 'Test@Test.com' },
@@ -695,6 +706,29 @@ RSpec.describe 'Contacts API', type: :request do
         # custom attributes are merged properly without overwriting existing ones
         expect(contact.custom_attributes).to eq({ 'test' => 'new test', 'test1' => 'test1', 'test2' => 'test2' })
         expect(contact.additional_attributes).to eq({ 'attr1' => 'attr1', 'attr2' => 'new attr2', 'attr3' => 'attr3' })
+      end
+
+      it 'saves the patient data' do
+        patch "/api/v1/accounts/#{account.id}/contacts/#{contact.id}",
+              headers: admin.create_new_auth_token,
+              params: { cpf: '529.982.247-25', birth_date: '1990-03-01', health_insurance: 'Unimed', erp_patient_id: 'A-12',
+                        patient_notes: 'Prefere manhã' },
+              as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['payload']).to include('cpf' => '52998224725', 'birth_date' => '1990-03-01')
+        expect(contact.reload).to have_attributes(health_insurance: 'Unimed', erp_patient_id: 'A-12', patient_notes: 'Prefere manhã')
+      end
+
+      it 'refuses an invalid CPF' do
+        patch "/api/v1/accounts/#{account.id}/contacts/#{contact.id}",
+              headers: admin.create_new_auth_token,
+              params: { cpf: '111.222.333-44' },
+              as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['attributes']).to eq(['cpf'])
+        expect(contact.reload.cpf).to be_nil
       end
 
       it 'prevents the update of contact of another account' do

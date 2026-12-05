@@ -22,6 +22,7 @@ import ContactOrigensSummary from '../origin/ContactOrigensSummary.vue';
 import CampaignReferralCard from '../origin/CampaignReferralCard.vue';
 import MarketingOptOutToggle from 'dashboard/components-next/Contacts/MarketingOptOutToggle.vue';
 import AiDisabledToggle from 'dashboard/components-next/Contacts/AiDisabledToggle.vue';
+import { formatCpf, describeBirthDate } from 'shared/helpers/patientHelper';
 
 export default {
   components: {
@@ -79,6 +80,15 @@ export default {
     },
     additionalAttributes() {
       return this.contact.additional_attributes || {};
+    },
+    // CPF and birth date arrive masked for a member without access to the patient data.
+    cpf() {
+      return this.canViewPii ? formatCpf(this.contact.cpf) : this.contact.cpf;
+    },
+    birthDate() {
+      const birthDate = describeBirthDate(this.contact.birth_date);
+      if (!this.canViewPii || !birthDate) return this.contact.birth_date;
+      return this.$t('CONTACT_PANEL.PATIENT.AGE', birthDate);
     },
     location() {
       const {
@@ -304,6 +314,38 @@ export default {
             emoji="🪪"
             :title="$t('CONTACT_PANEL.IDENTIFIER')"
             :is-protected="!canViewPii"
+          />
+          <ContactInfoRow
+            :value="cpf"
+            icon="credit-card-person"
+            emoji="🪪"
+            :title="$t('CONTACT_PANEL.PATIENT.CPF')"
+            :show-copy="canViewPii && !!contact.cpf"
+            :is-protected="!canViewPii"
+          />
+          <ContactInfoRow
+            :value="birthDate"
+            icon="calendar"
+            emoji="🎂"
+            :title="$t('CONTACT_PANEL.PATIENT.BIRTH_DATE')"
+            :is-protected="!canViewPii"
+          />
+          <ContactInfoRow
+            :value="contact.health_insurance"
+            icon="heart-handshake"
+            emoji="🏥"
+            :title="$t('CONTACT_PANEL.PATIENT.HEALTH_INSURANCE')"
+            editable
+            @update="value => onFieldUpdate('health_insurance', value)"
+          />
+          <ContactInfoRow
+            :value="contact.erp_patient_id"
+            icon="number-symbol"
+            emoji="#️⃣"
+            :title="$t('CONTACT_PANEL.PATIENT.ERP_PATIENT_ID')"
+            :show-copy="!!contact.erp_patient_id"
+            editable
+            @update="value => onFieldUpdate('erp_patient_id', value)"
           />
           <ContactInfoRow
             :value="additionalAttributes.company_name"

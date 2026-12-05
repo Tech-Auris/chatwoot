@@ -86,6 +86,13 @@
       "CONTACT_LABELS": "Etiquetas de contato",
       "PREVIOUS_CONVERSATIONS": "Conversas anteriores",
       "NO_RECORDS_FOUND": "Nenhum atributo encontrado"
+    },
+    "PATIENT": {
+      "CPF": "CPF",
+      "BIRTH_DATE": "Data de nascimento",
+      "AGE": "{date} ({age} anos)",
+      "HEALTH_INSURANCE": "Convênio",
+      "ERP_PATIENT_ID": "ID do paciente no ERP"
     }
   },
   "EDIT_CONTACT": {
@@ -503,6 +510,27 @@
         "UPDATE_BUTTON": "Atualizar contato",
         "SUCCESS_MESSAGE": "Contato atualizado com sucesso",
         "ERROR_MESSAGE": "Não foi possível atualizar o contato. Por favor, tente mais tarde."
+      },
+      "PATIENT_DATA": {
+        "TITLE": "Dados do paciente",
+        "FORM": {
+          "CPF": {
+            "PLACEHOLDER": "CPF",
+            "INVALID": "CPF inválido. Confira os dígitos."
+          },
+          "BIRTH_DATE": {
+            "PLACEHOLDER": "Data de nascimento"
+          },
+          "HEALTH_INSURANCE": {
+            "PLACEHOLDER": "Convênio"
+          },
+          "ERP_PATIENT_ID": {
+            "PLACEHOLDER": "ID do paciente no ERP"
+          },
+          "PATIENT_NOTES": {
+            "PLACEHOLDER": "Observações coletadas pela IA"
+          }
+        }
       },
       "SOCIAL_MEDIA": {
         "TITLE": "Editar redes sociais",

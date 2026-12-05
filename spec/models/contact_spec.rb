@@ -232,4 +232,27 @@ RSpec.describe Contact do
       expect(payload[:language_code]).to eq('pt-br')
     end
   end
+
+  describe 'patient data' do
+    let(:contact) { create(:contact) }
+
+    it 'keeps only the CPF digits' do
+      contact.update!(cpf: '529.982.247-25')
+      expect(contact.reload.cpf).to eq('52998224725')
+    end
+
+    it 'refuses a CPF with wrong check digits' do
+      contact.cpf = '529.982.247-26'
+      expect(contact).not_to be_valid
+      expect(contact.errors.full_messages).to include('CPF is invalid (check the digits)')
+    end
+
+    it 'sends the patient data in the webhook payload' do
+      contact.update!(cpf: '52998224725', birth_date: Date.new(1990, 3, 1), health_insurance: 'Unimed', erp_patient_id: 'A-12',
+                      patient_notes: 'Prefere manhã')
+
+      expect(contact.webhook_data).to include(cpf: '52998224725', birth_date: '1990-03-01', health_insurance: 'Unimed',
+                                              erp_patient_id: 'A-12', patient_notes: 'Prefere manhã')
+    end
+  end
 end
