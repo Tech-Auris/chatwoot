@@ -39,6 +39,28 @@ RSpec.describe Funnel::AppointmentUpsertService do
     expect(account.appointments.first).to have_attributes(status: 'rescheduled', professional_name: 'Dra. Ana')
   end
 
+  it 'moves the appointment to the new id when the ERP books the new date under another id' do
+    record(booking, stage_name: 'Confirmado')
+    appointment = record(booking.merge(external_id: 'ag_900', previous_external_id: 'ag_789', scheduled_for: '2026-11-20T09:00:00-03:00'))
+
+    expect(account.appointments.count).to eq(1)
+    expect(appointment).to have_attributes(external_id: 'ag_900', status: 'rescheduled', professional_name: 'Dra. Ana')
+  end
+
+  it 'updates the new id when it is already recorded, leaving the previous one alone' do
+    record(booking)
+    record(booking.merge(external_id: 'ag_900'))
+    record(booking.merge(external_id: 'ag_900', previous_external_id: 'ag_789', scheduled_for: '2026-11-20T09:00:00-03:00'))
+
+    expect(account.appointments.pluck(:external_id)).to contain_exactly('ag_789', 'ag_900')
+  end
+
+  it 'creates the appointment when previous_external_id is unknown' do
+    appointment = record(booking.merge(previous_external_id: 'ag_000'))
+
+    expect(appointment).to have_attributes(external_id: 'ag_789', status: 'scheduled')
+  end
+
   it 'keeps keys left out and clears keys sent as null' do
     record(booking)
     appointment = record({ source_id: other_erp.id, external_id: 'ag_789', professional: nil })

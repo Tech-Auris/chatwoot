@@ -9,6 +9,10 @@
 # open appointment, and refuses when there is more than one. Keys left out
 # keep their value; keys sent as null clear it.
 #
+# `previous_external_id` is for an ERP that books the new date under a new id
+# (the old booking becomes "Remarcado" in the ERP): the appointment
+# found by it takes the new `external_id`, so the lead keeps one appointment.
+#
 # Values (in reais, like `amount_paid`): `appointment.expected_amount` is the
 # "Valor esperado" (the average ticket when a booking comes without one, if
 # the account calculates revenue); `attendance.realized_amount` is the
@@ -137,7 +141,14 @@ class Funnel::AppointmentUpsertService
   end
 
   def find_by_external_id
-    account.appointments.find_or_initialize_by(erp_source_id: erp_source&.id, external_id: external_id)
+    scope = account.appointments.where(erp_source_id: erp_source&.id)
+    scope.find_by(external_id: external_id) || previous_appointment(scope) || scope.new(external_id: external_id)
+  end
+
+  def previous_appointment(scope)
+    return if attributes[:previous_external_id].blank?
+
+    scope.find_by(external_id: attributes[:previous_external_id].to_s)&.tap { |found| found.external_id = external_id }
   end
 
   def only_open_appointment
