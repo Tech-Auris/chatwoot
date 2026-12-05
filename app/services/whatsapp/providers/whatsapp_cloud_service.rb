@@ -1,4 +1,6 @@
 class Whatsapp::Providers::WhatsappCloudService < Whatsapp::Providers::BaseService # rubocop:disable Metrics/ClassLength
+  include Whatsapp::GraphRequestOptions
+
   # Asked explicitly so the sync also brings each template's quality
   # (`quality_score`: score + date), which Meta leaves out by default.
   TEMPLATE_FIELDS = %w[id name language status category sub_category previous_category components parameter_format
@@ -73,7 +75,8 @@ class Whatsapp::Providers::WhatsappCloudService < Whatsapp::Providers::BaseServi
   def upload_media_from_url(url)
     return { success: false, error_message: 'URL is required' } if url.blank?
 
-    downloaded = Down.download(url, max_size: 100 * 1024 * 1024)
+    downloaded = Down.download(url, max_size: 100 * 1024 * 1024, open_timeout: GRAPH_REQUEST_OPTIONS[:timeout],
+                                    read_timeout: GRAPH_REQUEST_OPTIONS[:timeout])
     mime_type = downloaded.content_type.presence || Marcel::MimeType.for(downloaded.path) || 'application/octet-stream'
 
     # Built up front: HTTParty's streamed multipart leaves out the blank
@@ -87,14 +90,15 @@ class Whatsapp::Providers::WhatsappCloudService < Whatsapp::Providers::BaseServi
         'type' => mime_type,
         'file' => File.new(downloaded.path)
       },
-      stream_body: false
+      stream_body: false,
+      **GRAPH_REQUEST_OPTIONS
     )
 
     return format_meta_upload_error('messaging_media', response) unless response.success?
 
     { success: true, id: response.parsed_response['id'] }
-  rescue Down::Error => e
-    Rails.logger.error("Meta messaging_media download failed: #{e.message}")
+  rescue Down::Error, Net::OpenTimeout, Net::ReadTimeout => e
+    Rails.logger.error("Meta messaging_media upload failed: #{e.class}: #{e.message}")
     { success: false, error_message: e.message }
   ensure
     downloaded&.close
@@ -535,9 +539,11 @@ class Whatsapp::Providers::WhatsappCloudService < Whatsapp::Providers::BaseServi
 
   # Walks the cached template list and fills in `header_media_id` for
   # every template whose header component is IMAGE / VIDEO / DOCUMENT.
-  # Skips templates whose source URL has not changed since the last
-  # sync — a heuristic that keeps the sync cheap on the common case
-  # where Meta returns the same preview URL between polls.
+  # Skips templates whose header file has not changed since the last
+  # sync. Meta signs the preview URL (`oh`/`oe` query params) and the
+  # signature changes on every listing, so the cache compares only the
+  # template id and the URL path; otherwise every sync re-uploaded every
+  # header and the on-demand sync ran past the request timeout.
   def enrich_templates_with_header_media_ids(templates)
     existing_ids_by_source = existing_media_ids_by_source
     templates.each do |template|
@@ -550,7 +556,7 @@ class Whatsapp::Providers::WhatsappCloudService < Whatsapp::Providers::BaseServi
       source_url = Array(header.dig('example', 'header_handle')).first
       next if source_url.blank?
 
-      cached_id = existing_ids_by_source[source_url]
+      cached_id = existing_ids_by_source[header_media_cache_key(template['id'], source_url)]
       if cached_id.present?
         template['header_media_id'] = cached_id
         template['header_media_source_url'] = source_url
@@ -569,8 +575,12 @@ class Whatsapp::Providers::WhatsappCloudService < Whatsapp::Providers::BaseServi
     Array(whatsapp_channel.message_templates).each_with_object({}) do |template, acc|
       source = template['header_media_source_url']
       id = template['header_media_id']
-      acc[source] = id if source.present? && id.present?
+      acc[header_media_cache_key(template['id'], source)] = id if source.present? && id.present?
     end
+  end
+
+  def header_media_cache_key(template_id, source_url)
+    [template_id, source_url.split('?').first]
   end
 
   # Force-refresh the cached header media_id for a template, then persist

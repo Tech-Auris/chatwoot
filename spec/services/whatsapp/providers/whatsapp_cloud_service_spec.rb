@@ -462,6 +462,64 @@ describe Whatsapp::Providers::WhatsappCloudService do
         template = whatsapp_channel.reload.message_templates.first
         expect(template['header_media_id']).to eq('CACHED_ID')
       end
+
+      # Meta signs the preview URL and the `oh`/`oe` params change on every
+      # listing. Keying the cache on the full URL re-uploaded every header on
+      # every sync and the on-demand sync hit the 15s request timeout.
+      it 'reuses the existing header_media_id when only the signed query of the URL changed' do
+        whatsapp_channel.update!(message_templates: [
+                                   { 'id' => '1', 'name' => 'confirmacao',
+                                     'header_media_id' => 'CACHED_ID',
+                                     'header_media_source_url' => 'https://scontent.whatsapp.net/v/preview.png?oh=old&oe=111',
+                                     'components' => [] }
+                                 ])
+
+        stub_request(:get, templates_url)
+          .to_return(status: 200, headers: response_headers, body: {
+            data: [
+              { id: '1', name: 'confirmacao',
+                components: [
+                  { type: 'HEADER', format: 'IMAGE',
+                    example: { header_handle: ['https://scontent.whatsapp.net/v/preview.png?oh=new&oe=222'] } }
+                ] }
+            ]
+          }.to_json)
+
+        expect(subject).not_to receive(:upload_media_from_url) # rubocop:disable RSpec/SubjectStub -- boundary the test guards is exactly "no upload happens"
+
+        subject.sync_templates
+
+        template = whatsapp_channel.reload.message_templates.first
+        expect(template['header_media_id']).to eq('CACHED_ID')
+        expect(template['header_media_source_url']).to eq('https://scontent.whatsapp.net/v/preview.png?oh=new&oe=222')
+      end
+
+      it 'uploads again when the header file itself changed' do
+        whatsapp_channel.update!(message_templates: [
+                                   { 'id' => '1', 'name' => 'confirmacao',
+                                     'header_media_id' => 'CACHED_ID',
+                                     'header_media_source_url' => 'https://scontent.whatsapp.net/v/old.png?oh=a',
+                                     'components' => [] }
+                                 ])
+
+        stub_request(:get, templates_url)
+          .to_return(status: 200, headers: response_headers, body: {
+            data: [
+              { id: '1', name: 'confirmacao',
+                components: [
+                  { type: 'HEADER', format: 'IMAGE', example: { header_handle: ['https://scontent.whatsapp.net/v/new.png?oh=b'] } }
+                ] }
+            ]
+          }.to_json)
+
+        # rubocop:disable RSpec/SubjectStub -- Meta media upload is covered by its own spec; here we assert the sync wiring
+        allow(subject).to receive(:upload_media_from_url).and_return(success: true, id: 'FRESH_MEDIA_ID')
+        # rubocop:enable RSpec/SubjectStub
+
+        subject.sync_templates
+
+        expect(whatsapp_channel.reload.message_templates.first['header_media_id']).to eq('FRESH_MEDIA_ID')
+      end
     end
   end
 
@@ -477,6 +535,15 @@ describe Whatsapp::Providers::WhatsappCloudService do
 
       expect(subject.upload_media_from_url('https://scontent.whatsapp.net/preview.png')).to eq(success: true, id: 'MEDIA_ID')
       expect(upload).to have_been_requested
+    end
+
+    # A hung Meta upload must fail this one header, not the whole sync.
+    it 'returns a failure when Meta does not answer in time' do
+      stub_request(:get, 'https://scontent.whatsapp.net/preview.png')
+        .to_return(status: 200, body: 'png-bytes', headers: { 'Content-Type' => 'image/png' })
+      stub_request(:post, 'https://graph.facebook.com/v22.0/123456789/media').to_timeout
+
+      expect(subject.upload_media_from_url('https://scontent.whatsapp.net/preview.png')).to include(success: false)
     end
   end
 
