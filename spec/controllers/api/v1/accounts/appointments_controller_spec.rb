@@ -93,4 +93,39 @@ RSpec.describe 'Account appointments API', type: :request do
       expect(response).to have_http_status(:unauthorized)
     end
   end
+
+  describe 'GET /api/v1/accounts/:account_id/appointments/pending_confirmation' do
+    let(:confirmation_url) { "/api/v1/accounts/#{account.id}/appointments/pending_confirmation" }
+
+    it 'lists the upcoming ERP bookings of the next 7 days that are not confirmed yet, soonest first' do
+      later = past_booking(scheduled_for: 3.days.from_now)
+      soon = past_booking(scheduled_for: 2.hours.from_now, status: :rescheduled)
+      past_booking(scheduled_for: 1.day.from_now, status: :confirmed)
+      past_booking(scheduled_for: 1.day.from_now, status: :canceled)
+      past_booking(scheduled_for: 8.days.from_now)
+      past_booking(scheduled_for: 2.hours.ago)
+      past_booking(scheduled_for: 1.day.from_now, external_id: nil)
+
+      get confirmation_url, headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['payload'].pluck('id')).to eq([soon.id, later.id])
+      expect(response.parsed_body['payload'].first).to include('status' => 'rescheduled', 'funnel_stage_name' => 'Agendado')
+      expect(response.parsed_body['meta']).to include('total' => 2, 'page' => 1)
+    end
+
+    it 'filters by erp_source_id and shows an agent only the bookings of their inboxes' do
+      other_erp = create(:erp_source)
+      agent = create(:user, account: account, role: :agent)
+      create(:inbox_member, user: agent, inbox: inbox)
+      past_booking(scheduled_for: 1.day.from_now)
+      wanted = past_booking(scheduled_for: 1.day.from_now, erp_source: other_erp)
+      other_conversation = create(:conversation, account: account, inbox: create(:inbox, account: account))
+      past_booking(scheduled_for: 1.day.from_now, erp_source: other_erp, conversation: other_conversation)
+
+      get confirmation_url, params: { erp_source_id: other_erp.id }, headers: agent.create_new_auth_token
+
+      expect(response.parsed_body['payload'].pluck('id')).to eq([wanted.id])
+    end
+  end
 end

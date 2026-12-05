@@ -219,6 +219,7 @@ Rails.application.routes.draw do
           resources :appointments, only: [] do
             collection do
               get :pending_attendance
+              get :pending_confirmation
             end
           end
           resources :loss_reasons, only: [:index, :show]

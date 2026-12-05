@@ -1,18 +1,33 @@
-# Account-wide appointment lists for n8n. `pending_attendance` tells the hourly
-# attendance sweep which ERP bookings already happened and are still open, so
-# it asks the ERP only about those and moves the funnel to "Comparecimento
-# (ganho)" or "No-Show" from the answer.
+# Account-wide appointment lists for n8n's hourly sweep. `pending_attendance`
+# lists the ERP bookings that already happened and are still open, so the sweep
+# moves the funnel to "Comparecimento (ganho)" or "No-Show" from the ERP answer.
+# `pending_confirmation` lists the upcoming ones nobody confirmed yet, so the
+# sweep moves the funnel to "Confirmado" once the ERP shows them confirmed.
 class Api::V1::Accounts::AppointmentsController < Api::V1::Accounts::BaseController
   PER_PAGE = 100
   # Bookings older than this are left as they are: the ERP never answered.
   PENDING_WINDOW = 3.days
   # Gives the clinic time to mark the patient before the first check.
   PENDING_GRACE = 30.minutes
+  # How far ahead the sweep looks for confirmations.
+  CONFIRMATION_WINDOW = 7.days
 
   before_action :authorize_appointments
 
   def pending_attendance
-    relation = pending_appointments
+    paginate(erp_appointments.open.where(scheduled_for: (Time.current - PENDING_WINDOW)..(Time.current - PENDING_GRACE)))
+    render :index
+  end
+
+  def pending_confirmation
+    paginate(erp_appointments.where(status: %i[scheduled rescheduled])
+                             .where(scheduled_for: Time.current..(Time.current + CONFIRMATION_WINDOW)))
+    render :index
+  end
+
+  private
+
+  def paginate(relation)
     @total = relation.count
     @current_page = [params[:page].to_i, 1].max
     @appointments = relation.includes(conversation: :funnel_stage)
@@ -21,12 +36,9 @@ class Api::V1::Accounts::AppointmentsController < Api::V1::Accounts::BaseControl
                             .limit(PER_PAGE)
   end
 
-  private
-
-  def pending_appointments
-    relation = Current.account.appointments.open
+  def erp_appointments
+    relation = Current.account.appointments
                       .where(conversation_id: permitted_conversations.select(:id))
-                      .where(scheduled_for: (Time.current - PENDING_WINDOW)..(Time.current - PENDING_GRACE))
                       .where.not(external_id: [nil, ''])
                       .where.not(erp_source_id: nil)
     relation = relation.where(erp_source_id: params[:erp_source_id]) if params[:erp_source_id].present?
