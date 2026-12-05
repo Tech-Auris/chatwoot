@@ -24,4 +24,13 @@ RSpec.describe Flows::CrmActionService do
     expect(TeamNotifications::AutomationNotificationMailer).not_to receive(:conversation_creation).with(anything, foreign, anything)
     email_teams([team.id, foreign.id])
   end
+
+  it 'signs the webhook with the automation webhook secret' do
+    action = { 'action_name' => 'send_webhook_event', 'action_params' => ['https://example.com'] }
+    node = { 'id' => 'crm', 'type' => 'crm_action', 'data' => { 'actions' => [action] } }
+
+    expect(WebhookJob).to receive(:perform_later)
+      .with('https://example.com', hash_including(event: start_with('automation_event.')), secret: AutomationRules::WebhookSecret.value)
+    described_class.new(execution, node).perform
+  end
 end

@@ -93,7 +93,8 @@ class Flows::CrmActionService < ActionService
   # Receivers of migrated rules keep getting the same event name.
   def send_webhook_event(webhook_url)
     event_name = @flow.trigger.dig('event', 'event_name').presence || 'flow'
-    WebhookJob.perform_later(webhook_url[0], @conversation.webhook_data.merge(event: "automation_event.#{event_name}"))
+    WebhookJob.perform_later(webhook_url[0], @conversation.webhook_data.merge(event: "automation_event.#{event_name}"),
+                             secret: AutomationRules::WebhookSecret.value)
   end
 
   def send_email_to_team(params)
