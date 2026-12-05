@@ -1,4 +1,16 @@
 ---
+- tag: v4.15.1-auris.1.92
+  published_at: '2026-12-05T03:00:00Z'
+  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.92
+  notes:
+    en: |-
+      ### 🐛 Fixes
+
+      - **Meta templates sync.** In Marketing › Meta Templates, the "Sync with Meta" button updates the list in a few seconds again, without an error.
+    pt_BR: |-
+      ### 🐛 Correções
+
+      - **Sincronização dos templates Meta.** Em Marketing › Templates Meta, o botão "Sincronizar com Meta" volta a atualizar a lista em poucos segundos, sem erro.
 - tag: v4.15.1-auris.1.91
   published_at: '2026-12-03T20:00:00Z'
   url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.91
@@ -423,41 +435,3 @@
 
       - **Campanha em conversa nova.** Nas caixas configuradas para criar novas conversas, a campanha enviada a um paciente cuja última conversa estava resolvida agora abre uma conversa nova, em vez de escrever na conversa resolvida.
       - **Campanhas que não saíam.** Em algumas contas, a campanha de WhatsApp aparecia como concluída sem enviar as mensagens. Agora ela sai para toda a lista.
-- tag: v4.15.1-auris.1.72
-  published_at: '2026-10-22T20:00:00Z'
-  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.72
-  notes:
-    en: |-
-      ### ✨ What's new
-
-      - **"Doesn't want marketing" on the contact.** On the contact page you can turn on the opt-out for a patient who asked not to get offers. Campaigns and follow-ups stop going to them, and replies and reminders keep working normally.
-      - **Audiences.** In Marketing → Audiences you save contact lists to reuse, for example "everyone in Qualifying this month". From a Conversations filter or a funnel column, "Save as audience" creates the list in one click.
-      - **Campaign to an audience, and download.** A WhatsApp campaign can go straight to a saved audience, and admins and managers can download the list as a spreadsheet.
-      - **Previous conversations inside the conversation.** At the top of a conversation, "Open previous conversation" shows the patient's earlier conversation in the same inbox, whole, without leaving the current one. You can keep opening them one by one, back to the first.
-      - **Campaign results in the funnel.** Campaigns sent from AurisChat now show in the Conversions report, with how many patients replied, booked and attended. The conversations they start get the "Disparo interno" origin.
-
-      ### ⚡ Improvements
-
-      - **"Site" origin.** You can now mark that a patient came from the clinic's website in the conversation's "Lead origin" field, and find them in the filters and in the origin report.
-      - **Previous conversations in a fixed order.** The side list shows conversations from newest to oldest and no longer reshuffles when a message arrives. After 20, a "See more" button loads the rest.
-
-      ### 🐛 Fixes
-
-      - **"Load more" in the funnel.** The button now sits at the end of the column, after the last card.
-    pt_BR: |-
-      ### ✨ Novidades
-
-      - **"Não quer receber marketing" no contato.** Na página do contato dá para ligar o opt-out do paciente que pediu para não receber ofertas. Campanhas e follow-ups param de chegar para ele, e as respostas e os lembretes continuam normais.
-      - **Públicos.** Em Marketing → Públicos você guarda listas de contatos para usar de novo, por exemplo "todos em Qualificação este mês". Num filtro de Conversas ou numa coluna do funil, o "Salvar como público" cria a lista com um clique.
-      - **Disparo para um público e download.** A campanha de WhatsApp pode ir direto para um público salvo, e administradores e gerentes podem baixar a lista em planilha.
-      - **Conversas anteriores dentro da conversa.** No topo da conversa, "Abrir conversa anterior" mostra a conversa anterior do paciente na mesma caixa, inteira, sem sair da conversa atual. Dá para ir abrindo uma por uma, até a primeira.
-      - **Resultado das campanhas no funil.** As campanhas enviadas pelo AurisChat aparecem no relatório de Conversões, com quantos pacientes responderam, agendaram e compareceram. As conversas que elas iniciam ganham a origem "Disparo interno".
-
-      ### ⚡ Melhorias
-
-      - **Origem "Site".** Agora dá para marcar que o paciente chegou pelo site da clínica, no campo "Origem do lead" da conversa, e encontrar esses pacientes nos filtros e no relatório por origem.
-      - **Conversas anteriores em ordem fixa.** A lista lateral mostra as conversas da mais nova para a mais antiga e não muda mais de ordem quando chega mensagem. Depois de 20, o botão "Ver mais" carrega as demais.
-
-      ### 🐛 Correções
-
-      - **"Carregar mais" do funil.** O botão agora fica no fim da coluna, depois do último card.
