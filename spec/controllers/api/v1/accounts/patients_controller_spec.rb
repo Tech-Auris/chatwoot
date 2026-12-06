@@ -1,0 +1,89 @@
+require 'rails_helper'
+
+RSpec.describe 'Patients API', type: :request do
+  let(:account) { create(:account) }
+  let(:admin) { create(:user, account: account, role: :administrator) }
+  let(:contact) { create(:contact, account: account) }
+  let(:base_url) { "/api/v1/accounts/#{account.id}/patients" }
+
+  it 'returns unauthorized without a user' do
+    get base_url
+    expect(response).to have_http_status(:unauthorized)
+  end
+
+  it "lists the contact's patients" do
+    patient = create(:patient, account: account, contact: contact)
+    create(:patient, account: account)
+
+    get base_url, params: { contact_id: contact.id }, headers: admin.create_new_auth_token, as: :json
+
+    expect(response.parsed_body['payload'].pluck('id')).to eq([patient.id])
+  end
+
+  it 'finds a patient by the whole CPF or by the name' do
+    patient = create(:patient, account: account, name: 'Maria Souza', cpf: '52998224725')
+    create(:patient, account: account, name: 'João')
+
+    get base_url, params: { q: '529.982.247-25' }, headers: admin.create_new_auth_token, as: :json
+    expect(response.parsed_body['payload'].pluck('id')).to eq([patient.id])
+
+    get base_url, params: { q: 'souza' }, headers: admin.create_new_auth_token, as: :json
+    expect(response.parsed_body['payload'].pluck('id')).to eq([patient.id])
+  end
+
+  it 'creates a patient linked to a contact, or without one' do
+    post base_url, params: { contact_id: contact.id, name: 'Ana', cpf: '529.982.247-25', birth_date: '2015-03-01', health_insurance: 'Unimed' },
+                   headers: admin.create_new_auth_token, as: :json
+
+    expect(response).to have_http_status(:success)
+    expect(response.parsed_body['payload']).to include('contact_id' => contact.id, 'cpf' => '52998224725', 'birth_date' => '2015-03-01')
+
+    post base_url, params: { name: 'Sem WhatsApp' }, headers: admin.create_new_auth_token, as: :json
+    expect(response.parsed_body['payload']['contact_id']).to be_nil
+  end
+
+  it 'refuses an invalid CPF' do
+    patient = create(:patient, account: account)
+
+    patch "#{base_url}/#{patient.id}", params: { cpf: '111.222.333-44' }, headers: admin.create_new_auth_token, as: :json
+
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response.parsed_body['attributes']).to eq(['cpf'])
+  end
+
+  it 'deletes a patient' do
+    patient = create(:patient, account: account)
+
+    delete "#{base_url}/#{patient.id}", headers: admin.create_new_auth_token, as: :json
+
+    expect(response).to have_http_status(:success)
+    expect(Patient.exists?(patient.id)).to be(false)
+  end
+
+  it "does not reach another account's patient" do
+    patient = create(:patient)
+
+    get "#{base_url}/#{patient.id}", headers: admin.create_new_auth_token, as: :json
+
+    expect(response).to have_http_status(:not_found)
+  end
+
+  context 'with a member without access to the patient data' do
+    let(:agent) { create(:user, account: account, role: :agent) }
+
+    before { allow(Contacts::PiiMasker).to receive(:restricted?).and_return(true) }
+
+    it 'masks the patient data and only changes the health insurance' do
+      patient = create(:patient, account: account, name: 'Maria Souza', cpf: '52998224725')
+
+      get "#{base_url}/#{patient.id}", headers: agent.create_new_auth_token, as: :json
+      expect(response.parsed_body['payload']).to include('name' => 'Maria S.', 'cpf' => '•••••')
+
+      patch "#{base_url}/#{patient.id}", params: { cpf: '' }, headers: agent.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:forbidden)
+
+      patch "#{base_url}/#{patient.id}", params: { health_insurance: 'Amil' }, headers: agent.create_new_auth_token, as: :json
+      expect(patient.reload).to have_attributes(health_insurance: 'Amil', cpf: '52998224725')
+    end
+  end
+end

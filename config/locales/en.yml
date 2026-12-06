@@ -55,6 +55,8 @@ en:
         ai_model_label: 'AI model'
         erp_source: 'ERP'
         erp_source_id: 'ERP'
+      patient:
+        cpf: 'CPF'
     # Administrate uses `model.model_name.human(count: …)` to render both
     # the super-admin sidebar label (plural / `other`) and the "New …"
     # button label (singular / `one`). Choose forms that read naturally in
@@ -197,6 +199,9 @@ en:
     data_import:
       data_type:
         invalid: Invalid data type
+    patients:
+      cpf:
+        invalid: 'is invalid (check the digits)'
     contacts:
       pii_protected: Your access profile does not show the patient's data, so it can't be changed or sent from here
       import:

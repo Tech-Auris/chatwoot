@@ -3,15 +3,16 @@
 # payloads (ActionCableBroadcastJob). The database, the AI, n8n and webhooks keep the real data.
 #
 # - phone and e-mail keys, anywhere: country code + last 4 digits, first letter of the e-mail;
-# - identifier and source_id (the phone or e-mail on a channel), anywhere but in a message: hidden;
+# - identifier, source_id (the phone or e-mail on a channel) and the patient's CPF, birth date and
+#   AI notes, anywhere but in a message: hidden;
 # - custom attributes the account marks as sensitive: hidden;
-# - name and photo, only in contact objects (`type: 'contact'`) and in `contact_name` /
+# - name and photo, only in contact and patient objects (`type: 'contact'` / `'patient'`) and in `contact_name` /
 #   `contact_thumbnail`: "Maria S." and a blurred photo served by ContactAvatarPreviewsController.
 class Contacts::PiiMasker
   PERMISSION = 'contacts.view_pii'.freeze
   PHONE_KEYS = %w[phone_number phone contact_phone contact_phone_number inbox_phone_number].freeze
   EMAIL_KEYS = %w[email contact_email recipient_email submitted_email].freeze
-  HIDDEN_KEYS = %w[identifier source_id contact_identifier].freeze
+  HIDDEN_KEYS = %w[identifier source_id contact_identifier cpf birth_date patient_notes].freeze
   PHOTO_KEYS = %w[thumbnail avatar_url avatar].freeze
   FIELD_KEYS = (PHONE_KEYS + EMAIL_KEYS + HIDDEN_KEYS).freeze
   NAME_PARTICLES = %w[de da do dos das e].freeze
@@ -79,7 +80,7 @@ class Contacts::PiiMasker
   private
 
   def mask_hash(hash)
-    contact = hash.with_indifferent_access[:type] == 'contact'
+    contact = %w[contact patient].include?(hash.with_indifferent_access[:type])
     message = hash.with_indifferent_access.key?(:message_type)
     hash.to_h do |key, value|
       [key, mask_entry(key.to_s, value, hash, contact: contact, message: message)]

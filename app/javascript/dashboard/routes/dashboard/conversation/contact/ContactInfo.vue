@@ -22,6 +22,7 @@ import ContactOrigensSummary from '../origin/ContactOrigensSummary.vue';
 import CampaignReferralCard from '../origin/CampaignReferralCard.vue';
 import MarketingOptOutToggle from 'dashboard/components-next/Contacts/MarketingOptOutToggle.vue';
 import AiDisabledToggle from 'dashboard/components-next/Contacts/AiDisabledToggle.vue';
+import ContactPatientsSummary from 'dashboard/components-next/Contacts/ContactPatients/ContactPatientsSummary.vue';
 
 export default {
   components: {
@@ -40,6 +41,7 @@ export default {
     CampaignReferralCard,
     MarketingOptOutToggle,
     AiDisabledToggle,
+    ContactPatientsSummary,
   },
   props: {
     contact: {
@@ -329,6 +331,7 @@ export default {
             :title="$t('CONTACT_PANEL.LOCATION')"
           />
           <SocialIcons :social-profiles="socialProfiles" />
+          <ContactPatientsSummary v-if="contact.id" :contact-id="contact.id" />
         </div>
       </div>
       <div v-if="contact.id" class="flex flex-col w-full gap-2 mt-2">
