@@ -354,6 +354,8 @@
         "CPF": "CPF",
         "BIRTH_DATE": "Birth date",
         "HEALTH_INSURANCE": "Health insurance",
+        "PHONE_NUMBER": "Phone",
+        "EMAIL": "E-mail",
         "ERP_PATIENT_ID": "Patient ID in the ERP",
         "PATIENT_NOTES": "Notes collected by the AI"
       }

@@ -1,4 +1,11 @@
-import { isValidCpf, formatCpf, describeBirthDate } from '../patientHelper';
+import {
+  isValidCpf,
+  formatCpf,
+  describeBirthDate,
+  normalizePhone,
+  toPatientForm,
+  toPatientPayload,
+} from '../patientHelper';
 
 describe('patientHelper', () => {
   it('validates the CPF check digits', () => {
@@ -27,5 +34,31 @@ describe('patientHelper', () => {
       age: 35,
     });
     expect(describeBirthDate(null, today)).toBeNull();
+  });
+
+  it('normalizes the phone, Brazilian without a country code', () => {
+    expect(normalizePhone('(11) 99999-8888')).toBe('+5511999998888');
+    expect(normalizePhone('+1 415 555 0100')).toBe('+14155550100');
+    expect(normalizePhone('')).toBeNull();
+  });
+
+  it('maps the patient to the form and back', () => {
+    const form = toPatientForm({
+      id: 7,
+      contact_id: 3,
+      name: 'Maria ',
+      cpf: '52998224725',
+      birth_date: '1990-03-01',
+      phone_number: '+5511999998888',
+    });
+    expect(form).toMatchObject({ id: 7, contactId: 3, cpf: '529.982.247-25' });
+    expect(toPatientPayload(form)).toMatchObject({
+      contact_id: 3,
+      name: 'Maria',
+      cpf: '529.982.247-25',
+      birth_date: '1990-03-01',
+      phone_number: '+5511999998888',
+      email: null,
+    });
   });
 });

@@ -353,6 +353,8 @@
         "CPF": "CPF",
         "BIRTH_DATE": "Data de nascimento",
         "HEALTH_INSURANCE": "Convênio",
+        "PHONE_NUMBER": "Telefone",
+        "EMAIL": "E-mail",
         "ERP_PATIENT_ID": "ID do paciente no ERP",
         "PATIENT_NOTES": "Observações coletadas pela IA"
       }

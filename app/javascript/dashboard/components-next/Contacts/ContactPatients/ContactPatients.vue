@@ -5,9 +5,12 @@ import { useAlert } from 'dashboard/composables';
 import { usePolicy } from 'dashboard/composables/usePolicy';
 import PatientsAPI from 'dashboard/api/patients';
 import Button from 'dashboard/components-next/button/Button.vue';
-import Input from 'dashboard/components-next/input/Input.vue';
-import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
-import { formatCpf, isValidCpf } from 'shared/helpers/patientHelper';
+import PatientForm from './PatientForm.vue';
+import {
+  isValidCpf,
+  toPatientForm,
+  toPatientPayload,
+} from 'shared/helpers/patientHelper';
 
 // The patients a contact holds (a mother booking for herself and her son), each saved on its own.
 const props = defineProps({
@@ -24,16 +27,7 @@ const savingKey = ref(null);
 const confirmingKey = ref(null);
 let newKey = 0;
 
-const toForm = patient => ({
-  key: patient.id,
-  id: patient.id,
-  name: patient.name || '',
-  cpf: canViewPii ? formatCpf(patient.cpf) : patient.cpf || '',
-  birthDate: patient.birth_date || '',
-  healthInsurance: patient.health_insurance || '',
-  erpPatientId: patient.erp_patient_id || '',
-  patientNotes: patient.patient_notes || '',
-});
+const toForm = patient => toPatientForm(patient, canViewPii);
 
 const load = async () => {
   const { data } = await PatientsAPI.forContact(props.contactId);
@@ -44,7 +38,11 @@ watch(() => props.contactId, load, { immediate: true });
 
 const addPatient = () => {
   newKey += 1;
-  patients.value.push({ ...toForm({}), key: `new-${newKey}` });
+  patients.value.push({
+    ...toForm({}),
+    key: `new-${newKey}`,
+    contactId: props.contactId,
+  });
 };
 
 const cpfInvalid = patient => !!patient.cpf && !isValidCpf(patient.cpf);
@@ -56,15 +54,7 @@ const errorMessage = error =>
 
 const save = async patient => {
   if (!patient.name.trim() || cpfInvalid(patient)) return;
-  const payload = {
-    contact_id: props.contactId,
-    name: patient.name.trim(),
-    cpf: patient.cpf,
-    birth_date: patient.birthDate || null,
-    health_insurance: patient.healthInsurance,
-    erp_patient_id: patient.erpPatientId,
-    patient_notes: patient.patientNotes,
-  };
+  const payload = toPatientPayload(patient);
   savingKey.value = patient.key;
   try {
     const { data } = patient.id
@@ -115,53 +105,12 @@ const remove = async patient => {
       {{ t('CONTACTS_LAYOUT.PATIENTS.EMPTY') }}
     </p>
     <div
-      v-for="patient in patients"
+      v-for="(patient, index) in patients"
       :key="patient.key"
       class="flex flex-col w-full gap-3 p-3 border rounded-xl border-n-weak"
     >
       <template v-if="canViewPii">
-        <div class="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
-          <Input
-            v-model="patient.name"
-            :label="t('CONTACTS_LAYOUT.PATIENTS.FORM.NAME')"
-            class="w-full sm:col-span-2"
-          />
-          <Input
-            :model-value="patient.cpf"
-            :label="t('CONTACTS_LAYOUT.PATIENTS.FORM.CPF')"
-            :message="
-              cpfInvalid(patient)
-                ? t('CONTACTS_LAYOUT.PATIENTS.CPF_INVALID')
-                : ''
-            "
-            :message-type="cpfInvalid(patient) ? 'error' : 'info'"
-            class="w-full"
-            @update:model-value="value => (patient.cpf = formatCpf(value))"
-          />
-          <Input
-            v-model="patient.birthDate"
-            type="date"
-            :label="t('CONTACTS_LAYOUT.PATIENTS.FORM.BIRTH_DATE')"
-            class="w-full"
-          />
-          <Input
-            v-model="patient.healthInsurance"
-            :label="t('CONTACTS_LAYOUT.PATIENTS.FORM.HEALTH_INSURANCE')"
-            class="w-full"
-          />
-          <Input
-            v-model="patient.erpPatientId"
-            :label="t('CONTACTS_LAYOUT.PATIENTS.FORM.ERP_PATIENT_ID')"
-            class="w-full"
-          />
-          <TextArea
-            v-model="patient.patientNotes"
-            :label="t('CONTACTS_LAYOUT.PATIENTS.FORM.PATIENT_NOTES')"
-            :max-length="5000"
-            auto-height
-            class="w-full sm:col-span-2"
-          />
-        </div>
+        <PatientForm v-model="patients[index]" />
         <div class="flex items-center gap-2">
           <Button
             :label="t('CONTACTS_LAYOUT.PATIENTS.SAVE')"

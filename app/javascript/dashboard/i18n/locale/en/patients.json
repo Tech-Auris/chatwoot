@@ -1,0 +1,63 @@
+{
+  "PATIENTS_PAGE": {
+    "TITLE": "Patients",
+    "SUBTITLE": "Every patient of the clinic, with or without a contact in the inbox.",
+    "NEW": "New patient",
+    "COUNT": "{count} patient | {count} patients",
+    "FILTERS": {
+      "SEARCH": "Search by name, CPF, phone, e-mail or ERP ID",
+      "ALL_HEALTH_INSURANCES": "All health insurances",
+      "ALL_LINKS": "With and without a contact",
+      "LINKED": "With a contact",
+      "UNLINKED": "Without a contact",
+      "ANY_BIRTHDAY": "Birthday in any month",
+      "BIRTHDAY_IN": "Birthdays in {month}",
+      "SORT_NAME": "Alphabetical",
+      "SORT_RECENT": "Most recently added",
+      "SORT_BIRTHDAY": "Day of the birthday",
+      "CLEAR": "Clear filters"
+    },
+    "TABLE": {
+      "PATIENT": "Patient",
+      "CPF": "CPF",
+      "BIRTH_DATE": "Birth date",
+      "AGE": "{date} ({age} years)",
+      "HEALTH_INSURANCE": "Health insurance",
+      "ERP_PATIENT_ID": "ERP ID",
+      "CONTACT": "Contact",
+      "LAST_ACTIVITY": "Last activity",
+      "NO_CONTACT": "No contact"
+    },
+    "EMPTY": "No patients found.",
+    "ERROR": "Could not load the patients."
+  },
+  "PATIENT_PAGE": {
+    "BACK": "Patients",
+    "NEW_TITLE": "New patient",
+    "DATA": "Patient details",
+    "SAVE": "Save",
+    "CREATE": "Create patient",
+    "DELETE": "Delete patient",
+    "CONFIRM_DELETE": "Click again to delete",
+    "CREATED": "Patient created.",
+    "SAVED": "Patient saved.",
+    "DELETED": "Patient deleted.",
+    "ERROR": "Could not save the patient.",
+    "CPF_INVALID": "Invalid CPF (check the digits)",
+    "CONTACT": {
+      "TITLE": "Contact in the inbox",
+      "NONE": "No linked contact. Link one to see this patient's conversations.",
+      "OPEN": "Open contact",
+      "UNLINK": "Unlink",
+      "SEARCH": "Search a contact by name or phone",
+      "NO_RESULTS": "No contacts found.",
+      "SAVE_HINT": "Save the patient to keep the link."
+    },
+    "CONVERSATIONS": {
+      "TITLE": "Conversations",
+      "EMPTY": "No conversations with this contact.",
+      "NO_CONTACT": "The conversations show up here once the patient has a linked contact.",
+      "LOAD_MORE": "Load more"
+    }
+  }
+}

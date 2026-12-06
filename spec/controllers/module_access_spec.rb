@@ -22,6 +22,7 @@ RSpec.describe 'Module access by access profile', type: :request do
   module_requests = {
     'module.home' => ->(_v1, v2) { [[:get, "#{v2}/home"], [:get, "#{v2}/home/section", { name: 'resumo' }], [:get, "#{v2}/home/drilldown"]] },
     'module.tickets' => ->(v1, _v2) { [[:get, "#{v1}/tickets"]] },
+    'module.patients' => ->(v1, _v2) { [[:get, "#{v1}/patients"]] },
     'module.erp_agenda' => ->(v1, _v2) { [[:get, "#{v1}/agenda"]] },
     'module.virtual_clinic' => ->(_v1, v2) { [[:get, "#{v2}/virtual_clinic/config"], [:get, "#{v2}/virtual_clinic/status"]] },
     'module.funnel' => ->(v1, _v2) { [[:get, "#{v1}/funnel"], [:get, "#{v1}/pipelines/0/board"]] },
@@ -100,6 +101,7 @@ RSpec.describe 'Module access by access profile', type: :request do
     {
       'module.home' => %r{^/api/v2/accounts/:account_id/home},
       'module.tickets' => %r{^/api/v1/accounts/:account_id/tickets},
+      'module.patients' => %r{^/api/v1/accounts/:account_id/patients},
       'module.erp_agenda' => %r{^/api/v1/accounts/:account_id/agenda},
       'module.virtual_clinic' => %r{^/api/v2/accounts/:account_id/virtual_clinic/},
       'module.funnel' => %r{^/api/v1/accounts/:account_id/(funnel(\(|/)|pipelines(\(|/:id)|pipelines/:pipeline_id/stages)},

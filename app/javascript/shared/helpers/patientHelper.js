@@ -1,4 +1,4 @@
-// Patient data kept on the contact (CPF, birth date). Mirrors BrDocumentChecksum on the server.
+// Patient data (Patient): CPF, birth date, phone. isValidCpf mirrors BrDocumentChecksum on the server.
 
 const cpfDigits = value => String(value || '').replace(/\D/g, '');
 
@@ -44,3 +44,40 @@ export const describeBirthDate = (isoDate, today = new Date()) => {
     age: today.getFullYear() - year - (hadBirthday ? 0 : 1),
   };
 };
+
+// "(11) 99999-8888" → "+5511999998888": without "+" and a country code the number is Brazilian.
+export const normalizePhone = value => {
+  const text = String(value || '').trim();
+  const digits = text.replace(/\D/g, '');
+  if (!digits) return null;
+  return text.startsWith('+') || digits.length > 11
+    ? `+${digits}`
+    : `+55${digits}`;
+};
+
+// The API patient as the form edits it, and back.
+export const toPatientForm = (patient = {}, canViewPii = true) => ({
+  key: patient.id,
+  id: patient.id,
+  contactId: patient.contact_id || null,
+  name: patient.name || '',
+  cpf: canViewPii ? formatCpf(patient.cpf) : patient.cpf || '',
+  birthDate: patient.birth_date || '',
+  phoneNumber: patient.phone_number || '',
+  email: patient.email || '',
+  healthInsurance: patient.health_insurance || '',
+  erpPatientId: patient.erp_patient_id || '',
+  patientNotes: patient.patient_notes || '',
+});
+
+export const toPatientPayload = form => ({
+  contact_id: form.contactId,
+  name: form.name.trim(),
+  cpf: form.cpf,
+  birth_date: form.birthDate || null,
+  phone_number: normalizePhone(form.phoneNumber),
+  email: form.email.trim() || null,
+  health_insurance: form.healthInsurance,
+  erp_patient_id: form.erpPatientId,
+  patient_notes: form.patientNotes,
+});
