@@ -23,7 +23,6 @@ json.group_type resource.group_type
 json.account_id resource.account_id
 json.language_id resource.language_id
 json.language_code resource.language&.code
-json.merge! resource.patient_data
 # we only want to output contact inbox when its /contacts endpoints
 if defined?(with_contact_inboxes) && with_contact_inboxes.present?
   json.contact_inboxes do

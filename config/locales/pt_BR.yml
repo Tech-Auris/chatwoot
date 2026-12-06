@@ -42,7 +42,7 @@ pt_BR:
         ai_model_label: 'Modelo de IA'
         erp_source: 'ERP'
         erp_source_id: 'ERP'
-      contact:
+      patient:
         cpf: 'CPF'
     # Administrate uses `model.model_name.human(count: …)` to render both
     # the super-admin sidebar label (plural / `other`) and the "New …"
@@ -174,6 +174,9 @@ pt_BR:
     data_import:
       data_type:
         invalid: Tipo de dado inválido
+    patients:
+      cpf:
+        invalid: 'inválido (confira os dígitos)'
     contacts:
       pii_protected: Seu perfil de acesso não mostra os dados do paciente, então eles não podem ser alterados nem enviados por aqui
       import:
@@ -184,8 +187,6 @@ pt_BR:
         invalid: E-mail inválido
       phone_number:
         invalid: deve estar no formato e164
-      cpf:
-        invalid: 'inválido (confira os dígitos)'
     companies:
       domain:
         invalid: deve ser um nome de domínio válido

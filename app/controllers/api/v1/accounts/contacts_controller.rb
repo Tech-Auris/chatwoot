@@ -28,7 +28,7 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController 
   before_action :ensure_contact_reachable, only: [:show, :update]
   before_action :ensure_pii_untouched, only: [:create, :update, :avatar, :destroy_custom_attributes]
 
-  PII_FIELDS = %w[name avatar avatar_url phone_number email identifier cpf birth_date patient_notes].freeze
+  PII_FIELDS = %w[name avatar avatar_url phone_number email identifier].freeze
 
   def index
     @contacts = fetch_contacts(resolved_contacts)
@@ -46,9 +46,7 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController 
                    search: "%#{params[:q].strip}%"
                  )
                end
-    cpf = Contacts::PiiSearch.cpf(params[:q])
-    contacts = contacts.or(Current.account.contacts.where(cpf: cpf)) if cpf
-    @contacts = fetch_contacts_with_has_more(contacts)
+    @contacts = fetch_contacts_with_has_more(with_patient_cpf(contacts))
   end
 
   def import
@@ -255,9 +253,16 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController 
     ).perform
   end
 
+  # Adds the contacts holding a patient with the searched CPF.
+  def with_patient_cpf(contacts)
+    cpf = Contacts::PiiSearch.cpf(params[:q])
+    return contacts unless cpf
+
+    contacts.or(Current.account.contacts.where(id: Current.account.patients.where(cpf: cpf).select(:contact_id)))
+  end
+
   def permitted_params
     params.permit(:name, :identifier, :email, :phone_number, :avatar, :blocked, :avatar_url, :language_id,
-                  :cpf, :birth_date, :health_insurance, :erp_patient_id, :patient_notes,
                   additional_attributes: {}, custom_attributes: {})
   end
 

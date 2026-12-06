@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_05_200000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_06_120000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -989,14 +989,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_200000) do
     t.boolean "ai_disabled", default: false, null: false
     t.datetime "ai_disabled_at"
     t.bigint "ai_disabled_by_id"
-    t.string "cpf"
-    t.date "birth_date"
-    t.string "health_insurance"
-    t.string "erp_patient_id"
-    t.text "patient_notes"
     t.index "lower((email)::text), account_id", name: "index_contacts_on_lower_email_account_id"
     t.index ["account_id", "contact_type"], name: "index_contacts_on_account_id_and_contact_type"
-    t.index ["account_id", "cpf"], name: "index_contacts_on_account_id_and_cpf", where: "(cpf IS NOT NULL)"
     t.index ["account_id", "email", "phone_number", "identifier"], name: "index_contacts_on_nonempty_fields", where: "(((email)::text <> ''::text) OR ((phone_number)::text <> ''::text) OR ((identifier)::text <> ''::text))"
     t.index ["account_id", "group_type"], name: "index_contacts_on_account_id_and_group_type"
     t.index ["account_id", "last_activity_at"], name: "index_contacts_on_account_id_and_last_activity_at", order: { last_activity_at: "DESC NULLS LAST" }
@@ -2017,6 +2011,24 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_200000) do
     t.index ["subject_type", "subject_id"], name: "index_operations_notifications_on_subject"
   end
 
+  create_table "patients", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "contact_id"
+    t.string "name", null: false
+    t.string "phone_number"
+    t.string "email"
+    t.string "cpf"
+    t.date "birth_date"
+    t.string "health_insurance"
+    t.string "erp_patient_id"
+    t.text "patient_notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "cpf"], name: "index_patients_on_account_id_and_cpf"
+    t.index ["account_id", "phone_number"], name: "index_patients_on_account_id_and_phone_number"
+    t.index ["contact_id"], name: "index_patients_on_contact_id"
+  end
+
   create_table "pipeline_entries", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "pipeline_id", null: false
@@ -2893,6 +2905,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_05_200000) do
   add_foreign_key "operations_notification_acks", "accounts"
   add_foreign_key "operations_notification_acks", "operations_notifications", on_delete: :cascade
   add_foreign_key "operations_notification_acks", "users"
+  add_foreign_key "patients", "accounts", on_delete: :cascade
+  add_foreign_key "patients", "contacts", on_delete: :nullify
   add_foreign_key "pipeline_entries", "accounts", on_delete: :cascade
   add_foreign_key "pipeline_entries", "contacts", on_delete: :cascade
   add_foreign_key "pipeline_entries", "loss_reasons", on_delete: :nullify

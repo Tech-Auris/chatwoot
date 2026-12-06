@@ -6,7 +6,7 @@
 # - identifier, source_id (the phone or e-mail on a channel) and the patient's CPF, birth date and
 #   AI notes, anywhere but in a message: hidden;
 # - custom attributes the account marks as sensitive: hidden;
-# - name and photo, only in contact objects (`type: 'contact'`) and in `contact_name` /
+# - name and photo, only in contact and patient objects (`type: 'contact'` / `'patient'`) and in `contact_name` /
 #   `contact_thumbnail`: "Maria S." and a blurred photo served by ContactAvatarPreviewsController.
 class Contacts::PiiMasker
   PERMISSION = 'contacts.view_pii'.freeze
@@ -80,7 +80,7 @@ class Contacts::PiiMasker
   private
 
   def mask_hash(hash)
-    contact = hash.with_indifferent_access[:type] == 'contact'
+    contact = %w[contact patient].include?(hash.with_indifferent_access[:type])
     message = hash.with_indifferent_access.key?(:message_type)
     hash.to_h do |key, value|
       [key, mask_entry(key.to_s, value, hash, contact: contact, message: message)]

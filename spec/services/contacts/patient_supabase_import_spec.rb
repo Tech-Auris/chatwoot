@@ -14,8 +14,8 @@ RSpec.describe Contacts::PatientSupabaseImport do
   end
 
   def row(attributes = {})
-    { 'id' => '1', 'cliente_id' => account.id.to_s, 'identifier' => '5511999998888', 'full_name' => 'Maria da Silva',
-      'phone_number' => '5511999998888', 'e-mail' => 'maria@example.com', 'birth_date' => '01/03/1990', 'cpf' => '529.982.247-25',
+    { 'id' => '501', 'cliente_id' => account.id.to_s, 'identifier' => '5511999998888', 'full_name' => 'Maria da Silva',
+      'phone_number' => '5511999998888', 'e-mail' => 'Maria@Example.com', 'birth_date' => '01/03/1990', 'cpf' => '529.982.247-25',
       'info' => 'Prefere manhã', 'patient_id_ERP' => '123', 'idioma' => 'Português' }.merge(attributes)
   end
 
@@ -25,64 +25,52 @@ RSpec.describe Contacts::PatientSupabaseImport do
 
   after { FileUtils.rm_f(csv_path) }
 
-  it 'fills the contact found by the phone number and is idempotent' do
-    contact = create(:contact, account: account, name: 'Mari WhatsApp', phone_number: '+5511999998888')
+  it 'creates the patient with the Supabase id, linked to the contact, and is idempotent' do
+    contact = create(:contact, account: account, phone_number: '+5511999998888')
     write_csv(row)
 
     expect(import).to eq([])
-    expect(contact.reload).to have_attributes(name: 'Maria da Silva', email: 'maria@example.com', cpf: '52998224725',
-                                              birth_date: Date.new(1990, 3, 1), patient_notes: 'Prefere manhã',
-                                              erp_patient_id: '123', language_id: portuguese.id)
-    expect(import).to eq([])
+    expect(Patient.find(501)).to have_attributes(account_id: account.id, contact_id: contact.id, name: 'Maria da Silva',
+                                                 phone_number: '+5511999998888', email: 'maria@example.com', cpf: '52998224725',
+                                                 birth_date: Date.new(1990, 3, 1), patient_notes: 'Prefere manhã', erp_patient_id: '123')
+    expect(contact.reload.language_id).to eq(portuguese.id)
+    expect { expect(import).to eq([]) }.not_to change(Patient, :count)
+    expect(create(:patient, account: account).id).to be > 501
   end
 
   it 'only compares on a dry run' do
-    contact = create(:contact, account: account, name: 'Mari', phone_number: '+5511999998888')
+    create(:contact, account: account, phone_number: '+5511999998888')
     write_csv(row)
 
-    expect(import(apply: false)).to eq(["conta #{account.id}, contato #{contact.id}: diferente (name, email, cpf, birth_date, " \
-                                        'erp_patient_id, patient_notes, language_id)'])
-    expect(contact.reload.cpf).to be_nil
+    expect(import(apply: false)).to contain_exactly("conta #{account.id}, paciente 501: falta no AurisChat",
+                                                    /contato \d+: idioma diferente/)
+    expect(Patient.count).to eq(0)
   end
 
-  it 'matches the number without the ninth digit and then by identifier' do
+  it 'links by the number without the ninth digit, then by identifier, and imports the rest unlinked' do
     by_phone = create(:contact, account: account, phone_number: '+551199998888')
     by_identifier = create(:contact, account: account, identifier: 'abc@lid')
-    write_csv(row('e-mail' => '', 'cpf' => ''),
-              row('id' => '2', 'phone_number' => '', 'identifier' => 'abc@lid', 'full_name' => 'João', 'e-mail' => '', 'cpf' => ''))
+    write_csv(row('idioma' => ''),
+              row('id' => '502', 'phone_number' => '', 'identifier' => 'abc@lid', 'full_name' => 'João', 'e-mail' => ''),
+              row('id' => '503', 'phone_number' => '5521988887777', 'identifier' => '', 'full_name' => 'Ana', 'e-mail' => ''))
 
-    expect(import).to eq([])
-    expect(by_phone.reload.name).to eq('Maria da Silva')
-    expect(by_identifier.reload.name).to eq('João')
+    expect(import).to eq(["conta #{account.id}, paciente 503: sem contato no AurisChat, importado sem vínculo"])
+    expect(Patient.where(id: [501, 502, 503]).order(:id).pluck(:contact_id)).to eq([by_phone.id, by_identifier.id, nil])
   end
 
-  it 'lists what it could not import and keeps the current values' do
-    create(:contact, account: account, email: 'maria@example.com')
-    contact = create(:contact, account: account, name: 'Mari', phone_number: '+5511999998888')
-    write_csv(row('cpf' => '111.222.333-44', 'birth_date' => 'março de 90', 'idioma' => 'klingon'),
-              row('id' => '2', 'phone_number' => '5521988887777', 'identifier' => ''))
+  it 'leaves the invalid values empty and lists them' do
+    create(:contact, account: account, phone_number: '+5511999998888')
+    write_csv(row('cpf' => '111.222.333-44', 'birth_date' => 'março de 90', 'e-mail' => 'maria@', 'idioma' => 'klingon'),
+              row('id' => '504', 'cliente_id' => '999999'))
 
     expect(import).to contain_exactly(
-      "conta #{account.id}, paciente 2: sem contato no AurisChat",
-      "conta #{account.id}, paciente 1: e-mail maria@example.com já é de outro contato",
-      "conta #{account.id}, paciente 1: CPF 111.222.333-44 inválido",
-      "conta #{account.id}, paciente 1: data de nascimento março de 90 inválida",
-      "conta #{account.id}, paciente 1: idioma klingon fora do catálogo"
+      'conta 999999, paciente 504: conta 999999 não encontrada',
+      "conta #{account.id}, paciente 501: e-mail maria@ inválido",
+      "conta #{account.id}, paciente 501: CPF 111.222.333-44 inválido",
+      "conta #{account.id}, paciente 501: data de nascimento março de 90 inválida",
+      "conta #{account.id}, paciente 501: idioma klingon fora do catálogo"
     )
-    expect(contact.reload).to have_attributes(name: 'Maria da Silva', email: nil, cpf: nil, birth_date: nil, language_id: nil)
-  end
-
-  it 'keeps the e-mail the contact already has' do
-    contact = create(:contact, account: account, phone_number: '+5511999998888', email: 'outro@example.com')
-    write_csv(row)
-
-    expect(import).to eq(["conta #{account.id}, paciente 1: e-mail maria@example.com diferente do contato (outro@example.com)"])
-    expect(contact.reload.email).to eq('outro@example.com')
-  end
-
-  it 'skips the internal accounts and creates no contact' do
-    write_csv(row('cliente_id' => '150'))
-
-    expect { expect(import).to eq([]) }.not_to change(Contact, :count)
+    expect(Patient.find(501)).to have_attributes(email: nil, cpf: nil, birth_date: nil)
+    expect(Patient.exists?(504)).to be(false)
   end
 end

@@ -1,5 +1,14 @@
 {
   "CONTACT_PANEL": {
+    "PATIENTS": {
+      "TITLE": "Patients",
+      "CPF": "CPF",
+      "BIRTH_DATE": "Birth date",
+      "AGE": "{date} ({age} years)",
+      "HEALTH_INSURANCE": "Health insurance",
+      "ERP_PATIENT_ID": "ERP ID",
+      "ITEM": "{label}: {value}"
+    },
     "PROTECTED": "protected",
     "PROTECTED_NOTICE": "Phone, e-mail, documents, full name and photo of the patient are protected by your access profile.",
     "AI_DISABLED": {
@@ -86,13 +95,6 @@
       "CONTACT_LABELS": "Contact Labels",
       "PREVIOUS_CONVERSATIONS": "Previous Conversations",
       "NO_RECORDS_FOUND": "No attributes found"
-    },
-    "PATIENT": {
-      "CPF": "CPF",
-      "BIRTH_DATE": "Birth date",
-      "AGE": "{date} ({age} years)",
-      "HEALTH_INSURANCE": "Health insurance",
-      "ERP_PATIENT_ID": "Patient ID in the ERP"
     }
   },
   "EDIT_CONTACT": {
@@ -336,6 +338,26 @@
   },
 
   "CONTACTS_LAYOUT": {
+    "PATIENTS": {
+      "TITLE": "Patients",
+      "ADD": "Add patient",
+      "EMPTY": "No patient linked to this contact yet.",
+      "SAVE": "Save patient",
+      "DELETE": "Remove",
+      "CONFIRM_DELETE": "Click again to remove",
+      "SUCCESS_MESSAGE": "Patient saved",
+      "DELETE_SUCCESS": "Patient removed",
+      "ERROR_MESSAGE": "Couldn't save the patient. Please try again.",
+      "CPF_INVALID": "Invalid CPF. Check the digits.",
+      "FORM": {
+        "NAME": "Full name",
+        "CPF": "CPF",
+        "BIRTH_DATE": "Birth date",
+        "HEALTH_INSURANCE": "Health insurance",
+        "ERP_PATIENT_ID": "Patient ID in the ERP",
+        "PATIENT_NOTES": "Notes collected by the AI"
+      }
+    },
     "HEADER": {
       "TITLE": "Contacts",
       "SEARCH_TITLE": "Search contacts",
@@ -511,27 +533,6 @@
         "UPDATE_BUTTON": "Update contact",
         "SUCCESS_MESSAGE": "Contact updated successfully",
         "ERROR_MESSAGE": "Unable to update contact. Please try again later."
-      },
-      "PATIENT_DATA": {
-        "TITLE": "Patient data",
-        "FORM": {
-          "CPF": {
-            "PLACEHOLDER": "CPF",
-            "INVALID": "Invalid CPF. Check the digits."
-          },
-          "BIRTH_DATE": {
-            "PLACEHOLDER": "Birth date"
-          },
-          "HEALTH_INSURANCE": {
-            "PLACEHOLDER": "Health insurance"
-          },
-          "ERP_PATIENT_ID": {
-            "PLACEHOLDER": "Patient ID in the ERP"
-          },
-          "PATIENT_NOTES": {
-            "PLACEHOLDER": "Notes collected by the AI"
-          }
-        }
       },
       "SOCIAL_MEDIA": {
         "TITLE": "Edit social links",

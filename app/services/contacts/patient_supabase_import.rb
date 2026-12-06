@@ -1,19 +1,17 @@
-# Copies the Supabase `patient` table (the patient data the AI reads and writes) into the
-# contacts, from a CSV export of it (all columns). `cliente_id` is the account; inside it a
-# row matches the contact by the phone number (with or without the Brazilian ninth digit),
-# then by `identifier`. A row without a contact creates nothing: a contact without a
-# conversation is no use to the AI.
+# Copies the Supabase `patient` table (the patient data the AI reads and writes) into `patients`,
+# from a CSV export of it (all columns), keeping the Supabase ids. `cliente_id` is the account.
+# The patient is linked to the contact found by the phone number (with or without the Brazilian
+# ninth digit), then by `identifier`; without one it is imported unlinked.
 #
-# Only valid values are written: an invalid CPF or birth date, an e-mail another contact
-# already uses (or a contact that already has another e-mail) and a language outside the
-# catalog are left out and listed. Contacts are written with `update_columns`, so the
-# backfill fires no webhook, automation or change history for each patient.
+# Only valid values are written: an invalid CPF, birth date, phone or e-mail is left empty and
+# listed. `idioma` goes to the linked contact's language when it maps to the catalog. Rows are
+# written with `upsert_all`, so the backfill fires no change history for each patient.
 #
-# Dry run unless `apply: true`. Either way it returns the pending rows plus what still
-# differs between the CSV and the contacts: after the import only the pending rows are
-# left, and that is the Supabase × AurisChat check.
+# Dry run unless `apply: true`. Either way it returns the pending rows plus what still differs
+# between the CSV and `patients`: after the import only the pending rows are left, and that is
+# the Supabase × AurisChat check.
 class Contacts::PatientSupabaseImport
-  INTERNAL_ACCOUNT_IDS = [150, 151].freeze
+  COLUMNS = %w[account_id contact_id name phone_number email cpf birth_date erp_patient_id patient_notes].freeze
   LANGUAGE_ALIASES = { 'portugues' => 'pt-br', 'portuguese' => 'pt-br', 'ingles' => 'en-us', 'english' => 'en-us',
                        'espanhol' => 'es-es', 'spanish' => 'es-es', 'frances' => 'fr-fr', 'french' => 'fr-fr' }.freeze
 
@@ -23,82 +21,82 @@ class Contacts::PatientSupabaseImport
     @apply = apply
     @problems = []
     @languages = Language.pluck(:code, :id).to_h
-    @emails = Set.new
   end
 
   def perform
-    rows_by_contact.each do |contact, line|
-      attributes = attributes_for(contact, line)
-      contact.update_columns(attributes.merge(updated_at: Time.current)) if @apply && changed?(contact, attributes) # rubocop:disable Rails/SkipsModelValidations
-      compare(contact, attributes)
+    patients = {}
+    languages = {}
+    rows.each do |line|
+      contact = find_contact(line)
+      patients[line['id'].to_i] = attributes_for(line, contact)
+      languages[contact] = language_id(contact, line) if contact
     end
+    import(patients, languages) if @apply
+    compare(patients, languages)
     @problems
   end
 
   private
 
-  # { contact => line }, the row with the highest id winning when two rows find the same contact.
-  def rows_by_contact
-    rows.sort_by { |line| line['id'].to_i }.each_with_object({}) do |line, matches|
-      contact = find_contact(line)
-      next @problems << "#{label(line)}: sem contato no AurisChat" if contact.nil?
-
-      @problems << "#{label(line)}: contato #{contact.id} já veio de outra linha, fica esta" if matches.key?(contact)
-      matches[contact] = line
-    end
-  end
-
   def rows
-    CSV.read(@patient_csv, headers: true).reject do |line|
-      account_id = line['cliente_id'].to_i
-      INTERNAL_ACCOUNT_IDS.include?(account_id) || (@account_id && account_id != @account_id)
+    lines = CSV.read(@patient_csv, headers: true).select { |line| @account_id.nil? || line['cliente_id'].to_i == @account_id }
+    account_ids = Account.where(id: lines.map { |line| line['cliente_id'].to_i }).pluck(:id).to_set
+    lines.sort_by { |line| line['id'].to_i }.select do |line|
+      account_ids.include?(line['cliente_id'].to_i) || pending(line, false, "conta #{line['cliente_id']} não encontrada")
     end
   end
 
   def find_contact(line)
     contacts = Contact.where(account_id: line['cliente_id'].to_i)
-    contacts.find_by(phone_number: phones(line['phone_number'])) ||
-      (line['identifier'].present? && contacts.find_by(identifier: line['identifier'])) ||
-      contacts.find_by(phone_number: phones(line['identifier']))
+    contact = contacts.find_by(phone_number: phones(line['phone_number'])) ||
+              (line['identifier'].present? && contacts.find_by(identifier: line['identifier'])) ||
+              contacts.find_by(phone_number: phones(line['identifier']))
+    contact || pending(line, nil, 'sem contato no AurisChat, importado sem vínculo')
   end
 
   # "+55 11 99999-8888" with and without the ninth digit; numbers without a country code are Brazilian.
   def phones(value)
-    digits = value.to_s.split('@').first.to_s.gsub(/\D/, '')
-    return [] if digits.length < 10
+    digits = phone_digits(value)
+    return [] if digits.nil?
 
-    digits = "55#{digits}" if digits.length <= 11
     variants = [digits]
     variants << digits.sub(/\A(55\d{2})9(\d{8})\z/, '\1\2') << digits.sub(/\A(55\d{2})(\d{8})\z/, '\19\2') if digits.start_with?('55')
     variants.uniq.map { |number| "+#{number}" }
   end
 
-  def attributes_for(contact, line)
+  def phone_digits(value)
+    digits = value.to_s.split('@').first.to_s.gsub(/\D/, '')
+    return if digits.length < 10 || digits.length > 15
+
+    digits.length <= 11 ? "55#{digits}" : digits
+  end
+
+  def attributes_for(line, contact)
     {
-      name: line['full_name'].to_s.squish.presence || contact.name,
-      email: email(contact, line),
-      cpf: cpf(line),
-      birth_date: birth_date(line),
-      erp_patient_id: line['patient_id_ERP'].to_s.strip.presence,
-      patient_notes: line['info'].to_s.strip.presence,
-      language_id: language_id(contact, line)
+      'account_id' => line['cliente_id'].to_i,
+      'contact_id' => contact&.id,
+      'name' => line['full_name'].to_s.squish.presence || contact&.name.presence || "Paciente #{line['id']}",
+      'phone_number' => phone_number(line),
+      'email' => email(line),
+      'cpf' => cpf(line),
+      'birth_date' => birth_date(line),
+      'erp_patient_id' => line['patient_id_ERP'].to_s.strip.presence,
+      'patient_notes' => line['info'].to_s.strip.presence
     }
   end
 
-  def email(contact, line)
-    email = line['e-mail'].to_s.strip.downcase
-    return contact.email if email.blank? || email == contact.email
-    return pending(line, contact.email, "e-mail #{email} inválido") unless email.match?(Devise.email_regexp)
-    return pending(line, contact.email, "e-mail #{email} diferente do contato (#{contact.email})") if contact.email.present?
-    return pending(line, contact.email, "e-mail #{email} já é de outro contato") if email_taken?(contact, email)
+  def phone_number(line)
+    return if line['phone_number'].blank?
 
-    @emails << [contact.account_id, email]
-    email
+    digits = phone_digits(line['phone_number'])
+    digits ? "+#{digits}" : pending(line, nil, "telefone #{line['phone_number']} inválido")
   end
 
-  def email_taken?(contact, email)
-    @emails.include?([contact.account_id, email]) ||
-      Contact.where(account_id: contact.account_id, email: email).where.not(id: contact.id).exists?
+  def email(line)
+    email = line['e-mail'].to_s.strip.downcase
+    return if email.blank?
+
+    email.match?(Devise.email_regexp) ? email : pending(line, nil, "e-mail #{email} inválido")
   end
 
   def cpf(line)
@@ -112,8 +110,7 @@ class Contacts::PatientSupabaseImport
     text = line['birth_date'].to_s.strip
     return if text.blank?
 
-    format = text.include?('/') ? '%d/%m/%Y' : '%Y-%m-%d'
-    Date.strptime(text, format)
+    Date.strptime(text, text.include?('/') ? '%d/%m/%Y' : '%Y-%m-%d')
   rescue Date::Error
     pending(line, nil, "data de nascimento #{text} inválida")
   end
@@ -126,22 +123,37 @@ class Contacts::PatientSupabaseImport
     @languages[code] || pending(line, contact.language_id, "idioma #{line['idioma']} fora do catálogo")
   end
 
-  # Lists the row and keeps `value` in place of the one it couldn't import.
+  # Lists the row and returns `value` in place of the one it couldn't import.
   def pending(line, value, problem)
-    @problems << "#{label(line)}: #{problem}"
+    @problems << "conta #{line['cliente_id']}, paciente #{line['id']}: #{problem}"
     value
   end
 
-  def changed?(contact, attributes)
-    attributes.any? { |column, value| contact[column] != value }
+  # rubocop:disable Rails/SkipsModelValidations
+  def import(patients, languages)
+    Patient.transaction do
+      if patients.any?
+        now = Time.current
+        Patient.upsert_all(patients.map { |id, attributes| attributes.merge('id' => id, 'created_at' => now, 'updated_at' => now) },
+                           unique_by: :id, update_only: COLUMNS)
+      end
+      Patient.connection.reset_pk_sequence!(Patient.table_name)
+      languages.each { |contact, language_id| contact.update_columns(language_id: language_id) if contact.language_id != language_id }
+    end
   end
+  # rubocop:enable Rails/SkipsModelValidations
 
-  def compare(contact, attributes)
-    different = attributes.keys.reject { |column| contact[column] == attributes[column] }
-    @problems << "conta #{contact.account_id}, contato #{contact.id}: diferente (#{different.join(', ')})" if different.any?
-  end
+  def compare(patients, languages)
+    stored = Patient.where(id: patients.keys).index_by(&:id)
+    patients.each do |id, attributes|
+      patient = stored[id]
+      next @problems << "conta #{attributes['account_id']}, paciente #{id}: falta no AurisChat" if patient.nil?
 
-  def label(line)
-    "conta #{line['cliente_id']}, paciente #{line['id']}"
+      different = COLUMNS.reject { |column| patient[column] == attributes[column] }
+      @problems << "conta #{attributes['account_id']}, paciente #{id}: diferente (#{different.join(', ')})" if different.any?
+    end
+    languages.each do |contact, language_id|
+      @problems << "conta #{contact.account_id}, contato #{contact.id}: idioma diferente" if contact.reload.language_id != language_id
+    end
   end
 end

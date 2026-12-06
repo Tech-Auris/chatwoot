@@ -58,31 +58,6 @@ properties:
       - 'null'
     description: Denormalized language code (e.g. `pt-br`) derived from the contact's language. Read-only — set via `language_id`.
     example: es-es
-  cpf:
-    type:
-      - string
-      - 'null'
-    description: The patient's CPF, digits only.
-  birth_date:
-    type:
-      - string
-      - 'null'
-    description: The patient's birth date (`yyyy-mm-dd`).
-  health_insurance:
-    type:
-      - string
-      - 'null'
-    description: The patient's health insurance.
-  erp_patient_id:
-    type:
-      - string
-      - 'null'
-    description: The patient's id in the clinic's ERP.
-  patient_notes:
-    type:
-      - string
-      - 'null'
-    description: Notes about the patient collected by the AI.
   type:
     type: string
     description: The type of entity
