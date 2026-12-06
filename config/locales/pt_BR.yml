@@ -471,6 +471,8 @@ pt_BR:
       whatsapp:
         list_button_label: 'Escolha um item'
         unsupported_message: 'Esta mensagem não está disponível.'
+        ad_lead_message: 'Lead do anúncio "%{title}" (a mensagem do WhatsApp veio sem texto).'
+        ad_lead_message_without_title: 'Lead de anúncio (a mensagem do WhatsApp veio sem texto).'
         history_media_unavailable: 'Mídia do histórico do WhatsApp Business (não disponível)'
         call_permission_request_body: 'Gostaríamos de ligar para você em relação à sua conversa.'
       voice_call:
