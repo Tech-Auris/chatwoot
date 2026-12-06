@@ -81,4 +81,18 @@ RSpec.describe Contacts::PiiMasker do
       expect(described_class.restricted_tokens(account)).to eq([user.pubsub_token])
     end
   end
+
+  describe 'patient data' do
+    it "hides the patient's CPF, birth date and AI notes, keeping the health insurance and ERP id" do
+      patient = { type: 'patient', id: 1, full_name: 'Maria Souza', 'e-mail': 'maria@example.com', cpf: '52998224725',
+                  birth_date: '1990-03-01', info: 'Hipertenso', health_insurance: 'Unimed', patient_id_ERP: '123' }
+
+      expect(masker.mask(patient)).to include(full_name: 'Maria S.', 'e-mail': 'm•••••@•••••', cpf: '•••••', birth_date: '•••••',
+                                              info: '•••••', health_insurance: 'Unimed', patient_id_ERP: '123')
+    end
+
+    it 'keeps an `info` key outside a patient' do
+      expect(masker.mask({ type: 'contact', info: 'x' })).to include(info: 'x')
+    end
+  end
 end

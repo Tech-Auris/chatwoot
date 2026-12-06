@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_03_180000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_06_120000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -2011,6 +2011,24 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_03_180000) do
     t.index ["subject_type", "subject_id"], name: "index_operations_notifications_on_subject"
   end
 
+  create_table "patients", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "contact_id"
+    t.string "full_name", null: false
+    t.string "phone_number"
+    t.string "email"
+    t.string "cpf"
+    t.date "birth_date"
+    t.string "health_insurance"
+    t.string "patient_id_erp"
+    t.text "info"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "cpf"], name: "index_patients_on_account_id_and_cpf"
+    t.index ["account_id", "phone_number"], name: "index_patients_on_account_id_and_phone_number"
+    t.index ["contact_id"], name: "index_patients_on_contact_id", unique: true
+  end
+
   create_table "pipeline_entries", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "pipeline_id", null: false
@@ -2887,6 +2905,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_03_180000) do
   add_foreign_key "operations_notification_acks", "accounts"
   add_foreign_key "operations_notification_acks", "operations_notifications", on_delete: :cascade
   add_foreign_key "operations_notification_acks", "users"
+  add_foreign_key "patients", "accounts", on_delete: :cascade
+  add_foreign_key "patients", "contacts", on_delete: :nullify
   add_foreign_key "pipeline_entries", "accounts", on_delete: :cascade
   add_foreign_key "pipeline_entries", "contacts", on_delete: :cascade
   add_foreign_key "pipeline_entries", "loss_reasons", on_delete: :nullify

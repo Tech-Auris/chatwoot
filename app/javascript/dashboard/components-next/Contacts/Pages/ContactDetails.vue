@@ -12,6 +12,7 @@ import ContactsForm from 'dashboard/components-next/Contacts/ContactsForm/Contac
 import ConfirmContactDeleteDialog from 'dashboard/components-next/Contacts/ContactsForm/ConfirmContactDeleteDialog.vue';
 import MarketingOptOutToggle from 'dashboard/components-next/Contacts/MarketingOptOutToggle.vue';
 import AiDisabledToggle from 'dashboard/components-next/Contacts/AiDisabledToggle.vue';
+import ContactPatients from 'dashboard/components-next/Contacts/ContactPatients/ContactPatients.vue';
 import Policy from 'dashboard/components/policy.vue';
 import { usePolicy } from 'dashboard/composables/usePolicy';
 
@@ -194,6 +195,10 @@ const handleAvatarDelete = async () => {
         @click="updateContact"
       />
     </div>
+    <ContactPatients
+      v-if="selectedContact?.id"
+      :contact-id="selectedContact.id"
+    />
     <MarketingOptOutToggle
       v-if="selectedContact?.id"
       :contact-id="selectedContact.id"

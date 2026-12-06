@@ -61,6 +61,7 @@
       "Campaign": "Campanha",
       "CannedResponse": "Resposta pronta",
       "Contact": "Contato",
+      "Patient": "Paciente",
       "Conversation": "Conversa",
       "CustomAttributeDefinition": "Atributo personalizado",
       "Inbox": "Caixa de entrada",
@@ -78,6 +79,13 @@
       "WorkingHour": "Horário de atendimento"
     },
     "FIELDS": {
+      "cpf": "CPF",
+      "birth_date": "Data de nascimento",
+      "health_insurance": "Convênio",
+      "patient_id_erp": "ID do paciente no ERP",
+      "info": "Observações coletadas pela IA",
+      "full_name": "Nome completo",
+      "contact_id": "Contato",
       "name": "Nome",
       "title": "Título",
       "email": "E-mail",

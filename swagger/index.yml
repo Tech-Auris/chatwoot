@@ -127,6 +127,8 @@ tags:
     description: Custom fields for contacts and conversations
   - name: Custom Filters
     description: Saved filters for conversations
+  - name: Patients
+    description: The clinic's patients, linked to the contacts (Prontuário)
   - name: Funnel
     description: Kanban-style conversation funnel — stages, board view and audit trail
   - name: Inboxes
@@ -205,6 +207,7 @@ x-tagGroups:
       - Custom Filters
       - Funnel
       - Inboxes
+      - Patients
       - Integrations
       - Labels
       - Messages

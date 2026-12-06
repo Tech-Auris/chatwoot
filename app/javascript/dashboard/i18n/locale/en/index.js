@@ -37,6 +37,7 @@ import pipelines from './pipelines.json';
 import home from './home.json';
 import internalChat from './internalChat.json';
 import agenda from './agenda.json';
+import patients from './patients.json';
 import virtualClinic from './virtualClinic.json';
 import kanban from './kanban.json';
 import labelsMgmt from './labelsMgmt.json';
@@ -105,6 +106,7 @@ export default {
   ...home,
   ...internalChat,
   ...agenda,
+  ...patients,
   ...virtualClinic,
   ...kanban,
   ...labelsMgmt,

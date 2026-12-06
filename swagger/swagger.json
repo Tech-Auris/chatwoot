@@ -9542,6 +9542,367 @@
         }
       }
     },
+    "/api/v1/accounts/{account_id}/patients": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Patients"
+        ],
+        "operationId": "list-patients",
+        "summary": "List patients",
+        "description": "The account's patients, a page at a time. With contact_id, the patients of that contact (open to every member who sees the contact); without it, requires the Prontuário › Pacientes access.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "contact_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Only the patients of this contact."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Name in part, or the whole CPF, phone, e-mail or ERP id."
+          },
+          {
+            "name": "health_insurance",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "link",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "linked",
+                "unlinked"
+              ]
+            },
+            "description": "With or without a contact."
+          },
+          {
+            "name": "birthday_month",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "description": "Ignored for members without access to patient data."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name",
+                "recent",
+                "birthday"
+              ],
+              "default": "name"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 25,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "count": {
+                          "type": "integer"
+                        },
+                        "current_page": {
+                          "type": "integer"
+                        },
+                        "health_insurances": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/patient"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Patients"
+        ],
+        "operationId": "create-patient",
+        "summary": "Create a patient",
+        "description": "Creates a patient, linked to a contact or not.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/patient_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "$ref": "#/components/schemas/patient"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The member may not change patient data"
+          },
+          "422": {
+            "description": "Validation error (e.g. invalid CPF, attributes [\"cpf\"])",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/patients/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          },
+          "description": "ID of the patient"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Patients"
+        ],
+        "operationId": "get-patient",
+        "summary": "Get a patient",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "$ref": "#/components/schemas/patient"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Patient not found"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Patients"
+        ],
+        "operationId": "update-patient",
+        "summary": "Update a patient",
+        "description": "Changes the fields sent. A member without access to patient data may only change health_insurance and patient_id_ERP (403 otherwise).",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/patient_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "$ref": "#/components/schemas/patient"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The member may not change patient data"
+          },
+          "422": {
+            "description": "Validation error (e.g. invalid CPF, attributes [\"cpf\"])",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Patients"
+        ],
+        "operationId": "delete-patient",
+        "summary": "Delete a patient",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The member may not change patient data"
+          },
+          "404": {
+            "description": "Patient not found"
+          }
+        }
+      }
+    },
     "/api/v1/accounts/{account_id}/loss_reasons": {
       "parameters": [
         {
@@ -17069,6 +17430,94 @@
           }
         }
       },
+      "patient": {
+        "type": "object",
+        "description": "A patient of the clinic, with the field names of the former Supabase `patient` table. A contact holds at most one patient; a patient can exist without a contact. For a member without access to patient data, the name comes shortened and the CPF, birth date and notes come hidden.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string",
+            "example": "patient"
+          },
+          "contact_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "The linked contact, if any."
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "phone_number": {
+            "type": "string",
+            "nullable": true,
+            "description": "E.164, e.g. +5511999998888."
+          },
+          "e-mail": {
+            "type": "string",
+            "nullable": true
+          },
+          "cpf": {
+            "type": "string",
+            "nullable": true,
+            "description": "Digits only. Check digits validated; not unique (a dependent may use the guardian's)."
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "health_insurance": {
+            "type": "string",
+            "nullable": true
+          },
+          "patient_id_ERP": {
+            "type": "string",
+            "nullable": true,
+            "description": "The patient's id in the clinic's ERP."
+          },
+          "info": {
+            "type": "string",
+            "nullable": true,
+            "description": "Notes collected by the AI."
+          },
+          "idioma": {
+            "type": "string",
+            "nullable": true,
+            "description": "The linked contact's language code (e.g. pt-br)."
+          },
+          "contact": {
+            "type": "object",
+            "nullable": true,
+            "description": "Summary of the linked contact.",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "phone_number": {
+                "type": "string"
+              },
+              "thumbnail": {
+                "type": "string"
+              },
+              "last_activity_at": {
+                "type": "integer",
+                "nullable": true
+              }
+            }
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "integer"
+          }
+        }
+      },
       "message": {
         "type": "object",
         "properties": {
@@ -20266,6 +20715,52 @@
             "type": "object",
             "description": "The custom attributes of the account",
             "example": {}
+          }
+        }
+      },
+      "patient_payload": {
+        "type": "object",
+        "properties": {
+          "contact_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Contact to link the patient to (same account, without a patient yet). null unlinks."
+          },
+          "full_name": {
+            "type": "string",
+            "example": "Maria da Silva"
+          },
+          "phone_number": {
+            "type": "string",
+            "example": "+5511999998888"
+          },
+          "e-mail": {
+            "type": "string"
+          },
+          "cpf": {
+            "type": "string",
+            "example": "529.982.247-25",
+            "description": "With or without punctuation; an invalid CPF answers 422 with attributes [\"cpf\"]."
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "example": "1990-03-01",
+            "description": "yyyy-mm-dd or dd/mm/yyyy."
+          },
+          "health_insurance": {
+            "type": "string"
+          },
+          "patient_id_ERP": {
+            "type": "string"
+          },
+          "info": {
+            "type": "string"
+          },
+          "idioma": {
+            "type": "string",
+            "example": "Português",
+            "description": "Sets the linked contact's language (name or code, e.g. \"Inglês\", \"en-us\")."
           }
         }
       },
@@ -24647,6 +25142,10 @@
       "description": "Saved filters for conversations"
     },
     {
+      "name": "Patients",
+      "description": "The clinic's patients, linked to the contacts (Prontuário)"
+    },
+    {
       "name": "Funnel",
       "description": "Kanban-style conversation funnel — stages, board view and audit trail"
     },
@@ -24783,6 +25282,7 @@
         "Custom Filters",
         "Funnel",
         "Inboxes",
+        "Patients",
         "Integrations",
         "Labels",
         "Messages",

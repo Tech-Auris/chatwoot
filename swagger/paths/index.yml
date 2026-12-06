@@ -627,6 +627,30 @@
   delete:
     $ref: ./application/custom_filters/delete.yml
 
+# Patients
+/api/v1/accounts/{account_id}/patients:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+  get:
+    $ref: ./application/patients/index.yml
+  post:
+    $ref: ./application/patients/create.yml
+/api/v1/accounts/{account_id}/patients/{id}:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: ID of the patient
+  get:
+    $ref: ./application/patients/show.yml
+  patch:
+    $ref: ./application/patients/update.yml
+  delete:
+    $ref: ./application/patients/delete.yml
+
 # Funnel
 /api/v1/accounts/{account_id}/loss_reasons:
   parameters:

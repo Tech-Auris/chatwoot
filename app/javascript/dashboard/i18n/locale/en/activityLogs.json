@@ -61,6 +61,7 @@
       "Campaign": "Campaign",
       "CannedResponse": "Canned response",
       "Contact": "Contact",
+      "Patient": "Patient",
       "Conversation": "Conversation",
       "CustomAttributeDefinition": "Custom attribute",
       "Inbox": "Inbox",
@@ -78,6 +79,13 @@
       "WorkingHour": "Business hours"
     },
     "FIELDS": {
+      "cpf": "CPF",
+      "birth_date": "Birth date",
+      "health_insurance": "Health insurance",
+      "patient_id_erp": "Patient ID in the ERP",
+      "info": "Notes collected by the AI",
+      "full_name": "Full name",
+      "contact_id": "Contact",
       "name": "Name",
       "title": "Title",
       "email": "E-mail",

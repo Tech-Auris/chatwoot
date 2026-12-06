@@ -46,7 +46,7 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController 
                    search: "%#{params[:q].strip}%"
                  )
                end
-    @contacts = fetch_contacts_with_has_more(contacts)
+    @contacts = fetch_contacts_with_has_more(with_patient_cpf(contacts))
   end
 
   def import
@@ -251,6 +251,14 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController 
       inbox: inbox,
       source_id: params[:source_id]
     ).perform
+  end
+
+  # Adds the contacts holding a patient with the searched CPF.
+  def with_patient_cpf(contacts)
+    cpf = Contacts::PiiSearch.cpf(params[:q])
+    return contacts unless cpf
+
+    contacts.or(Current.account.contacts.where(id: Current.account.patients.where(cpf: cpf).select(:contact_id)))
   end
 
   def permitted_params

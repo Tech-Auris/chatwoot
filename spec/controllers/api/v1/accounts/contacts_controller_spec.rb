@@ -403,6 +403,18 @@ RSpec.describe 'Contacts API', type: :request do
         expect(response.body).not_to include(contact1.email)
       end
 
+      it "finds the contact by a patient's whole CPF" do
+        holder = create(:contact, account: account, name: 'Responsável')
+        create(:patient, account: account, contact: holder, cpf: '52998224725')
+
+        get "/api/v1/accounts/#{account.id}/contacts/search",
+            params: { q: '529.982.247-25' },
+            headers: admin.create_new_auth_token,
+            as: :json
+
+        expect(response.parsed_body['payload'].pluck('id')).to eq([holder.id])
+      end
+
       it 'matches the contact ignoring the case in email' do
         get "/api/v1/accounts/#{account.id}/contacts/search",
             params: { q: 'Test@Test.com' },

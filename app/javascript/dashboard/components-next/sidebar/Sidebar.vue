@@ -102,8 +102,8 @@ const isCampaignsSmsMenuEnabled = computed(
 const isVirtualClinicEnabled = computed(
   () => accountGetter.value(accountId.value)?.virtual_clinic_enabled === true
 );
-// The Gestão menu shows while its only item, the Agenda, is available: the
-// account's ERP or calendar has an agenda source and an integration.
+// Prontuário → Agenda shows while the account's ERP or calendar has an agenda
+// source and an integration.
 const isAgendaEnabled = computed(
   () => accountGetter.value(accountId.value)?.agenda_enabled === true
 );
@@ -613,13 +613,24 @@ const menuItems = computed(() => {
           },
         ]
       : []),
-    ...(isAgendaEnabled.value
-      ? [
-          {
-            name: 'Management',
-            label: t('SIDEBAR.MANAGEMENT'),
-            icon: 'i-lucide-briefcase-medical',
-            children: [
+    {
+      name: 'Management',
+      label: t('SIDEBAR.MANAGEMENT'),
+      icon: 'i-lucide-briefcase-medical',
+      children: [
+        {
+          name: 'Management Patients',
+          label: t('SIDEBAR.MANAGEMENT_PATIENTS'),
+          icon: 'i-lucide-users-round',
+          to: accountScopedRoute('management_patients'),
+          activeOn: [
+            'management_patients',
+            'management_patient_new',
+            'management_patient_show',
+          ],
+        },
+        ...(isAgendaEnabled.value
+          ? [
               {
                 name: 'Management Agenda',
                 label: t('SIDEBAR.MANAGEMENT_AGENDA'),
@@ -627,10 +638,10 @@ const menuItems = computed(() => {
                 to: accountScopedRoute('management_agenda'),
                 activeOn: ['management_agenda'],
               },
-            ],
-          },
-        ]
-      : []),
+            ]
+          : []),
+      ],
+    },
     ...(isFunnelEnabled.value
       ? [
           {

@@ -1,0 +1,68 @@
+require 'rails_helper'
+
+RSpec.describe Patient do
+  let(:account) { create(:account) }
+  let(:contact) { create(:contact, account: account) }
+
+  it 'keeps only the CPF digits and refuses wrong check digits' do
+    patient = create(:patient, account: account, cpf: '529.982.247-25')
+    expect(patient.cpf).to eq('52998224725')
+
+    patient.cpf = '529.982.247-26'
+    expect(patient).not_to be_valid
+    expect(patient.errors.full_messages).to include('CPF is invalid (check the digits)')
+  end
+
+  it 'keeps one patient per contact, while the CPF may repeat' do
+    create(:patient, account: account, contact: contact, cpf: '52998224725')
+
+    expect(build(:patient, account: account, contact: contact)).not_to be_valid
+    expect(build(:patient, account: account, contact: create(:contact, account: account), cpf: '52998224725')).to be_valid
+  end
+
+  it "sets the contact's language from idioma" do
+    english = create(:language, code: 'en-us', name: 'English', position: 2)
+    create(:patient, account: account, contact: contact, idioma: 'Inglês')
+
+    expect(contact.reload.language_id).to eq(english.id)
+  end
+
+  it 'maps a region outside the catalog to its language' do
+    spanish = create(:language, code: 'es-es', name: 'Espanhol', position: 3)
+
+    expect(described_class.language_id_for('es-rs')).to eq(spanish.id)
+    expect(described_class.language_id_for('klingon')).to be_nil
+  end
+
+  it 'refuses a contact from another account' do
+    patient = build(:patient, account: account, contact: create(:contact))
+    expect(patient).not_to be_valid
+  end
+
+  it 'is unlinked when the contact is deleted' do
+    patient = create(:patient, account: account, contact: contact)
+    contact.destroy!
+    expect(patient.reload.contact_id).to be_nil
+  end
+
+  it "goes in the contact's webhook payload with the Supabase names" do
+    create(:patient, account: account, contact: contact, full_name: 'Ana', email: 'ana@example.com', cpf: '52998224725',
+                     birth_date: Date.new(2015, 3, 1), health_insurance: 'Unimed', patient_id_erp: 'A-12', info: 'Alergia a dipirona')
+
+    expect(contact.reload.webhook_data[:patient]).to include(
+      full_name: 'Ana', 'e-mail': 'ana@example.com', cpf: '52998224725', birth_date: '2015-03-01', health_insurance: 'Unimed',
+      patient_id_ERP: 'A-12', info: 'Alergia a dipirona', contact_id: contact.id
+    )
+  end
+
+  it 'tells the open screens of the old and the new contact to reload' do
+    account = create(:account)
+    old_contact = create(:contact, account: account)
+    new_contact = create(:contact, account: account)
+    patient = create(:patient, account: account, contact: old_contact)
+
+    expect { patient.update!(contact: new_contact) }.to have_enqueued_job(ActionCableBroadcastJob).with(
+      ["account_#{account.id}"], 'patient.updated', { account_id: account.id, id: patient.id, contact_ids: [new_contact.id, old_contact.id] }
+    )
+  end
+end

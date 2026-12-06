@@ -27,6 +27,7 @@ class FeatureAccess
     'module.home' => { group: :modules, agent_default: true, manager_default: true, grantable_to: BOTH },
     'internal_chat.access' => { group: :modules, agent_default: true, manager_default: true, grantable_to: BOTH },
     'module.tickets' => { group: :modules, agent_default: true, manager_default: true, grantable_to: BOTH },
+    'module.patients' => { group: :modules, agent_default: true, manager_default: true, grantable_to: BOTH },
     'module.erp_agenda' => {
       group: :modules, agent_default: true, manager_default: true, grantable_to: BOTH,
       available: ->(account) { account.management_menu_enabled }
