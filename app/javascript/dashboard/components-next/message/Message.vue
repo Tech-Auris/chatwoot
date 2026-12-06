@@ -567,9 +567,11 @@ const shouldRenderMessage = computed(() => {
     props.contentType === CONTENT_TYPES.INTEGRATIONS;
   const isFailedMessage = props.status === MESSAGE_STATUS.FAILED;
   const hasExternalError = !!props.contentAttributes?.externalError;
+  const hasReferral = !!props.contentAttributes?.referral;
 
   return (
     hasAttachments ||
+    hasReferral ||
     props.content ||
     isEmailContentType ||
     isUnsupported ||
@@ -578,6 +580,17 @@ const shouldRenderMessage = computed(() => {
     hasExternalError
   );
 });
+
+// externalError means "we failed to send". Older unsupported incoming WhatsApp
+// messages carry Meta's reason there too; that reason is shown in the bubble.
+const showExternalError = computed(
+  () =>
+    !!props.contentAttributes?.externalError &&
+    !(
+      props.contentAttributes?.isUnsupported &&
+      props.messageType === MESSAGE_TYPES.INCOMING
+    )
+);
 
 function openContextMenu(e) {
   const shouldSkipContextMenu =
@@ -771,7 +784,7 @@ provideMessageContext({
       :class="[
         gridClass,
         {
-          'gap-y-2': contentAttributes.externalError,
+          'gap-y-2': showExternalError,
           'w-full': variant === MESSAGE_VARIANTS.EMAIL,
         },
       ]"
@@ -872,7 +885,7 @@ provideMessageContext({
         </div>
       </div>
       <MessageError
-        v-if="contentAttributes.externalError"
+        v-if="showExternalError"
         class="[grid-area:meta]"
         :class="flexOrientationClass"
         :error="contentAttributes.externalError"

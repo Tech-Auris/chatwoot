@@ -28,10 +28,22 @@ module Whatsapp::IncomingMessageServiceHelpers
     # TODO: map interactive messages back to button messages in chatwoot
     message.dig(:text, :body) ||
       message.dig(:button, :text) ||
-      message.dig(:interactive, :button_reply, :title) ||
-      message.dig(:interactive, :list_reply, :title) ||
+      interactive_content(message[:interactive]) ||
+      message.dig(:system, :body) ||
       message.dig(:name, :formatted_name) ||
       message.dig(:reaction, :emoji)
+  end
+
+  # Button and list replies carry a title. A WhatsApp Flow reply (e.g. the form of a
+  # Click-to-WhatsApp ad) carries its answers as a JSON string: render "field: value" lines.
+  def interactive_content(interactive)
+    return if interactive.blank?
+    return interactive.dig(:button_reply, :title) || interactive.dig(:list_reply, :title) if interactive[:nfm_reply].blank?
+
+    answers = JSON.parse(interactive.dig(:nfm_reply, :response_json).to_s).except('flow_token').compact_blank
+    answers.map { |field, value| "#{field}: #{value}" }.join("\n").presence || interactive.dig(:nfm_reply, :body)
+  rescue JSON::ParserError
+    interactive.dig(:nfm_reply, :body)
   end
 
   def file_content_type(file_type)

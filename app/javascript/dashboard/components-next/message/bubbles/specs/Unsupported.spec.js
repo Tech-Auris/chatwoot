@@ -13,13 +13,14 @@ vi.mock('dashboard/composables/useInbox', () => ({
   }),
 }));
 
-const mountUnsupported = contentAttributes => {
+const mountUnsupported = (contentAttributes, messageType = 0) => {
   const TestHost = defineComponent({
     components: { Unsupported },
     setup() {
       provideMessageContext({
         inboxId: ref(1),
         contentAttributes: ref(contentAttributes),
+        messageType: ref(messageType),
       });
     },
     template: '<Unsupported />',
@@ -35,6 +36,7 @@ const mountUnsupported = contentAttributes => {
             'This message is unsupported. You can view it on WhatsApp.',
           VIEW_ONCE_MESSAGE_WHATSAPP:
             'WhatsApp does not deliver view-once messages to linked devices.',
+          UNSUPPORTED_MESSAGE_REASON: 'Reason given by WhatsApp: {reason}',
         },
       },
     },
@@ -63,5 +65,40 @@ describe('Unsupported', () => {
     expect(wrapper.text()).toBe(
       'This message is unsupported. You can view it on WhatsApp.'
     );
+  });
+
+  it("shows Meta's reason for not delivering the content", () => {
+    const wrapper = mountUnsupported({
+      isUnsupported: true,
+      unsupportedReason: {
+        code: 131051,
+        title: 'Message type unknown',
+        details: 'Message type is currently not supported',
+      },
+    });
+
+    expect(wrapper.text()).toContain(
+      'Reason given by WhatsApp: 131051 - Message type unknown - Message type is currently not supported'
+    );
+  });
+
+  it('reads the reason older received messages kept in externalError', () => {
+    const wrapper = mountUnsupported({
+      isUnsupported: true,
+      externalError: '131060 - This message is unavailable.',
+    });
+
+    expect(wrapper.text()).toContain(
+      'Reason given by WhatsApp: 131060 - This message is unavailable.'
+    );
+  });
+
+  it('does not treat an outgoing send error as the reason', () => {
+    const wrapper = mountUnsupported(
+      { isUnsupported: true, externalError: '131026 - Undeliverable' },
+      1
+    );
+
+    expect(wrapper.text()).not.toContain('Reason given by WhatsApp');
   });
 });

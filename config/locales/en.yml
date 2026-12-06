@@ -488,6 +488,8 @@ en:
       whatsapp:
         list_button_label: 'Choose an item'
         unsupported_message: 'This message is unavailable.'
+        ad_lead_message: 'Lead from the ad "%{title}" (the WhatsApp message came without text).'
+        ad_lead_message_without_title: 'Lead from an ad (the WhatsApp message came without text).'
         history_media_unavailable: 'Media from the WhatsApp Business app history (not available)'
         call_permission_request_body: 'We would like to call you regarding your conversation.'
       voice_call:
