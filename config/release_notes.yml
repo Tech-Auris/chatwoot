@@ -1,4 +1,26 @@
 ---
+- tag: v4.15.1-auris.1.93
+  published_at: '2026-12-06T18:00:00Z'
+  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.93
+  notes:
+    en: |-
+      ### ✨ What's new
+
+      - **Patients.** The Management menu is now **Medical records** and has a **Patients** page: the whole patient base, with search by name or CPF and filters by health insurance and birthday month. On the contact screen you add and edit the patient's details (CPF, birth date, health insurance, notes), and the conversation side panel shows them.
+
+      ### 🐛 Fixes
+
+      - **Received message that WhatsApp doesn't show.** When the patient sends something WhatsApp doesn't forward, the message no longer shows "Failed to send" with the retry button. It keeps the notice and now says the reason WhatsApp gave.
+      - **Ad leads without text.** When someone comes from a WhatsApp ad and the first message arrives with no text, the conversation now shows the ad name, so you can reply right away.
+    pt_BR: |-
+      ### ✨ Novidades
+
+      - **Pacientes.** O menu Gestão virou **Prontuário** e ganhou a página **Pacientes**: toda a base de pacientes, com busca por nome ou CPF e filtros por convênio e mês de aniversário. Na tela do contato você cadastra e edita os dados do paciente (CPF, nascimento, convênio, observações), e o painel lateral da conversa mostra esses dados.
+
+      ### 🐛 Correções
+
+      - **Mensagem recebida que o WhatsApp não mostra.** Quando o paciente envia algo que o WhatsApp não repassa, a mensagem não aparece mais como "Falha ao enviar" com o botão de reenviar. Ela continua com o aviso e agora mostra o motivo informado pelo WhatsApp.
+      - **Leads de anúncio sem texto.** Quando alguém chega por um anúncio do WhatsApp e a primeira mensagem vem sem texto, a conversa agora mostra o nome do anúncio, para você responder na hora.
 - tag: v4.15.1-auris.1.92
   published_at: '2026-12-05T03:00:00Z'
   url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.92
@@ -401,37 +423,3 @@
       - **Relatório de conversão do funil.** Em contas com muitas conversas, a aba Funil → Conversão aparecia vazia, com uma mensagem de erro. Agora ela carrega normalmente, e se algo falhar aparece o botão "Tentar novamente".
       - **Caixas de entrada ao entrar de novo.** Se você saía e entrava de novo no AurisChat com outra aba aberta, as caixas de entrada podiam sumir e ficar em "Carregando caixas de entrada". Agora elas aparecem normalmente.
       - **Aviso quando a sessão termina.** Se você sair do AurisChat em uma aba, as outras abas abertas agora mostram "Sua sessão foi encerrada" e voltam para a tela de login, em vez de ficarem com as telas vazias.
-- tag: v4.15.1-auris.1.73
-  published_at: '2026-10-28T20:00:00Z'
-  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.73
-  notes:
-    en: |-
-      ### ✨ What's new
-
-      - **Hours with the AI off.** In the inbox settings you can choose the hours when the AI doesn't reply. In those hours, when a patient writes, the conversation goes straight to the team, and the AI keeps the context for when you hand it back.
-      - **WhatsApp groups in AurisChat.** Groups your number is part of now show up in the conversation list, and you can reply to them right there. The AI never replies in groups.
-      - **See who receives a campaign.** When a campaign goes to a saved audience, "See audience" shows the list of contacts and who is left out.
-
-      ### ⚡ Improvements
-
-      - **Inbox timezone.** In the inbox settings you choose the timezone, and the business hours and the hours with the AI off follow it. New inboxes already start on Brasília time.
-
-      ### 🐛 Fixes
-
-      - **Campaigns in a new conversation.** In inboxes set to create new conversations, a campaign sent to a patient whose last conversation was resolved now starts a new conversation, instead of writing in the resolved one.
-      - **Campaigns that didn't go out.** On some accounts, a WhatsApp campaign showed as completed without sending the messages. It now goes out to the whole list.
-    pt_BR: |-
-      ### ✨ Novidades
-
-      - **Horário da IA desligada.** Nas configurações da caixa dá para escolher os horários em que a IA não responde. Nesses horários, quando o paciente escreve, a conversa vai direto para a equipe, e a IA guarda o contexto para quando vocês devolverem a conversa a ela.
-      - **Grupos do WhatsApp no AurisChat.** Os grupos de que o número participa passam a aparecer na lista de conversas, e dá para responder neles por ali. A IA nunca responde nos grupos.
-      - **Ver quem recebe a campanha.** Quando a campanha vai para um público salvo, o "Ver público" mostra a lista de contatos e quem fica de fora.
-
-      ### ⚡ Melhorias
-
-      - **Fuso horário da caixa.** Nas configurações da caixa você escolhe o fuso horário, e o horário de funcionamento e o horário da IA desligada seguem esse fuso. As caixas novas já começam no horário de Brasília.
-
-      ### 🐛 Correções
-
-      - **Campanha em conversa nova.** Nas caixas configuradas para criar novas conversas, a campanha enviada a um paciente cuja última conversa estava resolvida agora abre uma conversa nova, em vez de escrever na conversa resolvida.
-      - **Campanhas que não saíam.** Em algumas contas, a campanha de WhatsApp aparecia como concluída sem enviar as mensagens. Agora ela sai para toda a lista.
