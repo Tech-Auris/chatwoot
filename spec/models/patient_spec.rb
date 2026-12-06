@@ -40,4 +40,15 @@ RSpec.describe Patient do
               patient_notes: 'Alergia a dipirona', contact_id: contact.id)
     )
   end
+
+  it 'tells the open screens of the old and the new contact to reload' do
+    account = create(:account)
+    old_contact = create(:contact, account: account)
+    new_contact = create(:contact, account: account)
+    patient = create(:patient, account: account, contact: old_contact)
+
+    expect { patient.update!(contact: new_contact) }.to have_enqueued_job(ActionCableBroadcastJob).with(
+      ["account_#{account.id}"], 'patient.updated', { account_id: account.id, id: patient.id, contact_ids: [new_contact.id, old_contact.id] }
+    )
+  end
 end

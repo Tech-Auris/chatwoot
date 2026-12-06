@@ -15,6 +15,7 @@ class Patient < ApplicationRecord
   validates :email, allow_blank: true, format: { with: Devise.email_regexp }
   validate :cpf_checksum
   validate :contact_in_account
+  after_commit :broadcast_change
 
   scope :ordered, -> { order(:name, :id) }
 
@@ -25,6 +26,14 @@ class Patient < ApplicationRecord
   end
 
   private
+
+  # Tells the open screens (contact, conversation panel, Prontuário) to reload the patients, so what
+  # the AI writes through the API shows up at once. Only ids go out; the screens fetch the data.
+  def broadcast_change
+    contact_ids = [contact_id, *previous_changes['contact_id']].compact.uniq
+    ActionCableBroadcastJob.perform_later(["account_#{account_id}"], 'patient.updated',
+                                          { account_id: account_id, id: id, contact_ids: contact_ids })
+  end
 
   def normalize_fields
     self.cpf = cpf.to_s.gsub(/\D/, '').presence

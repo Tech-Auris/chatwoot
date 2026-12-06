@@ -29,6 +29,7 @@ class ActionCableConnector extends BaseActionCableConnector {
       'presence.update': this.onPresenceUpdate,
       'contact.deleted': this.onContactDelete,
       'contact.updated': this.onContactUpdate,
+      'patient.updated': this.onPatientUpdated,
       'contact.group_synced': this.onContactGroupSynced,
       'conversation.mentioned': this.onConversationMentioned,
       'notification.created': this.onNotificationCreated,
@@ -411,6 +412,12 @@ class ActionCableConnector extends BaseActionCableConnector {
   // eslint-disable-next-line class-methods-use-this
   onVirtualClinicMessageUpdated = data => {
     emitter.emit('virtualClinicMessageUpdated', data);
+  };
+
+  // A patient was created, changed or removed (by the team or the AI): the open patient lists reload.
+  // eslint-disable-next-line class-methods-use-this
+  onPatientUpdated = data => {
+    emitter.emit(BUS_EVENTS.PATIENT_UPDATED, data);
   };
 
   // One AI teammate asking another (the map walks the manager over).

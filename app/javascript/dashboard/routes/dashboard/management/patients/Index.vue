@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { debounce } from '@chatwoot/utils';
 import { usePolicy } from 'dashboard/composables/usePolicy';
+import { useEmitter } from 'dashboard/composables/emitter';
+import { BUS_EVENTS } from 'shared/constants/busEvents';
 import { dynamicTime } from 'shared/helpers/timeHelper';
 import { formatCpf, describeBirthDate } from 'shared/helpers/patientHelper';
 import PatientsAPI from 'dashboard/api/patients';
@@ -72,6 +74,8 @@ const onSearch = debounce(refetchFromFirstPage, 400);
 watch(search, onSearch);
 watch([healthInsurance, link, birthdayMonth, sort], refetchFromFirstPage);
 watch(page, fetchPatients, { immediate: true });
+// A patient changed elsewhere (the AI, another member): the current page reloads.
+useEmitter(BUS_EVENTS.PATIENT_UPDATED, debounce(fetchPatients, 1000));
 
 const hasFilters = computed(
   () =>

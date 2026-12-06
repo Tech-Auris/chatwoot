@@ -1,0 +1,19 @@
+tags:
+  - Patients
+operationId: delete-patient
+summary: Delete a patient
+security:
+  - userApiKey: []
+responses:
+  '200':
+    description: Success
+  '401':
+    description: Unauthorized
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/bad_request_error'
+  '403':
+    description: The member may not change patient data
+  '404':
+    description: Patient not found

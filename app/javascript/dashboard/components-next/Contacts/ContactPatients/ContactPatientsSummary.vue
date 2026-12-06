@@ -2,6 +2,8 @@
 import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { usePolicy } from 'dashboard/composables/usePolicy';
+import { useEmitter } from 'dashboard/composables/emitter';
+import { BUS_EVENTS } from 'shared/constants/busEvents';
 import PatientsAPI from 'dashboard/api/patients';
 import { formatCpf, describeBirthDate } from 'shared/helpers/patientHelper';
 
@@ -41,14 +43,15 @@ const details = patient =>
     },
   ].filter(Boolean);
 
-watch(
-  () => props.contactId,
-  async contactId => {
-    const { data } = await PatientsAPI.forContact(contactId);
-    patients.value = data.payload;
-  },
-  { immediate: true }
-);
+const load = async () => {
+  const { data } = await PatientsAPI.forContact(props.contactId);
+  patients.value = data.payload;
+};
+
+watch(() => props.contactId, load, { immediate: true });
+useEmitter(BUS_EVENTS.PATIENT_UPDATED, ({ contact_ids: contactIds }) => {
+  if (contactIds.includes(props.contactId)) load();
+});
 </script>
 
 <template>

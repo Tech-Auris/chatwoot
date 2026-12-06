@@ -3,6 +3,8 @@ import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import { usePolicy } from 'dashboard/composables/usePolicy';
+import { useEmitter } from 'dashboard/composables/emitter';
+import { BUS_EVENTS } from 'shared/constants/busEvents';
 import PatientsAPI from 'dashboard/api/patients';
 import Button from 'dashboard/components-next/button/Button.vue';
 import PatientForm from './PatientForm.vue';
@@ -35,6 +37,15 @@ const load = async () => {
 };
 
 watch(() => props.contactId, load, { immediate: true });
+
+// Someone else (the AI, another member) changed a patient of this contact: reload, keeping the
+// patients being added here and not saved yet.
+useEmitter(BUS_EVENTS.PATIENT_UPDATED, async ({ contact_ids: contactIds }) => {
+  if (!contactIds.includes(props.contactId)) return;
+  const unsaved = patients.value.filter(patient => !patient.id);
+  await load();
+  patients.value.push(...unsaved);
+});
 
 const addPatient = () => {
   newKey += 1;

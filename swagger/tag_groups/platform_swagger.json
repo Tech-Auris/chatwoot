@@ -2147,6 +2147,89 @@
           }
         }
       },
+      "patient": {
+        "type": "object",
+        "description": "A patient of the clinic. One contact can hold several patients (a mother booking for herself and her son) and a patient can exist without a contact. For a member without access to patient data, the name comes shortened and the CPF, birth date and notes come hidden.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string",
+            "example": "patient"
+          },
+          "contact_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "The linked contact, if any."
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone_number": {
+            "type": "string",
+            "nullable": true,
+            "description": "E.164, e.g. +5511999998888."
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "cpf": {
+            "type": "string",
+            "nullable": true,
+            "description": "Digits only. Check digits validated; not unique (a dependent may use the guardian's)."
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "health_insurance": {
+            "type": "string",
+            "nullable": true
+          },
+          "erp_patient_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "The patient's id in the clinic's ERP."
+          },
+          "patient_notes": {
+            "type": "string",
+            "nullable": true,
+            "description": "Notes collected by the AI."
+          },
+          "contact": {
+            "type": "object",
+            "nullable": true,
+            "description": "Summary of the linked contact.",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "phone_number": {
+                "type": "string"
+              },
+              "thumbnail": {
+                "type": "string"
+              },
+              "last_activity_at": {
+                "type": "integer",
+                "nullable": true
+              }
+            }
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "integer"
+          }
+        }
+      },
       "message": {
         "type": "object",
         "properties": {
@@ -5344,6 +5427,46 @@
             "type": "object",
             "description": "The custom attributes of the account",
             "example": {}
+          }
+        }
+      },
+      "patient_payload": {
+        "type": "object",
+        "properties": {
+          "contact_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Contact to link the patient to (same account). null unlinks."
+          },
+          "name": {
+            "type": "string",
+            "example": "Maria da Silva"
+          },
+          "phone_number": {
+            "type": "string",
+            "example": "+5511999998888"
+          },
+          "email": {
+            "type": "string"
+          },
+          "cpf": {
+            "type": "string",
+            "example": "529.982.247-25",
+            "description": "With or without punctuation; an invalid CPF answers 422 with attributes [\"cpf\"]."
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "example": "1990-03-01"
+          },
+          "health_insurance": {
+            "type": "string"
+          },
+          "erp_patient_id": {
+            "type": "string"
+          },
+          "patient_notes": {
+            "type": "string"
           }
         }
       },
@@ -9713,6 +9836,7 @@
         "Custom Filters",
         "Funnel",
         "Inboxes",
+        "Patients",
         "Integrations",
         "Labels",
         "Messages",
