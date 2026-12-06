@@ -2149,7 +2149,7 @@
       },
       "patient": {
         "type": "object",
-        "description": "A patient of the clinic. One contact can hold several patients (a mother booking for herself and her son) and a patient can exist without a contact. For a member without access to patient data, the name comes shortened and the CPF, birth date and notes come hidden.",
+        "description": "A patient of the clinic, with the field names of the former Supabase `patient` table. A contact holds at most one patient; a patient can exist without a contact. For a member without access to patient data, the name comes shortened and the CPF, birth date and notes come hidden.",
         "properties": {
           "id": {
             "type": "integer"
@@ -2163,7 +2163,7 @@
             "nullable": true,
             "description": "The linked contact, if any."
           },
-          "name": {
+          "full_name": {
             "type": "string"
           },
           "phone_number": {
@@ -2171,7 +2171,7 @@
             "nullable": true,
             "description": "E.164, e.g. +5511999998888."
           },
-          "email": {
+          "e-mail": {
             "type": "string",
             "nullable": true
           },
@@ -2189,15 +2189,20 @@
             "type": "string",
             "nullable": true
           },
-          "erp_patient_id": {
+          "patient_id_ERP": {
             "type": "string",
             "nullable": true,
             "description": "The patient's id in the clinic's ERP."
           },
-          "patient_notes": {
+          "info": {
             "type": "string",
             "nullable": true,
             "description": "Notes collected by the AI."
+          },
+          "idioma": {
+            "type": "string",
+            "nullable": true,
+            "description": "The linked contact's language code (e.g. pt-br)."
           },
           "contact": {
             "type": "object",
@@ -5436,9 +5441,9 @@
           "contact_id": {
             "type": "integer",
             "nullable": true,
-            "description": "Contact to link the patient to (same account). null unlinks."
+            "description": "Contact to link the patient to (same account, without a patient yet). null unlinks."
           },
-          "name": {
+          "full_name": {
             "type": "string",
             "example": "Maria da Silva"
           },
@@ -5446,7 +5451,7 @@
             "type": "string",
             "example": "+5511999998888"
           },
-          "email": {
+          "e-mail": {
             "type": "string"
           },
           "cpf": {
@@ -5457,16 +5462,22 @@
           "birth_date": {
             "type": "string",
             "format": "date",
-            "example": "1990-03-01"
+            "example": "1990-03-01",
+            "description": "yyyy-mm-dd or dd/mm/yyyy."
           },
           "health_insurance": {
             "type": "string"
           },
-          "erp_patient_id": {
+          "patient_id_ERP": {
             "type": "string"
           },
-          "patient_notes": {
+          "info": {
             "type": "string"
+          },
+          "idioma": {
+            "type": "string",
+            "example": "Português",
+            "description": "Sets the linked contact's language (name or code, e.g. \"Inglês\", \"en-us\")."
           }
         }
       },

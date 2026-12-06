@@ -244,9 +244,11 @@ const newPatient = () => router.push({ name: 'management_patient_new' });
             @click="openPatient(patient)"
           >
             <td class="px-6 py-3">
-              <div class="font-medium text-n-slate-12">{{ patient.name }}</div>
+              <div class="font-medium text-n-slate-12">
+                {{ patient.full_name }}
+              </div>
               <div class="text-xs text-n-slate-11">
-                {{ patient.phone_number || patient.email }}
+                {{ patient.phone_number || patient['e-mail'] }}
               </div>
             </td>
             <td class="px-3 py-3 text-n-slate-12">{{ cpfOf(patient) }}</td>
@@ -257,7 +259,7 @@ const newPatient = () => router.push({ name: 'management_patient_new' });
               {{ patient.health_insurance }}
             </td>
             <td class="px-3 py-3 text-n-slate-12">
-              {{ patient.erp_patient_id }}
+              {{ patient.patient_id_ERP }}
             </td>
             <td class="px-3 py-3">
               <div v-if="patient.contact" class="flex items-center gap-2">

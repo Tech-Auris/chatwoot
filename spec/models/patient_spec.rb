@@ -13,11 +13,18 @@ RSpec.describe Patient do
     expect(patient.errors.full_messages).to include('CPF is invalid (check the digits)')
   end
 
-  it 'lets several patients share a contact and a CPF' do
+  it 'keeps one patient per contact, while the CPF may repeat' do
     create(:patient, account: account, contact: contact, cpf: '52998224725')
-    dependent = build(:patient, account: account, contact: contact, cpf: '52998224725')
 
-    expect(dependent).to be_valid
+    expect(build(:patient, account: account, contact: contact)).not_to be_valid
+    expect(build(:patient, account: account, contact: create(:contact, account: account), cpf: '52998224725')).to be_valid
+  end
+
+  it "sets the contact's language from idioma" do
+    english = create(:language, code: 'en-us', name: 'English', position: 2)
+    create(:patient, account: account, contact: contact, idioma: 'Inglês')
+
+    expect(contact.reload.language_id).to eq(english.id)
   end
 
   it 'refuses a contact from another account' do
@@ -31,13 +38,13 @@ RSpec.describe Patient do
     expect(patient.reload.contact_id).to be_nil
   end
 
-  it "goes in the contact's webhook payload" do
-    create(:patient, account: account, contact: contact, name: 'Ana', cpf: '52998224725', birth_date: Date.new(2015, 3, 1),
-                     health_insurance: 'Unimed', erp_patient_id: 'A-12', patient_notes: 'Alergia a dipirona')
+  it "goes in the contact's webhook payload with the Supabase names" do
+    create(:patient, account: account, contact: contact, full_name: 'Ana', email: 'ana@example.com', cpf: '52998224725',
+                     birth_date: Date.new(2015, 3, 1), health_insurance: 'Unimed', patient_id_erp: 'A-12', info: 'Alergia a dipirona')
 
-    expect(contact.webhook_data[:patients]).to contain_exactly(
-      include(name: 'Ana', cpf: '52998224725', birth_date: '2015-03-01', health_insurance: 'Unimed', erp_patient_id: 'A-12',
-              patient_notes: 'Alergia a dipirona', contact_id: contact.id)
+    expect(contact.reload.webhook_data[:patient]).to include(
+      full_name: 'Ana', 'e-mail': 'ana@example.com', cpf: '52998224725', birth_date: '2015-03-01', health_insurance: 'Unimed',
+      patient_id_ERP: 'A-12', info: 'Alergia a dipirona', contact_id: contact.id
     )
   end
 

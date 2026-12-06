@@ -55,29 +55,29 @@ export const normalizePhone = value => {
     : `+55${digits}`;
 };
 
-// The API patient as the form edits it, and back.
+// The API patient (Supabase `patient` names) as the form edits it, and back.
 export const toPatientForm = (patient = {}, canViewPii = true) => ({
   key: patient.id,
   id: patient.id,
   contactId: patient.contact_id || null,
-  name: patient.name || '',
+  name: patient.full_name || '',
   cpf: canViewPii ? formatCpf(patient.cpf) : patient.cpf || '',
   birthDate: patient.birth_date || '',
   phoneNumber: patient.phone_number || '',
-  email: patient.email || '',
+  email: patient['e-mail'] || '',
   healthInsurance: patient.health_insurance || '',
-  erpPatientId: patient.erp_patient_id || '',
-  patientNotes: patient.patient_notes || '',
+  erpPatientId: patient.patient_id_ERP || '',
+  patientNotes: patient.info || '',
 });
 
 export const toPatientPayload = form => ({
   contact_id: form.contactId,
-  name: form.name.trim(),
+  full_name: form.name.trim(),
   cpf: form.cpf,
   birth_date: form.birthDate || null,
   phone_number: normalizePhone(form.phoneNumber),
-  email: form.email.trim() || null,
+  'e-mail': form.email.trim() || null,
   health_insurance: form.healthInsurance,
-  erp_patient_id: form.erpPatientId,
-  patient_notes: form.patientNotes,
+  patient_id_ERP: form.erpPatientId,
+  info: form.patientNotes,
 });

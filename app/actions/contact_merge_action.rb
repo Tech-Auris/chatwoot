@@ -44,11 +44,12 @@ class ContactMergeAction
     end
   end
 
-  # The mergee's patients stay linked, now to the base contact (deleting a contact only unlinks them).
+  # The mergee's patient moves to the base contact when it has none; otherwise it stays, unlinked
+  # (a contact holds one patient, and deleting the mergee only unlinks it).
   def merge_patients
-    Patient.where(contact_id: @mergee_contact.id).find_each do |patient|
-      patient.update!(contact_id: @base_contact.id)
-    end
+    return if Patient.exists?(contact_id: @base_contact.id)
+
+    Patient.find_by(contact_id: @mergee_contact.id)&.update!(contact_id: @base_contact.id)
   end
 
   def merge_messages

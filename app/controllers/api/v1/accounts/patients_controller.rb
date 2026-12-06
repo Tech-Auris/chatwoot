@@ -1,13 +1,14 @@
 # The clinic's patients (Patient). Prontuário → Pacientes lists them with filters, a page at a
-# time; the contact screen lists a contact's patients with `contact_id` (open to members without
-# the menu, like the contact panel). n8n and the team find a patient with `q`: the name, or the
-# whole CPF, phone, e-mail or ERP id.
+# time; the contact screen gets its patient with `contact_id` (open to members without the menu,
+# like the contact panel). n8n and the team find a patient with `q`: the name, or the whole CPF,
+# phone, e-mail or ERP id. Fields go in and out with the Supabase `patient` names ("e-mail",
+# "patient_id_ERP", idioma = the contact's language), so the flows keep their field names.
 # A member without access to the patient data gets them masked (MasksContactPii), can only change
 # the health insurance and the ERP id, and cannot filter by the birthday month.
 class Api::V1::Accounts::PatientsController < Api::V1::Accounts::BaseController
   include RequiresCapability
 
-  PII_FIELDS = %w[name phone_number email cpf birth_date patient_notes contact_id].freeze
+  PII_FIELDS = %w[full_name phone_number e-mail cpf birth_date info contact_id].freeze
   PER_PAGE = 25
   MAX_PER_PAGE = 100
 
@@ -65,8 +66,8 @@ class Api::V1::Accounts::PatientsController < Api::V1::Accounts::BaseController
   # 11 digits may be a CPF or a phone with the area code, so both are tried.
   def search(patients)
     query = params[:q].to_s.strip
-    patients.where('patients.name ILIKE :name OR patients.cpf = :cpf OR LOWER(patients.email) = :email ' \
-                   'OR patients.phone_number IN (:phones) OR patients.erp_patient_id = :query',
+    patients.where('patients.full_name ILIKE :name OR patients.cpf = :cpf OR LOWER(patients.email) = :email ' \
+                   'OR patients.phone_number IN (:phones) OR patients.patient_id_erp = :query',
                    name: "%#{ActiveRecord::Base.sanitize_sql_like(query)}%", cpf: Contacts::PiiSearch.cpf(query).to_s,
                    email: query.downcase, phones: Contacts::PiiSearch.phones(query), query: query)
   end
@@ -88,7 +89,11 @@ class Api::V1::Accounts::PatientsController < Api::V1::Accounts::BaseController
   end
 
   def patient_params
-    params.permit(:name, :phone_number, :email, :cpf, :birth_date, :health_insurance, :erp_patient_id, :patient_notes, :contact_id)
+    attributes = params.permit(:full_name, :phone_number, :'e-mail', :cpf, :birth_date, :health_insurance, :patient_id_ERP, :info,
+                               :idioma, :contact_id)
+    attributes[:email] = attributes.delete(:'e-mail') if attributes.key?(:'e-mail')
+    attributes[:patient_id_erp] = attributes.delete(:patient_id_ERP) if attributes.key?(:patient_id_ERP)
+    attributes
   end
 
   def ensure_pii_untouched

@@ -1,44 +1,67 @@
-# The clinic's patient: the person who is seen, not the WhatsApp number that writes. One contact
-# can hold several patients (a mother booking for herself and her son), and a patient can exist
-# without a contact (registered at the front desk or by the ERP) until they show up on a channel.
-# The CPF is not unique: a dependent may use the guardian's.
+# The clinic's patient, migrated from the Supabase `patient` table and keeping its field names
+# (full_name, info, "patient_id_ERP"), so the n8n flows read and write it with few changes.
+# A patient can exist without a contact (registered at the front desk or by the ERP) until they
+# show up on a channel; a contact holds at most one patient for now. The CPF is not unique.
+# `idioma` is the linked contact's language (Contact#language), read and written here as in Supabase.
 class Patient < ApplicationRecord
   include Auditable
-  auditable filtered: %i[cpf birth_date patient_notes], label: ->(record) { record.name }
+  auditable filtered: %i[cpf birth_date info], label: ->(record) { record.full_name }
+
+  LANGUAGE_ALIASES = { 'portugues' => 'pt-br', 'portuguese' => 'pt-br', 'ingles' => 'en-us', 'english' => 'en-us',
+                       'espanhol' => 'es-es', 'spanish' => 'es-es', 'frances' => 'fr-fr', 'french' => 'fr-fr' }.freeze
 
   belongs_to :account
   belongs_to :contact, optional: true
 
+  attr_accessor :idioma
+
   before_validation :normalize_fields
-  validates :name, presence: true
+  validates :full_name, presence: true
   validates :phone_number, allow_blank: true, format: { with: /\A\+[1-9]\d{1,14}\z/ }
   validates :email, allow_blank: true, format: { with: Devise.email_regexp }
+  validates :contact_id, uniqueness: { message: ->(*) { I18n.t('errors.patients.contact.taken') } }, allow_nil: true
   validate :cpf_checksum
   validate :contact_in_account
+  after_save :apply_idioma
   after_commit :broadcast_change
 
-  scope :ordered, -> { order(:name, :id) }
+  scope :ordered, -> { order(:full_name, :id) }
 
+  # "Português", "pt_BR", "en" → the catalog language id; nil when it doesn't map.
+  def self.language_id_for(text, languages = Language.pluck(:code, :id).to_h)
+    text = I18n.transliterate(text.to_s.strip.downcase).tr('_', '-')
+    return if text.blank?
+
+    code = LANGUAGE_ALIASES[text] || languages.keys.find { |key| key == text || key.split('-').first == text }
+    languages[code]
+  end
+
+  # The Supabase `patient` row, as the AI reads it.
   def webhook_data
-    { id: id, contact_id: contact_id, name: name, phone_number: phone_number, email: email, cpf: cpf,
-      birth_date: birth_date&.iso8601, health_insurance: health_insurance, erp_patient_id: erp_patient_id,
-      patient_notes: patient_notes }
+    { id: id, contact_id: contact_id, full_name: full_name, phone_number: phone_number, 'e-mail': email, cpf: cpf,
+      birth_date: birth_date&.iso8601, health_insurance: health_insurance, patient_id_ERP: patient_id_erp, info: info,
+      idioma: contact&.language&.code }
   end
 
   private
-
-  # Tells the open screens (contact, conversation panel, Prontuário) to reload the patients, so what
-  # the AI writes through the API shows up at once. Only ids go out; the screens fetch the data.
-  def broadcast_change
-    contact_ids = [contact_id, *previous_changes['contact_id']].compact.uniq
-    ActionCableBroadcastJob.perform_later(["account_#{account_id}"], 'patient.updated',
-                                          { account_id: account_id, id: id, contact_ids: contact_ids })
-  end
 
   def normalize_fields
     self.cpf = cpf.to_s.gsub(/\D/, '').presence
     self.email = email.to_s.strip.downcase.presence
     self.phone_number = phone_number.to_s.strip.presence
+  end
+
+  def apply_idioma
+    language_id = contact && self.class.language_id_for(idioma)
+    contact.update!(language_id: language_id) if language_id && contact.language_id != language_id
+  end
+
+  # Tells the open screens (contact, conversation panel, Prontuário) to reload the patient, so what
+  # the AI writes through the API shows up at once. Only ids go out; the screens fetch the data.
+  def broadcast_change
+    contact_ids = [contact_id, *previous_changes['contact_id']].compact.uniq
+    ActionCableBroadcastJob.perform_later(["account_#{account_id}"], 'patient.updated',
+                                          { account_id: account_id, id: id, contact_ids: contact_ids })
   end
 
   def cpf_checksum

@@ -1,6 +1,6 @@
 FactoryBot.define do
   factory :patient do
     account
-    sequence(:name) { |n| "Paciente #{n}" }
+    sequence(:full_name) { |n| "Paciente #{n}" }
   end
 end

@@ -46,7 +46,7 @@ describe('patientHelper', () => {
     const form = toPatientForm({
       id: 7,
       contact_id: 3,
-      name: 'Maria ',
+      full_name: 'Maria ',
       cpf: '52998224725',
       birth_date: '1990-03-01',
       phone_number: '+5511999998888',
@@ -54,11 +54,11 @@ describe('patientHelper', () => {
     expect(form).toMatchObject({ id: 7, contactId: 3, cpf: '529.982.247-25' });
     expect(toPatientPayload(form)).toMatchObject({
       contact_id: 3,
-      name: 'Maria',
+      full_name: 'Maria',
       cpf: '529.982.247-25',
       birth_date: '1990-03-01',
       phone_number: '+5511999998888',
-      email: null,
+      'e-mail': null,
     });
   });
 });

@@ -1,7 +1,9 @@
 # Copies the Supabase `patient` table (the patient data the AI reads and writes) into `patients`,
 # from a CSV export of it (all columns), keeping the Supabase ids. `cliente_id` is the account.
 # The patient is linked to the contact found by the phone number (with or without the Brazilian
-# ninth digit), then by `identifier`; without one it is imported unlinked.
+# ninth digit), then by `identifier`; without one it is imported unlinked. A contact holds one
+# patient: when two rows land on the same contact, the first (lowest id) keeps it and the others
+# are imported unlinked and listed. Columns keep the Supabase names.
 #
 # Only valid values are written: an invalid CPF, birth date, phone or e-mail is left empty and
 # listed. `idioma` goes to the linked contact's language when it maps to the catalog. Rows are
@@ -11,9 +13,7 @@
 # between the CSV and `patients`: after the import only the pending rows are left, and that is
 # the Supabase × AurisChat check.
 class Contacts::PatientSupabaseImport
-  COLUMNS = %w[account_id contact_id name phone_number email cpf birth_date erp_patient_id patient_notes].freeze
-  LANGUAGE_ALIASES = { 'portugues' => 'pt-br', 'portuguese' => 'pt-br', 'ingles' => 'en-us', 'english' => 'en-us',
-                       'espanhol' => 'es-es', 'spanish' => 'es-es', 'frances' => 'fr-fr', 'french' => 'fr-fr' }.freeze
+  COLUMNS = %w[account_id contact_id full_name phone_number email cpf birth_date patient_id_erp info].freeze
 
   def initialize(patient_csv:, account_id: nil, apply: false)
     @patient_csv = patient_csv
@@ -26,6 +26,7 @@ class Contacts::PatientSupabaseImport
   def perform
     patients = {}
     languages = {}
+    @taken = Patient.where.not(contact_id: nil).pluck(:contact_id, :id).to_h
     rows.each do |line|
       contact = find_contact(line)
       patients[line['id'].to_i] = attributes_for(line, contact)
@@ -51,7 +52,15 @@ class Contacts::PatientSupabaseImport
     contact = contacts.find_by(phone_number: phones(line['phone_number'])) ||
               (line['identifier'].present? && contacts.find_by(identifier: line['identifier'])) ||
               contacts.find_by(phone_number: phones(line['identifier']))
-    contact || pending(line, nil, 'sem contato no AurisChat, importado sem vínculo')
+    return pending(line, nil, 'sem contato no AurisChat, importado sem vínculo') if contact.nil?
+    return pending(line, nil, "contato #{contact.id} já tem o paciente #{@taken[contact.id]}, importado sem vínculo") if taken?(contact, line)
+
+    @taken[contact.id] = line['id'].to_i
+    contact
+  end
+
+  def taken?(contact, line)
+    @taken.key?(contact.id) && @taken[contact.id] != line['id'].to_i
   end
 
   # "+55 11 99999-8888" with and without the ninth digit; numbers without a country code are Brazilian.
@@ -75,13 +84,13 @@ class Contacts::PatientSupabaseImport
     {
       'account_id' => line['cliente_id'].to_i,
       'contact_id' => contact&.id,
-      'name' => line['full_name'].to_s.squish.presence || contact&.name.presence || "Paciente #{line['id']}",
+      'full_name' => line['full_name'].to_s.squish.presence || contact&.name.presence || "Paciente #{line['id']}",
       'phone_number' => phone_number(line),
       'email' => email(line),
       'cpf' => cpf(line),
       'birth_date' => birth_date(line),
-      'erp_patient_id' => line['patient_id_ERP'].to_s.strip.presence,
-      'patient_notes' => line['info'].to_s.strip.presence
+      'patient_id_erp' => line['patient_id_ERP'].to_s.strip.presence,
+      'info' => line['info'].to_s.strip.presence
     }
   end
 
@@ -116,11 +125,9 @@ class Contacts::PatientSupabaseImport
   end
 
   def language_id(contact, line)
-    text = I18n.transliterate(line['idioma'].to_s.strip.downcase).tr('_', '-')
-    return contact.language_id if text.blank?
+    return contact.language_id if line['idioma'].blank?
 
-    code = LANGUAGE_ALIASES[text] || @languages.keys.find { |key| key == text || key.split('-').first == text }
-    @languages[code] || pending(line, contact.language_id, "idioma #{line['idioma']} fora do catálogo")
+    Patient.language_id_for(line['idioma'], @languages) || pending(line, contact.language_id, "idioma #{line['idioma']} fora do catálogo")
   end
 
   # Lists the row and returns `value` in place of the one it couldn't import.

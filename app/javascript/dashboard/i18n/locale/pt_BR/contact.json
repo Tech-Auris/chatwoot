@@ -1,7 +1,7 @@
 {
   "CONTACT_PANEL": {
     "PATIENTS": {
-      "TITLE": "Pacientes",
+      "TITLE": "Paciente",
       "CPF": "CPF",
       "BIRTH_DATE": "Nascimento",
       "AGE": "{date} ({age} anos)",
@@ -338,7 +338,7 @@
   },
   "CONTACTS_LAYOUT": {
     "PATIENTS": {
-      "TITLE": "Pacientes",
+      "TITLE": "Paciente",
       "ADD": "Adicionar paciente",
       "EMPTY": "Nenhum paciente ligado a este contato ainda.",
       "SAVE": "Salvar paciente",

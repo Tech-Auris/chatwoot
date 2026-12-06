@@ -3,14 +3,14 @@ properties:
   contact_id:
     type: integer
     nullable: true
-    description: Contact to link the patient to (same account). null unlinks.
-  name:
+    description: Contact to link the patient to (same account, without a patient yet). null unlinks.
+  full_name:
     type: string
     example: Maria da Silva
   phone_number:
     type: string
     example: '+5511999998888'
-  email:
+  e-mail:
     type: string
   cpf:
     type: string
@@ -20,9 +20,14 @@ properties:
     type: string
     format: date
     example: '1990-03-01'
+    description: yyyy-mm-dd or dd/mm/yyyy.
   health_insurance:
     type: string
-  erp_patient_id:
+  patient_id_ERP:
     type: string
-  patient_notes:
+  info:
     type: string
+  idioma:
+    type: string
+    example: Português
+    description: Sets the linked contact's language (name or code, e.g. "Inglês", "en-us").

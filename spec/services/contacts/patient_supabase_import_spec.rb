@@ -30,9 +30,9 @@ RSpec.describe Contacts::PatientSupabaseImport do
     write_csv(row)
 
     expect(import).to eq([])
-    expect(Patient.find(501)).to have_attributes(account_id: account.id, contact_id: contact.id, name: 'Maria da Silva',
+    expect(Patient.find(501)).to have_attributes(account_id: account.id, contact_id: contact.id, full_name: 'Maria da Silva',
                                                  phone_number: '+5511999998888', email: 'maria@example.com', cpf: '52998224725',
-                                                 birth_date: Date.new(1990, 3, 1), patient_notes: 'Prefere manhã', erp_patient_id: '123')
+                                                 birth_date: Date.new(1990, 3, 1), info: 'Prefere manhã', patient_id_erp: '123')
     expect(contact.reload.language_id).to eq(portuguese.id)
     expect { expect(import).to eq([]) }.not_to change(Patient, :count)
     expect(create(:patient, account: account).id).to be > 501
@@ -72,5 +72,14 @@ RSpec.describe Contacts::PatientSupabaseImport do
     )
     expect(Patient.find(501)).to have_attributes(email: nil, cpf: nil, birth_date: nil)
     expect(Patient.exists?(504)).to be(false)
+  end
+
+  it 'links one patient per contact and imports the others unlinked' do
+    contact = create(:contact, account: account, phone_number: '+5511999998888')
+    write_csv(row('idioma' => ''), row('id' => '502', 'full_name' => 'Filho', 'idioma' => ''))
+
+    expect(import).to eq(["conta #{account.id}, paciente 502: contato #{contact.id} já tem o paciente 501, importado sem vínculo"])
+    expect(Patient.where(id: [501, 502]).order(:id).pluck(:contact_id)).to eq([contact.id, nil])
+    expect(import).to eq(["conta #{account.id}, paciente 502: contato #{contact.id} já tem o paciente 501, importado sem vínculo"])
   end
 end

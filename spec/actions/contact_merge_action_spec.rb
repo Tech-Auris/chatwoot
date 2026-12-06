@@ -69,13 +69,22 @@ describe ContactMergeAction do
       end
     end
 
-    context 'when mergee contact has patients' do
-      it 'links the patients to the base contact' do
+    context 'when mergee contact has a patient' do
+      it 'links the patient to the base contact' do
         patient = create(:patient, account: account, contact: mergee_contact)
 
         contact_merge
 
         expect(patient.reload.contact_id).to eq(base_contact.id)
+      end
+
+      it 'leaves it unlinked when the base contact already has one' do
+        kept = create(:patient, account: account, contact: base_contact)
+        patient = create(:patient, account: account, contact: mergee_contact)
+
+        contact_merge
+
+        expect([kept.reload.contact_id, patient.reload.contact_id]).to eq([base_contact.id, nil])
       end
     end
 

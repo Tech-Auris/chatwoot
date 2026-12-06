@@ -14,7 +14,7 @@ import {
   toPatientPayload,
 } from 'shared/helpers/patientHelper';
 
-// The patients a contact holds (a mother booking for herself and her son), each saved on its own.
+// The contact's patient (one per contact for now): add, edit and remove.
 const props = defineProps({
   contactId: { type: Number, required: true },
 });
@@ -103,7 +103,7 @@ const remove = async patient => {
         {{ t('CONTACTS_LAYOUT.PATIENTS.TITLE') }}
       </span>
       <Button
-        v-if="canViewPii"
+        v-if="canViewPii && !patients.length"
         :label="t('CONTACTS_LAYOUT.PATIENTS.ADD')"
         icon="i-lucide-plus"
         size="sm"

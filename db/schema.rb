@@ -2014,19 +2014,19 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_06_120000) do
   create_table "patients", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "contact_id"
-    t.string "name", null: false
+    t.string "full_name", null: false
     t.string "phone_number"
     t.string "email"
     t.string "cpf"
     t.date "birth_date"
     t.string "health_insurance"
-    t.string "erp_patient_id"
-    t.text "patient_notes"
+    t.string "patient_id_erp"
+    t.text "info"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id", "cpf"], name: "index_patients_on_account_id_and_cpf"
     t.index ["account_id", "phone_number"], name: "index_patients_on_account_id_and_phone_number"
-    t.index ["contact_id"], name: "index_patients_on_contact_id"
+    t.index ["contact_id"], name: "index_patients_on_contact_id", unique: true
   end
 
   create_table "pipeline_entries", force: :cascade do |t|
