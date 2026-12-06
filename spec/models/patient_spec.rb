@@ -27,6 +27,13 @@ RSpec.describe Patient do
     expect(contact.reload.language_id).to eq(english.id)
   end
 
+  it 'maps a region outside the catalog to its language' do
+    spanish = create(:language, code: 'es-es', name: 'Espanhol', position: 3)
+
+    expect(described_class.language_id_for('es-rs')).to eq(spanish.id)
+    expect(described_class.language_id_for('klingon')).to be_nil
+  end
+
   it 'refuses a contact from another account' do
     patient = build(:patient, account: account, contact: create(:contact))
     expect(patient).not_to be_valid

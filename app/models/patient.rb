@@ -27,12 +27,14 @@ class Patient < ApplicationRecord
 
   scope :ordered, -> { order(:full_name, :id) }
 
-  # "Português", "pt_BR", "en" → the catalog language id; nil when it doesn't map.
+  # "Português", "pt_BR", "en", "es-rs" → the catalog language id (by the language when the region
+  # isn't in the catalog); nil when it doesn't map.
   def self.language_id_for(text, languages = Language.pluck(:code, :id).to_h)
     text = I18n.transliterate(text.to_s.strip.downcase).tr('_', '-')
     return if text.blank?
 
-    code = LANGUAGE_ALIASES[text] || languages.keys.find { |key| key == text || key.split('-').first == text }
+    language = text.split('-').first
+    code = LANGUAGE_ALIASES[text] || languages.keys.find { |key| key == text } || languages.keys.find { |key| key.split('-').first == language }
     languages[code]
   end
 
