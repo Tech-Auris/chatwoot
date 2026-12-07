@@ -1,0 +1,32 @@
+<div class="field-unit__label">
+  <%= f.label field.attribute %>
+</div>
+<div class="field-unit__field">
+  <%= f.select field.attribute, options_for_select(field.options, field.data.to_s), { include_blank: true },
+               placeholder: 'Escolha a caixa de entrada…', data: { account_inbox_picker: true, inboxes: field.all_inboxes.to_json } %>
+  <p class="mt-1 text-sm text-n-slate-11">Só as caixas da conta escolhida.</p>
+  <% f.object.errors[field.attribute].each do |message| %>
+    <p class="mt-1 text-sm text-n-ruby-11"><%= message %></p>
+  <% end %>
+</div>
+
+<% content_for :javascript do %>
+  <script>
+    $(function () {
+      var $select = $('select[data-account-inbox-picker]');
+      if (!$select.length) return;
+
+      var inboxes = $select.data('inboxes');
+      var $account = $select.closest('form').find('select[name$="[account_id]"]');
+      var picker = $select.selectize()[0].selectize;
+
+      $account.on('change', function () {
+        var accountId = Number($account.val());
+        picker.clear();
+        picker.clearOptions();
+        picker.addOption(inboxes.filter(function (inbox) { return inbox.account_id === accountId; }));
+        picker.refreshOptions(false);
+      });
+    });
+  </script>
+<% end %>

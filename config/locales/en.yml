@@ -47,6 +47,24 @@ en:
   hello: 'Hello world'
   activerecord:
     attributes:
+      # The Super Admin confirmations screen is in pt-BR in every locale: it is
+      # being built for the clinics to fill in themselves.
+      secretary_confirmation:
+        account: 'Conta'
+        account_id: 'Conta'
+        versao_workflow: 'Versão do workflow'
+        inbox_id: 'Caixa de entrada'
+        calendar_id: 'Agenda'
+        unidade_id: 'Unidade'
+        message_96h: '96h antes'
+        message_72h: '72h antes'
+        message_48h: '48h antes'
+        message: '24h antes (véspera)'
+        message_hj: 'No dia'
+        message_2h: '2h antes'
+        message_30m: '30min antes'
+        created_at: 'Criado em'
+        updated_at: 'Atualizado em'
       account:
         average_ticket: 'Average ticket'
         funnel_enabled: 'Funnel menu enabled'
@@ -80,6 +98,16 @@ en:
         other: 'Notification Center'
     errors:
       models:
+        secretary_confirmation:
+          no_template: 'Preencha ao menos um lembrete'
+          unknown_variable: 'usa a variável desconhecida %{variable}'
+          unknown_variable_with_suggestion: 'usa a variável desconhecida %{variable}. Você quis dizer %{suggestion}?'
+          attributes:
+            versao_workflow:
+              inclusion: 'precisa ser uma das versões da lista'
+            inbox_id:
+              blank: 'é obrigatória'
+              not_in_account: 'não é uma caixa de entrada desta conta'
         secretary_special_scenario:
           attributes:
             name:
@@ -90,6 +118,16 @@ en:
   # attribute name ("Operations Notification Acks").
   helpers:
     label:
+      # Index columns and form legend of the Super Admin confirmations screen (pt-BR in every locale).
+      secretary_confirmation:
+        id: 'ID'
+        account: 'Conta'
+        account_id: 'Conta'
+        versao_workflow: 'Versão do workflow'
+        inbox_id: 'Caixa de entrada'
+        calendar_id: 'Agenda'
+        unidade_id: 'Unidade'
+        reminders: 'Lembretes (preencha ao menos um)'
       operations_notification:
         operations_notification_acks: 'Notification acks'
         accounts_summary: 'Accounts'
