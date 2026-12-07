@@ -369,6 +369,25 @@ RSpec.describe AutomationRules::ActionService do
         expect(scheduled_message.author).to eq(rule)
         expect(scheduled_message.attachment).to be_attached
       end
+
+      context 'with a post-sale message (marketing) whose delay ends off-hours' do
+        let(:zone) { ActiveSupport::TimeZone['America/Sao_Paulo'] }
+
+        def schedule(marketing:)
+          rule.actions = [{ action_name: 'create_scheduled_message',
+                            action_params: [{ content: 'Como foi o tratamento?', delay_minutes: 10, marketing: marketing }] }]
+          travel_to(zone.parse('2027-06-03 23:10')) { described_class.new(rule, account, conversation).perform }
+          conversation.scheduled_messages.last
+        end
+
+        it 'schedules it for the next opening' do
+          expect(schedule(marketing: true).scheduled_at).to eq(zone.parse('2027-06-04 08:00'))
+        end
+
+        it 'keeps the delay of a message that is not marketing' do
+          expect(schedule(marketing: false).scheduled_at).to eq(zone.parse('2027-06-03 23:20'))
+        end
+      end
     end
   end
 end
