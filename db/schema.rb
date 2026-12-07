@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_06_120000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_07_190000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -609,11 +609,20 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_06_120000) do
     t.string "audience_file_name"
     t.integer "skipped_opt_out_count", default: 0, null: false
     t.bigint "audience_source_id"
+    t.jsonb "recurrence_rule"
+    t.integer "recurrence_status"
+    t.datetime "next_run_at"
+    t.integer "resend_after_days", default: 30, null: false
+    t.bigint "parent_campaign_id"
+    t.string "skipped_reason"
+    t.integer "skipped_recent_count", default: 0, null: false
     t.index ["account_id"], name: "index_campaigns_on_account_id"
     t.index ["audience_source_id"], name: "index_campaigns_on_audience_source_id"
     t.index ["campaign_status"], name: "index_campaigns_on_campaign_status"
     t.index ["campaign_type"], name: "index_campaigns_on_campaign_type"
     t.index ["inbox_id"], name: "index_campaigns_on_inbox_id"
+    t.index ["next_run_at"], name: "index_campaigns_on_next_run_at"
+    t.index ["parent_campaign_id"], name: "index_campaigns_on_parent_campaign_id"
     t.index ["scheduled_at"], name: "index_campaigns_on_scheduled_at"
   end
 
@@ -2855,6 +2864,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_06_120000) do
   add_foreign_key "appointments", "conversations", on_delete: :cascade
   add_foreign_key "appointments", "erp_sources"
   add_foreign_key "campaign_spends", "accounts"
+  add_foreign_key "campaigns", "campaigns", column: "parent_campaign_id", on_delete: :cascade
   add_foreign_key "canned_responses", "inboxes"
   add_foreign_key "contacts", "languages"
   add_foreign_key "conversations", "funnel_stages", on_delete: :nullify

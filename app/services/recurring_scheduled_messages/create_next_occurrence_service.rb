@@ -70,7 +70,8 @@ class RecurringScheduledMessages::CreateNextOccurrenceService
   def calculate_next_date
     RecurringScheduledMessages::RecurrenceCalculatorService.new(
       recurrence_rule: @recurring.recurrence_rule,
-      last_date: @previous.scheduled_at
+      last_date: @previous.scheduled_at,
+      time_zone: @recurring.account.local_time_zone
     ).next_date
   end
 

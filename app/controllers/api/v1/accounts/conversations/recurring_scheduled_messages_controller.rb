@@ -135,7 +135,7 @@ class Api::V1::Accounts::Conversations::RecurringScheduledMessagesController < A
 
     base = [user_date, Time.current].compact.max
     RecurringScheduledMessages::RecurrenceCalculatorService
-      .new(recurrence_rule: rule, last_date: base)
+      .new(recurrence_rule: rule, last_date: base, time_zone: Current.account.local_time_zone)
       .next_date
   end
 
@@ -145,7 +145,7 @@ class Api::V1::Accounts::Conversations::RecurringScheduledMessagesController < A
     rule = rule.with_indifferent_access
     return true unless rule[:frequency] == 'weekly' && rule[:week_days].present?
 
-    rule[:week_days].map(&:to_i).include?(date.wday)
+    rule[:week_days].map(&:to_i).include?(date.in_time_zone(Current.account.local_time_zone).wday)
   end
 
   def cancel_recurring_message

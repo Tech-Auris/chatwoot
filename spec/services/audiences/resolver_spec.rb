@@ -32,6 +32,17 @@ RSpec.describe Audiences::Resolver do
     expect(contacts_for(rule: rule)).to contain_exactly(both)
   end
 
+  it 'takes the contacts with no activity for more than the days asked' do
+    quiet = create(:contact, account: account)
+    conversation_for(quiet, funnel_stage_id: qualifying.id).update_columns(last_activity_at: 10.days.ago) # rubocop:disable Rails/SkipsModelValidations
+    active = create(:contact, account: account)
+    conversation_for(active, funnel_stage_id: qualifying.id).update_columns(last_activity_at: 2.days.ago) # rubocop:disable Rails/SkipsModelValidations
+
+    rule = [condition('funnel_stage_id', [qualifying.id], 'equal_to', 'AND'), condition('last_activity_days_gt', [7])]
+
+    expect(contacts_for(rule: rule)).to contain_exactly(quiet)
+  end
+
   it 'lets a contact leave when its conversation no longer meets the rule' do
     contact = create(:contact, account: account)
     conversation = conversation_for(contact, funnel_stage_id: qualifying.id)

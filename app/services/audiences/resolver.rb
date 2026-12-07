@@ -9,7 +9,11 @@
 class Audiences::Resolver
   # The rule fields an audience accepts; anything else in a payload is left
   # out and reported back (see #ignored_conditions).
-  SUPPORTED_KEYS = %w[labels funnel_stage_id pipeline_stage_id loss_reason_id origem inbox_id assignee_id status].freeze
+  SUPPORTED_KEYS = %w[labels funnel_stage_id pipeline_stage_id loss_reason_id origem inbox_id assignee_id status last_activity_days_gt].freeze
+  # "Sem atividade há mais de X dias": the conversation's last activity is
+  # older than X days. The filter has no such field, so it is applied here, on
+  # top of (AND) the other conditions.
+  INACTIVITY_KEY = 'last_activity_days_gt'.freeze
 
   attr_reader :ignored_conditions, :rule, :exclusion
 
@@ -39,9 +43,12 @@ class Audiences::Resolver
   end
 
   def conversations_for(conditions)
-    return @account.conversations if conditions.empty?
-
-    Audiences::ConversationQuery.new(@account, conditions).relation
+    inactivity, filters = conditions.partition { |condition| condition[:attribute_key] == INACTIVITY_KEY }
+    filters.last[:query_operator] = nil if filters.any?
+    relation = filters.empty? ? @account.conversations : Audiences::ConversationQuery.new(@account, filters).relation
+    inactivity.reduce(relation) do |scope, condition|
+      scope.where(conversations: { last_activity_at: ...Array(condition[:values]).first.to_i.days.ago })
+    end
   end
 
   def within_window(conversations)

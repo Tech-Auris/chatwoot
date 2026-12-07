@@ -20,7 +20,11 @@ export const FIELD_KEYS = [
   'inbox_id',
   'assignee_id',
   'status',
+  'last_activity_days_gt',
 ];
+
+// "Sem atividade há mais de X dias": the conversation's last activity.
+const INACTIVITY_DAYS = [3, 7, 14, 30, 60, 90];
 
 const STATUSES = ['open', 'resolved', 'pending', 'snoozed'];
 
@@ -53,6 +57,7 @@ export function useAudienceFields() {
     inbox_id: t('AUDIENCES.FIELDS.INBOX_ID'),
     assignee_id: t('AUDIENCES.FIELDS.ASSIGNEE_ID'),
     status: t('AUDIENCES.FIELDS.STATUS'),
+    last_activity_days_gt: t('AUDIENCES.FIELDS.LAST_ACTIVITY_DAYS_GT'),
   }));
   const fieldLabel = key => fieldLabels.value[key] || key;
 
@@ -96,14 +101,23 @@ export function useAudienceFields() {
         return (agents.value || []).map(a => ({ value: a.id, label: a.name }));
       case 'status':
         return STATUSES.map(s => ({ value: s, label: statusLabels.value[s] }));
+      case 'last_activity_days_gt':
+        return INACTIVITY_DAYS.map(days => ({
+          value: days,
+          label: t('AUDIENCES.INACTIVITY_DAYS', { days }),
+        }));
       default:
         return [];
     }
   };
 
-  // Labels read "inclui / não inclui"; every other field "é / não é".
-  const operatorsFor = key =>
-    key === 'labels'
+  // Labels read "inclui / não inclui"; inactivity "há mais de"; every other
+  // field "é / não é".
+  const operatorsFor = key => {
+    if (key === 'last_activity_days_gt') {
+      return [{ value: 'equal_to', label: t('AUDIENCES.OPERATORS.MORE_THAN') }];
+    }
+    return key === 'labels'
       ? [
           { value: 'equal_to', label: t('AUDIENCES.OPERATORS.INCLUDES') },
           { value: 'not_equal_to', label: t('AUDIENCES.OPERATORS.EXCLUDES') },
@@ -112,6 +126,7 @@ export function useAudienceFields() {
           { value: 'equal_to', label: t('AUDIENCES.OPERATORS.IS') },
           { value: 'not_equal_to', label: t('AUDIENCES.OPERATORS.IS_NOT') },
         ];
+  };
 
   const describe = condition => {
     const key = condition.attribute_key;

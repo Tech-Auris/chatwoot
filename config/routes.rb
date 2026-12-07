@@ -199,6 +199,10 @@ Rails.application.routes.draw do
             end
             member do
               get :report
+              get :runs
+              post :pause
+              post :resume
+              post :end, action: :finish
             end
           end
           resources :audiences, only: [:index, :show, :create, :update, :destroy] do
