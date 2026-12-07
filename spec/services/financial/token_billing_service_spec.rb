@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Financial::TokenBillingService do
-  subject(:service) { described_class.new(prices: prices, client: client) }
+  subject(:service) { described_class.new(prices: prices, period: '2026-07', client: client) }
 
   let(:client) { instance_double(Integrations::Stripe::Client) }
   # The unit prices of the invoice the team issues by hand today.
@@ -19,7 +19,19 @@ RSpec.describe Financial::TokenBillingService do
     Struct.new(:id, :unit_amount, :currency, :nickname).new(id, unit_amount, 'brl', nickname)
   end
 
-  before { allow(client).to receive(:list_prices).and_return(Struct.new(:data).new(catalog)) }
+  def stripe_invoice(status: 'open', period: '2026-07', source: 'token_batch')
+    Struct.new(:id, :number, :status, :metadata)
+          .new('in_old', 'A-000', status, { 'aurischat_billing_source' => source, 'aurischat_billing_period' => period })
+  end
+
+  def stub_invoices(*invoices)
+    allow(client).to receive(:list_invoices).with(customer_id: 'cus_1', limit: 100).and_return(Struct.new(:data).new(invoices))
+  end
+
+  before do
+    allow(client).to receive(:list_prices).and_return(Struct.new(:data).new(catalog))
+    allow(client).to receive(:list_invoices).and_return(Struct.new(:data).new([]))
+  end
 
   describe '#preview' do
     # Reproduces the July invoice: 1.480 × R$0,06 + 129 × R$0,10 + 3 × R$0,49.
@@ -91,17 +103,61 @@ RSpec.describe Financial::TokenBillingService do
     end
 
     it 'refuses to price anything when a category has no price chosen' do
-      service = described_class.new(prices: { text: 'price_text', media: '', audio: 'price_audio' }, client: client)
+      service = described_class.new(prices: { text: 'price_text', media: '', audio: 'price_audio' }, period: '2026-07', client: client)
 
       expect { service.preview([{ account_id: account.id, text: 1, media: 0, audio: 0 }]) }
         .to raise_error(described_class::MissingPrices, /Escolha o preço/)
     end
 
     it 'refuses a price that is no longer in the catalog' do
-      service = described_class.new(prices: prices.merge(audio: 'price_apagado'), client: client)
+      service = described_class.new(prices: prices.merge(audio: 'price_apagado'), period: '2026-07', client: client)
 
       expect { service.preview([{ account_id: account.id, text: 1, media: 0, audio: 0 }]) }
         .to raise_error(described_class::MissingPrices, /price_apagado/)
+    end
+  end
+
+  describe 'period lock' do
+    let(:row) { { account_id: account.id, text: 10, media: 0, audio: 0 } }
+
+    it 'refuses to price a batch without a period' do
+      service = described_class.new(prices: prices, period: ' ', client: client)
+
+      expect { service.preview([row]) }.to raise_error(described_class::MissingPeriod, /Informe o período/)
+    end
+
+    it 'leaves out a customer that already has a token invoice for the period' do
+      stub_invoices(stripe_invoice(status: 'paid'))
+
+      line = service.preview([row])[:lines].first
+
+      expect(line).to include(billable: false, issue: 'já faturado neste período (fatura A-000)')
+    end
+
+    it 'bills again a period whose invoice was voided' do
+      stub_invoices(stripe_invoice(status: 'void'))
+
+      expect(service.preview([row])[:lines].first[:billable]).to be true
+    end
+
+    it 'does not count an invoice from another period or another source' do
+      stub_invoices(stripe_invoice(period: '2026-06'), stripe_invoice(source: 'manual'))
+
+      expect(service.preview([row])[:lines].first[:billable]).to be true
+    end
+
+    it 'bills a customer repeated in the spreadsheet only once' do
+      lines = service.preview([row, row])[:lines]
+
+      expect(lines.map { |line| line[:billable] }).to eq([true, false])
+      expect(lines.last[:issue]).to eq('cliente repetido na planilha')
+    end
+
+    it 'does not issue an invoice for a customer already billed in the period' do
+      stub_invoices(stripe_invoice)
+      expect(client).not_to receive(:create_invoice)
+
+      expect(service.perform([row]).first).to include(status: 'skipped', error: 'já faturado neste período (fatura A-000)')
     end
   end
 
@@ -120,7 +176,7 @@ RSpec.describe Financial::TokenBillingService do
 
       results = service.perform(
         [{ account_id: account.id, text: 1480, media: 129, audio: 3 }],
-        description: 'Cobrança Tokens - Julho/2026', period: '2026-07'
+        description: 'Cobrança Tokens - Julho/2026'
       )
 
       expect(results.first).to include(status: 'issued', invoice_number: 'A-001', total_amount: 10_317)
