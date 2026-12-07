@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_06_120000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_07_120000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -129,6 +129,32 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_06_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["status"], name: "index_account_statuses_on_status", unique: true
+  end
+
+  create_table "account_subscription_items", force: :cascade do |t|
+    t.bigint "account_subscription_id", null: false
+    t.string "stripe_product_id"
+    t.string "stripe_price_id"
+    t.string "name", null: false
+    t.string "kind", default: "plan", null: false
+    t.integer "quantity", default: 1, null: false
+    t.integer "unit_amount", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_subscription_id"], name: "index_account_subscription_items_on_account_subscription_id"
+  end
+
+  create_table "account_subscriptions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "sales_quote_id"
+    t.string "billing_cycle", null: false
+    t.string "payment_method", null: false
+    t.date "cycle_started_on", null: false
+    t.string "stripe_subscription_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_account_subscriptions_on_account_id", unique: true
+    t.index ["sales_quote_id"], name: "index_account_subscriptions_on_sales_quote_id"
   end
 
   create_table "account_users", force: :cascade do |t|
@@ -2667,6 +2693,34 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_06_120000) do
     t.index ["user_id"], name: "index_tickets_on_user_id"
   end
 
+  create_table "upgrade_orders", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id"
+    t.string "kind", null: false
+    t.jsonb "items", default: [], null: false
+    t.integer "months_remaining"
+    t.integer "amount", null: false
+    t.decimal "pix_discount_percent", precision: 5, scale: 2, default: "0.0", null: false
+    t.integer "charge_amount", null: false
+    t.string "payment_method", null: false
+    t.integer "installments", default: 1, null: false
+    t.string "status", default: "pending", null: false
+    t.string "inter_txid"
+    t.text "inter_pix_payload"
+    t.string "asaas_installment_id"
+    t.string "asaas_invoice_url"
+    t.string "stripe_invoice_id"
+    t.string "clickup_task_id"
+    t.datetime "paid_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_upgrade_orders_on_account_id"
+    t.index ["asaas_installment_id"], name: "index_upgrade_orders_on_asaas_installment_id"
+    t.index ["inter_txid"], name: "index_upgrade_orders_on_inter_txid", unique: true, where: "(inter_txid IS NOT NULL)"
+    t.index ["status", "created_at"], name: "index_upgrade_orders_on_status_and_created_at"
+    t.index ["user_id"], name: "index_upgrade_orders_on_user_id"
+  end
+
   create_table "user_sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "client_id", null: false
@@ -2841,6 +2895,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_06_120000) do
   add_foreign_key "account_secretaries", "ai_models"
   add_foreign_key "account_secretaries", "secretary_versions"
   add_foreign_key "account_secretaries", "secretary_versions", column: "simulator_version_id"
+  add_foreign_key "account_subscription_items", "account_subscriptions"
+  add_foreign_key "account_subscriptions", "accounts"
+  add_foreign_key "account_subscriptions", "sales_quotes", on_delete: :nullify
   add_foreign_key "account_users", "access_profiles", on_delete: :nullify
   add_foreign_key "accounts", "erp_sources"
   add_foreign_key "accounts", "users", column: "mcp_enabled_by_id", on_delete: :nullify
@@ -2956,6 +3013,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_06_120000) do
   add_foreign_key "tickets", "accounts", on_delete: :cascade
   add_foreign_key "tickets", "conversations", on_delete: :cascade
   add_foreign_key "tickets", "users", on_delete: :nullify
+  add_foreign_key "upgrade_orders", "accounts"
+  add_foreign_key "upgrade_orders", "users", on_delete: :nullify
   add_foreign_key "user_sessions", "users"
   add_foreign_key "virtual_clinic_alerts", "accounts"
   add_foreign_key "virtual_clinic_alerts", "users", on_delete: :cascade

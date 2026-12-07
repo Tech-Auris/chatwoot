@@ -30,6 +30,9 @@ class Webhooks::Asaas::PaymentEventHandler
 
   def perform
     return unless STATUS_BY_EVENT.key?(event)
+
+    upgrade = UpgradeOrder.find_by(asaas_installment_id: installment_id.presence || payment['id'])
+    return register_upgrade(upgrade) if upgrade.present?
     return if installment_id.blank?
 
     quote = SalesQuote.find_by(asaas_installment_id: installment_id)
@@ -80,6 +83,14 @@ class Webhooks::Asaas::PaymentEventHandler
     # A race between two events (or a retry) would land here; the sale is
     # already settled, and the acknowledgement of the webhook is what matters.
     Rails.logger.info("[asaas webhook] convert skipped for #{quote.id}: #{e.message}")
+  end
+
+  # An upgrade bought on Settings → Minha assinatura: the first money in pays
+  # it (a 1x card is a single charge, matched by its own id).
+  def register_upgrade(order)
+    return unless MONEY_IN_EVENTS.include?(event)
+
+    Billing::RegisterUpgradeService.new(order: order, paid_via: 'asaas').perform
   end
 
   def cents(reais)

@@ -1060,6 +1060,12 @@ const menuItems = computed(() => {
           to: accountScopedRoute('security_settings_index'),
         },
         {
+          name: 'Settings Subscription',
+          label: t('SIDEBAR.SUBSCRIPTION'),
+          icon: 'i-lucide-receipt',
+          to: accountScopedRoute('subscription_settings_index'),
+        },
+        {
           name: 'Settings Billing',
           label: t('SIDEBAR.BILLING'),
           icon: 'i-lucide-credit-card',

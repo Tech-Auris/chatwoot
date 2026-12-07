@@ -186,3 +186,10 @@ virtual_clinic_summary_job:
   cron: '0 * * * *'
   class: 'VirtualClinic::SummaryJob'
   queue: scheduled_jobs
+
+# every hour
+# cancels the upgrades (Settings → Minha assinatura) left unpaid for 3 days
+billing_expire_upgrade_orders_job:
+  cron: '20 * * * *'
+  class: 'Billing::ExpireUpgradeOrdersJob'
+  queue: scheduled_jobs

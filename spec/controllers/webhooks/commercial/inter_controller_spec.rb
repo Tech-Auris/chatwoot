@@ -114,4 +114,18 @@ RSpec.describe 'Commercial Inter webhook', type: :request do
 
     expect(response).to have_http_status(:ok)
   end
+
+  it 'registers an upgrade paid by PIX once, even when Inter repeats the webhook' do
+    account = create(:account, stripe_customer_id: 'cus_upgrade')
+    create(:account_subscription, account: account)
+    order = create(:upgrade_order, account: account, inter_txid: 'aurisupg_txid_1')
+    allow(stripe_client).to receive(:list_subscriptions).and_return([])
+
+    2.times { post_event(body: { 'pix' => [{ 'txid' => 'aurisupg_txid_1', 'valor' => '899.25' }] }) }
+
+    expect(response).to have_http_status(:ok)
+    expect(order.reload.status).to eq('paid')
+    expect(stripe_client).to have_received(:create_invoice).once
+    expect(account.account_subscription.items.sum(:quantity)).to eq(1)
+  end
 end

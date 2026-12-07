@@ -152,7 +152,8 @@ class SuperAdmin::AppConfigsController < SuperAdmin::ApplicationController
       'commercial' => %w[SALES_PROPOSAL_LOGO SALES_PIX_PAYLOAD SALES_TERMS_URL
                          COMMERCIAL_WHATSAPP_ACCOUNT_ID COMMERCIAL_WHATSAPP_INBOX_ID COMMERCIAL_RESERVATION_REMINDER_TIME
                          COMMERCIAL_ACCOUNT_ADMIN_USER_ID COMMERCIAL_ACCOUNT_WEBHOOK_URL COMMERCIAL_ACCOUNT_WEBHOOK_SECRET
-                         COMMERCIAL_META_PIXEL_ID COMMERCIAL_META_CAPI_TOKEN COMMERCIAL_META_TEST_EVENT_CODE],
+                         COMMERCIAL_META_PIXEL_ID COMMERCIAL_META_CAPI_TOKEN COMMERCIAL_META_TEST_EVENT_CODE
+                         COMMERCIAL_UPGRADE_CLICKUP_LIST_ID],
       # The AI secretary's user ("IA | Auris"): assigning a conversation to it
       # turns the AI status on, unassigning it turns it off.
       'secretary' => %w[SECRETARY_AI_USER_ID],
