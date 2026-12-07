@@ -362,7 +362,8 @@
           "TEMPLATE_BLOCKED": "Template paused, disabled or with low quality",
           "DONE": "Sent"
         }
-      }
+      },
+      "PATIENT_FIRST_NAME_VARIABLE": "Patient first name (the contact's when there is no patient)"
     },
     "CONFIRM_DELETE": {
       "TITLE": "Are you sure to delete?",

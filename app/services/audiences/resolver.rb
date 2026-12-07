@@ -9,11 +9,17 @@
 class Audiences::Resolver
   # The rule fields an audience accepts; anything else in a payload is left
   # out and reported back (see #ignored_conditions).
-  SUPPORTED_KEYS = %w[labels funnel_stage_id pipeline_stage_id loss_reason_id origem inbox_id assignee_id status last_activity_days_gt].freeze
+  SUPPORTED_KEYS = %w[labels funnel_stage_id pipeline_stage_id loss_reason_id origem inbox_id assignee_id status last_activity_days_gt
+                      patient_birthday].freeze
   # "Sem atividade há mais de X dias": the conversation's last activity is
   # older than X days. The filter has no such field, so it is applied here, on
   # top of (AND) the other conditions.
   INACTIVITY_KEY = 'last_activity_days_gt'.freeze
+  # Conditions on the contact rather than on its conversations ("Aniversário
+  # do paciente é hoje"). In the rule they hold together (AND) with the
+  # conversation conditions; in the exclusion each one leaves the contact out
+  # on its own (OR), as the form chains them.
+  CONTACT_KEYS = %w[patient_birthday].freeze
 
   attr_reader :ignored_conditions, :rule, :exclusion
 
@@ -26,7 +32,10 @@ class Audiences::Resolver
   end
 
   def contacts
-    @account.contacts.where(id: matching_contact_ids)
+    contact_rule, conversation_rule = split(@rule)
+    scope = @account.contacts.where(id: within_window(conversations_for(conversation_rule)).select(:contact_id))
+    scope = contact_rule.reduce(scope) { |relation, condition| relation.where(id: contact_ids_for(condition)) }
+    excluded(scope)
   end
 
   def count
@@ -35,11 +44,21 @@ class Audiences::Resolver
 
   private
 
-  def matching_contact_ids
-    ids = within_window(conversations_for(@rule)).select(:contact_id)
-    return ids if @exclusion.empty?
+  def excluded(scope)
+    contact_exclusion, conversation_exclusion = split(@exclusion)
+    scope = scope.where.not(id: conversations_for(conversation_exclusion).select(:contact_id)) if conversation_exclusion.any?
+    contact_exclusion.reduce(scope) { |relation, condition| relation.where.not(id: contact_ids_for(condition)) }
+  end
 
-    ids.where.not(contact_id: conversations_for(@exclusion).select(:contact_id))
+  def split(conditions)
+    conditions.partition { |condition| CONTACT_KEYS.include?(condition[:attribute_key]) }
+  end
+
+  # patient_birthday = today: the contacts whose linked patient has a birthday
+  # today, in the account's time zone.
+  def contact_ids_for(_condition)
+    today = Time.current.in_time_zone(@account.local_time_zone).to_date
+    Patient.where(account_id: @account.id).where.not(contact_id: nil).birthday_on(today).select(:contact_id)
   end
 
   def conversations_for(conditions)

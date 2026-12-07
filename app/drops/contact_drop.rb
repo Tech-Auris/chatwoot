@@ -35,6 +35,15 @@ class ContactDrop < BaseDrop
     parts.last.capitalize
   end
 
+  # {{contact.patient_first_name}}: the first name on the patient record
+  # (Prontuário → Pacientes), which is the real name, unlike the WhatsApp one
+  # the contact often carries. The contact's first name when there is no
+  # patient.
+  def patient_first_name
+    patient_name = sanitize_text(@obj.try(:patient)&.full_name).to_s.split.first
+    patient_name ? patient_name.capitalize : first_name
+  end
+
   def custom_attribute
     custom_attributes = @obj.try(:custom_attributes) || {}
     custom_attributes.transform_values { |value| sanitize_text(value) }

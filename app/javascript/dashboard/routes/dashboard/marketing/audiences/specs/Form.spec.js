@@ -15,6 +15,10 @@ vi.mock('dashboard/composables/store', () => ({
   useMapGetter: () => ref([]),
 }));
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
+const canViewPii = { value: true };
+vi.mock('dashboard/composables/usePolicy', () => ({
+  usePolicy: () => ({ checkFeatureAccess: () => canViewPii.value }),
+}));
 vi.mock('dashboard/api/audiences', () => ({
   default: { preview: vi.fn(), create: vi.fn(), show: vi.fn() },
 }));
@@ -117,5 +121,17 @@ describe('Audience form', () => {
     setupState.state.window = { type: 'range', from: '2026-10-01', to: '' };
 
     expect(setupState.canSave).toBeFalsy();
+  });
+
+  it('offers the patient birthday only to whoever can see patient data', () => {
+    const keys = () =>
+      mountForm().vm.$.setupState.fields.map(field => field.value);
+
+    canViewPii.value = true;
+    expect(keys()).toContain('patient_birthday');
+
+    canViewPii.value = false;
+    expect(keys()).not.toContain('patient_birthday');
+    canViewPii.value = true;
   });
 });

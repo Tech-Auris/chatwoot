@@ -26,6 +26,11 @@ class Patient < ApplicationRecord
   after_commit :broadcast_change
 
   scope :ordered, -> { order(:full_name, :id) }
+  # Who has a birthday on `date`. Born on 29/02 counts on 28/02 when the year is not a leap year.
+  scope :birthday_on, lambda { |date|
+    days = date.month == 2 && date.day == 28 && !date.leap? ? [28, 29] : [date.day]
+    where('EXTRACT(MONTH FROM patients.birth_date) = ? AND EXTRACT(DAY FROM patients.birth_date) IN (?)', date.month, days)
+  }
 
   # "Português", "pt_BR", "en", "es-rs" → the catalog language id (by the language when the region
   # isn't in the catalog); nil when it doesn't map.
