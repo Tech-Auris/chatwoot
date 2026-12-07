@@ -2,18 +2,26 @@
 import { ref, computed, onMounted } from 'vue';
 import { useStore } from 'vuex';
 import { useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { getUnixStartOfDay, getUnixEndOfDay } from 'helpers/DateHelper';
 import { DATE_RANGE_TYPES } from 'dashboard/components/ui/DatePicker/helpers/DatePickerHelper';
+import { downloadCsvFile } from 'dashboard/helper/downloadHelper';
 import WootDatePicker from 'dashboard/components/ui/DatePicker/DatePicker.vue';
 import ReportHeader from './components/ReportHeader.vue';
+import AgentDistribution from './components/iaHuman/AgentDistribution.vue';
+import { humanDuration, percentOf } from './components/iaHuman/helpers';
 import IaHumanDistributionReportsAPI from 'dashboard/api/iaHumanDistributionReports';
 import Modal from 'dashboard/components/Modal.vue';
 import PaginationFooter from 'dashboard/components-next/pagination/PaginationFooter.vue';
+import Button from 'dashboard/components-next/button/Button.vue';
 
 const store = useStore();
 const route = useRoute();
+const { t } = useI18n();
 
 const inboxes = computed(() => store.getters['inboxes/getInboxes']);
+const teams = computed(() => store.getters['teams/getTeams']);
+const agents = computed(() => store.getters['agents/getAgents']);
 
 const today = new Date();
 const customDateRange = ref([today, today]);
@@ -21,6 +29,14 @@ const selectedDateRange = ref(DATE_RANGE_TYPES.CUSTOM_RANGE);
 const inboxId = ref('');
 const dateBasis = ref('transfer');
 const reason = ref('');
+const teamId = ref('');
+const agentId = ref('');
+const firstReply = ref('');
+// The clicked card: narrows the list, the distribution and the CSV only.
+const statusTag = ref('');
+const sort = ref('');
+const direction = ref('desc');
+const activeTab = ref('conversations');
 
 const rows = ref([]);
 const totals = ref({
@@ -30,9 +46,11 @@ const totals = ref({
   failed_with_online: 0,
   failed_no_online: 0,
 });
+const distribution = ref({ rows: [], total: {}, hours: [] });
 const currentPage = ref(1);
 const meta = ref({ current_page: 1, per_page: 50, total_count: 0 });
 const loading = ref(false);
+const exporting = ref(false);
 const error = ref(null);
 const hasFetched = ref(false);
 
@@ -48,26 +66,47 @@ const conversationUrl = row =>
 const fromUnix = computed(() => getUnixStartOfDay(customDateRange.value[0]));
 const toUnix = computed(() => getUnixEndOfDay(customDateRange.value[1]));
 
+const filters = computed(() => ({
+  from: fromUnix.value,
+  to: toUnix.value,
+  inboxId: inboxId.value,
+  dateBasis: dateBasis.value,
+  reason: reason.value,
+  teamId: teamId.value,
+  agentId: agentId.value,
+  firstReply: firstReply.value,
+  statusTag: statusTag.value,
+  sort: sort.value,
+  direction: direction.value,
+}));
+
+const onError = e => {
+  error.value = e.response?.data?.error || e.response?.statusText || e.message;
+};
+
+const fetchDistribution = async () => {
+  const { data } = await IaHumanDistributionReportsAPI.fetchDistribution(
+    filters.value
+  );
+  distribution.value = data;
+};
+
 const fetchData = async (page = 1) => {
   currentPage.value = page;
   loading.value = true;
   error.value = null;
   try {
     const { data } = await IaHumanDistributionReportsAPI.fetch({
-      from: fromUnix.value,
-      to: toUnix.value,
-      inboxId: inboxId.value,
-      dateBasis: dateBasis.value,
-      reason: reason.value,
+      ...filters.value,
       page,
     });
     rows.value = data.rows || [];
     totals.value = data.totals || totals.value;
     meta.value = data.meta || meta.value;
+    if (activeTab.value === 'distribution') await fetchDistribution();
     hasFetched.value = true;
   } catch (e) {
-    error.value =
-      e.response?.data?.error || e.response?.statusText || e.message;
+    onError(e);
   } finally {
     loading.value = false;
   }
@@ -80,13 +119,159 @@ const onDateRangeChange = value => {
   fetchData();
 };
 
-const onInboxChange = () => fetchData();
-const onDateBasisChange = () => fetchData();
+const onFilterChange = () => fetchData();
 
 onMounted(() => {
   store.dispatch('inboxes/get');
+  store.dispatch('teams/get');
+  store.dispatch('agents/get');
   fetchData();
 });
+
+// Cards that filter the list. Only one assignment card at a time; the
+// "no human reply" card is the first reply filter, kept in sync with it.
+const ASSIGNMENT_CARDS = [
+  {
+    tag: 'assigned_via_team',
+    label: 'VIA_TEAM',
+    color: 'text-n-teal-11',
+  },
+  {
+    tag: 'assigned_via_team_offline',
+    label: 'VIA_TEAM_OFFLINE',
+    color: 'text-n-amber-11',
+  },
+  { tag: 'failed_with_online', label: 'FAILED', color: 'text-n-amber-11' },
+  {
+    tag: 'failed_no_online',
+    label: 'FAILED_NO_ONLINE',
+    color: 'text-n-ruby-11',
+  },
+];
+
+const toggleStatusTag = tag => {
+  statusTag.value = statusTag.value === tag ? '' : tag;
+  fetchData();
+};
+
+const unansweredActive = computed(() => firstReply.value === 'unanswered');
+
+const toggleUnanswered = () => {
+  firstReply.value = unansweredActive.value ? '' : 'unanswered';
+  fetchData();
+};
+
+const activeCardLabels = computed(() => {
+  const labels = [];
+  if (statusTag.value) {
+    labels.push(
+      t(`IA_HUMAN_DISTRIBUTION_REPORT.CARD_FILTER.${statusTag.value}`)
+    );
+  }
+  if (unansweredActive.value) {
+    labels.push(
+      t('IA_HUMAN_DISTRIBUTION_REPORT.CARD_FILTER.without_human_reply')
+    );
+  }
+  return labels;
+});
+
+const clearCardFilter = () => {
+  statusTag.value = '';
+  if (unansweredActive.value) firstReply.value = '';
+  fetchData();
+};
+
+const cardClass = active =>
+  active
+    ? 'outline-2 outline-n-brand bg-n-blue-2'
+    : 'outline-1 outline-n-container bg-n-solid-2 hover:bg-n-alpha-1';
+
+// Server-side sorting, on every page and in the CSV.
+const SORTABLE_COLUMNS = [
+  { key: 'transfer', label: 'DATETIME' },
+  { key: 'lead_created', label: 'LEAD_CREATED' },
+  { key: 'conversation', label: 'CONVERSATION' },
+  { key: 'inbox', label: 'INBOX' },
+  { key: 'team', label: 'TEAM' },
+  { key: 'agent', label: 'AGENT' },
+];
+// "Ativos no time" (a list of names) sits between these two groups and does not sort.
+const REPLY_SORTABLE_COLUMNS = [
+  { key: 'first_reply', label: 'FIRST_HUMAN_REPLY' },
+  { key: 'status', label: 'STATUS' },
+];
+
+// With no column clicked the server lists the newest first on the date the
+// period filters by.
+const activeSort = computed(
+  () =>
+    sort.value ||
+    (dateBasis.value === 'lead_created' ? 'lead_created' : 'transfer')
+);
+
+const ariaSort = key => {
+  if (activeSort.value !== key) return 'none';
+  return direction.value === 'asc' ? 'ascending' : 'descending';
+};
+
+const toggleSort = key => {
+  if (activeSort.value === key) {
+    direction.value = direction.value === 'asc' ? 'desc' : 'asc';
+  } else {
+    direction.value = 'desc';
+  }
+  sort.value = key;
+  fetchData();
+};
+
+const sortIcon = key => {
+  if (activeSort.value !== key) return 'i-lucide-arrow-up-down text-n-slate-9';
+  return direction.value === 'asc'
+    ? 'i-lucide-arrow-up text-n-brand'
+    : 'i-lucide-arrow-down text-n-brand';
+};
+
+const selectTab = async tab => {
+  activeTab.value = tab;
+  if (tab !== 'distribution') return;
+  loading.value = true;
+  try {
+    await fetchDistribution();
+  } catch (e) {
+    onError(e);
+  } finally {
+    loading.value = false;
+  }
+};
+
+const onSelectAgent = id => {
+  agentId.value = String(id);
+  activeTab.value = 'conversations';
+  fetchData();
+};
+
+const exportCsv = async () => {
+  exporting.value = true;
+  try {
+    if (activeTab.value === 'distribution') {
+      const { data } =
+        await IaHumanDistributionReportsAPI.exportDistributionCsv(
+          filters.value
+        );
+      downloadCsvFile('ia-humano-distribuicao.csv', data);
+    } else {
+      const { data } = await IaHumanDistributionReportsAPI.exportCsv(
+        filters.value
+      );
+      downloadCsvFile('ia-humano.csv', data);
+    }
+  } catch (e) {
+    onError(e);
+  } finally {
+    exporting.value = false;
+  }
+};
 
 const statusPillClass = tag => {
   switch (tag) {
@@ -118,28 +303,12 @@ const statusIcon = tag => {
   }
 };
 
-const pct = n => {
-  if (!totals.value.total) return '0%';
-  return `${Math.round((n / totals.value.total) * 100)}%`;
-};
+const pct = n => percentOf(n, totals.value.total);
 
 // Transfers over leads created in the period (lead creation filter only).
-const transferRate = computed(() => {
-  if (!totals.value.leads_created) return '0%';
-  return `${Math.round((totals.value.total / totals.value.leads_created) * 100)}%`;
-});
-
-// Wall-clock durations as the team says them: 45s, 31min, 13h34min, 2d 3h.
-const humanDuration = seconds => {
-  const total = Math.max(Math.round(seconds), 0);
-  const days = Math.floor(total / 86400);
-  const hours = Math.floor((total % 86400) / 3600);
-  const minutes = Math.floor((total % 3600) / 60);
-  if (days) return `${days}d ${hours}h`;
-  if (hours) return `${hours}h${String(minutes).padStart(2, '0')}min`;
-  if (minutes) return `${minutes}min`;
-  return `${total}s`;
-};
+const transferRate = computed(() =>
+  percentOf(totals.value.total, totals.value.leads_created)
+);
 
 // How long an unanswered handover has been waiting so far.
 const waitingFor = row =>
@@ -171,9 +340,21 @@ const closeOnlineModal = () => {
   <ReportHeader
     :header-title="$t('IA_HUMAN_DISTRIBUTION_REPORT.HEADER')"
     :header-description="$t('IA_HUMAN_DISTRIBUTION_REPORT.DESCRIPTION')"
-  />
+  >
+    <Button
+      :label="$t('IA_HUMAN_DISTRIBUTION_REPORT.EXPORT')"
+      icon="i-lucide-download"
+      variant="outline"
+      color="slate"
+      size="sm"
+      :is-loading="exporting"
+      @click="exportCsv"
+    />
+  </ReportHeader>
 
-  <div class="flex flex-col w-full gap-3 lg:flex-row lg:items-center mb-4">
+  <div
+    class="flex flex-col w-full gap-3 lg:flex-row lg:flex-wrap lg:items-center mb-4"
+  >
     <fieldset
       class="flex items-center gap-4 m-0 p-0 border-0 text-sm text-n-slate-12"
     >
@@ -194,7 +375,7 @@ const closeOnlineModal = () => {
           name="date-basis"
           :value="basis"
           class="m-0"
-          @change="onDateBasisChange"
+          @change="onFilterChange"
         />
         {{
           basis === 'transfer'
@@ -213,7 +394,7 @@ const closeOnlineModal = () => {
     <select
       v-model="inboxId"
       class="!mb-0 h-10 bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg pl-3 pr-9 text-sm text-n-slate-12 focus:outline-n-brand lg:w-64"
-      @change="onInboxChange"
+      @change="onFilterChange"
     >
       <option value="">
         {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.ALL_INBOXES') }}
@@ -226,7 +407,7 @@ const closeOnlineModal = () => {
     <select
       v-model="reason"
       class="!mb-0 h-10 bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg pl-3 pr-9 text-sm text-n-slate-12 focus:outline-n-brand lg:w-56"
-      @change="onInboxChange"
+      @change="onFilterChange"
     >
       <option value="">
         {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.REASON.ALL') }}
@@ -236,6 +417,51 @@ const closeOnlineModal = () => {
       </option>
       <option value="schedule">
         {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.REASON.SCHEDULE') }}
+      </option>
+    </select>
+
+    <select
+      v-model="teamId"
+      class="!mb-0 h-10 bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg pl-3 pr-9 text-sm text-n-slate-12 focus:outline-n-brand lg:w-48"
+      @change="onFilterChange"
+    >
+      <option value="">
+        {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.ALL_TEAMS') }}
+      </option>
+      <option v-for="team in teams" :key="team.id" :value="team.id">
+        {{ team.name }}
+      </option>
+    </select>
+
+    <select
+      v-model="agentId"
+      class="!mb-0 h-10 bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg pl-3 pr-9 text-sm text-n-slate-12 focus:outline-n-brand lg:w-48"
+      @change="onFilterChange"
+    >
+      <option value="">
+        {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.ALL_AGENTS') }}
+      </option>
+      <option value="none">
+        {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.NO_AGENT') }}
+      </option>
+      <option v-for="agent in agents" :key="agent.id" :value="String(agent.id)">
+        {{ agent.name }}
+      </option>
+    </select>
+
+    <select
+      v-model="firstReply"
+      class="!mb-0 h-10 bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg pl-3 pr-9 text-sm text-n-slate-12 focus:outline-n-brand lg:w-48"
+      @change="onFilterChange"
+    >
+      <option value="">
+        {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.FIRST_REPLY.ALL') }}
+      </option>
+      <option value="replied">
+        {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.FIRST_REPLY.REPLIED') }}
+      </option>
+      <option value="unanswered">
+        {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.FIRST_REPLY.UNANSWERED') }}
       </option>
     </select>
   </div>
@@ -272,58 +498,25 @@ const closeOnlineModal = () => {
         }}</span>
       </div>
     </div>
-    <div
-      class="bg-n-solid-2 outline outline-1 outline-n-container rounded-xl shadow px-4 py-3"
+    <button
+      v-for="card in ASSIGNMENT_CARDS"
+      :key="card.tag"
+      type="button"
+      class="text-left outline rounded-xl shadow px-4 py-3"
+      :class="cardClass(statusTag === card.tag)"
+      :aria-pressed="statusTag === card.tag"
+      @click="toggleStatusTag(card.tag)"
     >
       <div class="text-xs text-n-slate-11">
-        {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.KPI.VIA_TEAM') }}
+        {{ $t(`IA_HUMAN_DISTRIBUTION_REPORT.KPI.${card.label}`) }}
       </div>
-      <div class="text-2xl font-medium text-n-teal-11 mt-1">
-        {{ totals.assigned_via_team }}
+      <div class="text-2xl font-medium mt-1" :class="card.color">
+        {{ totals[card.tag] }}
         <span class="text-xs text-n-slate-11 ml-1">{{
-          pct(totals.assigned_via_team)
+          pct(totals[card.tag])
         }}</span>
       </div>
-    </div>
-    <div
-      class="bg-n-solid-2 outline outline-1 outline-n-container rounded-xl shadow px-4 py-3"
-    >
-      <div class="text-xs text-n-slate-11">
-        {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.KPI.VIA_TEAM_OFFLINE') }}
-      </div>
-      <div class="text-2xl font-medium text-n-amber-11 mt-1">
-        {{ totals.assigned_via_team_offline }}
-        <span class="text-xs text-n-slate-11 ml-1">{{
-          pct(totals.assigned_via_team_offline)
-        }}</span>
-      </div>
-    </div>
-    <div
-      class="bg-n-solid-2 outline outline-1 outline-n-container rounded-xl shadow px-4 py-3"
-    >
-      <div class="text-xs text-n-slate-11">
-        {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.KPI.FAILED') }}
-      </div>
-      <div class="text-2xl font-medium text-n-amber-11 mt-1">
-        {{ totals.failed_with_online }}
-        <span class="text-xs text-n-slate-11 ml-1">{{
-          pct(totals.failed_with_online)
-        }}</span>
-      </div>
-    </div>
-    <div
-      class="bg-n-solid-2 outline outline-1 outline-n-container rounded-xl shadow px-4 py-3"
-    >
-      <div class="text-xs text-n-slate-11">
-        {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.KPI.FAILED_NO_ONLINE') }}
-      </div>
-      <div class="text-2xl font-medium text-n-ruby-11 mt-1">
-        {{ totals.failed_no_online }}
-        <span class="text-xs text-n-slate-11 ml-1">{{
-          pct(totals.failed_no_online)
-        }}</span>
-      </div>
-    </div>
+    </button>
     <div
       class="bg-n-solid-2 outline outline-1 outline-n-container rounded-xl shadow px-4 py-3"
     >
@@ -338,8 +531,12 @@ const closeOnlineModal = () => {
         }}
       </div>
     </div>
-    <div
-      class="bg-n-solid-2 outline outline-1 outline-n-container rounded-xl shadow px-4 py-3"
+    <button
+      type="button"
+      class="text-left outline rounded-xl shadow px-4 py-3"
+      :class="cardClass(unansweredActive)"
+      :aria-pressed="unansweredActive"
+      @click="toggleUnanswered"
     >
       <div class="text-xs text-n-slate-11">
         {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.KPI.WITHOUT_HUMAN_REPLY') }}
@@ -350,42 +547,102 @@ const closeOnlineModal = () => {
           pct(totals.without_human_reply)
         }}</span>
       </div>
-    </div>
+    </button>
+  </div>
+
+  <div
+    v-if="hasFetched && activeCardLabels.length"
+    class="inline-flex items-center gap-2 px-3 py-1.5 mb-4 rounded-full bg-n-blue-3 text-n-blue-11 text-sm"
+  >
+    {{
+      $t('IA_HUMAN_DISTRIBUTION_REPORT.FILTER_CHIP', {
+        filters: activeCardLabels.join(' + '),
+        count: meta.total_count,
+      })
+    }}
+    <button
+      type="button"
+      class="inline-flex items-center gap-1 hover:underline"
+      @click="clearCardFilter"
+    >
+      <span class="i-lucide-x size-3.5" />
+      {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.CLEAR_FILTER') }}
+    </button>
   </div>
 
   <div
     v-if="hasFetched"
+    class="flex gap-6 mb-4 border-b border-n-weak text-sm"
+    role="tablist"
+  >
+    <button
+      v-for="tab in ['conversations', 'distribution']"
+      :key="tab"
+      type="button"
+      role="tab"
+      :aria-selected="activeTab === tab"
+      class="pb-2 -mb-px border-b-2"
+      :class="
+        activeTab === tab
+          ? 'border-n-brand text-n-slate-12 font-medium'
+          : 'border-transparent text-n-slate-11 hover:text-n-slate-12'
+      "
+      @click="selectTab(tab)"
+    >
+      {{
+        tab === 'conversations'
+          ? $t('IA_HUMAN_DISTRIBUTION_REPORT.TABS.CONVERSATIONS')
+          : $t('IA_HUMAN_DISTRIBUTION_REPORT.TABS.DISTRIBUTION')
+      }}
+    </button>
+  </div>
+
+  <AgentDistribution
+    v-if="hasFetched && activeTab === 'distribution'"
+    :distribution="distribution"
+    :loading="loading"
+    @select-agent="onSelectAgent"
+  />
+
+  <div
+    v-if="hasFetched && activeTab === 'conversations'"
     class="bg-n-solid-2 outline outline-1 outline-n-container rounded-xl shadow overflow-x-auto"
   >
     <table class="w-full text-sm">
       <thead class="bg-n-slate-1 text-n-slate-12">
         <tr>
-          <th class="text-left px-5 py-3 font-medium text-sm whitespace-nowrap">
-            {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.COLUMNS.DATETIME') }}
-          </th>
-          <th class="text-left px-5 py-3 font-medium text-sm whitespace-nowrap">
-            {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.COLUMNS.LEAD_CREATED') }}
-          </th>
-          <th class="text-left px-5 py-3 font-medium text-sm">
-            {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.COLUMNS.CONVERSATION') }}
-          </th>
-          <th class="text-left px-5 py-3 font-medium text-sm whitespace-nowrap">
-            {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.COLUMNS.INBOX') }}
-          </th>
-          <th class="text-left px-5 py-3 font-medium text-sm whitespace-nowrap">
-            {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.COLUMNS.TEAM') }}
-          </th>
-          <th class="text-left px-5 py-3 font-medium text-sm whitespace-nowrap">
-            {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.COLUMNS.AGENT') }}
+          <th
+            v-for="column in SORTABLE_COLUMNS"
+            :key="column.key"
+            class="text-left px-5 py-3 font-medium text-sm whitespace-nowrap"
+            :aria-sort="ariaSort(column.key)"
+          >
+            <button
+              type="button"
+              class="inline-flex items-center gap-1"
+              @click="toggleSort(column.key)"
+            >
+              {{ $t(`IA_HUMAN_DISTRIBUTION_REPORT.COLUMNS.${column.label}`) }}
+              <span class="size-3.5" :class="sortIcon(column.key)" />
+            </button>
           </th>
           <th class="text-left px-5 py-3 font-medium text-sm">
             {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.COLUMNS.ONLINE_TEAM_MEMBERS') }}
           </th>
-          <th class="text-left px-5 py-3 font-medium text-sm whitespace-nowrap">
-            {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.COLUMNS.FIRST_HUMAN_REPLY') }}
-          </th>
-          <th class="text-left px-5 py-3 font-medium text-sm whitespace-nowrap">
-            {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.COLUMNS.STATUS') }}
+          <th
+            v-for="column in REPLY_SORTABLE_COLUMNS"
+            :key="column.key"
+            class="text-left px-5 py-3 font-medium text-sm whitespace-nowrap"
+            :aria-sort="ariaSort(column.key)"
+          >
+            <button
+              type="button"
+              class="inline-flex items-center gap-1"
+              @click="toggleSort(column.key)"
+            >
+              {{ $t(`IA_HUMAN_DISTRIBUTION_REPORT.COLUMNS.${column.label}`) }}
+              <span class="size-3.5" :class="sortIcon(column.key)" />
+            </button>
           </th>
         </tr>
       </thead>
