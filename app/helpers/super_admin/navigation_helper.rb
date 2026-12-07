@@ -94,7 +94,8 @@ module SuperAdmin::NavigationHelper
       { label: 'Invoices', url: super_admin_financial_invoices_url },
       { label: 'PIX renewals', url: super_admin_financial_pix_renewals_url },
       { label: 'Coupons', url: super_admin_financial_coupons_url },
-      { label: 'Token billing', url: super_admin_financial_token_billings_url }
+      { label: 'Token billing', url: super_admin_financial_token_billings_url },
+      { label: 'Reajuste do mensal', url: super_admin_financial_price_adjustments_url }
     ]
   end
 end

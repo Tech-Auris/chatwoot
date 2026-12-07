@@ -14,6 +14,7 @@ import FinancialInvoicesIndex from '../superadmin_pages/views/financial/Invoices
 import FinancialTokenBillingsIndex from '../superadmin_pages/views/financial/TokenBillings.vue';
 import FinancialCouponsIndex from '../superadmin_pages/views/financial/Coupons.vue';
 import FinancialPixRenewalsIndex from '../superadmin_pages/views/financial/PixRenewals.vue';
+import FinancialPriceAdjustmentsIndex from '../superadmin_pages/views/financial/PriceAdjustments.vue';
 import CommercialQuotesIndex from '../superadmin_pages/views/commercial/Quotes.vue';
 import CommercialReservationsIndex from '../superadmin_pages/views/commercial/Reservations.vue';
 import TermsAcceptancesIndex from '../superadmin_pages/views/commercial/TermsAcceptances.vue';
@@ -38,6 +39,7 @@ const ComponentMapping = {
   FinancialTokenBillingsIndex: FinancialTokenBillingsIndex,
   FinancialCouponsIndex: FinancialCouponsIndex,
   FinancialPixRenewalsIndex: FinancialPixRenewalsIndex,
+  FinancialPriceAdjustmentsIndex: FinancialPriceAdjustmentsIndex,
   CommercialQuotesIndex: CommercialQuotesIndex,
   CommercialReservationsIndex: CommercialReservationsIndex,
   TermsAcceptancesIndex: TermsAcceptancesIndex,

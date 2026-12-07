@@ -832,6 +832,17 @@ pt_BR:
         fifth: "quinto(a)"
         last: "último(a)"
   mailer:
+    billing:
+      price_adjustment:
+        subject: Atualização no valor do seu plano Auris
+        thanks: Obrigado por ter a Auris na sua clínica!
+        body: "A partir da cobrança de %{month}, o valor do seu plano mensal passa de <strong>%{old_amount}</strong> para <strong>%{new_amount}</strong>."
+        why: O reajuste nos ajuda a continuar evoluindo a IA, trazendo novos recursos e melhorando o atendimento da sua clínica.
+        closing: Obrigado por escolher a Auris!
+        signature: Equipe Auris
+        footer: "Se tiver dúvidas sobre o novo valor ou quiser conhecer outros planos, <a href=\"%{consultant_url}\">fale com seu consultor</a>. Você também pode ver os detalhes da sua assinatura em <a href=\"%{subscription_url}\">Minha assinatura</a>."
+        month: "%{month} de %{year}"
+        months: [janeiro, fevereiro, março, abril, maio, junho, julho, agosto, setembro, outubro, novembro, dezembro]
     common:
       hi: Olá %{name}
       hi_plain: Olá
