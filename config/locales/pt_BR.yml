@@ -88,6 +88,7 @@ pt_BR:
         name_owner: 'Responsável'
         phone_contact: 'Telefone de contato'
         email_contact: 'E-mail de contato'
+        guid: 'GUID de integração'
   internal_chat:
     default_category_name: 'Canais'
     default_channel_name: 'Geral'

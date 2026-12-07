@@ -470,6 +470,18 @@ RSpec.describe 'Super Admin accounts API', type: :request do
       expect(account.reload).to have_attributes(name_owner: 'Dra. Ana', phone_contact: '+5511988887777', email_contact: 'ana@clinica.com')
     end
 
+    it 'saves the integration guid, a blank one as nil, and refuses a guid of another account' do
+      put "/super_admin/accounts/#{account.id}", params: { account: { name: account.name, guid: ' b3f1c2d4-guid ' } }
+      expect(account.reload.guid).to eq('b3f1c2d4-guid')
+
+      put "/super_admin/accounts/#{account.id}", params: { account: { name: account.name, guid: '' } }
+      expect(account.reload.guid).to be_nil
+
+      create(:account, guid: 'taken-guid')
+      put "/super_admin/accounts/#{account.id}", params: { account: { name: account.name, guid: 'taken-guid' } }
+      expect(account.reload.guid).to be_nil
+    end
+
     it 'renders the AI setup on the edit and show pages' do
       account.update!(ai_config: { prompt_identity: 'Você é Lia', flag_audio_on_off: false })
 
