@@ -64,6 +64,11 @@ class ScheduledMessage < ApplicationRecord
 
   has_one_attached :attachment
 
+  # A message scheduled by an automation or a flow (e.g. post-sale, months ahead) is only held
+  # by a reply in the days right before its send time; a manual one by any reply until then.
+  AUTOMATION_AUTHOR_TYPES = %w[AutomationRule Flow].freeze
+  AUTOMATION_HOLD_WINDOW = 7.days
+
   enum status: { draft: 0, pending: 1, sent: 2, failed: 3, held: 4 }
 
   before_validation :process_message_variables, if: :content_changed?
@@ -95,6 +100,12 @@ class ScheduledMessage < ApplicationRecord
     else
       false
     end
+  end
+
+  def held_by_reply_at?(replied_at)
+    return true unless author_type.in?(AUTOMATION_AUTHOR_TYPES)
+
+    scheduled_at <= replied_at + AUTOMATION_HOLD_WINDOW
   end
 
   def cancel_for_left_stage!

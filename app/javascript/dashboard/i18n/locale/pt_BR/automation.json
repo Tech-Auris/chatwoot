@@ -156,6 +156,8 @@
       "SEND_MESSAGE_MARKETING_HELP": "Se o contato pediu para não receber marketing, a mensagem não é enviada.",
       "SCHEDULED_MESSAGE_CANCEL_ON_STAGE_EXIT_LABEL": "Cancelar se o contato sair da etapa",
       "SCHEDULED_MESSAGE_CANCEL_ON_STAGE_EXIT_HELP": "Se o contato sair da etapa da condição \"Etapa do funil\" antes do envio, a mensagem é cancelada.",
+      "SCHEDULED_MESSAGE_HOLD_ON_REPLY_LABEL": "Reter se o contato responder antes do envio",
+      "SCHEDULED_MESSAGE_HOLD_ON_REPLY_HELP": "Se o contato mandar mensagem em qualquer conversa nos 7 dias antes do envio, a mensagem fica retida para a equipe revisar, em vez de sair sozinha.",
       "ATTACHMENT_ADD": "Adicionar anexo",
       "TEMPLATE_SELECT": "Usar template",
       "TEMPLATE_SELECTED": "Template: {name}",

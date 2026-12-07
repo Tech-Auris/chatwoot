@@ -156,6 +156,8 @@
       "SEND_MESSAGE_MARKETING_HELP": "If the contact opted out of marketing, the message is not sent.",
       "SCHEDULED_MESSAGE_CANCEL_ON_STAGE_EXIT_LABEL": "Cancel if the contact leaves the stage",
       "SCHEDULED_MESSAGE_CANCEL_ON_STAGE_EXIT_HELP": "If the contact leaves the stage of the \"Funnel stage\" condition before the send time, the message is canceled.",
+      "SCHEDULED_MESSAGE_HOLD_ON_REPLY_LABEL": "Hold if the contact replies before sending",
+      "SCHEDULED_MESSAGE_HOLD_ON_REPLY_HELP": "If the contact sends a message in any conversation in the 7 days before the send time, the message is held for the team to review instead of going out on its own.",
       "ATTACHMENT_ADD": "Add attachment",
       "TEMPLATE_SELECT": "Use template",
       "TEMPLATE_SELECTED": "Template: {name}",

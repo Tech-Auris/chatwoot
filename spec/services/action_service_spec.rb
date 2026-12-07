@@ -323,6 +323,16 @@ describe ActionService do
       expect(conversation.scheduled_messages.sole.watched_stage).to be_nil
     end
 
+    it 'saves hold_on_reply when the option is on and leaves it off by default' do
+      conversation = create(:conversation, account: account)
+      service = described_class.new(conversation)
+
+      service.create_scheduled_message([{ content: 'Retém', delay_minutes: 10, hold_on_reply: true }])
+      service.create_scheduled_message([{ content: 'Não retém', delay_minutes: 10 }])
+
+      expect(conversation.scheduled_messages.order(:id).pluck(:hold_on_reply)).to eq([true, false])
+    end
+
     it 'schedules a message that is not marketing even for a contact who opted out' do
       conversation = create(:conversation, account: account)
       conversation.contact.update!(marketing_opt_out: true)

@@ -140,6 +140,62 @@ RSpec.describe ScheduledMessageHandler do
       create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :incoming)
     end
 
+    it 'holds the message when the contact replies in another of their conversations' do
+      pending_with_flag
+      other_inbox = create(:inbox, account: account)
+      other_conversation = create(:conversation, account: account, inbox: other_inbox, contact: contact,
+                                                 contact_inbox: create(:contact_inbox, contact: contact, inbox: other_inbox))
+
+      create(:message, account: account, inbox: other_inbox, conversation: other_conversation, message_type: :incoming)
+
+      expect(pending_with_flag.reload.status).to eq('held')
+    end
+
+    it 'does not hold the message when another contact replies' do
+      pending_with_flag
+      other_conversation = create(:conversation, account: account, inbox: inbox)
+
+      create(:message, account: account, inbox: inbox, conversation: other_conversation, message_type: :incoming)
+
+      expect(pending_with_flag.reload.status).to eq('pending')
+    end
+
+    it 'holds a manual message on any reply before its send time' do
+      manual = create(:scheduled_message, account: account, inbox: inbox, conversation: conversation,
+                                          author: author, hold_on_reply: true, scheduled_at: 60.days.from_now, status: :pending)
+
+      create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :incoming)
+
+      expect(manual.reload.status).to eq('held')
+    end
+
+    %w[automation_rule flow].each do |author_factory|
+      context "when the message was scheduled by a #{author_factory}" do
+        let(:automation_author) { create(author_factory.to_sym, account: account) }
+
+        def scheduled_by_automation(scheduled_at)
+          create(:scheduled_message, account: account, inbox: inbox, conversation: conversation,
+                                     author: automation_author, hold_on_reply: true, scheduled_at: scheduled_at, status: :pending)
+        end
+
+        it 'holds it on a reply in the 7 days before the send time' do
+          scheduled = scheduled_by_automation(6.days.from_now)
+
+          create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :incoming)
+
+          expect(scheduled.reload.status).to eq('held')
+        end
+
+        it 'does not hold it on a reply more than 7 days before the send time' do
+          scheduled = scheduled_by_automation(180.days.from_now)
+
+          create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :incoming)
+
+          expect(scheduled.reload.status).to eq('pending')
+        end
+      end
+    end
+
     context 'when the held message belongs to a recurring series' do
       let(:recurring) do
         create(:recurring_scheduled_message,
