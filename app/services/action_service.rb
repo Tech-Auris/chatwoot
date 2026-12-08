@@ -214,7 +214,7 @@ class ActionService
       template_params: params[:template_params] || {},
       marketing: marketing,
       watched_stage: params[:cancel_on_stage_exit].to_s == 'true' ? scheduled_message_watched_stage : nil
-    )
+    ).tap(&:move_into_business_hours)
   end
 
   # Only an automation knows which stage it was triggered for

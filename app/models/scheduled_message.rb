@@ -66,6 +66,12 @@ class ScheduledMessage < ApplicationRecord
 
   enum status: { draft: 0, pending: 1, sent: 2, failed: 3, held: 4 }
 
+  # Marketing messages scheduled by an automation or a flow (post-sale): sent
+  # only in business hours, at most one per contact a day, and even when the
+  # conversation was resolved meanwhile.
+  AUTOMATED_AUTHOR_TYPES = %w[AutomationRule Flow].freeze
+  scope :post_sale, -> { where(marketing: true, author_type: AUTOMATED_AUTHOR_TYPES) }
+
   before_validation :process_message_variables, if: :content_changed?
 
   validates :scheduled_at, presence: true, unless: -> { status == 'draft' }
@@ -79,11 +85,26 @@ class ScheduledMessage < ApplicationRecord
     pending
       .where('scheduled_at <= ?', Time.current)
       .joins(:conversation)
-      .merge(Conversation.where(status: [:open, :pending]))
+      .where('conversations.status IN (?) OR (scheduled_messages.marketing AND scheduled_messages.author_type IN (?))',
+             Conversation.statuses.values_at('open', 'pending'), AUTOMATED_AUTHOR_TYPES)
   }
 
   def due_for_sending?
-    scheduled_at.present? && scheduled_at <= Time.current && conversation&.status&.in?(%w[open pending])
+    return false unless scheduled_at.present? && scheduled_at <= Time.current
+
+    post_sale? || conversation&.status&.in?(%w[open pending])
+  end
+
+  def post_sale?
+    marketing? && author_type.in?(AUTOMATED_AUTHOR_TYPES)
+  end
+
+  # A post-sale message shows its real time: the caixa's next opening when
+  # its delay ends off-hours.
+  def move_into_business_hours
+    return unless post_sale?
+
+    self.scheduled_at = V2::Reports::Home::BusinessHours.for_inbox(inbox).next_open_at(inbox_id, scheduled_at)
   end
 
   def left_watched_stage?

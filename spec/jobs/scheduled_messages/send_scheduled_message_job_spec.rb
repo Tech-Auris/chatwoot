@@ -149,6 +149,71 @@ RSpec.describe ScheduledMessages::SendScheduledMessageJob, type: :job do
       end
     end
 
+    context 'with post-sale messages (marketing scheduled by an automation)' do
+      let(:zone) { ActiveSupport::TimeZone['America/Sao_Paulo'] }
+      let(:rule) { create(:automation_rule, account: account) }
+
+      def schedule(at, conversation: self.conversation, author: rule, marketing: true)
+        travel_to(zone.parse(at) - 5.minutes) do
+          create(:scheduled_message, account: account, inbox: conversation.inbox, conversation: conversation, author: author,
+                                     marketing: marketing, scheduled_at: zone.parse(at))
+        end
+      end
+
+      def perform_at(local_time, *scheduled_messages)
+        travel_to(zone.parse(local_time)) { scheduled_messages.each { |sm| described_class.new.perform(sm.id) } }
+      end
+
+      it 'postpones one due off-hours to the next opening, still pending, without sending it' do
+        post_sale = schedule('2027-06-03 23:05')
+
+        perform_at('2027-06-03 23:10', post_sale)
+
+        expect(post_sale.reload).to have_attributes(status: 'pending', scheduled_at: zone.parse('2027-06-04 08:00'))
+        expect(conversation.messages.where(message_type: :outgoing)).to be_empty
+      end
+
+      it 'sends it in a resolved conversation, which stays resolved' do
+        conversation.update!(status: :resolved)
+        post_sale = schedule('2027-06-04 08:00')
+
+        perform_at('2027-06-04 08:00', post_sale)
+
+        expect(post_sale.reload.status).to eq('sent')
+        expect(conversation.reload.status).to eq('resolved')
+      end
+
+      it 'sends one of two due together for the same contact and moves the other to the next opening' do
+        other_conversation = create(:conversation, account: account, inbox: create(:inbox, account: account), contact: conversation.contact)
+        first = schedule('2027-06-04 10:00')
+        second = schedule('2027-06-04 10:00', conversation: other_conversation)
+
+        perform_at('2027-06-04 10:00', first, second)
+
+        expect(first.reload.status).to eq('sent')
+        expect(second.reload).to have_attributes(status: 'pending', scheduled_at: zone.parse('2027-06-05 08:00'))
+      end
+
+      it 'sends a reminder (not marketing) off-hours, and it does not count for the daily limit' do
+        reminder = schedule('2027-06-04 07:00', marketing: false)
+        post_sale = schedule('2027-06-04 08:00')
+
+        perform_at('2027-06-04 07:00', reminder)
+        perform_at('2027-06-04 08:00', post_sale)
+
+        expect(reminder.reload.status).to eq('sent')
+        expect(post_sale.reload.status).to eq('sent')
+      end
+
+      it 'sends a marketing message scheduled by hand off-hours' do
+        manual = schedule('2027-06-03 23:05', author: author)
+
+        perform_at('2027-06-03 23:10', manual)
+
+        expect(manual.reload.status).to eq('sent')
+      end
+    end
+
     context 'when the WhatsApp number cannot send at the scheduled time' do
       let(:channel) do
         create(:channel_whatsapp, account: account, provider: 'baileys', provider_connection: { 'connection' => 'close' },

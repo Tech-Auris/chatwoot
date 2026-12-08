@@ -152,7 +152,7 @@
       "URL_INPUT_PLACEHOLDER": "Enter URL",
       "SCHEDULED_MESSAGE_DELAY_LABEL": "Delay",
       "SCHEDULED_MESSAGE_MARKETING_LABEL": "Marketing message",
-      "SCHEDULED_MESSAGE_MARKETING_HELP": "If the contact opted out of marketing, the message is not scheduled. If they opt out later, it is not sent.",
+      "SCHEDULED_MESSAGE_MARKETING_HELP": "If the contact opted out of marketing, the message is not scheduled. If they opt out later, it is not sent. It goes out only within the inbox business hours and at most one per contact a day.",
       "SEND_MESSAGE_MARKETING_HELP": "If the contact opted out of marketing, the message is not sent.",
       "SCHEDULED_MESSAGE_CANCEL_ON_STAGE_EXIT_LABEL": "Cancel if the contact leaves the stage",
       "SCHEDULED_MESSAGE_CANCEL_ON_STAGE_EXIT_HELP": "If the contact leaves the stage of the \"Funnel stage\" condition before the send time, the message is canceled.",

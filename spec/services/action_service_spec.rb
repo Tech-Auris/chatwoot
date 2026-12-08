@@ -315,6 +315,32 @@ describe ActionService do
       expect(conversation.scheduled_messages.sole.marketing).to be(true)
     end
 
+    it 'moves a marketing message a flow schedules off-hours to the next opening' do
+      zone = ActiveSupport::TimeZone['America/Sao_Paulo']
+      conversation = create(:conversation, account: account)
+      Current.executed_by = create(:flow, account: account)
+
+      travel_to(zone.parse('2027-06-05 13:00')) do
+        described_class.new(conversation).create_scheduled_message([{ content: 'Oi', delay_minutes: 10, marketing: true }])
+      end
+
+      expect(conversation.scheduled_messages.sole.scheduled_at).to eq(zone.parse('2027-06-07 08:00'))
+    ensure
+      Current.reset
+    end
+
+    it 'keeps the delay of a marketing message scheduled by hand' do
+      zone = ActiveSupport::TimeZone['America/Sao_Paulo']
+      conversation = create(:conversation, account: account)
+      Current.user = create(:user, account: account)
+
+      travel_to(zone.parse('2027-06-05 13:00')) do
+        described_class.new(conversation).create_scheduled_message([{ content: 'Oi', delay_minutes: 10, marketing: true }])
+      end
+
+      expect(conversation.scheduled_messages.sole.scheduled_at).to eq(zone.parse('2027-06-05 13:10'))
+    end
+
     it 'does not watch a stage outside an automation' do
       conversation = create(:conversation, account: account)
 
