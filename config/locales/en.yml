@@ -898,6 +898,17 @@ en:
         fifth: "fifth"
         last: "last"
   mailer:
+    billing:
+      price_adjustment:
+        subject: Your Auris plan price is changing
+        thanks: Thank you for having Auris at your clinic!
+        body: "Starting with the %{month} invoice, your monthly plan goes from <strong>%{old_amount}</strong> to <strong>%{new_amount}</strong>."
+        why: The adjustment helps us keep evolving the AI, bringing new features and improving your clinic's service.
+        closing: Thank you for choosing Auris!
+        signature: The Auris Team
+        footer: "If you have questions about the new price or want to know other plans, <a href=\"%{consultant_url}\">talk to your consultant</a>. You can also see your subscription details in <a href=\"%{subscription_url}\">My subscription</a>."
+        month: "%{month} %{year}"
+        months: [January, February, March, April, May, June, July, August, September, October, November, December]
     common:
       hi: Hi %{name}
       hi_plain: Hi

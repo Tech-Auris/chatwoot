@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_07_190000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_07_200000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -2202,6 +2202,45 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_07_190000) do
     t.index ["user_id"], name: "index_portals_members_on_user_id"
   end
 
+  create_table "price_adjustment_items", force: :cascade do |t|
+    t.bigint "price_adjustment_id", null: false
+    t.bigint "account_id", null: false
+    t.string "stripe_subscription_id", null: false
+    t.string "stripe_subscription_item_id"
+    t.integer "quantity", default: 1, null: false
+    t.integer "old_amount", null: false
+    t.integer "new_amount"
+    t.date "first_invoice_on"
+    t.integer "status", default: 0, null: false
+    t.datetime "emailed_at"
+    t.jsonb "recipients", default: [], null: false
+    t.datetime "applied_at"
+    t.string "error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_price_adjustment_items_on_account_id"
+    t.index ["price_adjustment_id"], name: "index_price_adjustment_items_on_price_adjustment_id"
+  end
+
+  create_table "price_adjustments", force: :cascade do |t|
+    t.string "stripe_product_id", null: false
+    t.string "product_name"
+    t.integer "old_unit_amount", null: false
+    t.integer "new_unit_amount", null: false
+    t.string "currency", default: "brl", null: false
+    t.date "effective_on", null: false
+    t.date "notify_on", null: false
+    t.integer "status", default: 0, null: false
+    t.bigint "created_by_id"
+    t.datetime "notified_at"
+    t.datetime "applied_at"
+    t.datetime "cancelled_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_price_adjustments_on_created_by_id"
+    t.index ["status", "notify_on"], name: "index_price_adjustments_on_status_and_notify_on"
+  end
+
   create_table "recurring_scheduled_messages", force: :cascade do |t|
     t.text "content"
     t.jsonb "template_params", default: {}
@@ -2992,6 +3031,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_07_190000) do
   add_foreign_key "pipelines", "accounts", on_delete: :cascade
   add_foreign_key "pix_renewals", "accounts"
   add_foreign_key "pix_renewals", "sales_quotes"
+  add_foreign_key "price_adjustment_items", "accounts", on_delete: :cascade
+  add_foreign_key "price_adjustment_items", "price_adjustments", on_delete: :cascade
+  add_foreign_key "price_adjustments", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "recurring_scheduled_messages", "accounts"
   add_foreign_key "recurring_scheduled_messages", "conversations"
   add_foreign_key "recurring_scheduled_messages", "inboxes"

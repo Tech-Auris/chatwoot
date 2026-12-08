@@ -1188,6 +1188,16 @@ Rails.application.routes.draw do
             post :preview
           end
         end
+
+        resources :price_adjustments, only: [:index, :create], controller: 'price_adjustments' do
+          collection do
+            get :data
+            post :preview
+          end
+          member do
+            post :cancel
+          end
+        end
       end
 
       # order of resources affect the order of sidebar navigation in super admin
