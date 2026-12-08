@@ -399,6 +399,7 @@
     "APPS": "Apps",
     "AUDIT_LOGS": "Audit Logs",
     "ACTIVITY_LOGS": "Change history",
+    "SUBSCRIPTION": "My subscription",
     "INBOXES": "Inboxes",
     "NOTIFICATIONS": "Notifications",
     "CANNED_RESPONSES": "Canned Responses",

@@ -144,6 +144,12 @@ Rails.application.routes.draw do
           resources :activity_logs, only: [:index, :show] do
             get :export, on: :collection
           end
+          resource :subscription, only: [:show] do
+            get :catalog
+            post :preview
+            post :orders, action: :create_order
+            get 'orders/:order_id', action: :order_status, as: :order
+          end
           resources :callbacks, only: [] do
             collection do
               post :register_facebook_page
