@@ -729,6 +729,7 @@
       "EMPTY_STATE": "No Meta ad or AurisChat campaign brought leads in the period.",
       "UNTITLED_AD": "Untitled ad",
       "INTERNAL_CAMPAIGN": "Internal campaign",
+      "TRACKED_LINK": "Trackable link",
       "HEADERS": {
         "AD_ID": "ID",
         "AD_TITLE": "Title",

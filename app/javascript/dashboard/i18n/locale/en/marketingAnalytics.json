@@ -98,6 +98,38 @@
     "FIELD_HINTS": {
       "ADS_READ_TOKEN": "Optional. A token with ads_read on the ad accounts, used only to read spend. Blank uses the first pixel's token."
     },
+    "TRACKED_LINKS": {
+      "TITLE": "Trackable WhatsApp links",
+      "DESCRIPTION": "Use them on landing pages, websites, the Instagram bio and Google Business Profile. The conversation arrives with the link's lead origin and campaign.",
+      "NEW": "+ New link",
+      "NEW_TITLE": "New trackable link",
+      "EDIT_TITLE": "Edit trackable link",
+      "NAME": "Name",
+      "INBOX": "WhatsApp inbox",
+      "ORIGEM": "Lead origin",
+      "CAMPAIGN": "Campaign",
+      "MESSAGE": "Pre-filled message",
+      "MESSAGE_HINT": "The lead will see at the end of the text: (cód. {code}). If they delete the code, the conversation does not get the link's origin.",
+      "NEW_CODE": "XXXXX",
+      "URL": "Generated link",
+      "EMPTY": "No trackable links yet.",
+      "NO_INBOXES": "Connect a WhatsApp inbox to create trackable links.",
+      "HEADERS": {
+        "NAME": "Name",
+        "ORIGEM": "Origin / Campaign",
+        "LINK": "Link",
+        "CLICKS": "Clicks",
+        "CONVERSATIONS": "Conversations"
+      },
+      "COPY": "Copy",
+      "COPIED": "Link copied",
+      "DEACTIVATE": "Deactivate",
+      "REACTIVATE": "Reactivate",
+      "INACTIVE_TAG": "Inactive",
+      "DEACTIVATE_CONFIRM": "Deactivate \"{name}\"? The link keeps opening WhatsApp but stops assigning the origin.",
+      "SAVE_SUCCESS": "Link saved",
+      "SAVE_ERROR": "Could not save the link"
+    },
     "EVENTS": {
       "TITLE": "Conversion events",
       "DESCRIPTION": "Map a AurisChat trigger to a Meta event name and/or a Google conversion action.",

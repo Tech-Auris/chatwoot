@@ -382,7 +382,9 @@ class V2::Reports::FunnelConversionBuilder
     return [] if rows.blank?
 
     spend_by_ad = meta_spend_by_ad
-    accumulate_campaign_rows(rows, all_stages).values.map { |entry| campaign_row_from(entry, spend_by_ad) }
+    accumulate_campaign_rows(rows, all_stages).values.map do |entry|
+      entry[:source_id].start_with?('tl_') ? tracked_link_row_from(entry) : campaign_row_from(entry, spend_by_ad)
+    end
   end
 
   # Campaigns sent from AurisChat (Marketing → Campanhas), one row each next to
@@ -549,6 +551,25 @@ class V2::Reports::FunnelConversionBuilder
       cpl_cents: cost_per(spend_cents, leads),
       cpa_cents: cost_per(spend_cents, attendance_count),
       roas: (spend_cents.positive? && revenue_cents.positive? ? (revenue_cents.to_f / spend_cents).round(2) : nil)
+    }
+  end
+
+  # Trackable WhatsApp links (`source_id` "tl_<id>") share the ad grid: same
+  # referral shape, no media spend behind them, so the cost columns stay empty.
+  def tracked_link_row_from(entry)
+    leads = entry[:lead_ids].size
+    {
+      kind: 'ad',
+      tracked_link: true,
+      source_id: entry[:source_id],
+      title: entry[:title],
+      source_url: nil,
+      leads: leads,
+      qualifying: bucket_metric(entry[:bucket_ids][:qualifying].size, leads),
+      scheduling: bucket_metric(entry[:bucket_ids][:scheduling].size, leads),
+      confirmation: bucket_metric(entry[:bucket_ids][:confirmation].size, leads),
+      attendance: bucket_metric(entry[:bucket_ids][:attendance].size, leads),
+      spend_cents: nil, cpl_cents: nil, cpa_cents: nil, roas: nil
     }
   end
 

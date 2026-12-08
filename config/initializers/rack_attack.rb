@@ -107,6 +107,12 @@ class Rack::Attack
     req.path.split('/').last if req.post? && req.path.start_with?('/webhooks/flows/')
   end
 
+  # Public trackable WhatsApp links (`/w/:slug`): a lead opens it once, so a
+  # tight per-IP cap only stops scripts from inflating the click count.
+  throttle('tracked_links/ip', limit: 30, period: 1.minute) do |req|
+    req.ip if req.get? && req.path.start_with?('/w/')
+  end
+
   # The same API token can't dodge the IP limit by spreading over many IPs.
   throttle('req/api_token', limit: ->(_req) { ApiRateLimits.per_token }, period: 1.minute, &:api_access_token)
 

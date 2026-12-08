@@ -811,6 +811,7 @@
     "TITLE": "Origin ad",
     "VIEW_AD": "View ad",
     "VIA_FORM": "via form",
+    "VIA_TRACKED_LINK": "Trackable link",
     "CAMPAIGN": "Campaign: {name}"
   },
   "CONVERSATION_PARTICIPANTS": {

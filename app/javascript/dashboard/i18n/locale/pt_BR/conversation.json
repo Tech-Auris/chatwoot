@@ -810,6 +810,7 @@
     "TITLE": "Anúncio de origem",
     "VIEW_AD": "Ver anúncio",
     "VIA_FORM": "via formulário",
+    "VIA_TRACKED_LINK": "Link rastreável",
     "CAMPAIGN": "Campanha: {name}"
   },
   "CONVERSATION_PARTICIPANTS": {

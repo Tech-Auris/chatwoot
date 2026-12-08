@@ -729,6 +729,7 @@
       "EMPTY_STATE": "Nenhum anúncio Meta ou campanha do AurisChat trouxe leads no período.",
       "UNTITLED_AD": "Anúncio sem título",
       "INTERNAL_CAMPAIGN": "Disparo interno",
+      "TRACKED_LINK": "Link rastreável",
       "HEADERS": {
         "AD_ID": "ID",
         "AD_TITLE": "Título",

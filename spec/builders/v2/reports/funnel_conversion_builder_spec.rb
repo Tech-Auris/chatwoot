@@ -516,6 +516,15 @@ RSpec.describe V2::Reports::FunnelConversionBuilder do
         expect(row[:cpa_cents]).to be_nil
         expect(row[:roas]).to be_nil
       end
+
+      it 'shows a trackable WhatsApp link as its own row, named after the link and without spend' do
+        conv = ad_conversation(source_id: 'tl_7', title: 'GMN Unidade Centro', source_url: nil)
+        stage_change(conv_id: conv.id, new_stage: qualifying.name)
+
+        row = builder.campaign_breakdown.find { |r| r[:source_id] == 'tl_7' }
+        expect(row).to include(kind: 'ad', tracked_link: true, title: 'GMN Unidade Centro', leads: 1,
+                               spend_cents: nil, cpl_cents: nil, cpa_cents: nil, roas: nil)
+      end
     end
 
     context 'with campaigns sent from AurisChat' do
