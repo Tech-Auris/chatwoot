@@ -1,0 +1,282 @@
+# Deploy do Chatwoot no homolog do Fargate (ECS), a partir de uma imagem já publicada no GHCR.
+#
+# Dispara sozinho quando o workflow que publica a imagem termina com sucesso, e à
+# mão (Run workflow) informando a tag, para reimplantar ou voltar de versão.
+# Não reconstrói a imagem: copia a tag do GHCR para o ECR preservando o digest.
+#
+# É independente do pipeline atual: roda depois que a publicação já terminou, e
+# uma falha aqui não muda o resultado do workflow de publicação nem o deploy da VM.
+#
+# Autenticação por OIDC, sem chave AWS no GitHub. A role só pode ser assumida por
+# este repositório no environment "homolog-fargate". No environment:
+#   secret AWS_DEPLOY_ROLE_ARN = ARN da role de deploy
+name: Deploy homolog Fargate
+
+on:
+  workflow_run:
+    workflows: ["Publish Chatwoot docker images to GitHub"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag da imagem (ex.: v4.15.1-auris.1.93). Use a tag anterior para voltar de versão."
+        required: true
+        type: string
+
+# Um deploy por vez: o segundo espera o primeiro terminar.
+concurrency:
+  group: deploy-homolog-fargate
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  CLUSTER: auris-homolog
+  FAMILY_PREFIX: auris-homolog
+  ECR_REPO: auris-poc/chatwoot
+  GHCR_IMAGE: ghcr.io/tech-auris/chatwoot
+  SSM_TAG_PARAM: /auris-poc/homolog/deploy/chatwoot-tag
+  MIGRATE_LOG_GROUP: /auris-poc/auris-homolog/chatwoot-migrate
+  MIGRATE_TIMEOUT_MIN: "30"
+  STABLE_TIMEOUT_MIN: "20"
+
+jobs:
+  deploy:
+    name: Deploy
+    # O disparo automático casa pelo NOME do workflow, e o repositório é público: um
+    # pull request de fork poderia trazer um workflow com o mesmo nome. Por isso o job
+    # só roda no disparo automático se a execução de origem terminou com sucesso, é
+    # deste repositório (não de um fork), foi disparada por release ou à mão, e veio
+    # do arquivo de publicação verdadeiro.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       (github.event.workflow_run.event == 'release' || github.event.workflow_run.event == 'workflow_dispatch') &&
+       github.event.workflow_run.path == '.github/workflows/publish_github_docker.yml')
+    runs-on: ubuntu-latest
+    environment: homolog-fargate
+    timeout-minutes: 75
+    steps:
+      - name: Definir e validar a tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          RUN_REF: ${{ github.event.workflow_run.head_branch }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "workflow_dispatch" ]; then TAG="$INPUT_TAG"; else TAG="$RUN_REF"; fi
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-auris\.[0-9]+\.[0-9]+$ ]]; then
+            if [ "$EVENT" = "workflow_dispatch" ]; then
+              echo "::error::Tag inválida. Use o formato vX.Y.Z-auris.N.M (ex.: v4.15.1-auris.1.93)."; exit 1
+            fi
+            # Publicação disparada sobre um branch, e não sobre uma tag de release: nada a implantar.
+            echo "::notice::A publicação não foi de uma tag de release (vX.Y.Z-auris.N.M). Nenhum deploy feito."
+            echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"; echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "Tag a implantar: $TAG"
+
+      - name: Autenticar na AWS (OIDC)
+        if: steps.tag.outputs.skip == 'false'
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: deploy-homolog-fargate-${{ github.run_id }}
+          role-duration-seconds: 3600
+          mask-aws-account-id: true
+
+      - name: Copiar a imagem do GHCR para o ECR (mesmo digest)
+        id: image
+        if: steps.tag.outputs.skip == 'false'
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+          echo "::add-mask::$ACCOUNT"
+          REGISTRY="$ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com"
+          echo "REGISTRY=$REGISTRY" >> "$GITHUB_ENV"
+          # O pacote no GHCR é público: leitura anônima, sem token.
+          if ! skopeo inspect --raw "docker://$GHCR_IMAGE:$TAG" > "$RUNNER_TEMP/src-manifest.json" 2>/dev/null; then
+            echo "::error::A imagem $GHCR_IMAGE:$TAG não existe no GHCR. A publicação dessa tag terminou?"; exit 1
+          fi
+          SRC_DIGEST="sha256:$(sha256sum "$RUNNER_TEMP/src-manifest.json" | cut -d' ' -f1)"
+          aws ecr get-login-password | skopeo login --username AWS --password-stdin "$REGISTRY" >/dev/null
+          # --all copia o índice com todas as plataformas; --preserve-digests falha se algo tiver de ser convertido.
+          skopeo copy --all --preserve-digests --quiet "docker://$GHCR_IMAGE:$TAG" "docker://$REGISTRY/$ECR_REPO:$TAG"
+          skopeo logout "$REGISTRY" >/dev/null 2>&1 || true
+          DST_DIGEST=$(aws ecr describe-images --repository-name "$ECR_REPO" --image-ids imageTag="$TAG" \
+            --query 'imageDetails[0].imageDigest' --output text)
+          echo "GHCR: $SRC_DIGEST"; echo "ECR:  $DST_DIGEST"
+          if [ "$SRC_DIGEST" != "$DST_DIGEST" ]; then
+            echo "::error::O digest no ECR é diferente do digest no GHCR."; exit 1
+          fi
+          echo "digest=$DST_DIGEST" >> "$GITHUB_OUTPUT"
+
+      - name: Versão em uso e funções
+        id: before
+        if: steps.tag.outputs.skip == 'false'
+        run: |
+          set -euo pipefail
+          CUR_ARN=$(aws ecs describe-services --cluster "$CLUSTER" --services chatwoot-web \
+            --query 'services[0].taskDefinition' --output text)
+          OLD_TAG=$(aws ecs describe-task-definition --task-definition "$CUR_ARN" \
+            --query 'taskDefinition.containerDefinitions[0].image' --output text | sed 's/.*://')
+          echo "old_tag=$OLD_TAG" >> "$GITHUB_OUTPUT"
+          echo "Versão em uso: $OLD_TAG"
+          # Função usada nos passos seguintes: nova revisão da família a partir da
+          # revisão mais recente, trocando só a imagem. O JSON não vai para o log.
+          cat > "$RUNNER_TEMP/register.sh" <<'EOS'
+          register() { # $1 = família sem prefixo, $2 = tag; imprime o ARN da revisão nova
+            local fam="$FAMILY_PREFIX-$1" cur new
+            cur="$RUNNER_TEMP/$1-current.json"; new="$RUNNER_TEMP/$1-new.json"
+            aws ecs describe-task-definition --task-definition "$fam" --include TAGS > "$cur"
+            jq --arg repo "/$ECR_REPO:" --arg tag "$2" '
+              .tags as $tags | .taskDefinition
+              | .containerDefinitions |= map(if (.image | contains($repo)) then .image = ((.image | split(":")[0]) + ":" + $tag) else . end)
+              | {family, taskRoleArn, executionRoleArn, networkMode, containerDefinitions, volumes,
+                 placementConstraints, requiresCompatibilities, cpu, memory, runtimePlatform}
+              | with_entries(select(.value != null))
+              | if ($tags | length) > 0 then . + {tags: $tags} else . end' "$cur" > "$new"
+            aws ecs register-task-definition --cli-input-json "file://$new" \
+              --query 'taskDefinition.taskDefinitionArn' --output text
+            rm -f "$cur" "$new"
+          }
+          EOS
+
+      - name: Migration (task chatwoot-migrate)
+        id: migrate
+        if: steps.tag.outputs.skip == 'false'
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          OLD_TAG: ${{ steps.before.outputs.old_tag }}
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/register.sh"
+          MIG_ARN=$(register chatwoot-migrate "$TAG")
+          echo "Revisão da migration: ${MIG_ARN##*/}"
+          # Mesma rede dos serviços; on-demand, para a migration não ser interrompida no meio.
+          NET=$(aws ecs describe-services --cluster "$CLUSTER" --services chatwoot-web \
+            --query 'services[0].networkConfiguration.awsvpcConfiguration.{subnets:subnets,securityGroups:securityGroups,assignPublicIp:assignPublicIp}' --output json | jq -c '{awsvpcConfiguration: .}')
+          TASK=$(aws ecs run-task --cluster "$CLUSTER" --task-definition "$MIG_ARN" --count 1 \
+            --capacity-provider-strategy capacityProvider=FARGATE,weight=1 --network-configuration "$NET" \
+            --tags key=env,value=homolog-poc key=origem,value=github-actions \
+            --query 'tasks[0].taskArn' --output text)
+          TASK_ID=${TASK##*/}; echo "task_id=$TASK_ID" >> "$GITHUB_OUTPUT"
+          echo "Migration em execução (task ${TASK_ID:0:8}...)."
+          T0=$(date +%s); STATUS=""
+          while [ $(( $(date +%s) - T0 )) -lt $(( MIGRATE_TIMEOUT_MIN * 60 )) ]; do
+            STATUS=$(aws ecs describe-tasks --cluster "$CLUSTER" --tasks "$TASK" --query 'tasks[0].lastStatus' --output text)
+            [ "$STATUS" = "STOPPED" ] && break
+            sleep 15
+          done
+          echo "seconds=$(( $(date +%s) - T0 ))" >> "$GITHUB_OUTPUT"
+          EXIT=$(aws ecs describe-tasks --cluster "$CLUSTER" --tasks "$TASK" --query 'tasks[0].containers[0].exitCode' --output text)
+          REASON=$(aws ecs describe-tasks --cluster "$CLUSTER" --tasks "$TASK" --query 'tasks[0].stoppedReason' --output text)
+          echo "exit_code=$EXIT" >> "$GITHUB_OUTPUT"
+          if [ "$STATUS" = "STOPPED" ] && [ "$EXIT" = "0" ]; then
+            echo "Migration concluída com código 0 em $(( $(date +%s) - T0 )) s."; exit 0
+          fi
+          # Falhou: nada foi atualizado. No resumo vão só os nomes das migrations e a linha do erro,
+          # cortados em 200 caracteres. O log completo fica no CloudWatch (grupo chatwoot-migrate).
+          {
+            echo "### Migration falhou: nenhum serviço foi atualizado"
+            echo
+            echo "- Estado da task: \`$STATUS\`; código de saída: \`$EXIT\`; motivo: $REASON"
+            echo "- Versão que continua no ar: \`$OLD_TAG\`"
+            echo
+            echo '```'
+            aws logs get-log-events --log-group-name "$MIGRATE_LOG_GROUP" \
+              --log-stream-name "chatwoot-migrate/chatwoot-migrate/$TASK_ID" --limit 400 \
+              --query 'events[].message' --output text 2>/dev/null | tr '\t' '\n' \
+              | grep -E '^== [0-9]+ .*(migrating|migrated)|^rake aborted|^(StandardError|[A-Za-z:]+Error):|^Caused by|banco nao respondeu|^Tasks: TOP' \
+              | cut -c1-200 | tail -25 || echo "(log indisponível)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::A migration falhou (código $EXIT). Nenhum serviço foi atualizado; veja o resumo."
+          exit 1
+
+      - name: Atualizar os três serviços e esperar estabilizar
+        id: rollout
+        if: steps.tag.outputs.skip == 'false'
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          OLD_TAG: ${{ steps.before.outputs.old_tag }}
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/register.sh"
+          SERVICES="chatwoot-web sidekiq-critico sidekiq-geral"
+          declare -A NEW
+          for s in $SERVICES; do NEW[$s]=$(register "$s" "$TAG"); echo "$s: revisão ${NEW[$s]##*:}"; done
+          T0=$(date +%s)
+          for s in $SERVICES; do
+            aws ecs update-service --cluster "$CLUSTER" --service "$s" --task-definition "${NEW[$s]}" \
+              --query 'service.serviceName' --output text >/dev/null
+          done
+          echo "Serviços atualizados; aguardando estabilizar."
+          OK=0
+          while [ $(( $(date +%s) - T0 )) -lt $(( STABLE_TIMEOUT_MIN * 60 )) ]; do
+            DONE=0; FAILED=""; LINE=""
+            for s in $SERVICES; do
+              read -r ROLL RUN DES TD < <(aws ecs describe-services --cluster "$CLUSTER" --services "$s" \
+                --query 'services[0].[deployments[0].rolloutState,runningCount,desiredCount,taskDefinition]' --output text)
+              LINE="$LINE $s=$ROLL($RUN/$DES)"
+              if [ "$ROLL" = "COMPLETED" ] && [ "$TD" = "${NEW[$s]}" ] && [ "$RUN" = "$DES" ]; then DONE=$((DONE+1)); fi
+              # Com o circuit breaker, um deploy que falha volta sozinho para a revisão anterior.
+              if [ "$ROLL" = "FAILED" ] || { [ "$ROLL" = "COMPLETED" ] && [ "$TD" != "${NEW[$s]}" ]; }; then FAILED="$FAILED $s"; fi
+            done
+            echo "$(date -u +%H:%M:%S)$LINE"
+            [ "$DONE" = 3 ] && { OK=1; break; }
+            [ -n "$FAILED" ] && break
+            sleep 20
+          done
+          echo "seconds=$(( $(date +%s) - T0 ))" >> "$GITHUB_OUTPUT"
+          if [ "$OK" != 1 ]; then
+            {
+              echo "### Os serviços não estabilizaram"
+              echo
+              echo "Serviços com falha ou revertidos pelo circuit breaker:${FAILED:- nenhum identificado (tempo esgotado)}"
+              echo
+              echo "A migration desta versão já rodou. Para voltar tudo à versão anterior, rode este workflow com a tag \`$OLD_TAG\`."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::Os serviços não estabilizaram em ${STABLE_TIMEOUT_MIN} min. Veja o resumo."
+            exit 1
+          fi
+          # Fonte única da versão publicada (o Terraform lê daqui).
+          aws ssm put-parameter --overwrite --name "$SSM_TAG_PARAM" --type String --value "$TAG" >/dev/null
+          echo "Deploy estável em $(( $(date +%s) - T0 )) s."
+
+      - name: Resumo
+        if: always() && steps.tag.outputs.skip == 'false' && steps.tag.outputs.tag != ''
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          OLD_TAG: ${{ steps.before.outputs.old_tag }}
+          DIGEST: ${{ steps.image.outputs.digest }}
+          MIG_S: ${{ steps.migrate.outputs.seconds }}
+          MIG_EXIT: ${{ steps.migrate.outputs.exit_code }}
+          ROLL_S: ${{ steps.rollout.outputs.seconds }}
+          RESULT: ${{ job.status }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          {
+            echo "## Deploy homolog Fargate: $RESULT"
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Versão anterior | \`${OLD_TAG:-não lida}\` |"
+            echo "| Versão pedida | \`$TAG\` |"
+            echo "| Digest (GHCR = ECR) | \`${DIGEST:-não copiada}\` |"
+            echo "| Disparo | $EVENT |"
+            echo "| Migration | ${MIG_S:-–} s, código ${MIG_EXIT:-–} |"
+            echo "| Atualização dos serviços | ${ROLL_S:-–} s |"
+            echo
+            if [ "$RESULT" = "success" ]; then
+              echo "**Para voltar de versão:** Run workflow com a tag \`$OLD_TAG\`."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
