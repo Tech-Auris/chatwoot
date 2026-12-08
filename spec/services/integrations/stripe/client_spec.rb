@@ -165,6 +165,28 @@ RSpec.describe Integrations::Stripe::Client do
     end
   end
 
+  describe '#update_subscription_item' do
+    subject(:client) { described_class.new(api_key: 'sk_test_explicit') }
+
+    # A raise must not bill the rest of the current cycle at the new price: the
+    # customer was told it starts on the next invoice.
+    it 'prices the line inline on the same product and interval, without proration' do
+      item = Stripe::SubscriptionItem.construct_from(
+        id: 'si_1', price: { currency: 'brl', product: 'prod_1', unit_amount: 45_000, recurring: { interval: 'month', interval_count: 1 } }
+      )
+      allow(Stripe::SubscriptionItem).to receive(:update).and_return(stripe_resource('si_1'))
+
+      client.update_subscription_item(item, unit_amount: 49_500)
+
+      expect(Stripe::SubscriptionItem).to have_received(:update).with(
+        'si_1',
+        { price_data: { currency: 'brl', product: 'prod_1', unit_amount: 49_500, recurring: { interval: 'month', interval_count: 1 } },
+          proration_behavior: 'none' },
+        { api_key: 'sk_test_explicit' }
+      )
+    end
+  end
+
   describe '#create_invoice' do
     subject(:client) { described_class.new(api_key: 'sk_test_explicit') }
 

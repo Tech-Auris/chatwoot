@@ -345,6 +345,30 @@ class Integrations::Stripe::Client
     with_error_handling { Stripe::SubscriptionSchedule.create({ from_subscription: subscription_id }, request_options) }
   end
 
+  # Products looked up by id, for the lines whose price was created inline at
+  # checkout (`price_data`) and so never show up in the catalog listing.
+  def retrieve_products(ids)
+    return [] if ids.blank?
+
+    with_error_handling { Stripe::Product.list({ ids: ids.uniq, limit: PRODUCT_LIST_LIMIT }, request_options).data }
+  end
+
+  # Moves one line of a subscription to a new amount from the next invoice on.
+  # A Stripe price is immutable, so the line gets a fresh inline price on the
+  # same product, currency and interval; `proration_behavior: 'none'` keeps the
+  # current cycle at the old amount instead of billing the difference.
+  def update_subscription_item(item, unit_amount:)
+    price = item.price
+    price_data = {
+      currency: price.currency, product: price.product, unit_amount: unit_amount,
+      recurring: { interval: price.recurring.interval, interval_count: price.recurring.interval_count }
+    }
+
+    with_error_handling do
+      Stripe::SubscriptionItem.update(item.id, { price_data: price_data, proration_behavior: 'none' }, request_options)
+    end
+  end
+
   def retrieve_subscription_schedule(schedule_id)
     with_error_handling { Stripe::SubscriptionSchedule.retrieve(schedule_id, request_options) }
   end

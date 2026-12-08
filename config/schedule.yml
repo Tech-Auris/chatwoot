@@ -44,6 +44,14 @@ sales_overdue_suspension_job:
   class: 'Sales::OverdueSuspensionJob'
   queue: low
 
+# every day at 10:00 UTC (07:00 São Paulo)
+# monthly plan raises (Financeiro → Reajuste do mensal): e-mails the customers
+# 30 days ahead and moves their Stripe subscriptions on the date
+billing_price_adjustment_job:
+  cron: '0 10 * * *'
+  class: 'Billing::PriceAdjustmentJob'
+  queue: low
+
 marketing_spend_sync_job:
   cron: '0 4 * * *'
   class: 'Marketing::SpendSyncJob'
