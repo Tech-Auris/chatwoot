@@ -19,15 +19,21 @@ class Sales::ConvertQuoteService
       quote.update!(account: account, status: :converted)
     end
 
-    quote.events.create!(event: 'converted', metadata: { account_id: account.id })
-    # Once per account, after the transaction: n8n sets up what lives outside
-    # AurisChat (Drive folders, Supabase client rows).
-    Sales::AccountCreatedWebhookJob.perform_later(quote.id)
-    Sales::MetaPurchaseJob.perform_later(quote.id, Time.current.to_i)
+    after_conversion(account)
     Result.new(quote: quote, account: account, created: true)
   end
 
   private
+
+  # Once per account, after the transaction: the subscription record
+  # (Settings → Minha assinatura) and n8n, which sets up what lives outside
+  # AurisChat (Drive folders, Supabase client rows).
+  def after_conversion(account)
+    quote.events.create!(event: 'converted', metadata: { account_id: account.id })
+    AccountSubscription.from_quote!(quote)
+    Sales::AccountCreatedWebhookJob.perform_later(quote.id)
+    Sales::MetaPurchaseJob.perform_later(quote.id, Time.current.to_i)
+  end
 
   attr_reader :quote
 

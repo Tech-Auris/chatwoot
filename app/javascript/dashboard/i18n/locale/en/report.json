@@ -817,6 +817,39 @@
       "ALL": "All reasons",
       "AI": "By the AI",
       "SCHEDULE": "Schedule"
+    },
+    "EXPORT": "Export CSV",
+    "ALL_TEAMS": "All teams",
+    "ALL_AGENTS": "All agents",
+    "NO_AGENT": "No agent",
+    "FIRST_REPLY": {
+      "ALL": "1st reply: all",
+      "REPLIED": "Replied",
+      "UNANSWERED": "No human reply"
+    },
+    "CARD_FILTER": {
+      "assigned_via_team": "Assigned via team",
+      "assigned_via_team_offline": "Via team (agent offline)",
+      "failed_with_online": "Not assigned",
+      "failed_no_online": "Nobody online",
+      "without_human_reply": "No human reply"
+    },
+    "FILTER_CHIP": "Filter: {filters} · {count} conversations",
+    "CLEAR_FILTER": "Clear",
+    "TABS": {
+      "CONVERSATIONS": "Conversations",
+      "DISTRIBUTION": "Distribution by agent"
+    },
+    "DISTRIBUTION": {
+      "AGENT": "Agent",
+      "RECEIVED": "Received",
+      "PERCENT": "% of total",
+      "WITHOUT_HUMAN_REPLY": "No human reply",
+      "AVG_FIRST_REPLY": "Average 1st reply",
+      "ALONG_THE_DAY": "Throughout the day",
+      "HOUR": "{hour}h",
+      "TOTAL": "Total",
+      "HOURS_HINT": "handovers per hour (Brasília time)"
     }
   },
   "FOLLOW_UP_REPORT": {

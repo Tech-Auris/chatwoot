@@ -52,6 +52,8 @@ class AccountDashboard < Administrate::BaseDashboard
     name_owner: Field::String,
     phone_contact: Field::String,
     email_contact: Field::Email,
+    # Integration key from the Supabase `cliente` table (n8n and the Dashboard).
+    guid: Field::String,
     # The ERP the clinic schedules in, with a shortcut to its integration.
     erp_source_id: ErpSourceField,
     # `searchable: false` is required: `reporting_timezone` is a
@@ -127,6 +129,7 @@ class AccountDashboard < Administrate::BaseDashboard
     name_owner
     phone_contact
     email_contact
+    guid
     average_ticket
     erp_source_id
     reporting_timezone
@@ -161,6 +164,7 @@ class AccountDashboard < Administrate::BaseDashboard
     name_owner
     phone_contact
     email_contact
+    guid
     average_ticket
     erp_source_id
     reporting_timezone

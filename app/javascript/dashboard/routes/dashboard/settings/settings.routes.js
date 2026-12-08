@@ -14,6 +14,7 @@ import attributes from './attributes/attributes.routes';
 import automation from './automation/automation.routes';
 import auditlogs from './auditlogs/audit.routes';
 import billing from './billing/billing.routes';
+import subscription from './subscription/subscription.routes';
 import canned from './canned/canned.routes';
 import flows from './flows/flows.routes';
 import inbox from './inbox/inbox.routes';
@@ -61,6 +62,7 @@ export default {
     ...automation.routes,
     ...auditlogs.routes,
     ...billing.routes,
+    ...subscription.routes,
     ...canned.routes,
     ...flows.routes,
     ...inbox.routes,

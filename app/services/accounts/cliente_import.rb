@@ -1,15 +1,16 @@
 # Copies columns of the Supabase `cliente` table into the account, from a CSV
-# export with `id` and any of the migrated columns: the owner contact
-# (IDENTITY_COLUMNS, `accounts` columns) and the AI setup (`settings.ai_config`,
-# see AccountAiConfig). Only the columns in the CSV are written, so each group
-# can be imported on its own. Blank cells become nil, like the Super Admin form
-# saves them. `name_institution` is not imported: the account name stays.
+# export with `id` and any of the migrated columns: the owner contact and the
+# integration `guid` (IDENTITY_COLUMNS, `accounts` columns) and the AI setup
+# (`settings.ai_config`, see AccountAiConfig). Only the columns in the CSV are
+# written, so each group can be imported on its own. Blank cells become nil,
+# like the Super Admin form saves them. `name_institution` is not imported:
+# the account name stays.
 #
 # Dry run unless `apply: true`. Either way it returns, per account, the columns
 # that differ in Rails: a run after the import with no differences is the
 # Supabase × Rails check.
 class Accounts::ClienteImport
-  IDENTITY_COLUMNS = %w[name_owner phone_contact email_contact].freeze
+  IDENTITY_COLUMNS = %w[name_owner phone_contact email_contact guid].freeze
 
   Result = Struct.new(:account_id, :account, :differences, :error, keyword_init: true)
 
