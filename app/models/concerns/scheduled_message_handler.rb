@@ -41,13 +41,16 @@ module ScheduledMessageHandler
     incoming? && !private? && !reaction?
   end
 
+  # A reply in any of the contact's conversations holds the message.
   def hold_pending_scheduled_messages
     cutoff = created_at || Time.current
-    conversation.scheduled_messages
-                .pending
-                .where(hold_on_reply: true)
-                .where('scheduled_at > ?', cutoff)
-                .find_each do |sm|
+    ScheduledMessage.where(conversation_id: conversation.contact.conversations.select(:id))
+                    .pending
+                    .where(hold_on_reply: true)
+                    .where('scheduled_at > ?', cutoff)
+                    .find_each do |sm|
+      next unless sm.held_by_reply_at?(cutoff)
+
       sm.update!(status: :held)
       advance_recurring_series(sm) if sm.recurring_scheduled_message_id.present?
       dispatch_scheduled_message_update(sm)

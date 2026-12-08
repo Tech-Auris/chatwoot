@@ -213,6 +213,7 @@ class ActionService
       status: :pending,
       template_params: params[:template_params] || {},
       marketing: marketing,
+      hold_on_reply: params[:hold_on_reply].to_s == 'true',
       watched_stage: params[:cancel_on_stage_exit].to_s == 'true' ? scheduled_message_watched_stage : nil
     ).tap(&:move_into_business_hours)
   end

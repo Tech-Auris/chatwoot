@@ -71,6 +71,11 @@ const cancelOnStageExit = computed({
   set: value => updateParams({ cancel_on_stage_exit: value }),
 });
 
+const holdOnReply = computed({
+  get: () => !!normalizedParams.value.hold_on_reply,
+  set: value => updateParams({ hold_on_reply: value }),
+});
+
 const hasStageCondition = computed(() =>
   props.conditions.some(condition =>
     ['funnel_stage_id', 'pipeline_stage_id'].includes(condition.attribute_key)
@@ -261,6 +266,14 @@ const onTemplateChange = (value, message) => {
       "
       :description="
         $t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_CANCEL_ON_STAGE_EXIT_HELP')
+      "
+    />
+
+    <AutomationActionToggle
+      v-model="holdOnReply"
+      :label="$t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_HOLD_ON_REPLY_LABEL')"
+      :description="
+        $t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_HOLD_ON_REPLY_HELP')
       "
     />
   </div>
