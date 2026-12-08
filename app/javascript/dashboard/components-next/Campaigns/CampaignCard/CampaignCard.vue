@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
 import { useMapGetter } from 'dashboard/composables/store';
 import { getInboxIconByType } from 'dashboard/helper/inbox';
+import { buildRecurrenceDescription } from 'dashboard/helper/recurrenceHelpers';
 
 import CardLayout from 'dashboard/components-next/CardLayout.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -63,6 +64,20 @@ const props = defineProps({
     type: String,
     default: '',
   },
+  // A recurring campaign: how it repeats, whether it is active, paused or
+  // ended, and when it goes out next.
+  recurrenceRule: {
+    type: Object,
+    default: null,
+  },
+  recurrenceStatus: {
+    type: String,
+    default: '',
+  },
+  nextRunAt: {
+    type: Number,
+    default: 0,
+  },
   // The report page reuses this card to show the campaign it is reporting on,
   // where editing, deleting or opening the report again make no sense.
   hideActions: {
@@ -73,14 +88,34 @@ const props = defineProps({
 
 const emit = defineEmits(['edit', 'delete', 'report']);
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const STATUS_COMPLETED = 'completed';
 
 const { formatMessage } = useMessageFormatter();
 
-const isActive = computed(() =>
-  props.isLiveChatType ? props.isEnabled : props.status !== STATUS_COMPLETED
+const isRecurring = computed(() => !!props.recurrenceRule);
+
+const isActive = computed(() => {
+  if (isRecurring.value) return props.recurrenceStatus === 'active';
+  return props.isLiveChatType
+    ? props.isEnabled
+    : props.status !== STATUS_COMPLETED;
+});
+
+const recurrenceDescription = computed(() =>
+  isRecurring.value
+    ? buildRecurrenceDescription(props.recurrenceRule, t, locale.value)
+    : ''
+);
+
+const nextRunText = computed(() =>
+  props.nextRunAt
+    ? new Date(props.nextRunAt * 1000).toLocaleString(locale.value, {
+        dateStyle: 'short',
+        timeStyle: 'short',
+      })
+    : ''
 );
 
 const statusTextColor = computed(() => ({
@@ -89,6 +124,11 @@ const statusTextColor = computed(() => ({
 }));
 
 const campaignStatus = computed(() => {
+  if (isRecurring.value) {
+    return t(
+      `CAMPAIGN.WHATSAPP.RECURRENCE.STATUS.${props.recurrenceStatus.toUpperCase()}`
+    );
+  }
   if (props.isLiveChatType) {
     return props.isEnabled
       ? t('CAMPAIGN.LIVE_CHAT.CARD.STATUS.ENABLED')
@@ -165,6 +205,24 @@ const hasCampaignDetails = computed(
           :class="statusTextColor"
         >
           {{ campaignStatus }}
+        </span>
+        <span
+          v-if="isRecurring"
+          class="text-xs font-medium inline-flex items-center gap-1 h-6 px-2 py-0.5 rounded-md bg-n-iris-3 text-n-iris-11"
+        >
+          <span class="i-lucide-repeat size-3" />
+          {{ t('CAMPAIGN.WHATSAPP.RECURRENCE.BADGE') }}
+        </span>
+      </div>
+      <div
+        v-if="isRecurring"
+        class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-n-slate-11"
+      >
+        <span>{{ recurrenceDescription }}</span>
+        <span v-if="nextRunText">
+          {{
+            t('CAMPAIGN.WHATSAPP.RECURRENCE.NEXT_RUN', { date: nextRunText })
+          }}
         </span>
       </div>
       <div

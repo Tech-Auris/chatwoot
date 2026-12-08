@@ -15,6 +15,7 @@
 #  feature_flags                    :bigint           default(0), not null
 #  feature_flags_ext_1              :bigint           default(0), not null
 #  funnel_enabled                   :boolean          default(FALSE), not null
+#  guid                             :string
 #  help_center_menu_enabled         :boolean          default(FALSE), not null
 #  inbox_view_menu_enabled          :boolean          default(FALSE), not null
 #  internal_attributes              :jsonb            not null
@@ -45,6 +46,7 @@
 # Indexes
 #
 #  index_accounts_on_erp_source_id       (erp_source_id)
+#  index_accounts_on_guid                (guid) UNIQUE
 #  index_accounts_on_status              (status)
 #  index_accounts_on_stripe_customer_id  (stripe_customer_id) UNIQUE WHERE (stripe_customer_id IS NOT NULL)
 #
@@ -76,6 +78,8 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   }.freeze
 
   validates :name, presence: true
+  validates :guid, uniqueness: true, allow_nil: true
+  normalizes :guid, with: ->(guid) { guid.strip.presence }
   # `domain` is the inbound email domain used to construct reply addresses
   # (see `inbound_email_domain`). Do not repurpose it for a website or any
   # non-mail-related domain.
@@ -172,6 +176,8 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :simulator_channels, dependent: :destroy_async, class_name: '::Channel::Simulator'
   has_many :webhooks, dependent: :destroy_async
   has_one :account_secretary, dependent: :destroy
+  has_one :account_subscription, dependent: :destroy
+  has_many :upgrade_orders, dependent: :delete_all # the foreign key would block a deferred delete
   has_one :virtual_clinic_layout, dependent: :destroy
   has_many :virtual_clinic_alerts, dependent: :destroy_async
   has_many :virtual_clinic_summaries, dependent: :destroy_async
@@ -254,6 +260,12 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   def accessible?
     !suspended?
+  end
+
+  # Where the clinic's calendar lives: recurring sends ("toda segunda às 09:00")
+  # are worked out in it.
+  def local_time_zone
+    reporting_timezone.presence || 'America/Sao_Paulo'
   end
 
   def webhook_data

@@ -88,6 +88,7 @@ pt_BR:
         name_owner: 'Responsável'
         phone_contact: 'Telefone de contato'
         email_contact: 'E-mail de contato'
+        guid: 'GUID de integração'
   internal_chat:
     default_category_name: 'Canais'
     default_channel_name: 'Geral'
@@ -411,6 +412,8 @@ pt_BR:
         ip: 'IP'
         changes: 'Alterações'
   audiences:
+    patient_birthday:
+      forbidden: 'Sem acesso aos dados pessoais do paciente, não é possível usar o aniversário do paciente.'
     export:
       over_limit: 'Este público passa de %{limit} contatos. Divida o público, por exemplo com uma janela menor, para baixar.'
       columns:

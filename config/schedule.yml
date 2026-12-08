@@ -62,6 +62,14 @@ trigger_scheduled_items_job:
   class: 'TriggerScheduledItemsJob'
   queue: scheduled_jobs
 
+# every 5 minutes
+# creates the run of each recurring campaign whose next date has come; the
+# run is then sent by TriggerScheduledItemsJob like any one-off campaign
+trigger_recurring_campaigns_job:
+  cron: '*/5 * * * *'
+  class: 'Campaigns::TriggerRecurringCampaignsJob'
+  queue: scheduled_jobs
+
 # executed every minute.
 trigger_scheduled_messages_job:
   cron: '* * * * *'
@@ -193,4 +201,11 @@ virtual_clinic_alerts_job:
 virtual_clinic_summary_job:
   cron: '0 * * * *'
   class: 'VirtualClinic::SummaryJob'
+  queue: scheduled_jobs
+
+# every hour
+# cancels the upgrades (Settings → Minha assinatura) left unpaid for 3 days
+billing_expire_upgrade_orders_job:
+  cron: '20 * * * *'
+  class: 'Billing::ExpireUpgradeOrdersJob'
   queue: scheduled_jobs

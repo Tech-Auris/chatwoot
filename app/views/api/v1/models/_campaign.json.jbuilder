@@ -20,6 +20,14 @@ if resource.campaign_type == 'one_off'
   json.conversation_label resource.conversation_label
   json.audience_file_name resource.audience_file_name
 end
+if resource.recurring?
+  json.recurring true
+  json.recurrence_rule resource.recurrence_rule
+  json.recurrence_status resource.recurrence_status
+  json.next_run_at resource.next_run_at&.to_i
+  json.resend_after_days resource.resend_after_days
+  json.runs_count resource.runs.size
+end
 json.trigger_rules resource.trigger_rules
 json.trigger_only_during_business_hours resource.trigger_only_during_business_hours
 json.created_at resource.created_at

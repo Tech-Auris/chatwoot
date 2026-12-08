@@ -33,4 +33,20 @@ class CampaignPolicy < ApplicationPolicy
   def report?
     show?
   end
+
+  def runs?
+    show?
+  end
+
+  def pause?
+    update?
+  end
+
+  def resume?
+    update?
+  end
+
+  def finish?
+    update?
+  end
 end

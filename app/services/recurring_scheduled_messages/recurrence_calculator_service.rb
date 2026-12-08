@@ -1,7 +1,11 @@
+# Next date of a recurrence rule after `last_date`, keeping its time of day.
+# Dates are worked out in the account's time zone: done in UTC, an occurrence
+# at 21:00 or later in Brasília would land on the following day.
 class RecurringScheduledMessages::RecurrenceCalculatorService
-  def initialize(recurrence_rule:, last_date:)
+  def initialize(recurrence_rule:, last_date:, time_zone: 'UTC')
     @rule = recurrence_rule.with_indifferent_access
-    @last_date = last_date
+    @zone = ActiveSupport::TimeZone[time_zone.presence || 'UTC']
+    @last_date = last_date.in_time_zone(@zone)
     @frequency = @rule[:frequency]
     @interval = @rule[:interval] || 1
   end
@@ -76,7 +80,7 @@ class RecurringScheduledMessages::RecurrenceCalculatorService
 
       # If nth occurrence doesn't exist in month, use last occurrence
       if result.month == month
-        result.to_time(:utc)
+        @zone.local(result.year, result.month, result.day)
       else
         find_last_weekday_in_month(year, month, weekday)
       end
@@ -86,7 +90,8 @@ class RecurringScheduledMessages::RecurrenceCalculatorService
   def find_last_weekday_in_month(year, month, weekday)
     last_day = Date.new(year, month, -1)
     offset = (last_day.wday - weekday + 7) % 7
-    (last_day - offset).to_time(:utc)
+    result = last_day - offset
+    @zone.local(result.year, result.month, result.day)
   end
 
   def calculate_yearly

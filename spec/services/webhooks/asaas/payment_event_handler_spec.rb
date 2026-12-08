@@ -125,4 +125,27 @@ RSpec.describe Webhooks::Asaas::PaymentEventHandler do
       expect(SalesAsaasInstallmentPayment.count).to eq(0)
     end
   end
+
+  describe 'upgrades bought on Minha assinatura' do
+    let(:account) { create(:account) }
+    let!(:order) { create(:upgrade_order, account: account, payment_method: 'card', installments: 2, asaas_installment_id: 'inst_up_1') }
+
+    before { create(:account_subscription, account: account) }
+
+    it 'registers the upgrade on the first money in, and only once' do
+      described_class.new(event: 'PAYMENT_RECEIVED', payment: payment('installment' => 'inst_up_1')).perform
+      described_class.new(event: 'PAYMENT_CONFIRMED', payment: payment('installment' => 'inst_up_1')).perform
+
+      expect(order.reload.status).to eq('paid')
+      expect(account.account_subscription.items.sum(:quantity)).to eq(1)
+    end
+
+    it 'matches a 1x card charge by its own id' do
+      order.update!(installments: 1, asaas_installment_id: 'pay_single')
+
+      described_class.new(event: 'PAYMENT_RECEIVED', payment: payment('id' => 'pay_single', 'installment' => nil)).perform
+
+      expect(order.reload.status).to eq('paid')
+    end
+  end
 end
