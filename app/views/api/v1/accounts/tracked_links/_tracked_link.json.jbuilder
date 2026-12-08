@@ -1,0 +1,14 @@
+json.id link.id
+json.name link.name
+json.inbox_id link.inbox_id
+json.inbox_name link.inbox.name
+json.origem link.origem
+json.campaign_name link.campaign_name
+json.message_text link.message_text
+json.slug link.slug
+json.code link.code
+json.url link.url
+json.active link.active
+json.clicks_count clicks_count
+json.conversations_count conversations_count
+json.created_at link.created_at.to_i

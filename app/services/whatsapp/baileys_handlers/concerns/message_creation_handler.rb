@@ -47,9 +47,10 @@ module Whatsapp::BaileysHandlers::Concerns::MessageCreationHandler # rubocop:dis
   end
 
   # Sets `Conversation.origem` on first touch using the shared priority
-  # (gclid → channel → referral). First-touch is per-conversation, so a
-  # reengagement in a new conversation captures its own origem.
+  # (tracked link code → gclid → channel → referral). First-touch is
+  # per-conversation, so a reengagement in a new conversation captures its own origem.
   def apply_origin_attribution(conversation)
+    ::Conversations::TrackedLinkAttributionService.new(inbox: inbox, conversation: conversation, message_body: message_content).perform
     ::Contacts::OriginAttributionService.new(
       inbox: inbox,
       conversation: conversation,

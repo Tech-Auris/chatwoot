@@ -46,6 +46,11 @@ const adUrl = computed(() => toHttpUrl(props.referral?.source_url));
 const isFormLead = computed(
   () => props.referral?.source_type === 'website_form'
 );
+// Conversations opened through a trackable WhatsApp link (Pixel e Dados):
+// the title is the link name and the campaign is the one set on the link.
+const isTrackedLink = computed(
+  () => props.referral?.source_type === 'tracked_link'
+);
 const imageUrl = computed(() => toHttpUrl(props.referral?.thumbnail_url));
 
 const hasImageError = ref(false);
@@ -80,6 +85,12 @@ const capturedAt = computed(() => {
           class="px-1.5 py-0.5 rounded bg-n-alpha-2 text-n-slate-11"
         >
           {{ t('CAMPAIGN_REFERRAL_CARD.VIA_FORM') }}
+        </span>
+        <span
+          v-else-if="isTrackedLink"
+          class="px-1.5 py-0.5 rounded bg-n-alpha-2 text-n-slate-11"
+        >
+          {{ t('CAMPAIGN_REFERRAL_CARD.VIA_TRACKED_LINK') }}
         </span>
       </div>
       <component

@@ -10,6 +10,9 @@ Rails.application.routes.draw do
 
   post 'resend_confirmation', to: 'auth/resend_confirmations#create'
 
+  # Public trackable WhatsApp link (Configurações → Pixel e Dados). No login.
+  get 'w/:slug', to: 'tracked_links#show', as: :tracked_link_redirect
+
   ## renders the frontend paths only if its not an api only server
   if ActiveModel::Type::Boolean.new.cast(ENV.fetch('CW_API_ONLY_SERVER', false))
     root to: 'api#index'
@@ -526,6 +529,7 @@ Rails.application.routes.draw do
             end
           end
           resources :conversion_events, only: [:index, :show, :create, :update, :destroy]
+          resources :tracked_links, only: [:index, :create, :update, :destroy]
 
           resources :notifications, only: [:index, :update, :destroy] do
             collection do

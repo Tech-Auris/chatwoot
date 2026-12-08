@@ -124,6 +124,7 @@ class Whatsapp::IncomingMessageBaseService # rubocop:disable Metrics/ClassLength
     return if @contact.blank?
 
     message = messages_data.first
+    ::Conversations::TrackedLinkAttributionService.new(inbox: @inbox, conversation: @conversation, message_body: message.dig(:text, :body)).perform
     ::Contacts::OriginAttributionService.new(
       inbox: @inbox,
       conversation: @conversation,

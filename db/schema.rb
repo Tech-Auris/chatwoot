@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_07_200000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_08_120000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -2741,6 +2741,37 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_07_200000) do
     t.index ["context_type", "context_id"], name: "index_tickets_on_context_type_and_context_id"
     t.index ["conversation_id"], name: "index_tickets_on_conversation_id"
     t.index ["user_id"], name: "index_tickets_on_user_id"
+  end
+
+  create_table "tracked_link_clicks", force: :cascade do |t|
+    t.bigint "tracked_link_id", null: false
+    t.bigint "account_id", null: false
+    t.bigint "inbox_id", null: false
+    t.bigint "conversation_id"
+    t.jsonb "params", default: {}, null: false
+    t.string "user_agent"
+    t.string "ip_hash"
+    t.datetime "created_at", null: false
+    t.index ["inbox_id", "created_at"], name: "index_tracked_link_clicks_on_inbox_id_and_created_at"
+    t.index ["tracked_link_id"], name: "index_tracked_link_clicks_on_tracked_link_id"
+  end
+
+  create_table "tracked_links", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "inbox_id", null: false
+    t.bigint "created_by_id"
+    t.string "name", null: false
+    t.string "origem", null: false
+    t.string "campaign_name"
+    t.text "message_text", null: false
+    t.string "slug", null: false
+    t.string "code", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "code"], name: "index_tracked_links_on_account_id_and_code", unique: true
+    t.index ["inbox_id"], name: "index_tracked_links_on_inbox_id"
+    t.index ["slug"], name: "index_tracked_links_on_slug", unique: true
   end
 
   create_table "upgrade_orders", force: :cascade do |t|

@@ -522,6 +522,18 @@ describe Whatsapp::BaileysHandlers::MessagesUpsert do
       expect(message.attachments.first.file_type).to eq('image')
     end
 
+    it 'gives the conversation the tracked link origem when the first message carries its code' do
+      link = create(:tracked_link, inbox: inbox, origem: 'Google Meu Negócio')
+      click = create(:tracked_link_click, tracked_link: link, params: { 'gclid' => 'abc' })
+
+      perform_upsert(raw_upsert('msg_tracked_link', conversation: "Olá! Quero agendar. (cód. #{link.code})"))
+
+      conversation = inbox.messages.last.conversation
+      expect(conversation.origem).to eq('Google Meu Negócio')
+      expect(conversation.additional_attributes['campaign_referral']).to include('source_type' => 'tracked_link', 'gclid' => 'abc')
+      expect(click.reload.conversation_id).to eq(conversation.id)
+    end
+
     it 'captures the Click-to-WhatsApp ad referral carried by an album item' do
       ad_reply = { title: 'Agende ja sua Avaliacao', sourceType: 'ad', sourceId: '1120214541917380261',
                    sourceUrl: 'https://fb.me/criativox', ctwaClid: 'AaRDg86i-z5_xrIOfs9Adr1example' }

@@ -731,5 +731,14 @@ describe Whatsapp::IncomingMessageWhatsappCloudService do
       conversation = whatsapp_channel.inbox.conversations.last
       expect(conversation.origem).to be_nil
     end
+
+    it 'gives the conversation the tracked link origem when the first message carries its code, ahead of gclid' do
+      link = create(:tracked_link, inbox: whatsapp_channel.inbox, origem: 'Site', campaign_name: 'LP Implante')
+      perform_with_referral(text: "Olá! gclid=xyz (cód. #{link.code})", referral: nil)
+
+      conversation = whatsapp_channel.inbox.conversations.last
+      expect(conversation.origem).to eq('Site')
+      expect(conversation.additional_attributes['campaign_referral']).to include('source_id' => link.source_id, 'campaign_name' => 'LP Implante')
+    end
   end
 end

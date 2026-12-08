@@ -5,7 +5,8 @@ import Icon from 'dashboard/components-next/icon/Icon.vue';
 
 // Table sitting below the funnel chart. Each row is one Meta ad (grouped by
 // the Cloud referral's `source_id`, `kind: 'ad'`) or one campaign sent from
-// AurisChat (`kind: 'internal_campaign'`), with the same funnel buckets the
+// AurisChat (`kind: 'internal_campaign'`) or one trackable WhatsApp link
+// (`trackedLink: true`, no spend), with the same funnel buckets the
 // KPI strip above uses so a value in the grid always reconciles with the
 // aggregate. The bucket "Em qualificação" is the first funnel stage past the
 // entry point — the other three follow the KPI columns 1:1.
@@ -182,6 +183,21 @@ const formatRoas = roas =>
                   t('FUNNEL_CONVERSION_REPORTS.CAMPAIGN_BREAKDOWN.UNTITLED_AD')
                 }}
               </a>
+              <div
+                v-else-if="row.trackedLink"
+                class="flex flex-wrap items-center gap-2"
+              >
+                <span>{{ row.title }}</span>
+                <span
+                  class="px-1.5 py-0.5 text-xs rounded-md bg-n-alpha-2 text-n-slate-11 whitespace-nowrap"
+                >
+                  {{
+                    t(
+                      'FUNNEL_CONVERSION_REPORTS.CAMPAIGN_BREAKDOWN.TRACKED_LINK'
+                    )
+                  }}
+                </span>
+              </div>
               <span v-else>
                 {{
                   row.title ||
