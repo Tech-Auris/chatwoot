@@ -10,18 +10,30 @@
 class Financial::TokenBillingService
   CATEGORIES = %i[text media audio].freeze
 
+  # Stripe states of an invoice that really billed the customer. A voided one
+  # was cancelled on purpose, and a draft is what a failed issue left behind:
+  # neither should stop the period from being billed again.
+  BILLED_STATUSES = %w[open paid uncollectible].freeze
+  # How far back a customer's invoices are read to find the period's one.
+  INVOICE_LOOKBACK = 100
+
   class MissingPrices < StandardError; end
+  class MissingPeriod < StandardError; end
 
-  attr_reader :prices
+  attr_reader :prices, :period
 
-  # `prices` maps each category to a Stripe price id.
-  def initialize(prices:, client: nil)
+  # `prices` maps each category to a Stripe price id. `period` (e.g. 2026-11) is
+  # stamped on every invoice and is what keeps a month from being billed twice.
+  def initialize(prices:, period: nil, client: nil)
     @prices = prices.symbolize_keys
+    @period = period.to_s.strip
     @client = client
   end
 
   def preview(rows)
+    ensure_period!
     catalog = price_catalog
+    @seen_accounts = Set.new
     lines = rows.map { |row| build_line(row, catalog) }
 
     {
@@ -47,11 +59,11 @@ class Financial::TokenBillingService
   # Issues one invoice per billable row. A failure on one customer must not
   # abort the batch: the remaining invoices still go out and the report says
   # exactly which ones did not.
-  def perform(rows, description: nil, days_until_due: nil, period: nil)
+  def perform(rows, description: nil, days_until_due: nil)
     preview(rows)[:lines].map do |line|
       next skipped_result(line) unless line[:billable]
 
-      issue(line, description, days_until_due, period)
+      issue(line, description, days_until_due)
     end
   end
 
@@ -80,6 +92,7 @@ class Financial::TokenBillingService
   def build_line(row, catalog)
     account = Account.find_by(id: row[:account_id])
     items = build_items(row, catalog)
+    issue = row_issue(account, items)
 
     {
       account_id: row[:account_id],
@@ -89,18 +102,44 @@ class Financial::TokenBillingService
       total_amount: items.sum { |item| item[:amount] },
       # Everything that stops this row from becoming an invoice, said plainly so
       # the team fixes the spreadsheet instead of guessing.
-      issue: row_issue(account, items),
-      billable: row_issue(account, items).nil?
+      issue: issue,
+      billable: issue.nil?
     }
   end
 
+  def ensure_period!
+    raise MissingPeriod, 'Informe o período antes de emitir (ex.: 2026-11)' if period.blank?
+  end
+
   def row_issue(account, items)
+    account_issue(account) || usage_issue(account, items)
+  end
+
+  def account_issue(account)
     return 'conta não encontrada' if account.nil?
     return 'cobrança de tokens desativada para esta conta' unless account.token_billing_enabled?
-    return 'conta sem cliente do Stripe vinculado' if account.stripe_customer_id.blank?
-    return 'consumo zerado' if items.empty?
 
-    nil
+    'conta sem cliente do Stripe vinculado' if account.stripe_customer_id.blank?
+  end
+
+  def usage_issue(account, items)
+    return 'consumo zerado' if items.empty?
+    return 'cliente repetido na planilha' unless @seen_accounts.add?(account.id)
+
+    billed = period_invoice(account)
+    "já faturado neste período (fatura #{billed.try(:number).presence || billed.id})" if billed
+  end
+
+  # Read per customer rather than through Stripe's search, which only sees an
+  # invoice about a minute after it is created — exactly the window of a batch
+  # issued twice in a row.
+  def period_invoice(account)
+    client.list_invoices(customer_id: account.stripe_customer_id, limit: INVOICE_LOOKBACK).data.find do |invoice|
+      metadata = invoice.metadata || {}
+      BILLED_STATUSES.include?(invoice.status) &&
+        metadata[Integrations::Stripe::Client::BILLING_SOURCE_METADATA_KEY] == 'token_batch' &&
+        metadata[Integrations::Stripe::Client::BILLING_PERIOD_METADATA_KEY] == period
+    end
   end
 
   def build_items(row, catalog)
@@ -122,14 +161,14 @@ class Financial::TokenBillingService
     price.try(:nickname).presence || price.id
   end
 
-  def issue(line, description, days_until_due, period)
+  def issue(line, description, days_until_due)
     account = Account.find(line[:account_id])
     invoice = client.create_invoice(
       customer_id: account.stripe_customer_id,
       items: line[:items].map { |item| { price_id: item[:price_id], quantity: item[:quantity] } },
       days_until_due: days_until_due.presence || Integrations::Stripe::Client::DEFAULT_DAYS_UNTIL_DUE,
       description: description,
-      metadata: token_metadata(period)
+      metadata: token_metadata
     )
 
     line.slice(:account_id, :account_name, :total_amount)
@@ -141,10 +180,9 @@ class Financial::TokenBillingService
 
   # Stamped so a token invoice is recognizable later — both to report on the
   # batch and to notice a period billed twice.
-  def token_metadata(period)
-    { Integrations::Stripe::Client::BILLING_SOURCE_METADATA_KEY => 'token_batch' }.tap do |metadata|
-      metadata[Integrations::Stripe::Client::BILLING_PERIOD_METADATA_KEY] = period if period.present?
-    end
+  def token_metadata
+    { Integrations::Stripe::Client::BILLING_SOURCE_METADATA_KEY => 'token_batch',
+      Integrations::Stripe::Client::BILLING_PERIOD_METADATA_KEY => period }
   end
 
   def skipped_result(line)

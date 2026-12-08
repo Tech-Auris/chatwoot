@@ -115,6 +115,12 @@ const allPricesChosen = computed(() =>
   CATEGORIES.every(category => selectedPrices.value[category])
 );
 
+// The period decides which customers were already billed, so a preview made
+// for another period no longer holds.
+const onPeriodChange = () => {
+  preview.value = null;
+};
+
 const submitPreview = async () => {
   loading.value = true;
   error.value = null;
@@ -122,6 +128,7 @@ const submitPreview = async () => {
   try {
     const form = new FormData();
     form.append('file', file.value);
+    form.append('period', period.value);
     CATEGORIES.forEach(category => {
       form.append(`prices[${category}]`, selectedPrices.value[category]);
     });
@@ -282,11 +289,26 @@ const statusLabel = status =>
         </p>
         <input type="file" accept=".csv,text/csv" @change="onFileChange" />
 
+        <label class="block text-xs text-slate-500 mt-4 max-w-xs">
+          Período da cobrança
+          <input
+            v-model.trim="period"
+            type="text"
+            placeholder="2026-11"
+            class="mt-1 w-full border border-slate-200 rounded px-2 py-1.5 text-sm"
+            @input="onPeriodChange"
+          />
+          <span class="block mt-1 text-slate-400">
+            Clientes que já têm fatura de tokens deste período ficam fora do
+            lote.
+          </span>
+        </label>
+
         <div class="mt-4">
           <button
             type="button"
             class="px-3 py-1.5 rounded bg-woot-500 text-white text-sm disabled:opacity-40"
-            :disabled="!file || !allPricesChosen || loading"
+            :disabled="!file || !allPricesChosen || !period || loading"
             @click="submitPreview"
           >
             {{ loading ? 'Calculando…' : 'Conferir totais' }}
@@ -350,7 +372,10 @@ const statusLabel = status =>
             {{ blockedLines.length }} linha(s) fora do lote:
           </p>
           <ul class="text-xs text-yellow-700 list-disc pl-4">
-            <li v-for="line in blockedLines" :key="line.account_id">
+            <li
+              v-for="(line, index) in blockedLines"
+              :key="`${line.account_id}-${index}`"
+            >
               {{ line.account_name || 'conta ' + line.account_id }} —
               {{ line.issue }}
             </li>
@@ -373,15 +398,6 @@ const statusLabel = status =>
               v-model.number="daysUntilDue"
               type="number"
               min="1"
-              class="mt-1 w-full border border-slate-200 rounded px-2 py-1.5 text-sm"
-            />
-          </label>
-          <label class="block text-xs text-slate-500">
-            Período (para conferência depois)
-            <input
-              v-model="period"
-              type="text"
-              placeholder="2026-07"
               class="mt-1 w-full border border-slate-200 rounded px-2 py-1.5 text-sm"
             />
           </label>

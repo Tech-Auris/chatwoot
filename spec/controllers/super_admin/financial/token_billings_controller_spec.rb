@@ -21,6 +21,7 @@ RSpec.describe 'Super Admin token billing', type: :request do
   before do
     allow(Integrations::Stripe::Client).to receive(:new).and_return(client)
     allow(client).to receive(:list_prices).and_return(Struct.new(:data).new(catalog))
+    allow(client).to receive(:list_invoices).and_return(Struct.new(:data).new([]))
     allow(client).to receive(:list_products).and_return(Struct.new(:data).new([Struct.new(:id, :name).new('prod_1', 'Tokens')]))
     sign_in(super_admin, scope: :super_admin)
   end
@@ -60,7 +61,7 @@ RSpec.describe 'Super Admin token billing', type: :request do
       expect(client).not_to receive(:create_invoice)
 
       post '/super_admin/financial/token_billings/preview',
-           params: { file: upload, prices: { text: 'price_text', media: 'price_media', audio: 'price_audio' } }
+           params: { file: upload, period: '2026-07', prices: { text: 'price_text', media: 'price_media', audio: 'price_audio' } }
 
       body = response.parsed_body
       expect(body['total_amount']).to eq(10_317)
@@ -69,7 +70,7 @@ RSpec.describe 'Super Admin token billing', type: :request do
 
     it 'hands back the parsed rows so what is billed is what was reconciled' do
       post '/super_admin/financial/token_billings/preview',
-           params: { file: upload, prices: { text: 'price_text', media: 'price_media', audio: 'price_audio' } }
+           params: { file: upload, period: '2026-07', prices: { text: 'price_text', media: 'price_media', audio: 'price_audio' } }
 
       expect(response.parsed_body['rows'].first).to include('account_id' => account.id, 'text' => 1480)
     end
@@ -78,17 +79,37 @@ RSpec.describe 'Super Admin token billing', type: :request do
       broken = Rack::Test::UploadedFile.new(StringIO.new("accountid,texto\n1,10\n"), 'text/csv', original_filename: 'x.csv')
 
       post '/super_admin/financial/token_billings/preview',
-           params: { file: broken, prices: { text: 'price_text', media: 'price_media', audio: 'price_audio' } }
+           params: { file: broken, period: '2026-07', prices: { text: 'price_text', media: 'price_media', audio: 'price_audio' } }
 
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.parsed_body['error']).to include('Colunas obrigatórias ausentes')
     end
 
     it 'asks for the prices before pricing anything' do
-      post '/super_admin/financial/token_billings/preview', params: { file: upload, prices: { text: 'price_text' } }
+      post '/super_admin/financial/token_billings/preview', params: { file: upload, period: '2026-07', prices: { text: 'price_text' } }
 
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.parsed_body['error']).to include('Escolha o preço')
+    end
+
+    it 'asks for the period before pricing anything' do
+      post '/super_admin/financial/token_billings/preview',
+           params: { file: upload, prices: { text: 'price_text', media: 'price_media', audio: 'price_audio' } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to include('Informe o período')
+    end
+
+    it 'leaves out a customer already billed for the period' do
+      billed = Struct.new(:id, :number, :status, :metadata)
+                     .new('in_old', 'A-000', 'open', { 'aurischat_billing_source' => 'token_batch', 'aurischat_billing_period' => '2026-07' })
+      allow(client).to receive(:list_invoices).with(customer_id: 'cus_1', limit: 100).and_return(Struct.new(:data).new([billed]))
+
+      post '/super_admin/financial/token_billings/preview',
+           params: { file: upload, period: '2026-07', prices: { text: 'price_text', media: 'price_media', audio: 'price_audio' } }
+
+      expect(response.parsed_body['lines'].first).to include('billable' => false, 'issue' => 'já faturado neste período (fatura A-000)')
+      expect(response.parsed_body['total_amount']).to eq(0)
     end
   end
 
