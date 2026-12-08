@@ -22,6 +22,7 @@ RSpec.describe 'Super Admin token billing', type: :request do
     allow(Integrations::Stripe::Client).to receive(:new).and_return(client)
     allow(client).to receive(:list_prices).and_return(Struct.new(:data).new(catalog))
     allow(client).to receive(:list_invoices).and_return(Struct.new(:data).new([]))
+    allow(client).to receive(:saved_card).and_return(nil)
     allow(client).to receive(:list_products).and_return(Struct.new(:data).new([Struct.new(:id, :name).new('prod_1', 'Tokens')]))
     sign_in(super_admin, scope: :super_admin)
   end
@@ -139,6 +140,18 @@ RSpec.describe 'Super Admin token billing', type: :request do
       expect(response).to have_http_status(:created)
       expect(response.parsed_body).to include('issued_count' => 1)
       expect(response.parsed_body['results'].first).to include('status' => 'issued', 'invoice_number' => 'A-001')
+    end
+
+    it 'charges saved cards when the screen asks for it' do
+      card = Struct.new(:id, :card).new('pm_1', Struct.new(:brand, :last4).new('visa', '4242'))
+      allow(client).to receive(:saved_card).and_return(card)
+      paid = Struct.new(:id, :number, :hosted_invoice_url, :status).new('in_1', 'A-001', 'https://invoice.stripe.com/x', 'paid')
+      expect(client).to receive(:create_invoice).with(hash_including(payment_method_id: 'pm_1')).and_return(paid)
+
+      post '/super_admin/financial/token_billings', params: payload.merge(charge_cards: true), as: :json
+
+      expect(response.parsed_body).to include('issued_count' => 1)
+      expect(response.parsed_body['results'].first).to include('status' => 'charged')
     end
 
     # Re-picking the same three prices every month is exactly the kind of chore

@@ -44,10 +44,11 @@ class SuperAdmin::Financial::TokenBillingsController < SuperAdmin::ApplicationCo
     results = service.perform(
       billing_rows,
       description: params[:description],
-      days_until_due: params[:days_until_due]
+      days_until_due: params[:days_until_due],
+      charge_cards: ActiveModel::Type::Boolean.new.cast(params[:charge_cards]) || false
     )
 
-    render json: { results: results, issued_count: results.count { |row| row[:status] == 'issued' },
+    render json: { results: results, issued_count: results.count { |row| Financial::TokenBillingService::ISSUED_STATUSES.include?(row[:status]) },
                    prices_used: service.resolved_prices }, status: :created
   end
 

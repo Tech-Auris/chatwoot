@@ -27,6 +27,7 @@ const preview = ref(null);
 const description = ref('');
 const period = ref('');
 const daysUntilDue = ref(7);
+const chargeCards = ref(true);
 const loading = ref(false);
 const issuing = ref(false);
 const error = ref(null);
@@ -176,6 +177,7 @@ const submitIssue = async () => {
         description: description.value,
         period: period.value,
         days_until_due: daysUntilDue.value,
+        charge_cards: chargeCards.value,
       }),
     });
     const body = await res.json().catch(() => ({}));
@@ -191,8 +193,27 @@ const submitIssue = async () => {
 };
 
 const statusLabel = status =>
-  ({ issued: 'Emitida', skipped: 'Ignorada', failed: 'Falhou' })[status] ||
-  status;
+  ({
+    issued: 'Enviada por e-mail',
+    charged: 'Cobrada no cartão',
+    charge_failed: 'Cartão recusado',
+    skipped: 'Ignorada',
+    failed: 'Falhou',
+  })[status] || status;
+
+const STATUS_CLASSES = {
+  issued: 'bg-green-50 text-green-700',
+  charged: 'bg-green-50 text-green-700',
+  charge_failed: 'bg-yellow-50 text-yellow-700',
+  failed: 'bg-red-50 text-red-700',
+};
+
+// What the customer goes through: the saved card is charged at once, anyone
+// without one gets the invoice by e-mail.
+const collectionLabel = line =>
+  chargeCards.value && line.card
+    ? `Cartão ${line.card.brand} •••• ${line.card.last4}`
+    : 'Link por e-mail';
 </script>
 
 <template>
@@ -337,6 +358,7 @@ const statusLabel = status =>
               <th class="py-2 text-right">Mídia</th>
               <th class="py-2 text-right">Áudio</th>
               <th class="py-2 text-right">Total</th>
+              <th class="py-2 text-right">Cobrança</th>
             </tr>
           </thead>
           <tbody>
@@ -362,6 +384,9 @@ const statusLabel = status =>
               </td>
               <td class="py-2 text-right text-slate-900">
                 {{ formatAmount(line.total_amount) }}
+              </td>
+              <td class="py-2 text-right text-slate-600">
+                {{ collectionLabel(line) }}
               </td>
             </tr>
           </tbody>
@@ -403,6 +428,11 @@ const statusLabel = status =>
           </label>
         </div>
 
+        <label class="flex items-center gap-2 mt-4 text-sm text-slate-700">
+          <input v-model="chargeCards" type="checkbox" />
+          Cobrar na hora no cartão salvo de quem tiver um
+        </label>
+
         <div class="flex items-center gap-3 mt-5">
           <button
             type="button"
@@ -417,8 +447,8 @@ const statusLabel = status =>
             }}
           </button>
           <span class="text-xs text-slate-500">
-            As faturas são enviadas por e-mail aos clientes e não podem ser
-            desfeitas em lote.
+            Quem tem cartão salvo é cobrado na hora; os demais recebem a fatura
+            por e-mail. Nada disso pode ser desfeito em lote.
           </span>
         </div>
       </div>
@@ -447,11 +477,7 @@ const statusLabel = status =>
                 <span
                   class="text-xs px-2 py-1 rounded"
                   :class="
-                    row.status === 'issued'
-                      ? 'bg-green-50 text-green-700'
-                      : row.status === 'failed'
-                        ? 'bg-red-50 text-red-700'
-                        : 'bg-slate-25 text-slate-600'
+                    STATUS_CLASSES[row.status] || 'bg-slate-25 text-slate-600'
                   "
                 >
                   {{ statusLabel(row.status) }}

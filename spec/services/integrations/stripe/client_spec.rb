@@ -187,6 +187,41 @@ RSpec.describe Integrations::Stripe::Client do
     end
   end
 
+  describe '#saved_card' do
+    subject(:client) { described_class.new(api_key: 'sk_test_explicit') }
+
+    let(:cards) { [stripe_resource('pm_new'), stripe_resource('pm_default')] }
+
+    before do
+      allow(Stripe::Customer).to receive(:list_payment_methods)
+        .with('cus_1', { type: 'card', limit: 10 }, { api_key: 'sk_test_explicit' }).and_return(Struct.new(:data).new(cards))
+    end
+
+    def customer_with_default(payment_method_id)
+      Struct.new(:invoice_settings).new(Struct.new(:default_payment_method).new(payment_method_id))
+    end
+
+    it 'prefers the customer default card' do
+      allow(Stripe::Customer).to receive(:retrieve).and_return(customer_with_default('pm_default'))
+
+      expect(client.saved_card('cus_1').id).to eq('pm_default')
+    end
+
+    # The sales flow saves the token card without making it the default.
+    it 'falls back to the most recently saved card' do
+      allow(Stripe::Customer).to receive(:retrieve).and_return(customer_with_default(nil))
+
+      expect(client.saved_card('cus_1').id).to eq('pm_new')
+    end
+
+    it 'is nil for a customer without cards' do
+      allow(Stripe::Customer).to receive(:retrieve).and_return(customer_with_default(nil))
+      allow(Stripe::Customer).to receive(:list_payment_methods).and_return(Struct.new(:data).new([]))
+
+      expect(client.saved_card('cus_1')).to be_nil
+    end
+  end
+
   describe '#create_invoice' do
     subject(:client) { described_class.new(api_key: 'sk_test_explicit') }
 
@@ -229,6 +264,32 @@ RSpec.describe Integrations::Stripe::Client do
       client.create_invoice(customer_id: 'cus_1', items: [{ price_id: 'price_1' }])
 
       expect(Stripe::Invoice).not_to have_received(:send_invoice)
+    end
+
+    context 'with a saved card' do
+      let(:options) { { customer_id: 'cus_1', items: [{ price_id: 'price_1' }], payment_method_id: 'pm_1', send_email: true } }
+
+      before { allow(Stripe::Invoice).to receive(:send_invoice) }
+
+      it 'charges the card right away instead of e-mailing a link' do
+        allow(Stripe::Invoice).to receive(:pay).and_return(stripe_resource('in_1'))
+
+        client.create_invoice(**options)
+
+        expect(Stripe::Invoice).to have_received(:create).with(
+          hash_including(collection_method: 'charge_automatically', default_payment_method: 'pm_1'),
+          { api_key: 'sk_test_explicit' }
+        )
+        expect(Stripe::Invoice).to have_received(:pay).with('in_1', {}, { api_key: 'sk_test_explicit' })
+        expect(Stripe::Invoice).not_to have_received(:send_invoice)
+      end
+
+      it 'hands back the still-open invoice when the card is declined' do
+        allow(Stripe::Invoice).to receive(:pay).and_raise(Stripe::CardError.new('Your card was declined.', nil))
+        allow(Stripe::Invoice).to receive(:retrieve).and_return(stripe_resource('in_1'))
+
+        expect(client.create_invoice(**options).id).to eq('in_1')
+      end
     end
 
     it 'sends a free amount in cents with its description' do

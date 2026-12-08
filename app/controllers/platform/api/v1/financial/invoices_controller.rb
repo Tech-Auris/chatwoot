@@ -29,10 +29,11 @@ class Platform::Api::V1::Financial::InvoicesController < Platform::Api::V1::Fina
     results = token_service.perform(
       usage_rows,
       description: params[:description],
-      days_until_due: params[:days_until_due]
+      days_until_due: params[:days_until_due],
+      charge_cards: ActiveModel::Type::Boolean.new.cast(params[:charge_cards]) || false
     )
 
-    render json: { results: results, issued_count: results.count { |row| row[:status] == 'issued' },
+    render json: { results: results, issued_count: results.count { |row| Financial::TokenBillingService::ISSUED_STATUSES.include?(row[:status]) },
                    prices_used: token_service.resolved_prices }, status: :created
   end
 

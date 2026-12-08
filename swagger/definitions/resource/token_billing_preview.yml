@@ -23,6 +23,17 @@ properties:
         issue:
           type: string
           description: Why this account cannot be billed, when it cannot.
+        card:
+          type: object
+          nullable: true
+          description: The saved card a `charge_cards` run would charge; null when the customer has none.
+          properties:
+            id:
+              type: string
+            brand:
+              type: string
+            last4:
+              type: string
         quantities:
           type: object
         items:
