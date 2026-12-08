@@ -1,4 +1,4 @@
-import { inject, provide, ref, computed } from 'vue';
+import { inject, provide, ref, computed, watch } from 'vue';
 import { usePolicy } from 'dashboard/composables/usePolicy';
 import { useRouter } from 'vue-router';
 import { useUISettings } from 'dashboard/composables/useUISettings';
@@ -53,6 +53,29 @@ export function useSidebarResize() {
     COLLAPSED_THRESHOLD,
     DEFAULT_WIDTH,
   };
+}
+
+// Wide screens (routes with `meta.collapseSidebar`) collapse the sidebar on
+// entry without touching the saved preference, and give the previous width
+// back on exit — unless the user resized it meanwhile, which then sticks.
+export function useRouteSidebarCollapse({ route, sidebarWidth, isMobile }) {
+  let widthBefore = null;
+  watch(
+    () => !!route.meta?.collapseSidebar,
+    collapse => {
+      if (isMobile.value) return;
+      if (collapse) {
+        widthBefore = sidebarWidth.value;
+        sidebarWidth.value = MIN_WIDTH;
+        return;
+      }
+      if (widthBefore !== null && sidebarWidth.value === MIN_WIDTH) {
+        sidebarWidth.value = widthBefore;
+      }
+      widthBefore = null;
+    },
+    { immediate: true }
+  );
 }
 
 export function usePopoverState() {
