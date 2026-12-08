@@ -1,4 +1,40 @@
 ---
+- tag: v4.15.1-auris.1.94
+  published_at: '2026-12-08T18:00:00Z'
+  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.94
+  notes:
+    en: |-
+      ### ✨ What's new
+
+      - **Recurring campaigns.** A WhatsApp campaign for a saved audience can now repeat every week, month or year. Each send picks up the audience again and leaves out who received it recently.
+      - **Birthday campaign.** Audiences have the new condition "patient birthday is today". With a campaign that repeats every day, the clinic sends its birthday message automatically, with the patient's first name.
+      - **Trackable WhatsApp links.** The clinic can create WhatsApp links for the website, Instagram bio or Google Business Profile. Conversations that start from them already show where the lead came from.
+
+      ### ⚡ Improvements
+
+      - **AI → Human report.** New filters by team, agent and first reply, cards that filter the list with a click, CSV export and a "Distribution by agent" tab.
+      - **Post-sale messages in business hours.** Automatic post-sale messages now go out only while the clinic is open, at most one per contact a day.
+      - **Hold automatic messages when the patient replies.** Automations and flows can hold a scheduled message when the patient wrote in the last 7 days, so the team decides whether to send it.
+
+      ### 🐛 Fixes
+
+      - **Recurring messages at night.** Recurring messages scheduled for 9 p.m. or later no longer move to the next day.
+    pt_BR: |-
+      ### ✨ Novidades
+
+      - **Campanhas recorrentes.** Uma campanha de WhatsApp para um público salvo agora pode se repetir toda semana, todo mês ou todo ano. Cada envio busca o público de novo e deixa de fora quem recebeu há pouco.
+      - **Campanha de aniversário.** Os públicos têm a nova condição "aniversário do paciente é hoje". Com uma campanha que se repete todos os dias, a clínica envia a mensagem de aniversário sozinha, com o primeiro nome do paciente.
+      - **Links de WhatsApp rastreáveis.** A clínica pode criar links de WhatsApp para o site, a bio do Instagram ou o Google Meu Negócio. As conversas que começam por eles já mostram de onde o lead veio.
+
+      ### ⚡ Melhorias
+
+      - **Relatório IA → Humano.** Novos filtros por time, atendente e primeira resposta, cards que filtram a lista com um clique, exportação em CSV e a aba "Distribuição por atendente".
+      - **Pós-venda no horário de atendimento.** As mensagens automáticas de pós-venda agora saem só com a clínica aberta, no máximo uma por contato por dia.
+      - **Segurar mensagem automática quando o paciente responde.** Automações e fluxos podem segurar uma mensagem agendada quando o paciente escreveu nos últimos 7 dias, para a equipe decidir se envia.
+
+      ### 🐛 Correções
+
+      - **Mensagens recorrentes à noite.** Mensagens recorrentes agendadas para 21h ou mais tarde não passam mais para o dia seguinte.
 - tag: v4.15.1-auris.1.93
   published_at: '2026-12-06T18:00:00Z'
   url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.93
@@ -391,35 +427,3 @@
       ### 🐛 Correções
 
       - **Mensagens com o WhatsApp desconectado.** As mensagens que chegaram enquanto o WhatsApp estava desconectado agora aparecem nas conversas.
-- tag: v4.15.1-auris.1.74
-  published_at: '2026-11-05T20:00:00Z'
-  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.74
-  notes:
-    en: |-
-      ### ✨ What's new
-
-      - **Past conversations when moving from WhatsApp Business.** When the number you use in the WhatsApp Business app is connected to AurisChat and you choose to share its history, the last 90 days of conversations and the names saved on the phone show up in AurisChat. Past conversations come in resolved, and the AI doesn't reply to them.
-
-      ### ⚡ Improvements
-
-      - **The AurisChat name on every screen.** The panel and the website chat now show the AurisChat name everywhere.
-
-      ### 🐛 Fixes
-
-      - **Funnel conversion report.** On accounts with many conversations, the Funnel → Conversion tab showed up empty with an error. It now loads normally, and if something fails you get a "Tentar novamente" button.
-      - **Inboxes after signing in again.** If you signed out and back in to AurisChat with another tab open, your inboxes could disappear and stay on "Carregando caixas de entrada". They now show up normally.
-      - **A notice when your session ends.** If you sign out of AurisChat in one tab, the other open tabs now show "Sua sessão foi encerrada" and go back to the login screen, instead of staying on empty screens.
-    pt_BR: |-
-      ### ✨ Novidades
-
-      - **Conversas antigas ao migrar do WhatsApp Business.** Quando o número que vocês usam no app WhatsApp Business é conectado ao AurisChat e vocês escolhem compartilhar o histórico, as conversas dos últimos 90 dias e os nomes salvos na agenda do celular aparecem no AurisChat. As conversas antigas entram como resolvidas, e a IA não responde a elas.
-
-      ### ⚡ Melhorias
-
-      - **O nome AurisChat em todas as telas.** O painel e o chat do site passam a mostrar o nome AurisChat em todo lugar.
-
-      ### 🐛 Correções
-
-      - **Relatório de conversão do funil.** Em contas com muitas conversas, a aba Funil → Conversão aparecia vazia, com uma mensagem de erro. Agora ela carrega normalmente, e se algo falhar aparece o botão "Tentar novamente".
-      - **Caixas de entrada ao entrar de novo.** Se você saía e entrava de novo no AurisChat com outra aba aberta, as caixas de entrada podiam sumir e ficar em "Carregando caixas de entrada". Agora elas aparecem normalmente.
-      - **Aviso quando a sessão termina.** Se você sair do AurisChat em uma aba, as outras abas abertas agora mostram "Sua sessão foi encerrada" e voltam para a tela de login, em vez de ficarem com as telas vazias.
