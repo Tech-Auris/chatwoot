@@ -168,7 +168,8 @@ class Financial::TokenBillingService
       items: line[:items].map { |item| { price_id: item[:price_id], quantity: item[:quantity] } },
       days_until_due: days_until_due.presence || Integrations::Stripe::Client::DEFAULT_DAYS_UNTIL_DUE,
       description: description,
-      metadata: token_metadata
+      metadata: token_metadata,
+      send_email: true
     )
 
     line.slice(:account_id, :account_name, :total_amount)

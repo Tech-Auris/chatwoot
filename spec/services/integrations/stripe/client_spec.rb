@@ -202,7 +202,7 @@ RSpec.describe Integrations::Stripe::Client do
       client.create_invoice(customer_id: 'cus_1', items: [{ price_id: 'price_1', quantity: 2 }])
 
       expect(Stripe::InvoiceItem).to have_received(:create).with(
-        { customer: 'cus_1', invoice: 'in_1', price: 'price_1', quantity: 2 },
+        { customer: 'cus_1', invoice: 'in_1', pricing: { price: 'price_1' }, quantity: 2 },
         { api_key: 'sk_test_explicit' }
       )
     end
@@ -213,6 +213,22 @@ RSpec.describe Integrations::Stripe::Client do
       client.create_invoice(customer_id: 'cus_1', items: [{ price_id: 'price_1' }])
 
       expect(Stripe::Invoice).to have_received(:finalize_invoice).with('in_1', {}, { api_key: 'sk_test_explicit' })
+    end
+
+    it 'emails the finalized invoice when asked to' do
+      allow(Stripe::Invoice).to receive(:send_invoice).and_return(stripe_resource('in_1'))
+
+      client.create_invoice(customer_id: 'cus_1', items: [{ price_id: 'price_1' }], send_email: true)
+
+      expect(Stripe::Invoice).to have_received(:send_invoice).with('in_1', {}, { api_key: 'sk_test_explicit' })
+    end
+
+    it 'does not email the invoice by default' do
+      allow(Stripe::Invoice).to receive(:send_invoice)
+
+      client.create_invoice(customer_id: 'cus_1', items: [{ price_id: 'price_1' }])
+
+      expect(Stripe::Invoice).not_to have_received(:send_invoice)
     end
 
     it 'sends a free amount in cents with its description' do

@@ -256,7 +256,10 @@ class Integrations::Stripe::Client
         request_options
       )
       items.each { |item| create_invoice_item(invoice.id, customer_id, item) }
-      Stripe::Invoice.finalize_invoice(invoice.id, {}, request_options)
+      finalized = Stripe::Invoice.finalize_invoice(invoice.id, {}, request_options)
+      # With auto_advance off Stripe never emails the invoice on its own; a
+      # charge the customer has to pay asks for it, one already paid elsewhere does not.
+      options[:send_email] ? Stripe::Invoice.send_invoice(invoice.id, {}, request_options) : finalized
     end
   end
 
@@ -425,7 +428,9 @@ class Integrations::Stripe::Client
     payload = { customer: customer_id, invoice: invoice_id }
 
     if item[:price_id].present?
-      payload[:price] = item[:price_id]
+      # Since API 2025-03-31.basil a catalog price goes under `pricing`; the old
+      # top-level `price` is rejected as an unknown parameter.
+      payload[:pricing] = { price: item[:price_id] }
       payload[:quantity] = item[:quantity].presence || 1
     else
       # A free amount carries the whole line total, so the quantity is folded

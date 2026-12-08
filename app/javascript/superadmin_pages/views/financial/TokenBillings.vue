@@ -417,8 +417,8 @@ const statusLabel = status =>
             }}
           </button>
           <span class="text-xs text-slate-500">
-            As faturas vão para clientes reais e não podem ser desfeitas em
-            lote.
+            As faturas são enviadas por e-mail aos clientes e não podem ser
+            desfeitas em lote.
           </span>
         </div>
       </div>
