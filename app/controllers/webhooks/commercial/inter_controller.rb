@@ -37,7 +37,7 @@ class Webhooks::Commercial::InterController < ActionController::API
   # otherwise, and raising here would flood the retry queue.
   def handle_pix_event(event)
     quote = SalesQuote.find_by(inter_txid: event['txid'])
-    return if quote.blank?
+    return handle_upgrade_pix(event) if quote.blank?
     # A PIX issued before the proposal was cancelled is still honoured.
     return unless quote.signed? || quote.cancelled?
 
@@ -48,5 +48,14 @@ class Webhooks::Commercial::InterController < ActionController::API
     # A race between a duplicated webhook and the manual button lands here;
     # the sale is already settled and the ack is what Inter needs.
     Rails.logger.info("[inter webhook] convert skipped for #{quote.id}: #{e.message}")
+  end
+
+  # An upgrade bought on Settings → Minha assinatura. Money received wins over
+  # an order already expired.
+  def handle_upgrade_pix(event)
+    order = UpgradeOrder.find_by(inter_txid: event['txid'])
+    return if order.blank?
+
+    Billing::RegisterUpgradeService.new(order: order, paid_via: 'inter').perform
   end
 end

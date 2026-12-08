@@ -144,6 +144,12 @@ Rails.application.routes.draw do
           resources :activity_logs, only: [:index, :show] do
             get :export, on: :collection
           end
+          resource :subscription, only: [:show] do
+            get :catalog
+            post :preview
+            post :orders, action: :create_order
+            get 'orders/:order_id', action: :order_status, as: :order
+          end
           resources :callbacks, only: [] do
             collection do
               post :register_facebook_page
@@ -812,7 +818,9 @@ Rails.application.routes.draw do
               get :grouped_conversation_metrics
             end
           end
-          resources :ia_human_distribution_reports, only: [:index]
+          resources :ia_human_distribution_reports, only: [:index] do
+            collection { get :distribution }
+          end
           resources :message_failure_reports, only: [:index]
           resources :follow_up_reports, only: [:index] do
             collection { get :in_progress }

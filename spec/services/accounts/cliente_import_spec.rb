@@ -53,13 +53,14 @@ RSpec.describe Accounts::ClienteImport do
 
   it 'imports only the columns in the CSV, keeping the rest of the AI setup and the account name' do
     account.update!(ai_config: { prompt_identity: 'Você é Lia', bounce_seconds: 35 })
-    write_csv(%w[id name_institution name_owner phone_contact email_contact mensagens_fixas],
-              [account.id, 'Nome no Supabase', 'Dra. Ana', '+5511988887777', '', '["Vim pelo anúncio"]'])
+    write_csv(%w[id name_institution name_owner phone_contact email_contact guid mensagens_fixas],
+              [account.id, 'Nome no Supabase', 'Dra. Ana', '+5511988887777', '', 'b3f1c2d4-guid', '["Vim pelo anúncio"]'])
 
     results = described_class.new(csv_path: csv_path, apply: true).perform
 
     account.reload
-    expect(account).to have_attributes(name: 'Clínica no AurisChat', name_owner: 'Dra. Ana', phone_contact: '+5511988887777', email_contact: nil)
+    expect(account).to have_attributes(name: 'Clínica no AurisChat', name_owner: 'Dra. Ana', phone_contact: '+5511988887777', email_contact: nil,
+                                       guid: 'b3f1c2d4-guid')
     expect(account.ai_config).to include('prompt_identity' => 'Você é Lia', 'bounce_seconds' => 35, 'mensagens_fixas' => ['Vim pelo anúncio'])
     expect(results.first.differences).to eq([])
   end

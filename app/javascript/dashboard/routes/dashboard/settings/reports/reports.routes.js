@@ -183,9 +183,8 @@ export default {
           path: 'ia_human_distribution',
           name: 'ia_human_distribution_report',
           // Wide audit table — opt this route out of the default 5xl
-          // wrapper so it uses whatever width the collapsed/expanded
-          // sidebar leaves available.
-          meta: { ...meta, fullWidth: true },
+          // wrapper, and collapse the sidebar while on it so it fits.
+          meta: { ...meta, fullWidth: true, collapseSidebar: true },
           component: IaHumanDistributionReport,
         },
         {

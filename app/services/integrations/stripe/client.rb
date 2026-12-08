@@ -175,9 +175,23 @@ class Integrations::Stripe::Client
   # Every subscription, in any state. `status: 'all'` is what surfaces the
   # canceled and past_due ones — the default only returns the healthy ones,
   # which are exactly the rows nobody needs to look at.
-  def list_subscriptions
+  def list_subscriptions(customer_id: nil)
     with_error_handling do
-      Stripe::Subscription.list({ status: 'all', limit: PRODUCT_LIST_LIMIT }, request_options).auto_paging_each.to_a
+      Stripe::Subscription.list({ status: 'all', limit: PRODUCT_LIST_LIMIT, customer: customer_id }.compact, request_options)
+                          .auto_paging_each.to_a
+    end
+  end
+
+  # One more line on an existing subscription. `price_data` lets the line carry
+  # the customer's own cycle price under the catalogue product; the
+  # `proration_behavior` says whether the part of the current period is billed
+  # (`create_prorations`) or not (`none`, for a line already paid elsewhere).
+  def create_subscription_item(subscription_id:, price_data:, quantity:, proration_behavior:)
+    with_error_handling do
+      Stripe::SubscriptionItem.create(
+        { subscription: subscription_id, price_data: price_data, quantity: quantity, proration_behavior: proration_behavior },
+        request_options
+      )
     end
   end
 
@@ -329,6 +343,10 @@ class Integrations::Stripe::Client
   # in phases.
   def create_subscription_schedule_from(subscription_id)
     with_error_handling { Stripe::SubscriptionSchedule.create({ from_subscription: subscription_id }, request_options) }
+  end
+
+  def retrieve_subscription_schedule(schedule_id)
+    with_error_handling { Stripe::SubscriptionSchedule.retrieve(schedule_id, request_options) }
   end
 
   def update_subscription_schedule(schedule_id, attributes)
