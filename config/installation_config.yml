@@ -774,6 +774,11 @@
   description: 'Opcional. Copiado de Gerenciador de Eventos → Testar eventos: preenchido, o Purchase só aparece lá e não conta para as campanhas. Apague depois do teste.'
   value: ''
   locked: false
+- name: COMMERCIAL_UPGRADE_CLICKUP_LIST_ID
+  display_title: 'Lista "Upgrade" do ClickUp (ID)'
+  description: 'Lista do Comercial onde cada adicional contratado em Configurações → Minha assinatura abre uma tarefa, com cliente, itens, valor e forma de pagamento. Em branco, nenhuma tarefa é criada.'
+  value: ''
+  locked: false
 - name: COMMERCIAL_RESERVATION_REMINDER_TIME
   display_title: 'Horário do lembrete de último dia'
   description: 'Horário de Brasília. No último dia da reserva, quem ainda não contratou recebe o lembrete a partir desse horário.'

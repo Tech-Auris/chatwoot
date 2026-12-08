@@ -176,6 +176,8 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :simulator_channels, dependent: :destroy_async, class_name: '::Channel::Simulator'
   has_many :webhooks, dependent: :destroy_async
   has_one :account_secretary, dependent: :destroy
+  has_one :account_subscription, dependent: :destroy
+  has_many :upgrade_orders, dependent: :delete_all # the foreign key would block a deferred delete
   has_one :virtual_clinic_layout, dependent: :destroy
   has_many :virtual_clinic_alerts, dependent: :destroy_async
   has_many :virtual_clinic_summaries, dependent: :destroy_async

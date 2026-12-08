@@ -1,10 +1,15 @@
 <script setup>
 import { h, ref, computed, onMounted, watch } from 'vue';
-import { provideSidebarContext, useSidebarResize } from './provider';
+import {
+  provideSidebarContext,
+  useSidebarResize,
+  useRouteSidebarCollapse,
+} from './provider';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useKbd } from 'dashboard/composables/utils/useKbd';
 import { useMapGetter } from 'dashboard/composables/store';
 import { useStore } from 'vuex';
+import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useSidebarKeyboardShortcuts } from './useSidebarKeyboardShortcuts';
 import { vOnClickOutside } from '@vueuse/components';
@@ -165,6 +170,8 @@ const {
   snapToExpanded,
   COLLAPSED_THRESHOLD,
 } = useSidebarResize();
+
+useRouteSidebarCollapse({ route: useRoute(), sidebarWidth, isMobile });
 
 // On mobile, sidebar is always expanded (flyout mode)
 const isEffectivelyCollapsed = computed(
@@ -1058,6 +1065,12 @@ const menuItems = computed(() => {
           label: t('SIDEBAR.SECURITY'),
           icon: 'i-lucide-shield',
           to: accountScopedRoute('security_settings_index'),
+        },
+        {
+          name: 'Settings Subscription',
+          label: t('SIDEBAR.SUBSCRIPTION'),
+          icon: 'i-lucide-receipt',
+          to: accountScopedRoute('subscription_settings_index'),
         },
         {
           name: 'Settings Billing',

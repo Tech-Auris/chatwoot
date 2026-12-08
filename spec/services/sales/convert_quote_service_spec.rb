@@ -16,6 +16,17 @@ RSpec.describe Sales::ConvertQuoteService do
     expect { described_class.new(quote: quote.reload).perform }.not_to have_enqueued_job(Sales::MetaPurchaseJob)
   end
 
+  it 'records the recurring lines of the proposal as the subscription of the account' do
+    quote.update!(billing_cycle: :annual, payment_method: :pix)
+    create(:sales_quote_item, sales_quote: quote, name: 'Plano Auris', unit_amount: 972_000, recurring_interval: 'year')
+    create(:sales_quote_item, sales_quote: quote, name: 'Implantação', unit_amount: 150_000, recurring_interval: nil)
+
+    subscription = described_class.new(quote: quote).perform.account.account_subscription
+
+    expect(subscription).to have_attributes(billing_cycle: 'annual', payment_method: 'pix', cycle_started_on: Date.current)
+    expect(subscription.items.pluck(:name, :unit_amount)).to eq([['Plano Auris', 972_000]])
+  end
+
   it 'creates the account named after the clinic' do
     result = described_class.new(quote: quote).perform
 

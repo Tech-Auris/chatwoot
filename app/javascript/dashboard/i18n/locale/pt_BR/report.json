@@ -817,6 +817,39 @@
       "ALL": "Todos os motivos",
       "AI": "Pela IA",
       "SCHEDULE": "Horário"
+    },
+    "EXPORT": "Exportar CSV",
+    "ALL_TEAMS": "Todos os times",
+    "ALL_AGENTS": "Todos os agentes",
+    "NO_AGENT": "Sem agente",
+    "FIRST_REPLY": {
+      "ALL": "1ª resposta: todas",
+      "REPLIED": "Respondida",
+      "UNANSWERED": "Sem resposta humana"
+    },
+    "CARD_FILTER": {
+      "assigned_via_team": "Atribuído via time",
+      "assigned_via_team_offline": "Via time (agente offline)",
+      "failed_with_online": "Não conseguiu atribuir",
+      "failed_no_online": "Ninguém ativo",
+      "without_human_reply": "Sem resposta humana"
+    },
+    "FILTER_CHIP": "Filtro: {filters} · {count} conversas",
+    "CLEAR_FILTER": "Limpar",
+    "TABS": {
+      "CONVERSATIONS": "Conversas",
+      "DISTRIBUTION": "Distribuição por atendente"
+    },
+    "DISTRIBUTION": {
+      "AGENT": "Atendente",
+      "RECEIVED": "Recebidos",
+      "PERCENT": "% do total",
+      "WITHOUT_HUMAN_REPLY": "Sem resposta humana",
+      "AVG_FIRST_REPLY": "Tempo médio 1ª resposta",
+      "ALONG_THE_DAY": "Ao longo do dia",
+      "HOUR": "{hour}h",
+      "TOTAL": "Total",
+      "HOURS_HINT": "transferências por hora (horário de Brasília)"
     }
   },
   "FOLLOW_UP_REPORT": {
