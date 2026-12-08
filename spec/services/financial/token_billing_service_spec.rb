@@ -171,7 +171,8 @@ RSpec.describe Financial::TokenBillingService do
                 { price_id: 'price_audio', quantity: 3 }],
         days_until_due: 7,
         description: 'Cobrança Tokens - Julho/2026',
-        metadata: { 'aurischat_billing_source' => 'token_batch', 'aurischat_billing_period' => '2026-07' }
+        metadata: { 'aurischat_billing_source' => 'token_batch', 'aurischat_billing_period' => '2026-07' },
+        send_email: true
       ).and_return(invoice)
 
       results = service.perform(
