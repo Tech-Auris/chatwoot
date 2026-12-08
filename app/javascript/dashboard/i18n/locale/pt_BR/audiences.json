@@ -55,13 +55,15 @@
       "ORIGEM": "Origem do lead",
       "INBOX_ID": "Caixa de entrada",
       "ASSIGNEE_ID": "Agente atribuído",
-      "STATUS": "Status da conversa"
+      "STATUS": "Status da conversa",
+      "LAST_ACTIVITY_DAYS_GT": "Sem atividade"
     },
     "OPERATORS": {
       "IS": "é",
       "IS_NOT": "não é",
       "INCLUDES": "inclui",
-      "EXCLUDES": "não inclui"
+      "EXCLUDES": "não inclui",
+      "MORE_THAN": "há mais de"
     },
     "STATUS": {
       "OPEN": "Aberta",
@@ -217,6 +219,7 @@
       "LOSS_REASON": "Motivo de perda",
       "ANY_LOSS_REASON": "Qualquer motivo",
       "SIZE": "{count} contatos se encaixam hoje"
-    }
+    },
+    "INACTIVITY_DAYS": "{days} dias"
   }
 }

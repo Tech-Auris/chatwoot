@@ -311,6 +311,57 @@
           "FAILED": "Falhou"
         },
         "AUDIENCE_SOURCE": "Enviada para o público"
+      },
+      "RECURRENCE": {
+        "TOGGLE": "Repetir esta campanha",
+        "FIRST_SEND": "Primeiro envio",
+        "FREQUENCY": "Frequência",
+        "END_HINT": "Escolha \"Personalizado\" para definir quando termina: nunca, em uma data ou após N envios.",
+        "RESEND_AFTER_DAYS": {
+          "LABEL": "Não enviar de novo para quem recebeu nos últimos (dias)",
+          "HELP": "0 = sempre envia. Vale para todos os envios desta campanha."
+        },
+        "SUMMARY": "{rule} às {time} (horário de Brasília). Próximos: {dates}.",
+        "BADGE": "Recorrente",
+        "NEXT_RUN": "Próximo envio: {date}",
+        "STATUS": {
+          "ACTIVE": "Ativa",
+          "PAUSED": "Pausada",
+          "ENDED": "Encerrada"
+        },
+        "ACTIONS": {
+          "PAUSE": "Pausar",
+          "RESUME": "Retomar",
+          "END": "Encerrar",
+          "EDIT": "Editar"
+        },
+        "END_CONFIRM": {
+          "TITLE": "Encerrar esta campanha?",
+          "DESCRIPTION": "Ela não envia mais. Campanha encerrada não pode ser retomada."
+        },
+        "EDIT": {
+          "TITLE": "Editar campanha recorrente",
+          "DESCRIPTION": "As mudanças valem a partir do próximo envio.",
+          "SAVE": "Salvar",
+          "SUCCESS": "Campanha atualizada",
+          "KEEP_TEMPLATE": "Manter o template atual ({name})"
+        },
+        "ERROR": "Não foi possível atualizar a campanha. Tente novamente.",
+        "RUNS": {
+          "TITLE": "Envios",
+          "EMPTY": "Nenhum envio ainda.",
+          "DATE": "Data",
+          "STATUS": "Situação",
+          "AUDIENCE": "Público",
+          "SENT": "Enviadas",
+          "SKIPPED_RECENT": "Já receberam",
+          "OPT_OUT": "Não receber marketing",
+          "REPLIES": "Respostas",
+          "SKIPPED": "Pulado",
+          "SCHEDULED": "Agendado",
+          "TEMPLATE_BLOCKED": "Template pausado, desativado ou com qualidade baixa",
+          "DONE": "Enviado"
+        }
       }
     },
     "CONFIRM_DELETE": {

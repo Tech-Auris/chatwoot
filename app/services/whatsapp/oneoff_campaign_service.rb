@@ -98,8 +98,13 @@ class Whatsapp::OneoffCampaignService
       return false
     end
 
-    campaign.update_columns(audience: contact_ids.map { |id| { 'type' => 'Contact', 'id' => id } }, # rubocop:disable Rails/SkipsModelValidations
-                            audience_source_id: source.id)
+    freeze_contacts(source, contact_ids)
+  end
+
+  def freeze_contacts(source, contact_ids)
+    recent_ids = campaign.recently_reached_contact_ids(contact_ids)
+    recipients = (contact_ids - recent_ids).map { |id| { 'type' => 'Contact', 'id' => id } }
+    campaign.update_columns(audience: recipients, audience_source_id: source.id, skipped_recent_count: recent_ids.size) # rubocop:disable Rails/SkipsModelValidations
     source.events.create!(kind: :campaign, campaign: campaign, contacts_count: contact_ids.size)
   end
 

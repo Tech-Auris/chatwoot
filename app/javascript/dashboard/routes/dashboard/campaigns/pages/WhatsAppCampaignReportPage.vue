@@ -10,6 +10,7 @@ import PaginationFooter from 'dashboard/components-next/pagination/PaginationFoo
 import Select from 'dashboard/components-next/select/Select.vue';
 import { debounce } from '@chatwoot/utils';
 import { frontendURL } from 'dashboard/helper/URLHelper';
+import RecurringCampaignRuns from 'dashboard/components-next/Campaigns/Pages/CampaignPage/WhatsAppCampaign/RecurringCampaignRuns.vue';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -172,144 +173,163 @@ const goBack = () =>
         :audience-file-name="campaign.audience_file_name"
         :cadence-seconds="campaign.cadence_seconds"
         :conversation-label="campaign.conversation_label"
+        :recurrence-rule="campaign.recurrence_rule"
+        :recurrence-status="campaign.recurrence_status"
+        :next-run-at="campaign.next_run_at"
         hide-actions
       />
 
-      <p v-if="campaign.audience_source" class="mb-0 text-sm text-n-slate-11">
-        {{ t('CAMPAIGN.WHATSAPP.REPORT.AUDIENCE_SOURCE') }}
-        <router-link
-          :to="{
-            name: 'marketing_audiences_show',
-            params: { audienceId: campaign.audience_source.id },
-          }"
-          class="text-n-blue-text hover:underline"
-        >
-          {{ campaign.audience_source.name }}
-        </router-link>
-      </p>
+      <!-- A recurring campaign sends nothing itself: its dates do, each with
+           its own report. -->
+      <RecurringCampaignRuns
+        v-if="campaign?.recurring"
+        :key="campaign.id"
+        :campaign="campaign"
+        @updated="campaign = $event"
+      />
 
-      <p
-        v-if="summary.skipped_opt_out"
-        class="mb-0 px-3 py-2 text-sm rounded-lg bg-n-amber-3 text-n-amber-11"
-      >
-        {{
-          t(
-            'CAMPAIGN.WHATSAPP.REPORT.SKIPPED_OPT_OUT',
-            summary.skipped_opt_out,
-            { count: summary.skipped_opt_out }
-          )
-        }}
-      </p>
-
-      <div class="grid grid-cols-2 gap-3 md:grid-cols-6">
-        <div
-          v-for="item in bigNumbers"
-          :key="item.key"
-          class="flex flex-col gap-1 p-3 border rounded-xl border-n-weak bg-n-solid-1"
+      <template v-if="!campaign?.recurring">
+        <p
+          v-if="campaign?.audience_source"
+          class="mb-0 text-sm text-n-slate-11"
         >
-          <span class="text-xs text-n-slate-11">
-            {{ t(`CAMPAIGN.WHATSAPP.REPORT.SUMMARY.${item.key}`) }}
-          </span>
-          <div class="flex items-center gap-2">
-            <span class="text-xl font-medium text-n-slate-12">
-              {{ item.value }}
+          {{ t('CAMPAIGN.WHATSAPP.REPORT.AUDIENCE_SOURCE') }}
+          <router-link
+            :to="{
+              name: 'marketing_audiences_show',
+              params: { audienceId: campaign.audience_source.id },
+            }"
+            class="text-n-blue-text hover:underline"
+          >
+            {{ campaign.audience_source.name }}
+          </router-link>
+        </p>
+
+        <p
+          v-if="summary.skipped_opt_out"
+          class="mb-0 px-3 py-2 text-sm rounded-lg bg-n-amber-3 text-n-amber-11"
+        >
+          {{
+            t(
+              'CAMPAIGN.WHATSAPP.REPORT.SKIPPED_OPT_OUT',
+              summary.skipped_opt_out,
+              { count: summary.skipped_opt_out }
+            )
+          }}
+        </p>
+
+        <div class="grid grid-cols-2 gap-3 md:grid-cols-6">
+          <div
+            v-for="item in bigNumbers"
+            :key="item.key"
+            class="flex flex-col gap-1 p-3 border rounded-xl border-n-weak bg-n-solid-1"
+          >
+            <span class="text-xs text-n-slate-11">
+              {{ t(`CAMPAIGN.WHATSAPP.REPORT.SUMMARY.${item.key}`) }}
             </span>
-            <!-- Same "opens" mark as the funnel conversion report. -->
-            <button
-              v-if="item.key === 'FAILED' && summary.failed > 0"
-              v-tooltip.top="t('CAMPAIGN.WHATSAPP.REPORT.FAILURES.OPEN')"
-              type="button"
-              class="!p-0 text-n-slate-11 hover:text-n-slate-12"
-              :aria-label="t('CAMPAIGN.WHATSAPP.REPORT.FAILURES.OPEN')"
-              @click="showFailures = true"
-            >
-              <span class="i-lucide-square-arrow-out-up-right size-4 block" />
-            </button>
+            <div class="flex items-center gap-2">
+              <span class="text-xl font-medium text-n-slate-12">
+                {{ item.value }}
+              </span>
+              <!-- Same "opens" mark as the funnel conversion report. -->
+              <button
+                v-if="item.key === 'FAILED' && summary.failed > 0"
+                v-tooltip.top="t('CAMPAIGN.WHATSAPP.REPORT.FAILURES.OPEN')"
+                type="button"
+                class="!p-0 text-n-slate-11 hover:text-n-slate-12"
+                :aria-label="t('CAMPAIGN.WHATSAPP.REPORT.FAILURES.OPEN')"
+                @click="showFailures = true"
+              >
+                <span class="i-lucide-square-arrow-out-up-right size-4 block" />
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="flex flex-wrap items-center gap-3">
-        <input
-          v-model="searchQuery"
-          type="search"
-          :placeholder="t('CAMPAIGN.WHATSAPP.REPORT.SEARCH_PLACEHOLDER')"
-          class="!mb-0 w-80 max-w-full h-9 rounded-lg px-3 text-sm"
+        <div class="flex flex-wrap items-center gap-3">
+          <input
+            v-model="searchQuery"
+            type="search"
+            :placeholder="t('CAMPAIGN.WHATSAPP.REPORT.SEARCH_PLACEHOLDER')"
+            class="!mb-0 w-80 max-w-full h-9 rounded-lg px-3 text-sm"
+          />
+          <Select v-model="statusFilter" :options="statusOptions" />
+        </div>
+
+        <p v-if="isLoading" class="text-sm text-n-slate-11">
+          {{ t('CAMPAIGN.WHATSAPP.REPORT.LOADING') }}
+        </p>
+        <p v-else-if="!messages.length" class="text-sm text-n-slate-11">
+          {{
+            isFiltering
+              ? t('CAMPAIGN.WHATSAPP.REPORT.NO_RESULTS')
+              : t('CAMPAIGN.WHATSAPP.REPORT.EMPTY')
+          }}
+        </p>
+
+        <table v-else class="w-full text-sm">
+          <thead>
+            <tr
+              class="text-left text-xs uppercase text-n-slate-11 border-b border-n-weak"
+            >
+              <th class="py-2">{{ t('CAMPAIGN.WHATSAPP.REPORT.CONTACT') }}</th>
+              <th class="py-2">
+                {{ t('CAMPAIGN.WHATSAPP.REPORT.STATUS_COLUMN') }}
+              </th>
+              <th class="py-2">{{ t('CAMPAIGN.WHATSAPP.REPORT.SENT_AT') }}</th>
+              <th class="py-2 text-right">
+                {{ t('CAMPAIGN.WHATSAPP.REPORT.CONVERSATION') }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="row in messages"
+              :key="row.id"
+              class="align-top border-b border-n-weak/50"
+            >
+              <td class="py-2">
+                <div class="text-n-slate-12">{{ row.contact_name }}</div>
+                <div class="text-xs text-n-slate-11">
+                  {{ row.contact_phone }}
+                </div>
+              </td>
+              <td class="py-2">
+                <span
+                  class="px-2 py-1 text-xs rounded"
+                  :class="statusClass(row.status)"
+                >
+                  {{ statusLabel(row.status) }}
+                </span>
+                <div v-if="row.error" class="mt-1 text-xs text-n-ruby-11">
+                  {{ row.error }}
+                </div>
+              </td>
+              <td class="py-2 text-n-slate-11">
+                {{ formatDate(row.sent_at ?? row.created_at) }}
+              </td>
+              <td class="py-2 text-right">
+                <a
+                  v-if="row.conversation_id"
+                  :href="conversationUrl(row)"
+                  class="text-n-blue-text"
+                >
+                  {{ t('CAMPAIGN.WHATSAPP.REPORT.OPEN_CONVERSATION') }}
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <PaginationFooter
+          v-if="meta.total_count > (meta.per_page || 25)"
+          :current-page="meta.current_page"
+          :total-items="meta.total_count"
+          :items-per-page="meta.per_page || 25"
+          class="!px-0"
+          @update:current-page="fetchPage"
         />
-        <Select v-model="statusFilter" :options="statusOptions" />
-      </div>
-
-      <p v-if="isLoading" class="text-sm text-n-slate-11">
-        {{ t('CAMPAIGN.WHATSAPP.REPORT.LOADING') }}
-      </p>
-      <p v-else-if="!messages.length" class="text-sm text-n-slate-11">
-        {{
-          isFiltering
-            ? t('CAMPAIGN.WHATSAPP.REPORT.NO_RESULTS')
-            : t('CAMPAIGN.WHATSAPP.REPORT.EMPTY')
-        }}
-      </p>
-
-      <table v-else class="w-full text-sm">
-        <thead>
-          <tr
-            class="text-left text-xs uppercase text-n-slate-11 border-b border-n-weak"
-          >
-            <th class="py-2">{{ t('CAMPAIGN.WHATSAPP.REPORT.CONTACT') }}</th>
-            <th class="py-2">
-              {{ t('CAMPAIGN.WHATSAPP.REPORT.STATUS_COLUMN') }}
-            </th>
-            <th class="py-2">{{ t('CAMPAIGN.WHATSAPP.REPORT.SENT_AT') }}</th>
-            <th class="py-2 text-right">
-              {{ t('CAMPAIGN.WHATSAPP.REPORT.CONVERSATION') }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="row in messages"
-            :key="row.id"
-            class="align-top border-b border-n-weak/50"
-          >
-            <td class="py-2">
-              <div class="text-n-slate-12">{{ row.contact_name }}</div>
-              <div class="text-xs text-n-slate-11">{{ row.contact_phone }}</div>
-            </td>
-            <td class="py-2">
-              <span
-                class="px-2 py-1 text-xs rounded"
-                :class="statusClass(row.status)"
-              >
-                {{ statusLabel(row.status) }}
-              </span>
-              <div v-if="row.error" class="mt-1 text-xs text-n-ruby-11">
-                {{ row.error }}
-              </div>
-            </td>
-            <td class="py-2 text-n-slate-11">
-              {{ formatDate(row.sent_at ?? row.created_at) }}
-            </td>
-            <td class="py-2 text-right">
-              <a
-                v-if="row.conversation_id"
-                :href="conversationUrl(row)"
-                class="text-n-blue-text"
-              >
-                {{ t('CAMPAIGN.WHATSAPP.REPORT.OPEN_CONVERSATION') }}
-              </a>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-
-      <PaginationFooter
-        v-if="meta.total_count > (meta.per_page || 25)"
-        :current-page="meta.current_page"
-        :total-items="meta.total_count"
-        :items-per-page="meta.per_page || 25"
-        class="!px-0"
-        @update:current-page="fetchPage"
-      />
+      </template>
     </div>
 
     <woot-modal

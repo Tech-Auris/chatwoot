@@ -311,6 +311,57 @@
           "FAILED": "Failed"
         },
         "AUDIENCE_SOURCE": "Sent to the saved audience"
+      },
+      "RECURRENCE": {
+        "TOGGLE": "Repeat this campaign",
+        "FIRST_SEND": "First send",
+        "FREQUENCY": "Frequency",
+        "END_HINT": "Choose \"Custom\" to set when it ends: never, on a date or after a number of sends.",
+        "RESEND_AFTER_DAYS": {
+          "LABEL": "Do not send again to who received it in the last (days)",
+          "HELP": "0 always sends. Applies to every send of this campaign."
+        },
+        "SUMMARY": "{rule} at {time} (Brasília time). Next: {dates}.",
+        "BADGE": "Recurring",
+        "NEXT_RUN": "Next send: {date}",
+        "STATUS": {
+          "ACTIVE": "Active",
+          "PAUSED": "Paused",
+          "ENDED": "Ended"
+        },
+        "ACTIONS": {
+          "PAUSE": "Pause",
+          "RESUME": "Resume",
+          "END": "End",
+          "EDIT": "Edit"
+        },
+        "END_CONFIRM": {
+          "TITLE": "End this campaign?",
+          "DESCRIPTION": "It will not send again. An ended campaign cannot be resumed."
+        },
+        "EDIT": {
+          "TITLE": "Edit recurring campaign",
+          "DESCRIPTION": "Changes apply from the next send on.",
+          "SAVE": "Save",
+          "SUCCESS": "Campaign updated",
+          "KEEP_TEMPLATE": "Keep current template ({name})"
+        },
+        "ERROR": "Could not update the campaign. Please try again.",
+        "RUNS": {
+          "TITLE": "Sends",
+          "EMPTY": "No sends yet.",
+          "DATE": "Date",
+          "STATUS": "Status",
+          "AUDIENCE": "Audience",
+          "SENT": "Sent",
+          "SKIPPED_RECENT": "Already received",
+          "OPT_OUT": "Marketing opt-out",
+          "REPLIES": "Replies",
+          "SKIPPED": "Skipped",
+          "SCHEDULED": "Scheduled",
+          "TEMPLATE_BLOCKED": "Template paused, disabled or with low quality",
+          "DONE": "Sent"
+        }
       }
     },
     "CONFIRM_DELETE": {

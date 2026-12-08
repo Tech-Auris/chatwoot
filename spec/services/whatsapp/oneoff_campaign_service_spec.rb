@@ -439,4 +439,60 @@ describe Whatsapp::OneoffCampaignService do
       end
     end
   end
+
+  describe 'a run of a recurring campaign' do
+    let(:abc) { create(:label, account: account, title: 'abc') }
+    let(:parent) do
+      create(:campaign, inbox: whatsapp_inbox, account: account, template_params: template_params, scheduled_at: 1.day.from_now,
+                        audience: [{ 'type' => 'Audience', 'id' => saved.id }],
+                        recurrence_rule: { 'frequency' => 'weekly', 'interval' => 1, 'week_days' => [1], 'end_type' => 'never' })
+    end
+    let(:last_week) { create(:campaign, inbox: whatsapp_inbox, account: account, parent_campaign: parent, template_params: template_params) }
+    let(:saved) do
+      rule = [{ 'attribute_key' => 'labels', 'filter_operator' => 'equal_to', 'values' => [abc.title], 'query_operator' => nil }]
+      create(:audience, account: account, rule: rule)
+    end
+
+    before { account.enable_features!(:whatsapp_campaign) }
+
+    def member(name)
+      contact = create(:contact, :with_phone_number, account: account, name: name)
+      create(:conversation, account: account, inbox: whatsapp_inbox, contact: contact).update_labels([abc.title])
+      contact
+    end
+
+    def reached_by_last_week(contact, days_ago)
+      conversation = Conversation.find_by(contact: contact)
+      create(:message, account: account, inbox: whatsapp_inbox, conversation: conversation, message_type: :outgoing,
+                       additional_attributes: { 'campaign_id' => last_week.id }, created_at: days_ago.days.ago)
+    end
+
+    def run_now
+      campaign.update!(parent_campaign: parent, audience: [{ 'type' => 'Audience', 'id' => saved.id }])
+      described_class.new(campaign: campaign).perform
+      perform_enqueued_jobs(only: Campaigns::DispatchContactJob)
+    end
+
+    it 'leaves out whoever got a run in the last days' do
+      reached = member('Recebeu há 10 dias')
+      fresh = member('Novo')
+      reached_by_last_week(reached, 10)
+
+      run_now
+
+      expect(Conversation.where(campaign_id: campaign.id).pluck(:contact_id)).to eq([fresh.id])
+      expect(campaign.reload.skipped_recent_count).to eq(1)
+    end
+
+    it 'sends to everyone when the campaign always resends' do
+      parent.update!(resend_after_days: 0)
+      reached = member('Recebeu há 10 dias')
+      reached_by_last_week(reached, 10)
+
+      run_now
+
+      expect(Conversation.where(campaign_id: campaign.id).pluck(:contact_id)).to eq([reached.id])
+      expect(campaign.reload.skipped_recent_count).to eq(0)
+    end
+  end
 end

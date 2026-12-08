@@ -262,6 +262,12 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
     !suspended?
   end
 
+  # Where the clinic's calendar lives: recurring sends ("toda segunda às 09:00")
+  # are worked out in it.
+  def local_time_zone
+    reporting_timezone.presence || 'America/Sao_Paulo'
+  end
+
   def webhook_data
     {
       id: id,

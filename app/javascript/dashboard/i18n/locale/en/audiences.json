@@ -55,13 +55,15 @@
       "ORIGEM": "Lead origin",
       "INBOX_ID": "Inbox",
       "ASSIGNEE_ID": "Assigned agent",
-      "STATUS": "Conversation status"
+      "STATUS": "Conversation status",
+      "LAST_ACTIVITY_DAYS_GT": "No activity"
     },
     "OPERATORS": {
       "IS": "is",
       "IS_NOT": "is not",
       "INCLUDES": "includes",
-      "EXCLUDES": "does not include"
+      "EXCLUDES": "does not include",
+      "MORE_THAN": "more than"
     },
     "STATUS": {
       "OPEN": "Open",
@@ -217,6 +219,7 @@
       "LOSS_REASON": "Loss reason",
       "ANY_LOSS_REASON": "Any reason",
       "SIZE": "{count} contacts fit today"
-    }
+    },
+    "INACTIVITY_DAYS": "{days} days"
   }
 }
