@@ -362,7 +362,8 @@
           "TEMPLATE_BLOCKED": "Template pausado, desativado ou com qualidade baixa",
           "DONE": "Enviado"
         }
-      }
+      },
+      "PATIENT_FIRST_NAME_VARIABLE": "Primeiro nome do paciente (o do contato se não houver paciente)"
     },
     "CONFIRM_DELETE": {
       "TITLE": "Você tem certeza que deseja excluir?",

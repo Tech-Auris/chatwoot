@@ -91,4 +91,19 @@ describe ContactDrop do
       expect(contact_drop.last_name).to eq 'Silva'
     end
   end
+
+  describe '#patient_first_name' do
+    it 'reads the first name on the patient record' do
+      contact.update!(name: 'Zé 🔥')
+      create(:patient, account: contact.account, contact: contact, full_name: 'josé carlos souza')
+
+      expect(described_class.new(contact.reload).patient_first_name).to eq('José')
+    end
+
+    it "falls back to the contact's first name without a patient" do
+      contact.update!(name: 'Maria Silva')
+
+      expect(subject.patient_first_name).to eq('Maria')
+    end
+  end
 end

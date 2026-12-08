@@ -74,4 +74,16 @@ RSpec.describe Campaigns::CreateRecurringRunService do
     next_run = campaign.reload.next_run_at.in_time_zone('America/Sao_Paulo')
     expect([next_run.to_date, next_run.hour, next_run.min]).to eq([Date.new(2026, 12, 14), 21, 30])
   end
+
+  it 'sends a daily campaign again on the next day, at the same time in Brasília' do
+    travel_to(first_send - 1.day) do
+      campaign.update!(recurrence_rule: { 'frequency' => 'daily', 'interval' => 1, 'end_type' => 'never' },
+                       scheduled_at: Time.find_zone('America/Sao_Paulo').local(2026, 12, 7, 21, 30))
+    end
+
+    travel_to(campaign.next_run_at + 1.minute) { described_class.new(campaign: campaign).perform }
+
+    next_run = campaign.reload.next_run_at.in_time_zone('America/Sao_Paulo')
+    expect([next_run.to_date, next_run.hour, next_run.min]).to eq([Date.new(2026, 12, 8), 21, 30])
+  end
 end

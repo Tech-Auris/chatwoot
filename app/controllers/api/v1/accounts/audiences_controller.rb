@@ -9,6 +9,7 @@ class Api::V1::Accounts::AudiencesController < Api::V1::Accounts::BaseController
   before_action :fetch_audience, except: [:index, :create, :preview, :import]
   before_action :check_authorization
   before_action :ensure_static, only: [:add_contacts, :remove_contacts]
+  before_action :ensure_birthday_allowed, only: [:create, :update, :preview]
 
   def index
     @audiences = Current.account.audiences.includes(:created_by).order(created_at: :desc)
@@ -143,6 +144,15 @@ class Api::V1::Accounts::AudiencesController < Api::V1::Accounts::BaseController
 
   def ensure_static
     render json: { error: 'Only a static audience takes contacts by hand' }, status: :unprocessable_entity unless @audience.static?
+  end
+
+  # The patient's birthday is personal data: whoever cannot see it cannot
+  # build an audience on it either, as with the birthday filter on Pacientes.
+  def ensure_birthday_allowed
+    conditions = Array(audience_params[:rule]) + Array(audience_params[:exclusion])
+    return unless conditions.any? { |condition| condition[:attribute_key] == 'patient_birthday' } && contact_pii_restricted?
+
+    render json: { error: I18n.t('audiences.patient_birthday.forbidden') }, status: :forbidden
   end
 
   def resolver_for(attributes)

@@ -437,6 +437,8 @@ en:
         ip: 'IP'
         changes: 'Changes'
   audiences:
+    patient_birthday:
+      forbidden: 'You cannot use the patient birthday without access to patient personal data.'
     export:
       over_limit: 'This audience has more than %{limit} contacts. Split it, for example with a smaller window, to download it.'
       columns:

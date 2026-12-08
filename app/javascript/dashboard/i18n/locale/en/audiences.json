@@ -56,7 +56,8 @@
       "INBOX_ID": "Inbox",
       "ASSIGNEE_ID": "Assigned agent",
       "STATUS": "Conversation status",
-      "LAST_ACTIVITY_DAYS_GT": "No activity"
+      "LAST_ACTIVITY_DAYS_GT": "No activity",
+      "PATIENT_BIRTHDAY": "Patient birthday"
     },
     "OPERATORS": {
       "IS": "is",
@@ -220,6 +221,10 @@
       "ANY_LOSS_REASON": "Any reason",
       "SIZE": "{count} contacts fit today"
     },
-    "INACTIVITY_DAYS": "{days} days"
+    "INACTIVITY_DAYS": "{days} days",
+    "BIRTHDAY": {
+      "TODAY": "today",
+      "HELP": "By the birth date on the patient record (Prontuário → Patients), in the account time zone. Born on 02/29 counts on 02/28 in non-leap years. A patient without a birth date, or without a linked contact, does not enter."
+    }
   }
 }

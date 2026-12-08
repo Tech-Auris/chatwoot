@@ -248,6 +248,12 @@ onMounted(async () => {
                   :options="optionsFor(condition.attribute_key)"
                   @remove="state.rule.splice(index, 1)"
                 />
+                <p
+                  v-if="condition.attribute_key === 'patient_birthday'"
+                  class="mb-0 text-xs text-n-slate-11"
+                >
+                  {{ t('AUDIENCES.BIRTHDAY.HELP') }}
+                </p>
               </template>
               <Button
                 :label="t('AUDIENCES.FORM.ADD_CONDITION')"
@@ -332,6 +338,12 @@ onMounted(async () => {
                   :options="optionsFor(condition.attribute_key)"
                   @remove="state.exclusion.splice(index, 1)"
                 />
+                <p
+                  v-if="condition.attribute_key === 'patient_birthday'"
+                  class="mb-0 text-xs text-n-slate-11"
+                >
+                  {{ t('AUDIENCES.BIRTHDAY.HELP') }}
+                </p>
               </template>
               <Button
                 :label="t('AUDIENCES.FORM.ADD_EXCLUSION')"

@@ -65,4 +65,25 @@ RSpec.describe Patient do
       ["account_#{account.id}"], 'patient.updated', { account_id: account.id, id: patient.id, contact_ids: [new_contact.id, old_contact.id] }
     )
   end
+
+  describe '.birthday_on' do
+    let!(:december) { create(:patient, account: account, birth_date: Date.new(1990, 12, 7)) }
+    let!(:leap_day) { create(:patient, account: account, birth_date: Date.new(2000, 2, 29)) }
+    let!(:february) { create(:patient, account: account, birth_date: Date.new(1985, 2, 28)) }
+
+    before { create(:patient, account: account, birth_date: nil) }
+
+    it 'finds who was born on that day and month, any year' do
+      expect(described_class.birthday_on(Date.new(2026, 12, 7))).to contain_exactly(december)
+    end
+
+    it 'counts 29/02 on 28/02 when the year is not a leap year' do
+      expect(described_class.birthday_on(Date.new(2027, 2, 28))).to contain_exactly(february, leap_day)
+    end
+
+    it 'counts 29/02 only on 29/02 in a leap year' do
+      expect(described_class.birthday_on(Date.new(2028, 2, 28))).to contain_exactly(february)
+      expect(described_class.birthday_on(Date.new(2028, 2, 29))).to contain_exactly(leap_day)
+    end
+  end
 end
