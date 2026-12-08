@@ -31,6 +31,7 @@ RSpec.describe Financial::TokenBillingService do
   before do
     allow(client).to receive(:list_prices).and_return(Struct.new(:data).new(catalog))
     allow(client).to receive(:list_invoices).and_return(Struct.new(:data).new([]))
+    allow(client).to receive(:saved_card).and_return(nil)
   end
 
   describe '#preview' do
@@ -172,6 +173,7 @@ RSpec.describe Financial::TokenBillingService do
         days_until_due: 7,
         description: 'Cobrança Tokens - Julho/2026',
         metadata: { 'aurischat_billing_source' => 'token_batch', 'aurischat_billing_period' => '2026-07' },
+        payment_method_id: nil,
         send_email: true
       ).and_return(invoice)
 
@@ -181,6 +183,41 @@ RSpec.describe Financial::TokenBillingService do
       )
 
       expect(results.first).to include(status: 'issued', invoice_number: 'A-001', total_amount: 10_317)
+    end
+
+    context 'when the customer has a saved card' do
+      let(:row) { { account_id: account.id, text: 10, media: 0, audio: 0 } }
+      let(:paid) { Struct.new(:id, :number, :hosted_invoice_url, :status).new('in_1', 'A-001', 'https://invoice.stripe.com/x', 'paid') }
+
+      before do
+        card = Struct.new(:id, :card).new('pm_1', Struct.new(:brand, :last4).new('visa', '4242'))
+        allow(client).to receive(:saved_card).with('cus_1').and_return(card)
+      end
+
+      it 'shows the card on the reconciliation' do
+        expect(service.preview([row])[:lines].first[:card]).to eq(id: 'pm_1', brand: 'visa', last4: '4242')
+      end
+
+      it 'charges the card instead of e-mailing the invoice' do
+        expect(client).to receive(:create_invoice)
+          .with(hash_including(payment_method_id: 'pm_1', send_email: false)).and_return(paid)
+
+        expect(service.perform([row], charge_cards: true).first).to include(status: 'charged', invoice_number: 'A-001')
+      end
+
+      # The invoice stays open and nobody was mailed, so the team has to act.
+      it 'reports a declined card so the team sends the link by hand' do
+        allow(client).to receive(:create_invoice).and_return(paid.dup.tap { |invoice| invoice.status = 'open' })
+
+        expect(service.perform([row], charge_cards: true).first).to include(status: 'charge_failed', invoice_url: 'https://invoice.stripe.com/x')
+      end
+
+      it 'e-mails the invoice when charging cards was not asked for' do
+        expect(client).to receive(:create_invoice)
+          .with(hash_including(payment_method_id: nil, send_email: true)).and_return(invoice)
+
+        expect(service.perform([row]).first).to include(status: 'issued')
+      end
     end
 
     it 'skips the rows the preview had already flagged' do

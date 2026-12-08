@@ -25,6 +25,7 @@ RSpec.describe 'Platform Financial Invoices API', type: :request do
       Struct.new(:data).new([stripe_price('price_text', 6), stripe_price('price_media', 10), stripe_price('price_audio', 49)])
     )
     allow(client).to receive(:list_invoices).and_return(Struct.new(:data).new([]))
+    allow(client).to receive(:saved_card).and_return(nil)
   end
 
   describe 'POST /platform/api/v1/financial/invoices/preview' do

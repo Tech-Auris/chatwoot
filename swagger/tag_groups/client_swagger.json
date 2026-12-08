@@ -753,6 +753,10 @@
           "days_until_due": {
             "type": "integer",
             "description": "Days until the invoice is due. Defaults to 7."
+          },
+          "charge_cards": {
+            "type": "boolean",
+            "description": "Charge on the spot the accounts whose Stripe customer has a saved card. The others, and everyone when false, get the invoice by e-mail. Defaults to false."
           }
         },
         "required": [
@@ -764,7 +768,7 @@
         "properties": {
           "issued_count": {
             "type": "integer",
-            "description": "How many invoices were actually issued."
+            "description": "How many invoices were actually issued, charged or not."
           },
           "results": {
             "type": "array",
@@ -786,10 +790,12 @@
                   "type": "string",
                   "enum": [
                     "issued",
+                    "charged",
+                    "charge_failed",
                     "skipped",
                     "failed"
                   ],
-                  "description": "`skipped` means the account could not be billed (not found, no Stripe customer linked, or no usage); `failed` means Stripe refused it. One failure does not abort the remaining invoices."
+                  "description": "`issued` means the invoice was e-mailed to the customer; `charged` that the saved card paid it; `charge_failed` that the card was declined and the open invoice's link has to be sent by hand. `skipped` means the account could not be billed (not found, no Stripe customer linked, or no usage); `failed` means Stripe refused it. One failure does not abort the remaining invoices."
                 },
                 "error": {
                   "type": "string",
@@ -863,6 +869,22 @@
                 "issue": {
                   "type": "string",
                   "description": "Why this account cannot be billed, when it cannot."
+                },
+                "card": {
+                  "type": "object",
+                  "nullable": true,
+                  "description": "The saved card a `charge_cards` run would charge; null when the customer has none.",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "brand": {
+                      "type": "string"
+                    },
+                    "last4": {
+                      "type": "string"
+                    }
+                  }
                 },
                 "quantities": {
                   "type": "object"

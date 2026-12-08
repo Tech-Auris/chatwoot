@@ -14,6 +14,8 @@ class Financial::TokenBillingService
   # was cancelled on purpose, and a draft is what a failed issue left behind:
   # neither should stop the period from being billed again.
   BILLED_STATUSES = %w[open paid uncollectible].freeze
+  # Results that left an invoice with the customer (charged or not).
+  ISSUED_STATUSES = %w[issued charged charge_failed].freeze
   # How far back a customer's invoices are read to find the period's one.
   INVOICE_LOOKBACK = 100
 
@@ -59,11 +61,15 @@ class Financial::TokenBillingService
   # Issues one invoice per billable row. A failure on one customer must not
   # abort the batch: the remaining invoices still go out and the report says
   # exactly which ones did not.
-  def perform(rows, description: nil, days_until_due: nil)
+  #
+  # With `charge_cards` a customer that has a saved card is charged on the spot;
+  # everyone else gets the invoice by e-mail to pay through its link.
+  def perform(rows, description: nil, days_until_due: nil, charge_cards: false)
     preview(rows)[:lines].map do |line|
       next skipped_result(line) unless line[:billable]
 
-      issue(line, description, days_until_due)
+      issue(line, description: description, days_until_due: days_until_due,
+                  card_id: (line.dig(:card, :id) if charge_cards))
     end
   end
 
@@ -95,6 +101,9 @@ class Financial::TokenBillingService
     issue = row_issue(account, items)
 
     {
+      # Shown on the reconciliation so the team sees who is charged on the card
+      # before anything is issued.
+      card: (saved_card(account) if issue.nil?),
       account_id: row[:account_id],
       account_name: account&.name || row[:account_name],
       quantities: CATEGORIES.index_with { |category| quantity_for(row, category) },
@@ -161,7 +170,14 @@ class Financial::TokenBillingService
     price.try(:nickname).presence || price.id
   end
 
-  def issue(line, description, days_until_due)
+  def saved_card(account)
+    card = client.saved_card(account.stripe_customer_id)
+    return if card.nil?
+
+    { id: card.id, brand: card.card.brand, last4: card.card.last4 }
+  end
+
+  def issue(line, description:, days_until_due:, card_id:)
     account = Account.find(line[:account_id])
     invoice = client.create_invoice(
       customer_id: account.stripe_customer_id,
@@ -169,14 +185,24 @@ class Financial::TokenBillingService
       days_until_due: days_until_due.presence || Integrations::Stripe::Client::DEFAULT_DAYS_UNTIL_DUE,
       description: description,
       metadata: token_metadata,
-      send_email: true
+      payment_method_id: card_id,
+      send_email: card_id.nil?
     )
 
     line.slice(:account_id, :account_name, :total_amount)
-        .merge(status: 'issued', invoice_id: invoice.id, invoice_number: invoice.try(:number),
-               invoice_url: invoice.try(:hosted_invoice_url))
+        .merge(issue_status(invoice, card_id), invoice_id: invoice.id, invoice_number: invoice.try(:number),
+                                               invoice_url: invoice.try(:hosted_invoice_url))
   rescue Integrations::Stripe::Client::Error => e
     line.slice(:account_id, :account_name, :total_amount).merge(status: 'failed', error: e.message)
+  end
+
+  # A declined card leaves the invoice open with no e-mail sent: the team has to
+  # send its link by hand, so the report says so.
+  def issue_status(invoice, card_id)
+    return { status: 'issued' } if card_id.nil?
+    return { status: 'charged' } if invoice.status == 'paid'
+
+    { status: 'charge_failed', error: 'cartão recusado — envie o link da fatura ao cliente' }
   end
 
   # Stamped so a token invoice is recognizable later — both to report on the

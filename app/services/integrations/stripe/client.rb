@@ -233,33 +233,41 @@ class Integrations::Stripe::Client
   # swept into whatever invoice closes next — including the subscription's.
   #
   # Finalizing is what turns a draft into a collectible invoice, which is the
-  # state the write-off and the payment link need. Sending the e-mail is left
-  # to Stripe's own invoice settings; nothing here mails the customer.
+  # state the write-off and the payment link need. The customer is only mailed
+  # when `send_email` asks for it.
   #
   # Items are either a catalog price (`price_id` + quantity) or a free amount
   # (`description` + `unit_amount` in cents).
   # `options` carries the optional side of an invoice: `days_until_due`,
-  # `description`, `metadata` and `coupon_id`.
+  # `description`, `metadata`, `coupon_id`, `send_email`, and `payment_method_id`
+  # to charge a saved card right away instead of sending a payment link.
   def create_invoice(customer_id:, items:, **options)
     raise InvalidRequest, 'A fatura precisa de pelo menos um item' if items.blank?
 
     with_error_handling do
       invoice = Stripe::Invoice.create(
-        { customer: customer_id, collection_method: 'send_invoice',
-          days_until_due: options[:days_until_due].presence || DEFAULT_DAYS_UNTIL_DUE,
-          description: options[:description].presence, metadata: options[:metadata].presence, auto_advance: false,
-          discounts: discounts_for(options[:coupon_id]),
+        { customer: customer_id, description: options[:description].presence, metadata: options[:metadata].presence,
+          auto_advance: false, discounts: discounts_for(options[:coupon_id]),
           # Anything left pending on the customer by another flow stays out of
           # this invoice. A token charge must carry the token lines and nothing
           # else, whatever else is queued on that customer.
-          pending_invoice_items_behavior: 'exclude' }.compact,
+          pending_invoice_items_behavior: 'exclude' }.merge(collection_for(options)).compact,
         request_options
       )
       items.each { |item| create_invoice_item(invoice.id, customer_id, item) }
-      finalized = Stripe::Invoice.finalize_invoice(invoice.id, {}, request_options)
-      # With auto_advance off Stripe never emails the invoice on its own; a
-      # charge the customer has to pay asks for it, one already paid elsewhere does not.
-      options[:send_email] ? Stripe::Invoice.send_invoice(invoice.id, {}, request_options) : finalized
+      deliver(Stripe::Invoice.finalize_invoice(invoice.id, {}, request_options), options)
+    end
+  end
+
+  # The card a usage charge can be taken from: the customer's default one, else
+  # the most recently saved (the sales flow saves it for the token charges
+  # without making it the default). Nil when the customer has no card at all.
+  def saved_card(customer_id)
+    with_error_handling do
+      customer = Stripe::Customer.retrieve(customer_id, request_options)
+      cards = Stripe::Customer.list_payment_methods(customer_id, { type: 'card', limit: 10 }, request_options).data
+      default_id = customer.try(:invoice_settings).try(:default_payment_method)
+      cards.find { |card| card.id == default_id } || cards.first
     end
   end
 
@@ -422,6 +430,33 @@ class Integrations::Stripe::Client
     return { percent_off: attributes[:percent_off].to_f } if attributes[:percent_off].present?
 
     { amount_off: attributes[:amount_off].to_i, currency: attributes[:currency].presence || 'brl' }
+  end
+
+  # A card on hand is charged at once; otherwise the customer pays through the
+  # invoice link within `days_until_due`.
+  def collection_for(options)
+    if options[:payment_method_id].present?
+      { collection_method: 'charge_automatically', default_payment_method: options[:payment_method_id] }
+    else
+      { collection_method: 'send_invoice', days_until_due: options[:days_until_due].presence || DEFAULT_DAYS_UNTIL_DUE }
+    end
+  end
+
+  # With auto_advance off Stripe never charges nor emails the invoice on its
+  # own; a charge the customer has to pay asks for one of them, one already
+  # paid elsewhere for neither.
+  def deliver(invoice, options)
+    return pay_with_card(invoice.id) if options[:payment_method_id].present?
+
+    options[:send_email] ? Stripe::Invoice.send_invoice(invoice.id, {}, request_options) : invoice
+  end
+
+  # A declined card is an answer, not a failure: the invoice exists and stays
+  # open, so it comes back for the caller to tell paid from unpaid.
+  def pay_with_card(invoice_id)
+    Stripe::Invoice.pay(invoice_id, {}, request_options)
+  rescue ::Stripe::CardError
+    Stripe::Invoice.retrieve(invoice_id, request_options)
   end
 
   def create_invoice_item(invoice_id, customer_id, item)
