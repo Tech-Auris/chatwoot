@@ -728,10 +728,15 @@ Rails.application.routes.draw do
       resources :erp_sources, only: [:index]
       resources :secretary_confirmations, only: [:index]
 
-      # Read-only account setup for super admins, used by the MCP Auris admin tools.
+      # Account setup for super admins, used by the MCP Auris admin tools: read
+      # with any token, edited with the personal access token only.
       namespace :super_admin, module: :auris_admin do
         resources :accounts, only: [:index] do
-          get :secretary_context, on: :member
+          member do
+            get :secretary_context
+            patch :follow_up, to: 'account_settings#follow_up'
+            patch :ai_config, to: 'account_settings#ai_config'
+          end
         end
         resource :secretary_prompt, only: [:show]
       end
@@ -1267,6 +1272,8 @@ Rails.application.routes.draw do
         get :data, on: :collection
         get :activity, on: :collection
       end
+      # What super admins changed through the API (the MCP Auris admin tools).
+      resources :api_activity_logs, only: [:index]
       resources :platform_banners
       resource :instance_status, only: [:show]
       namespace :reports do

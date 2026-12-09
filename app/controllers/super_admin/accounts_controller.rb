@@ -123,17 +123,12 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
     permitted_params[:feature_flow_builder] = auris[:flow_builder] == '1'
   end
 
-  # Saves the "Configuração da IA" block into `settings.ai_config`. An account
-  # without it saved with every input blank or at its default stays without it,
-  # so n8n keeps reading Supabase for it.
+  # Saves the "Configuração da IA" block into `settings.ai_config` (see SuperAdmin::AccountSetup).
   def merge_ai_config(permitted_params)
     return if params[:ai_config].blank?
 
-    ai_config = params.require(:ai_config).permit(*Account::AI_CONFIG_FIELDS.keys, mensagens_fixas: [])
-    stored = params[:id] && requested_resource.ai_config
-    return if stored.nil? && Account.cast_ai_config(ai_config) == Account.cast_ai_config({})
-
-    permitted_params[:ai_config] = ai_config.to_h
+    ai_config = SuperAdmin::AccountSetup.ai_config(params.require(:ai_config), params[:id] && requested_resource.ai_config)
+    permitted_params[:ai_config] = ai_config if ai_config
   end
 
   # Maps the "Auris menus" grid checkboxes (rendered by AurisAccountMenusField)
@@ -156,21 +151,11 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
   end
 
   # Maps the "Follow-up" block (rendered by AccountFollowUpField) onto
-  # `settings.follow_up`. Blank FUP inputs are dropped.
+  # `settings.follow_up` (see SuperAdmin::AccountSetup).
   def merge_follow_up(permitted_params)
     return if params[:follow_up].blank?
 
-    follow_up = params.require(:follow_up).permit(steps: [], end_flow: %i[enabled wait_minutes summary_message escalation_message])
-    end_flow = follow_up[:end_flow] || {}
-    permitted_params[:follow_up] = {
-      steps: Array(follow_up[:steps]).compact_blank.map(&:to_i),
-      end_flow: {
-        enabled: end_flow[:enabled] == '1',
-        wait_minutes: end_flow[:wait_minutes].presence&.to_i,
-        summary_message: end_flow[:summary_message].presence,
-        escalation_message: end_flow[:escalation_message].presence
-      }
-    }
+    permitted_params[:follow_up] = SuperAdmin::AccountSetup.follow_up(params.require(:follow_up))
   end
 end
 
