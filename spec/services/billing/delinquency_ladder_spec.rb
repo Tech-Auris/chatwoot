@@ -202,4 +202,58 @@ RSpec.describe Billing::DelinquencyLadder do
       expect(Message.where(account: account).count).to eq(count)
     end
   end
+
+  describe 'the notices' do
+    let(:noon) { Time.zone.parse('2026-11-10 12:00 -03:00') }
+
+    def notices
+      enqueued_jobs.select { |job| job['job_class'] == 'Billing::OverdueNoticeJob' }.map { |job| job['arguments'][1] }
+    end
+
+    before { travel_to(noon) }
+
+    it 'warns on the failure, 5 days before, on the last day and on the suspension, with the cycle' do
+      ladder.start!(invoice: invoice)
+      cycle = account.reload.billing_overdue_since.iso8601
+      [1, 5, 9, 10].each do |day|
+        travel_to(noon + day.days)
+        described_class.new(account.reload).advance!
+      end
+
+      expect(notices).to eq(%w[failed reminder last_day suspended])
+      expect(enqueued_jobs.last['arguments']).to eq([account.id, 'suspended', cycle])
+    end
+
+    it 'warns once on the failure when it arrives again' do
+      ladder.start!(invoice: invoice)
+      ladder.start!(invoice: invoice)
+
+      expect(notices).to eq(%w[failed])
+    end
+
+    it 'sends no reminder after a status change by hand' do
+      ladder.start!(invoice: invoice)
+      account.reload.active!
+      travel_to(noon + 5.days)
+      described_class.new(account.reload).advance!
+
+      expect(notices).to eq(%w[failed])
+    end
+
+    it 'says the payment was received, for the cycle it closed' do
+      ladder.start!(invoice: invoice)
+      cycle = account.reload.billing_overdue_since.iso8601
+      described_class.new(account.reload).settle!(invoice: invoice)
+
+      expect(enqueued_jobs.last['arguments']).to eq([account.id, 'paid', cycle])
+    end
+
+    it 'says nothing when another overdue invoice keeps the account on the ladder' do
+      ladder.start!(invoice: invoice)
+      open_invoices << invoice(id: 'in_old', attempted: true)
+      described_class.new(account.reload).settle!(invoice: invoice)
+
+      expect(notices).to eq(%w[failed])
+    end
+  end
 end

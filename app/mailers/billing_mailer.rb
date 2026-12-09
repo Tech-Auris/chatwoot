@@ -1,5 +1,5 @@
 # E-mails about the customer's Auris subscription, sent to the people who answer
-# for the account (Billing::Recipients).
+# for the account (Billing::Recipients, Billing::NoticeRecipients).
 class BillingMailer < ApplicationMailer
   include FrontendUrlsHelper
 
@@ -12,9 +12,21 @@ class BillingMailer < ApplicationMailer
     send_mail_with_liquid(to: recipients, subject: I18n.t('mailer.billing.price_adjustment.subject'))
   end
 
+  # One overdue notice of the delinquency ladder (Billing::OverdueNoticeService)
+  # to one recipient, greeted by name.
+  def overdue_notice(kind, email, name)
+    return unless smtp_config_set_or_development?
+
+    @notice = Billing::OverdueNoticeMessageBuilder.new(account: Current.account, kind: kind)
+    @notice_name = name
+    send_mail_with_liquid(to: email, subject: @notice.subject)
+  end
+
   private
 
   def liquid_locals
+    return super.merge(overdue_notice_locals) if @notice
+
     super.merge(
       month: month_label(@item.first_invoice_on || @item.price_adjustment.effective_on),
       old_amount: money(@item.old_total),
@@ -23,6 +35,14 @@ class BillingMailer < ApplicationMailer
       # Settings → Minha assinatura.
       subscription_url: frontend_url("accounts/#{@item.account_id}/settings/subscription")
     )
+  end
+
+  def overdue_notice_locals
+    {
+      paragraphs: @notice.email_paragraphs(@notice_name),
+      invoice_url: (@notice.invoice_url if @notice.paid_link?),
+      pay_button: I18n.t('billing_overdue_notice.pay_button')
+    }
   end
 
   def month_label(date)

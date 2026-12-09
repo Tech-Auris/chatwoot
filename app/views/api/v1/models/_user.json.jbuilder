@@ -32,6 +32,11 @@ json.accounts do
     json.id account_user.account_id
     json.name account_user.account.name
     json.status account_user.account.status
+    # The delinquency ladder, for the suspended screen (the account API answers
+    # 401 once the account is suspended).
+    json.billing_overdue_since account_user.account.billing_overdue_since
+    json.suspension_on Billing::DelinquencyLadder.new(account_user.account).suspension_on
+    json.billing_invoice_url account_user.account.billing_invoice_url
     json.onboarding_step account_user.account.onboarding_step
     json.active_at account_user.active_at
     json.role account_user.role

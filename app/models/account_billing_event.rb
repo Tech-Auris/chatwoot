@@ -3,8 +3,10 @@
 # It lives on the account rather than on the proposal because a customer
 # billed without one is going to follow the same ladder.
 class AccountBillingEvent < ApplicationRecord
-  EVENTS = %w[payment_failed ai_disabled_by_billing account_suspended account_reactivated
-              billing_manual_override suspended_messages_purged].freeze
+  NOTICE_KINDS = %w[failed reminder last_day suspended paid].freeze
+  EVENTS = (%w[payment_failed ai_disabled_by_billing account_suspended account_reactivated
+               billing_manual_override suspended_messages_purged] +
+            NOTICE_KINDS.flat_map { |kind| ["billing_notice_#{kind}_sent", "billing_notice_#{kind}_failed"] }).freeze
 
   belongs_to :account
   belongs_to :sales_quote, optional: true

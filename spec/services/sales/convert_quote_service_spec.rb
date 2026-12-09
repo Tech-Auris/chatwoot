@@ -49,6 +49,16 @@ RSpec.describe Sales::ConvertQuoteService do
                                        email_contact: 'contato@clinicacinco.com.br')
   end
 
+  it 'copies the billing contact confirmed on the contract onto the account' do
+    create(:sales_contract, sales_quote: quote, data: { 'financeiro_nome' => 'Roberto Lima', 'financeiro_whatsapp' => '11912345678',
+                                                        'financeiro_email' => 'financeiro@clinica.com.br' })
+
+    account = described_class.new(quote: quote).perform.account.reload
+
+    expect(account).to have_attributes(billing_contact_name: 'Roberto Lima', billing_contact_phone: '11912345678',
+                                       billing_contact_email: 'financeiro@clinica.com.br')
+  end
+
   it 'gives the payer a login on the new account' do
     account = described_class.new(quote: quote).perform.account
 

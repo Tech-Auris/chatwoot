@@ -7,6 +7,7 @@ import StatusBanner from './components/app/StatusBanner.vue';
 import PaymentPendingBanner from './components/app/PaymentPendingBanner.vue';
 import PendingEmailVerificationBanner from './components/app/PendingEmailVerificationBanner.vue';
 import MfaSetupBanner from './components/app/MfaSetupBanner.vue';
+import BillingOverdueBanner from './components-next/billing/BillingOverdueBanner.vue';
 import vueActionCable from './helper/actionCable';
 import { useRouter } from 'vue-router';
 import { useStore } from 'dashboard/composables/store';
@@ -35,6 +36,7 @@ export default {
     WootSnackbarBox,
     PendingEmailVerificationBanner,
     MfaSetupBanner,
+    BillingOverdueBanner,
   },
   setup() {
     const router = useRouter();
@@ -148,6 +150,7 @@ export default {
       <PendingEmailVerificationBanner v-if="hideOnOnboardingView" />
       <PaymentPendingBanner v-if="hideOnOnboardingView" />
       <MfaSetupBanner v-if="hideOnOnboardingView" />
+      <BillingOverdueBanner :account="getAccount(currentAccountId)" />
     </template>
     <router-view v-slot="{ Component }">
       <transition name="fade" mode="out-in">

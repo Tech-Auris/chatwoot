@@ -18,6 +18,9 @@ class SuperAdmin::AppConfigsController < SuperAdmin::ApplicationController
       'Follow-up' => %w[FOLLOW_UP_END_WAIT_MINUTES],
       'Indicador de preço do WhatsApp' => %w[WHATSAPP_MESSAGING_WINDOW_INDICATOR_ENABLED],
       'Limites da API' => API_LIMIT_KEYS
+    },
+    'commercial' => {
+      'WhatsApp de cobrança' => %w[BILLING_WHATSAPP_ACCOUNT_ID BILLING_WHATSAPP_INBOX_ID]
     }
   }.freeze
 
@@ -107,11 +110,15 @@ class SuperAdmin::AppConfigsController < SuperAdmin::ApplicationController
     redirect_to super_admin_app_config_path(config: @config), alert: "IP ou faixa inválida: #{invalid.join(', ')}"
   end
 
-  # Only checked when the form carries the WhatsApp fields.
+  # Only checked when the form carries the WhatsApp fields. The billing
+  # WhatsApp may be left blank (no billing number yet).
   def commercial_whatsapp_error(values)
     return unless values.key?('COMMERCIAL_WHATSAPP_INBOX_ID')
     return 'A caixa escolhida não pertence à conta escolhida' unless
       Inbox.exists?(id: values['COMMERCIAL_WHATSAPP_INBOX_ID'], account_id: values['COMMERCIAL_WHATSAPP_ACCOUNT_ID'])
+    return 'A caixa de cobrança escolhida não pertence à conta escolhida' if
+      values['BILLING_WHATSAPP_INBOX_ID'].present? &&
+      !Inbox.exists?(id: values['BILLING_WHATSAPP_INBOX_ID'], account_id: values['BILLING_WHATSAPP_ACCOUNT_ID'])
 
     'Informe o horário do lembrete no formato HH:MM' unless values['COMMERCIAL_RESERVATION_REMINDER_TIME'].to_s.match?(/\A([01]\d|2[0-3]):[0-5]\d\z/)
   end
@@ -149,11 +156,13 @@ class SuperAdmin::AppConfigsController < SuperAdmin::ApplicationController
       # reservation's last-day reminder is sent, and the webhook called once a
       # sale becomes an account (Sales::AccountCreatedWebhookJob), plus the
       # Meta pixel the paid sale is reported to (Sales::MetaPurchaseService).
+      # The billing WhatsApp (Billing::OverdueNoticeService) is a separate
+      # number on purpose: billing never goes out from the seller's one.
       'commercial' => %w[SALES_PROPOSAL_LOGO SALES_PIX_PAYLOAD SALES_TERMS_URL
                          COMMERCIAL_WHATSAPP_ACCOUNT_ID COMMERCIAL_WHATSAPP_INBOX_ID COMMERCIAL_RESERVATION_REMINDER_TIME
                          COMMERCIAL_ACCOUNT_ADMIN_USER_ID COMMERCIAL_ACCOUNT_WEBHOOK_URL COMMERCIAL_ACCOUNT_WEBHOOK_SECRET
                          COMMERCIAL_META_PIXEL_ID COMMERCIAL_META_CAPI_TOKEN COMMERCIAL_META_TEST_EVENT_CODE
-                         COMMERCIAL_UPGRADE_CLICKUP_LIST_ID],
+                         COMMERCIAL_UPGRADE_CLICKUP_LIST_ID BILLING_WHATSAPP_ACCOUNT_ID BILLING_WHATSAPP_INBOX_ID],
       # The AI secretary's user ("IA | Auris"): assigning a conversation to it
       # turns the AI status on, unassigning it turns it off.
       'secretary' => %w[SECRETARY_AI_USER_ID],

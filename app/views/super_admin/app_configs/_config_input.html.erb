@@ -39,20 +39,22 @@
     </button>
   </div>
 <% elsif @installation_configs[key]&.dig('type') == 'account_select' %>
+  <%# Paired with the inbox select of the same name (…_INBOX_ID); a setting without a default can be left blank. %>
   <%= form.select "app_config[#{key}]",
     @account_options.map { |id, name| ["#{id} · #{name}", id] },
-    { selected: @app_config[key].to_i },
-    id: 'commercial_account_select',
+    { selected: @app_config[key].presence&.to_i, include_blank: @installation_configs[key]['value'].blank? },
+    id: "#{key.downcase}_select",
     class: "mt-2 border border-slate-100 p-1 rounded-md"
   %>
 <% elsif @installation_configs[key]&.dig('type') == 'inbox_select' %>
   <%= form.select "app_config[#{key}]",
     options_for_select(
       @inbox_options.map { |id, name, account_id| ["#{id} · #{name}", id, { 'data-account-id' => account_id }] },
-      @app_config[key].to_i
+      @app_config[key].presence&.to_i
     ),
-    {},
-    id: 'commercial_inbox_select',
+    { include_blank: @installation_configs[key]['value'].blank? },
+    id: "#{key.downcase}_select",
+    data: { account_select: "#{key.sub(/INBOX_ID\z/, 'ACCOUNT_ID').downcase}_select" },
     class: "mt-2 border border-slate-100 p-1 rounded-md"
   %>
 <% elsif @installation_configs[key]&.dig('type') == 'time' %>

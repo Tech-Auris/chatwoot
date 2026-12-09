@@ -52,6 +52,11 @@ class AccountDashboard < Administrate::BaseDashboard
     name_owner: Field::String,
     phone_contact: Field::String,
     email_contact: Field::Email,
+    # Who also gets the overdue notices (Billing::NoticeRecipients), from the
+    # contract form or set here.
+    billing_contact_name: Field::String,
+    billing_contact_phone: Field::String,
+    billing_contact_email: Field::Email,
     # Integration key from the Supabase `cliente` table (n8n and the Dashboard).
     guid: Field::String,
     # The ERP the clinic schedules in, with a shortcut to its integration.
@@ -129,6 +134,9 @@ class AccountDashboard < Administrate::BaseDashboard
     name_owner
     phone_contact
     email_contact
+    billing_contact_name
+    billing_contact_phone
+    billing_contact_email
     guid
     average_ticket
     erp_source_id
@@ -164,6 +172,9 @@ class AccountDashboard < Administrate::BaseDashboard
     name_owner
     phone_contact
     email_contact
+    billing_contact_name
+    billing_contact_phone
+    billing_contact_email
     guid
     average_ticket
     erp_source_id

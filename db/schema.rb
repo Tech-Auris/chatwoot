@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_09_120100) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_09_130000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -232,6 +232,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_120100) do
     t.integer "status_before_billing"
     t.integer "billing_hold_status"
     t.datetime "billing_suspended_at"
+    t.string "billing_contact_name"
+    t.string "billing_contact_phone"
+    t.string "billing_contact_email"
     t.index ["billing_overdue_since"], name: "index_accounts_on_billing_overdue_since", where: "(billing_overdue_since IS NOT NULL)"
     t.index ["erp_source_id"], name: "index_accounts_on_erp_source_id"
     t.index ["guid"], name: "index_accounts_on_guid", unique: true

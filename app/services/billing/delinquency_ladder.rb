@@ -11,6 +11,12 @@
 # - Paid with no other overdue invoice left (`settle!`): the account gets back
 #   the status it had before, at any step.
 #
+# Each step warns the customer by e-mail and WhatsApp
+# (Billing::OverdueNoticeJob): the failure on day 0, a reminder 5 days before
+# the suspension, the last day, the suspension and the payment. Reminders only
+# go out while the ladder will suspend the account (not after a status change
+# by hand).
+#
 # The ladder only touches what it changed itself: it remembers the status it
 # found (`status_before_billing`) and the one it set last
 # (`billing_hold_status`). An account the team moves to another status by hand
@@ -35,26 +41,25 @@ class Billing::DelinquencyLadder
   # Stripe resends events and retries the charge, each failure arriving as a
   # new event: only the first one starts the ladder.
   def start!(invoice:, sales_quote: nil)
-    account.with_lock do
-      next if account.billing_overdue?
+    started = account.with_lock do
+      next false if account.billing_overdue?
 
-      disable_ai = AI_ON_STATUSES.include?(account.status) && !Billing::PrepaidTokenBalance.available?(account)
-      status = disable_ai ? 'ai_disabled' : account.status
-      account.update!(billing_overdue_since: Time.current, billing_invoice_url: invoice['hosted_invoice_url'],
-                      status_before_billing: account.status, status: status, billing_hold_status: status)
-      record('payment_failed', sales_quote, invoice_id: invoice['id'], status: account.status_before_billing)
-      record('ai_disabled_by_billing', sales_quote, invoice_id: invoice['id']) if disable_ai
+      enter!(invoice, sales_quote)
+      true
     end
+    notify('failed', account.billing_overdue_since) if started
   end
 
   def advance!
-    account.with_lock do
+    notice = account.with_lock do
       next unless account.billing_overdue?
 
       detect_manual_override!
-      suspend! if suspension_due?
+      kind = suspend! if suspension_due?
       purge_suspended_messages! if purge_due?
+      kind || reminder_due
     end
+    notify(notice, account.billing_overdue_since) if notice
   end
 
   # Paid. The account comes back only when no other overdue invoice is left
@@ -63,14 +68,17 @@ class Billing::DelinquencyLadder
     return unless account.billing_overdue?
     return if overdue_invoice_left?(invoice)
 
-    account.with_lock do
+    cycle = account.with_lock do
       next unless account.billing_overdue?
 
+      overdue_since = account.billing_overdue_since
       detect_manual_override!
       restore = owns_status?
       account.update!(status: restore ? account.status_before_billing : account.status, **cleared_state)
       record('account_reactivated', sales_quote, invoice_id: invoice['id'], status: account.status, status_restored: restore)
+      overdue_since
     end
+    notify('paid', cycle) if cycle
   end
 
   # When the account is suspended for not paying (the date the platform warns
@@ -80,6 +88,15 @@ class Billing::DelinquencyLadder
   end
 
   private
+
+  def enter!(invoice, sales_quote)
+    disable_ai = AI_ON_STATUSES.include?(account.status) && !Billing::PrepaidTokenBalance.available?(account)
+    status = disable_ai ? 'ai_disabled' : account.status
+    account.update!(billing_overdue_since: Time.current, billing_invoice_url: invoice['hosted_invoice_url'],
+                    status_before_billing: account.status, status: status, billing_hold_status: status)
+    record('payment_failed', sales_quote, invoice_id: invoice['id'], status: account.status_before_billing)
+    record('ai_disabled_by_billing', sales_quote, invoice_id: invoice['id']) if disable_ai
+  end
 
   # The ladder owns the status while the account is in the one it set last.
   def owns_status?
@@ -100,6 +117,22 @@ class Billing::DelinquencyLadder
   def suspend!
     account.update!(status: :suspended, billing_hold_status: :suspended, billing_suspended_at: Time.current)
     record('account_suspended', nil, overdue_since: account.billing_overdue_since)
+    'suspended'
+  end
+
+  # Day 5 (5 days left) and day 9 (1 day left). Sent once per cycle by the
+  # notice service, so a day the job did not run is caught up the next one.
+  def reminder_due
+    return unless owns_status? && !account.suspended?
+
+    days_left = (suspension_on - local_date(Time.current)).to_i
+    if days_left <= 1 then 'last_day'
+    elsif days_left <= 5 then 'reminder'
+    end
+  end
+
+  def notify(kind, cycle)
+    Billing::OverdueNoticeJob.perform_later(account.id, kind, cycle.iso8601)
   end
 
   def purge_due?

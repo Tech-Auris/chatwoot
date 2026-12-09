@@ -1065,5 +1065,17 @@
       "TITLE": "O simulador só está disponível em modo de teste",
       "MESSAGE": "Volte esta conta para o ambiente de teste para usar o simulador."
     }
+  },
+  "BILLING_OVERDUE": {
+    "PAY_BUTTON": "Regularizar pagamento",
+    "BANNER": {
+      "TITLE": "O pagamento da assinatura não foi aprovado.",
+      "SUSPENSION_IN_DAYS": "A IA está desligada e o acesso será suspenso em {days} dias ({date}). Acompanhe as conversas manualmente até regularizar.",
+      "SUSPENSION_TOMORROW": "A IA está desligada e o acesso será suspenso amanhã ({date}). Acompanhe as conversas manualmente até regularizar."
+    },
+    "SUSPENDED": {
+      "TITLE": "Conta suspensa por pagamento pendente",
+      "MESSAGE": "O pagamento da assinatura não foi aprovado e não foi regularizado no prazo, por isso o acesso à plataforma e a IA estão suspensos. Assim que o pagamento for aprovado, tudo volta automaticamente."
+    }
   }
 }

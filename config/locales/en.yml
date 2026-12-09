@@ -142,6 +142,9 @@ en:
         name_owner: 'Owner'
         phone_contact: 'Contact phone'
         email_contact: 'Contact email'
+        billing_contact_name: 'Billing contact — name'
+        billing_contact_phone: 'Billing contact — WhatsApp'
+        billing_contact_email: 'Billing contact — e-mail'
         guid: 'Integration GUID'
   internal_chat:
     default_category_name: 'Channels'
@@ -897,6 +900,31 @@ en:
         fourth: "fourth"
         fifth: "fifth"
         last: "last"
+  # Overdue notices of the delinquency ladder (Billing::OverdueNoticeMessageBuilder),
+  # by WhatsApp and e-mail. %{b} / %{b_end} wrap the bold parts.
+  billing_overdue_notice:
+    subject:
+      failed: "Payment declined: the AI of %{clinic} was turned off"
+      reminder: "Payment pending: %{days} days until the suspension"
+      last_day: "Payment pending: access will be suspended tomorrow"
+      suspended: "Access suspended due to pending payment"
+      paid: "Payment received: everything is back to normal"
+    greeting: "Hi, %{name}!"
+    greeting_plain: "Hi!"
+    from: "This is the Auris billing team."
+    email_greeting: "Hi, %{name},"
+    email_greeting_plain: "Hi,"
+    status_failed: "The subscription payment of %{b}%{clinic}%{b_end} was declined today (%{failed_on}). That is why the %{b}AI was turned off%{b_end} and patients are not getting automatic replies. Ask the front desk to follow the chat manually."
+    status_overdue: "The subscription payment of %{b}%{clinic}%{b_end} was declined on %{failed_on}. That is why the %{b}AI is off%{b_end} and patients are not getting automatic replies. Ask the front desk to follow the chat manually."
+    status_suspended: "The subscription payment of %{b}%{clinic}%{b_end} was declined on %{failed_on} and, as it was not settled within %{days_total} days, %{b}access to the platform was suspended%{b_end} today (%{suspension_on}). The %{b}AI is still off%{b_end} and patients are not getting automatic replies: ask the front desk to follow up with patients manually until the payment is settled."
+    deadline_days: "%{b}%{days} days%{b_end} left until access is suspended (%{suspension_on})."
+    deadline_tomorrow: "Access to the platform will be %{b}suspended tomorrow%{b_end} (%{suspension_on})."
+    pay_link: "To settle the payment: %{url}"
+    pay_button: Settle payment
+    automatic: "As soon as the payment is approved, the AI and the access come back automatically."
+    status_paid: "We received the subscription payment of %{b}%{clinic}%{b_end} on %{paid_on}."
+    paid_back: "The %{b}AI is answering patients again%{b_end} and access to the platform is normal. There is nothing else to do."
+    thanks: "Thank you!"
   mailer:
     billing:
       price_adjustment:

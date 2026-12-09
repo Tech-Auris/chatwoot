@@ -27,4 +27,32 @@ RSpec.describe BillingMailer do
       expect(mail.body.encoded).to include("accounts/#{account.id}/settings/subscription")
     end
   end
+
+  describe '#overdue_notice' do
+    let(:account) do
+      create(:account, name: 'Clínica Bem Viver', locale: 'pt_BR', billing_overdue_since: Time.zone.parse('2026-11-10 14:00 -03:00'),
+                       billing_invoice_url: 'https://invoice.stripe.com/i/abc')
+    end
+
+    it 'sends one billing notice with the "Regularizar pagamento" button' do
+      mail = travel_to(Time.zone.parse('2026-11-15 07:00 -03:00')) do
+        described_class.with(account: account).overdue_notice('reminder', 'fernanda@clinica.com.br', 'Fernanda Alves').message
+      end
+
+      expect(mail.to).to eq(['fernanda@clinica.com.br'])
+      expect(mail.subject).to eq('Pagamento pendente: faltam 5 dias para a suspensão')
+      expect(mail.body.encoded).to include('Olá, Fernanda,', '<strong>Clínica Bem Viver</strong>', '<strong>5 dias</strong>',
+                                           'href="https://invoice.stripe.com/i/abc"', 'Regularizar pagamento')
+    end
+
+    it 'says the payment was received, without the button' do
+      account.update!(billing_overdue_since: nil, billing_invoice_url: nil)
+
+      mail = described_class.with(account: account).overdue_notice('paid', 'fernanda@clinica.com.br', nil).message
+
+      expect(mail.subject).to eq('Pagamento recebido: tudo normalizado')
+      expect(mail.body.encoded).to include('<strong>IA já voltou a responder</strong>')
+      expect(mail.body.encoded).not_to include('Regularizar pagamento')
+    end
+  end
 end

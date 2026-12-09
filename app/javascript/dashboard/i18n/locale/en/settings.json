@@ -1039,5 +1039,17 @@
       "TITLE": "Simulator is only available in test mode",
       "MESSAGE": "Switch this account back to the test environment to use the simulator."
     }
+  },
+  "BILLING_OVERDUE": {
+    "PAY_BUTTON": "Settle payment",
+    "BANNER": {
+      "TITLE": "The subscription payment was declined.",
+      "SUSPENSION_IN_DAYS": "The AI is off and access will be suspended in {days} days ({date}). Follow the conversations manually until the payment is settled.",
+      "SUSPENSION_TOMORROW": "The AI is off and access will be suspended tomorrow ({date}). Follow the conversations manually until the payment is settled."
+    },
+    "SUSPENDED": {
+      "TITLE": "Account suspended due to pending payment",
+      "MESSAGE": "The subscription payment was declined and was not settled in time, so access to the platform and the AI are suspended. As soon as the payment is approved, everything comes back automatically."
+    }
   }
 }

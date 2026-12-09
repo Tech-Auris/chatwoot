@@ -31,7 +31,7 @@ class Sales::GenerateContractService
     return unless acquire_lock
 
     begin
-      return quote.current_contract if !replace && same_contract_out?
+      return keep_current_contract if !replace && same_contract_out?
 
       cancel_current!
       contract = create_contract
@@ -55,11 +55,17 @@ class Sales::GenerateContractService
   end
 
   # Submitting the same data again changes nothing in the contract: the one
-  # already waiting for the customer's signature stays.
+  # already waiting for the customer's signature stays. The billing contact
+  # is not in the contract, so changing only it keeps the contract too.
   def same_contract_out?
     current = quote.current_contract
     current&.status_awaiting_signature? && current.person_type == form.person_type &&
-      current.payment_method == form.payment_method && current.data == form.data
+      current.payment_method == form.payment_method &&
+      current.data.except(*Sales::ContractForm::BILLING_CONTACT_FIELDS) == form.data.except(*Sales::ContractForm::BILLING_CONTACT_FIELDS)
+  end
+
+  def keep_current_contract
+    quote.current_contract.tap { |contract| contract.update!(data: form.data) }
   end
 
   def ensure_payment_method!

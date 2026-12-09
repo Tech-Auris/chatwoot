@@ -126,6 +126,9 @@ pt_BR:
         name_owner: 'Responsável'
         phone_contact: 'Telefone de contato'
         email_contact: 'E-mail de contato'
+        billing_contact_name: 'Contato do financeiro — nome'
+        billing_contact_phone: 'Contato do financeiro — WhatsApp'
+        billing_contact_email: 'Contato do financeiro — e-mail'
         guid: 'GUID de integração'
   internal_chat:
     default_category_name: 'Canais'
@@ -872,6 +875,31 @@ pt_BR:
         fourth: "quarto(a)"
         fifth: "quinto(a)"
         last: "último(a)"
+  # Avisos de cobrança da régua de inadimplência (Billing::OverdueNoticeMessageBuilder),
+  # por WhatsApp e e-mail. %{b} / %{b_end} marcam o negrito.
+  billing_overdue_notice:
+    subject:
+      failed: "Pagamento não aprovado: a IA da %{clinic} foi desligada"
+      reminder: "Pagamento pendente: faltam %{days} dias para a suspensão"
+      last_day: "Pagamento pendente: o acesso será suspenso amanhã"
+      suspended: "Acesso suspenso por pagamento pendente"
+      paid: "Pagamento recebido: tudo normalizado"
+    greeting: "Olá, %{name}!"
+    greeting_plain: "Olá!"
+    from: "Aqui é do financeiro da Auris."
+    email_greeting: "Olá, %{name},"
+    email_greeting_plain: "Olá,"
+    status_failed: "O pagamento da assinatura da %{b}%{clinic}%{b_end} não foi aprovado hoje (%{failed_on}). Por isso a %{b}IA foi desligada%{b_end} e os pacientes não estão recebendo resposta automática. Peça para a recepção acompanhar o chat manualmente."
+    status_overdue: "O pagamento da assinatura da %{b}%{clinic}%{b_end} não foi aprovado em %{failed_on}. Por isso a %{b}IA está desligada%{b_end} e os pacientes não estão recebendo resposta automática. Peça para a recepção acompanhar o chat manualmente."
+    status_suspended: "O pagamento da assinatura da %{b}%{clinic}%{b_end} não foi aprovado em %{failed_on} e, como não foi regularizado em %{days_total} dias, o %{b}acesso à plataforma foi suspenso%{b_end} hoje (%{suspension_on}). A %{b}IA continua desligada%{b_end} e os pacientes estão sem resposta automática: peça para a recepção acompanhar os pacientes manualmente até regularizar."
+    deadline_days: "Faltam %{b}%{days} dias%{b_end} para a suspensão do acesso (%{suspension_on})."
+    deadline_tomorrow: "O acesso à plataforma será %{b}suspenso amanhã%{b_end} (%{suspension_on})."
+    pay_link: "Para regularizar: %{url}"
+    pay_button: Regularizar pagamento
+    automatic: "Assim que o pagamento for aprovado, a IA e o acesso voltam ao normal automaticamente."
+    status_paid: "Recebemos o pagamento da assinatura da %{b}%{clinic}%{b_end} em %{paid_on}."
+    paid_back: "A %{b}IA já voltou a responder%{b_end} os pacientes e o acesso à plataforma está normal. Não é preciso fazer mais nada."
+    thanks: "Obrigado!"
   mailer:
     billing:
       price_adjustment:
