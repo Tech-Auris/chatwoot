@@ -737,6 +737,11 @@ Rails.application.routes.draw do
             patch :follow_up, to: 'account_settings#follow_up'
             patch :ai_config, to: 'account_settings#ai_config'
           end
+          resources :prompts, only: %i[create update], controller: 'account_prompts'
+          resources :special_scenarios, only: %i[create update], controller: 'secretary_special_scenarios'
+          resources :resources, only: %i[create update], controller: 'secretary_resources'
+          resources :confirmations, only: %i[create update], controller: 'secretary_confirmations'
+          resources :integrations, only: %i[update], param: :erp_source_id, controller: 'account_integrations'
         end
         resource :secretary_prompt, only: [:show]
       end
