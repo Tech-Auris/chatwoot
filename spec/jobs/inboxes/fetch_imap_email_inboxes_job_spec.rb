@@ -53,6 +53,16 @@ RSpec.describe Inboxes::FetchImapEmailInboxesJob do
       described_class.perform_now
     end
 
+    it 'fetches the emails of an account the delinquency ladder suspended' do
+      imap_email_channel_suspended.account.update!(status: :suspended, billing_overdue_since: 11.days.ago, billing_hold_status: :suspended,
+                                                   billing_suspended_at: 1.day.ago)
+      allow(Inboxes::FetchImapEmailsJob).to receive(:perform_later)
+
+      described_class.perform_now
+
+      expect(Inboxes::FetchImapEmailsJob).to have_received(:perform_later).with(imap_email_channel_suspended)
+    end
+
     it 'skips disabled imap channels' do
       expect(Inboxes::FetchImapEmailsJob).not_to receive(:perform_later).with(disabled_imap_channel)
 

@@ -46,6 +46,10 @@ json.agenda_enabled Agenda::Source.available?(@account)
 json.settings_macros_menu_enabled @account.settings_macros_menu_enabled
 json.support_email @account.support_email
 json.status @account.status
+# The delinquency ladder, for the overdue warning on the platform.
+json.billing_overdue_since @account.billing_overdue_since
+json.suspension_on Billing::DelinquencyLadder.new(@account).suspension_on
+json.billing_invoice_url @account.billing_invoice_url
 json.environment @account.environment
 json.secretary_version_name @account.account_secretary&.secretary_version&.name
 json.clickup_integration_enabled Integrations::Clickup::Setup.ready?

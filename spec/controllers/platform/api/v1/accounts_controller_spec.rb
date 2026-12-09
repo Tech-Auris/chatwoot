@@ -197,6 +197,18 @@ RSpec.describe 'Platform Accounts API', type: :request do
         expect(account.limits['agents']).to eq(5)
         expect(account.limits['inboxes']).to eq(10)
       end
+
+      # Billing wins: the API does not move an account off the delinquency ladder.
+      it 'keeps the status of an account on the delinquency ladder' do
+        create(:platform_app_permissible, platform_app: platform_app, permissible: account)
+        account.update!(status: :ai_disabled, billing_overdue_since: 2.days.ago, billing_hold_status: :ai_disabled)
+
+        patch "/platform/api/v1/accounts/#{account.id}", params: { name: 'Renamed', status: 'active' },
+                                                         headers: { api_access_token: platform_app.access_token.token }, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(account.reload).to have_attributes(name: 'Renamed', status: 'ai_disabled')
+      end
     end
   end
 

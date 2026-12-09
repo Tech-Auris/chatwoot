@@ -32,8 +32,11 @@ class Platform::Api::V1::AccountsController < PlatformController
     @resource = Account.find(params[:id])
   end
 
+  # Billing wins over the API: while the account is on the delinquency ladder
+  # its status is not changed from here (Billing::DelinquencyLadder).
   def account_params
-    permitted_params.except(:features)
+    attributes = permitted_params.except(:features)
+    @resource&.billing_overdue? ? attributes.except(:status) : attributes
   end
 
   def update_resource_features

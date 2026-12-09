@@ -6,6 +6,10 @@
 #  ai_status_uses_attribute         :boolean          default(TRUE), not null
 #  auto_resolve_duration            :integer
 #  average_ticket                   :decimal(12, 2)
+#  billing_hold_status              :integer
+#  billing_invoice_url              :string
+#  billing_overdue_since            :datetime
+#  billing_suspended_at             :datetime
 #  campaigns_live_chat_menu_enabled :boolean          default(FALSE), not null
 #  campaigns_sms_menu_enabled       :boolean          default(FALSE), not null
 #  custom_attributes                :jsonb
@@ -32,6 +36,7 @@
 #  settings                         :jsonb
 #  settings_macros_menu_enabled     :boolean          default(FALSE), not null
 #  status                           :integer          default("active")
+#  status_before_billing            :integer
 #  support_email                    :string(100)
 #  token_billing_enabled            :boolean          default(TRUE), not null
 #  whatsapp_groups_enabled          :boolean          default(TRUE), not null
@@ -45,6 +50,7 @@
 #
 # Indexes
 #
+#  index_accounts_on_billing_overdue_since  (billing_overdue_since) WHERE (billing_overdue_since IS NOT NULL)
 #  index_accounts_on_erp_source_id       (erp_source_id)
 #  index_accounts_on_guid                (guid) UNIQUE
 #  index_accounts_on_status              (status)
@@ -107,6 +113,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   has_many :account_users, dependent: :destroy_async
   has_many :access_profiles, dependent: :delete_all # the foreign key would block a deferred delete
+  has_many :billing_events, class_name: 'AccountBillingEvent', dependent: :delete_all
   has_many :agent_bot_inboxes, dependent: :destroy_async
   has_many :agent_bots, dependent: :destroy_async
   has_many :api_channels, dependent: :destroy_async, class_name: '::Channel::Api'
@@ -190,8 +197,15 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   enum :locale, LANGUAGES_CONFIG.map { |key, val| [val[:iso_639_1_code], key] }.to_h, prefix: true
   # Only `suspended` blocks the account. The others keep the team working and
   # only change what the n8n secretary does (see AccountStatus).
-  enum :status, { active: 0, suspended: 1, payment_pending: 2, ai_disabled: 3, ai_disabled_with_message: 4 }
+  STATUSES = { active: 0, suspended: 1, payment_pending: 2, ai_disabled: 3, ai_disabled_with_message: 4 }.freeze
+  enum :status, STATUSES
   scope :accessible, -> { where.not(status: :suspended) }
+  # Kept by the delinquency ladder (Billing::DelinquencyLadder): the status the
+  # account had when the charge failed, and the one the ladder set last. When
+  # the account is no longer in the latter, the team changed it by hand.
+  enum :status_before_billing, STATUSES, prefix: true
+  enum :billing_hold_status, STATUSES, prefix: true
+  scope :billing_overdue, -> { where.not(billing_overdue_since: nil) }
   # `test` is the default for freshly created accounts; migrations backfill
   # existing accounts to `production` so the simulator banner/badge never
   # surfaces on live customer accounts without an explicit Super Admin flip.
@@ -261,6 +275,23 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   def accessible?
     !suspended?
+  end
+
+  # In the delinquency ladder: a Stripe charge failed and is not paid yet.
+  def billing_overdue?
+    billing_overdue_since.present?
+  end
+
+  # Suspended by the delinquency ladder, and still in the status it set. The
+  # patients' messages are then kept, silently (see Dispatcher), instead of
+  # dropped as in a suspension by the team.
+  def holding_messages?
+    suspended? && billing_suspended_at.present? && status == billing_hold_status
+  end
+
+  # Whether a message arriving from a channel is taken in.
+  def receives_messages?
+    accessible? || holding_messages?
   end
 
   # Where the clinic's calendar lives: recurring sends ("toda segunda às 09:00")

@@ -1,5 +1,6 @@
 # Stripe telling us a sale was paid, or a card was saved for the token charges,
-# and — for the recurring card — when a monthly charge fails or is paid.
+# and — for the subscriptions on the card — when a charge fails or is paid
+# (the delinquency ladder, Billing::DelinquencyLadder).
 #
 # This is the only place that learns about a payment on its own. Without it, a
 # customer who pays and closes the tab before the redirect would have the money
@@ -49,64 +50,28 @@ class Webhooks::Commercial::StripeController < ActionController::API
   def record_payment(quote, session)
     return if quote.converted?
 
-    schedule_renewal(quote, session) if quote.payment_method_card_recurring?
+    # A subscription (the monthly card, the recurring card) is kept, so its
+    # later invoices find their way back to the account.
+    quote.update!(stripe_subscription_id: session['subscription']) if session['subscription'].present?
+    Sales::CardRecurringScheduleJob.perform_later(quote.id) if quote.payment_method_card_recurring?
     quote.update!(status: :paid)
     quote.events.create!(event: 'payment_confirmed', metadata: { session_id: session['id'] })
     Sales::ConvertQuoteService.new(quote: quote).perform
     Sales::ClickupCrmSyncJob.perform_later(quote.id, 'paid_fields')
   end
 
-  # The recurring card renews at another price; the schedule that plans it is
-  # set up off the request, so a Stripe hiccup there never holds the sale.
-  def schedule_renewal(quote, session)
-    quote.update!(stripe_subscription_id: session['subscription'])
-    Sales::CardRecurringScheduleJob.perform_later(quote.id)
-  end
-
-  # Only the recurring card follows its invoices: a failed charge starts the
-  # count to the suspension (Sales::OverdueSuspensionJob), and a paid one stops
-  # it and brings back an account that was suspended for it.
+  # Any subscription invoice an account owns follows the delinquency ladder;
+  # the rest (token batches, subscriptions sold elsewhere) are not ours to act on.
   def handle_invoice(type, invoice)
-    quote = SalesQuote.payment_method_card_recurring.find_by(stripe_subscription_id: invoice_subscription_id(invoice))
-    return if quote.nil?
+    owner = Billing::SubscriptionAccountResolver.call(invoice)
+    return if owner.nil?
 
-    type == 'invoice.paid' ? record_invoice_paid(quote, invoice) : record_invoice_failed(quote, invoice)
-  end
-
-  # Moved under `parent.subscription_details` in the 2025-03-31 API; older
-  # endpoint versions still send it at the top level.
-  def invoice_subscription_id(invoice)
-    return invoice['subscription'] if invoice['subscription'].present?
-
-    parent = invoice['parent']
-    parent && parent['subscription_details'] && parent['subscription_details']['subscription']
-  end
-
-  def record_invoice_failed(quote, invoice)
-    return if quote.payment_overdue_since.present?
-
-    quote.update!(payment_overdue_since: Time.zone.at(invoice['created']))
-    quote.events.create!(event: 'payment_failed', metadata: { invoice_id: invoice['id'] })
-  end
-
-  def record_invoice_paid(quote, invoice)
-    return if quote.payment_overdue_since.blank?
-
-    quote.update!(payment_overdue_since: nil)
-    quote.events.create!(event: 'overdue_payment_received', metadata: { invoice_id: invoice['id'] })
-    reactivate_account(quote)
-  end
-
-  # Only an account this flow suspended comes back; one suspended by the team
-  # for another reason stays as it is.
-  def reactivate_account(quote)
-    return unless quote.account&.suspended?
-
-    last = quote.events.where(event: %w[account_suspended account_reactivated]).order(:created_at).last
-    return unless last&.event == 'account_suspended'
-
-    quote.account.active!
-    quote.events.create!(event: 'account_reactivated', metadata: { account_id: quote.account_id })
+    ladder = Billing::DelinquencyLadder.new(owner[:account])
+    if type == 'invoice.paid'
+      ladder.settle!(invoice: invoice, sales_quote: owner[:sales_quote])
+    else
+      ladder.start!(invoice: invoice, sales_quote: owner[:sales_quote])
+    end
   end
 
   def record_token_card(quote, session)

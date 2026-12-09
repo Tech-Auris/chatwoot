@@ -166,7 +166,7 @@ class Webhooks::WhatsappEventsJob < MutexApplicationJob
   def channel_is_inactive?(channel)
     return true if channel.blank?
     return true if channel.reauthorization_required?
-    return true unless channel.account.accessible?
+    return true unless channel.account.receives_messages?
 
     false
   end
