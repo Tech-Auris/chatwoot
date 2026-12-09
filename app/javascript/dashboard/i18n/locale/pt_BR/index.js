@@ -65,6 +65,7 @@ import teamsSettings from './teamsSettings.json';
 import webhooks from './webhooks.json';
 import whatsappTemplates from './whatsappTemplates.json';
 import yearInReview from './yearInReview.json';
+import retrospective from './retrospective.json';
 import tickets from './tickets.json';
 
 export default {
@@ -135,5 +136,6 @@ export default {
   ...webhooks,
   ...whatsappTemplates,
   ...yearInReview,
+  ...retrospective,
   ...tickets,
 };
