@@ -292,6 +292,42 @@ RSpec.describe 'Super Admin Commercial Quotes', type: :request do
       expect(SalesQuote.last.verification_phone_last4).to eq('2211')
     end
 
+    context 'when the prospect already owns an account' do
+      let(:account) { create(:account, name: 'CIG') }
+
+      before { create(:account_user, account: account, user: create(:user, email: 'contato@exemplo.com'), role: :administrator) }
+
+      it 'warns instead of creating, since paying would open a second account' do
+        expect { post '/super_admin/commercial/quotes', params: payload, as: :json }.not_to change(SalesQuote, :count)
+
+        expect(response).to have_http_status(:conflict)
+        expect(response.parsed_body['error']).to include("CIG (##{account.id})", 'Minha assinatura')
+        expect(response.parsed_body['existing_accounts']).to eq([{ 'id' => account.id, 'name' => 'CIG' }])
+      end
+
+      it 'creates the proposal once the seller confirms' do
+        post '/super_admin/commercial/quotes', params: payload.merge(confirm_existing_account: true), as: :json
+
+        expect(response).to have_http_status(:created)
+      end
+    end
+
+    it 'warns when the prospect e-mail is the contact of an account' do
+      create(:account, email_contact: 'Contato@Exemplo.com')
+
+      post '/super_admin/commercial/quotes', params: payload, as: :json
+
+      expect(response).to have_http_status(:conflict)
+    end
+
+    it 'does not warn when the e-mail only belongs to an agent' do
+      create(:account_user, user: create(:user, email: 'contato@exemplo.com'), role: :agent)
+
+      post '/super_admin/commercial/quotes', params: payload, as: :json
+
+      expect(response).to have_http_status(:created)
+    end
+
     it 'records who created it' do
       post '/super_admin/commercial/quotes', params: payload, as: :json
 
