@@ -20,6 +20,9 @@ import {
   KICKER,
 } from './theme';
 
+// Served from public/, bound at runtime so the Vite build does not try to import it.
+const WORDMARK_SRC = '/brand-assets/auris-wordmark-white.png';
+
 const { t, locale } = useI18n();
 const { retrospective, close } = useRetrospective();
 
@@ -122,11 +125,7 @@ useKeyboardEvents({
         </div>
 
         <header class="relative mt-5 flex items-center justify-between">
-          <img
-            src="/brand-assets/auris-wordmark-white.png"
-            alt="Auris"
-            class="h-10 w-auto"
-          />
+          <img :src="WORDMARK_SRC" alt="Auris" class="h-10 w-auto" />
           <div class="flex items-center gap-4 text-white">
             <span v-if="slide" class="text-sm text-white/70" :class="FONT_MONO">
               {{ t('RETROSPECTIVE.COUNTER', { current: current + 1, total }) }}
