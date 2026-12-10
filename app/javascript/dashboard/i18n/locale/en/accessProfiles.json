@@ -44,6 +44,7 @@
     },
     "GROUPS": {
       "MODULES": "Visible menus",
+      "TICKETS": "Tickets",
       "CONVERSATIONS": "Conversations",
       "PATIENT_DATA": "Patient data",
       "CONTACTS": "Contacts",
@@ -59,6 +60,7 @@
       "MODULE_FUNNEL": "Funnel",
       "MODULE_CONTACTS": "Contacts",
       "MODULE_MARKETING": "Marketing",
+      "TICKETS_APPROVE": "Approve tickets",
       "CONVERSATIONS_VIEW_UNASSIGNED": "See unassigned conversations",
       "CONVERSATIONS_VIEW_OTHERS": "See conversations assigned to other agents",
       "CONVERSATIONS_VIEW_AI": "See conversations handled by the AI",

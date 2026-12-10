@@ -6,13 +6,16 @@
     "FILTERS": {
       "STATUS": "Status",
       "ALL": "Todos",
-      "HIDE_FINISHED": "Ocultar finalizadas"
+      "HIDE_FINISHED": "Ocultar finalizadas",
+      "PENDING_APPROVAL": "Aguardando aprovação ({count})"
     },
     "STATUS": {
       "ABERTO": "Aberto",
       "EM_ANALISE": "Em análise",
       "ENCERRADO": "Encerrado",
-      "PENDING_SYNC": "Sincronizando…"
+      "PENDING_SYNC": "Sincronizando…",
+      "PENDING_APPROVAL": "Aguardando aprovação",
+      "REJECTED": "Recusado"
     },
     "COLUMNS": {
       "DISPLAY_ID": "ID",
@@ -49,6 +52,23 @@
       "ADD_COMMENT_SUBMIT": "Enviar",
       "COMMENT_SUCCESS": "Informação enviada ao nosso time.",
       "COMMENT_ERROR": "Não foi possível enviar a informação. Tente novamente."
+    },
+    "APPROVAL": {
+      "WAITING": "Este ticket aguarda a aprovação do gerente da clínica antes de seguir para a nossa equipe.",
+      "EXPECTED_EDITABLE": "Comportamento esperado (você pode editar)",
+      "REASON_LABEL": "Motivo (obrigatório só para recusar)",
+      "REJECT": "Recusar",
+      "SAVE": "Salvar edição",
+      "APPROVE": "Aprovar e enviar para a Auris",
+      "SAVED": "Edição salva.",
+      "APPROVED": "Ticket aprovado e enviado para a Auris.",
+      "REJECTED": "Ticket recusado.",
+      "ERROR": "Não foi possível atualizar o ticket. Tente novamente.",
+      "APPROVED_BY": "Aprovado por {name} em {date}",
+      "REJECTED_BY": "Recusado por {name} em {date}",
+      "APPROVED_BY_SHORT": "Aprovado por {name}",
+      "REJECTED_BY_SHORT": "Recusado por {name}",
+      "ORIGINAL_TEXT": "Texto escrito por quem abriu o ticket"
     },
     "NOTIFICATIONS": {
       "STATUS_CHANGED": "Há novidades em um dos seus tickets de feedback."

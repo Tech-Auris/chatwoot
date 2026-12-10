@@ -117,6 +117,14 @@
           "ERROR": "Falha ao atualizar configuração de exclusão de mensagens"
         }
       },
+      "TICKET_APPROVAL": {
+        "TITLE": "Aprovar tickets antes de enviar para a Auris",
+        "NOTE": "Quando ligado, o ticket de quem não tem a permissão \"Aprovar tickets\" fica em Meus Tickets até um gerente (ou alguém com a permissão) aprovar ou recusar. Só liga se a conta tiver um gerente ou alguém com a permissão.",
+        "API": {
+          "SUCCESS": "Aprovação de tickets atualizada com sucesso",
+          "ERROR": "Não foi possível atualizar a aprovação de tickets"
+        }
+      },
       "AUTO_RESOLVE_DURATION": {
         "LABEL": "Tempo de inatividade para resolução",
         "HELP": "Tempo de inatividade após o qual a conversa deve ser encerrada automaticamente",

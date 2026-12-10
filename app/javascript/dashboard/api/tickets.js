@@ -43,13 +43,38 @@ class Tickets extends ApiClient {
     return axios.post(`${this.url}/${id}/add_comment`, { comment });
   }
 
+  // Manager approval: an approver edits the texts of a pending ticket,
+  // approves it (sends it to Auris) or rejects it with a reason.
+  updateTexts(id, { relatarProblema, comportamentoEsperado }) {
+    return axios.patch(`${this.url}/${id}`, {
+      relatar_problema: relatarProblema,
+      comportamento_esperado: comportamentoEsperado,
+    });
+  }
+
+  approve(id, { relatarProblema, comportamentoEsperado }) {
+    return axios.post(`${this.url}/${id}/approve`, {
+      relatar_problema: relatarProblema,
+      comportamento_esperado: comportamentoEsperado,
+    });
+  }
+
+  reject(id, { reason }) {
+    return axios.post(`${this.url}/${id}/reject`, { reason });
+  }
+
+  pendingCount() {
+    return axios.get(`${this.url}/pending_count`);
+  }
+
   // GET /api/v1/accounts/:account_id/tickets?page=N&status=...&hide_finished=1
   // Meus Tickets. Backend narrows the payload via TicketPolicy::Scope
   // (agent → own, manager/admin → all). `hideFinished` drives the
   // "Ocultar finalizadas" checkbox — server drops encerrado tickets.
-  fetchAll({ page = 1, status, hideFinished = false } = {}) {
+  fetchAll({ page = 1, status, approvalStatus, hideFinished = false } = {}) {
     const params = { page };
     if (status) params.status = status;
+    if (approvalStatus) params.approval_status = approvalStatus;
     if (hideFinished) params.hide_finished = 'true';
     return axios.get(this.url, { params });
   }

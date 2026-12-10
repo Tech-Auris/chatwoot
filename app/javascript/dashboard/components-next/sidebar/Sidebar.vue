@@ -12,6 +12,7 @@ import { useStore } from 'vuex';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useSidebarKeyboardShortcuts } from './useSidebarKeyboardShortcuts';
+import { useTicketApproval } from 'dashboard/components-next/feedback/useTicketApproval';
 import { vOnClickOutside } from '@vueuse/components';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import { useWindowSize, useEventListener } from '@vueuse/core';
@@ -85,6 +86,8 @@ const isClickupIntegrationEnabled = computed(
   () =>
     accountGetter.value(accountId.value)?.clickup_integration_enabled === true
 );
+// Approvers also count the tickets waiting for their approval on the menu.
+const { canApprove: canApproveTickets } = useTicketApproval();
 
 // Both menu flags default to false at the database level. Treat any
 // non-true value as "hidden" so a missing key in the cached account payload
@@ -310,6 +313,16 @@ watch(
       store.dispatch('virtualClinic/fetchAlertCounts').catch(() => {});
     } else {
       store.dispatch('virtualClinic/setAlertCounts', {});
+    }
+  },
+  { immediate: true }
+);
+
+watch(
+  [accountId, isClickupIntegrationEnabled, canApproveTickets],
+  () => {
+    if (isClickupIntegrationEnabled.value && canApproveTickets.value) {
+      store.dispatch('tickets/fetchPendingCount').catch(() => {});
     }
   },
   { immediate: true }
@@ -615,7 +628,9 @@ const menuItems = computed(() => {
             to: accountScopedRoute('tickets_index'),
             activeOn: ['tickets_index'],
             getterKeys: {
-              count: 'tickets/getUnreadCount',
+              count: canApproveTickets.value
+                ? 'tickets/getApproverMenuCount'
+                : 'tickets/getUnreadCount',
             },
           },
         ]
