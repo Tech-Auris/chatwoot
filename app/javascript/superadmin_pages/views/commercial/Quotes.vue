@@ -70,7 +70,11 @@ const request = async (url, { method = 'GET', body } = {}) => {
     body: body ? JSON.stringify(body) : undefined,
   });
   const payload = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(payload.error || `HTTP ${res.status}`);
+  if (!res.ok) {
+    const failure = new Error(payload.error || `HTTP ${res.status}`);
+    failure.status = res.status;
+    throw failure;
+  }
   return payload;
 };
 
@@ -517,7 +521,9 @@ const canSave = computed(
   () => selectedProspect.value && cart.value.length && !saving.value
 );
 
-const saveQuote = async () => {
+// The prospect may already be a customer: a paid proposal would open a second
+// account, so the server answers 409 and the seller confirms before going on.
+const saveQuote = async (confirmExistingAccount = false) => {
   saving.value = true;
   error.value = null;
   try {
@@ -528,10 +534,20 @@ const saveQuote = async () => {
         items: payloadItems(),
         discount_ids: selectedDiscountIds.value,
         coupon_id: couponId.value,
+        confirm_existing_account: confirmExistingAccount,
       },
     });
     savedQuote.value = body.quote;
   } catch (e) {
+    if (
+      e.status === 409 &&
+      // eslint-disable-next-line no-alert
+      window.confirm(`${e.message}\n\nCriar a proposta mesmo assim?`)
+    ) {
+      saving.value = false;
+      await saveQuote(true);
+      return;
+    }
     error.value = e.message;
   } finally {
     saving.value = false;
@@ -1086,7 +1102,7 @@ const startOver = () => {
             type="button"
             class="mt-5 w-full px-3 py-2 rounded bg-woot-500 text-white text-sm disabled:opacity-40"
             :disabled="!canSave"
-            @click="saveQuote"
+            @click="saveQuote()"
           >
             {{ saving ? 'Salvando…' : 'Salvar proposta' }}
           </button>
