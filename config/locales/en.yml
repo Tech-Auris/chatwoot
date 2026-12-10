@@ -178,6 +178,8 @@ en:
       cannot_revoke_current: You cannot revoke the current session.
 
   errors:
+    search:
+      timeout: The search took too long. Try a longer or more specific term.
     agents:
       password_not_editable: This user's password can't be changed here
     subscription:

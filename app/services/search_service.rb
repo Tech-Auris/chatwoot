@@ -1,5 +1,13 @@
 class SearchService
   MESSAGE_SEARCH_MIN_LENGTH = 3
+  # Default lookback of the message search. A term with a single trigram (3 characters) gets a shorter
+  # window: the trigram index barely filters it, so the ILIKE ends up reading most of the window.
+  MESSAGE_SEARCH_WINDOW = 30.days
+  SHORT_TERM_MESSAGE_SEARCH_WINDOW = 7.days
+  # Searches are cancelled here instead of at the 14s global statement_timeout (which turns into a 500).
+  STATEMENT_TIMEOUT = ENV.fetch('SEARCH_STATEMENT_TIMEOUT', '5s')
+  RESULT_KEYS = { 'Message' => [:messages], 'Conversation' => [:conversations], 'Contact' => [:contacts], 'Article' => [:articles] }.freeze
+  ALL_RESULT_KEYS = %i[contacts messages conversations articles].freeze
 
   pattr_initialize [:current_user!, :current_account!, :params!, :search_type!]
 
@@ -8,21 +16,22 @@ class SearchService
   end
 
   def perform
-    case search_type
-    when 'Message'
-      { messages: filter_messages }
-    when 'Conversation'
-      { conversations: filter_conversations }
-    when 'Contact'
-      { contacts: filter_contacts }
-    when 'Article'
-      { articles: filter_articles }
-    else
-      { contacts: filter_contacts, messages: filter_messages, conversations: filter_conversations, articles: filter_articles }
-    end
+    with_statement_timeout { results.transform_values(&:load) }
   end
 
   private
+
+  def results
+    RESULT_KEYS.fetch(search_type, ALL_RESULT_KEYS).index_with { |key| send(:"filter_#{key}") }
+  end
+
+  # SET LOCAL only lives inside a transaction, so the relations are loaded here, not in the view.
+  def with_statement_timeout
+    ActiveRecord::Base.transaction do
+      ActiveRecord::Base.connection.execute("SET LOCAL statement_timeout = #{ActiveRecord::Base.connection.quote(STATEMENT_TIMEOUT)}")
+      yield
+    end
+  end
 
   def accessable_inbox_ids
     @accessable_inbox_ids ||= @current_user.assigned_inboxes.pluck(:id)
@@ -33,18 +42,28 @@ class SearchService
   end
 
   def filter_conversations
-    conversations_query = visible_conversations
-                          .joins('INNER JOIN contacts ON conversations.contact_id = contacts.id')
-                          .where("cast(conversations.display_id as text) ILIKE :search OR #{contact_match.first}", contact_match.last)
+    conversations_query = visible_conversations.where("conversations.id IN (#{matching_conversation_ids_sql})")
 
     if current_account.feature_enabled?('advanced_search')
-      conversations_query = apply_time_filter(conversations_query,
-                                              'conversations.last_activity_at')
+      conversations_query = apply_time_filter(conversations_query, 'conversations.last_activity_at')
     end
 
-    @conversations = conversations_query.order('conversations.created_at DESC')
-                                        .page(params[:page])
-                                        .per(15)
+    @conversations = conversations_query.order('conversations.created_at DESC').page(params[:page]).per(15)
+  end
+
+  # The conversation number and the contact are looked up apart and joined by UNION: an OR across
+  # conversations and contacts can use neither index, so it read every conversation of the account.
+  def matching_conversation_ids_sql
+    by_contact = current_account.conversations.where(contact_id: current_account.contacts.where(*contact_match).select(:id)).select(:id)
+    return by_contact.to_sql if conversation_number.nil?
+
+    "#{by_contact.to_sql} UNION #{current_account.conversations.where(display_id: conversation_number).select(:id).to_sql}"
+  end
+
+  # The whole number of a conversation (optionally with #); up to 9 digits so a phone number never
+  # overflows the integer column.
+  def conversation_number
+    search_query[/\A#?(\d{1,9})\z/, 1]&.to_i
   end
 
   def filter_messages
@@ -113,10 +132,19 @@ class SearchService
   end
 
   def message_base_query
-    query = current_account.messages.where('created_at >= ?', 3.months.ago)
+    query = current_account.messages
+    query = query.where('messages.created_at >= ?', message_window_start) if message_window_start
     query = query.where(inbox_id: accessable_inbox_ids) unless should_skip_inbox_filtering?
     query = query.where(conversation_id: visible_conversations.select(:id)) if Conversations::Visibility.new(account_user).narrowed?
     query
+  end
+
+  # An explicit `since` (advanced search) replaces the default window; it is capped at 90 days.
+  def message_window_start
+    return if current_account.feature_enabled?('advanced_search') && params[:since].present?
+
+    window = search_query.length <= MESSAGE_SEARCH_MIN_LENGTH ? SHORT_TERM_MESSAGE_SEARCH_WINDOW : MESSAGE_SEARCH_WINDOW
+    window.ago
   end
 
   # The conversations the member's lists show (inboxes and the assignee rules of their profile).

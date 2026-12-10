@@ -155,6 +155,8 @@ pt_BR:
     mfa_sign_in_required: Sua conta exige autenticação em dois fatores. Entre para continuar.
     inbox_deletetion_response: Seu pedido de exclusão da caixa de entrada será processado dentro de algum tempo.
   errors:
+    search:
+      timeout: A busca demorou demais. Tente um termo mais longo ou mais específico.
     agents:
       password_not_editable: A senha deste usuário não pode ser alterada por aqui
     subscription:
