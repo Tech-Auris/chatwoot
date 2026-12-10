@@ -47,6 +47,20 @@ RSpec.describe 'Search', type: :request do
     end
   end
 
+  describe 'GET /api/v1/accounts/{account.id}/search/messages when the query is cancelled' do
+    it 'returns a friendly error instead of a 500' do
+      allow(SearchService).to receive(:new).and_raise(ActiveRecord::QueryCanceled)
+
+      get "/api/v1/accounts/#{account.id}/search/messages",
+          headers: agent.create_new_auth_token,
+          params: { q: 'test' },
+          as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq(I18n.t('errors.search.timeout', locale: account.locale))
+    end
+  end
+
   describe 'GET /api/v1/accounts/{account.id}/search/contacts' do
     context 'when it is an unauthenticated user' do
       it 'returns unauthorized' do
