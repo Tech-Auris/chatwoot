@@ -41,6 +41,22 @@ export const sendBlockReason = inbox => {
   return connection === 'connecting' ? 'CONNECTING' : 'DISCONNECTED';
 };
 
+// Meta's payment issue (131042) raised on an official API number, by the
+// health check or by a send Meta refused for it.
+export const paymentIssue = inbox =>
+  inbox?.provider === 'whatsapp_cloud'
+    ? inbox.provider_connection?.payment_issue || null
+    : null;
+
+// Where the admin fixes it: the WhatsApp Manager of the business portfolio
+// that owns the number, read by the health check.
+export const metaPaymentUrl = inbox => {
+  const businessId = inbox?.provider_connection?.health?.business_id;
+  return businessId
+    ? `https://business.facebook.com/latest/whatsapp_manager/phone_numbers/?business_id=${businessId}&tab=phone-numbers`
+    : 'https://business.facebook.com/latest/whatsapp_manager/';
+};
+
 // New conversations a number may open in 24h, from Meta's
 // `messaging_limit_tier`. Unlimited and unknown tiers give no limit.
 const DAILY_LIMITS = {

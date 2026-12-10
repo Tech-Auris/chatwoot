@@ -377,6 +377,28 @@ describe ActionCableListener do
       end
     end
 
+    context 'when the health summary and a payment issue are present' do
+      let(:payment_issue) { { 'since' => '2026-12-09T10:00:00-03:00', 'source' => 'health_check' } }
+      let(:provider_connection) { { 'health' => { 'quality_rating' => 'GREEN' }, 'payment_issue' => payment_issue } }
+
+      # The frontend replaces the whole object, so a push without them would drop the badges and the alert.
+      it 'keeps both in the agent broadcast' do
+        expect(ActionCableBroadcastJob).to receive(:perform_later).with(
+          [agent.pubsub_token],
+          'inbox.provider_connection_updated',
+          {
+            inbox_id: inbox.id,
+            provider_connection: { health: { 'quality_rating' => 'GREEN' }, payment_issue: payment_issue },
+            account_id: account.id
+          }
+        )
+        allow(ActionCableBroadcastJob).to receive(:perform_later).with([admin.pubsub_token], anything, anything)
+        allow(ActionCableBroadcastJob).to receive(:perform_later).with([manager.pubsub_token], anything, anything)
+
+        listener.inbox_provider_connection_updated(event)
+      end
+    end
+
     context 'when a new-chat cap is present' do
       let(:provider_connection) do
         { 'connection' => 'open', 'new_chat_cap' => { 'capping_status' => 'CAPPED', 'total_quota' => 100, 'used_quota' => 100 } }

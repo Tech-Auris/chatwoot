@@ -1293,6 +1293,51 @@ RSpec.describe 'Inboxes API', type: :request do
     end
   end
 
+  describe 'POST /api/v1/accounts/{account.id}/inboxes/{inbox.id}/recheck_payment_issue' do
+    let(:whatsapp_channel) do
+      create(:channel_whatsapp, account: account, provider: 'whatsapp_cloud', sync_templates: false, validate_provider_config: false)
+    end
+    let(:whatsapp_inbox) { whatsapp_channel.inbox }
+    let(:health_service) { instance_double(Whatsapp::HealthService) }
+    let(:url) { "/api/v1/accounts/#{account.id}/inboxes/#{whatsapp_inbox.id}/recheck_payment_issue" }
+
+    before do
+      whatsapp_channel.flag_payment_issue!
+      allow(Whatsapp::HealthService).to receive(:new).and_return(health_service)
+    end
+
+    it 'lowers the alert when Meta no longer reports the payment issue' do
+      allow(health_service).to receive(:fetch_health_status) { whatsapp_channel.reload.update_health_summary!(health_errors: []) }
+
+      post url, headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['payment_issue']).to be_nil
+      expect(whatsapp_channel.reload.payment_issue).to be_nil
+    end
+
+    it 'raises it back when Meta still reports the payment issue' do
+      allow(health_service).to receive(:fetch_health_status) do
+        whatsapp_channel.reload.update_health_summary!(health_errors: [{ 'error_code' => 131_042 }])
+      end
+      manager = create(:user, account: account, role: :manager)
+
+      post url, headers: manager.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['payment_issue']).to include('source' => 'health_check')
+    end
+
+    it 'is not allowed for an agent' do
+      create(:inbox_member, user: agent, inbox: whatsapp_inbox)
+
+      post url, headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(whatsapp_channel.reload.payment_issue).to be_present
+    end
+  end
+
   describe 'GET /api/v1/accounts/{account.id}/inboxes/{inbox.id}/health' do
     let(:whatsapp_channel) do
       create(:channel_whatsapp, account: account, provider: 'whatsapp_cloud', sync_templates: false, validate_provider_config: false)
