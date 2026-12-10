@@ -89,6 +89,13 @@ RSpec.describe 'Campaigns API', type: :request do
                        status: status, additional_attributes: { 'campaign_id' => campaign_id })
     end
 
+    it 'returns not found instead of an error for an unknown campaign id' do
+      get "/api/v1/accounts/#{account.id}/campaigns/undefined/report",
+          headers: administrator.create_new_auth_token
+
+      expect(response).to have_http_status(:not_found)
+    end
+
     it 'returns unauthorized for agents' do
       get "/api/v1/accounts/#{account.id}/campaigns/#{campaign.display_id}/report",
           headers: agent.create_new_auth_token

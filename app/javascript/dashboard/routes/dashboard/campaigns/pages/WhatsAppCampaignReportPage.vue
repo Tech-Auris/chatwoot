@@ -48,6 +48,10 @@ const STATUS_LABELS = {
 };
 
 const fetchPage = async (page = 1) => {
+  // Leaving the page changes the route before this component unmounts, so the
+  // watchers below fire once with no campaignId (GET campaigns/undefined/report).
+  if (!campaignId.value) return;
+
   isLoading.value = true;
   error.value = '';
 
