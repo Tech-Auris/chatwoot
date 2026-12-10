@@ -90,7 +90,10 @@ module Whatsapp::IncomingMessageServiceHelpers
   def find_message_by_source_id(source_id)
     return unless source_id
 
-    @message = inbox.messages.find_by(source_id: source_id)
+    # find_by would add the default_scope ORDER BY created_at plus LIMIT 1, which can make the generic plan walk
+    # index_messages_on_created_at. Without ORDER BY/LIMIT the (inbox_id, source_id) lookup returns one row
+    # (rarely two), and the oldest is picked in Ruby, as before.
+    @message = inbox.messages.unscope(:order).where(source_id: source_id).to_a.min_by { |message| [message.created_at, message.id] }
   end
 
   def message_under_process?

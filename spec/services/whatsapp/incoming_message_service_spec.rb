@@ -405,6 +405,34 @@ describe Whatsapp::IncomingMessageService do
         expect(message.reload.status).to eq('read')
       end
 
+      it 'looks the message up by source_id without ordering by created_at' do
+        status_params = {
+          'statuses' => [{ 'recipient_id' => from, 'id' => from, 'status' => 'read' }]
+        }.with_indifferent_access
+        queries = []
+        callback = ->(*, payload) { queries << payload[:sql] if payload[:sql].include?('"source_id" = ') }
+        ActiveSupport::Notifications.subscribed(callback, 'sql.active_record') do
+          described_class.new(inbox: whatsapp_channel.inbox, params: status_params).perform
+        end
+
+        expect(queries).not_to be_empty
+        expect(queries).to all(satisfy { |sql| sql.exclude?('ORDER BY') && sql.exclude?('LIMIT') })
+      end
+
+      it 'still updates the oldest message when two share the same source_id' do
+        original = Message.find_by!(source_id: from)
+        duplicate = create(:message, inbox: whatsapp_channel.inbox, conversation: original.conversation,
+                                     account: original.account, source_id: from, status: :sent, created_at: original.created_at + 1.minute)
+        status_params = {
+          'statuses' => [{ 'recipient_id' => from, 'id' => from, 'status' => 'read' }]
+        }.with_indifferent_access
+
+        described_class.new(inbox: whatsapp_channel.inbox, params: status_params).perform
+
+        expect(original.reload.status).to eq('read')
+        expect(duplicate.reload.status).to eq('sent')
+      end
+
       it 'update status message to failed' do
         status_params = {
           'statuses' => [{ 'recipient_id' => from, 'id' => from, 'status' => 'failed',
