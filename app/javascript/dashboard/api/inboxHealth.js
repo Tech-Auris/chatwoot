@@ -10,6 +10,10 @@ class InboxHealthAPI extends ApiClient {
     return axios.get(`${this.url}/${inboxId}/health`);
   }
 
+  recheckPaymentIssue(inboxId) {
+    return axios.post(`${this.url}/${inboxId}/recheck_payment_issue`);
+  }
+
   registerWebhook(inboxId) {
     return axios.post(`${this.url}/${inboxId}/register_webhook`);
   }

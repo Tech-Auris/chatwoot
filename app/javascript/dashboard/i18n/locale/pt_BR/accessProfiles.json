@@ -44,6 +44,7 @@
     },
     "GROUPS": {
       "MODULES": "Menus visíveis",
+      "TICKETS": "Tickets",
       "CONVERSATIONS": "Conversas",
       "PATIENT_DATA": "Dados do paciente",
       "CONTACTS": "Contatos",
@@ -59,6 +60,7 @@
       "MODULE_FUNNEL": "Funil",
       "MODULE_CONTACTS": "Contatos",
       "MODULE_MARKETING": "Marketing",
+      "TICKETS_APPROVE": "Aprovar tickets",
       "CONVERSATIONS_VIEW_UNASSIGNED": "Ver conversas não atribuídas",
       "CONVERSATIONS_VIEW_OTHERS": "Ver conversas atribuídas a outros agentes",
       "CONVERSATIONS_VIEW_AI": "Ver conversas em atendimento pela IA",

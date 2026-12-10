@@ -21,6 +21,13 @@ class AccountAPI extends ApiClient {
     return axios.patch(`/api/v1/accounts/${this.accountIdFromRoute}/mcp`, data);
   }
 
+  updateTicketApproval(data) {
+    return axios.patch(
+      `/api/v1/accounts/${this.accountIdFromRoute}/ticket_approval`,
+      data
+    );
+  }
+
   enableFeature(feature) {
     return axios.post(
       `/api/v1/accounts/${this.accountIdFromRoute}/enable_feature`,

@@ -39,7 +39,7 @@ RSpec.describe 'Access profiles API', type: :request do
       export = response.parsed_body['payload'].find { |item| item['key'] == 'contacts.export' }
       expect(export).to include('group' => 'contacts', 'requires' => ['contacts.view_pii'],
                                 'defaults' => { 'agent' => false, 'manager' => true }, 'grantable_to' => %w[agent manager])
-      expect(response.parsed_body['groups']).to eq(%w[modules conversations patient_data contacts ai_team])
+      expect(response.parsed_body['groups']).to eq(%w[modules tickets conversations patient_data contacts ai_team])
     end
   end
 

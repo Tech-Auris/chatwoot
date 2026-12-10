@@ -43,6 +43,11 @@ class Integrations::Clickup::Client
     get_json("/list/#{list_id}")
   end
 
+  # The custom fields of a list (id, name, type).
+  def list_fields(list_id)
+    get_json("/list/#{list_id}/field")['fields'] || []
+  end
+
   def get_task(task_id)
     get_json("/task/#{task_id}")
   end

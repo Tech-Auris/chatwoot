@@ -404,6 +404,17 @@ describe('#actions', () => {
         ],
       ]);
     });
+
+    it('rejects and does not change the status if the request fails', async () => {
+      axios.post.mockRejectedValue(new Error('timeout'));
+      await expect(
+        actions.toggleStatus(
+          { commit },
+          { conversationId: 1, status: 'resolved' }
+        )
+      ).rejects.toThrow('timeout');
+      expect(commit).not.toHaveBeenCalled();
+    });
   });
 
   describe('#assignTeam', () => {

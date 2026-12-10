@@ -429,6 +429,15 @@
       "END_CALL": "End call"
     },
     "INBOX": {
+      "WHATSAPP_PAYMENT_ISSUE": {
+        "MESSAGE": "There is a problem with the payment method on Meta. Your messages may not be sent.",
+        "MESSAGE_CONTACT_ADMIN": "There is a problem with the payment method on Meta and messages may not be sent. Let the clinic administrator know.",
+        "OPEN_META": "Fix it on Meta",
+        "RECHECK": "I've fixed it",
+        "RESOLVED": "Meta no longer reports the payment problem.",
+        "STILL_PENDING": "Meta still reports the payment problem. It may take a few minutes after the fix.",
+        "RECHECK_FAILED": "Could not check with Meta. Please try again."
+      },
       "WHATSAPP_PROVIDER_CONNECTION": {
         "NOT_CONNECTED": "WhatsApp is not connected. Please link your device again.",
         "NOT_CONNECTED_CONTACT_ADMIN": "WhatsApp is not connected. Click this button to try to reconnect, or please contact your administrator to link your device again.",
@@ -463,6 +472,7 @@
       "CANCEL": "Cancel",
       "SUBMIT": "Send feedback",
       "SUCCESS": "Feedback sent. Thank you for helping our team improve.",
+      "SUCCESS_PENDING_APPROVAL": "Feedback saved. It goes to our team once the clinic manager approves it.",
       "ERRORS": {
         "TOO_MANY_ATTACHMENTS": "You can attach at most {max} files.",
         "FILE_TOO_LARGE": "{name} is larger than 5MB.",

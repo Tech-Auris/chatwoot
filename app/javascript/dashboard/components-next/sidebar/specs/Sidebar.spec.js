@@ -43,6 +43,12 @@ vi.mock('vuex', async importOriginal => ({
   ...(await importOriginal()),
   useStore: () => ({ dispatch: vi.fn(() => Promise.resolve()), getters: {} }),
 }));
+vi.mock('dashboard/components-next/feedback/useTicketApproval', () => ({
+  useTicketApproval: () => ({
+    canApprove: computed(() => false),
+    approvalRequired: computed(() => false),
+  }),
+}));
 vi.mock('dashboard/composables/useAccount', () => ({
   useAccount: () => ({
     accountScopedRoute: name => ({ name }),

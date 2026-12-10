@@ -674,7 +674,19 @@ describe Whatsapp::Providers::WhatsappCloudService do
         service.send(:handle_error, error_response_object, message)
 
         expect(message.reload.status).to eq('failed')
-        expect(message.reload.external_error).to eq(error_message)
+        expect(message.reload.external_error).to eq("100: #{error_message}")
+      end
+    end
+
+    context 'when Meta refuses the send for the payment issue (#131042)' do
+      let(:error_message) { 'Business eligibility payment issue' }
+      let(:error_response) { { 'error' => { 'message' => error_message, 'code' => 131_042 } } }
+
+      it 'keeps the code on the message and raises the payment alert on the inbox' do
+        service.send(:handle_error, error_response_object, message)
+
+        expect(message.reload.external_error).to eq('131042: Business eligibility payment issue')
+        expect(whatsapp_channel.reload.payment_issue).to include('source' => 'send_failure')
       end
     end
 

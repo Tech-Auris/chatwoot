@@ -27,7 +27,12 @@
 #  fk_rails_...  (account_id => accounts.id)
 #
 class SecretarySpecialScenario < ApplicationRecord
+  include Auditable
+
   belongs_to :account
+
+  # The clinic's change history shows that the texts changed, not their content.
+  auditable filtered: %i[situacao gatilho instrucao]
 
   # The Retriever matches the name exactly and takes the oldest row, so a
   # repeated name would keep serving the old instruction.

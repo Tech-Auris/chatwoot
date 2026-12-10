@@ -251,4 +251,49 @@ RSpec.describe Integrations::Clickup::CreateTaskJob do
     ticket.destroy!
     expect { described_class.new.perform(ticket.id) }.not_to raise_error
   end
+
+  context 'with the manager approval' do
+    let(:approver) { create(:user, account: account, role: :manager, name: 'Carla Gerente') }
+
+    it 'never sends a ticket waiting for approval or rejected' do
+      allow(client).to receive(:create_task)
+      ticket.update!(approval_status: :pending)
+      described_class.new.perform(ticket.id)
+      ticket.update!(approval_status: :rejected, rejection_reason: 'não é isso', approved_by: approver)
+      described_class.new.perform(ticket.id)
+
+      expect(client).not_to have_received(:create_task)
+    end
+
+    it 'fills "Aprovado por" with who approved it and when' do
+      allow(client).to receive(:list_fields).and_return([{ 'id' => 'approved-field', 'name' => 'Aprovado por' }])
+      ticket.update!(approval_status: :approved, approved_by: approver, approval_decided_at: Time.zone.parse('2026-12-09 13:12 UTC'))
+      captured = stub_capture_create_task
+
+      described_class.new.perform(ticket.id)
+
+      field = captured[:custom_fields].find { |f| f[:id] == 'approved-field' }
+      expect(field[:value]).to eq('Carla Gerente (09/12/2026 10:12)')
+    end
+
+    it 'leaves "Aprovado por" out while the field does not exist in ClickUp' do
+      allow(client).to receive(:list_fields).and_return([])
+      ticket.update!(approval_status: :approved, approved_by: approver, approval_decided_at: Time.current)
+      captured = stub_capture_create_task
+
+      described_class.new.perform(ticket.id)
+
+      expect(ticket.reload).to be_sync_synced
+      expect(captured[:custom_fields].pluck(:value)).not_to include(a_string_including('Carla Gerente'))
+    end
+  end
+
+  it 'uploads the attachments once the task exists' do
+    ticket.attachments.attach(io: StringIO.new('bytes'), filename: 'print.png', content_type: 'image/png')
+    allow(client).to receive(:create_task).and_return(successful_response)
+
+    expect do
+      described_class.new.perform(ticket.id)
+    end.to have_enqueued_job(Integrations::Clickup::AttachFileJob).with(ticket.id, ticket.attachments.first.id)
+  end
 end

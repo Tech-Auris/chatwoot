@@ -2755,9 +2755,17 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_10_100000) do
     t.datetime "resposta_notified_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "approval_status", default: 0, null: false
+    t.bigint "approved_by_id"
+    t.datetime "approval_decided_at"
+    t.text "rejection_reason"
+    t.text "original_problem"
+    t.text "original_expected"
+    t.index ["account_id", "approval_status"], name: "index_tickets_on_account_id_and_approval_status"
     t.index ["account_id", "created_at"], name: "index_tickets_on_account_id_and_created_at"
     t.index ["account_id", "user_id", "created_at"], name: "index_tickets_on_account_id_and_user_id_and_created_at"
     t.index ["account_id"], name: "index_tickets_on_account_id"
+    t.index ["approved_by_id"], name: "index_tickets_on_approved_by_id"
     t.index ["clickup_task_id"], name: "index_tickets_on_clickup_task_id", unique: true, where: "(clickup_task_id IS NOT NULL)"
     t.index ["context_type", "context_id"], name: "index_tickets_on_context_type_and_context_id"
     t.index ["conversation_id"], name: "index_tickets_on_conversation_id"
@@ -3143,6 +3151,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_10_100000) do
   add_foreign_key "ticket_updates", "users"
   add_foreign_key "tickets", "accounts", on_delete: :cascade
   add_foreign_key "tickets", "conversations", on_delete: :cascade
+  add_foreign_key "tickets", "users", column: "approved_by_id", on_delete: :nullify
   add_foreign_key "tickets", "users", on_delete: :nullify
   add_foreign_key "token_invoices", "accounts"
   add_foreign_key "upgrade_orders", "accounts"

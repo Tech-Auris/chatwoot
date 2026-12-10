@@ -14,6 +14,13 @@ json.clickup_task_url ticket.clickup_task_url
 json.clickup_status_id ticket.clickup_status_id
 json.clickup_status_name ticket.clickup_status_name
 
+json.approval_status ticket.approval_status
+json.approved_by ticket.approved_by ? { id: ticket.approved_by.id, name: ticket.approved_by.name } : nil
+json.approval_decided_at ticket.approval_decided_at
+json.rejection_reason ticket.rejection_reason
+json.original_problem ticket.original_problem
+json.original_expected ticket.original_expected
+
 json.resposta_para_cliente ticket.resposta_para_cliente
 json.resposta_notified_at ticket.resposta_notified_at
 

@@ -6,8 +6,9 @@ export default {
   routes: [
     {
       path: frontendURL('accounts/:accountId/settings/general'),
+      // Managers come in for the ticket approval only (see Index.vue).
       meta: {
-        permissions: ['administrator'],
+        permissions: ['administrator', 'manager'],
       },
       component: SettingsWrapper,
       children: [
@@ -16,7 +17,7 @@ export default {
           name: 'general_settings_index',
           component: Index,
           meta: {
-            permissions: ['administrator'],
+            permissions: ['administrator', 'manager'],
           },
         },
       ],

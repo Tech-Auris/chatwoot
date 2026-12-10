@@ -218,3 +218,10 @@ billing_expire_upgrade_orders_job:
   cron: '20 * * * *'
   class: 'Billing::ExpireUpgradeOrdersJob'
   queue: scheduled_jobs
+
+# executed once, on 15/12 at 0600 UTC (03:00 in São Paulo; the job only runs in 2026)
+# freezes the Retrospectiva 2026 numbers of every account, after the 14/12 cutoff
+retrospective_compute_all_job:
+  cron: '0 6 15 12 *'
+  class: 'Retrospective::ComputeAllJob'
+  queue: scheduled_jobs
