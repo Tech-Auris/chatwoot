@@ -1,4 +1,28 @@
 ---
+- tag: v4.15.1-auris.1.95
+  published_at: '2026-12-10T18:00:00Z'
+  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.95
+  notes:
+    en: |-
+      ### ✨ What's new
+
+      - **2026 Retrospective.** From December 15, clinic managers see a short slideshow with the clinic's best numbers of the year with Auris. It opens by itself on the first visit and can be seen again from the banner at the top or the profile menu.
+      - **Ticket approval.** The clinic can ask for a manager's approval before a ticket goes to Auris. While it waits, the ticket shows "Waiting for approval" in My Tickets, and whoever opened it sees there whether it was approved or rejected.
+      - **Meta payment warning.** In official WhatsApp numbers, a yellow warning shows in the conversations when Meta reports a problem with the payment method, since messages may not be sent. If you see it, let the clinic administrator know.
+
+      ### 🐛 Fixes
+
+      - **Error when changing a conversation's status.** If resolving, reopening or snoozing a conversation does not work, an error message now shows and the conversation stays as it was, so you know to try again.
+    pt_BR: |-
+      ### ✨ Novidades
+
+      - **Retrospectiva 2026.** A partir de 15 de dezembro, os gestores da clínica veem uma apresentação curta com os melhores números do ano da clínica com a Auris. Ela abre sozinha no primeiro acesso e pode ser vista de novo pela faixa no topo ou pelo menu do perfil.
+      - **Aprovação de tickets.** A clínica pode pedir a aprovação de um gestor antes de o ticket ir para a Auris. Enquanto espera, o ticket aparece como "Aguardando aprovação" em Meus Tickets, e quem abriu vê ali se ele foi aprovado ou recusado.
+      - **Aviso de pagamento na Meta.** Nos números de WhatsApp oficiais, um aviso amarelo aparece nas conversas quando a Meta informa problema na forma de pagamento, porque as mensagens podem não ser enviadas. Se aparecer, avise o administrador da clínica.
+
+      ### 🐛 Correções
+
+      - **Erro ao mudar o status da conversa.** Se resolver, reabrir ou adiar uma conversa não funcionar, agora aparece uma mensagem de erro e a conversa fica como estava, para você tentar de novo.
 - tag: v4.15.1-auris.1.94
   published_at: '2026-12-08T18:00:00Z'
   url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.94
@@ -393,37 +417,3 @@
       ### ⚡ Melhorias
 
       - **O ícone da IA sempre aparece na lista de conversas.** O atendente agora aparece como uma bolinha com as iniciais (passe o mouse para ver o nome), e nomes longos não escondem mais o ícone de ligar/desligar a IA.
-- tag: v4.15.1-auris.1.75
-  published_at: '2026-11-07T20:00:00Z'
-  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.75
-  notes:
-    en: |-
-      ### ✨ What's new
-
-      - **Mention alerts.** When someone on the team tags you in a note, the Mentions item shows how many conversations you haven't seen yet, and they stay highlighted until you open them.
-      - **Label filter in the funnel.** You can now show only the patients with a given label in the funnel, with each label's color.
-      - **A warning before writing to patients who opted out.** When you start a conversation with a patient who asked not to receive messages, a warning shows up before you send.
-
-      ### ⚡ Improvements
-
-      - **Easier template names.** When you create a template, the name adjusts itself to the format Meta accepts.
-      - **A clearer note when the AI turns off by the schedule.** The conversation now shows only "IA desligada pelo horário".
-
-      ### 🐛 Fixes
-
-      - **Messages while WhatsApp was disconnected.** Messages that arrived while WhatsApp was disconnected now show up in the conversations.
-    pt_BR: |-
-      ### ✨ Novidades
-
-      - **Aviso de menções.** Quando alguém da equipe te marca numa nota, o item Menções mostra quantas conversas você ainda não viu, e elas ficam destacadas até você abrir.
-      - **Filtro por etiqueta no funil.** Agora dá para ver no funil só os pacientes com uma etiqueta, com a cor de cada uma.
-      - **Aviso ao escrever para quem pediu para não receber mensagens.** Ao começar uma conversa com esse paciente, aparece um aviso antes de enviar.
-
-      ### ⚡ Melhorias
-
-      - **Nome do template mais fácil.** Ao criar um template, o nome se ajusta sozinho ao formato que a Meta aceita.
-      - **Aviso mais claro quando a IA desliga pelo horário.** A conversa mostra só "IA desligada pelo horário".
-
-      ### 🐛 Correções
-
-      - **Mensagens com o WhatsApp desconectado.** As mensagens que chegaram enquanto o WhatsApp estava desconectado agora aparecem nas conversas.
