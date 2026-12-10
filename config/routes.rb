@@ -144,6 +144,7 @@ Rails.application.routes.draw do
           end
           resources :assignable_agents, only: [:index]
           resource :audit_logs, only: [:show]
+          resource :retrospective, only: [:show]
           resources :activity_logs, only: [:index, :show] do
             get :export, on: :collection
           end
