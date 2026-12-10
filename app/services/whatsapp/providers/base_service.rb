@@ -96,10 +96,13 @@ class Whatsapp::Providers::BaseService
       raise Whatsapp::Providers::TransientError.new(error_code: error_code, meta_message: error_message)
     end
 
-    message.external_error = error_message
+    # Same "code: reason" shape as the failed status webhook, so the code is
+    # kept and failures can be found by it.
+    message.external_error = [error_code, error_message].compact.join(': ')
     message.status = :failed
     message.save!
     Whatsapp::MarketingOptOut.refused_by_meta!(message, error_code)
+    whatsapp_channel.flag_payment_issue! if error_code.to_s == Channel::Whatsapp::PAYMENT_ISSUE_CODE
   end
 
   def create_buttons(items)

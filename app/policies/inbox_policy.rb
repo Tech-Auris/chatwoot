@@ -70,6 +70,10 @@ class InboxPolicy < ApplicationPolicy
     @account_user.administrator? || @account_user.manager?
   end
 
+  def recheck_payment_issue?
+    @account_user.administrator? || @account_user.manager?
+  end
+
   def reset_secret?
     @account_user.administrator? || @account_user.manager?
   end
