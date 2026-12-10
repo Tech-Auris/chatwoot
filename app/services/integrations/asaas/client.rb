@@ -78,14 +78,17 @@ class Integrations::Asaas::Client
   end
 
   # A single charge — what a 1x card payment is, since an instalment book
-  # needs at least two parcels.
-  def create_payment(customer_id:, billing_type:, value_cents:, due_date:, description: nil)
+  # needs at least two parcels — or a boleto.
+  # `external_reference` ties the charge back to what it pays (the Stripe id
+  # of a token invoice), and comes back on the webhook.
+  def create_payment(customer_id:, billing_type:, value_cents:, due_date:, description: nil, external_reference: nil) # rubocop:disable Metrics/ParameterLists
     post_json('/payments', {
       customer: customer_id,
       billingType: billing_type,
       value: (value_cents.to_i / 100.0).round(2),
       dueDate: due_date.to_date.iso8601,
-      description: description.presence
+      description: description.presence,
+      externalReference: external_reference.presence
     }.compact)
   end
 

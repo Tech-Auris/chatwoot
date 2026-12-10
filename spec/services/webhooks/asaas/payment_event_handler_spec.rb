@@ -148,4 +148,28 @@ RSpec.describe Webhooks::Asaas::PaymentEventHandler do
       expect(order.reload.status).to eq('paid')
     end
   end
+
+  describe 'the boleto of a token invoice' do
+    let(:account) { create(:account, token_payment_method: :boleto) }
+    let!(:token_invoice) do
+      account.token_invoices.create!(stripe_invoice_id: 'in_tokens', period: '2026-11', due_on: Date.new(2026, 12, 5),
+                                     asaas_payment_id: 'pay_tokens', overdue_notice_at: 5.days.ago, ai_off_at: 1.day.ago)
+    end
+
+    before { Billing::DelinquencyLadder.new(account).hold!(:token_overdue) }
+
+    it 'marks the Stripe invoice paid and gives the AI back' do
+      described_class.new(event: 'PAYMENT_RECEIVED', payment: payment('id' => 'pay_tokens', 'installment' => nil)).perform
+
+      expect(stripe_client).to have_received(:pay_invoice_out_of_band).with('in_tokens', paid_via: 'asaas')
+      expect(token_invoice.reload).to be_status_paid
+      expect(account.reload).to be_active
+    end
+
+    it 'ignores an overdue boleto' do
+      described_class.new(event: 'PAYMENT_OVERDUE', payment: payment('id' => 'pay_tokens', 'installment' => nil)).perform
+
+      expect(token_invoice.reload).to be_status_open
+    end
+  end
 end

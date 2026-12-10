@@ -256,4 +256,83 @@ RSpec.describe Billing::DelinquencyLadder do
       expect(notices).to eq(%w[failed])
     end
   end
+
+  describe 'token reasons' do
+    it 'turns the AI off for a token reason and gives back the status it found' do
+      expect(ladder.hold!(:token_overdue)).to be(true)
+      expect(account.reload).to have_attributes(status: 'ai_disabled', status_before_billing: 'active',
+                                                billing_ai_hold_reasons: ['token_overdue'])
+
+      expect(described_class.new(account).release!(:token_overdue)).to be(true)
+      expect(account.reload).to have_attributes(status: 'active', status_before_billing: nil, billing_ai_hold_reasons: [])
+      expect(events).to eq(%w[ai_disabled_by_billing ai_restored_by_billing])
+    end
+
+    it 'keeps the AI off while another token reason is left' do
+      ladder.hold!(:token_overdue)
+      expect(described_class.new(account.reload).hold!(:token_payment_missing)).to be(false)
+
+      described_class.new(account.reload).release!(:token_overdue)
+      expect(account.reload).to be_ai_disabled
+
+      described_class.new(account).release!(:token_payment_missing)
+      expect(account.reload).to be_active
+    end
+
+    it 'does not hold an account the team has with the AI off, and gives it back as found' do
+      account.ai_disabled_with_message!
+
+      expect(ladder.hold!(:token_overdue)).to be(false)
+      described_class.new(account.reload).release!(:token_overdue)
+
+      expect(account.reload).to be_ai_disabled_with_message
+    end
+
+    it 'leaves a status changed by hand alone on release' do
+      ladder.hold!(:token_overdue)
+      account.reload.active!
+
+      described_class.new(account).release!(:token_overdue)
+
+      expect(account.reload).to be_active
+      expect(events).to include('billing_manual_override')
+    end
+
+    context 'with the license overdue too' do
+      it 'brings the AI back only when both are paid, starting from the license' do
+        ladder.start!(invoice: invoice)
+        expect(described_class.new(account.reload).hold!(:token_overdue)).to be(false)
+
+        described_class.new(account.reload).settle!(invoice: invoice)
+        expect(account.reload).to have_attributes(status: 'ai_disabled', billing_overdue_since: nil, status_before_billing: 'active')
+
+        described_class.new(account).release!(:token_overdue)
+        expect(account.reload).to be_active
+      end
+
+      it 'brings the AI back only when both are paid, starting from the tokens' do
+        ladder.hold!(:token_overdue)
+        described_class.new(account.reload).start!(invoice: invoice)
+        expect(account.reload.status_before_billing).to eq('active')
+
+        described_class.new(account).release!(:token_overdue)
+        expect(account.reload).to be_ai_disabled
+
+        described_class.new(account).settle!(invoice: invoice)
+        expect(account.reload).to have_attributes(status: 'active', status_before_billing: nil)
+      end
+
+      it 'suspends for the license only, and leaves the AI off for the tokens after the payment' do
+        ladder.hold!(:token_overdue)
+        described_class.new(account.reload).start!(invoice: invoice)
+        travel(10.days) { described_class.new(account.reload).advance! }
+        expect(account.reload).to be_suspended
+
+        described_class.new(account).settle!(invoice: invoice)
+
+        expect(account.reload).to have_attributes(status: 'ai_disabled', billing_hold_status: 'ai_disabled')
+        expect(account).to be_accessible
+      end
+    end
+  end
 end

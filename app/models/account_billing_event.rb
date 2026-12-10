@@ -1,11 +1,20 @@
 # The history of the delinquency ladder (Billing::DelinquencyLadder) on an
 # account: each step it took, with the date, as proof in a later collection.
 # It lives on the account rather than on the proposal because a customer
-# billed without one is going to follow the same ladder.
+# billed without one is going to follow the same ladder. The token invoices
+# write their steps here too.
 class AccountBillingEvent < ApplicationRecord
-  NOTICE_KINDS = %w[failed reminder last_day suspended paid].freeze
+  # The token notices (Billing::TokenNoticeService).
+  TOKEN_NOTICE_KINDS = %w[token_issued token_overdue token_ai_disabled token_paid
+                          token_payment_missing token_payment_missing_ai_disabled].freeze
+  NOTICE_KINDS = (%w[failed reminder last_day suspended paid] + TOKEN_NOTICE_KINDS).freeze
+  # The postpaid token invoices (Billing::TokenInvoiceLadder) and the payment
+  # method they are charged on (Billing::TokenPaymentMethod).
+  TOKEN_EVENTS = %w[token_invoice_issued token_boleto_failed token_charge_attempted token_charge_failed token_invoice_voided
+                    token_payment_received token_card_saved token_boleto_enabled token_boleto_disabled
+                    token_payment_missing_started ai_restored_by_billing].freeze
   EVENTS = (%w[payment_failed ai_disabled_by_billing account_suspended account_reactivated
-               billing_manual_override suspended_messages_purged] +
+               billing_manual_override suspended_messages_purged] + TOKEN_EVENTS +
             NOTICE_KINDS.flat_map { |kind| ["billing_notice_#{kind}_sent", "billing_notice_#{kind}_failed"] }).freeze
 
   belongs_to :account

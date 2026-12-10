@@ -712,6 +712,12 @@
   value: ''
   type: inbox_select
   locked: false
+- name: TOKEN_PAYMENT_METHOD_REQUIRED
+  display_title: 'Exigir forma de pagamento dos tokens'
+  description: 'Ligado, conta com a IA ligada e cobrança de tokens ativa, sem cartão cadastrado nem boleto liberado, recebe aviso e tem 5 dias para cadastrar; depois a IA é desligada. Antes de ligar, confira a lista em Financeiro → Vínculos (filtro "IA ligada sem forma de pagamento").'
+  value: false
+  type: boolean
+  locked: false
 - name: FOLLOW_UP_END_WAIT_MINUTES
   display_title: 'Tempo de espera após o último FUP (minutos)'
   description: 'Padrão das contas que não definem o seu: sem resposta nesse tempo depois do último follow-up, a conversa vai para Perdido.'

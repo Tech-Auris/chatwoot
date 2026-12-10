@@ -13,11 +13,12 @@ class BillingMailer < ApplicationMailer
   end
 
   # One overdue notice of the delinquency ladder (Billing::OverdueNoticeService)
-  # to one recipient, greeted by name.
-  def overdue_notice(kind, email, name)
+  # or of the postpaid tokens (Billing::TokenNoticeService, the `token_*`
+  # kinds) to one recipient, greeted by name.
+  def overdue_notice(kind, email, name, token_invoice_id = nil)
     return unless smtp_config_set_or_development?
 
-    @notice = Billing::OverdueNoticeMessageBuilder.new(account: Current.account, kind: kind)
+    @notice = notice_builder(kind, token_invoice_id)
     @notice_name = name
     send_mail_with_liquid(to: email, subject: @notice.subject)
   end
@@ -41,8 +42,14 @@ class BillingMailer < ApplicationMailer
     {
       paragraphs: @notice.email_paragraphs(@notice_name),
       invoice_url: (@notice.invoice_url if @notice.paid_link?),
-      pay_button: I18n.t('billing_overdue_notice.pay_button')
+      pay_button: @notice.pay_button
     }
+  end
+
+  def notice_builder(kind, token_invoice_id)
+    return Billing::OverdueNoticeMessageBuilder.new(account: Current.account, kind: kind) unless kind.start_with?('token_')
+
+    Billing::TokenNoticeMessageBuilder.new(account: Current.account, kind: kind, token_invoice: TokenInvoice.find_by(id: token_invoice_id))
   end
 
   def month_label(date)

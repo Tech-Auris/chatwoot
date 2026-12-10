@@ -30,8 +30,8 @@ class SuperAdmin::Financial::CustomerLinksController < SuperAdmin::ApplicationCo
 
   # Token billing is a decision of ours, not of Stripe — it stays reachable even
   # when the credential is missing or broken.
-  before_action :ensure_configured, except: [:index, :token_billing]
-  before_action :set_account, only: [:update, :destroy, :customer, :token_billing]
+  before_action :ensure_configured, except: [:index, :token_billing, :token_boleto]
+  before_action :set_account, only: [:update, :destroy, :customer, :token_billing, :token_boleto]
 
   def index; end
 
@@ -67,6 +67,14 @@ class SuperAdmin::Financial::CustomerLinksController < SuperAdmin::ApplicationCo
   # the monthly batch has to leave those out on its own.
   def token_billing
     @account.update!(token_billing_enabled: ActiveModel::Type::Boolean.new.cast(params.require(:enabled)))
+
+    render json: { account: link_summary(@account) }
+  end
+
+  # Lets the account pay its token invoices by boleto (Asaas) instead of a
+  # saved card, which keeps its AI on (Billing::TokenPaymentRequirement).
+  def token_boleto
+    Billing::TokenPaymentMethod.new(@account).allow_boleto!(ActiveModel::Type::Boolean.new.cast(params.require(:enabled)))
 
     render json: { account: link_summary(@account) }
   end
@@ -110,6 +118,9 @@ class SuperAdmin::Financial::CustomerLinksController < SuperAdmin::ApplicationCo
       scope = Account.order(:name)
       scope = linked_scope? ? scope.where.not(stripe_customer_id: nil) : scope.where(stripe_customer_id: nil)
       scope = scope.where('accounts.name ILIKE ?', "%#{params[:search]}%") if params[:search].present?
+      # "IA ligada sem forma de pagamento": who the token payment requirement
+      # would warn.
+      scope = scope.merge(Billing::TokenPaymentRequirement.missing) if params[:filter] == 'token_payment_missing'
       scope.page(params[:page] || 1).per(PER_PAGE)
     end
   end
@@ -158,7 +169,7 @@ class SuperAdmin::Financial::CustomerLinksController < SuperAdmin::ApplicationCo
   # two Stripe round trips for data nobody reads.
   def link_summary(account)
     { id: account.id, name: account.name, stripe_customer_id: account.stripe_customer_id,
-      token_billing_enabled: account.token_billing_enabled? }
+      token_billing_enabled: account.token_billing_enabled?, token_payment_method: account.token_payment_method }
   end
 
   def serialize_accounts(accounts)
@@ -172,6 +183,8 @@ class SuperAdmin::Financial::CustomerLinksController < SuperAdmin::ApplicationCo
       # Whether this account is charged for token usage. Lives here because
       # this is the screen that owns the billing relationship of an account.
       token_billing_enabled: account.token_billing_enabled?,
+      # How the token invoices are paid (card, boleto or none yet).
+      token_payment_method: account.token_payment_method,
       admin_emails: admin_emails_by_account[account.id] || [],
       stripe_customer_id: account.stripe_customer_id,
       stripe_customer: serialize_customer(customers[account.stripe_customer_id]),
@@ -191,7 +204,8 @@ class SuperAdmin::Financial::CustomerLinksController < SuperAdmin::ApplicationCo
       total_pages: accounts.total_pages,
       total_count: accounts.total_count,
       linked_count: Account.where.not(stripe_customer_id: nil).count,
-      pending_count: Account.where(stripe_customer_id: nil).count
+      pending_count: Account.where(stripe_customer_id: nil).count,
+      token_payment_missing_count: Billing::TokenPaymentRequirement.missing.count
     }
   end
 end

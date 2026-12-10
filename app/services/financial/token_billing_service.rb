@@ -62,15 +62,22 @@ class Financial::TokenBillingService
   # abort the batch: the remaining invoices still go out and the report says
   # exactly which ones did not.
   #
-  # With `charge_cards` a customer that has a saved card is charged on the spot;
-  # everyone else gets the invoice by e-mail to pay through its link.
-  def perform(rows, description: nil, days_until_due: nil, charge_cards: false)
+  # The due date is the system's (TokenInvoice.due_on_for): day 5 of the month,
+  # or 4 days after a late issue. The card of the customer is charged on it
+  # (Billing::TokenInvoiceLadder); with `charge_cards` it is charged on the
+  # spot instead. Every invoice is kept in `token_invoices`, gets its boleto
+  # when the account pays by boleto, and is announced to the customer
+  # (Billing::TokenNoticeService, `token_issued`).
+  def perform(rows, description: nil, charge_cards: false)
     preview(rows)[:lines].map do |line|
       next skipped_result(line) unless line[:billable]
 
-      issue(line, description: description, days_until_due: days_until_due,
-                  card_id: (line.dig(:card, :id) if charge_cards))
+      issue(line, description: description, card_id: (line.dig(:card, :id) if charge_cards))
     end
+  end
+
+  def due_on
+    @due_on ||= TokenInvoice.due_on_for(today)
   end
 
   private
@@ -177,23 +184,35 @@ class Financial::TokenBillingService
     { id: card.id, brand: card.card.brand, last4: card.card.last4 }
   end
 
-  def issue(line, description:, days_until_due:, card_id:)
+  # A customer charged on the card on the due date is not mailed Stripe's
+  # "pay now" invoice: our own notice says when the card is charged.
+  def issue(line, description:, card_id:)
     account = Account.find(line[:account_id])
-    invoice = client.create_invoice(
-      customer_id: account.stripe_customer_id,
-      items: line[:items].map { |item| { price_id: item[:price_id], quantity: item[:quantity] } },
-      days_until_due: days_until_due.presence || Integrations::Stripe::Client::DEFAULT_DAYS_UNTIL_DUE,
-      description: description,
-      metadata: token_metadata,
-      payment_method_id: card_id,
-      send_email: card_id.nil?
-    )
+    invoice = create_invoice(account, line, description: description, card_id: card_id)
+    token_invoice = Billing::TokenInvoiceIssuer.new(account: account, invoice: invoice, period: period, due_on: due_on,
+                                                    items: line[:items]).perform
 
     line.slice(:account_id, :account_name, :total_amount)
         .merge(issue_status(invoice, card_id), invoice_id: invoice.id, invoice_number: invoice.try(:number),
-                                               invoice_url: invoice.try(:hosted_invoice_url))
+                                               invoice_url: invoice.try(:hosted_invoice_url), boleto_url: token_invoice.boleto_url)
   rescue Integrations::Stripe::Client::Error => e
     line.slice(:account_id, :account_name, :total_amount).merge(status: 'failed', error: e.message)
+  end
+
+  def create_invoice(account, line, description:, card_id:)
+    client.create_invoice(
+      customer_id: account.stripe_customer_id,
+      items: line[:items].map { |item| { price_id: item[:price_id], quantity: item[:quantity] } },
+      days_until_due: (due_on - today).to_i,
+      description: description,
+      metadata: token_metadata,
+      payment_method_id: card_id,
+      send_email: card_id.nil? && !account.token_payment_method_card?
+    )
+  end
+
+  def today
+    Time.current.in_time_zone(Billing::DelinquencyLadder::TIME_ZONE).to_date
   end
 
   # A declined card leaves the invoice open with no e-mail sent: the team has to

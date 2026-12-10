@@ -36,7 +36,7 @@
       "PAY": "Pay"
     },
     "TOKENS": {
-      "TITLE": "AI token usage",
+      "TITLE": "AI tokens",
       "MONTH": "Month",
       "MESSAGES": "Messages",
       "AMOUNT": "Amount",
@@ -48,7 +48,33 @@
         "draft": "draft",
         "void": "void",
         "uncollectible": "uncollectible"
-      }
+      },
+      "INVOICE": "{month} invoice",
+      "DUE_ON": "Due date",
+      "OVERDUE": "overdue",
+      "AI_OFF_ON": "AI turned off on",
+      "PAYMENT_METHOD": "Payment method",
+      "METHODS": {
+        "card": "Card {card}",
+        "card_unknown": "Saved card",
+        "boleto": "Boleto",
+        "none": "Not registered"
+      },
+      "CATEGORY": "Category",
+      "QUANTITY": "Qty.",
+      "CATEGORIES": {
+        "text": "Text messages",
+        "media": "Media and transcription",
+        "audio": "Audios"
+      },
+      "PAY": "Pay now",
+      "PAY_BOLETO": "Open boleto",
+      "VIEW": "View invoice",
+      "REGISTER_CARD": "Register card",
+      "CHANGE_CARD": "Change card",
+      "CARD_SAVED": "Card saved. It may take a few seconds to show up here.",
+      "MISSING": "Register a card by {date} so the AI stays on.",
+      "HISTORY": "Previous invoices"
     },
     "UPGRADE": {
       "TITLE": "Buy add-ons",

@@ -152,6 +152,8 @@ pt_BR:
   errors:
     agents:
       password_not_editable: A senha deste usuário não pode ser alterada por aqui
+    subscription:
+      no_stripe_customer: Esta conta ainda não está pronta para pagamento com cartão. Fale com o suporte da Auris.
     access_profiles:
       own_profile: Você não pode alterar o seu próprio perfil de acesso
       not_assignable: Este perfil de acesso não pode ser atribuído a este membro
@@ -900,6 +902,50 @@ pt_BR:
     status_paid: "Recebemos o pagamento da assinatura da %{b}%{clinic}%{b_end} em %{paid_on}."
     paid_back: "A %{b}IA já voltou a responder%{b_end} os pacientes e o acesso à plataforma está normal. Não é preciso fazer mais nada."
     thanks: "Obrigado!"
+  billing_token_notice:
+    subject:
+      token_issued: "Fatura de tokens da IA de %{month}: %{amount}"
+      token_overdue: "Pagamento dos tokens da IA pendente: a IA será desligada em %{ai_off_on}"
+      token_ai_disabled: "A IA da %{clinic} foi desligada por falta de pagamento dos tokens"
+      token_paid: "Pagamento dos tokens da IA recebido"
+      token_payment_missing: "Cadastre a forma de pagamento dos tokens da IA até %{register_until}"
+      token_payment_missing_ai_disabled: "A IA da %{clinic} foi desligada: falta a forma de pagamento dos tokens"
+    greeting: "Olá, %{name}!"
+    greeting_plain: "Olá!"
+    from: "Aqui é do financeiro da Auris."
+    email_greeting: "Olá, %{name},"
+    email_greeting_plain: "Olá,"
+    issued: "A fatura de tokens da IA da %{b}%{clinic}%{b_end} de %{month} fechou em %{b}%{amount}%{b_end}. Consumo: %{report}."
+    issued_card: "A cobrança será feita %{b}automaticamente no cartão cadastrado no dia %{due_on}%{b_end}."
+    issued_boleto: "O vencimento é %{b}%{due_on}%{b_end}. O boleto está no link abaixo."
+    issued_none: "O vencimento é %{b}%{due_on}%{b_end}. Você pode pagar pelo link abaixo."
+    report_place: "O relatório do consumo também está em Configurações → Minha assinatura."
+    overdue: "Não identificamos o pagamento da fatura de tokens da IA da %{b}%{clinic}%{b_end} (%{month}, %{amount}, vencida em %{due_on})."
+    overdue_deadline: "Para a IA continuar atendendo seus pacientes, pague até %{b}%{pay_until}%{b_end}. Sem o pagamento, a IA será desligada em %{b}%{ai_off_on}%{b_end}. A plataforma continua funcionando normalmente."
+    ai_disabled: "A fatura de tokens da IA da %{b}%{clinic}%{b_end} (%{month}, %{amount}) não foi paga e por isso a %{b}IA foi desligada%{b_end} hoje (%{today}). A plataforma continua funcionando normalmente: peça para a recepção acompanhar o chat manualmente."
+    automatic: "Assim que o pagamento entrar, a IA volta sozinha."
+    paid: "Recebemos o pagamento da fatura de tokens da IA da %{b}%{clinic}%{b_end} (%{month}, %{amount}) em %{today}."
+    paid_ai_back: "A %{b}IA já voltou a responder%{b_end} os pacientes. Não é preciso fazer mais nada."
+    thanks: "Obrigado!"
+    payment_missing: "Para a IA da %{b}%{clinic}%{b_end} continuar ligada, é preciso cadastrar a forma de pagamento dos tokens da IA (cartão de crédito)."
+    payment_missing_deadline: "Cadastre até %{b}%{register_until}%{b_end} em Configurações → Minha assinatura. Sem o cadastro, a IA será desligada em %{b}%{payment_missing_ai_off_on}%{b_end}."
+    payment_missing_ai_disabled: "Como a forma de pagamento dos tokens da IA não foi cadastrada, a %{b}IA da %{clinic} foi desligada%{b_end} hoje (%{today}). A plataforma continua funcionando normalmente."
+    payment_missing_back: "Cadastre o cartão em Configurações → Minha assinatura e a IA volta na hora."
+    pay_link: "Para pagar: %{url}"
+    register_link: "Para cadastrar: %{url}"
+    pay_button: Pagar agora
+    register_button: Cadastrar cartão
+    card_label: "%{brand} final %{last4}"
+    categories:
+      text:
+        one: "%{quantity} mensagem de texto"
+        other: "%{quantity} mensagens de texto"
+      media:
+        one: "%{quantity} mídia e transcrição"
+        other: "%{quantity} mídias e transcrições"
+      audio:
+        one: "%{quantity} áudio"
+        other: "%{quantity} áudios"
   mailer:
     billing:
       price_adjustment:

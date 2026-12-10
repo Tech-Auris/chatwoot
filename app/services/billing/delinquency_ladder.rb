@@ -17,6 +17,13 @@
 # go out while the ladder will suspend the account (not after a status change
 # by hand).
 #
+# Besides the license, the postpaid tokens hold the AI off for their own
+# reasons (TOKEN_REASONS: an unpaid token invoice, no payment method for the
+# tokens), through `hold!` and `release!`. The reasons add up: the AI stays
+# off while any of them (or the license) is left, and only the license
+# suspends the account. The status the account had before the first reason
+# comes back when the last one goes.
+#
 # The ladder only touches what it changed itself: it remembers the status it
 # found (`status_before_billing`) and the one it set last
 # (`billing_hold_status`). An account the team moves to another status by hand
@@ -31,6 +38,7 @@ class Billing::DelinquencyLadder
   # The ladder turns the AI off only from these: an account found with the AI
   # already off (or suspended) keeps the status the team gave it.
   AI_ON_STATUSES = %w[active payment_pending].freeze
+  TOKEN_REASONS = %w[token_overdue token_payment_missing].freeze
 
   attr_reader :account
 
@@ -74,11 +82,47 @@ class Billing::DelinquencyLadder
       overdue_since = account.billing_overdue_since
       detect_manual_override!
       restore = owns_status?
-      account.update!(status: restore ? account.status_before_billing : account.status, **cleared_state)
-      record('account_reactivated', sales_quote, invoice_id: invoice['id'], status: account.status, status_restored: restore)
+      account.update!(status: restore ? status_after_license : account.status, **cleared_state)
+      record('account_reactivated', sales_quote, invoice_id: invoice['id'], status: account.status, status_restored: restore,
+                                                 ai_hold_reasons: account.billing_ai_hold_reasons.presence)
       overdue_since
     end
     notify('paid', cycle) if cycle
+  end
+
+  # A token reason turns the AI off (from AI_ON_STATUSES only). True when this
+  # call is what turned it off, so the "AI off" notice is not sent when the
+  # license (or the team) had it off already.
+  def hold!(reason)
+    raise ArgumentError, "unknown reason #{reason}" unless TOKEN_REASONS.include?(reason.to_s)
+
+    account.with_lock do
+      next false if hold_reasons.include?(reason.to_s)
+
+      turned_off = !account.billing_hold? && AI_ON_STATUSES.include?(account.status)
+      start_token_hold!(turned_off) unless account.billing_hold?
+      account.update!(billing_ai_hold_reasons: hold_reasons + [reason.to_s])
+      record('ai_disabled_by_billing', nil, reason: reason.to_s) if turned_off
+      turned_off
+    end
+  end
+
+  # The token reason is gone. With nothing else left (no other reason, no
+  # license overdue), the account gets back the status it had. True when the
+  # AI was given back.
+  def release!(reason)
+    account.with_lock do
+      next false unless hold_reasons.include?(reason.to_s)
+
+      account.update!(billing_ai_hold_reasons: hold_reasons - [reason.to_s])
+      next false if account.billing_hold?
+
+      detect_manual_override!
+      restore = owns_status?
+      account.update!(status: restore ? account.status_before_billing : account.status, status_before_billing: nil, billing_hold_status: nil)
+      record('ai_restored_by_billing', nil, reason: reason.to_s, status: account.status, status_restored: restore)
+      restore
+    end
   end
 
   # When the account is suspended for not paying (the date the platform warns
@@ -92,10 +136,29 @@ class Billing::DelinquencyLadder
   def enter!(invoice, sales_quote)
     disable_ai = AI_ON_STATUSES.include?(account.status) && !Billing::PrepaidTokenBalance.available?(account)
     status = disable_ai ? 'ai_disabled' : account.status
+    # A token hold already keeps the status from before it.
+    before = account.billing_ai_hold_reasons.any? ? account.status_before_billing : account.status
     account.update!(billing_overdue_since: Time.current, billing_invoice_url: invoice['hosted_invoice_url'],
-                    status_before_billing: account.status, status: status, billing_hold_status: status)
+                    status_before_billing: before, status: status, billing_hold_status: status)
     record('payment_failed', sales_quote, invoice_id: invoice['id'], status: account.status_before_billing)
     record('ai_disabled_by_billing', sales_quote, invoice_id: invoice['id']) if disable_ai
+  end
+
+  def hold_reasons
+    account.billing_ai_hold_reasons
+  end
+
+  def start_token_hold!(turned_off)
+    status = turned_off ? 'ai_disabled' : account.status
+    account.update!(status_before_billing: account.status, status: status, billing_hold_status: status)
+  end
+
+  # The license is paid; a token reason left keeps the AI off (and the account
+  # out of the suspension).
+  def status_after_license
+    return account.status_before_billing if account.billing_ai_hold_reasons.empty?
+
+    AI_ON_STATUSES.include?(account.status_before_billing) ? 'ai_disabled' : account.status_before_billing
   end
 
   # The ladder owns the status while the account is in the one it set last.
@@ -164,8 +227,12 @@ class Billing::DelinquencyLadder
     time.in_time_zone(TIME_ZONE).to_date
   end
 
+  # A token reason left keeps the status from before and the hold.
   def cleared_state
-    { billing_overdue_since: nil, billing_invoice_url: nil, status_before_billing: nil, billing_hold_status: nil, billing_suspended_at: nil }
+    license = { billing_overdue_since: nil, billing_invoice_url: nil, billing_suspended_at: nil }
+    return license.merge(status_before_billing: nil, billing_hold_status: nil) if account.billing_ai_hold_reasons.empty?
+
+    license.merge(billing_hold_status: owns_status? ? status_after_license : nil)
   end
 
   def record(event, sales_quote, **metadata)

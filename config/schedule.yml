@@ -46,6 +46,14 @@ billing_delinquency_ladder_job:
   queue: low
 
 # every day at 10:00 UTC (07:00 São Paulo)
+# postpaid tokens: charges the card on the due date, warns the day after,
+# turns the AI off on day 11, and checks the token payment method
+billing_token_ladder_job:
+  cron: '0 10 * * *'
+  class: 'Billing::TokenLadderJob'
+  queue: low
+
+# every day at 10:00 UTC (07:00 São Paulo)
 # monthly plan raises (Financeiro → Reajuste do mensal): e-mails the customers
 # 30 days ahead and moves their Stripe subscriptions on the date
 billing_price_adjustment_job:

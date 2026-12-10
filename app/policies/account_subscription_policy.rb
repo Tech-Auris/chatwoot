@@ -9,4 +9,5 @@ class AccountSubscriptionPolicy < ApplicationPolicy
   alias preview? show?
   alias create_order? show?
   alias order_status? show?
+  alias token_card? show?
 end

@@ -29,6 +29,11 @@ class SubscriptionAPI extends ApiClient {
   order(orderId) {
     return axios.get(`${this.url}/orders/${orderId}`);
   }
+
+  // A Stripe page to save the card the AI tokens are charged on.
+  tokenCard() {
+    return axios.post(`${this.url}/token_card`);
+  }
 }
 
 export default new SubscriptionAPI();

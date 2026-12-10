@@ -36,7 +36,7 @@ class Platform::Api::V1::AccountsController < PlatformController
   # its status is not changed from here (Billing::DelinquencyLadder).
   def account_params
     attributes = permitted_params.except(:features)
-    @resource&.billing_overdue? ? attributes.except(:status) : attributes
+    @resource&.billing_hold? ? attributes.except(:status) : attributes
   end
 
   def update_resource_features

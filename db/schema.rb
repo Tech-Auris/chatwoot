@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_09_130000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_10_100000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -235,6 +235,10 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_130000) do
     t.string "billing_contact_name"
     t.string "billing_contact_phone"
     t.string "billing_contact_email"
+    t.integer "token_payment_method", default: 0, null: false
+    t.string "token_payment_method_id"
+    t.datetime "token_payment_missing_since"
+    t.string "billing_ai_hold_reasons", default: [], null: false, array: true
     t.index ["billing_overdue_since"], name: "index_accounts_on_billing_overdue_since", where: "(billing_overdue_since IS NOT NULL)"
     t.index ["erp_source_id"], name: "index_accounts_on_erp_source_id"
     t.index ["guid"], name: "index_accounts_on_guid", unique: true
@@ -2760,6 +2764,30 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_130000) do
     t.index ["user_id"], name: "index_tickets_on_user_id"
   end
 
+  create_table "token_invoices", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "stripe_invoice_id", null: false
+    t.string "period", null: false
+    t.integer "amount", default: 0, null: false
+    t.jsonb "items", default: [], null: false
+    t.date "due_on", null: false
+    t.integer "status", default: 0, null: false
+    t.string "hosted_invoice_url"
+    t.string "asaas_payment_id"
+    t.string "boleto_url"
+    t.datetime "charge_attempted_at"
+    t.datetime "issued_notice_at"
+    t.datetime "overdue_notice_at"
+    t.datetime "ai_off_at"
+    t.datetime "paid_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_token_invoices_on_account_id"
+    t.index ["asaas_payment_id"], name: "index_token_invoices_on_asaas_payment_id", where: "(asaas_payment_id IS NOT NULL)"
+    t.index ["status"], name: "index_token_invoices_on_status"
+    t.index ["stripe_invoice_id"], name: "index_token_invoices_on_stripe_invoice_id", unique: true
+  end
+
   create_table "tracked_link_clicks", force: :cascade do |t|
     t.bigint "tracked_link_id", null: false
     t.bigint "account_id", null: false
@@ -3116,6 +3144,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_130000) do
   add_foreign_key "tickets", "accounts", on_delete: :cascade
   add_foreign_key "tickets", "conversations", on_delete: :cascade
   add_foreign_key "tickets", "users", on_delete: :nullify
+  add_foreign_key "token_invoices", "accounts"
   add_foreign_key "upgrade_orders", "accounts"
   add_foreign_key "upgrade_orders", "users", on_delete: :nullify
   add_foreign_key "user_sessions", "users"

@@ -148,6 +148,68 @@ RSpec.describe 'Commercial Stripe webhook', type: :request do
     end
   end
 
+  describe 'the token card' do
+    let(:account) { create(:account, stripe_customer_id: 'cus_1') }
+    let(:stripe) { instance_double(Integrations::Stripe::Client) }
+
+    before do
+      allow(Integrations::Stripe::Client).to receive(:new).and_return(stripe)
+      allow(stripe).to receive(:retrieve_setup_intent).with('seti_1')
+                                                      .and_return(Stripe::SetupIntent.construct_from(payment_method: 'pm_1', customer: 'cus_1'))
+      allow(stripe).to receive(:set_default_payment_method)
+    end
+
+    it 'saves a card registered in Minha assinatura on the account, as the default card' do
+      payload = Stripe::Event.construct_from(
+        type: 'checkout.session.completed',
+        data: { object: { id: 'cs_2', object: 'checkout.session', mode: 'setup', setup_intent: 'seti_1',
+                          metadata: { account_id: account.id.to_s } } }
+      )
+
+      post_event(payload)
+
+      expect(account.reload).to have_attributes(token_payment_method: 'card', token_payment_method_id: 'pm_1')
+      expect(stripe).to have_received(:set_default_payment_method).with('cus_1', 'pm_1')
+    end
+
+    it 'gives the proposal card to the account once the sale is an account' do
+      quote.update!(account: account)
+
+      post_event(event(mode: 'setup'))
+
+      expect(account.reload).to have_attributes(token_payment_method: 'card', token_payment_method_id: 'pm_1')
+    end
+  end
+
+  describe 'a token invoice' do
+    let(:account) { create(:account) }
+    let!(:token_invoice) do
+      account.token_invoices.create!(stripe_invoice_id: 'in_tokens', period: '2026-11', due_on: Date.new(2026, 12, 5),
+                                     overdue_notice_at: 5.days.ago, ai_off_at: 1.day.ago)
+    end
+
+    def invoice_event(type)
+      Stripe::Event.construct_from(type: type, data: { object: { id: 'in_tokens', object: 'invoice',
+                                                                 metadata: { aurischat_billing_source: 'token_batch' } } })
+    end
+
+    before { Billing::DelinquencyLadder.new(account).hold!(:token_overdue) }
+
+    it 'gives the AI back when it is paid' do
+      post_event(invoice_event('invoice.paid'))
+
+      expect(token_invoice.reload).to be_status_paid
+      expect(account.reload).to be_active
+    end
+
+    it 'lets go of the AI when it is voided' do
+      post_event(invoice_event('invoice.voided'))
+
+      expect(token_invoice.reload).to be_status_void
+      expect(account.reload).to be_active
+    end
+  end
+
   describe 'refusals' do
     # Acting on an unsigned payload would let anybody mark a sale as paid.
     it 'rejects a payload whose signature does not check out' do

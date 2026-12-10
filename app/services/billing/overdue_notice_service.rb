@@ -29,8 +29,7 @@ class Billing::OverdueNoticeService
   end
 
   def perform
-    return if BILLING_KINDS.include?(kind) && account.billing_overdue_since&.iso8601 != cycle
-    return if already_sent?
+    return if stale? || already_sent?
 
     recipients = Billing::NoticeRecipients.new(account)
     recipients.emails.each { |recipient| deliver_email(recipient) }
@@ -39,13 +38,18 @@ class Billing::OverdueNoticeService
 
   private
 
+  # The account already left the ladder cycle the notice is about.
+  def stale?
+    BILLING_KINDS.include?(kind) && account.billing_overdue_since&.iso8601 != cycle
+  end
+
   def already_sent?
     account.billing_events.where(event: ["billing_notice_#{kind}_sent", "billing_notice_#{kind}_failed"])
            .exists?(['metadata->>? = ?', 'cycle', cycle])
   end
 
   def deliver_email(recipient)
-    BillingMailer.with(account: account).overdue_notice(kind, recipient.address, recipient.name).deliver_now
+    email(recipient).deliver_now
     record('sent', 'email', mask_email(recipient.address))
   rescue StandardError => e
     record('failed', 'email', mask_email(recipient.address), e.message)
@@ -55,11 +59,19 @@ class Billing::OverdueNoticeService
     masked = mask_phone(recipient.address)
     return record('failed', 'whatsapp', masked, NOT_CONFIGURED) if whatsapp_inbox.nil?
 
-    content = I18n.with_locale(locale) { Billing::OverdueNoticeMessageBuilder.new(account: account, kind: kind).whatsapp(recipient.name) }
+    content = I18n.with_locale(locale) { message_builder.whatsapp(recipient.name) }
     Whatsapp::OutboundMessenger.new(inbox: whatsapp_inbox, phone: recipient.address, name: recipient.name, content: content).perform
     record('sent', 'whatsapp', masked)
   rescue StandardError => e
     record('failed', 'whatsapp', masked, e.message)
+  end
+
+  def email(recipient)
+    BillingMailer.with(account: account).overdue_notice(kind, recipient.address, recipient.name)
+  end
+
+  def message_builder
+    Billing::OverdueNoticeMessageBuilder.new(account: account, kind: kind)
   end
 
   def whatsapp_inbox

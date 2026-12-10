@@ -6,6 +6,7 @@
 #  ai_status_uses_attribute         :boolean          default(TRUE), not null
 #  auto_resolve_duration            :integer
 #  average_ticket                   :decimal(12, 2)
+#  billing_ai_hold_reasons          :string           default([]), not null, is an Array
 #  billing_hold_status              :integer
 #  billing_invoice_url              :string
 #  billing_overdue_since            :datetime
@@ -39,6 +40,9 @@
 #  status_before_billing            :integer
 #  support_email                    :string(100)
 #  token_billing_enabled            :boolean          default(TRUE), not null
+#  token_payment_method             :integer          default("none"), not null
+#  token_payment_method_id          :string
+#  token_payment_missing_since      :datetime
 #  whatsapp_groups_enabled          :boolean          default(TRUE), not null
 #  virtual_clinic_enabled           :boolean          default(FALSE), not null
 #  created_at                       :datetime         not null
@@ -114,6 +118,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :account_users, dependent: :destroy_async
   has_many :access_profiles, dependent: :delete_all # the foreign key would block a deferred delete
   has_many :billing_events, class_name: 'AccountBillingEvent', dependent: :delete_all
+  has_many :token_invoices, dependent: :delete_all
   has_many :agent_bot_inboxes, dependent: :destroy_async
   has_many :agent_bots, dependent: :destroy_async
   has_many :api_channels, dependent: :destroy_async, class_name: '::Channel::Api'
@@ -206,6 +211,9 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   enum :status_before_billing, STATUSES, prefix: true
   enum :billing_hold_status, STATUSES, prefix: true
   scope :billing_overdue, -> { where.not(billing_overdue_since: nil) }
+  # How the postpaid token invoices are paid: the card saved in Stripe, a
+  # boleto (Asaas) the finance team allowed, or nothing yet.
+  enum :token_payment_method, { none: 0, card: 1, boleto: 2 }, prefix: true
   # `test` is the default for freshly created accounts; migrations backfill
   # existing accounts to `production` so the simulator banner/badge never
   # surfaces on live customer accounts without an explicit Super Admin flip.
@@ -280,6 +288,12 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # In the delinquency ladder: a Stripe charge failed and is not paid yet.
   def billing_overdue?
     billing_overdue_since.present?
+  end
+
+  # The AI is held off by billing for any reason (Billing::DelinquencyLadder):
+  # the license ladder or a token reason.
+  def billing_hold?
+    billing_overdue? || billing_ai_hold_reasons.any?
   end
 
   # Suspended by the delinquency ladder, and still in the status it set. The

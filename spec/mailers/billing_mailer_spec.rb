@@ -54,5 +54,17 @@ RSpec.describe BillingMailer do
       expect(mail.body.encoded).to include('<strong>IA já voltou a responder</strong>')
       expect(mail.body.encoded).not_to include('Regularizar pagamento')
     end
+
+    it 'sends a token notice with the "Pagar agora" button and the invoice link' do
+      token_invoice = account.token_invoices.create!(stripe_invoice_id: 'in_1', period: '2026-11', amount: 81_240, due_on: Date.new(2026, 12, 5),
+                                                     hosted_invoice_url: 'https://invoice.stripe.com/in_1', ai_off_at: Time.current)
+
+      mail = travel_to(Time.zone.parse('2026-12-11 07:00 -03:00')) do
+        described_class.with(account: account).overdue_notice('token_ai_disabled', 'fernanda@clinica.com.br', 'Fernanda', token_invoice.id).message
+      end
+
+      expect(mail.subject).to eq('A IA da Clínica Bem Viver foi desligada por falta de pagamento dos tokens')
+      expect(mail.body.encoded).to include('<strong>IA foi desligada</strong>', 'href="https://invoice.stripe.com/in_1"', 'Pagar agora')
+    end
   end
 end

@@ -1,12 +1,13 @@
 # Stripe telling us a sale was paid, or a card was saved for the token charges,
 # and — for the subscriptions on the card — when a charge fails or is paid
-# (the delinquency ladder, Billing::DelinquencyLadder).
+# (the delinquency ladder, Billing::DelinquencyLadder). A token invoice paid or
+# voided moves its own ladder (Billing::TokenInvoiceLadder).
 #
 # This is the only place that learns about a payment on its own. Without it, a
 # customer who pays and closes the tab before the redirect would have the money
 # taken and nothing recorded here.
 class Webhooks::Commercial::StripeController < ActionController::API
-  HANDLED_EVENTS = %w[checkout.session.completed invoice.payment_failed invoice.paid].freeze
+  HANDLED_EVENTS = %w[checkout.session.completed invoice.payment_failed invoice.paid invoice.voided].freeze
 
   def process_payload
     event = verified_event
@@ -34,12 +35,17 @@ class Webhooks::Commercial::StripeController < ActionController::API
   def handle(event)
     return handle_invoice(event['type'], event['data']['object']) if event['type'].start_with?('invoice.')
 
-    session = event['data']['object']
+    handle_checkout(event['data']['object'])
+  end
+
+  def handle_checkout(session)
     # `session` is a `Stripe::Checkout::Session` (a `Stripe::StripeObject`) —
     # it supports `[]` and method access but does NOT implement `dig`, so a
     # `session.dig('metadata', 'sales_quote_id')` here raised `NoMethodError`
     # and returned 500 to Stripe. Bracket-access it directly.
     metadata = session['metadata']
+    return record_account_token_card(metadata, session) if session['mode'] == 'setup' && metadata && metadata['account_id'].present?
+
     quote = SalesQuote.find_by(id: metadata && metadata['sales_quote_id'])
     return if quote.blank?
 
@@ -63,6 +69,10 @@ class Webhooks::Commercial::StripeController < ActionController::API
   # Any subscription invoice an account owns follows the delinquency ladder;
   # the rest (token batches, subscriptions sold elsewhere) are not ours to act on.
   def handle_invoice(type, invoice)
+    token_invoice = TokenInvoice.find_by(stripe_invoice_id: invoice['id'])
+    return handle_token_invoice(type, token_invoice) if token_invoice
+    return if type == 'invoice.voided'
+
     owner = Billing::SubscriptionAccountResolver.call(invoice)
     return if owner.nil?
 
@@ -74,9 +84,26 @@ class Webhooks::Commercial::StripeController < ActionController::API
     end
   end
 
+  def handle_token_invoice(type, token_invoice)
+    ladder = Billing::TokenInvoiceLadder.new(token_invoice)
+    case type
+    when 'invoice.paid' then ladder.settle!(paid_via: 'stripe')
+    when 'invoice.voided' then ladder.void!
+    end
+  end
+
+  # A card saved at the Tokens step of the proposal. Once the sale is an
+  # account, the card becomes the account's (Billing::TokenPaymentMethod).
   def record_token_card(quote, session)
     quote.update!(token_payment_method_id: session['setup_intent'])
     quote.events.create!(event: 'token_card_saved', metadata: { session_id: session['id'] })
     Sales::ClickupCrmSyncJob.perform_later(quote.id, 'closed')
+    Billing::TokenPaymentMethod.new(quote.account).adopt_from_quote!(quote) if quote.account
+  end
+
+  # A card saved from Minha assinatura → "Cadastrar cartão".
+  def record_account_token_card(metadata, session)
+    account = Account.find_by(id: metadata['account_id'])
+    Billing::TokenPaymentMethod.new(account).save_card!(session['setup_intent']) if account
   end
 end

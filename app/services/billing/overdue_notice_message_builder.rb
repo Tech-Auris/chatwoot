@@ -42,6 +42,10 @@ class Billing::OverdueNoticeMessageBuilder
     account.billing_invoice_url
   end
 
+  def pay_button
+    t('pay_button')
+  end
+
   private
 
   def paragraphs(bold:, escape:)

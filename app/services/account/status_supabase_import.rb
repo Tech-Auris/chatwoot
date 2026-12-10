@@ -39,7 +39,7 @@ class Account::StatusSupabaseImport
     return "status_secretaria #{supabase_status} desconhecido" if row.status.nil?
     return 'conta suspensa, mantida' if row.account.suspended?
 
-    'inadimplente, mantida pela régua' if row.account.billing_overdue?
+    'inadimplente, mantida pela régua' if row.account.billing_hold?
   end
 
   def save(row)

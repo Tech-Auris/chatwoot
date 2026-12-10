@@ -31,8 +31,18 @@ class Sales::ConvertQuoteService
   def after_conversion(account)
     quote.events.create!(event: 'converted', metadata: { account_id: account.id })
     AccountSubscription.from_quote!(quote)
+    adopt_token_payment_method(account)
     Sales::AccountCreatedWebhookJob.perform_later(quote.id)
     Sales::MetaPurchaseJob.perform_later(quote.id, Time.current.to_i)
+  end
+
+  # The token card (or the waiver, a boleto) the proposal settled becomes the
+  # account's. Stripe failing here must not undo the sale: the backfill rake
+  # (billing:backfill_token_payment_methods) catches it up.
+  def adopt_token_payment_method(account)
+    Billing::TokenPaymentMethod.new(account).adopt_from_quote!(quote)
+  rescue Integrations::Stripe::Client::Error => e
+    Rails.logger.warn("[convert quote] token payment method of quote #{quote.id} not adopted: #{e.message}")
   end
 
   attr_reader :quote
