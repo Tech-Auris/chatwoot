@@ -271,6 +271,36 @@ class Integrations::Stripe::Client
     end
   end
 
+  def retrieve_invoice(invoice_id)
+    with_error_handling { Stripe::Invoice.retrieve(invoice_id, request_options) }
+  end
+
+  # Charges an open invoice on a given card. A declined card comes back as the
+  # (still open) invoice, as in `create_invoice`.
+  def charge_invoice(invoice_id, payment_method_id:)
+    with_error_handling do
+      Stripe::Invoice.pay(invoice_id, { payment_method: payment_method_id }, request_options)
+    rescue ::Stripe::CardError
+      Stripe::Invoice.retrieve(invoice_id, request_options)
+    end
+  end
+
+  # The card a setup session saved (`seti_…` → `pm_…` and its customer).
+  def retrieve_setup_intent(setup_intent_id)
+    with_error_handling { Stripe::SetupIntent.retrieve(setup_intent_id, request_options) }
+  end
+
+  def retrieve_payment_method(payment_method_id)
+    with_error_handling { Stripe::PaymentMethod.retrieve(payment_method_id, request_options) }
+  end
+
+  # Makes the card the one the customer's invoices are charged on.
+  def set_default_payment_method(customer_id, payment_method_id)
+    with_error_handling do
+      Stripe::Customer.update(customer_id, { invoice_settings: { default_payment_method: payment_method_id } }, request_options)
+    end
+  end
+
   # Coupons available to be applied on a subscription or an invoice. Stripe has
   # no "archived" state for a coupon: it either exists or is deleted, and a
   # deleted one keeps applying to whoever already redeemed it.

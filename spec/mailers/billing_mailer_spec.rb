@@ -27,4 +27,44 @@ RSpec.describe BillingMailer do
       expect(mail.body.encoded).to include("accounts/#{account.id}/settings/subscription")
     end
   end
+
+  describe '#overdue_notice' do
+    let(:account) do
+      create(:account, name: 'Clínica Bem Viver', locale: 'pt_BR', billing_overdue_since: Time.zone.parse('2026-11-10 14:00 -03:00'),
+                       billing_invoice_url: 'https://invoice.stripe.com/i/abc')
+    end
+
+    it 'sends one billing notice with the "Regularizar pagamento" button' do
+      mail = travel_to(Time.zone.parse('2026-11-15 07:00 -03:00')) do
+        described_class.with(account: account).overdue_notice('reminder', 'fernanda@clinica.com.br', 'Fernanda Alves').message
+      end
+
+      expect(mail.to).to eq(['fernanda@clinica.com.br'])
+      expect(mail.subject).to eq('Pagamento pendente: faltam 5 dias para a suspensão')
+      expect(mail.body.encoded).to include('Olá, Fernanda,', '<strong>Clínica Bem Viver</strong>', '<strong>5 dias</strong>',
+                                           'href="https://invoice.stripe.com/i/abc"', 'Regularizar pagamento')
+    end
+
+    it 'says the payment was received, without the button' do
+      account.update!(billing_overdue_since: nil, billing_invoice_url: nil)
+
+      mail = described_class.with(account: account).overdue_notice('paid', 'fernanda@clinica.com.br', nil).message
+
+      expect(mail.subject).to eq('Pagamento recebido: tudo normalizado')
+      expect(mail.body.encoded).to include('<strong>IA já voltou a responder</strong>')
+      expect(mail.body.encoded).not_to include('Regularizar pagamento')
+    end
+
+    it 'sends a token notice with the "Pagar agora" button and the invoice link' do
+      token_invoice = account.token_invoices.create!(stripe_invoice_id: 'in_1', period: '2026-11', amount: 81_240, due_on: Date.new(2026, 12, 5),
+                                                     hosted_invoice_url: 'https://invoice.stripe.com/in_1', ai_off_at: Time.current)
+
+      mail = travel_to(Time.zone.parse('2026-12-11 07:00 -03:00')) do
+        described_class.with(account: account).overdue_notice('token_ai_disabled', 'fernanda@clinica.com.br', 'Fernanda', token_invoice.id).message
+      end
+
+      expect(mail.subject).to eq('A IA da Clínica Bem Viver foi desligada por falta de pagamento dos tokens')
+      expect(mail.body.encoded).to include('<strong>IA foi desligada</strong>', 'href="https://invoice.stripe.com/in_1"', 'Pagar agora')
+    end
+  end
 end

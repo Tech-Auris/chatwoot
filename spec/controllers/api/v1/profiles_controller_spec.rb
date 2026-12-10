@@ -29,6 +29,17 @@ RSpec.describe 'Profile API', type: :request do
         expect(json_response['custom_attributes']['test']).to eq('test')
         expect(json_response['message_signature']).to be_nil
       end
+
+      # The suspended screen reads them here: the account API answers 401 once suspended.
+      it 'tells, per account, the delinquency ladder for the suspended screen' do
+        account.update!(status: :suspended, billing_overdue_since: Time.zone.parse('2026-11-10 14:00 -03:00'),
+                        billing_invoice_url: 'https://invoice.stripe.com/i/abc')
+
+        get '/api/v1/profile', headers: agent.create_new_auth_token, as: :json
+
+        expect(response.parsed_body['accounts'].first).to include('suspension_on' => '2026-11-20',
+                                                                  'billing_invoice_url' => 'https://invoice.stripe.com/i/abc')
+      end
     end
   end
 

@@ -35,4 +35,14 @@ RSpec.describe Account::StatusSupabaseImport do
     expect(untouched.reload).to be_active
     expect(suspended.reload).to be_suspended
   end
+
+  # Billing wins: an overdue account keeps what the delinquency ladder set.
+  it 'leaves an account on the delinquency ladder alone' do
+    unpaid.update!(status: :ai_disabled, billing_overdue_since: 2.days.ago, billing_hold_status: :ai_disabled)
+
+    rows = described_class.new(csv_path: csv_path, apply: true).perform
+
+    expect(rows.first.error).to eq('inadimplente, mantida pela régua')
+    expect(unpaid.reload).to be_ai_disabled
+  end
 end

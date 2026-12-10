@@ -6,14 +6,16 @@ import { useAlert } from 'dashboard/composables';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import SettingsLayout from '../SettingsLayout.vue';
 import UpgradePanel from './components/UpgradePanel.vue';
+import TokenInvoicesPanel from './components/TokenInvoicesPanel.vue';
 import SubscriptionAPI from 'dashboard/api/subscription';
-import { formatDate, formatMoney, formatPeriod } from './helpers';
+import { formatDate, formatMoney } from './helpers';
 
 const { t } = useI18n();
 
 const loading = ref(true);
 const subscription = ref(null);
 const tokenInvoices = ref([]);
+const tokenPayment = ref({ method: 'none' });
 const pending = ref({ invoices: [], renewals: [], orders: [] });
 const catalog = ref([]);
 
@@ -46,6 +48,7 @@ const fetchSubscription = async () => {
     const { data } = await SubscriptionAPI.show();
     subscription.value = data.subscription;
     tokenInvoices.value = data.token_invoices;
+    tokenPayment.value = data.token_payment;
     pending.value = data.pending;
   } catch {
     useAlert(t('SUBSCRIPTION_SETTINGS.ERRORS.FETCH'));
@@ -53,6 +56,12 @@ const fetchSubscription = async () => {
 };
 
 onMounted(async () => {
+  // Back from the Stripe page that saved the card of the tokens.
+  if (
+    new URLSearchParams(window.location.search).get('token_card') === 'saved'
+  ) {
+    useAlert(t('SUBSCRIPTION_SETTINGS.TOKENS.CARD_SAVED'));
+  }
   await Promise.all([fetchSubscription(), fetchCatalog()]);
   loading.value = false;
 });
@@ -204,55 +213,10 @@ onMounted(async () => {
             </div>
           </section>
 
-          <section
-            class="grid gap-3 p-6 border rounded-xl border-n-weak bg-n-solid-1"
-          >
-            <h3 class="text-base font-medium text-n-slate-12">
-              {{ t('SUBSCRIPTION_SETTINGS.TOKENS.TITLE') }}
-            </h3>
-            <p v-if="!tokenInvoices.length" class="text-sm text-n-slate-11">
-              {{ t('SUBSCRIPTION_SETTINGS.TOKENS.EMPTY') }}
-            </p>
-            <table v-else class="w-full text-sm text-left">
-              <thead class="text-n-slate-11">
-                <tr class="border-b border-n-weak">
-                  <th class="py-2 font-medium">
-                    {{ t('SUBSCRIPTION_SETTINGS.TOKENS.MONTH') }}
-                  </th>
-                  <th class="py-2 font-medium">
-                    {{ t('SUBSCRIPTION_SETTINGS.TOKENS.MESSAGES') }}
-                  </th>
-                  <th class="py-2 font-medium">
-                    {{ t('SUBSCRIPTION_SETTINGS.TOKENS.AMOUNT') }}
-                  </th>
-                  <th class="py-2 font-medium">
-                    {{ t('SUBSCRIPTION_SETTINGS.TOKENS.STATUS') }}
-                  </th>
-                </tr>
-              </thead>
-              <tbody class="text-n-slate-12">
-                <tr
-                  v-for="invoice in tokenInvoices"
-                  :key="`${invoice.period}-${invoice.amount}`"
-                  class="border-b border-n-weak"
-                >
-                  <td class="py-2">{{ formatPeriod(invoice.period) }}</td>
-                  <td class="py-2">
-                    {{ invoice.messages.toLocaleString('pt-BR') }}
-                  </td>
-                  <td class="py-2">{{ formatMoney(invoice.amount) }}</td>
-                  <td class="py-2">
-                    {{
-                      t(
-                        `SUBSCRIPTION_SETTINGS.TOKENS.STATUSES.${invoice.status}`,
-                        invoice.status
-                      )
-                    }}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </section>
+          <TokenInvoicesPanel
+            :invoices="tokenInvoices"
+            :payment="tokenPayment"
+          />
         </div>
 
         <UpgradePanel

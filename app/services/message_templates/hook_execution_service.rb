@@ -2,6 +2,8 @@ class MessageTemplates::HookExecutionService
   pattr_initialize [:message!]
 
   def perform
+    # An account holding messages for the delinquency ladder answers nothing.
+    return if message.account.holding_messages?
     return if conversation.last_incoming_message.blank?
     return if message.auto_reply_email?
 

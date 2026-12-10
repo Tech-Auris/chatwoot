@@ -10,10 +10,15 @@ class Api::V1::Accounts::SubscriptionsController < Api::V1::Accounts::BaseContro
     render json: { error: e.message }, status: :unprocessable_entity
   end
 
+  rescue_from Integrations::Stripe::Client::Error do |e|
+    render json: { error: e.message }, status: :unprocessable_entity
+  end
+
   def show
     render json: {
       subscription: subscription && serialize_subscription,
       token_invoices: token_invoices,
+      token_payment: token_payment,
       pending: { invoices: open_invoices, renewals: pending_renewals, orders: pending_orders }
     }
   end
@@ -34,6 +39,22 @@ class Api::V1::Accounts::SubscriptionsController < Api::V1::Accounts::BaseContro
 
   def order_status
     render json: serialize_order(Current.account.upgrade_orders.find(params[:order_id]))
+  end
+
+  # "Cadastrar/trocar cartão" of the tokens: a Stripe setup session; the
+  # webhook saves the card on the account (Billing::TokenPaymentMethod).
+  def token_card
+    if Current.account.stripe_customer_id.blank?
+      return render json: { error: I18n.t('errors.subscription.no_stripe_customer') },
+                    status: :unprocessable_entity
+    end
+
+    back = "#{ENV.fetch('FRONTEND_URL', '').chomp('/')}/app/accounts/#{Current.account.id}/settings/subscription"
+    session = Integrations::Stripe::Client.new.create_setup_session(
+      customer_id: Current.account.stripe_customer_id, urls: { success: "#{back}?token_card=saved", cancel: back },
+      metadata: { account_id: Current.account.id }
+    )
+    render json: { url: session.url }
   end
 
   private
@@ -83,11 +104,37 @@ class Api::V1::Accounts::SubscriptionsController < Api::V1::Accounts::BaseContro
     @invoices = []
   end
 
+  # How the tokens are paid, and the deadline to register a card when the AI
+  # is on without one.
+  def token_payment
+    method = Billing::TokenPaymentMethod.new(Current.account)
+    { method: Current.account.token_payment_method, card: (method.card_label if Current.account.token_payment_method_card?),
+      missing_ai_off_on: (if Current.account.token_payment_method_none?
+                            Billing::TokenNoticeMessageBuilder.payment_missing_ai_off_on(Current.account)
+                          end) }
+  end
+
+  # The token invoices kept since the AI shutoff (TokenInvoice), with the usage
+  # report, then the older ones read from Stripe.
   def token_invoices
+    recorded = Current.account.token_invoices.order(period: :desc, id: :desc).to_a
+    recorded_ids = recorded.map(&:stripe_invoice_id)
+    recorded.map { |token_invoice| serialize_token_invoice(token_invoice) } +
+      stripe_token_invoices.reject { |invoice| recorded_ids.include?(invoice[:id]) }
+  end
+
+  def serialize_token_invoice(token_invoice)
+    { id: token_invoice.stripe_invoice_id, period: token_invoice.period, messages: token_invoice.items.sum { |item| item['quantity'].to_i },
+      amount: token_invoice.amount, status: token_invoice.status, url: token_invoice.hosted_invoice_url, boleto_url: token_invoice.boleto_url,
+      due_on: token_invoice.due_on, ai_off_on: token_invoice.ai_off_on, items: token_invoice.items,
+      overdue: token_invoice.status_open? && token_invoice.due_on < Time.current.in_time_zone(Billing::DelinquencyLadder::TIME_ZONE).to_date }
+  end
+
+  def stripe_token_invoices
     invoices.select { |invoice| metadata_of(invoice)[Integrations::Stripe::Client::BILLING_SOURCE_METADATA_KEY] == TOKEN_INVOICE_SOURCE }
             .map do |invoice|
       period = metadata_of(invoice)[Integrations::Stripe::Client::BILLING_PERIOD_METADATA_KEY]
-      { period: period.presence || Time.zone.at(invoice.created).strftime('%Y-%m'),
+      { id: invoice.id, period: period.presence || Time.zone.at(invoice.created).strftime('%Y-%m'),
         messages: Array(invoice.lines&.data).sum { |line| line.quantity.to_i },
         amount: invoice.total, status: invoice.status, url: invoice.hosted_invoice_url }
     end

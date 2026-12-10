@@ -153,6 +153,7 @@ Rails.application.routes.draw do
             post :preview
             post :orders, action: :create_order
             get 'orders/:order_id', action: :order_status, as: :order
+            post :token_card
           end
           resources :callbacks, only: [] do
             collection do
@@ -1168,6 +1169,7 @@ Rails.application.routes.draw do
           member do
             post :customer
             post :token_billing
+            post :token_boleto
           end
         end
 

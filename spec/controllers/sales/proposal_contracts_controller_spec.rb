@@ -92,6 +92,22 @@ RSpec.describe 'Public sales proposal – contract step', type: :request do
     expect(response.body).to include('Contrato enviado para assinatura', 'Já assinou? Verificar assinatura', 'Conferir contrato')
   end
 
+  it 'copies the billing contact onto an account the proposal already has' do
+    account = create(:account, billing_contact_email: 'antigo@clinica.com.br')
+    quote.update!(account: account)
+    accept_terms
+    allow(Sales::GenerateContractService).to receive(:new) do |quote:, form:|
+      instance_double(Sales::GenerateContractService, perform: create(:sales_contract, sales_quote: quote, data: form.data))
+    end
+
+    post "/proposals/#{token}/contrato",
+         params: { contract: contract_params.merge(financeiro_nome: 'Roberto Lima', financeiro_whatsapp: '11912345678', financeiro_email: '') }
+
+    expect(account.reload).to have_attributes(billing_contact_name: 'Roberto Lima', billing_contact_phone: '11912345678',
+                                              billing_contact_email: 'antigo@clinica.com.br')
+    expect(quote.contracts.last.data).to include('financeiro_nome' => 'Roberto Lima')
+  end
+
   it 'opens the payment page once signed, with the payment method of the contract and without the terms again' do
     accept_terms
     create(:sales_contract, sales_quote: quote, status: :signed, signed_at: Time.current, payment_method: 'pix')

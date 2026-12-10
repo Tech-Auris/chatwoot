@@ -115,7 +115,7 @@ RSpec.describe 'Super Admin token billing', type: :request do
   end
 
   describe 'POST /super_admin/financial/token_billings' do
-    let(:invoice) { Struct.new(:id, :number, :hosted_invoice_url).new('in_1', 'A-001', 'https://invoice.stripe.com/x') }
+    let(:invoice) { Struct.new(:id, :number, :hosted_invoice_url, :status, :total).new('in_1', 'A-001', 'https://invoice.stripe.com/x', 'open', 10_317) }
     let(:payload) do
       {
         rows: [{ account_id: account.id, account_name: 'Cardionorte', text: 1480, media: 129, audio: 3 }],
@@ -145,7 +145,7 @@ RSpec.describe 'Super Admin token billing', type: :request do
     it 'charges saved cards when the screen asks for it' do
       card = Struct.new(:id, :card).new('pm_1', Struct.new(:brand, :last4).new('visa', '4242'))
       allow(client).to receive(:saved_card).and_return(card)
-      paid = Struct.new(:id, :number, :hosted_invoice_url, :status).new('in_1', 'A-001', 'https://invoice.stripe.com/x', 'paid')
+      paid = Struct.new(:id, :number, :hosted_invoice_url, :status, :total).new('in_1', 'A-001', 'https://invoice.stripe.com/x', 'paid', 10_317)
       expect(client).to receive(:create_invoice).with(hash_including(payment_method_id: 'pm_1')).and_return(paid)
 
       post '/super_admin/financial/token_billings', params: payload.merge(charge_cards: true), as: :json
@@ -163,6 +163,14 @@ RSpec.describe 'Super Admin token billing', type: :request do
       get '/super_admin/financial/token_billings/data'
 
       expect(response.parsed_body['selected_prices']).to include('text' => 'price_text', 'audio' => 'price_audio')
+    end
+
+    it 'tells the screen the due date the invoices get' do
+      travel_to(Time.zone.parse('2026-08-02 12:00 -03:00')) do
+        get '/super_admin/financial/token_billings/data'
+
+        expect(response.parsed_body['due_on']).to eq('2026-08-05')
+      end
     end
   end
 end

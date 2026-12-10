@@ -147,6 +147,9 @@ en:
         name_owner: 'Owner'
         phone_contact: 'Contact phone'
         email_contact: 'Contact email'
+        billing_contact_name: 'Billing contact — name'
+        billing_contact_phone: 'Billing contact — WhatsApp'
+        billing_contact_email: 'Billing contact — e-mail'
         guid: 'Integration GUID'
   internal_chat:
     default_category_name: 'Channels'
@@ -177,6 +180,8 @@ en:
   errors:
     agents:
       password_not_editable: This user's password can't be changed here
+    subscription:
+      no_stripe_customer: This account is not ready for card payments yet. Please talk to Auris support.
     access_profiles:
       own_profile: You can't change your own access profile
       not_assignable: This access profile can't be given to this member
@@ -902,6 +907,75 @@ en:
         fourth: "fourth"
         fifth: "fifth"
         last: "last"
+  # Overdue notices of the delinquency ladder (Billing::OverdueNoticeMessageBuilder),
+  # by WhatsApp and e-mail. %{b} / %{b_end} wrap the bold parts.
+  billing_overdue_notice:
+    subject:
+      failed: "Payment declined: the AI of %{clinic} was turned off"
+      reminder: "Payment pending: %{days} days until the suspension"
+      last_day: "Payment pending: access will be suspended tomorrow"
+      suspended: "Access suspended due to pending payment"
+      paid: "Payment received: everything is back to normal"
+    greeting: "Hi, %{name}!"
+    greeting_plain: "Hi!"
+    from: "This is the Auris billing team."
+    email_greeting: "Hi, %{name},"
+    email_greeting_plain: "Hi,"
+    status_failed: "The subscription payment of %{b}%{clinic}%{b_end} was declined today (%{failed_on}). That is why the %{b}AI was turned off%{b_end} and patients are not getting automatic replies. Ask the front desk to follow the chat manually."
+    status_overdue: "The subscription payment of %{b}%{clinic}%{b_end} was declined on %{failed_on}. That is why the %{b}AI is off%{b_end} and patients are not getting automatic replies. Ask the front desk to follow the chat manually."
+    status_suspended: "The subscription payment of %{b}%{clinic}%{b_end} was declined on %{failed_on} and, as it was not settled within %{days_total} days, %{b}access to the platform was suspended%{b_end} today (%{suspension_on}). The %{b}AI is still off%{b_end} and patients are not getting automatic replies: ask the front desk to follow up with patients manually until the payment is settled."
+    deadline_days: "%{b}%{days} days%{b_end} left until access is suspended (%{suspension_on})."
+    deadline_tomorrow: "Access to the platform will be %{b}suspended tomorrow%{b_end} (%{suspension_on})."
+    pay_link: "To settle the payment: %{url}"
+    pay_button: Settle payment
+    automatic: "As soon as the payment is approved, the AI and the access come back automatically."
+    status_paid: "We received the subscription payment of %{b}%{clinic}%{b_end} on %{paid_on}."
+    paid_back: "The %{b}AI is answering patients again%{b_end} and access to the platform is normal. There is nothing else to do."
+    thanks: "Thank you!"
+  billing_token_notice:
+    subject:
+      token_issued: "AI token invoice for %{month}: %{amount}"
+      token_overdue: "AI token payment pending: the AI will be turned off on %{ai_off_on}"
+      token_ai_disabled: "The AI of %{clinic} was turned off: AI token invoice unpaid"
+      token_paid: "AI token payment received"
+      token_payment_missing: "Register the payment method for the AI tokens by %{register_until}"
+      token_payment_missing_ai_disabled: "The AI of %{clinic} was turned off: no payment method for the tokens"
+    greeting: "Hi, %{name}!"
+    greeting_plain: "Hi!"
+    from: "This is the Auris billing team."
+    email_greeting: "Hi, %{name},"
+    email_greeting_plain: "Hi,"
+    issued: "The AI token invoice of %{b}%{clinic}%{b_end} for %{month} closed at %{b}%{amount}%{b_end}. Usage: %{report}."
+    issued_card: "It will be %{b}charged automatically on the saved card on %{due_on}%{b_end}."
+    issued_boleto: "It is due on %{b}%{due_on}%{b_end}. The boleto is in the link below."
+    issued_none: "It is due on %{b}%{due_on}%{b_end}. You can pay through the link below."
+    report_place: "The usage report is also in Settings → My subscription."
+    overdue: "We did not find the payment of the AI token invoice of %{b}%{clinic}%{b_end} (%{month}, %{amount}, due on %{due_on})."
+    overdue_deadline: "For the AI to keep answering your patients, pay by %{b}%{pay_until}%{b_end}. Without the payment, the AI will be turned off on %{b}%{ai_off_on}%{b_end}. The platform keeps working normally."
+    ai_disabled: "The AI token invoice of %{b}%{clinic}%{b_end} (%{month}, %{amount}) was not paid, so the %{b}AI was turned off%{b_end} today (%{today}). The platform keeps working normally: ask the front desk to follow the chat manually."
+    automatic: "As soon as the payment arrives, the AI comes back on its own."
+    paid: "We received the payment of the AI token invoice of %{b}%{clinic}%{b_end} (%{month}, %{amount}) on %{today}."
+    paid_ai_back: "The %{b}AI is answering patients again%{b_end}. There is nothing else to do."
+    thanks: "Thank you!"
+    payment_missing: "For the AI of %{b}%{clinic}%{b_end} to stay on, a payment method for the AI tokens (credit card) must be registered."
+    payment_missing_deadline: "Register it by %{b}%{register_until}%{b_end} in Settings → My subscription. Without it, the AI will be turned off on %{b}%{payment_missing_ai_off_on}%{b_end}."
+    payment_missing_ai_disabled: "As no payment method for the AI tokens was registered, the %{b}AI of %{clinic} was turned off%{b_end} today (%{today}). The platform keeps working normally."
+    payment_missing_back: "Register the card in Settings → My subscription and the AI comes back at once."
+    pay_link: "To pay: %{url}"
+    register_link: "To register: %{url}"
+    pay_button: Pay now
+    register_button: Register card
+    card_label: "%{brand} ending in %{last4}"
+    categories:
+      text:
+        one: "%{quantity} text message"
+        other: "%{quantity} text messages"
+      media:
+        one: "%{quantity} media and transcription"
+        other: "%{quantity} media and transcriptions"
+      audio:
+        one: "%{quantity} audio"
+        other: "%{quantity} audios"
   mailer:
     billing:
       price_adjustment:

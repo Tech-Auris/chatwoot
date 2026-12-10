@@ -38,10 +38,19 @@ sales_reservation_reminder_job:
   queue: low
 
 # every day at 10:00 UTC (07:00 São Paulo)
-# suspends the accounts whose recurring-card charge is 30 days overdue
-sales_overdue_suspension_job:
+# delinquency ladder: suspends the accounts whose Stripe charge is 10 days
+# unpaid and clears the messages kept after 30 days of suspension
+billing_delinquency_ladder_job:
   cron: '0 10 * * *'
-  class: 'Sales::OverdueSuspensionJob'
+  class: 'Billing::DelinquencyLadderJob'
+  queue: low
+
+# every day at 10:00 UTC (07:00 São Paulo)
+# postpaid tokens: charges the card on the due date, warns the day after,
+# turns the AI off on day 11, and checks the token payment method
+billing_token_ladder_job:
+  cron: '0 10 * * *'
+  class: 'Billing::TokenLadderJob'
   queue: low
 
 # every day at 10:00 UTC (07:00 São Paulo)

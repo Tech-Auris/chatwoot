@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_09_140000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_10_100000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -58,6 +58,15 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_140000) do
     t.datetime "updated_at", null: false
     t.index ["account_id", "auris_config_id"], name: "index_account_auris_configs_on_account_id_and_auris_config_id", unique: true
     t.index ["auris_config_id"], name: "index_account_auris_configs_on_auris_config_id"
+  end
+
+  create_table "account_billing_events", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "sales_quote_id"
+    t.string "event", null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.index ["account_id", "created_at"], name: "index_account_billing_events_on_account_id_and_created_at"
   end
 
   create_table "account_health_scores", force: :cascade do |t|
@@ -218,6 +227,19 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_140000) do
     t.bigint "feature_flags_ext_1", default: 0, null: false
     t.boolean "reopen_hands_to_ai", default: false, null: false
     t.string "guid"
+    t.datetime "billing_overdue_since"
+    t.string "billing_invoice_url"
+    t.integer "status_before_billing"
+    t.integer "billing_hold_status"
+    t.datetime "billing_suspended_at"
+    t.string "billing_contact_name"
+    t.string "billing_contact_phone"
+    t.string "billing_contact_email"
+    t.integer "token_payment_method", default: 0, null: false
+    t.string "token_payment_method_id"
+    t.datetime "token_payment_missing_since"
+    t.string "billing_ai_hold_reasons", default: [], null: false, array: true
+    t.index ["billing_overdue_since"], name: "index_accounts_on_billing_overdue_since", where: "(billing_overdue_since IS NOT NULL)"
     t.index ["erp_source_id"], name: "index_accounts_on_erp_source_id"
     t.index ["guid"], name: "index_accounts_on_guid", unique: true
     t.index ["status"], name: "index_accounts_on_status"
@@ -2449,7 +2471,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_140000) do
     t.string "client_ip"
     t.string "client_user_agent"
     t.datetime "card_recurring_enabled_at"
-    t.datetime "payment_overdue_since"
     t.index ["account_id"], name: "index_sales_quotes_on_account_id"
     t.index ["clickup_task_id"], name: "index_sales_quotes_on_clickup_task_id"
     t.index ["inter_txid"], name: "index_sales_quotes_on_inter_txid", unique: true, where: "(inter_txid IS NOT NULL)"
@@ -2751,6 +2772,30 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_140000) do
     t.index ["user_id"], name: "index_tickets_on_user_id"
   end
 
+  create_table "token_invoices", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "stripe_invoice_id", null: false
+    t.string "period", null: false
+    t.integer "amount", default: 0, null: false
+    t.jsonb "items", default: [], null: false
+    t.date "due_on", null: false
+    t.integer "status", default: 0, null: false
+    t.string "hosted_invoice_url"
+    t.string "asaas_payment_id"
+    t.string "boleto_url"
+    t.datetime "charge_attempted_at"
+    t.datetime "issued_notice_at"
+    t.datetime "overdue_notice_at"
+    t.datetime "ai_off_at"
+    t.datetime "paid_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_token_invoices_on_account_id"
+    t.index ["asaas_payment_id"], name: "index_token_invoices_on_asaas_payment_id", where: "(asaas_payment_id IS NOT NULL)"
+    t.index ["status"], name: "index_token_invoices_on_status"
+    t.index ["stripe_invoice_id"], name: "index_token_invoices_on_stripe_invoice_id", unique: true
+  end
+
   create_table "tracked_link_clicks", force: :cascade do |t|
     t.bigint "tracked_link_id", null: false
     t.bigint "account_id", null: false
@@ -2976,6 +3021,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_140000) do
   add_foreign_key "access_profiles", "accounts"
   add_foreign_key "account_auris_configs", "accounts"
   add_foreign_key "account_auris_configs", "auris_configs"
+  add_foreign_key "account_billing_events", "accounts"
   add_foreign_key "account_health_scores", "accounts", on_delete: :cascade
   add_foreign_key "account_integrations", "accounts"
   add_foreign_key "account_integrations", "erp_sources"
@@ -3107,6 +3153,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_09_140000) do
   add_foreign_key "tickets", "conversations", on_delete: :cascade
   add_foreign_key "tickets", "users", column: "approved_by_id", on_delete: :nullify
   add_foreign_key "tickets", "users", on_delete: :nullify
+  add_foreign_key "token_invoices", "accounts"
   add_foreign_key "upgrade_orders", "accounts"
   add_foreign_key "upgrade_orders", "users", on_delete: :nullify
   add_foreign_key "user_sessions", "users"

@@ -26,8 +26,10 @@ const file = ref(null);
 const preview = ref(null);
 const description = ref('');
 const period = ref('');
-const daysUntilDue = ref(7);
-const chargeCards = ref(true);
+// Worked out by the server (day 5, or 4 days after a late issue).
+const dueOn = ref('');
+// Off: the saved card is charged on the due date by the daily job.
+const chargeCards = ref(false);
 const loading = ref(false);
 const issuing = ref(false);
 const error = ref(null);
@@ -86,6 +88,7 @@ const fetchData = async () => {
     if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
 
     prices.value = body.prices || [];
+    dueOn.value = body.due_on || '';
     // Last month's choice comes back filled in, so nobody re-picks it monthly.
     // What the team chose last month wins; otherwise the catalog is matched by
     // product name so the screen opens ready to import.
@@ -176,7 +179,6 @@ const submitIssue = async () => {
         prices: selectedPrices.value,
         description: description.value,
         period: period.value,
-        days_until_due: daysUntilDue.value,
         charge_cards: chargeCards.value,
       }),
     });
@@ -208,12 +210,16 @@ const STATUS_CLASSES = {
   failed: 'bg-red-50 text-red-700',
 };
 
-// What the customer goes through: the saved card is charged at once, anyone
-// without one gets the invoice by e-mail.
+// What the customer goes through: the saved card is charged (at once or on the
+// due date), anyone without one pays through the link (or the boleto).
 const collectionLabel = line =>
-  chargeCards.value && line.card
-    ? `Cartão ${line.card.brand} •••• ${line.card.last4}`
-    : 'Link por e-mail';
+  line.card ? `Cartão ${line.card.brand} •••• ${line.card.last4}` : 'Link';
+
+const dueOnLabel = computed(() => {
+  if (!dueOn.value) return '—';
+  const [year, month, day] = dueOn.value.split('-');
+  return `${day}/${month}/${year}`;
+});
 </script>
 
 <template>
@@ -417,20 +423,16 @@ const collectionLabel = line =>
               class="mt-1 w-full border border-slate-200 rounded px-2 py-1.5 text-sm"
             />
           </label>
-          <label class="block text-xs text-slate-500">
-            Vencimento (dias)
-            <input
-              v-model.number="daysUntilDue"
-              type="number"
-              min="1"
-              class="mt-1 w-full border border-slate-200 rounded px-2 py-1.5 text-sm"
-            />
-          </label>
+          <div class="block text-xs text-slate-500">
+            Vencimento
+            <p class="mt-1 py-1.5 text-sm text-slate-900">{{ dueOnLabel }}</p>
+            <p>Cartão cobrado nesse dia; IA desligada 6 dias depois.</p>
+          </div>
         </div>
 
         <label class="flex items-center gap-2 mt-4 text-sm text-slate-700">
           <input v-model="chargeCards" type="checkbox" />
-          Cobrar na hora no cartão salvo de quem tiver um
+          Cobrar na hora no cartão salvo (em vez de no vencimento)
         </label>
 
         <div class="flex items-center gap-3 mt-5">

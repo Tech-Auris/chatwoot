@@ -1065,5 +1065,29 @@
       "TITLE": "O simulador só está disponível em modo de teste",
       "MESSAGE": "Volte esta conta para o ambiente de teste para usar o simulador."
     }
+  },
+  "BILLING_OVERDUE": {
+    "PAY_BUTTON": "Regularizar pagamento",
+    "TOKENS": {
+      "PENDING": "Pagamento dos tokens da IA pendente ({amount}, venceu em {dueOn}). Pague até {payUntil} para a IA não ser desligada.",
+      "PENDING_SHARE": "Pagamento dos tokens da IA pendente. Avise o responsável: a IA será desligada em {aiOffOn}.",
+      "AI_OFF": "A IA está desligada porque a fatura de tokens da IA não foi paga. Acompanhe o chat manualmente. Ela volta sozinha assim que o pagamento entrar.",
+      "PAYMENT_MISSING": "Cadastre a forma de pagamento dos tokens até {date} para a IA continuar ligada.",
+      "PAYMENT_MISSING_AI_OFF": "A IA está desligada porque a forma de pagamento dos tokens da IA não foi cadastrada. Ela volta assim que o cartão for cadastrado.",
+      "PAY": "Pagar agora",
+      "REGISTER_CARD": "Cadastrar cartão",
+      "SHARE": "Compartilhar no WhatsApp",
+      "SHARE_TEXT": "A fatura de tokens da IA da {clinic} ({amount}) está pendente. Sem o pagamento, a IA será desligada em {aiOffOn}. Pague aqui: {url}",
+      "SHARE_TEXT_CARD": "A IA da {clinic} precisa de uma forma de pagamento dos tokens. Cadastre o cartão em Configurações → Minha assinatura para a IA não ser desligada."
+    },
+    "BANNER": {
+      "TITLE": "O pagamento da assinatura não foi aprovado.",
+      "SUSPENSION_IN_DAYS": "A IA está desligada e o acesso será suspenso em {days} dias ({date}). Acompanhe as conversas manualmente até regularizar.",
+      "SUSPENSION_TOMORROW": "A IA está desligada e o acesso será suspenso amanhã ({date}). Acompanhe as conversas manualmente até regularizar."
+    },
+    "SUSPENDED": {
+      "TITLE": "Conta suspensa por pagamento pendente",
+      "MESSAGE": "O pagamento da assinatura não foi aprovado e não foi regularizado no prazo, por isso o acesso à plataforma e a IA estão suspensos. Assim que o pagamento for aprovado, tudo volta automaticamente."
+    }
   }
 }

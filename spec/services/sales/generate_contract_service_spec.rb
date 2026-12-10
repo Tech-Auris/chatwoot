@@ -66,6 +66,15 @@ RSpec.describe Sales::GenerateContractService do
     expect(quote.contracts.count).to eq(1)
   end
 
+  it 'keeps the contract already out when only the billing contact changes, storing the new contact' do
+    first = perform
+    form.financeiro_email = 'financeiro@clinica.com.br'
+
+    expect(perform).to eq(first)
+    expect(client).to have_received(:create_document).once
+    expect(first.reload.data).to include('financeiro_email' => 'financeiro@clinica.com.br')
+  end
+
   it 'sends a new contract with the same data when asked to replace it' do
     first = perform
     allow(client).to receive(:create_document).and_return(document.merge('id' => 'doc-2'))

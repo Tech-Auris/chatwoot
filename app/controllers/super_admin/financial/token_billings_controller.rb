@@ -30,7 +30,9 @@ class SuperAdmin::Financial::TokenBillingsController < SuperAdmin::ApplicationCo
   def index; end
 
   def data
-    render json: { prices: catalog_prices, selected_prices: saved_prices }
+    # The due date the invoices issued now get (TokenInvoice.due_on_for).
+    render json: { prices: catalog_prices, selected_prices: saved_prices,
+                   due_on: TokenInvoice.due_on_for(Time.current.in_time_zone(Billing::DelinquencyLadder::TIME_ZONE).to_date) }
   end
 
   # Reads the spreadsheet and prices it. Nothing is sent to Stripe here.
@@ -44,7 +46,6 @@ class SuperAdmin::Financial::TokenBillingsController < SuperAdmin::ApplicationCo
     results = service.perform(
       billing_rows,
       description: params[:description],
-      days_until_due: params[:days_until_due],
       charge_cards: ActiveModel::Type::Boolean.new.cast(params[:charge_cards]) || false
     )
 

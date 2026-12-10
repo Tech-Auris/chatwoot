@@ -31,8 +31,18 @@ class Sales::ConvertQuoteService
   def after_conversion(account)
     quote.events.create!(event: 'converted', metadata: { account_id: account.id })
     AccountSubscription.from_quote!(quote)
+    adopt_token_payment_method(account)
     Sales::AccountCreatedWebhookJob.perform_later(quote.id)
     Sales::MetaPurchaseJob.perform_later(quote.id, Time.current.to_i)
+  end
+
+  # The token card (or the waiver, a boleto) the proposal settled becomes the
+  # account's. Stripe failing here must not undo the sale: the backfill rake
+  # (billing:backfill_token_payment_methods) catches it up.
+  def adopt_token_payment_method(account)
+    Billing::TokenPaymentMethod.new(account).adopt_from_quote!(quote)
+  rescue Integrations::Stripe::Client::Error => e
+    Rails.logger.warn("[convert quote] token payment method of quote #{quote.id} not adopted: #{e.message}")
   end
 
   attr_reader :quote
@@ -57,11 +67,16 @@ class Sales::ConvertQuoteService
     account.update!(locale: ACCOUNT_LOCALE, reporting_timezone: REPORTING_TIMEZONE, funnel_enabled: true,
                     custom_attributes: account.custom_attributes.except('onboarding_step'),
                     name_owner: quote.prospect_name.presence || customer.name, phone_contact: quote.prospect_phone,
-                    email_contact: quote.prospect_email, ai_config: {})
+                    email_contact: quote.prospect_email, ai_config: {}, **billing_contact)
     account.update!(stripe_customer_id: quote.stripe_customer_id) if quote.stripe_customer_id.present?
     account.account_users.find_by!(user: customer).update!(role: :manager)
     add_auris_admin(account)
     account
+  end
+
+  # The billing contact the customer confirmed on the contract, if any.
+  def billing_contact
+    Sales::ContractForm.billing_contact(quote.contracts.order(:created_at).last&.data)
   end
 
   def add_auris_admin(account)

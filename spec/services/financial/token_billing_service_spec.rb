@@ -163,14 +163,18 @@ RSpec.describe Financial::TokenBillingService do
   end
 
   describe '#perform' do
-    let(:invoice) { Struct.new(:id, :number, :hosted_invoice_url).new('in_1', 'A-001', 'https://invoice.stripe.com/x') }
+    let(:invoice_struct) { Struct.new(:id, :number, :hosted_invoice_url, :status, :total) }
+    let(:invoice) { invoice_struct.new('in_1', 'A-001', 'https://invoice.stripe.com/x', 'open', 10_317) }
+
+    # Issued on day 1, due on day 5 (Brazil time).
+    around { |example| travel_to(Time.zone.parse('2026-08-01 12:00 -03:00')) { example.run } }
 
     it 'issues one invoice per customer with a line per category' do
       expect(client).to receive(:create_invoice).with(
         customer_id: 'cus_1',
         items: [{ price_id: 'price_text', quantity: 1480 }, { price_id: 'price_media', quantity: 129 },
                 { price_id: 'price_audio', quantity: 3 }],
-        days_until_due: 7,
+        days_until_due: 4,
         description: 'Cobrança Tokens - Julho/2026',
         metadata: { 'aurischat_billing_source' => 'token_batch', 'aurischat_billing_period' => '2026-07' },
         payment_method_id: nil,
@@ -185,9 +189,73 @@ RSpec.describe Financial::TokenBillingService do
       expect(results.first).to include(status: 'issued', invoice_number: 'A-001', total_amount: 10_317)
     end
 
+    it 'keeps the invoice with its usage report and announces it to the customer' do
+      allow(client).to receive(:create_invoice).and_return(invoice)
+
+      expect { service.perform([{ account_id: account.id, text: 1480, media: 129, audio: 3 }]) }
+        .to have_enqueued_job(Billing::TokenNoticeJob).with(account.id, 'token_issued', anything, anything)
+
+      token_invoice = account.token_invoices.last
+      expect(token_invoice).to have_attributes(stripe_invoice_id: 'in_1', period: '2026-07', amount: 10_317,
+                                               due_on: Date.new(2026, 8, 5), status: 'open')
+      expect(token_invoice.items).to eq([{ 'category' => 'text', 'quantity' => 1480, 'amount' => 8880 },
+                                         { 'category' => 'media', 'quantity' => 129, 'amount' => 1290 },
+                                         { 'category' => 'audio', 'quantity' => 3, 'amount' => 147 }])
+      expect(account.billing_events.pluck(:event)).to eq(['token_invoice_issued'])
+    end
+
+    it 'is due 4 days after an issue past day 4' do
+      travel_back
+      travel_to(Time.zone.parse('2026-08-06 12:00 -03:00'))
+      expect(client).to receive(:create_invoice).with(hash_including(days_until_due: 4)).and_return(invoice)
+
+      service.perform([{ account_id: account.id, text: 10, media: 0, audio: 0 }])
+
+      expect(account.token_invoices.last.due_on).to eq(Date.new(2026, 8, 10))
+    end
+
+    it 'does not mail Stripe\'s invoice to a customer charged on the card on the due date' do
+      account.update!(token_payment_method: :card, token_payment_method_id: 'pm_1')
+      expect(client).to receive(:create_invoice).with(hash_including(send_email: false)).and_return(invoice)
+
+      service.perform([{ account_id: account.id, text: 10, media: 0, audio: 0 }])
+    end
+
+    context 'when the account pays by boleto' do
+      let(:asaas) { instance_double(Integrations::Asaas::Client) }
+
+      before do
+        account.update!(token_payment_method: :boleto)
+        create(:sales_quote, account: account, asaas_customer_id: 'cus_asaas')
+        allow(Integrations::Asaas::Client).to receive(:new).and_return(asaas)
+        allow(client).to receive(:create_invoice).and_return(invoice)
+      end
+
+      it 'opens the boleto in Asaas tied to the Stripe invoice' do
+        expect(asaas).to receive(:create_payment).with(
+          customer_id: 'cus_asaas', billing_type: 'BOLETO', value_cents: 10_317, due_date: Date.new(2026, 8, 5),
+          description: 'Tokens da IA Auris · 2026-07', external_reference: 'in_1'
+        ).and_return('id' => 'pay_1', 'bankSlipUrl' => 'https://asaas.com/b/pay_1')
+
+        result = service.perform([{ account_id: account.id, text: 1480, media: 129, audio: 3 }]).first
+
+        expect(account.token_invoices.last).to have_attributes(asaas_payment_id: 'pay_1', boleto_url: 'https://asaas.com/b/pay_1')
+        expect(result[:boleto_url]).to eq('https://asaas.com/b/pay_1')
+      end
+
+      it 'keeps the invoice when the boleto cannot be opened' do
+        allow(asaas).to receive(:create_payment).and_raise(Integrations::Asaas::Client::Error, 'Asaas fora do ar')
+
+        result = service.perform([{ account_id: account.id, text: 10, media: 0, audio: 0 }]).first
+
+        expect(result[:status]).to eq('issued')
+        expect(account.billing_events.pluck(:event)).to include('token_boleto_failed')
+      end
+    end
+
     context 'when the customer has a saved card' do
       let(:row) { { account_id: account.id, text: 10, media: 0, audio: 0 } }
-      let(:paid) { Struct.new(:id, :number, :hosted_invoice_url, :status).new('in_1', 'A-001', 'https://invoice.stripe.com/x', 'paid') }
+      let(:paid) { invoice_struct.new('in_1', 'A-001', 'https://invoice.stripe.com/x', 'paid', 60) }
 
       before do
         card = Struct.new(:id, :card).new('pm_1', Struct.new(:brand, :last4).new('visa', '4242'))

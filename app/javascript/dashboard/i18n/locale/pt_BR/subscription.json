@@ -36,7 +36,7 @@
       "PAY": "Pagar"
     },
     "TOKENS": {
-      "TITLE": "Consumo de tokens da IA",
+      "TITLE": "Tokens da IA",
       "MONTH": "Mês",
       "MESSAGES": "Mensagens",
       "AMOUNT": "Valor",
@@ -48,7 +48,33 @@
         "draft": "rascunho",
         "void": "cancelada",
         "uncollectible": "não cobrável"
-      }
+      },
+      "INVOICE": "Fatura de {month}",
+      "DUE_ON": "Vencimento",
+      "OVERDUE": "em atraso",
+      "AI_OFF_ON": "Desligamento da IA",
+      "PAYMENT_METHOD": "Forma de pagamento",
+      "METHODS": {
+        "card": "Cartão {card}",
+        "card_unknown": "Cartão cadastrado",
+        "boleto": "Boleto",
+        "none": "Não cadastrada"
+      },
+      "CATEGORY": "Categoria",
+      "QUANTITY": "Qtd.",
+      "CATEGORIES": {
+        "text": "Mensagens de texto",
+        "media": "Mídia e transcrição",
+        "audio": "Áudios"
+      },
+      "PAY": "Pagar agora",
+      "PAY_BOLETO": "Abrir boleto",
+      "VIEW": "Ver fatura",
+      "REGISTER_CARD": "Cadastrar cartão",
+      "CHANGE_CARD": "Trocar cartão",
+      "CARD_SAVED": "Cartão cadastrado. Pode levar alguns segundos para aparecer aqui.",
+      "MISSING": "Cadastre um cartão até {date} para a IA continuar ligada.",
+      "HISTORY": "Faturas anteriores"
     },
     "UPGRADE": {
       "TITLE": "Contratar adicionais",

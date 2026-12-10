@@ -1,5 +1,5 @@
 # E-mails about the customer's Auris subscription, sent to the people who answer
-# for the account (Billing::Recipients).
+# for the account (Billing::Recipients, Billing::NoticeRecipients).
 class BillingMailer < ApplicationMailer
   include FrontendUrlsHelper
 
@@ -12,9 +12,22 @@ class BillingMailer < ApplicationMailer
     send_mail_with_liquid(to: recipients, subject: I18n.t('mailer.billing.price_adjustment.subject'))
   end
 
+  # One overdue notice of the delinquency ladder (Billing::OverdueNoticeService)
+  # or of the postpaid tokens (Billing::TokenNoticeService, the `token_*`
+  # kinds) to one recipient, greeted by name.
+  def overdue_notice(kind, email, name, token_invoice_id = nil)
+    return unless smtp_config_set_or_development?
+
+    @notice = notice_builder(kind, token_invoice_id)
+    @notice_name = name
+    send_mail_with_liquid(to: email, subject: @notice.subject)
+  end
+
   private
 
   def liquid_locals
+    return super.merge(overdue_notice_locals) if @notice
+
     super.merge(
       month: month_label(@item.first_invoice_on || @item.price_adjustment.effective_on),
       old_amount: money(@item.old_total),
@@ -23,6 +36,20 @@ class BillingMailer < ApplicationMailer
       # Settings → Minha assinatura.
       subscription_url: frontend_url("accounts/#{@item.account_id}/settings/subscription")
     )
+  end
+
+  def overdue_notice_locals
+    {
+      paragraphs: @notice.email_paragraphs(@notice_name),
+      invoice_url: (@notice.invoice_url if @notice.paid_link?),
+      pay_button: @notice.pay_button
+    }
+  end
+
+  def notice_builder(kind, token_invoice_id)
+    return Billing::OverdueNoticeMessageBuilder.new(account: Current.account, kind: kind) unless kind.start_with?('token_')
+
+    Billing::TokenNoticeMessageBuilder.new(account: Current.account, kind: kind, token_invoice: TokenInvoice.find_by(id: token_invoice_id))
   end
 
   def month_label(date)

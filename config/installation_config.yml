@@ -700,6 +700,24 @@
   value: '385'
   type: inbox_select
   locked: false
+- name: BILLING_WHATSAPP_ACCOUNT_ID
+  display_title: 'Conta do WhatsApp de cobrança'
+  description: 'Conta cuja caixa envia os avisos de cobrança aos clientes (pagamento recusado, lembretes, suspensão e pagamento recebido). Sem valor, os avisos por WhatsApp não saem (o e-mail sai).'
+  value: ''
+  type: account_select
+  locked: false
+- name: BILLING_WHATSAPP_INBOX_ID
+  display_title: 'Caixa do WhatsApp de cobrança'
+  description: 'Caixa da conta acima por onde os avisos de cobrança saem — o número de financeiro da Auris, nunca o comercial.'
+  value: ''
+  type: inbox_select
+  locked: false
+- name: TOKEN_PAYMENT_METHOD_REQUIRED
+  display_title: 'Exigir forma de pagamento dos tokens'
+  description: 'Ligado, conta com a IA ligada e cobrança de tokens ativa, sem cartão cadastrado nem boleto liberado, recebe aviso e tem 5 dias para cadastrar; depois a IA é desligada. Antes de ligar, confira a lista em Financeiro → Vínculos (filtro "IA ligada sem forma de pagamento").'
+  value: false
+  type: boolean
+  locked: false
 - name: FOLLOW_UP_END_WAIT_MINUTES
   display_title: 'Tempo de espera após o último FUP (minutos)'
   description: 'Padrão das contas que não definem o seu: sem resposta nesse tempo depois do último follow-up, a conversa vai para Perdido.'
