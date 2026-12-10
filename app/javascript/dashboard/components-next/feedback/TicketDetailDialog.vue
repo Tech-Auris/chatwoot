@@ -8,11 +8,15 @@ import { useAlert } from 'dashboard/composables';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import { clickupTaskUrl } from './clickupTaskUrl';
+import { ticketStatusBadgeClass, ticketStatusLabel } from './ticketStatus';
+import { useTicketApproval } from './useTicketApproval';
 
 // Ticket detail modal used by Meus Tickets. Shows the readonly ticket
 // captured at open time (id, status, agent, problem, expected behavior,
 // resposta from ops) plus a compact "Incluir mais contexto" section
-// that posts a comment on the ClickUp task via AddCommentJob.
+// that posts a comment on the ClickUp task via AddCommentJob. While a
+// ticket waits for the manager approval, an approver edits its texts and
+// approves or rejects it here.
 
 const { t } = useI18n();
 const store = useStore();
@@ -21,10 +25,14 @@ const router = useRouter();
 const accountId = useMapGetter('getCurrentAccountId');
 const currentRole = useMapGetter('getCurrentRole');
 const uiFlags = useMapGetter('tickets/getUIFlags');
+const { approvalRequired, canApprove } = useTicketApproval();
 
 const ticket = ref(null);
 const dialogRef = ref(null);
 const comment = ref('');
+const draftProblem = ref('');
+const draftExpected = ref('');
+const rejectionReason = ref('');
 const EMPTY_CELL = '—';
 
 // Prefix the ticket id on the dialog title so the operator can mention
@@ -37,8 +45,19 @@ const dialogTitle = computed(() => {
     : base;
 });
 
+const isPendingApproval = computed(
+  () => ticket.value?.approval_status === 'pending'
+);
+const isRejected = computed(() => ticket.value?.approval_status === 'rejected');
+// The approver reviews the ticket: texts become editable, with the
+// Recusar / Salvar edição / Aprovar buttons.
+const isReviewing = computed(() => isPendingApproval.value && canApprove.value);
+// "Sending to our team" only makes sense for a ticket that may be sent.
 const isSyncPending = computed(
-  () => ticket.value?.sync_status === 'pending_sync'
+  () =>
+    ticket.value?.sync_status === 'pending_sync' &&
+    !isPendingApproval.value &&
+    !isRejected.value
 );
 const isSyncFailed = computed(
   () => ticket.value?.sync_status === 'sync_failed'
@@ -66,6 +85,7 @@ const canComment = computed(() => {
   const roleAllowed = ['agent', 'manager', 'administrator'].includes(role);
   return (
     roleAllowed &&
+    (!approvalRequired.value || canApprove.value) &&
     ticket.value?.sync_status === 'synced' &&
     !!ticket.value?.clickup_task_id &&
     !isFinished.value
@@ -95,26 +115,79 @@ const formatUpdateTimestamp = value => {
     : timestampFormatter.format(date);
 };
 
-// Same palette as the Meus Tickets grid — keeps the visual language of
-// status consistent between the list and the detail modal.
-const statusBadgeClass = statusName => {
-  const slug = (statusName || '').toLowerCase();
-  if (slug === 'encerrado') return 'bg-n-teal-3 text-n-teal-11';
-  if (['em análise', 'em analise'].includes(slug))
-    return 'bg-n-blue-3 text-n-blue-11';
-  return 'bg-n-slate-3 text-n-slate-11';
+// "Aprovado por Carla em 09/12/2026 10:12" / "Recusado por Carla em …".
+const decisionText = computed(() => {
+  const status = ticket.value?.approval_status;
+  if (!['approved', 'rejected'].includes(status)) return '';
+  const params = {
+    name: ticket.value.approved_by?.name || EMPTY_CELL,
+    date: formatUpdateTimestamp(ticket.value.approval_decided_at),
+  };
+  return status === 'approved'
+    ? t('MEUS_TICKETS.APPROVAL.APPROVED_BY', params)
+    : t('MEUS_TICKETS.APPROVAL.REJECTED_BY', params);
+});
+
+const hasOriginalText = computed(
+  () => !!(ticket.value?.original_problem || ticket.value?.original_expected)
+);
+
+const resetDrafts = () => {
+  comment.value = '';
+  draftProblem.value = ticket.value?.relatar_problema || '';
+  draftExpected.value = ticket.value?.comportamento_esperado || '';
+  rejectionReason.value = '';
 };
 
 const openWith = fresh => {
   ticket.value = fresh;
-  comment.value = '';
+  resetDrafts();
   dialogRef.value?.open();
 };
 
 const handleClose = () => {
   ticket.value = null;
-  comment.value = '';
+  resetDrafts();
 };
+
+const textsPayload = () => ({
+  relatarProblema: draftProblem.value.trim(),
+  comportamentoEsperado: draftExpected.value.trim(),
+});
+
+const canSaveTexts = computed(
+  () => !!draftProblem.value.trim() && !!draftExpected.value.trim()
+);
+
+const decide = async (action, payload, successMessage) => {
+  try {
+    const updated = await store.dispatch('tickets/decide', {
+      id: ticket.value.id,
+      action,
+      payload,
+    });
+    useAlert(successMessage);
+    if (action === 'update') {
+      ticket.value = updated;
+      resetDrafts();
+    } else {
+      dialogRef.value?.close();
+    }
+  } catch (error) {
+    useAlert(error?.message || t('MEUS_TICKETS.APPROVAL.ERROR'));
+  }
+};
+
+const saveTexts = () =>
+  decide('update', textsPayload(), t('MEUS_TICKETS.APPROVAL.SAVED'));
+const approveTicket = () =>
+  decide('approve', textsPayload(), t('MEUS_TICKETS.APPROVAL.APPROVED'));
+const rejectTicket = () =>
+  decide(
+    'reject',
+    { reason: rejectionReason.value.trim() },
+    t('MEUS_TICKETS.APPROVAL.REJECTED')
+  );
 
 const goToMessage = () => {
   if (!ticket.value?.conversation_display_id || !ticket.value?.message_id) {
@@ -170,12 +243,9 @@ defineExpose({ openWith });
           </p>
           <span
             class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap"
-            :class="statusBadgeClass(ticket.clickup_status_name)"
+            :class="ticketStatusBadgeClass(ticket)"
           >
-            {{
-              ticket.clickup_status_name ||
-              t('MEUS_TICKETS.STATUS.PENDING_SYNC')
-            }}
+            {{ ticketStatusLabel(ticket, t) }}
           </span>
         </div>
         <div>
@@ -188,23 +258,94 @@ defineExpose({ openWith });
         </div>
       </div>
 
-      <div>
-        <p class="text-xs uppercase text-n-slate-11 mb-1">
-          {{ t('MEUS_TICKETS.DETAIL.PROBLEM') }}
-        </p>
-        <p class="text-sm text-n-slate-12 whitespace-pre-wrap">
-          {{ ticket.relatar_problema }}
+      <div
+        v-if="decisionText"
+        class="text-sm rounded-lg border p-3"
+        :class="
+          isRejected
+            ? 'text-n-ruby-11 bg-n-ruby-2 border-n-ruby-6'
+            : 'text-n-teal-11 bg-n-teal-2 border-n-teal-6'
+        "
+      >
+        <p class="font-medium">{{ decisionText }}</p>
+        <p
+          v-if="isRejected && ticket.rejection_reason"
+          class="mt-1 text-n-slate-12 whitespace-pre-wrap"
+        >
+          {{ ticket.rejection_reason }}
         </p>
       </div>
 
-      <div v-if="ticket.comportamento_esperado">
-        <p class="text-xs uppercase text-n-slate-11 mb-1">
-          {{ t('MEUS_TICKETS.DETAIL.EXPECTED') }}
-        </p>
-        <p class="text-sm text-n-slate-12 whitespace-pre-wrap">
-          {{ ticket.comportamento_esperado }}
-        </p>
+      <div
+        v-if="isPendingApproval && !canApprove"
+        class="text-xs text-n-amber-11 bg-n-amber-2 border border-n-amber-6 rounded-lg p-3"
+      >
+        {{ t('MEUS_TICKETS.APPROVAL.WAITING') }}
       </div>
+
+      <template v-if="isReviewing">
+        <div class="flex flex-col gap-1">
+          <label
+            for="ticket-draft-problem"
+            class="text-xs uppercase text-n-slate-11"
+          >
+            {{ t('MEUS_TICKETS.DETAIL.PROBLEM') }}
+          </label>
+          <textarea
+            id="ticket-draft-problem"
+            v-model="draftProblem"
+            rows="3"
+            class="w-full text-sm rounded-lg border border-n-slate-6 bg-n-alpha-black1 focus:outline-none focus:border-n-brand p-3 resize-y text-n-slate-12"
+          />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label
+            for="ticket-draft-expected"
+            class="text-xs uppercase text-n-slate-11"
+          >
+            {{ t('MEUS_TICKETS.APPROVAL.EXPECTED_EDITABLE') }}
+          </label>
+          <textarea
+            id="ticket-draft-expected"
+            v-model="draftExpected"
+            rows="3"
+            class="w-full text-sm rounded-lg border border-n-slate-6 bg-n-alpha-black1 focus:outline-none focus:border-n-brand p-3 resize-y text-n-slate-12"
+          />
+        </div>
+      </template>
+      <template v-else>
+        <div>
+          <p class="text-xs uppercase text-n-slate-11 mb-1">
+            {{ t('MEUS_TICKETS.DETAIL.PROBLEM') }}
+          </p>
+          <p class="text-sm text-n-slate-12 whitespace-pre-wrap">
+            {{ ticket.relatar_problema }}
+          </p>
+        </div>
+
+        <div v-if="ticket.comportamento_esperado">
+          <p class="text-xs uppercase text-n-slate-11 mb-1">
+            {{ t('MEUS_TICKETS.DETAIL.EXPECTED') }}
+          </p>
+          <p class="text-sm text-n-slate-12 whitespace-pre-wrap">
+            {{ ticket.comportamento_esperado }}
+          </p>
+        </div>
+      </template>
+
+      <details v-if="hasOriginalText" class="text-sm">
+        <summary class="cursor-pointer text-xs uppercase text-n-slate-11">
+          {{ t('MEUS_TICKETS.APPROVAL.ORIGINAL_TEXT') }}
+        </summary>
+        <div class="mt-2 flex flex-col gap-2 text-n-slate-11">
+          <p v-if="ticket.original_problem" class="whitespace-pre-wrap">
+            {{ ticket.original_problem }}
+          </p>
+          <p v-if="ticket.original_expected" class="whitespace-pre-wrap">
+            {{ ticket.original_expected }}
+          </p>
+        </div>
+      </details>
 
       <div>
         <p class="text-xs uppercase text-n-slate-11 mb-1">
@@ -288,6 +429,54 @@ defineExpose({ openWith });
           :label="t('MEUS_TICKETS.DETAIL.OPEN_IN_CLICKUP')"
           @click="openInClickup"
         />
+      </div>
+
+      <div
+        v-if="isReviewing"
+        class="flex flex-col gap-2 border-t border-n-weak pt-4"
+      >
+        <label
+          for="ticket-rejection-reason"
+          class="text-xs uppercase text-n-slate-11"
+        >
+          {{ t('MEUS_TICKETS.APPROVAL.REASON_LABEL') }}
+        </label>
+        <textarea
+          id="ticket-rejection-reason"
+          v-model="rejectionReason"
+          rows="2"
+          class="w-full text-sm rounded-lg border border-n-slate-6 bg-n-alpha-black1 focus:outline-none focus:border-n-brand p-3 resize-y text-n-slate-12"
+        />
+        <div class="flex flex-wrap justify-end gap-2">
+          <Button
+            type="button"
+            variant="faded"
+            color="ruby"
+            size="sm"
+            :disabled="!rejectionReason.trim() || uiFlags.decidingItem"
+            :label="t('MEUS_TICKETS.APPROVAL.REJECT')"
+            @click="rejectTicket"
+          />
+          <Button
+            type="button"
+            variant="faded"
+            color="slate"
+            size="sm"
+            :disabled="!canSaveTexts || uiFlags.decidingItem"
+            :label="t('MEUS_TICKETS.APPROVAL.SAVE')"
+            @click="saveTexts"
+          />
+          <Button
+            type="button"
+            variant="solid"
+            color="blue"
+            size="sm"
+            :is-loading="uiFlags.decidingItem"
+            :disabled="!canSaveTexts || uiFlags.decidingItem"
+            :label="t('MEUS_TICKETS.APPROVAL.APPROVE')"
+            @click="approveTicket"
+          />
+        </div>
       </div>
 
       <div

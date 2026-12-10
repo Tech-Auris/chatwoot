@@ -14,6 +14,7 @@ module AccountSettingsSchema
         'auto_resolve_label': { 'type': %w[string null] },
         'keep_pending_on_bot_failure': { 'type': %w[boolean null] },
         'disable_agent_message_deletion': { 'type': %w[boolean null] },
+        'ticket_approval_required': { 'type': %w[boolean null] },
         'captain_auto_resolve_mode': { 'type': %w[string null], 'enum': ['evaluated', 'legacy', 'disabled', nil] },
         'revenue_tracking_enabled': { 'type': %w[boolean null] },
         'revenue_estimate_enabled': { 'type': %w[boolean null] },

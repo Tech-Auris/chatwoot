@@ -14,6 +14,11 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import TicketDetailDialog from 'dashboard/components-next/feedback/TicketDetailDialog.vue';
 import { clickupTaskUrl } from 'dashboard/components-next/feedback/clickupTaskUrl';
+import {
+  ticketStatusBadgeClass,
+  ticketStatusLabel,
+} from 'dashboard/components-next/feedback/ticketStatus';
+import { useTicketApproval } from 'dashboard/components-next/feedback/useTicketApproval';
 
 // Meus Tickets. Renders every ticket the current user is allowed to see —
 // TicketPolicy::Scope on the backend already trims the payload to "own for
@@ -28,9 +33,13 @@ const records = useMapGetter('tickets/getRecords');
 const meta = useMapGetter('tickets/getMeta');
 const uiFlags = useMapGetter('tickets/getUIFlags');
 const currentRole = useMapGetter('getCurrentRole');
+const pendingApprovalCount = useMapGetter('tickets/getPendingApprovalCount');
+const { canApprove } = useTicketApproval();
 
-const isAdminOrManager = computed(() =>
-  ['administrator', 'manager'].includes(currentRole.value)
+// Approvers (`tickets.approve`) see every ticket of the account too.
+const isAdminOrManager = computed(
+  () =>
+    ['administrator', 'manager'].includes(currentRole.value) || canApprove.value
 );
 
 // ClickUp task links expose internal ops references (task id, workspace),
@@ -39,6 +48,8 @@ const isAdminOrManager = computed(() =>
 const isAdministrator = computed(() => currentRole.value === 'administrator');
 
 const statusFilter = ref('');
+// "Todos" / "Aguardando aprovação" tabs, for approvers.
+const approvalTab = ref('');
 const hideFinished = ref(false);
 const currentPage = ref(1);
 const detailDialogRef = ref(null);
@@ -76,6 +87,7 @@ const fetch = async () => {
   await store.dispatch('tickets/fetchAll', {
     page: currentPage.value,
     status: statusFilter.value || undefined,
+    approvalStatus: approvalTab.value || undefined,
     hideFinished: hideFinished.value,
   });
 };
@@ -84,7 +96,7 @@ const openTicket = ticket => {
   detailDialogRef.value?.openWith(ticket);
 };
 
-watch([statusFilter, hideFinished], () => {
+watch([statusFilter, hideFinished, approvalTab], () => {
   currentPage.value = 1;
   fetch();
 });
@@ -94,12 +106,23 @@ const onPageChange = page => {
   fetch();
 };
 
-const statusBadgeClass = statusName => {
-  const slug = (statusName || '').toLowerCase();
-  if (slug === 'encerrado') return 'bg-n-teal-3 text-n-teal-11';
-  if (['em análise', 'em analise'].includes(slug))
-    return 'bg-n-blue-3 text-n-blue-11';
-  return 'bg-n-slate-3 text-n-slate-11';
+const approvalTabs = computed(() => [
+  { value: '', label: t('MEUS_TICKETS.FILTERS.ALL') },
+  {
+    value: 'pending',
+    label: t('MEUS_TICKETS.FILTERS.PENDING_APPROVAL', {
+      count: pendingApprovalCount.value,
+    }),
+  },
+]);
+
+const decidedByText = ticket => {
+  if (!ticket.approved_by || ticket.approval_status === 'not_required')
+    return '';
+  const params = { name: ticket.approved_by.name };
+  return ticket.approval_status === 'rejected'
+    ? t('MEUS_TICKETS.APPROVAL.REJECTED_BY_SHORT', params)
+    : t('MEUS_TICKETS.APPROVAL.APPROVED_BY_SHORT', params);
 };
 
 const formatDate = timestamp => {
@@ -146,6 +169,18 @@ onUnmounted(clearUnread);
         </p>
       </div>
       <div class="flex items-center gap-4">
+        <div v-if="canApprove" class="flex items-center gap-2">
+          <Button
+            v-for="tab in approvalTabs"
+            :key="tab.value"
+            type="button"
+            size="sm"
+            :variant="approvalTab === tab.value ? 'solid' : 'faded'"
+            :color="approvalTab === tab.value ? 'blue' : 'slate'"
+            :label="tab.label"
+            @click="approvalTab = tab.value"
+          />
+        </div>
         <label class="inline-flex items-center gap-2 text-sm text-n-slate-12">
           <input
             v-model="hideFinished"
@@ -202,13 +237,16 @@ onUnmounted(clearUnread);
               <BaseTableCell>
                 <span
                   class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap"
-                  :class="statusBadgeClass(ticket.clickup_status_name)"
+                  :class="ticketStatusBadgeClass(ticket)"
                 >
-                  {{
-                    ticket.clickup_status_name ||
-                    t('MEUS_TICKETS.STATUS.PENDING_SYNC')
-                  }}
+                  {{ ticketStatusLabel(ticket, t) }}
                 </span>
+                <p
+                  v-if="decidedByText(ticket)"
+                  class="mt-1 text-xs text-n-slate-11 whitespace-nowrap"
+                >
+                  {{ decidedByText(ticket) }}
+                </p>
               </BaseTableCell>
               <BaseTableCell>
                 <p

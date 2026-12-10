@@ -102,6 +102,9 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   store_accessor :settings, :allow_dynamic_special_scenario
   # When true, agents (role `agent`, no custom role) can no longer delete messages; see MessagePolicy.
   store_accessor :settings, :disable_agent_message_deletion
+  # When true, a ticket opened by someone without `tickets.approve` waits for an approver before it
+  # goes to Auris (ClickUp); see Tickets::CreateService.
+  store_accessor :settings, :ticket_approval_required
   include AccountCaptainAutoResolve
   include AccountRevenueTracking
 

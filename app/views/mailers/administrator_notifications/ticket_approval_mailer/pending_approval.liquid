@@ -1,0 +1,7 @@
+<p>{{ 'mailer.common.hello_there' | t }}</p>
+
+<p>{{ 'mailer.administrator_notifications.ticket_approval.pending_approval.body' | t: 'author', meta['author'], 'id', meta['ticket_id'] }}</p>
+
+<p><i>{{ meta['problem'] | escape }}</i></p>
+
+<p>{{ 'mailer.administrator_notifications.ticket_approval.pending_approval.action' | t: 'url', action_url }}</p>
