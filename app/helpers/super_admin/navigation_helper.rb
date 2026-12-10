@@ -50,7 +50,7 @@ module SuperAdmin::NavigationHelper
   def operations_open?
     params[:controller].in? %w[super_admin/reports/health_score super_admin/reports/inbox_status super_admin/reports/follow_up_audit
                                super_admin/terms_acceptances super_admin/terms_acceptance_requests
-                               super_admin/login_events]
+                               super_admin/login_events super_admin/api_activity_logs]
   end
 
   def operations_pages
@@ -65,7 +65,8 @@ module SuperAdmin::NavigationHelper
       { label: 'Auditoria de FUP', url: super_admin_reports_follow_up_audit_url },
       terms,
       terms_campaigns,
-      { label: 'Login events', url: super_admin_login_events_url }
+      { label: 'Login events', url: super_admin_login_events_url },
+      { label: 'Alterações via API', url: super_admin_api_activity_logs_url }
     ]
   end
 
