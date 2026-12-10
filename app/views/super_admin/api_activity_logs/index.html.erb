@@ -1,0 +1,52 @@
+<% content_for(:title) do %>
+  Alterações via API
+<% end %>
+<header class="main-content__header" role="banner">
+  <h1 class="main-content__page-title" id="page-title">
+    <%= content_for(:title) %>
+  </h1>
+  <%= form_tag super_admin_api_activity_logs_path, method: :get, class: 'flex gap-2 items-center' do %>
+    <%= number_field_tag :account_id, params[:account_id], placeholder: 'Account ID', class: 'w-32' %>
+    <%= submit_tag 'Filtrar', name: nil, class: 'button' %>
+  <% end %>
+</header>
+<section class="main-content__body">
+  <table>
+    <thead>
+      <tr>
+        <th>Data</th>
+        <th>Conta</th>
+        <th>Operador</th>
+        <th>Ação</th>
+        <th>Registro</th>
+        <th>Alterações</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @logs.each do |log| %>
+        <tr>
+          <td class="whitespace-nowrap"><%= log.created_at.in_time_zone('America/Sao_Paulo').strftime('%d/%m/%Y %H:%M') %></td>
+          <td><%= link_to "##{log.account_id} #{@account_names[log.account_id]}", super_admin_account_path(log.account_id) %></td>
+          <td><%= log.actor_label %></td>
+          <td><%= log.action %></td>
+          <td><%= log.auditable_type %> #<%= log.auditable_id %> <%= log.auditable_label %></td>
+          <td>
+            <% log.audited_changes.each do |field, (before, after)| %>
+              <div class="mb-1">
+                <strong><%= field %></strong>:
+                <code class="break-all"><%= before.to_json %></code> → <code class="break-all"><%= after.to_json %></code>
+              </div>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+      <% if @logs.empty? %>
+        <tr><td colspan="6">Nenhuma alteração feita via API.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+  <div class="flex gap-4 mt-4">
+    <%= link_to_prev_page @logs, '← Anteriores' %>
+    <%= link_to_next_page @logs, 'Próximas →' %>
+  </div>
+</section>

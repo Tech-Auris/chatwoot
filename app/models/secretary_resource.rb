@@ -26,8 +26,13 @@
 #  fk_rails_...  (secretary_resource_type_id => secretary_resource_types.id)
 #
 class SecretaryResource < ApplicationRecord
+  include Auditable
+
   belongs_to :account
   belongs_to :secretary_resource_type
+
+  # The clinic's change history shows that the texts changed, not their content.
+  auditable filtered: %i[caption resource_url], label: ->(resource) { [resource.key, resource.idioma].compact.join(' · ') }
 
   validates :key, presence: true
 

@@ -652,6 +652,55 @@ RSpec.describe Channel::Whatsapp do
     end
   end
 
+  describe 'payment issue alert' do
+    let(:channel) { create(:channel_whatsapp, provider: 'whatsapp_cloud', validate_provider_config: false, sync_templates: false) }
+    let(:payment_error) { { 'error_code' => 131_042, 'error_description' => 'Business eligibility payment issue' } }
+
+    it 'is raised by the health check while Meta reports the payment issue' do
+      channel.update_health_summary!(health_errors: [payment_error])
+
+      expect(channel.reload.payment_issue).to include('source' => 'health_check')
+      expect(channel.provider_connection_data[:payment_issue]).to include('source' => 'health_check')
+    end
+
+    it 'is lowered by the health check once Meta stops reporting it' do
+      channel.update_health_summary!(health_errors: [payment_error])
+      channel.update_health_summary!(health_errors: [])
+
+      expect(channel.reload.payment_issue).to be_nil
+    end
+
+    it 'is not lowered by a health check when a failed send raised it' do
+      channel.flag_payment_issue!
+      channel.update_health_summary!(health_errors: [])
+
+      expect(channel.reload.payment_issue).to include('source' => 'send_failure')
+    end
+
+    it 'keeps when it was first raised when the health check confirms a failed send' do
+      channel.flag_payment_issue!
+      since = channel.reload.payment_issue['since']
+      travel 1.hour do
+        channel.update_health_summary!(health_errors: [payment_error])
+      end
+
+      expect(channel.reload.payment_issue).to eq('since' => since, 'source' => 'health_check')
+    end
+
+    it 'never raises for a Baileys number' do
+      baileys = create(:channel_whatsapp, provider: 'baileys', validate_provider_config: false, sync_templates: false)
+      baileys.flag_payment_issue!
+
+      expect(baileys.reload.payment_issue).to be_nil
+    end
+
+    it 'refreshes the cached inbox list when the alert changes' do
+      expect(channel).to receive(:invalidate_inbox_cache_key)
+
+      channel.flag_payment_issue!
+    end
+  end
+
   describe '#update_reachout_time_lock!' do
     let(:channel) do
       create(:channel_whatsapp, provider: 'baileys', validate_provider_config: false, sync_templates: false,

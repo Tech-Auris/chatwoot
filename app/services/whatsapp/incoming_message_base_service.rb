@@ -167,6 +167,18 @@ class Whatsapp::IncomingMessageBaseService # rubocop:disable Metrics/ClassLength
     end
     message.save!
     ::Whatsapp::MarketingOptOut.refused_by_meta!(message, error[:code]) if error
+    track_payment_issue(message, new_status, error)
+  end
+
+  # A send refused for Meta's payment issue raises the inbox alert right away;
+  # a template delivered afterwards shows the payment is back and lowers it.
+  def track_payment_issue(message, new_status, error)
+    channel = inbox.channel
+    if error && error[:code].to_s == Channel::Whatsapp::PAYMENT_ISSUE_CODE
+      channel.flag_payment_issue!
+    elsif %w[delivered read].include?(new_status) && message.additional_attributes&.dig('template_params').present?
+      channel.clear_payment_issue_after_delivery!(message.created_at)
+    end
   end
 
   # Meta retries each status (sent / delivered / read) independently, so

@@ -54,6 +54,7 @@ end
 
 if @sections.include?('prompts')
   json.prompts @account.account_prompts.order(:id) do |prompt|
+    json.id prompt.id
     json.name prompt.name
     json.general prompt.general?
     json.inboxes(prompt.inbox_ids.map { |inbox_id| { id: inbox_id, name: @inbox_names[inbox_id] } })
@@ -64,13 +65,13 @@ end
 
 if @sections.include?('special_scenarios')
   json.special_scenarios @account.secretary_special_scenarios.order(:name) do |scenario|
-    json.extract! scenario, :name, :situacao, :gatilho, :instrucao
+    json.extract! scenario, :id, :name, :situacao, :gatilho, :instrucao
   end
 end
 
 if @sections.include?('resources')
   json.resources @account.secretary_resources.includes(:secretary_resource_type).order(:key, :idioma) do |resource|
-    json.extract! resource, :key, :idioma, :caption, :resource_url
+    json.extract! resource, :id, :key, :idioma, :caption, :resource_url, :secretary_resource_type_id
     json.type resource.secretary_resource_type.description
   end
 end

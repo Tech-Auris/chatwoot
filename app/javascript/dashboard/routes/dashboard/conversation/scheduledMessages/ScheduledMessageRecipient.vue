@@ -7,6 +7,7 @@ import { useMapGetter } from 'dashboard/composables/store';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
 import InboxStatusBadge from 'dashboard/components-next/Inbox/InboxStatusBadge.vue';
 import WhatsappConnectionBanner from 'dashboard/components-next/Inbox/WhatsappConnectionBanner.vue';
+import WhatsappPaymentBanner from 'dashboard/components-next/Inbox/WhatsappPaymentBanner.vue';
 
 // "Para" and "Via" rows of the schedule form, shown when it is opened outside
 // a conversation (Mensagens agendadas). Same shape as the pencil's pickers:
@@ -223,5 +224,6 @@ const pickInbox = ({ value }) => {
       </p>
     </div>
     <WhatsappConnectionBanner :inbox="selectedInbox" />
+    <WhatsappPaymentBanner :inbox="selectedInbox" />
   </div>
 </template>

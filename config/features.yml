@@ -257,3 +257,11 @@
   display_name: Flow Builder
   enabled: false
   column: feature_flags_ext_1
+- name: retrospective_2026
+  display_name: Retrospectiva 2026
+  enabled: true
+  column: feature_flags_ext_1
+- name: retrospective_2026_preview
+  display_name: Retrospectiva 2026 (prévia antes de 15/12)
+  enabled: false
+  column: feature_flags_ext_1
