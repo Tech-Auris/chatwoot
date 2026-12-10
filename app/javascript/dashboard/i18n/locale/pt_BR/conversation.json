@@ -463,6 +463,7 @@
       "CANCEL": "Cancelar",
       "SUBMIT": "Enviar feedback",
       "SUCCESS": "Feedback enviado. Obrigado por ajudar o nosso time a evoluir.",
+      "SUCCESS_PENDING_APPROVAL": "Feedback registrado. Ele segue para a nossa equipe depois da aprovação do gerente da clínica.",
       "ERRORS": {
         "TOO_MANY_ATTACHMENTS": "Você pode anexar no máximo {max} arquivos.",
         "FILE_TOO_LARGE": "{name} tem mais de 5MB.",
