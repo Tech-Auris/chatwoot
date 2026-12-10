@@ -12,6 +12,7 @@
       ### ⚡ Improvements
 
       - **Faster message search.** The search now looks at the last 30 days of messages (the last 7 days for 3-letter words) and answers faster. If a search takes too long, it stops and shows no results: try a longer or more specific word.
+      - **Faster conversation search by phone and name.** Searching for a patient's phone or name finds their conversations faster. To search by conversation number, type the whole number (for example 4321 or #4321).
 
       ### 🐛 Fixes
 
@@ -25,6 +26,7 @@
       ### ⚡ Melhorias
 
       - **Busca de mensagens mais rápida.** A busca agora olha as mensagens dos últimos 30 dias (dos últimos 7 dias para palavras de 3 letras) e responde mais rápido. Se a busca demorar demais, ela para e não mostra resultados: tente uma palavra mais longa ou mais específica.
+      - **Busca de conversas por telefone e nome mais rápida.** Procurar o telefone ou o nome do paciente encontra as conversas dele mais rápido. Para buscar pelo número da conversa, digite o número inteiro (por exemplo 4321 ou #4321).
 
       ### 🐛 Correções
 
