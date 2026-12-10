@@ -297,6 +297,43 @@ describe SearchService do
         search = described_class.new(current_user: user, current_account: account, params: params, search_type: 'Conversation')
         expect(search.perform[:conversations].map(&:id)).to include new_converstion.id
       end
+
+      it 'finds the conversation number typed with #, but not a part of it' do
+        random = create(:contact, account_id: account.id, name: 'random', email: 'random@random.test', identifier: 'random')
+        numbered = create(:conversation, contact: random, inbox: inbox, account: account)
+        numbered.update_column(:display_id, 4321) # rubocop:disable Rails/SkipsModelValidations
+
+        by_hash = described_class.new(current_user: user, current_account: account, params: { q: '#4321' }, search_type: 'Conversation')
+        partial = described_class.new(current_user: user, current_account: account, params: { q: '432' }, search_type: 'Conversation')
+
+        expect(by_hash.perform[:conversations].map(&:id)).to eq [numbered.id]
+        expect(partial.perform[:conversations]).to be_empty
+      end
+
+      it 'finds the conversations of a contact by part of the phone number' do
+        harry.update!(phone_number: '+5511987654321')
+        params = { q: '87654321' }
+        search = described_class.new(current_user: user, current_account: account, params: params, search_type: 'Conversation')
+
+        expect(search.perform[:conversations].map(&:id)).to eq [conversation.id]
+      end
+
+      it 'keeps out conversations of inboxes the member cannot see' do
+        other_inbox = create(:inbox, account: account)
+        create(:conversation, contact: harry, inbox: other_inbox, account: account)
+        search = described_class.new(current_user: user, current_account: account, params: { q: 'Harry' }, search_type: 'Conversation')
+
+        expect(search.perform[:conversations].map(&:id)).to eq [conversation.id]
+      end
+
+      it 'looks up the conversation number and the contact apart, with no OR across both tables' do
+        search = described_class.new(current_user: user, current_account: account, params: { q: '12' }, search_type: 'Conversation')
+        sql = search.send(:filter_conversations).to_sql
+
+        expect(sql).to include('UNION')
+        expect(sql).not_to include('JOIN contacts')
+        expect(sql).not_to include('cast(conversations.display_id as text)')
+      end
     end
 
     context 'when article search' do

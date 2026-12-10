@@ -42,18 +42,28 @@ class SearchService
   end
 
   def filter_conversations
-    conversations_query = visible_conversations
-                          .joins('INNER JOIN contacts ON conversations.contact_id = contacts.id')
-                          .where("cast(conversations.display_id as text) ILIKE :search OR #{contact_match.first}", contact_match.last)
+    conversations_query = visible_conversations.where("conversations.id IN (#{matching_conversation_ids_sql})")
 
     if current_account.feature_enabled?('advanced_search')
-      conversations_query = apply_time_filter(conversations_query,
-                                              'conversations.last_activity_at')
+      conversations_query = apply_time_filter(conversations_query, 'conversations.last_activity_at')
     end
 
-    @conversations = conversations_query.order('conversations.created_at DESC')
-                                        .page(params[:page])
-                                        .per(15)
+    @conversations = conversations_query.order('conversations.created_at DESC').page(params[:page]).per(15)
+  end
+
+  # The conversation number and the contact are looked up apart and joined by UNION: an OR across
+  # conversations and contacts can use neither index, so it read every conversation of the account.
+  def matching_conversation_ids_sql
+    by_contact = current_account.conversations.where(contact_id: current_account.contacts.where(*contact_match).select(:id)).select(:id)
+    return by_contact.to_sql if conversation_number.nil?
+
+    "#{by_contact.to_sql} UNION #{current_account.conversations.where(display_id: conversation_number).select(:id).to_sql}"
+  end
+
+  # The whole number of a conversation (optionally with #); up to 9 digits so a phone number never
+  # overflows the integer column.
+  def conversation_number
+    search_query[/\A#?(\d{1,9})\z/, 1]&.to_i
   end
 
   def filter_messages
