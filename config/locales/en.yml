@@ -97,6 +97,11 @@ en:
         one: 'notification'
         other: 'Notification Center'
     errors:
+    tickets:
+      approval_without_approver: Add a manager or give someone the "Approve tickets" permission before turning on ticket approval
+      already_decided: This ticket was already approved or rejected
+      rejection_reason_required: Tell why the ticket was rejected
+      approval_required_to_comment: Only someone who can approve tickets can add information to a ticket sent to Auris
       models:
         secretary_confirmation:
           no_template: 'Preencha ao menos um lembrete'
@@ -955,6 +960,11 @@ en:
         full_body: "Conversation #%{conversation_id} in %{inbox_name} has missed the SLA for resolution time under policy %{sla_policy_name}."
         action: Please address immediately.
     administrator_notifications:
+      ticket_approval:
+        pending_approval:
+          subject: "Ticket #%{id} is waiting for your approval"
+          body: "%{author} opened ticket #%{id}. It only goes to Auris after someone with the \"Approve tickets\" permission approves it."
+          action: "Click <a href=\"%{url}\">here</a> to review, approve or reject it in My Tickets."
       channel_notifications:
         whatsapp_disconnect:
           subject: Your Whatsapp connection has expired

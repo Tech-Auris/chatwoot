@@ -570,11 +570,17 @@ Rails.application.routes.draw do
             end
           end
 
-          resources :tickets, only: [:index, :show, :create] do
+          resources :tickets, only: [:index, :show, :create, :update] do
+            collection do
+              get :pending_count
+            end
             member do
               post :add_comment
+              post :approve
+              post :reject
             end
           end
+          resource :ticket_approval, only: [:update]
 
           # Assignment V2 Routes
           resources :assignment_policies do

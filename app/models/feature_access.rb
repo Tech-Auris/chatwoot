@@ -18,7 +18,7 @@
 #   the editor does not offer the capability.
 class FeatureAccess
   BASE_ROLES = %w[agent manager].freeze
-  GROUPS = %i[modules conversations patient_data contacts ai_team].freeze
+  GROUPS = %i[modules tickets conversations patient_data contacts ai_team].freeze
 
   BOTH = %i[agent manager].freeze
 
@@ -39,6 +39,12 @@ class FeatureAccess
     'module.funnel' => { group: :modules, agent_default: true, manager_default: true, grantable_to: BOTH },
     'module.contacts' => { group: :modules, agent_default: true, manager_default: true, grantable_to: BOTH },
     'module.marketing' => { group: :modules, agent_default: true, manager_default: true, grantable_to: BOTH },
+
+    # Tickets: approving (or rejecting) a ticket of the team before it goes to Auris, when the
+    # account turned `ticket_approval_required` on.
+    'tickets.approve' => {
+      group: :tickets, agent_default: false, manager_default: true, grantable_to: BOTH, requires: %w[module.tickets]
+    },
 
     # Conversas
     'conversations.view_unassigned' => {

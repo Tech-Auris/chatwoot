@@ -19,6 +19,10 @@ class AccountPolicy < ApplicationPolicy
     @account_user.administrator? || @account_user.manager?
   end
 
+  def update_ticket_approval?
+    @account_user.administrator? || @account_user.manager?
+  end
+
   def update_active_at?
     true
   end

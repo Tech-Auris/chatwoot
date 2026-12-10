@@ -84,6 +84,11 @@ pt_BR:
         one: 'notificação'
         other: 'Central de Notificações'
     errors:
+    tickets:
+      approval_without_approver: Tenha um gerente ou dê a alguém a permissão "Aprovar tickets" antes de ligar a aprovação de tickets
+      already_decided: Este ticket já foi aprovado ou recusado
+      rejection_reason_required: Informe o motivo da recusa
+      approval_required_to_comment: Só quem pode aprovar tickets adiciona informação a um ticket enviado para a Auris
       models:
         secretary_confirmation:
           no_template: 'Preencha ao menos um lembrete'
@@ -930,6 +935,11 @@ pt_BR:
         full_body: "A conversa #%{conversation_id} em %{inbox_name} violou o SLA de tempo de resolução da política %{sla_policy_name}."
         action: Resolva imediatamente.
     administrator_notifications:
+      ticket_approval:
+        pending_approval:
+          subject: "O ticket #%{id} aguarda sua aprovação"
+          body: "%{author} abriu o ticket #%{id}. Ele só vai para a Auris depois que alguém com a permissão \"Aprovar tickets\" aprovar."
+          action: "Clique <a href=\"%{url}\">aqui</a> para revisar, aprovar ou recusar em Meus Tickets."
       channel_notifications:
         whatsapp_disconnect:
           subject: Sua conexão com o WhatsApp expirou
