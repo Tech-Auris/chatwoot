@@ -875,6 +875,7 @@ Rails.application.routes.draw do
               post :install_follow_up
               post :sync
               post :upload_header_media
+              get :analytics, action: :inbox_analytics
             end
             member do
               get :analytics
