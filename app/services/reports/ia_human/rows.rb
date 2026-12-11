@@ -5,6 +5,7 @@ class Reports::IaHuman::Rows
   STATUS_TEXTS = {
     'assigned_via_team' => 'atribuído via time',
     'assigned_via_team_offline' => 'atribuído via time (agente offline)',
+    'failed_not_eligible' => 'não conseguiu atribuir - ninguém apto na caixa',
     'failed_no_online' => 'não conseguiu atribuir - ninguém ativo',
     'failed_with_online' => 'não conseguiu atribuir'
   }.freeze

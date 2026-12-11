@@ -44,6 +44,7 @@ const totals = ref({
   assigned_via_team: 0,
   assigned_via_team_offline: 0,
   failed_with_online: 0,
+  failed_not_eligible: 0,
   failed_no_online: 0,
 });
 const distribution = ref({ rows: [], total: {}, hours: [] });
@@ -141,7 +142,18 @@ const ASSIGNMENT_CARDS = [
     label: 'VIA_TEAM_OFFLINE',
     color: 'text-n-amber-11',
   },
-  { tag: 'failed_with_online', label: 'FAILED', color: 'text-n-amber-11' },
+  {
+    tag: 'failed_with_online',
+    label: 'FAILED',
+    hint: 'FAILED_HINT',
+    color: 'text-n-amber-11',
+  },
+  {
+    tag: 'failed_not_eligible',
+    label: 'FAILED_NOT_ELIGIBLE',
+    hint: 'FAILED_NOT_ELIGIBLE_HINT',
+    color: 'text-n-ruby-11',
+  },
   {
     tag: 'failed_no_online',
     label: 'FAILED_NO_ONLINE',
@@ -281,6 +293,7 @@ const statusPillClass = tag => {
       return 'bg-n-amber-3 text-n-amber-12';
     case 'failed_with_online':
       return 'bg-n-amber-3 text-n-amber-12';
+    case 'failed_not_eligible':
     case 'failed_no_online':
       return 'bg-n-ruby-3 text-n-ruby-12';
     default:
@@ -296,6 +309,8 @@ const statusIcon = tag => {
       return '🟧';
     case 'failed_with_online':
       return '⚠️';
+    case 'failed_not_eligible':
+      return '🚫';
     case 'failed_no_online':
       return '🔴';
     default:
@@ -501,6 +516,9 @@ const closeOnlineModal = () => {
     <button
       v-for="card in ASSIGNMENT_CARDS"
       :key="card.tag"
+      v-tooltip.top="
+        card.hint && $t(`IA_HUMAN_DISTRIBUTION_REPORT.KPI.${card.hint}`)
+      "
       type="button"
       class="text-left outline rounded-xl shadow px-4 py-3"
       :class="cardClass(statusTag === card.tag)"

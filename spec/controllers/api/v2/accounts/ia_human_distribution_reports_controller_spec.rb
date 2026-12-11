@@ -312,6 +312,22 @@ RSpec.describe 'IA Human Distribution Reports API', type: :request do
           expect(body['totals']).to include('total' => 4, 'assigned_via_team' => 1, 'failed_with_online' => 1, 'failed_no_online' => 1)
         end
 
+        it 'counts apart the handovers nobody in the inbox could get' do
+          conv_not_eligible = create(:conversation, account: account, inbox: inbox)
+          create(:ai_assignment_attempt,
+                 conversation: conv_not_eligible, account: account, team: team, agent_assigned: nil,
+                 triggered_by: ia_user, online_user_ids: [agent_user.id], eligible_user_ids: [],
+                 created_at: reference_time + 4.minutes)
+
+          body = fetch(status_tag: 'failed_not_eligible')
+
+          expect(body['rows'].pluck('conversation_id')).to eq([conv_not_eligible.display_id])
+          expect(body['rows'].first['status_text']).to eq('não conseguiu atribuir - ninguém apto na caixa')
+          expect(body['totals']).to include('total' => 5, 'failed_with_online' => 1, 'failed_not_eligible' => 1)
+          expect(fetch(sort: 'status', direction: 'asc')['rows'].pluck('status_tag'))
+            .to eq(%w[assigned_via_team assigned_via_team_offline failed_with_online failed_not_eligible failed_no_online])
+        end
+
         it 'sorts by first reply, unanswered first from the longest waiting, then the slowest answered' do
           ids = fetch(sort: 'first_reply', direction: 'desc')['rows'].pluck('conversation_id')
           expect(ids).to eq([conv_no_online, conv_other_team, conv_offline, conv_success].map(&:display_id))

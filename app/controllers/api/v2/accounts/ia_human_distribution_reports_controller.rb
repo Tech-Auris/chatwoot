@@ -12,7 +12,9 @@ class Api::V2::Accounts::IaHumanDistributionReportsController < Api::V1::Account
   STATUS_TAG_SQL = {
     'assigned_via_team' => 'agent_assigned_id IS NOT NULL AND agent_assigned_id = ANY(online_user_ids)',
     'assigned_via_team_offline' => 'agent_assigned_id IS NOT NULL AND NOT (agent_assigned_id = ANY(online_user_ids))',
-    'failed_with_online' => 'agent_assigned_id IS NULL AND cardinality(online_user_ids) > 0',
+    'failed_with_online' => 'agent_assigned_id IS NULL AND cardinality(online_user_ids) > 0 ' \
+                            'AND (eligible_user_ids IS NULL OR cardinality(eligible_user_ids) > 0)',
+    'failed_not_eligible' => 'agent_assigned_id IS NULL AND cardinality(online_user_ids) > 0 AND cardinality(eligible_user_ids) = 0',
     'failed_no_online' => 'agent_assigned_id IS NULL AND cardinality(online_user_ids) = 0'
   }.freeze
 

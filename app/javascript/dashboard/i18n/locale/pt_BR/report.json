@@ -790,6 +790,9 @@
       "VIA_TEAM": "✅ via time",
       "VIA_TEAM_OFFLINE": "🟧 via time (agente offline)",
       "FAILED": "⚠️ sem atribuir",
+      "FAILED_NOT_ELIGIBLE": "🚫 ninguém apto na caixa",
+      "FAILED_HINT": "Havia alguém do time apto a receber a conversa nesta caixa, mas ninguém foi atribuído. Nas transferências antigas, que não guardavam quem estava apto, basta ter alguém ativo no time.",
+      "FAILED_NOT_ELIGIBLE_HINT": "Havia gente ativa no time, mas ninguém podia receber a conversa nesta caixa: não é agente da caixa, está Ocupado ou atingiu o limite de conversas.",
       "FAILED_NO_ONLINE": "🔴 ninguém ativo",
       "AVG_FIRST_HUMAN_REPLY": "⏱ Tempo médio até a 1ª resposta humana",
       "WITHOUT_HUMAN_REPLY": "💬 Sem resposta humana ainda"
@@ -832,6 +835,7 @@
       "assigned_via_team": "Atribuído via time",
       "assigned_via_team_offline": "Via time (agente offline)",
       "failed_with_online": "Não conseguiu atribuir",
+      "failed_not_eligible": "Ninguém apto na caixa",
       "failed_no_online": "Ninguém ativo",
       "without_human_reply": "Sem resposta humana"
     },
