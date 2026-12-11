@@ -26,7 +26,7 @@ class Api::V1::Accounts::SubscriptionsController < Api::V1::Accounts::BaseContro
   def catalog
     return render json: { items: [] } if subscription.nil?
 
-    render json: { items: Billing::UpgradeCatalog.new(billing_cycle: subscription.billing_cycle).items }
+    render json: { items: Billing::UpgradeCatalog.new(billing_cycle: subscription.billing_cycle, held: subscription.held_quantities).items }
   end
 
   def preview

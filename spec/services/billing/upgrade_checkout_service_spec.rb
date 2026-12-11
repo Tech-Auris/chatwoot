@@ -39,6 +39,19 @@ RSpec.describe Billing::UpgradeCheckoutService do
                                 stripe_recurring: false, renews_on: Date.new(2027, 11, 15))
     end
 
+    it 'prices a tiered add-on after the units the customer already holds' do
+      subscription = subscribe(payment_method: 'pix')
+      subscription.items.create!(stripe_product_id: 'prod_prof', name: 'Profissionais', kind: 'addon', quantity: 7, unit_amount: 63_720)
+      tiered = professional.merge(unit_amount: 63_720, tiers_mode: 'graduated',
+                                  tiers: [{ up_to: 8, unit_amount: 63_720, flat_amount: 0 }, { up_to: nil, unit_amount: 31_320, flat_amount: 0 }])
+      allow(catalog).to receive(:find).and_return(tiered)
+
+      result = service(kind: 'recurring', lines: [{ price_id: 'price_prof_year', quantity: 2 }]).preview
+
+      expect(result[:items]).to eq([professional.except(:kind).merge(unit_amount: 47_520, quantity: 2)])
+      expect(result).to include(months_remaining: 11, amount: 87_120)
+    end
+
     it 'refuses an item of the other kind' do
       subscribe(payment_method: 'pix')
 

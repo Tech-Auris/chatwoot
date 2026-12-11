@@ -87,12 +87,21 @@ class AccountSubscription < ApplicationRecord
     items.sum { |item| item.unit_amount * item.quantity }
   end
 
-  # An upgrade adds to the line of the same product, or opens one.
+  # How many of each product the customer holds, across the plan and add-ons —
+  # what a price by tiers counts from.
+  def held_quantities
+    items.group(:stripe_product_id).sum(:quantity)
+  end
+
+  # An upgrade adds to the line of the same product, or opens one. The line
+  # keeps the average price of its units, so the cycle amount stays right when
+  # the new ones cost less (a price by tiers).
   def add_quantity!(stripe_product_id:, stripe_price_id:, name:, quantity:, unit_amount:)
     item = items.find_or_initialize_by(stripe_product_id: stripe_product_id, kind: 'addon') do |line|
       line.assign_attributes(stripe_price_id: stripe_price_id, name: name, unit_amount: unit_amount, quantity: 0)
     end
-    item.update!(quantity: item.quantity + quantity)
+    total = item.quantity + quantity
+    item.update!(quantity: total, unit_amount: (((item.unit_amount * item.quantity) + (unit_amount * quantity)).to_r / total).round)
     item
   end
 

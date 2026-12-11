@@ -84,11 +84,24 @@ class Billing::UpgradeCheckoutService
     raise Error, 'Item indisponível para contratação' if catalog_item.nil? || catalog_item[:kind] != kind
     raise Error, 'Quantidade inválida' unless quantity.positive?
 
-    catalog_item.except(:kind).merge(quantity: quantity)
+    catalog_item.except(:kind, :tiers, :tiers_mode).merge(quantity: quantity, unit_amount: unit_amount_for(catalog_item, quantity))
+  end
+
+  # A price by tiers costs what the units bought add on top of the ones the
+  # customer already holds.
+  def unit_amount_for(catalog_item, quantity)
+    return catalog_item[:unit_amount] if catalog_item[:tiers].blank?
+
+    Billing::TieredPrice.unit_amount(tiers: catalog_item[:tiers], mode: catalog_item[:tiers_mode],
+                                     held: held_quantities.fetch(catalog_item[:stripe_product_id], 0), quantity: quantity)
+  end
+
+  def held_quantities
+    @held_quantities ||= subscription.held_quantities
   end
 
   def catalog
-    @catalog ||= Billing::UpgradeCatalog.new(billing_cycle: subscription.billing_cycle)
+    @catalog ||= Billing::UpgradeCatalog.new(billing_cycle: subscription.billing_cycle, held: held_quantities)
   end
 
   def chosen_method
