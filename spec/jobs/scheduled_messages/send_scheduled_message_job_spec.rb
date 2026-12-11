@@ -246,5 +246,80 @@ RSpec.describe ScheduledMessages::SendScheduledMessageJob, type: :job do
         end
       end
     end
+
+    context 'when the message moves the contact to the next stage after sending' do
+      let(:contact) { conversation.contact }
+      let(:pipeline) { create(:pipeline, account: account) }
+      let(:acompanhamento) { pipeline.stages.find_by(name: 'Acompanhamento') }
+      let(:retorno) { pipeline.stages.find_by(name: 'Retorno') }
+      let!(:entry) { create(:pipeline_entry, pipeline: pipeline, contact: contact, stage: acompanhamento) }
+      let(:rule) { create(:automation_rule, account: account) }
+      let(:advancing) do
+        create(:scheduled_message, account: account, inbox: inbox, conversation: conversation, author: rule,
+                                   advance_on_send: true, watched_stage: acompanhamento)
+      end
+
+      def send_it(scheduled_message = advancing)
+        travel_to(3.minutes.from_now) { described_class.new.perform(scheduled_message.id) }
+      end
+
+      it 'moves the contact to the next open stage once the message is sent' do
+        send_it
+
+        expect(advancing.reload.status).to eq('sent')
+        expect(entry.reload.stage).to eq(retorno)
+        expect(entry.events.last).to have_attributes(
+          source: 'automation', from_stage_id: acompanhamento.id, to_stage_id: retorno.id,
+          reason: I18n.t('pipelines.events.advanced_after_message', locale: account.locale)
+        )
+      end
+
+      it 'keeps the contact on the last stage before Ganho' do
+        entry.update!(stage: retorno)
+        advancing.update!(watched_stage: retorno)
+
+        send_it
+
+        expect(advancing.reload.status).to eq('sent')
+        expect(entry.reload.stage).to eq(retorno)
+      end
+
+      it 'does not move the contact when the message is canceled because the contact left the stage' do
+        entry.update!(stage: retorno)
+
+        send_it
+
+        expect(advancing.reload.status).to eq('failed')
+        expect(entry.reload.stage).to eq(retorno)
+        expect(entry.events).to be_empty
+      end
+
+      it 'does not move the contact when the message fails' do
+        advancing.update!(marketing: true)
+        contact.update!(marketing_opt_out: true)
+
+        send_it
+
+        expect(advancing.reload.status).to eq('failed')
+        expect(entry.reload.stage).to eq(acompanhamento)
+      end
+
+      it 'does not move the contact while the message is held' do
+        advancing.update!(status: :held)
+
+        send_it
+
+        expect(entry.reload.stage).to eq(acompanhamento)
+      end
+
+      it 'does not move the contact when the option is off' do
+        advancing.update!(advance_on_send: false)
+
+        send_it
+
+        expect(advancing.reload.status).to eq('sent')
+        expect(entry.reload.stage).to eq(acompanhamento)
+      end
+    end
   end
 end

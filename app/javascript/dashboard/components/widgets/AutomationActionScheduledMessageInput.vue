@@ -71,6 +71,18 @@ const cancelOnStageExit = computed({
   set: value => updateParams({ cancel_on_stage_exit: value }),
 });
 
+// Moving to the next stage after sending only makes sense while the contact is
+// still on the stage, so it turns on (and locks) "cancel if the contact leaves".
+const advanceOnSend = computed({
+  get: () => !!normalizedParams.value.advance_on_send,
+  set: value =>
+    updateParams(
+      value
+        ? { advance_on_send: true, cancel_on_stage_exit: true }
+        : { advance_on_send: false }
+    ),
+});
+
 const holdOnReply = computed({
   get: () => !!normalizedParams.value.hold_on_reply,
   set: value => updateParams({ hold_on_reply: value }),
@@ -79,6 +91,13 @@ const holdOnReply = computed({
 const hasStageCondition = computed(() =>
   props.conditions.some(condition =>
     ['funnel_stage_id', 'pipeline_stage_id'].includes(condition.attribute_key)
+  )
+);
+
+// Only clinic pipelines: the Agendamento (`funnel_stage_id`) is moved by Auris.
+const hasPipelineStageCondition = computed(() =>
+  props.conditions.some(
+    condition => condition.attribute_key === 'pipeline_stage_id'
   )
 );
 
@@ -261,11 +280,21 @@ const onTemplateChange = (value, message) => {
     <AutomationActionToggle
       v-if="hasStageCondition"
       v-model="cancelOnStageExit"
+      :disabled="hasPipelineStageCondition && advanceOnSend"
       :label="
         $t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_CANCEL_ON_STAGE_EXIT_LABEL')
       "
       :description="
         $t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_CANCEL_ON_STAGE_EXIT_HELP')
+      "
+    />
+
+    <AutomationActionToggle
+      v-if="hasPipelineStageCondition"
+      v-model="advanceOnSend"
+      :label="$t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_ADVANCE_ON_SEND_LABEL')"
+      :description="
+        $t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_ADVANCE_ON_SEND_HELP')
       "
     />
 

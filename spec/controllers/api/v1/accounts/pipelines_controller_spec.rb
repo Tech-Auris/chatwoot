@@ -20,6 +20,19 @@ RSpec.describe 'Pipelines API', type: :request do
       expect(stages.pluck('kind')).to eq(%w[open open won lost])
     end
 
+    it 'saves the restart when the patient closes' do
+      post base_url, params: payload.merge(restart_on_won: true), headers: admin.create_new_auth_token, as: :json
+
+      expect(response.parsed_body.dig('payload', 'restart_on_won')).to be(true)
+      pipeline = account.pipelines.sole
+      expect(pipeline.restart_on_won).to be(true)
+
+      patch "#{base_url}/#{pipeline.id}", params: { restart_on_won: false }, headers: admin.create_new_auth_token, as: :json
+
+      expect(response.parsed_body.dig('payload', 'restart_on_won')).to be(false)
+      expect(pipeline.reload.restart_on_won).to be(false)
+    end
+
     it 'is not allowed to agents' do
       post base_url, params: payload, headers: agent.create_new_auth_token, as: :json
 

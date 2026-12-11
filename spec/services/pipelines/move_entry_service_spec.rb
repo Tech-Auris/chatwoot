@@ -51,4 +51,35 @@ RSpec.describe Pipelines::MoveEntryService do
     expect { described_class.new(entry: entry, stage: other_stage).perform }
       .to raise_error(CustomExceptions::Pipeline)
   end
+
+  describe 'restart when the patient closes' do
+    let(:first_stage) { pipeline.first_open_stage }
+
+    before { entry.update!(stage: retorno) }
+
+    it 'puts the contact on the first stage again on Ganho, keeping the closed pass' do
+      pipeline.update!(restart_on_won: true)
+
+      described_class.new(entry: entry, stage: won).perform
+
+      expect(entry.reload).to have_attributes(stage: won, closed_at: be_present)
+      new_entry = pipeline.entries.open_entries.sole
+      expect(new_entry).to have_attributes(contact_id: entry.contact_id, stage: first_stage, source: 'automatic', origin: entry)
+      expect(new_entry.events.sole.source).to eq('automation')
+    end
+
+    it 'does not restart on Perdido' do
+      pipeline.update!(restart_on_won: true)
+
+      described_class.new(entry: entry, stage: lost, loss_reason_id: loss_reason.id).perform
+
+      expect(pipeline.entries.open_entries).to be_empty
+    end
+
+    it 'does not restart a pipeline without the option' do
+      described_class.new(entry: entry, stage: won).perform
+
+      expect(pipeline.entries.open_entries).to be_empty
+    end
+  end
 end
