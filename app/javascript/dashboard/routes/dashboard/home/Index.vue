@@ -18,11 +18,7 @@ import HomeFollowUpDialog from './components/HomeFollowUpDialog.vue';
 import HomeSection from './components/HomeSection.vue';
 import { formatDuration, variation } from './homeFormatters';
 import { useHomeSections } from './useHomeSections';
-
-// Every open page recomputes the cards, so the refresh is slow and spread out:
-// attendants who opened the page together do not hit the database together.
-const REFRESH_EVERY = 5 * 60 * 1000;
-const REFRESH_JITTER = 30 * 1000;
+import { useHomeRefresh } from './useHomeRefresh';
 
 const { t } = useI18n();
 const currentUser = useMapGetter('getCurrentUser');
@@ -100,25 +96,16 @@ const retrySection = name => loadSection(name, currentFilters());
 
 watch([period, customFrom, customTo, origem, inboxIds], () => reloadSections());
 
-let refreshTimer;
-const scheduleRefresh = () => {
-  refreshTimer = setTimeout(
-    () => {
-      if (!document.hidden) {
-        fetchSummary();
-        reloadSections({ silent: true });
-      }
-      scheduleRefresh();
-    },
-    REFRESH_EVERY + Math.random() * REFRESH_JITTER
-  );
-};
+const homeRefresh = useHomeRefresh(() => {
+  fetchSummary();
+  reloadSections({ silent: true });
+});
 onMounted(() => {
   fetchSummary();
   reloadSections();
-  scheduleRefresh();
+  homeRefresh.start();
 });
-onUnmounted(() => clearTimeout(refreshTimer));
+onUnmounted(() => homeRefresh.stop());
 
 const firstName = computed(() => (currentUser.value?.name || '').split(' ')[0]);
 

@@ -2149,6 +2149,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_11_120000) do
     t.datetime "archived_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "restart_on_won", default: false, null: false
     t.index ["account_id", "name"], name: "index_pipelines_on_account_id_and_name", unique: true
     t.index ["account_id"], name: "index_pipelines_on_account_id"
   end
@@ -2499,6 +2500,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_11_120000) do
     t.boolean "marketing", default: false, null: false
     t.string "watched_stage_type"
     t.bigint "watched_stage_id"
+    t.boolean "advance_on_send", default: false, null: false
     t.index ["account_id", "status"], name: "index_scheduled_messages_on_account_id_and_status"
     t.index ["account_id"], name: "index_scheduled_messages_on_account_id"
     t.index ["author_type", "author_id", "status"], name: "idx_on_author_type_author_id_status_6997d67ef6"

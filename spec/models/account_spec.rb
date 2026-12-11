@@ -61,6 +61,19 @@ RSpec.describe Account do
     end
   end
 
+  describe 'guid' do
+    it 'is generated on create' do
+      account = create(:account)
+      other = create(:account)
+      expect(account.guid).to match(/\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/)
+      expect(other.guid).not_to eq(account.guid)
+    end
+
+    it 'keeps a guid given on create' do
+      expect(create(:account, guid: 'from-dashboard').guid).to eq('from-dashboard')
+    end
+  end
+
   describe 'simulator_inbox association' do
     it 'is optional' do
       account = create(:account, environment: :production)
@@ -301,6 +314,38 @@ RSpec.describe Account do
       with_modified_env MAILER_SENDER_EMAIL: 'hello@chatwoot.com' do
         expect(account.support_email).to eq('hello@chatwoot.com')
       end
+    end
+  end
+
+  describe 'AI user on creation' do
+    let(:ai_user) { create(:user) }
+
+    def configure_ai_user(value)
+      InstallationConfig.where(name: 'SECRETARY_AI_USER_ID').first_or_create!(value: value, locked: false).update!(value: value)
+      GlobalConfig.clear_cache
+    end
+
+    it 'adds the AI user as an administrator' do
+      configure_ai_user(ai_user.id.to_s)
+
+      account = create(:account)
+
+      expect(account.account_users.where(user: ai_user).pluck(:role)).to eq(['administrator'])
+    end
+
+    it 'does not duplicate the AI user when it runs again' do
+      configure_ai_user(ai_user.id.to_s)
+      account = create(:account)
+
+      account.send(:add_ai_user)
+
+      expect(account.account_users.where(user: ai_user).count).to eq(1)
+    end
+
+    it 'creates the account without members when the AI user is not configured' do
+      account = create(:account)
+
+      expect(account.account_users).to be_empty
     end
   end
 

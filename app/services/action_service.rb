@@ -203,6 +203,8 @@ class ActionService
 
   def build_scheduled_message(params, marketing)
     delay_minutes = params[:delay_minutes].to_i.clamp(1, AutomationRule::MAX_SCHEDULED_MESSAGE_DELAY_MINUTES)
+    # "Depois de enviar, mover para a próxima etapa" also cancels the message if the contact leaves the stage.
+    advance_on_send = params[:advance_on_send].to_s == 'true'
 
     @conversation.scheduled_messages.new(
       account: @account,
@@ -214,7 +216,8 @@ class ActionService
       template_params: params[:template_params] || {},
       marketing: marketing,
       hold_on_reply: params[:hold_on_reply].to_s == 'true',
-      watched_stage: params[:cancel_on_stage_exit].to_s == 'true' ? scheduled_message_watched_stage : nil
+      advance_on_send: advance_on_send,
+      watched_stage: params[:cancel_on_stage_exit].to_s == 'true' || advance_on_send ? scheduled_message_watched_stage : nil
     ).tap(&:move_into_business_hours)
   end
 

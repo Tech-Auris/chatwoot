@@ -60,6 +60,8 @@
       "CLOSING_LOCKED": "Todo funil termina em Ganho e Perdido",
       "WON": "Ganho",
       "LOST": "Perdido",
+      "RESTART_ON_WON_LABEL": "Recomeçar quando o paciente fechar",
+      "RESTART_ON_WON_HELP": "Ao ir para Ganho, o paciente entra de novo na primeira etapa e as mensagens do funil recomeçam. O Ganho continua no histórico e nos relatórios.",
       "MOVE_CONTACTS": "{stage} tem {count} contato(s). Para qual etapa eles vão?",
       "MOVE_CONTACTS_PLACEHOLDER": "Escolha a etapa",
       "ARCHIVE": "Arquivar funil",

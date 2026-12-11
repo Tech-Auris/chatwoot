@@ -188,6 +188,13 @@ useKeyboardEvents({
             </div>
           </main>
 
+          <p
+            v-if="current === 0"
+            class="relative mb-2 text-right text-[10px] text-white/60"
+            :class="FONT_MONO"
+          >
+            {{ dataRange }}
+          </p>
           <footer class="relative flex items-center justify-between gap-3">
             <button
               v-if="current > 0"
@@ -208,13 +215,6 @@ useKeyboardEvents({
               <span class="i-lucide-arrow-right size-4" />
             </button>
           </footer>
-          <p
-            v-if="current === 0"
-            class="relative mt-4 text-center text-[11px] text-white/60"
-            :class="FONT_MONO"
-          >
-            {{ dataRange }}
-          </p>
         </template>
 
         <template v-else>

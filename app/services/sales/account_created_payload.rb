@@ -1,7 +1,7 @@
 # What the "Webhook de cadastro final" (Settings → Commercial) receives once a
 # sale becomes an AurisChat account: the account, the customer who manages it,
 # the company and the plan bought. n8n takes it from there — the Drive folders,
-# the Supabase client rows. Amounts are in centavos, as everywhere in Sales.
+# the RAG configuration and the clinic in the Dashboard (keyed by the guid). Amounts are in centavos, as everywhere in Sales.
 class Sales::AccountCreatedPayload
   EVENT = 'account.created'.freeze
 
@@ -30,7 +30,7 @@ class Sales::AccountCreatedPayload
   end
 
   def account_data
-    { id: account.id, name: account.name, locale: account.locale, reporting_timezone: account.reporting_timezone,
+    { id: account.id, guid: account.guid, name: account.name, locale: account.locale, reporting_timezone: account.reporting_timezone,
       created_at: account.created_at.iso8601, url: "#{ENV.fetch('FRONTEND_URL', '')}/app/accounts/#{account.id}/dashboard" }
   end
 

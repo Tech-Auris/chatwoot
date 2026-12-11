@@ -32,7 +32,15 @@ class ScheduledMessages::SendScheduledMessageJob < ApplicationJob
 
     message = send_message(scheduled_message)
     update_scheduled_message_status(scheduled_message, message)
+    advance_pipeline_entry(scheduled_message)
     handle_recurrence(scheduled_message)
+  end
+
+  # "Depois de enviar, mover para a próxima etapa": only once the message went out.
+  def advance_pipeline_entry(scheduled_message)
+    return unless scheduled_message.sent? && scheduled_message.advance_on_send? && scheduled_message.watched_stage.is_a?(PipelineStage)
+
+    Pipelines::AdvanceAfterSendService.new(stage: scheduled_message.watched_stage, contact: scheduled_message.conversation.contact).perform
   end
 
   # Post-sale messages of one contact go out one at a time, so two due

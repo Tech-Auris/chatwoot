@@ -527,6 +527,8 @@ en:
     stages:
       won: Won
       lost: Lost
+    events:
+      advanced_after_message: "Post-sale message sent"
     errors:
       closing_stage_locked: "Won and Lost cannot be renamed"
       closing_stage_delete: "Won and Lost cannot be deleted"
