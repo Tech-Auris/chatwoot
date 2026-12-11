@@ -231,6 +231,8 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   scope :with_auto_resolve, -> { where("(settings ->> 'auto_resolve_after')::int IS NOT NULL") }
 
   before_validation :validate_limit_keys
+  # n8n links the clinic in the Dashboard to the account through this guid.
+  before_create { self.guid ||= SecureRandom.uuid }
   after_create_commit :notify_creation
   after_create_commit :setup_internal_chat
   after_create_commit :create_default_access_profiles
