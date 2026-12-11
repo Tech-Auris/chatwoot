@@ -92,6 +92,20 @@ RSpec.describe Sales::ConvertQuoteService do
     expect(roles).to eq('contato@clinicacinco.com.br' => 'manager', tech.email => 'administrator')
   end
 
+  it 'also adds the AI user as an administrator' do
+    tech = create(:user)
+    ai_user = create(:user)
+    { 'COMMERCIAL_ACCOUNT_ADMIN_USER_ID' => tech.id, 'SECRETARY_AI_USER_ID' => ai_user.id }.each do |name, id|
+      InstallationConfig.where(name: name).first_or_create!(value: id.to_s, locked: false).update!(value: id.to_s)
+    end
+    GlobalConfig.clear_cache
+
+    account = described_class.new(quote: quote).perform.account
+
+    roles = account.account_users.includes(:user).to_h { |account_user| [account_user.user.email, account_user.role] }
+    expect(roles).to eq('contato@clinicacinco.com.br' => 'manager', tech.email => 'administrator', ai_user.email => 'administrator')
+  end
+
   # Stripe retries webhooks, so this runs more than once for the same sale.
   it 'does not create a second account when it runs again' do
     first = described_class.new(quote: quote).perform
