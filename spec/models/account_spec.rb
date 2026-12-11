@@ -317,6 +317,38 @@ RSpec.describe Account do
     end
   end
 
+  describe 'AI user on creation' do
+    let(:ai_user) { create(:user) }
+
+    def configure_ai_user(value)
+      InstallationConfig.where(name: 'SECRETARY_AI_USER_ID').first_or_create!(value: value, locked: false).update!(value: value)
+      GlobalConfig.clear_cache
+    end
+
+    it 'adds the AI user as an administrator' do
+      configure_ai_user(ai_user.id.to_s)
+
+      account = create(:account)
+
+      expect(account.account_users.where(user: ai_user).pluck(:role)).to eq(['administrator'])
+    end
+
+    it 'does not duplicate the AI user when it runs again' do
+      configure_ai_user(ai_user.id.to_s)
+      account = create(:account)
+
+      account.send(:add_ai_user)
+
+      expect(account.account_users.where(user: ai_user).count).to eq(1)
+    end
+
+    it 'creates the account without members when the AI user is not configured' do
+      account = create(:account)
+
+      expect(account.account_users).to be_empty
+    end
+  end
+
   context 'when after_destroy is called' do
     it 'conv_dpid_seq and camp_dpid_seq_ are deleted' do
       account = create(:account)

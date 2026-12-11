@@ -236,6 +236,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   after_create_commit :notify_creation
   after_create_commit :setup_internal_chat
   after_create_commit :create_default_access_profiles
+  after_create_commit :add_ai_user
   after_update :resume_delayed_automations, if: -> { saved_change_to_feature_delayed_automations? && feature_delayed_automations? }
   after_destroy :remove_account_sequences
   after_update_commit :clear_unread_conversation_counts_cache, if: :saved_change_to_feature_conversation_unread_counts?
@@ -441,6 +442,15 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   def create_default_access_profiles
     AccessProfile.ensure_defaults!(self)
+  end
+
+  # The secretary (n8n) acts through the AI user ("IA | Auris"); without it in
+  # the account every AurisChat call answers 401 and the replies never land.
+  def add_ai_user
+    ai_user = User.find_by(id: Conversation.ai_user_id)
+    return Rails.logger.warn("[Account##{id}] AI user not found (SECRETARY_AI_USER_ID), not added") if ai_user.nil?
+
+    account_users.find_or_create_by!(user: ai_user) { |account_user| account_user.role = :administrator }
   end
 
   def clear_unread_conversation_counts_cache
