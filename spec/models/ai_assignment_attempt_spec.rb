@@ -16,12 +16,52 @@ RSpec.describe AiAssignmentAttempt do
     end
   end
 
+  describe '.record_for' do
+    let(:account) { create(:account) }
+    let(:inbox) { create(:inbox, account: account) }
+    let(:team) { create(:team, account: account) }
+    let(:ia_user) { create(:user, account: account, name: 'IA | Auris') }
+    let(:in_inbox_online) { create(:user, account: account) }
+    let(:in_inbox_busy) { create(:user, account: account) }
+    let(:in_inbox_offline) { create(:user, account: account) }
+    let(:outside_inbox_online) { create(:user, account: account) }
+    let(:conversation) { create(:conversation, account: account, inbox: inbox) }
+
+    before do
+      [in_inbox_online, in_inbox_busy, in_inbox_offline, outside_inbox_online].each do |user|
+        create(:team_member, team: team, user: user)
+      end
+      [in_inbox_online, in_inbox_busy, in_inbox_offline].each { |user| create(:inbox_member, inbox: inbox, user: user) }
+      allow(OnlineStatusTracker).to receive(:get_available_users).with(account.id).and_return(
+        in_inbox_online.id.to_s => 'online', in_inbox_busy.id.to_s => 'busy', outside_inbox_online.id.to_s => 'online'
+      )
+      conversation.update!(team: team)
+    end
+
+    it 'records who was around in the team and who the auto-assigner could pick' do
+      attempt = described_class.record_for(conversation.reload, triggered_by: ia_user)
+
+      expect(attempt.online_user_ids).to contain_exactly(in_inbox_online.id, in_inbox_busy.id, outside_inbox_online.id)
+      expect(attempt.eligible_user_ids).to eq([in_inbox_online.id])
+    end
+
+    it 'counts offline inbox agents as eligible when the team also assigns to offline members' do
+      team.update!(auto_assign_include_offline: true)
+
+      attempt = described_class.record_for(conversation.reload, triggered_by: ia_user)
+
+      expect(attempt.eligible_user_ids).to contain_exactly(in_inbox_online.id, in_inbox_busy.id, in_inbox_offline.id)
+    end
+  end
+
   describe '#status_tag' do
     let(:agent) { create(:user) }
+    let(:eligible_user_ids) { nil }
     let(:attempt) do
       build_stubbed(:ai_assignment_attempt,
                     agent_assigned_id: agent_assigned_id,
-                    online_user_ids: online_user_ids)
+                    online_user_ids: online_user_ids,
+                    eligible_user_ids: eligible_user_ids)
     end
 
     context 'when agent assigned AND agent is in online set' do
@@ -50,7 +90,20 @@ RSpec.describe AiAssignmentAttempt do
       let(:agent_assigned_id) { nil }
       let(:online_user_ids) { [agent.id] }
 
+      # Recorded before eligibility was tracked: keeps the old rule.
       it { expect(attempt.status_tag).to eq 'failed_with_online' }
+
+      context 'when someone could get the conversation in the inbox' do
+        let(:eligible_user_ids) { [agent.id] }
+
+        it { expect(attempt.status_tag).to eq 'failed_with_online' }
+      end
+
+      context 'when nobody could get the conversation in the inbox' do
+        let(:eligible_user_ids) { [] }
+
+        it { expect(attempt.status_tag).to eq 'failed_not_eligible' }
+      end
     end
   end
 end
