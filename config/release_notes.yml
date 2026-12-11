@@ -1,4 +1,28 @@
 ---
+- tag: v4.15.1-auris.1.96
+  published_at: '2026-12-11T18:00:00Z'
+  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.96
+  notes:
+    en: |-
+      ### ✨ What's new
+
+      - **Post-sale messages that move the patient forward.** In an automatic message for a pipeline stage, you can turn on "After sending, move to the next stage". As soon as the message goes out, the patient moves to the next stage and the next message is scheduled, with no card dragging.
+      - **Start over when the patient closes.** In "Configure pipeline", "Restart when the patient closes" puts the patient back on the first stage when they move to Won, so the follow-up messages start again.
+
+      ### ⚡ Improvements
+
+      - **Faster Início and reports.** The Início and the reports open faster. The numbers can take a few minutes to update after something changes.
+      - **AI → Human report.** The new card "Nobody eligible in the inbox" shows when the AI handed the conversation over but nobody could receive it in that inbox (not an agent of the inbox, set to Busy or with too many conversations).
+    pt_BR: |-
+      ### ✨ Novidades
+
+      - **Mensagens de pós-venda que avançam o paciente.** Numa mensagem automática de uma etapa do funil, dá para ligar "Depois de enviar, mover para a próxima etapa". Assim que a mensagem sai, o paciente vai para a próxima etapa e a mensagem seguinte já fica agendada, sem precisar arrastar o card.
+      - **Recomeçar quando o paciente fecha.** Em "Configurar funil", a opção "Recomeçar quando o paciente fechar" devolve o paciente para a primeira etapa quando ele vai para Ganho, e as mensagens de acompanhamento começam de novo.
+
+      ### ⚡ Melhorias
+
+      - **Início e relatórios mais rápidos.** O Início e os relatórios abrem mais rápido. Os números podem levar alguns minutos para se atualizar depois de uma mudança.
+      - **Relatório IA → Humano.** O novo card "Ninguém apto na caixa" mostra quando a IA passou a conversa para a equipe, mas ninguém podia recebê-la naquela caixa (não é agente da caixa, está Ocupado ou com conversas demais).
 - tag: v4.15.1-auris.1.95
   published_at: '2026-12-10T18:00:00Z'
   url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.95
@@ -399,29 +423,3 @@
       ### 🐛 Correções
 
       - **Resultado do follow-up aparece na hora.** Quando o paciente responde a um follow-up, ele já fica como "Paciente respondeu" e o selo sai do topo da conversa, mesmo com a IA desligada. Se você desligar a IA antes de o paciente responder, fica "Interrompido", e se resolver a conversa, "Encerrado".
-- tag: v4.15.1-auris.1.76
-  published_at: '2026-11-10T20:00:00Z'
-  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.76
-  notes:
-    en: |-
-      ### ✨ What's new
-
-      - **New Home page.** After you log in, AurisChat opens on Home: the day's summary and the clinic's numbers (leads, appointments, follow-up, no-shows, attendance and the AI's work) in one place. Click any number to see the conversations behind it.
-      - **Turn the AI off for one contact.** On the contact's page or in the conversation's side panel, switch off "IA responde este contato" for people the AI shouldn't answer, like the clinic's own doctors or partners. Their messages keep arriving with the AI off, in any conversation.
-      - **Pause the AI in an inbox.** In the inbox's AI settings, switch off "IA ativa nesta caixa" to pause the AI there whenever you need.
-      - **Ready-made WhatsApp templates.** The Meta Templates page has a new "Kit Auris" tab with reminder and confirmation templates ready to use, already filled with the clinic's name and hours.
-
-      ### ⚡ Improvements
-
-      - **The AI icon always shows in the conversation list.** The agent now appears as a small avatar (hover to see the name), so long names no longer hide the AI on/off icon.
-    pt_BR: |-
-      ### ✨ Novidades
-
-      - **Nova página Início.** Ao entrar no AurisChat, você cai no Início: o resumo do dia e os números da clínica (leads, agendamentos, follow-up, faltas, comparecimentos e o trabalho da IA) num só lugar. Clique em qualquer número para ver as conversas por trás dele.
-      - **Desligar a IA para um contato.** Na página do contato ou no painel lateral da conversa, desligue "IA responde este contato" para quem a IA não deve responder, como os médicos da clínica ou parceiros. As mensagens dessa pessoa passam a chegar com a IA desligada, em qualquer conversa.
-      - **Pausar a IA numa caixa de entrada.** Nas configurações de IA da caixa, desligue "IA ativa nesta caixa" para pausar a IA ali quando precisar.
-      - **Templates de WhatsApp prontos.** A página de Templates da Meta ganhou a aba "Kit Auris", com modelos de lembrete e confirmação prontos para usar, já com o nome e o horário da clínica.
-
-      ### ⚡ Melhorias
-
-      - **O ícone da IA sempre aparece na lista de conversas.** O atendente agora aparece como uma bolinha com as iniciais (passe o mouse para ver o nome), e nomes longos não escondem mais o ícone de ligar/desligar a IA.
