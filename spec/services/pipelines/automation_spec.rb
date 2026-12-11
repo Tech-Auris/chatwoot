@@ -138,6 +138,43 @@ RSpec.describe 'Clinic pipelines in automations and filters' do # rubocop:disabl
     end
   end
 
+  describe 'move to the next stage after sending' do
+    def stage_rule(stage, content)
+      create(:automation_rule, account: account, event_name: 'funnel_updated',
+                               conditions: [{ attribute_key: 'pipeline_stage_id', filter_operator: 'equal_to', values: [stage.id],
+                                              query_operator: nil }],
+                               actions: [{ action_name: 'create_scheduled_message',
+                                           action_params: [{ delay_minutes: 180 * 24 * 60, content: content, advance_on_send: true }] }])
+    end
+
+    def entered(entry, previous_stage)
+      AutomationRuleListener.instance.pipeline_entry_updated(
+        Events::Base.new('pipeline_entry.updated', Time.zone.now, entry: entry, previous_stage: previous_stage, new_stage: entry.stage)
+      )
+    end
+
+    it 'chains the sequence: each message moves the contact and the next stage rule schedules the next one' do
+      conversation
+      stage_rule(acompanhamento, 'Seis meses')
+      stage_rule(retorno, 'Doze meses')
+      allow(Rails.configuration.dispatcher).to receive(:dispatch)
+      entry = create(:pipeline_entry, pipeline: pipeline, contact: contact, stage: acompanhamento)
+
+      entered(entry, nil)
+      first = conversation.scheduled_messages.sole
+      expect(first).to have_attributes(content: 'Seis meses', advance_on_send: true, watched_stage: acompanhamento)
+
+      travel_to(181.days.from_now) do
+        ScheduledMessages::SendScheduledMessageJob.new.perform(first.id)
+        expect(entry.reload.stage).to eq(retorno)
+        entered(entry, acompanhamento)
+      end
+
+      expect(first.reload.status).to eq('sent')
+      expect(conversation.scheduled_messages.pending.sole).to have_attributes(content: 'Doze meses', watched_stage: retorno)
+    end
+  end
+
   describe 'rule validation' do
     it 'asks for the loss reason when moving to Perdido' do
       rule = build(:automation_rule, account: account, actions: [{ action_name: 'move_to_pipeline_stage', action_params: [lost.id] }])

@@ -27,14 +27,14 @@ class Api::V1::Accounts::PipelinesController < Api::V1::Accounts::BaseController
     stage_params = params.require(:stages)
 
     ActiveRecord::Base.transaction do
-      @pipeline = Current.account.pipelines.create!(name: params.require(:name), position: next_position)
+      @pipeline = Current.account.pipelines.create!(params.permit(:restart_on_won).merge(name: params.require(:name), position: next_position))
       stage_params.each { |stage| @pipeline.stages.create!(stage.permit(:name, :color).to_h) }
     end
     render :show
   end
 
   def update
-    @pipeline.update!(params.permit(:name))
+    @pipeline.update!(params.permit(:name, :restart_on_won))
     render :show
   end
 

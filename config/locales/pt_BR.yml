@@ -502,6 +502,8 @@ pt_BR:
     stages:
       won: Ganho
       lost: Perdido
+    events:
+      advanced_after_message: "Mensagem de pós-venda enviada"
     errors:
       closing_stage_locked: "Ganho e Perdido não podem ser renomeados"
       closing_stage_delete: "Ganho e Perdido não podem ser apagados"
