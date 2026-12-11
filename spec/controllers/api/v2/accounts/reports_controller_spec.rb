@@ -422,4 +422,44 @@ RSpec.describe Api::V2::Accounts::ReportsController, type: :request do
       end
     end
   end
+
+  describe 'cached reports' do
+    around { |example| with_modified_env('REPORTS_CACHE_TTL_SECONDS' => '1') { example.run } }
+
+    before { ReportsCache.store.clear }
+
+    def conversations_count(params)
+      get "/api/v2/accounts/#{account.id}/reports/summary",
+          params: { type: :account }.merge(params), headers: admin.create_new_auth_token, as: :json
+      response.parsed_body['conversations_count']
+    end
+
+    it 'reuses the summary of the same period and filters' do
+      inbox = create(:inbox, account: account, enable_auto_assignment: false)
+      create(:conversation, account: account, inbox: inbox, created_at: 1.hour.ago)
+      params = { since: 1.day.ago.to_i, until: 1.day.from_now.to_i }
+      expect(conversations_count(params)).to eq(1)
+
+      create(:conversation, account: account, inbox: inbox, created_at: 1.hour.ago)
+      expect(conversations_count(params)).to eq(1)
+      expect(conversations_count(params.merge(business_hours: true))).to eq(2)
+    end
+
+    it 'floors a period that includes now, so close requests share the result' do
+      now = Time.zone.at(1_800_000_000)
+      travel_to(now) do
+        builder = instance_double(V2::Reports::Conversations::ReportBuilder, timeseries: [])
+        allow(V2::Reports::Conversations::ReportBuilder).to receive(:new).and_return(builder)
+
+        [now - 30.seconds, now].each do |until_time|
+          get "/api/v2/accounts/#{account.id}/reports",
+              params: { metric: 'conversations_count', type: :account, since: (now - 1.day).to_i, until: until_time.to_i + 60 },
+              headers: admin.create_new_auth_token, as: :json
+        end
+
+        floored_until = (((now.to_i + 60) / 180) * 180).to_s
+        expect(V2::Reports::Conversations::ReportBuilder).to have_received(:new).once.with(account, hash_including(until: floored_until))
+      end
+    end
+  end
 end
