@@ -34,6 +34,7 @@ watch(
     "
     :action-button-label="t('RETROSPECTIVE.BANNER.ACTION')"
     action-button-icon="i-lucide-sparkles"
+    action-button-variant="solid"
     has-action-button
     @primary-action="open"
   />
