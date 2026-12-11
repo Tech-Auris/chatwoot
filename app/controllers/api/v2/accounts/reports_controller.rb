@@ -3,19 +3,18 @@ class Api::V2::Accounts::ReportsController < Api::V1::Accounts::BaseController
   include Api::V2::Accounts::HeatmapHelper
 
   before_action :check_authorization
+  before_action :round_period, only: %i[index summary bot_summary]
 
   def index
-    builder = V2::Reports::Conversations::ReportBuilder.new(Current.account, report_params)
-    data = builder.timeseries
-    render json: data
+    render json: cached_report('reports') { V2::Reports::Conversations::ReportBuilder.new(Current.account, report_params).timeseries }
   end
 
   def summary
-    render json: build_summary(:summary)
+    render json: cached_report('reports/summary') { build_summary(:summary) }
   end
 
   def bot_summary
-    render json: build_summary(:bot_summary)
+    render json: cached_report('reports/bot_summary') { build_summary(:bot_summary) }
   end
 
   def agents
@@ -102,6 +101,24 @@ class Api::V2::Accounts::ReportsController < Api::V1::Accounts::BaseController
 
   def check_authorization
     authorize :report, :view?
+  end
+
+  # A period that includes now is floored to its cache TTL, so requests a few
+  # seconds apart compute (and share) the same window.
+  def round_period
+    return if ReportsCache.period_kind(params[:until]) == :closed_period
+
+    %i[since until].each { |name| params[name] = ReportsCache.round_time(params[name], :open_period)&.to_s }
+  end
+
+  # These reports cover the whole account, so everyone allowed to open them
+  # shares the result.
+  def cached_report(endpoint, &)
+    ReportsCache.fetch(
+      kind: ReportsCache.period_kind(params[:until]), endpoint: endpoint, account_id: Current.account.id,
+      scope: ReportsCache.report_scope(Current.account_user),
+      params: params.permit(:metric, :type, :id, :group_by, :business_hours, :since, :until, :timezone_offset).to_h.sort.to_h, &
+    )
   end
 
   def common_params

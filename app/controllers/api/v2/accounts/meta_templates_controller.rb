@@ -123,12 +123,15 @@ class Api::V2::Accounts::MetaTemplatesController < Api::V1::Accounts::BaseContro
     template = find_template_or_render_404
     return if template.nil?
 
-    render json: Whatsapp::TemplateAnalyticsService.new(
-      inbox: @inbox,
-      template_name: template['name'],
-      template_language: template['language'],
-      period: params[:period]
-    ).call
+    service = Whatsapp::TemplateAnalyticsService.new(
+      inbox: @inbox, template_name: template['name'], template_language: template['language'], period: params[:period]
+    )
+    # Counts of one caixa and template, the same for every member who opens it.
+    render json: ReportsCache.fetch(
+      kind: :template_analytics, endpoint: 'meta_templates/analytics', account_id: Current.account.id,
+      scope: { inbox_id: @inbox.id },
+      params: { name: template['name'], language: template['language']&.downcase, period: params[:period] }
+    ) { service.call }
   end
 
   # Proxies an operator-uploaded media file through Meta's resumable
