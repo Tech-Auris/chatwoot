@@ -61,6 +61,19 @@ RSpec.describe Account do
     end
   end
 
+  describe 'guid' do
+    it 'is generated on create' do
+      account = create(:account)
+      other = create(:account)
+      expect(account.guid).to match(/\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/)
+      expect(other.guid).not_to eq(account.guid)
+    end
+
+    it 'keeps a guid given on create' do
+      expect(create(:account, guid: 'from-dashboard').guid).to eq('from-dashboard')
+    end
+  end
+
   describe 'simulator_inbox association' do
     it 'is optional' do
       account = create(:account, environment: :production)
