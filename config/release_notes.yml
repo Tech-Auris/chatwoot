@@ -1,4 +1,18 @@
 ---
+- tag: v4.15.1-auris.1.97
+  published_at: '2026-12-12T18:00:00Z'
+  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.97
+  notes:
+    en: |-
+      ### ✨ What's new
+
+      - **WhatsApp voice calls.** On official WhatsApp inboxes with calls turned on, when a patient calls, it rings right here in AurisChat with Accept and Reject buttons. You can also call the patient from the phone icon at the top of the conversation, and every call is recorded in the conversation with who answered and how long it lasted.
+      - **License renewal notice.** For clinics on a semiannual or annual plan, a bar shows at the top of the panel when the license is close to its due date. Administrators and managers renew right there with "Renovar agora"; everyone else can send the link to whoever is in charge with "Compartilhar no WhatsApp".
+    pt_BR: |-
+      ### ✨ Novidades
+
+      - **Ligações de voz pelo WhatsApp.** Nas caixas do WhatsApp oficial com ligações ativadas, quando o paciente liga, toca aqui mesmo no AurisChat, com os botões Atender e Recusar. Você também pode ligar para o paciente pelo ícone de telefone no topo da conversa, e cada ligação fica registrada na conversa com quem atendeu e quanto tempo durou.
+      - **Aviso de renovação da licença.** Para clínicas de plano semestral ou anual, aparece uma faixa no topo do painel quando a licença está perto de vencer. Administradores e gestores renovam por ali mesmo em "Renovar agora"; os demais podem mandar o link para o responsável em "Compartilhar no WhatsApp".
 - tag: v4.15.1-auris.1.96
   published_at: '2026-12-11T18:00:00Z'
   url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.96
@@ -401,25 +415,3 @@
 
       - **O Funil abre só com o que está em andamento.** O Quadro e a Lista agora escondem as conversas finalizadas e resolvidas ao abrir. Desmarque "Ocultar conversas resolvidas" ou "Ocultar finalizadas" para vê-las de novo, e "Limpar filtros" volta a esconder.
       - **Só a sua equipe nas listas de atendentes.** Ao atribuir uma conversa ou olhar os relatórios de agentes, você agora vê apenas a equipe da clínica e a IA.
-- tag: v4.15.1-auris.1.77
-  published_at: '2026-11-11T20:00:00Z'
-  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.77
-  notes:
-    en: |-
-      ### ⚡ Improvements
-
-      - **Home loads one block at a time.** When you change the period, source or inbox, each block shows a spinner and appears as soon as its numbers are ready. If one block fails, only that block shows "Tentar de novo" and the rest of Home keeps working.
-      - **See who's handling each conversation on every tab.** The conversation card now shows the agent's avatar on the Mine tab too, not only on All.
-
-      ### 🐛 Fixes
-
-      - **Follow-up result shows up right away.** When the patient answers a follow-up, it's marked "Paciente respondeu" on the spot and the badge leaves the top of the conversation, even with the AI off. If you turn the AI off before the patient answers, it shows "Interrompido", and if you resolve the conversation, "Encerrado".
-    pt_BR: |-
-      ### ⚡ Melhorias
-
-      - **O Início carrega um bloco de cada vez.** Ao trocar o período, a origem ou as caixas, cada bloco mostra um carregando e aparece assim que os números dele ficam prontos. Se um bloco falhar, só ele mostra "Tentar de novo" e o resto do Início continua funcionando.
-      - **Veja quem está com cada conversa em todas as abas.** O card da conversa agora mostra a bolinha do atendente também na aba Minhas, e não só em Todos.
-
-      ### 🐛 Correções
-
-      - **Resultado do follow-up aparece na hora.** Quando o paciente responde a um follow-up, ele já fica como "Paciente respondeu" e o selo sai do topo da conversa, mesmo com a IA desligada. Se você desligar a IA antes de o paciente responder, fica "Interrompido", e se resolver a conversa, "Encerrado".
