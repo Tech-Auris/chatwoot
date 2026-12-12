@@ -76,14 +76,6 @@ RSpec.describe Billing::RegisterUpgradeService do
     expect(subscription.items.find_by(stripe_product_id: 'prod_prof').quantity).to eq(1)
   end
 
-  it 'puts the add-on in the pending PIX renewal, at its PIX price' do
-    renewal = create(:pix_renewal, account: account, sales_quote: quote, amount: 900_000, due_on: Date.new(2027, 11, 15))
-
-    register
-
-    expect(renewal.reload.amount).to eq(900_000 + 97_200)
-  end
-
   it 'raises the inbox limit for a channel add-on' do
     account.update!(limits: { 'inboxes' => 2 })
     product = Struct.new(:id, :metadata).new('prod_prof', { 'auris_limit' => 'inboxes' })

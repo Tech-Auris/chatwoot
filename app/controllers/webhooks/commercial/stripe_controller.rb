@@ -46,6 +46,8 @@ class Webhooks::Commercial::StripeController < ActionController::API
     metadata = session['metadata']
     return record_account_token_card(metadata, session) if session['mode'] == 'setup' && metadata && metadata['account_id'].present?
 
+    return record_renewal_payment(metadata, session) if metadata && metadata['license_renewal_id'].present?
+
     quote = SalesQuote.find_by(id: metadata && metadata['sales_quote_id'])
     return if quote.blank?
 
@@ -64,6 +66,15 @@ class Webhooks::Commercial::StripeController < ActionController::API
     quote.events.create!(event: 'payment_confirmed', metadata: { session_id: session['id'] })
     Sales::ConvertQuoteService.new(quote: quote).perform
     Sales::ClickupCrmSyncJob.perform_later(quote.id, 'paid_fields')
+  end
+
+  # The recurring card picked on the renewal page: its subscription charges
+  # the customer from now on.
+  def record_renewal_payment(metadata, session)
+    renewal = LicenseRenewal.find_by(id: metadata['license_renewal_id'])
+    return if renewal.blank?
+
+    Billing::RegisterRenewalPaymentService.new(renewal: renewal, paid_via: 'stripe', stripe_subscription_id: session['subscription']).perform
   end
 
   # Any subscription invoice an account owns follows the delinquency ladder;

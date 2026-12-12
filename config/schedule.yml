@@ -45,6 +45,13 @@ billing_delinquency_ladder_job:
   class: 'Billing::DelinquencyLadderJob'
   queue: low
 
+# license renewal: notices 15, 5 and 1 day before the due date, the recurring
+# card reminder and, on the due date, the delinquency ladder (07:00 São Paulo)
+billing_renewal_reminder_job:
+  cron: '0 10 * * *'
+  class: 'Billing::RenewalReminderJob'
+  queue: low
+
 # every day at 10:00 UTC (07:00 São Paulo)
 # postpaid tokens: charges the card on the due date, warns the day after,
 # turns the AI off on day 11, and checks the token payment method

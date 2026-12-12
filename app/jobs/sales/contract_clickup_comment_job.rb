@@ -5,7 +5,7 @@ class Sales::ContractClickupCommentJob < ApplicationJob
 
   def perform(contract_id, kind)
     contract = SalesContract.find(contract_id)
-    task_id = contract.sales_quote.clickup_task_id
+    task_id = (contract.sales_quote || contract.license_renewal&.sales_quote)&.clickup_task_id
     client = Integrations::Clickup::Client.new
     return if task_id.blank? || !client.configured?
 

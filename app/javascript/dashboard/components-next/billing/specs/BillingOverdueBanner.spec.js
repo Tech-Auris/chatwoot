@@ -189,4 +189,76 @@ describe('BillingOverdueBanner', () => {
       );
     });
   });
+
+  describe('the license renewal', () => {
+    const renewalAccount = (days, phase, extra = {}) => ({
+      id: 1,
+      name: 'Clínica Sorriso Vivo',
+      status: 'active',
+      billing_ai_hold_reasons: [],
+      license_renewal: {
+        due_on: inDays(days),
+        url: 'https://app.auris.com.br/renovacao/tok',
+        phase,
+      },
+      ...extra,
+    });
+
+    it('is blue with "Renovar agora" for admins 15 to 6 days before', () => {
+      role.value = 'administrator';
+      const wrapper = mountBanner(renewalAccount(10, 'upcoming'));
+
+      expect(banner(wrapper).attributes('data-tone')).toBe('blue');
+      expect(banner(wrapper).text()).toContain(
+        'BILLING_OVERDUE.RENEWAL.DUE_IN_DAYS {"days":10}'
+      );
+      const link = wrapper.find('a');
+      expect(link.attributes('href')).toBe(
+        'https://app.auris.com.br/renovacao/tok'
+      );
+      expect(link.text()).toContain('BILLING_OVERDUE.RENEWAL.RENEW');
+    });
+
+    it('is yellow from 5 days before', () => {
+      role.value = 'manager';
+      const wrapper = mountBanner(renewalAccount(3, 'soon'));
+
+      expect(banner(wrapper).attributes('data-tone')).toBe('yellow');
+      expect(wrapper.find('a').text()).toContain(
+        'BILLING_OVERDUE.RENEWAL.RENEW'
+      );
+    });
+
+    it('lets everyone else share the renewal page on WhatsApp', () => {
+      role.value = 'agent';
+      const wrapper = mountBanner(renewalAccount(3, 'soon'));
+      const link = wrapper.find('a');
+
+      expect(link.attributes('href')).toContain('https://wa.me/?text=');
+      expect(decodeURIComponent(link.attributes('href'))).toContain(
+        'renovacao/tok'
+      );
+      expect(link.text()).toContain('BILLING_OVERDUE.TOKENS.SHARE');
+    });
+
+    it('turns red once it expired, with the day the access ends', () => {
+      role.value = 'administrator';
+      const wrapper = mountBanner(
+        renewalAccount(-2, 'expired', {
+          status: 'ai_disabled',
+          billing_overdue_since: '2026-11-10T13:00:00Z',
+          suspension_on: inDays(8),
+        })
+      );
+
+      expect(banner(wrapper).attributes('data-tone')).toBe('red');
+      expect(banner(wrapper).text()).toContain(
+        'BILLING_OVERDUE.RENEWAL.EXPIRED'
+      );
+      expect(banner(wrapper).text()).toContain('"days":8');
+      expect(wrapper.find('a').attributes('href')).toBe(
+        'https://app.auris.com.br/renovacao/tok'
+      );
+    });
+  });
 });

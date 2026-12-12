@@ -37,6 +37,9 @@ const signer = ref(null);
 const signerError = ref(null);
 const editor = ref(null);
 const saving = ref(false);
+// The version being saved makes whoever signed an earlier one sign again on
+// the renewal.
+const requiresResign = ref(false);
 const previewing = ref(null);
 
 const csrfToken = () =>
@@ -132,8 +135,10 @@ const saveTemplate = async () => {
     apply(
       await request(props.componentData.templates_url, 'POST', {
         content: editor.value.innerHTML,
+        requires_resign_on_renewal: requiresResign.value,
       })
     );
+    requiresResign.value = false;
     setEditorContent(template.value.content);
     flash(`Versão v${template.value.version} salva`);
   } catch (e) {
@@ -323,7 +328,11 @@ onMounted(load);
                 {{ template.created_by_name || '—' }}
               </span>
             </div>
-            <div class="flex gap-2">
+            <div class="flex items-center gap-2">
+              <label class="flex items-center gap-1.5 text-xs text-n-slate-12">
+                <input v-model="requiresResign" type="checkbox" />
+                Exige nova assinatura na renovação
+              </label>
               <button
                 type="button"
                 class="reset-base px-3 py-2 rounded-lg outline outline-1 outline-n-weak text-sm text-n-slate-12 disabled:opacity-50"
@@ -476,6 +485,12 @@ onMounted(load);
                     class="ml-1 px-2 py-0.5 rounded-full bg-n-teal-3 text-n-teal-11 text-xs"
                   >
                     atual
+                  </span>
+                  <span
+                    v-if="version.requires_resign_on_renewal"
+                    class="ml-1 px-2 py-0.5 rounded-full bg-n-amber-3 text-n-amber-11 text-xs"
+                  >
+                    exige nova assinatura na renovação
                   </span>
                 </td>
                 <td class="py-2">{{ formatDate(version.created_at) }}</td>

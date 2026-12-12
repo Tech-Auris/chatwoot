@@ -67,4 +67,20 @@ RSpec.describe BillingMailer do
       expect(mail.body.encoded).to include('<strong>IA foi desligada</strong>', 'href="https://invoice.stripe.com/in_1"', 'Pagar agora')
     end
   end
+
+  describe '#renewal_notice' do
+    let(:renewal) { create(:license_renewal, account: account, sales_quote: nil, due_on: Date.new(2027, 1, 20), amount: 600_000) }
+
+    it 'shows the date, the amount and the button to the renewal page' do
+      account.account_subscription || create(:account_subscription, account: account, billing_cycle: 'semiannual')
+      mail = travel_to(Time.zone.parse('2027-01-15 07:00 -03:00')) do
+        described_class.with(account: account).renewal_notice('renewal_5', 'fernanda@clinica.com.br', 'Fernanda Alves',
+                                                               '2027-01-20', renewal.id).message
+      end
+
+      expect(mail.subject).to eq('Faltam 5 dias para a renovação da sua licença da Auris')
+      body = mail.body.encoded
+      expect(body).to include('Olá, Fernanda,', '20/01/2027', 'R$ 6.000,00', 'R$ 5.700,00', 'Renovar agora', renewal.public_token)
+    end
+  end
 end

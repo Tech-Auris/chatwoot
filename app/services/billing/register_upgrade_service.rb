@@ -8,7 +8,8 @@
 #     invoice paid out of band, and a recurring add-on joins the customer's
 #     Stripe subscription without a new charge (only the card subscription
 #     path bills it, with the subscription);
-#   * the next PIX renewal already carries the add-on;
+#   * the next license renewal already carries the add-on (it is priced from
+#     the subscription's items, Billing::RenewalPricing);
 #   * a task opens on the "Upgrade" list of the commercial team in ClickUp.
 class Billing::RegisterUpgradeService
   # Product metadata naming the account limit an add-on raises (e.g. `inboxes`
@@ -30,7 +31,6 @@ class Billing::RegisterUpgradeService
       if order.kind_recurring?
         add_to_stripe_subscription
         release_items
-        raise_pix_renewal
       end
       order.update!(status: :paid, paid_at: Time.current)
       Billing::UpgradeClickupTaskJob.perform_later(order.id)
@@ -90,17 +90,6 @@ class Billing::RegisterUpgradeService
     @limit_keys ||= client.list_products(active: true).data.to_h do |product|
       [product.id, (product.metadata || {})[LIMIT_METADATA_KEY].presence]
     end
-  end
-
-  # The pending PIX renewal is the next cycle the customer pays: it grows by
-  # the add-on at the renewal's PIX price. The ones after it are opened with
-  # the add-on already in (Sales::PixRenewalService.open_period).
-  def raise_pix_renewal
-    renewal = PixRenewal.status_pending.where(account: order.account).order(:due_on).last
-    return if renewal.nil?
-
-    percent = Sales::CheckoutService.pix_discount_for(subscription.billing_cycle)
-    renewal.update!(amount: renewal.amount + order.cycle_amount - ((order.cycle_amount * percent) / 100.0).round)
   end
 
   # The add-on joins the Stripe subscription at the price of the

@@ -199,6 +199,19 @@ RSpec.describe 'Accounts API', type: :request do
         expect(response.body).to include(account.locale)
       end
 
+      it 'tells the license renewal bar from 15 days before the due date' do
+        renewal = create(:license_renewal, account: account, sales_quote: nil, due_on: LicenseRenewal.today + 4)
+
+        get "/api/v1/accounts/#{account.id}", headers: admin.create_new_auth_token, as: :json
+
+        expect(response.parsed_body['license_renewal']).to include('phase' => 'soon', 'url' => renewal.public_url)
+
+        renewal.update!(due_on: LicenseRenewal.today + 20)
+        get "/api/v1/accounts/#{account.id}", headers: admin.create_new_auth_token, as: :json
+
+        expect(response.parsed_body['license_renewal']).to be_nil
+      end
+
       it 'exposes the Auris feature toggles (funnel_enabled, ai_status_uses_attribute, multi_language_ai)' do
         account.update!(funnel_enabled: true, ai_status_uses_attribute: true, multi_language_ai: true)
 

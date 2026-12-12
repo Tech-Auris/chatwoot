@@ -194,6 +194,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_one :account_secretary, dependent: :destroy
   has_one :account_subscription, dependent: :destroy
   has_many :upgrade_orders, dependent: :delete_all # the foreign key would block a deferred delete
+  has_many :license_renewals, dependent: :delete_all
   has_one :virtual_clinic_layout, dependent: :destroy
   has_many :virtual_clinic_alerts, dependent: :destroy_async
   has_many :virtual_clinic_summaries, dependent: :destroy_async

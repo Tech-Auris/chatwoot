@@ -24,9 +24,9 @@ RSpec.describe Sales::RegisterPixPaymentService do
     expect(result.quote).to have_attributes(status: 'converted', stripe_customer_id: 'cus_9', stripe_invoice_id: 'in_9')
     expect(result.account.name).to eq('Clínica Cinco')
     expect(result.renewal.due_on).to eq(Date.current + 6.months)
-    # The renewal carries the PIX-discounted amount (semiannual = 5% off),
-    # so the second period bills the same figure the first invoice did.
-    expect(result.renewal.amount).to eq(478_800 - 23_940)
+    # The period starts from the cycle's full amount; the renewal page prices
+    # it again at the list price in force (Billing::RenewalPricing).
+    expect(result.renewal.amount).to eq(478_800)
   end
 
   # The Stripe invoice on a PIX proposal has to bill the "à vista" figure

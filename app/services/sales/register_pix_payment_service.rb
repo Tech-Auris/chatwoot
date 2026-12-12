@@ -64,6 +64,6 @@ class Sales::RegisterPixPaymentService
 
   # The cycle just paid runs from today, so the next one is due a cycle ahead.
   def open_first_renewal(account)
-    Sales::PixRenewalService.open_period(quote: quote, account: account, from: Date.current)
+    Billing::LicenseRenewalService.open_period(account: account, from: Date.current, quote: quote)
   end
 end

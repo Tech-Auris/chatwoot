@@ -1062,6 +1062,14 @@
       "SHARE": "Share on WhatsApp",
       "SHARE_TEXT": "The AI token invoice of {clinic} ({amount}) is pending. Without the payment, the AI will be turned off on {aiOffOn}. Pay here: {url}",
       "SHARE_TEXT_CARD": "The AI of {clinic} needs a payment method for the AI tokens. Please register the card in Settings → My subscription so the AI is not turned off."
+    },
+    "RENEWAL": {
+      "DUE_IN_DAYS": "Your license expires in {days} days. Renew now so you don't lose access to Auris.",
+      "DUE_TOMORROW": "Your license expires tomorrow. Renew now so you don't lose access to Auris.",
+      "EXPIRED": "Your license expired and the AI was turned off. Access ends in {days} days ({date}).",
+      "EXPIRED_TOMORROW": "Your license expired and the AI was turned off. Access ends tomorrow ({date}).",
+      "RENEW": "Renew now",
+      "SHARE_TEXT": "The Auris license of {clinic} expires on {date}. Renew here so we don't lose access: {url}"
     }
   }
 }

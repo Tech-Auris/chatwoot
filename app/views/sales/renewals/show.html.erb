@@ -1,0 +1,152 @@
+<% signature_required = @requirement.signature_required? %>
+<% options = renewal_payment_options(@renewal, @pricing) %>
+<div class="bg-white rounded-lg shadow p-6">
+  <h1 class="text-lg font-medium text-slate-900">Renovação da licença</h1>
+  <p class="mt-1 text-sm text-slate-500"><%= @renewal.account.name %></p>
+
+  <% if local_assigns[:error].present? %>
+    <p class="mt-4 text-sm text-red-600" data-test-id="renewal-error"><%= error %></p>
+  <% end %>
+
+  <% if @renewal.status_paid? %>
+    <div class="mt-5 rounded border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+      <p class="font-medium">Renovação confirmada!</p>
+      <p class="mt-1">Recebemos o pagamento em <%= renewal_date(@renewal.paid_at.to_date) %>. Obrigado por continuar com a Auris.</p>
+    </div>
+  <% elsif @renewal.status_cancelled? %>
+    <p class="mt-5 text-sm text-slate-600">Esta renovação foi cancelada. Fale com o seu consultor.</p>
+  <% else %>
+    <% days = @renewal.days_left %>
+    <p class="mt-4 text-sm <%= days.positive? ? 'text-slate-700' : 'text-red-700' %>">
+      <% if days.positive? %>
+        Sua licença vence em <strong><%= renewal_date(@renewal.due_on) %></strong> (faltam <%= days %> dias).
+      <% else %>
+        Sua licença venceu em <strong><%= renewal_date(@renewal.due_on) %></strong>. Renove para voltar a usar a IA e não perder o acesso.
+      <% end %>
+    </p>
+
+    <ul class="mt-5 divide-y divide-slate-100">
+      <% @pricing.lines.each do |line| %>
+        <li class="py-2 flex justify-between text-sm">
+          <span class="text-slate-700">
+            <%= line.name %>
+            <% if line.quantity > 1 %><span class="text-slate-400">× <%= line.quantity %></span><% end %>
+          </span>
+          <% unless @renewal.payment_chosen? || @renewal.amount_override %>
+            <span class="text-slate-700"><%= proposal_amount(line.amount) %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <div class="mt-3 pt-3 border-t border-slate-100 flex justify-between text-base font-medium text-slate-900">
+      <span>Total da renovação<%= ' (condição negociada)' if @renewal.amount_override %></span>
+      <span data-test-id="renewal-total"><%= proposal_amount(@pricing.total) %></span>
+    </div>
+
+    <section class="mt-6 border-t border-slate-100 pt-5">
+      <h2 class="text-sm font-medium text-slate-900">1. Contrato e Termos de Uso</h2>
+      <% if @renewal.terms_accepted_at.blank? %>
+        <% if signature_required %>
+          <p class="mt-2 text-sm text-slate-600">
+            Nesta renovação, o contrato vigente precisa ser assinado e os Termos de Uso revalidados antes do pagamento.
+          </p>
+        <% end %>
+        <%= form_with url: sales_renewal_accept_path(@renewal.public_token), method: :post, class: 'mt-3 flex flex-col gap-3' do |f| %>
+          <label class="flex items-start gap-2 text-sm text-slate-700">
+            <%= check_box_tag :accept_terms, '1', false, class: 'mt-1' %>
+            <span>
+              Li e concordo com os
+              <a href="<%= @terms_url %>" target="_blank" rel="noopener noreferrer" class="underline">Termos de Uso</a>
+              <% if !signature_required && @last_contract_url.present? %>
+                e com o <a href="<%= @last_contract_url %>" target="_blank" rel="noopener noreferrer" class="underline">contrato</a>
+              <% end %>
+              da Plataforma Auris.
+            </span>
+          </label>
+          <%= f.submit 'Continuar', class: 'w-full px-3 py-2 rounded bg-woot-500 text-white text-sm cursor-pointer' %>
+        <% end %>
+      <% elsif signature_required && !@contract&.status_signed? %>
+        <% if @contract&.status_awaiting_signature? %>
+          <p class="mt-2 text-sm text-slate-600">
+            Enviamos o contrato para <strong><%= @contract.signer_email %></strong>. Assine pela Autentique para liberar o pagamento.
+          </p>
+          <div class="mt-3 flex flex-col gap-2">
+            <% if @contract.signing_url.present? %>
+              <%= link_to 'Assinar contrato', @contract.signing_url, target: '_blank', rel: 'noopener noreferrer',
+                    class: 'w-full text-center px-3 py-2 rounded bg-woot-500 text-white text-sm' %>
+            <% end %>
+            <%= button_to 'Já assinei, verificar', sales_renewal_verify_contract_path(@renewal.public_token),
+                  class: 'w-full px-3 py-2 rounded border border-slate-200 text-slate-700 text-sm cursor-pointer' %>
+          </div>
+        <% else %>
+          <% if @form.errors.any? %>
+            <ul class="mt-4 text-sm text-red-600 list-disc pl-5">
+              <% @form.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+            </ul>
+          <% end %>
+          <%= render 'sales/proposals/contract_form_fields', url: sales_renewal_contract_path(@renewal.public_token),
+                     total: @pricing.total, payment_options: options, generating: false,
+                     contract_notice: 'Ao continuar, o contrato vigente será gerado com os dados acima e enviado para assinatura.' %>
+        <% end %>
+      <% else %>
+        <p class="mt-2 text-sm text-green-700">
+          <%= signature_required ? 'Contrato assinado e Termos de Uso aceitos.' : 'Termos de Uso e contrato aceitos.' %>
+        </p>
+      <% end %>
+    </section>
+
+    <% if @requirement.satisfied? %>
+      <section class="mt-6 border-t border-slate-100 pt-5">
+        <h2 class="text-sm font-medium text-slate-900">2. Pagamento</h2>
+        <% if @renewal.payment_method == 'pix' && @renewal.inter_pix_payload.present? %>
+          <div class="mt-3 rounded-lg border border-slate-200 p-4">
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-600">Valor a pagar no PIX</span>
+              <span class="font-medium text-slate-900"><%= proposal_amount(@pricing.pix_amount) %></span>
+            </div>
+            <div class="mt-3 flex justify-center">
+              <%= image_tag pix_qr_code(@renewal.inter_pix_payload), alt: 'QR Code do PIX', class: 'w-56 h-56' %>
+            </div>
+            <p class="mt-3 text-xs text-slate-500">Prefere copiar e colar? Use o código abaixo no aplicativo do seu banco.</p>
+            <textarea readonly rows="3" class="mt-2 w-full border border-slate-200 rounded px-3 py-2 text-xs text-slate-600 break-all"
+              onclick="this.select()"><%= @renewal.inter_pix_payload %></textarea>
+            <p class="mt-3 text-sm text-slate-600">Assim que o PIX for recebido, a renovação é confirmada automaticamente.</p>
+          </div>
+        <% elsif @renewal.asaas_invoice_url.present? %>
+          <div class="mt-3 flex flex-col gap-2">
+            <p class="text-sm text-slate-600">O pagamento abre em uma nova aba. Assim que for aprovado, a renovação é confirmada automaticamente.</p>
+            <%= link_to 'Abrir pagamento', @renewal.asaas_invoice_url, target: '_blank', rel: 'noopener noreferrer',
+                  class: 'w-full text-center px-3 py-2 rounded bg-woot-500 text-white text-sm' %>
+          </div>
+        <% end %>
+
+        <%= form_with url: sales_renewal_pay_path(@renewal.public_token), method: :post, class: 'mt-4 flex flex-col gap-3' do |f| %>
+          <% if @contract&.status_signed? %>
+            <% chosen = options.find { |option| option[:value] == @contract.payment_method } %>
+            <div class="rounded border-2 border-woot-500 bg-woot-25 px-3 py-2 text-sm text-slate-800">
+              <%= chosen ? [chosen[:title], chosen[:detail]].join(' · ') : @contract.payment_method %>
+            </div>
+            <%= hidden_field_tag :payment_method, @contract.payment_method %>
+          <% else %>
+            <% options.each_with_index do |option, index| %>
+              <label class="flex items-center gap-3 rounded border border-slate-300 px-3 py-2.5 text-sm cursor-pointer has-[:checked]:border-2 has-[:checked]:border-woot-500 has-[:checked]:bg-woot-25">
+                <%= radio_button_tag :payment_method, option[:value], @renewal.payment_method ? @renewal.payment_method == option[:value] : index.zero? %>
+                <span class="flex flex-col">
+                  <strong class="font-medium text-slate-800"><%= option[:title] %></strong>
+                  <span class="text-xs text-slate-500"><%= option[:detail] %></span>
+                </span>
+              </label>
+            <% end %>
+          <% end %>
+          <%= f.submit @renewal.payment_chosen? ? 'Gerar novo pagamento' : 'Pagar',
+                class: 'w-full px-3 py-2 rounded bg-woot-500 text-white text-sm cursor-pointer' %>
+        <% end %>
+      </section>
+    <% end %>
+  <% end %>
+
+  <a href="<%= @consultant_url %>" target="_blank" rel="noopener noreferrer"
+     class="mt-6 block w-full text-center px-3 py-2 rounded border border-slate-200 text-slate-700 text-sm">
+    Fale com o consultor
+  </a>
+</div>

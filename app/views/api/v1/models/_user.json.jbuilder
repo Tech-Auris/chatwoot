@@ -37,6 +37,8 @@ json.accounts do
     json.billing_overdue_since account_user.account.billing_overdue_since
     json.suspension_on Billing::DelinquencyLadder.new(account_user.account).suspension_on
     json.billing_invoice_url account_user.account.billing_invoice_url
+    # The renewal page, for "Renovar agora" on the suspended screen.
+    json.renewal_url LicenseRenewal.current_for(account_user.account)&.public_url
     json.onboarding_step account_user.account.onboarding_step
     json.active_at account_user.active_at
     json.role account_user.role

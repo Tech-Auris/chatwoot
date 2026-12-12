@@ -128,4 +128,16 @@ RSpec.describe 'Commercial Inter webhook', type: :request do
     expect(stripe_client).to have_received(:create_invoice).once
     expect(account.account_subscription.items.sum(:quantity)).to eq(1)
   end
+
+  it 'renews a license paid by PIX on the renewal page' do
+    account = create(:account, stripe_customer_id: 'cus_renewal')
+    renewal = create(:license_renewal, account: account, sales_quote: nil, inter_txid: 'aurisren_txid_1', payment_method: 'pix',
+                                       due_on: Date.new(2027, 2, 1))
+
+    2.times { post_event(body: { 'pix' => [{ 'txid' => 'aurisren_txid_1', 'valor' => '810.00' }] }) }
+
+    expect(response).to have_http_status(:ok)
+    expect(renewal.reload).to have_attributes(status: 'paid', paid_via: 'inter')
+    expect(LicenseRenewal.where(account: account).status_pending.count).to eq(1)
+  end
 end

@@ -54,8 +54,16 @@ class Webhooks::Commercial::InterController < ActionController::API
   # an order already expired.
   def handle_upgrade_pix(event)
     order = UpgradeOrder.find_by(inter_txid: event['txid'])
-    return if order.blank?
+    return handle_renewal_pix(event) if order.blank?
 
     Billing::RegisterUpgradeService.new(order: order, paid_via: 'inter').perform
+  end
+
+  # A license renewal paid on the renewal page.
+  def handle_renewal_pix(event)
+    renewal = LicenseRenewal.find_by(inter_txid: event['txid'])
+    return if renewal.blank?
+
+    Billing::RegisterRenewalPaymentService.new(renewal: renewal, paid_via: 'inter').perform
   end
 end

@@ -13,9 +13,13 @@ class AccountBillingEvent < ApplicationRecord
   TOKEN_EVENTS = %w[token_invoice_issued token_boleto_failed token_charge_attempted token_charge_failed token_invoice_voided
                     token_payment_received token_card_saved token_boleto_enabled token_boleto_disabled
                     token_payment_missing_started ai_restored_by_billing].freeze
+  # The license renewal (LicenseRenewal): notices before the due date, the
+  # reminder of a recurring card, the confirmation and the Super Admin actions.
+  RENEWAL_NOTICE_KINDS = %w[renewal_15 renewal_5 renewal_1 renewal_card_recurring renewal_paid].freeze
+  RENEWAL_EVENTS = %w[renewal_paid renewal_option_enabled renewal_amount_adjusted renewal_cancelled].freeze
   EVENTS = (%w[payment_failed ai_disabled_by_billing account_suspended account_reactivated
-               billing_manual_override suspended_messages_purged] + TOKEN_EVENTS +
-            NOTICE_KINDS.flat_map { |kind| ["billing_notice_#{kind}_sent", "billing_notice_#{kind}_failed"] }).freeze
+               billing_manual_override suspended_messages_purged] + TOKEN_EVENTS + RENEWAL_EVENTS +
+            (NOTICE_KINDS + RENEWAL_NOTICE_KINDS).flat_map { |kind| ["billing_notice_#{kind}_sent", "billing_notice_#{kind}_failed"] }).freeze
 
   belongs_to :account
   belongs_to :sales_quote, optional: true

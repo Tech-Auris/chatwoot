@@ -104,12 +104,4 @@ class AccountSubscription < ApplicationRecord
     item.update!(quantity: total, unit_amount: (((item.unit_amount * item.quantity) + (unit_amount * quantity)).to_r / total).round)
     item
   end
-
-  # What the paid recurring upgrades add to every renewal, PIX-discounted like
-  # the renewal itself (Sales::PixRenewalService).
-  def upgrade_renewal_amount
-    percent = Sales::CheckoutService.pix_discount_for(billing_cycle)
-    full = account.upgrade_orders.kind_recurring.status_paid.sum(&:cycle_amount)
-    full - ((full * percent) / 100.0).round
-  end
 end

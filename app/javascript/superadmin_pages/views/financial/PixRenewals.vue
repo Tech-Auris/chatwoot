@@ -9,12 +9,28 @@ const props = defineProps({
 });
 
 const TABS = [
-  { id: 'open', label: 'Em aberto' },
+  { id: 'open', label: 'Próximas' },
+  { id: 'overdue', label: 'Atrasadas' },
   { id: 'paid', label: 'Pagas' },
+  { id: 'cancelled', label: 'Canceladas' },
 ];
 
+const METHOD_LABELS = {
+  pix: 'PIX',
+  card: 'Cartão parcelado',
+  boleto: 'Boleto',
+  card_recurring: 'Cartão recorrente',
+};
+
+const HISTORY_LABELS = {
+  renewal_option_enabled: 'Opção liberada',
+  renewal_amount_adjusted: 'Valor ajustado',
+  renewal_cancelled: 'Renovação cancelada',
+  renewal_paid: 'Renovação paga',
+};
+
 const STATUS_LABELS = {
-  pending: 'A faturar',
+  pending: 'Em aberto',
   invoiced: 'Faturada',
   paid: 'Paga',
   cancelled: 'Cancelada',
@@ -49,6 +65,11 @@ const busyId = ref(null);
 // somebody forgets is there.
 const settling = ref(null);
 const paidVia = ref('inter');
+// The renewal being adjusted or cancelled, with the amount (in reais) and the
+// reason asked for.
+const editing = ref(null);
+const editAmount = ref('');
+const editReason = ref('');
 
 const csrfToken = () =>
   document.querySelector('meta[name="csrf-token"]')?.content ?? '';
@@ -143,15 +164,6 @@ const confirmSettlement = async () => {
   );
 };
 
-const cancelRenewal = renewal => {
-  if (!window.confirm('Encerrar a cobrança deste cliente?')) return;
-  post(
-    `${props.componentData.renewals_url}/${renewal.id}/cancel`,
-    {},
-    renewal.id
-  );
-};
-
 const formatAmount = amount =>
   amount == null
     ? '—'
@@ -159,6 +171,61 @@ const formatAmount = amount =>
         style: 'currency',
         currency: 'BRL',
       }).format(amount / 100);
+
+const enableOption = (renewal, option) =>
+  post(
+    `${props.componentData.renewals_url}/${renewal.id}/enable_option`,
+    { option },
+    renewal.id
+  );
+
+const openEdit = (kind, renewal) => {
+  editAmount.value = renewal.amount_override
+    ? (renewal.amount_override / 100).toFixed(2)
+    : '';
+  editReason.value = '';
+  editing.value = { kind, renewal };
+};
+
+const closeEdit = () => {
+  editing.value = null;
+};
+
+const confirmEdit = async () => {
+  const { kind, renewal } = editing.value;
+  editing.value = null;
+  if (kind === 'cancel') {
+    await post(
+      `${props.componentData.renewals_url}/${renewal.id}/cancel`,
+      { reason: editReason.value },
+      renewal.id
+    );
+    return;
+  }
+  const reais = editAmount.value.replace(',', '.');
+  await post(
+    `${props.componentData.renewals_url}/${renewal.id}/adjust_amount`,
+    {
+      amount: reais ? Math.round(Number(reais) * 100) : '',
+      reason: editReason.value,
+    },
+    renewal.id
+  );
+};
+
+const methodLabel = method => METHOD_LABELS[method] || '—';
+const historyLabel = entry => HISTORY_LABELS[entry.event] || entry.event;
+const historyDetail = entry => {
+  const { metadata } = entry;
+  if (entry.event === 'renewal_option_enabled')
+    return methodLabel(metadata.option);
+  if (entry.event === 'renewal_amount_adjusted')
+    return `${formatAmount(metadata.to)} — ${metadata.reason}`;
+  if (entry.event === 'renewal_cancelled') return metadata.reason;
+  return '';
+};
+
+const isOpen = renewal => ['pending', 'invoiced'].includes(renewal.status);
 
 const formatDate = value =>
   value ? new Date(value).toLocaleDateString('pt-BR') : '—';
@@ -186,11 +253,13 @@ const alertMessage = computed(() => {
 <template>
   <div class="p-6">
     <div class="mb-6">
-      <h1 class="text-xl font-medium text-slate-900">Renovações PIX</h1>
+      <h1 class="text-xl font-medium text-slate-900">Renovações</h1>
       <p class="text-sm text-slate-500 mt-1">
-        Quem paga por PIX não renova sozinho: cada ciclo precisa ser faturado e
-        baixado à mão. Esta tela avisa quais períodos estão vencendo e guarda o
-        histórico de cada cobrança.
+        Licenças semestrais e anuais pagas por PIX, cartão parcelado ou boleto.
+        O cliente renova pela página de renovação; aqui você libera boleto e
+        cartão recorrente, ajusta o valor negociado, cancela uma renovação
+        (cláusula 9.4, a conta é suspensa na hora) e registra pagamentos feitos
+        por fora.
       </p>
     </div>
 
@@ -295,7 +364,7 @@ const alertMessage = computed(() => {
             <th class="py-2">Cliente</th>
             <th class="py-2">Conta</th>
             <th class="py-2">Ciclo</th>
-            <th class="py-2">Mês de vencimento</th>
+            <th class="py-2">Vencimento</th>
             <th class="py-2">Situação</th>
             <th class="py-2 text-right">Valor</th>
             <th class="py-2 text-right">Ação</th>
@@ -307,7 +376,28 @@ const alertMessage = computed(() => {
             :key="renewal.id"
             class="border-b border-slate-50"
           >
-            <td class="py-3 text-slate-900">{{ renewal.customer_name }}</td>
+            <td class="py-3 text-slate-900">
+              {{ renewal.customer_name }}
+              <a
+                :href="renewal.renewal_url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="block text-xs text-woot-500 underline mt-1"
+              >
+                Página de renovação
+              </a>
+              <ul
+                v-if="renewal.history.length"
+                class="mt-1 text-xs text-slate-400"
+              >
+                <li v-for="(entry, index) in renewal.history" :key="index">
+                  {{ formatDate(entry.at) }} · {{ historyLabel(entry) }}
+                  <span v-if="historyDetail(entry)">
+                    ({{ historyDetail(entry) }})
+                  </span>
+                </li>
+              </ul>
+            </td>
             <td class="py-3 text-slate-700">{{ renewal.account_name }}</td>
             <td class="py-3 text-slate-700">
               {{ cycleLabel(renewal.billing_cycle) }}
@@ -326,8 +416,14 @@ const alertMessage = computed(() => {
               >
                 {{ renewal.overdue ? 'Vencida' : statusLabel(renewal) }}
               </span>
+              <div
+                v-if="renewal.payment_method"
+                class="text-xs text-slate-400 mt-1"
+              >
+                {{ methodLabel(renewal.payment_method) }}
+              </div>
               <div v-if="renewal.paid_via" class="text-xs text-slate-400 mt-1">
-                Baixa manual — {{ sourceLabel(renewal.paid_via) }}
+                Pago via {{ sourceLabel(renewal.paid_via) }}
               </div>
               <a
                 v-else-if="renewal.hosted_invoice_url"
@@ -342,36 +438,69 @@ const alertMessage = computed(() => {
 
             <td class="py-3 text-right text-slate-700">
               {{ formatAmount(renewal.amount) }}
+              <div
+                v-if="renewal.amount_override"
+                class="text-xs text-slate-400 mt-1"
+              >
+                negociado
+              </div>
             </td>
 
             <td class="py-3 text-right">
-              <div class="flex gap-2 justify-end">
+              <div class="flex flex-wrap gap-2 justify-end">
                 <button
                   v-if="renewal.status === 'pending'"
                   type="button"
-                  class="px-2 py-1 rounded bg-woot-500 text-white text-xs disabled:opacity-40"
+                  class="px-2 py-1 rounded border border-slate-200 text-slate-600 text-xs disabled:opacity-40"
                   :disabled="busyId === renewal.id"
                   @click="issueInvoice(renewal)"
                 >
                   Gerar fatura
                 </button>
                 <button
-                  v-if="renewal.status === 'invoiced'"
+                  v-if="isOpen(renewal)"
                   type="button"
                   class="px-2 py-1 rounded bg-woot-500 text-white text-xs disabled:opacity-40"
                   :disabled="busyId === renewal.id"
                   @click="askWhereMoneyCameIn('renewal', renewal)"
                 >
-                  Dar baixa
+                  Registrar pagamento
                 </button>
                 <button
-                  v-if="renewal.status !== 'paid'"
+                  v-if="isOpen(renewal) && !renewal.boleto_enabled"
                   type="button"
                   class="px-2 py-1 rounded border border-slate-200 text-slate-600 text-xs disabled:opacity-40"
                   :disabled="busyId === renewal.id"
-                  @click="cancelRenewal(renewal)"
+                  @click="enableOption(renewal, 'boleto')"
                 >
-                  Encerrar
+                  Liberar boleto
+                </button>
+                <button
+                  v-if="isOpen(renewal) && !renewal.card_recurring_enabled"
+                  type="button"
+                  class="px-2 py-1 rounded border border-slate-200 text-slate-600 text-xs disabled:opacity-40"
+                  :disabled="busyId === renewal.id"
+                  @click="enableOption(renewal, 'card_recurring')"
+                >
+                  Liberar cartão recorrente
+                </button>
+                <button
+                  v-if="isOpen(renewal)"
+                  type="button"
+                  class="px-2 py-1 rounded border border-slate-200 text-slate-600 text-xs disabled:opacity-40"
+                  :disabled="busyId === renewal.id"
+                  @click="openEdit('amount', renewal)"
+                >
+                  Ajustar valor
+                </button>
+                <button
+                  v-if="renewal.cancellable"
+                  type="button"
+                  class="px-2 py-1 rounded border border-red-200 text-red-600 text-xs disabled:opacity-40"
+                  :disabled="busyId === renewal.id"
+                  @click="openEdit('cancel', renewal)"
+                >
+                  Cancelar renovação
                 </button>
               </div>
             </td>
@@ -385,6 +514,67 @@ const alertMessage = computed(() => {
         </tbody>
       </table>
     </template>
+
+    <div
+      v-if="editing"
+      class="fixed inset-0 bg-black/40 flex items-center justify-center p-6 z-50"
+      @click.self="closeEdit"
+    >
+      <div class="bg-white rounded-lg w-full max-w-sm p-5">
+        <h2 class="text-base font-medium text-slate-900">
+          {{
+            editing.kind === 'cancel'
+              ? 'Cancelar renovação'
+              : 'Ajustar valor da renovação'
+          }}
+        </h2>
+        <p class="text-sm text-slate-500 mt-1">
+          {{ editing.renewal.customer_name }}
+        </p>
+        <p v-if="editing.kind === 'cancel'" class="mt-3 text-xs text-red-600">
+          A conta é suspensa na hora. O reembolso, se houver, é feito à mão pelo
+          financeiro.
+        </p>
+        <label
+          v-if="editing.kind === 'amount'"
+          class="block mt-4 text-sm text-slate-600"
+        >
+          Valor do ciclo (R$, antes do desconto do PIX). Em branco volta ao
+          preço de tabela.
+          <input
+            v-model="editAmount"
+            type="text"
+            inputmode="decimal"
+            class="mt-1 w-full border border-slate-200 rounded px-2 py-1.5 text-sm"
+          />
+        </label>
+        <label class="block mt-4 text-sm text-slate-600">
+          Motivo
+          <textarea
+            v-model="editReason"
+            rows="2"
+            class="mt-1 w-full border border-slate-200 rounded px-2 py-1.5 text-sm"
+          />
+        </label>
+        <div class="mt-5 flex justify-end gap-2">
+          <button
+            type="button"
+            class="px-3 py-1.5 rounded border border-slate-200 text-slate-600 text-sm"
+            @click="closeEdit"
+          >
+            Voltar
+          </button>
+          <button
+            type="button"
+            class="px-3 py-1.5 rounded bg-woot-500 text-white text-sm disabled:opacity-40"
+            :disabled="!editReason.trim()"
+            @click="confirmEdit"
+          >
+            Confirmar
+          </button>
+        </div>
+      </div>
+    </div>
 
     <div
       v-if="settling"

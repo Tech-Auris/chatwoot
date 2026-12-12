@@ -22,7 +22,7 @@ FactoryBot.define do
 end
 
 FactoryBot.define do
-  factory :pix_renewal do
+  factory :license_renewal do
     account
     sales_quote
     due_on { 10.days.from_now.to_date }

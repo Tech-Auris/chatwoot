@@ -1,9 +1,12 @@
-# The billing that does not renew itself.
+# Super Admin → Financeiro → Renovações: the license periods (LicenseRenewal)
+# of the semiannual and annual customers who pay by hand — which are coming
+# due, which are late, the paid and the cancelled ones —, and the sales still
+# waiting for their first payment.
 #
-# A card subscription is charged again by Stripe; PIX cannot back a recurring
-# subscription, so every cycle of a PIX customer has to be billed by hand. This
-# screen is the reminder — which periods are coming due, which are late, and
-# which sales are still waiting for their first payment.
+# The customer pays on the renewal page; here the consultant releases the
+# boleto and the recurring card, negotiates the amount, cancels a renewal
+# (clause 9.4: the account is suspended at once) and the finance team
+# registers a payment that came in by hand.
 class SuperAdmin::Financial::PixRenewalsController < SuperAdmin::ApplicationController
   rescue_from Integrations::Stripe::Client::Unauthorized do |e|
     render json: { error: "Credencial do Stripe inválida: #{e.message}" }, status: :unauthorized
@@ -17,11 +20,11 @@ class SuperAdmin::Financial::PixRenewalsController < SuperAdmin::ApplicationCont
     render json: { error: "Stripe indisponível: #{e.message}" }, status: :bad_gateway
   end
 
-  rescue_from Sales::PixRenewalService::InvalidTransition, Sales::RegisterPixPaymentService::InvalidTransition do |e|
+  rescue_from Billing::LicenseRenewalService::InvalidTransition, Sales::RegisterPixPaymentService::InvalidTransition do |e|
     render json: { error: e.message }, status: :unprocessable_entity
   end
 
-  before_action :ensure_configured, except: [:index]
+  before_action :ensure_configured, only: [:invoice, :pay, :register_sale]
 
   def index; end
 
@@ -30,9 +33,9 @@ class SuperAdmin::Financial::PixRenewalsController < SuperAdmin::ApplicationCont
       renewals: listed_renewals.map { |renewal| serialize(renewal) },
       awaiting_first_payment: awaiting_first_payment.map { |quote| serialize_quote(quote) },
       meta: {
-        alert_count: PixRenewal.alerting.count,
-        overdue_count: PixRenewal.overdue.count,
-        alert_window_days: PixRenewal::ALERT_WINDOW_DAYS,
+        alert_count: LicenseRenewal.alerting.count,
+        overdue_count: LicenseRenewal.overdue.count,
+        alert_window_days: LicenseRenewal::ALERT_WINDOW_DAYS,
         sources: Integrations::Stripe::Client::PAID_VIA_SOURCES
       }
     }
@@ -51,7 +54,17 @@ class SuperAdmin::Financial::PixRenewalsController < SuperAdmin::ApplicationCont
   end
 
   def cancel
-    renewal = service.cancel!
+    renewal = service.cancel!(reason: params[:reason])
+
+    render json: { renewal: serialize(renewal) }
+  end
+
+  def enable_option
+    render json: { renewal: serialize(service.enable_option!(params[:option])) }
+  end
+
+  def adjust_amount
+    renewal = service.adjust_amount!(amount: params[:amount], reason: params[:reason])
 
     render json: { renewal: serialize(renewal) }
   end
@@ -68,7 +81,7 @@ class SuperAdmin::Financial::PixRenewalsController < SuperAdmin::ApplicationCont
   private
 
   def service
-    @service ||= Sales::PixRenewalService.new(renewal: PixRenewal.find(params[:id]))
+    @service ||= Billing::LicenseRenewalService.new(renewal: LicenseRenewal.find(params[:id]))
   end
 
   def client
@@ -83,10 +96,15 @@ class SuperAdmin::Financial::PixRenewalsController < SuperAdmin::ApplicationCont
   end
 
   # Open periods first and by due date, which is the order somebody works them
-  # in; the settled ones are history and only show up when asked for.
+  # in; the late, paid and cancelled ones show up when asked for.
   def listed_renewals
-    scope = PixRenewal.includes(:account, :sales_quote)
-    params[:status] == 'paid' ? scope.status_paid.order(paid_at: :desc) : scope.open_periods.order(:due_on)
+    scope = LicenseRenewal.includes(:sales_quote, account: :account_subscription)
+    case params[:status]
+    when 'overdue' then scope.overdue.order(:due_on)
+    when 'paid' then scope.status_paid.order(paid_at: :desc)
+    when 'cancelled' then scope.status_cancelled.order(cancelled_at: :desc)
+    else scope.open_periods.order(:due_on)
+    end
   end
 
   # A sale settled outside Stripe stops at "signed" until somebody confirms the
@@ -100,18 +118,34 @@ class SuperAdmin::Financial::PixRenewalsController < SuperAdmin::ApplicationCont
     {
       id: renewal.id,
       account_name: renewal.account.name,
-      customer_name: renewal.sales_quote.company_name.presence || renewal.sales_quote.prospect_name,
+      customer_name: renewal.customer_name,
       reference_month: renewal.due_on.strftime('%m/%Y'),
       due_on: renewal.due_on,
-      amount: renewal.amount,
+      amount: renewal.amount_override || renewal.amount,
+      amount_override: renewal.amount_override,
+      override_reason: renewal.override_reason,
+      payment_method: renewal.payment_method,
       status: renewal.status,
       overdue: renewal.overdue?,
-      alerting: renewal.status_pending? && renewal.due_on <= Date.current + PixRenewal::ALERT_WINDOW_DAYS,
-      billing_cycle: renewal.sales_quote.billing_cycle,
+      alerting: renewal.open? && renewal.due_on <= Date.current + LicenseRenewal::ALERT_WINDOW_DAYS,
+      billing_cycle: renewal.billing_cycle,
       hosted_invoice_url: renewal.hosted_invoice_url,
+      renewal_url: renewal.public_url,
+      boleto_enabled: renewal.boleto_available?,
+      card_recurring_enabled: renewal.card_recurring_available?,
+      cancellable: renewal.cancellable?,
+      cancelled_at: renewal.cancelled_at,
+      cancel_reason: renewal.cancel_reason,
       paid_via: renewal.paid_via,
-      paid_at: renewal.paid_at
+      paid_at: renewal.paid_at,
+      history: history(renewal)
     }
+  end
+
+  def history(renewal)
+    renewal.account.billing_events.where(event: AccountBillingEvent::RENEWAL_EVENTS)
+           .where("metadata->>'license_renewal_id' = ?", renewal.id.to_s).order(:created_at)
+           .map { |event| { event: event.event, at: event.created_at, metadata: event.metadata.except('license_renewal_id') } }
   end
 
   def serialize_quote(quote)
