@@ -21,6 +21,8 @@ RSpec.describe 'Super Admin token billing', type: :request do
   before do
     allow(Integrations::Stripe::Client).to receive(:new).and_return(client)
     allow(client).to receive(:list_prices).and_return(Struct.new(:data).new(catalog))
+    allow(client).to receive(:list_invoices).and_return(Struct.new(:data).new([]))
+    allow(client).to receive(:saved_card).and_return(nil)
     allow(client).to receive(:list_products).and_return(Struct.new(:data).new([Struct.new(:id, :name).new('prod_1', 'Tokens')]))
     sign_in(super_admin, scope: :super_admin)
   end
@@ -60,7 +62,7 @@ RSpec.describe 'Super Admin token billing', type: :request do
       expect(client).not_to receive(:create_invoice)
 
       post '/super_admin/financial/token_billings/preview',
-           params: { file: upload, prices: { text: 'price_text', media: 'price_media', audio: 'price_audio' } }
+           params: { file: upload, period: '2026-07', prices: { text: 'price_text', media: 'price_media', audio: 'price_audio' } }
 
       body = response.parsed_body
       expect(body['total_amount']).to eq(10_317)
@@ -69,7 +71,7 @@ RSpec.describe 'Super Admin token billing', type: :request do
 
     it 'hands back the parsed rows so what is billed is what was reconciled' do
       post '/super_admin/financial/token_billings/preview',
-           params: { file: upload, prices: { text: 'price_text', media: 'price_media', audio: 'price_audio' } }
+           params: { file: upload, period: '2026-07', prices: { text: 'price_text', media: 'price_media', audio: 'price_audio' } }
 
       expect(response.parsed_body['rows'].first).to include('account_id' => account.id, 'text' => 1480)
     end
@@ -78,22 +80,42 @@ RSpec.describe 'Super Admin token billing', type: :request do
       broken = Rack::Test::UploadedFile.new(StringIO.new("accountid,texto\n1,10\n"), 'text/csv', original_filename: 'x.csv')
 
       post '/super_admin/financial/token_billings/preview',
-           params: { file: broken, prices: { text: 'price_text', media: 'price_media', audio: 'price_audio' } }
+           params: { file: broken, period: '2026-07', prices: { text: 'price_text', media: 'price_media', audio: 'price_audio' } }
 
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.parsed_body['error']).to include('Colunas obrigatórias ausentes')
     end
 
     it 'asks for the prices before pricing anything' do
-      post '/super_admin/financial/token_billings/preview', params: { file: upload, prices: { text: 'price_text' } }
+      post '/super_admin/financial/token_billings/preview', params: { file: upload, period: '2026-07', prices: { text: 'price_text' } }
 
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.parsed_body['error']).to include('Escolha o preço')
     end
+
+    it 'asks for the period before pricing anything' do
+      post '/super_admin/financial/token_billings/preview',
+           params: { file: upload, prices: { text: 'price_text', media: 'price_media', audio: 'price_audio' } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to include('Informe o período')
+    end
+
+    it 'leaves out a customer already billed for the period' do
+      billed = Struct.new(:id, :number, :status, :metadata)
+                     .new('in_old', 'A-000', 'open', { 'aurischat_billing_source' => 'token_batch', 'aurischat_billing_period' => '2026-07' })
+      allow(client).to receive(:list_invoices).with(customer_id: 'cus_1', limit: 100).and_return(Struct.new(:data).new([billed]))
+
+      post '/super_admin/financial/token_billings/preview',
+           params: { file: upload, period: '2026-07', prices: { text: 'price_text', media: 'price_media', audio: 'price_audio' } }
+
+      expect(response.parsed_body['lines'].first).to include('billable' => false, 'issue' => 'já faturado neste período (fatura A-000)')
+      expect(response.parsed_body['total_amount']).to eq(0)
+    end
   end
 
   describe 'POST /super_admin/financial/token_billings' do
-    let(:invoice) { Struct.new(:id, :number, :hosted_invoice_url).new('in_1', 'A-001', 'https://invoice.stripe.com/x') }
+    let(:invoice) { Struct.new(:id, :number, :hosted_invoice_url, :status, :total).new('in_1', 'A-001', 'https://invoice.stripe.com/x', 'open', 10_317) }
     let(:payload) do
       {
         rows: [{ account_id: account.id, account_name: 'Cardionorte', text: 1480, media: 129, audio: 3 }],
@@ -120,6 +142,18 @@ RSpec.describe 'Super Admin token billing', type: :request do
       expect(response.parsed_body['results'].first).to include('status' => 'issued', 'invoice_number' => 'A-001')
     end
 
+    it 'charges saved cards when the screen asks for it' do
+      card = Struct.new(:id, :card).new('pm_1', Struct.new(:brand, :last4).new('visa', '4242'))
+      allow(client).to receive(:saved_card).and_return(card)
+      paid = Struct.new(:id, :number, :hosted_invoice_url, :status, :total).new('in_1', 'A-001', 'https://invoice.stripe.com/x', 'paid', 10_317)
+      expect(client).to receive(:create_invoice).with(hash_including(payment_method_id: 'pm_1')).and_return(paid)
+
+      post '/super_admin/financial/token_billings', params: payload.merge(charge_cards: true), as: :json
+
+      expect(response.parsed_body).to include('issued_count' => 1)
+      expect(response.parsed_body['results'].first).to include('status' => 'charged')
+    end
+
     # Re-picking the same three prices every month is exactly the kind of chore
     # that eventually gets picked wrong.
     it 'remembers the chosen prices for the next import' do
@@ -129,6 +163,14 @@ RSpec.describe 'Super Admin token billing', type: :request do
       get '/super_admin/financial/token_billings/data'
 
       expect(response.parsed_body['selected_prices']).to include('text' => 'price_text', 'audio' => 'price_audio')
+    end
+
+    it 'tells the screen the due date the invoices get' do
+      travel_to(Time.zone.parse('2026-08-02 12:00 -03:00')) do
+        get '/super_admin/financial/token_billings/data'
+
+        expect(response.parsed_body['due_on']).to eq('2026-08-05')
+      end
     end
   end
 end

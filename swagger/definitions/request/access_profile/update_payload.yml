@@ -1,0 +1,20 @@
+type: object
+properties:
+  access_profile:
+    type: object
+    properties:
+      name:
+        type: string
+        maxLength: 100
+      description:
+        type: string
+      base_role:
+        type: string
+        enum:
+        - agent
+        - manager
+      permissions:
+        type: object
+        description: Substitui as escolhas do perfil.
+required:
+- access_profile

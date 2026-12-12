@@ -61,6 +61,19 @@ RSpec.describe Account do
     end
   end
 
+  describe 'guid' do
+    it 'is generated on create' do
+      account = create(:account)
+      other = create(:account)
+      expect(account.guid).to match(/\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/)
+      expect(other.guid).not_to eq(account.guid)
+    end
+
+    it 'keeps a guid given on create' do
+      expect(create(:account, guid: 'from-dashboard').guid).to eq('from-dashboard')
+    end
+  end
+
   describe 'simulator_inbox association' do
     it 'is optional' do
       account = create(:account, environment: :production)
@@ -199,6 +212,61 @@ RSpec.describe Account do
     end
   end
 
+  describe 'resuming delayed automations' do
+    let(:account) { create(:account) }
+
+    it 'reschedules the overdue backlog in the same transaction that re-enables the flag' do
+      row = create(:automation_rule_pending_execution, account: account, due_at: 5.days.ago)
+
+      ActiveRecord::Base.transaction(requires_new: true) do
+        account.enable_features!('delayed_automations')
+        # Still uncommitted: no sweep can see the flag yet, and the backlog is already re-clocked,
+        # so there is no window where the account is sweepable on a stale due_at.
+        expect(row.reload.due_at).to be_within(5.seconds).of(Time.current)
+        raise ActiveRecord::Rollback
+      end
+
+      expect(account.reload.feature_delayed_automations?).to be(false)
+      expect(row.reload.due_at).to be_within(5.seconds).of(5.days.ago)
+    end
+
+    it 'leaves the backlog alone when the flag is turned off' do
+      account.enable_features!('delayed_automations')
+      row = create(:automation_rule_pending_execution, account: account, due_at: 5.days.ago)
+
+      account.disable_features!('delayed_automations')
+
+      expect(row.reload.due_at).to be_within(5.seconds).of(5.days.ago)
+    end
+  end
+
+  describe 'feature flag columns' do
+    let(:account) { described_class.new(name: 'Test Account') }
+
+    it 'configures the account feature flag extension column' do
+      expect(described_class.flag_columns).to include('feature_flags', 'feature_flags_ext_1')
+      expect(described_class.flag_mapping['feature_flags_ext_1']).to eq(feature_delayed_automations: 1, feature_flow_builder: 2)
+    end
+
+    it 'keeps existing feature flags on the original column' do
+      expect(described_class.flag_mapping['feature_flags'][:feature_inbound_emails]).to eq(1)
+      expect(described_class.flag_mapping['feature_flags'][:feature_advanced_assignment]).to eq(1 << 62)
+    end
+
+    it 'keeps bulk selected feature assignment compatible with existing feature names' do
+      account.selected_feature_flags = [:feature_ip_lookup, :feature_assignment_v2, :feature_advanced_assignment]
+
+      expect(account).to be_feature_ip_lookup
+      expect(account).to be_feature_assignment_v2
+      expect(account).to be_feature_advanced_assignment
+      expect(account.selected_feature_flags).to contain_exactly(
+        :feature_ip_lookup,
+        :feature_assignment_v2,
+        :feature_advanced_assignment
+      )
+    end
+  end
+
   describe 'inbound_email_domain' do
     let(:account) { create(:account) }
 
@@ -246,6 +314,38 @@ RSpec.describe Account do
       with_modified_env MAILER_SENDER_EMAIL: 'hello@chatwoot.com' do
         expect(account.support_email).to eq('hello@chatwoot.com')
       end
+    end
+  end
+
+  describe 'AI user on creation' do
+    let(:ai_user) { create(:user) }
+
+    def configure_ai_user(value)
+      InstallationConfig.where(name: 'SECRETARY_AI_USER_ID').first_or_create!(value: value, locked: false).update!(value: value)
+      GlobalConfig.clear_cache
+    end
+
+    it 'adds the AI user as an administrator' do
+      configure_ai_user(ai_user.id.to_s)
+
+      account = create(:account)
+
+      expect(account.account_users.where(user: ai_user).pluck(:role)).to eq(['administrator'])
+    end
+
+    it 'does not duplicate the AI user when it runs again' do
+      configure_ai_user(ai_user.id.to_s)
+      account = create(:account)
+
+      account.send(:add_ai_user)
+
+      expect(account.account_users.where(user: ai_user).count).to eq(1)
+    end
+
+    it 'creates the account without members when the AI user is not configured' do
+      account = create(:account)
+
+      expect(account.account_users).to be_empty
     end
   end
 
@@ -525,7 +625,8 @@ RSpec.describe Account do
           ai_status_uses_attribute: true,
           multi_language_ai: false,
           whatsapp_groups_enabled: true,
-          allow_dynamic_special_scenario: false
+          allow_dynamic_special_scenario: false,
+          reopen_hands_to_ai: false
         },
         follow_up: { 'end_flow' => { 'wait_minutes' => 60 } },
         status: nil,

@@ -292,6 +292,42 @@ RSpec.describe 'Super Admin Commercial Quotes', type: :request do
       expect(SalesQuote.last.verification_phone_last4).to eq('2211')
     end
 
+    context 'when the prospect already owns an account' do
+      let(:account) { create(:account, name: 'CIG') }
+
+      before { create(:account_user, account: account, user: create(:user, email: 'contato@exemplo.com'), role: :administrator) }
+
+      it 'warns instead of creating, since paying would open a second account' do
+        expect { post '/super_admin/commercial/quotes', params: payload, as: :json }.not_to change(SalesQuote, :count)
+
+        expect(response).to have_http_status(:conflict)
+        expect(response.parsed_body['error']).to include("CIG (##{account.id})", 'Minha assinatura')
+        expect(response.parsed_body['existing_accounts']).to eq([{ 'id' => account.id, 'name' => 'CIG' }])
+      end
+
+      it 'creates the proposal once the seller confirms' do
+        post '/super_admin/commercial/quotes', params: payload.merge(confirm_existing_account: true), as: :json
+
+        expect(response).to have_http_status(:created)
+      end
+    end
+
+    it 'warns when the prospect e-mail is the contact of an account' do
+      create(:account, email_contact: 'Contato@Exemplo.com')
+
+      post '/super_admin/commercial/quotes', params: payload, as: :json
+
+      expect(response).to have_http_status(:conflict)
+    end
+
+    it 'does not warn when the e-mail only belongs to an agent' do
+      create(:account_user, user: create(:user, email: 'contato@exemplo.com'), role: :agent)
+
+      post '/super_admin/commercial/quotes', params: payload, as: :json
+
+      expect(response).to have_http_status(:created)
+    end
+
     it 'records who created it' do
       post '/super_admin/commercial/quotes', params: payload, as: :json
 
@@ -385,6 +421,22 @@ RSpec.describe 'Super Admin Commercial Quotes', type: :request do
       expect(quote.discount_summary).to eq('isenção config. integração API + 10% reunião + 5% indicação')
       expect(quote.applied_discounts.pluck('name', 'amount'))
         .to eq([['Isenção config. integração API', 50_000], ['Reunião', 8970], ['Indicação', 4485]])
+    end
+
+    it 'keeps a discount on the recurring plan out of the implementation waivers' do
+      plan_cut = create(:sales_discount, name: 'Plano', percent: 20, stripe_product_ids: ['prod_1'])
+      discounted = payload.merge(
+        discount_ids: [plan_cut.id],
+        items: [
+          payload[:items].first,
+          { stripe_price_id: 'price_setup', stripe_product_id: 'prod_setup', name: 'Implantação',
+            unit_amount: 150_000, quantity: 1, billing_period: 'one_off', kind: 'addon' }
+        ]
+      )
+
+      post '/super_admin/commercial/quotes', params: discounted, as: :json
+
+      expect(SalesQuote.last).to have_attributes(subtotal_amount: 239_700, discount_amount: 17_940, waivers_amount: 0)
     end
 
     it 'does not move a proposal when its discount is edited later' do

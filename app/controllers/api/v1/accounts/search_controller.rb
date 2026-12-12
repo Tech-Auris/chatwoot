@@ -30,5 +30,7 @@ class Api::V1::Accounts::SearchController < Api::V1::Accounts::BaseController
     ).perform
   rescue ArgumentError => e
     render json: { error: e.message }, status: :unprocessable_entity
+  rescue ActiveRecord::QueryCanceled
+    render json: { error: I18n.t('errors.search.timeout') }, status: :unprocessable_entity
   end
 end

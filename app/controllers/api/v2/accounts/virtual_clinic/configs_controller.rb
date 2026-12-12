@@ -1,20 +1,23 @@
 # What the Clínica virtual page needs to know before drawing the AI team:
-# whether this user sees it, and whether (or why not) they can talk to it.
+# which teammates this user sees, and whether (or why not) they can talk to each.
 class Api::V2::Accounts::VirtualClinic::ConfigsController < Api::V1::Accounts::BaseController
+  include RequiresCapability
+  requires_capability 'module.virtual_clinic'
   def show
     authorize :virtual_clinic, :show?
-    policy = VirtualClinicPolicy.new(pundit_user, :virtual_clinic)
     render json: {
       ai_team: {
-        visible: policy.ai_team_visible?,
-        chat_enabled: policy.ai_chat?,
-        chat_missing: policy.ai_team_manager? ? policy.missing_requirement : nil,
-        members: ::VirtualClinic::Persona.all(account: Current.account).map(&:as_json),
-        manages_team: policy.ai_team_manager?,
+        visible: clinic_policy.ai_team_visible?,
+        chat_enabled: members.any? { |member| member[:chat_enabled] },
+        chat_missing: chat_missing,
+        members: members,
+        manages_team: clinic_policy.ai_team_manager?,
         daily_question_limit: ::VirtualClinic::QuestionLimit.for(Current.account),
-        can_manage_settings: policy.update_settings?,
-        can_edit_layout: policy.update_layout?,
-        seasons: seasons
+        can_manage_settings: clinic_policy.update_settings?,
+        can_edit_layout: clinic_policy.update_layout?,
+        roster: roster,
+        seasons: seasons,
+        timezone: time_zone.tzinfo.name
       },
       assets_version: ::VirtualClinic::AssetStore.version
     }
@@ -22,10 +25,45 @@ class Api::V2::Accounts::VirtualClinic::ConfigsController < Api::V1::Accounts::B
 
   private
 
+  def clinic_policy
+    @clinic_policy ||= VirtualClinicPolicy.new(pundit_user, :virtual_clinic)
+  end
+
+  # Why the teammates this member may talk to are off (no MCP, no OpenAI key).
+  def chat_missing
+    clinic_policy.missing_requirement if members.any? { |member| member[:chat_access] }
+  end
+
+  # The teammates this member sees, each with whether their access profile lets them talk to it
+  # (`chat_access`) and whether they can right now (`chat_enabled`: also needs the MCP and the key).
+  def members
+    @members ||= ::VirtualClinic::Persona.all(account: Current.account).filter_map do |persona|
+      next unless clinic_policy.sees?(persona.key)
+
+      access = clinic_policy.access?(persona.key)
+      persona.as_json.merge(chat_access: access, chat_enabled: access && clinic_policy.missing_requirement.nil?)
+    end
+  end
+
+  # Every teammate, on or off, for those who turn them on and off (the "Equipe de IA" dialog).
+  def roster
+    return [] unless clinic_policy.update_layout?
+
+    ::VirtualClinic::Persona.all(account: Current.account).map do |persona|
+      { persona: persona.key, name: persona.name, enabled: persona.enabled?, can_disable: persona.can_disable? }
+    end
+  end
+
+  # The clinic's time zone (the reporting one), as the browser names it:
+  # the account may store a Rails name such as "Brasilia".
+  def time_zone
+    @time_zone ||= ActiveSupport::TimeZone[Current.account.reporting_timezone.presence || 'America/Sao_Paulo']
+  end
+
   # The decoration packs in season now, and every seasonal folder/accessory
   # (hidden out of season).
   def seasons
-    today = Time.current.in_time_zone(Current.account.reporting_timezone.presence || 'America/Sao_Paulo').to_date
+    today = Time.current.in_time_zone(time_zone).to_date
     active = ::VirtualClinic::Season.active(today).map do |season|
       season.slice(:key, :folder, :accessory).merge(until: season[:to] && Date.new(today.year, *season[:to]).strftime('%d/%m'))
     end

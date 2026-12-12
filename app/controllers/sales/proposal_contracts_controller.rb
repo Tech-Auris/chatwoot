@@ -45,6 +45,7 @@ class Sales::ProposalContractsController < Sales::ProposalsController
     return render_contract_form(nil, status: :unprocessable_entity) unless @form.valid?
 
     Sales::GenerateContractService.new(quote: @proposal, form: @form).perform
+    @proposal.account&.update!(Sales::ContractForm.billing_contact(@form.data))
     redirect_to sales_proposal_contract_path(@proposal.public_token)
   rescue Sales::GenerateContractService::Error => e
     render_contract_form("Não foi possível gerar o contrato: #{e.message}", status: :unprocessable_entity)
@@ -97,7 +98,8 @@ class Sales::ProposalContractsController < Sales::ProposalsController
   end
 
   def contract_params
-    fields = %i[person_type razao_social cnpj nome cpf email whatsapp payment_method] + Sales::ContractForm::ADDRESS_FIELDS
+    fields = %i[person_type razao_social cnpj nome cpf email whatsapp payment_method financeiro_nome financeiro_whatsapp financeiro_email] +
+             Sales::ContractForm::ADDRESS_FIELDS
     params.require(:contract).permit(*fields)
   end
 end

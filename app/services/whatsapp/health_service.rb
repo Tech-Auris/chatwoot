@@ -36,6 +36,7 @@ class Whatsapp::HealthService
 
     response = HTTParty.get(
       "#{BASE_URI}/#{@api_version}/#{phone_number_id}",
+      **Whatsapp::GraphRequestOptions::GRAPH_REQUEST_OPTIONS,
       query: {
         fields: health_fields,
         access_token: @access_token
@@ -54,15 +55,19 @@ class Whatsapp::HealthService
 
     response = HTTParty.get(
       "#{BASE_URI}/#{@api_version}/#{waba_id}",
-      query: { fields: 'account_review_status,business_verification_status', access_token: @access_token }
+      **Whatsapp::GraphRequestOptions::GRAPH_REQUEST_OPTIONS,
+      query: { fields: 'account_review_status,business_verification_status,owner_business_info', access_token: @access_token }
     )
     return log_and_return_empty("WABA fetch failed: #{response.code} - #{response.body}") unless response.success?
 
     data = response.parsed_response
     {
       account_review_status: data['account_review_status'],
-      business_verification_status: data['business_verification_status']
-    }
+      business_verification_status: data['business_verification_status'],
+      # The business portfolio that owns the WABA, which Meta's screens (WhatsApp
+      # Manager, payment settings) are addressed by.
+      business_id: data.dig('owner_business_info', 'id')
+    }.compact
   rescue StandardError => e
     log_and_return_empty("WABA fetch errored: #{e.message}")
   end
@@ -138,6 +143,8 @@ class Whatsapp::HealthService
       last_onboarded_time: response['last_onboarded_time'],
       platform_type: response['platform_type'],
       certificate: response['certificate'],
+      waba_id: @channel.provider_config['business_account_id'],
+      # Overridden by the portfolio id from the WABA call when Meta answers it.
       business_id: @channel.provider_config['business_account_id']
     }.merge(send_health(response['health_status']))
   end

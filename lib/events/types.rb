@@ -31,6 +31,9 @@ module Events::Types
   ASSIGNEE_CHANGED = 'assignee.changed'
   TEAM_CHANGED = 'team.changed'
   CONVERSATION_TYPING_ON = 'conversation.typing_on'
+
+  # flow events
+  FLOW_EXECUTION_UPDATED = 'flow_execution.updated'
   CONVERSATION_RECORDING = 'conversation.recording'
   CONVERSATION_TYPING_OFF = 'conversation.typing_off'
   CONVERSATION_MENTIONED = 'conversation.mentioned'
@@ -45,6 +48,8 @@ module Events::Types
   FIRST_REPLY_CREATED = 'first.reply.created'
   REPLY_CREATED = 'reply.created'
   MESSAGE_UPDATED = 'message.updated'
+  # The body of a stored message replaced by a new one its sender wrote. Only the automation listener answers it.
+  MESSAGE_EDITED = 'message.edited'
   MESSAGES_READ = 'messages.read'
 
   # scheduled message events

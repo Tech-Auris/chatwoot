@@ -1,0 +1,9 @@
+<div class="field-unit__label">
+  <%= f.label field.attribute %>
+</div>
+<div class="field-unit__field">
+  <%= f.select field.attribute, options_for_select(field.options, field.data.to_s) %>
+  <% f.object.errors[field.attribute].each do |message| %>
+    <p class="mt-1 text-sm text-n-ruby-11"><%= message %></p>
+  <% end %>
+</div>

@@ -79,6 +79,14 @@ conversations:
     filter_operators:
       - "equal_to"
       - "not_equal_to"
+  # Automations and flow triggers only ("Em fluxo"): a flow run holds the conversation (it took it over
+  # to talk to the patient, with the AI off). Background runs and runs parked on the Secretária don't count.
+  flow_active:
+    attribute_type: "flow_execution"
+    data_type: "boolean"
+    filter_operators:
+      - "equal_to"
+      - "not_equal_to"
   loss_reason_id:
     attribute_type: "standard"
     data_type: "Number"
@@ -296,5 +304,17 @@ messages:
       - "not_equal_to"
       - "contains"
       - "does_not_contain"
+  sender_id:
+    attribute_type: "standard"
+    data_type: "numeric"
+    filter_operators:
+      - "equal_to"
+      - "not_equal_to"
+  sender_type:
+    attribute_type: "standard"
+    data_type: "text"
+    filter_operators:
+      - "equal_to"
+      - "not_equal_to"
 
 ### ----- End of Message Filters ----- ###

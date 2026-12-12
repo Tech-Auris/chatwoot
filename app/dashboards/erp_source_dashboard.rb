@@ -2,7 +2,7 @@ require 'administrate/base_dashboard'
 
 # The id is typed in on creation (the one the ERP has in the Supabase
 # `integration_type` table) and can't change afterwards. `api_url` is the base
-# URL of the ERP's API for what Rails calls on it directly (ERP → Agenda).
+# URL of the ERP's API for what Rails calls on it directly (Gestão → Agenda).
 class ErpSourceDashboard < Administrate::BaseDashboard
   ATTRIBUTE_TYPES = {
     id: Field::Number,

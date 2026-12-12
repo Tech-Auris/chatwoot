@@ -8,7 +8,7 @@ class ScheduledMessages::SendScheduledMessageJob < ApplicationJob
     return unless scheduled_message
 
     Current.executed_by = scheduled_message.author if scheduled_message.author.is_a?(AutomationRule)
-    scheduled_message.with_lock { send_if_ready(scheduled_message) }
+    with_contact_lock(scheduled_message) { scheduled_message.with_lock { send_if_ready(scheduled_message) } }
   rescue StandardError => e
     Rails.logger.error("Scheduled message #{scheduled_message_id} failed: #{e.class} #{e.message}")
     if scheduled_message&.pending?
@@ -25,11 +25,40 @@ class ScheduledMessages::SendScheduledMessageJob < ApplicationJob
   def send_if_ready(scheduled_message)
     return unless scheduled_message.pending?
     return unless scheduled_message.due_for_sending?
+    return scheduled_message.cancel_for_left_stage! if scheduled_message.left_watched_stage?
+    return fail_for_marketing_opt_out(scheduled_message) if marketing_opted_out?(scheduled_message)
+    return if postpone(scheduled_message)
     return fail_for_unusable_number(scheduled_message) if number_block_message(scheduled_message)
 
     message = send_message(scheduled_message)
     update_scheduled_message_status(scheduled_message, message)
+    advance_pipeline_entry(scheduled_message)
     handle_recurrence(scheduled_message)
+  end
+
+  # "Depois de enviar, mover para a próxima etapa": only once the message went out.
+  def advance_pipeline_entry(scheduled_message)
+    return unless scheduled_message.sent? && scheduled_message.advance_on_send? && scheduled_message.watched_stage.is_a?(PipelineStage)
+
+    Pipelines::AdvanceAfterSendService.new(stage: scheduled_message.watched_stage, contact: scheduled_message.conversation.contact).perform
+  end
+
+  # Post-sale messages of one contact go out one at a time, so two due
+  # together cannot both pass the one-a-day check.
+  def with_contact_lock(scheduled_message, &)
+    return yield unless scheduled_message.post_sale?
+
+    scheduled_message.conversation.contact.with_lock(&)
+  end
+
+  # Off-hours or already one post-sale message today: stays pending, later.
+  def postpone(scheduled_message)
+    postpone_to = ScheduledMessages::SendWindow.new(scheduled_message).postpone_to
+    return false unless postpone_to
+
+    scheduled_message.update!(scheduled_at: postpone_to)
+    dispatch_event(scheduled_message)
+    true
   end
 
   def send_message(scheduled_message)
@@ -53,6 +82,17 @@ class ScheduledMessages::SendScheduledMessageJob < ApplicationJob
     return true unless scheduled_message.author.is_a?(AutomationRule)
 
     scheduled_message.conversation.requires_whatsapp_template?
+  end
+
+  # A marketing message whose contact opted out after it was scheduled.
+  def marketing_opted_out?(scheduled_message)
+    scheduled_message.marketing? && scheduled_message.conversation.contact.marketing_opt_out?
+  end
+
+  def fail_for_marketing_opt_out(scheduled_message)
+    reason = I18n.with_locale(scheduled_message.account.locale) { I18n.t('scheduled_messages.marketing_opt_out') }
+    scheduled_message.update!(status: :failed, failure_reason: reason)
+    dispatch_event(scheduled_message)
   end
 
   def number_block_message(scheduled_message)

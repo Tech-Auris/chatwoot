@@ -30,9 +30,10 @@ const inClinic = computed(
       ?.virtual_clinic_enabled === true
 );
 
-const isDraftsRoute = computed(() => {
-  return route.name === 'internal_chat_drafts';
-});
+// Pages of their own in the content area: drafts and an AI teammate.
+const isPageRoute = computed(() =>
+  ['internal_chat_drafts', 'internal_chat_ai'].includes(route.name)
+);
 
 async function fetchChannels() {
   try {
@@ -64,7 +65,7 @@ onMounted(async () => {
         :key="activeChannelId"
         :channel-id="activeChannelId"
       />
-      <router-view v-else-if="isDraftsRoute" />
+      <router-view v-else-if="isPageRoute" />
       <div
         v-else
         class="flex h-full flex-col items-center justify-center gap-2 bg-n-solid-1"

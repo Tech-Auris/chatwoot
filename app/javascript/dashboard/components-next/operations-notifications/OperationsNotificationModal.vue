@@ -13,11 +13,11 @@ import TermsSignatureBody from './TermsSignatureBody.vue';
 // closes and the rest of the app boot continues — including the
 // Release Notes modal that watches a separate signal.
 //
-// Poll cadence: every 30s (POLL_INTERVAL_MS). This is the "MVP B"
-// option from the original spec. PR 3 will switch this to ActionCable
-// push for the `immediate` trigger.
+// New notifications arrive by ActionCable push (`operations_notification.created`
+// in helper/actionCable.js). The poll is only a safety net, every 5 minutes,
+// and it pauses while the tab is hidden; coming back to the tab fetches at once.
 
-const POLL_INTERVAL_MS = 30_000;
+const POLL_INTERVAL_MS = 5 * 60 * 1000;
 
 const store = useStore();
 const { t } = useI18n();
@@ -92,13 +92,24 @@ const stopPolling = () => {
   }
 };
 
-onMounted(() => {
+const onVisibilityChange = () => {
+  if (document.hidden) {
+    stopPolling();
+    return;
+  }
   store.dispatch('operationsNotifications/fetchPending');
   startPolling();
+};
+
+onMounted(() => {
+  store.dispatch('operationsNotifications/fetchPending');
+  if (!document.hidden) startPolling();
+  document.addEventListener('visibilitychange', onVisibilityChange);
 });
 
 onBeforeUnmount(() => {
   stopPolling();
+  document.removeEventListener('visibilitychange', onVisibilityChange);
 });
 </script>
 

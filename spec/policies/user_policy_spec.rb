@@ -23,6 +23,24 @@ RSpec.describe UserPolicy, type: :policy do
     end
   end
 
+  context 'when manager' do
+    let(:manager) { create(:user, account: account, role: :manager) }
+    let(:manager_context) { { user: manager, account: account, account_user: manager.account_users.first } }
+
+    permissions :create? do
+      it { expect(user_policy).to permit(manager_context, User) }
+    end
+
+    permissions :update?, :destroy?, :memberships? do
+      it { expect(user_policy).to permit(manager_context, user) }
+      it { expect(user_policy).not_to permit(manager_context, administrator) }
+    end
+
+    permissions :bulk_create? do
+      it { expect(user_policy).not_to permit(manager_context, User) }
+    end
+  end
+
   permissions :index? do
     context 'when administrator' do
       it { expect(user_policy).to permit(administrator_context, user) }

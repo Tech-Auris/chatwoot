@@ -1,0 +1,24 @@
+tags:
+  - Patients
+operationId: get-patient
+summary: Get a patient
+security:
+  - userApiKey: []
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            payload:
+              $ref: '#/components/schemas/patient'
+  '401':
+    description: Unauthorized
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/bad_request_error'
+  '404':
+    description: Patient not found

@@ -30,6 +30,11 @@ class Webhooks::Asaas::PaymentEventHandler
 
   def perform
     return unless STATUS_BY_EVENT.key?(event)
+
+    return register_token_payment(token_invoice) if token_invoice
+
+    upgrade = UpgradeOrder.find_by(asaas_installment_id: installment_id.presence || payment['id'])
+    return register_upgrade(upgrade) if upgrade.present?
     return if installment_id.blank?
 
     quote = SalesQuote.find_by(asaas_installment_id: installment_id)
@@ -80,6 +85,28 @@ class Webhooks::Asaas::PaymentEventHandler
     # A race between two events (or a retry) would land here; the sale is
     # already settled, and the acknowledgement of the webhook is what matters.
     Rails.logger.info("[asaas webhook] convert skipped for #{quote.id}: #{e.message}")
+  end
+
+  # An upgrade bought on Settings → Minha assinatura: the first money in pays
+  # it (a 1x card is a single charge, matched by its own id).
+  def register_upgrade(order)
+    return unless MONEY_IN_EVENTS.include?(event)
+
+    Billing::RegisterUpgradeService.new(order: order, paid_via: 'asaas').perform
+  end
+
+  def token_invoice
+    TokenInvoice.find_by(asaas_payment_id: payment['id']) if payment['id'].present?
+  end
+
+  # The boleto of a token invoice: the Stripe invoice is marked paid out of
+  # band (Stripe's invoice.paid then arrives and finds it settled) and the AI
+  # comes back.
+  def register_token_payment(token_invoice)
+    return unless MONEY_IN_EVENTS.include?(event) && token_invoice.status_open?
+
+    Integrations::Stripe::Client.new.pay_invoice_out_of_band(token_invoice.stripe_invoice_id, paid_via: 'asaas')
+    Billing::TokenInvoiceLadder.new(token_invoice).settle!(paid_via: 'asaas')
   end
 
   def cents(reais)

@@ -1,12 +1,18 @@
 <script setup>
 import { h, ref, computed, onMounted, watch } from 'vue';
-import { provideSidebarContext, useSidebarResize } from './provider';
+import {
+  provideSidebarContext,
+  useSidebarResize,
+  useRouteSidebarCollapse,
+} from './provider';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useKbd } from 'dashboard/composables/utils/useKbd';
 import { useMapGetter } from 'dashboard/composables/store';
 import { useStore } from 'vuex';
+import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useSidebarKeyboardShortcuts } from './useSidebarKeyboardShortcuts';
+import { useTicketApproval } from 'dashboard/components-next/feedback/useTicketApproval';
 import { vOnClickOutside } from '@vueuse/components';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import { useWindowSize, useEventListener } from '@vueuse/core';
@@ -80,6 +86,8 @@ const isClickupIntegrationEnabled = computed(
   () =>
     accountGetter.value(accountId.value)?.clickup_integration_enabled === true
 );
+// Approvers also count the tickets waiting for their approval on the menu.
+const { canApprove: canApproveTickets } = useTicketApproval();
 
 // Both menu flags default to false at the database level. Treat any
 // non-true value as "hidden" so a missing key in the cached account payload
@@ -102,14 +110,21 @@ const isCampaignsSmsMenuEnabled = computed(
 const isVirtualClinicEnabled = computed(
   () => accountGetter.value(accountId.value)?.virtual_clinic_enabled === true
 );
-// The ERP menu shows while its only item, the Agenda, is available: the
-// account's ERP or calendar has an agenda source and an integration.
+// Prontuário → Agenda shows while the account's ERP or calendar has an agenda
+// source and an integration.
 const isAgendaEnabled = computed(
   () => accountGetter.value(accountId.value)?.agenda_enabled === true
 );
 const isSettingsMacrosMenuEnabled = computed(
   () =>
     accountGetter.value(accountId.value)?.settings_macros_menu_enabled === true
+);
+const isFlowBuilderEnabled = computed(() =>
+  isFeatureEnabledonAccount.value(accountId.value, FEATURE_FLAGS.FLOW_BUILDER)
+);
+// Fluxos replaced the Automations: once no standalone rule is left the menu goes (the route stays).
+const areAutomationsRetired = computed(
+  () => accountGetter.value(accountId.value)?.automations_retired === true
 );
 
 const hasConversationUnreadCounts = computed(() => {
@@ -158,6 +173,8 @@ const {
   snapToExpanded,
   COLLAPSED_THRESHOLD,
 } = useSidebarResize();
+
+useRouteSidebarCollapse({ route: useRoute(), sidebarWidth, isMobile });
 
 // On mobile, sidebar is always expanded (flyout mode)
 const isEffectivelyCollapsed = computed(
@@ -296,6 +313,16 @@ watch(
       store.dispatch('virtualClinic/fetchAlertCounts').catch(() => {});
     } else {
       store.dispatch('virtualClinic/setAlertCounts', {});
+    }
+  },
+  { immediate: true }
+);
+
+watch(
+  [accountId, isClickupIntegrationEnabled, canApproveTickets],
+  () => {
+    if (isClickupIntegrationEnabled.value && canApproveTickets.value) {
+      store.dispatch('tickets/fetchPendingCount').catch(() => {});
     }
   },
   { immediate: true }
@@ -601,29 +628,42 @@ const menuItems = computed(() => {
             to: accountScopedRoute('tickets_index'),
             activeOn: ['tickets_index'],
             getterKeys: {
-              count: 'tickets/getUnreadCount',
+              count: canApproveTickets.value
+                ? 'tickets/getApproverMenuCount'
+                : 'tickets/getUnreadCount',
             },
           },
         ]
       : []),
-    ...(isAgendaEnabled.value
-      ? [
-          {
-            name: 'Erp',
-            label: t('SIDEBAR.ERP'),
-            icon: 'i-lucide-briefcase-medical',
-            children: [
+    {
+      name: 'Management',
+      label: t('SIDEBAR.MANAGEMENT'),
+      icon: 'i-lucide-briefcase-medical',
+      children: [
+        {
+          name: 'Management Patients',
+          label: t('SIDEBAR.MANAGEMENT_PATIENTS'),
+          icon: 'i-lucide-users-round',
+          to: accountScopedRoute('management_patients'),
+          activeOn: [
+            'management_patients',
+            'management_patient_new',
+            'management_patient_show',
+          ],
+        },
+        ...(isAgendaEnabled.value
+          ? [
               {
-                name: 'Erp Agenda',
-                label: t('SIDEBAR.ERP_AGENDA'),
+                name: 'Management Agenda',
+                label: t('SIDEBAR.MANAGEMENT_AGENDA'),
                 icon: 'i-lucide-calendar-days',
-                to: accountScopedRoute('erp_agenda'),
-                activeOn: ['erp_agenda'],
+                to: accountScopedRoute('management_agenda'),
+                activeOn: ['management_agenda'],
               },
-            ],
-          },
-        ]
-      : []),
+            ]
+          : []),
+      ],
+    },
     ...(isFunnelEnabled.value
       ? [
           {
@@ -902,6 +942,12 @@ const menuItems = computed(() => {
           to: accountScopedRoute('agent_list'),
         },
         {
+          name: 'Settings Access Profiles',
+          label: t('SIDEBAR.ACCESS_PROFILES'),
+          icon: 'i-lucide-shield-check',
+          to: accountScopedRoute('access_profiles_list'),
+        },
+        {
           name: 'Settings Teams',
           label: t('SIDEBAR.TEAMS'),
           icon: 'i-lucide-users',
@@ -962,12 +1008,27 @@ const menuItems = computed(() => {
           icon: 'i-lucide-code',
           to: accountScopedRoute('attributes_list'),
         },
-        {
-          name: 'Settings Automation',
-          label: t('SIDEBAR.AUTOMATION'),
-          icon: 'i-lucide-repeat',
-          to: accountScopedRoute('automation_list'),
-        },
+        ...(areAutomationsRetired.value
+          ? []
+          : [
+              {
+                name: 'Settings Automation',
+                label: t('SIDEBAR.AUTOMATION'),
+                icon: 'i-lucide-repeat',
+                to: accountScopedRoute('automation_list'),
+              },
+            ]),
+        ...(isFlowBuilderEnabled.value
+          ? [
+              {
+                name: 'Settings Flows',
+                label: t('FLOWS.SIDEBAR'),
+                icon: 'i-lucide-git-fork',
+                activeOn: ['flows_list', 'flows_edit'],
+                to: accountScopedRoute('flows_list'),
+              },
+            ]
+          : []),
         ...(isSettingsMacrosMenuEnabled.value
           ? [
               {
@@ -1019,6 +1080,12 @@ const menuItems = computed(() => {
           label: t('SIDEBAR.SECURITY'),
           icon: 'i-lucide-shield',
           to: accountScopedRoute('security_settings_index'),
+        },
+        {
+          name: 'Settings Subscription',
+          label: t('SIDEBAR.SUBSCRIPTION'),
+          icon: 'i-lucide-receipt',
+          to: accountScopedRoute('subscription_settings_index'),
         },
         {
           name: 'Settings Billing',

@@ -72,5 +72,49 @@ RSpec.describe ContactPolicy, type: :policy do
     context 'when agent' do
       it { expect(contact_policy).not_to permit(agent_context, contact) }
     end
+
+    it 'denies a manager whose profile takes contact deletion away' do
+      profile = create(:access_profile, account: account, base_role: :manager, permissions: { 'contacts.delete' => false })
+      manager_context[:account_user].update!(access_profile: profile)
+
+      expect(contact_policy).not_to permit(manager_context, contact)
+    end
+  end
+
+  context 'with an access profile on an agent' do
+    def give_profile(permissions)
+      profile = create(:access_profile, account: account, base_role: :agent, permissions: permissions)
+      agent_context[:account_user].update!(access_profile: profile)
+    end
+
+    permissions :import? do
+      it 'allows an agent whose profile grants importing' do
+        give_profile('contacts.import' => true)
+
+        expect(contact_policy).to permit(agent_context, contact)
+      end
+    end
+
+    permissions :destroy? do
+      it 'allows an agent whose profile grants deleting' do
+        give_profile('contacts.delete' => true)
+
+        expect(contact_policy).to permit(agent_context, contact)
+      end
+    end
+
+    permissions :export?, :export_download? do
+      it 'allows an agent whose profile grants exporting' do
+        give_profile('contacts.export' => true)
+
+        expect(contact_policy).to permit(agent_context, contact)
+      end
+
+      it 'never lets a restricted member export, even with exporting on' do
+        give_profile('contacts.export' => true, 'contacts.view_pii' => false)
+
+        expect(contact_policy).not_to permit(agent_context, contact)
+      end
+    end
   end
 end

@@ -7,6 +7,7 @@ import PipelinesAPI from 'dashboard/api/pipelines';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
+import Switch from 'dashboard/components-next/switch/Switch.vue';
 
 // "Configurar funil" / "Novo funil". The clinic's own stages are edited in
 // place (name, color, order) and saved together; Ganho and Perdido are shown
@@ -28,6 +29,7 @@ const dialogRef = ref(null);
 const deleteDialogRef = ref(null);
 const pipeline = ref(null);
 const name = ref('');
+const restartOnWon = ref(false);
 const stages = ref([]);
 const removed = ref([]);
 const isSaving = ref(false);
@@ -51,6 +53,7 @@ const keptExistingStages = computed(() => stages.value.filter(s => s.id));
 const open = (target = null, counts = {}) => {
   pipeline.value = target;
   name.value = target?.name || '';
+  restartOnWon.value = !!target?.restart_on_won;
   stages.value = target
     ? target.stages
         .filter(stage => stage.kind === 'open')
@@ -88,6 +91,7 @@ const errorMessage = error =>
 const createPipeline = async () => {
   const { data } = await PipelinesAPI.create({
     name: name.value.trim(),
+    restart_on_won: restartOnWon.value,
     stages: stages.value.map(({ name: stageName, color }) => ({
       name: stageName.trim(),
       color,
@@ -100,8 +104,14 @@ const original = id => pipeline.value.stages.find(stage => stage.id === id);
 
 const updatePipeline = async () => {
   const id = pipeline.value.id;
-  if (name.value.trim() !== pipeline.value.name) {
-    await PipelinesAPI.update(id, { name: name.value.trim() });
+  if (
+    name.value.trim() !== pipeline.value.name ||
+    restartOnWon.value !== !!pipeline.value.restart_on_won
+  ) {
+    await PipelinesAPI.update(id, {
+      name: name.value.trim(),
+      restart_on_won: restartOnWon.value,
+    });
   }
   // New stages first: they need an id for the final order.
   const orderedIds = [];
@@ -280,6 +290,18 @@ defineExpose({ open });
           class="self-start"
           @click="addStage"
         />
+      </div>
+
+      <div class="flex items-start gap-3 rounded-lg bg-n-alpha-1 p-3">
+        <Switch v-model="restartOnWon" class="mt-0.5" />
+        <div class="flex flex-col gap-0.5">
+          <span class="text-sm font-medium text-n-slate-12">
+            {{ t('PIPELINES.CONFIG.RESTART_ON_WON_LABEL') }}
+          </span>
+          <span class="text-xs text-n-slate-11">
+            {{ t('PIPELINES.CONFIG.RESTART_ON_WON_HELP') }}
+          </span>
+        </div>
       </div>
 
       <div

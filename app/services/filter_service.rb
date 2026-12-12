@@ -1,6 +1,6 @@
 require 'json'
 
-class FilterService
+class FilterService # rubocop:disable Metrics/ClassLength
   include Filters::FilterHelper
   include Filters::CustomAttributeFilterHelper
   include CustomExceptions::CustomFilter
@@ -57,11 +57,15 @@ class FilterService
     attribute_key = query_hash['attribute_key']
     values = query_hash['values']
 
+    # A condition that declares a custom_attribute_type is about an account attribute that merely
+    # shares a standard key's name, so its values are the attribute's own (a checkbox holds a boolean).
+    return case_insensitive_values(query_hash) if query_hash['custom_attribute_type'].present?
+
     return conversation_status_values(values) if attribute_key == 'status'
     return conversation_priority_values(values) if attribute_key == 'priority'
     return conversation_group_type_values(values) if attribute_key == 'group_type'
     return message_type_values(values) if attribute_key == 'message_type'
-    return downcase_array_values(values) if attribute_key == 'content'
+    return downcase_array_values(values) if attribute_key.in?(%w[content sender_type])
 
     case_insensitive_values(query_hash)
   end
@@ -198,7 +202,22 @@ class FilterService
 
   def validate_query_operator
     @params[:payload].each do |query_hash|
+      validate_pii_condition(query_hash)
       validate_single_condition(query_hash)
     end
+  end
+
+  PII_FILTER_KEYS = %w[phone_number email identifier].freeze
+
+  # A restricted user (no `contacts.view_pii`) can't filter by the patient's data: conditions on it
+  # would let them rebuild the hidden values.
+  def validate_pii_condition(query_hash)
+    return unless @user.is_a?(User) && @account
+
+    key = query_hash['attribute_key']
+    return unless PII_FILTER_KEYS.include?(key) || @account.custom_attribute_definitions.exists?(attribute_key: key, sensitive: true)
+    return unless Contacts::PiiMasker.restricted?(@account.account_users.find_by(user: @user))
+
+    raise CustomExceptions::CustomFilter::InvalidAttribute.new(key: key, allowed_keys: [])
   end
 end

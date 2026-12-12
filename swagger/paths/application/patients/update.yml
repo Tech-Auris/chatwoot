@@ -1,0 +1,37 @@
+tags:
+  - Patients
+operationId: update-patient
+summary: Update a patient
+description: Changes the fields sent. A member without access to patient data may only change health_insurance and patient_id_ERP (403 otherwise).
+security:
+  - userApiKey: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: '#/components/schemas/patient_payload'
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            payload:
+              $ref: '#/components/schemas/patient'
+  '401':
+    description: Unauthorized
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/bad_request_error'
+  '403':
+    description: The member may not change patient data
+  '422':
+    description: Validation error (e.g. invalid CPF, attributes ["cpf"])
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/bad_request_error'

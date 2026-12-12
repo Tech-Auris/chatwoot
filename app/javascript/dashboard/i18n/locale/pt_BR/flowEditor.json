@@ -1,0 +1,367 @@
+{
+  "FLOW_EDITOR": {
+    "BACK": "Fluxos",
+    "SMALL_SCREEN": "Abra o editor em um computador",
+    "LOAD_ERROR": "Não foi possível carregar este fluxo",
+    "TABS": {
+      "EDITOR": "Editor",
+      "EXECUTIONS": "Execuções"
+    },
+    "EXECUTIONS": {
+      "TITLE": "Execuções",
+      "REFRESH": "Atualizar",
+      "LOAD_MORE": "Carregar mais",
+      "LOAD_ERROR": "Não foi possível carregar as execuções",
+      "EMPTY": "Nenhuma execução",
+      "EMPTY_FILTERED": "Nenhuma execução corresponde aos filtros. Tente limpá-los.",
+      "EMPTY_HINT": "As execuções deste fluxo, inclusive os testes, aparecem aqui.",
+      "SELECT_HINT": "Selecione uma execução para ver os detalhes",
+      "IN_PROGRESS": "em andamento",
+      "VERSION": "v{number}",
+      "TEST_BADGE": "Teste",
+      "CONVERSATION": "Conversa #{id}",
+      "NO_CONTACT": "Sem contato",
+      "STARTED_AT": "Início {time}",
+      "ENDED_AT": "Fim {time}",
+      "DURATION": "Duração {duration}",
+      "STARTED_BY": "Origem: {origin}",
+      "STOP": "Parar",
+      "STOP_SUCCESS": "Execução parada",
+      "STOP_ERROR": "Não foi possível parar a execução",
+      "LOG_TITLE": "Eventos",
+      "LOG_EMPTY": "Nenhum evento registrado.",
+      "STATUS": {
+        "FAILED": "Erro",
+        "STOPPED": "Cancelada",
+        "RUNNING": "Na fila",
+        "EXECUTING": "Executando",
+        "COMPLETED": "Sucesso",
+        "WAITING": "Aguardando"
+      },
+      "DURATION_UNITS": {
+        "SECONDS": "{seconds}s",
+        "MINUTES": "{minutes}min {seconds}s",
+        "HOURS": "{hours}h {minutes}min",
+        "DAYS": "{days}d {hours}h"
+      },
+      "FILTERS": {
+        "BUTTON": "Filtros",
+        "STATUS": "Status",
+        "ANY_STATUS": "Qualquer status",
+        "STARTED": "Início da execução",
+        "EARLIEST": "Mais antiga",
+        "LATEST": "Mais recente",
+        "CLEAR": "Limpar filtros"
+      }
+    },
+    "TOP_BAR": {
+      "NAME": "Nome do fluxo",
+      "STATUS_VERSION": "{status} · versão {version}",
+      "SAVING": "Salvando…",
+      "UNSAVED": "Alterações não salvas",
+      "UNPUBLISHED": "Alterações não publicadas (salvo às {time})",
+      "CONFLICT": "Este fluxo foi alterado por {name}.",
+      "SOMEONE": "outra pessoa",
+      "RELOAD": "Recarregar",
+      "TEST": "Testar",
+      "SAVE_DRAFT": "Salvar rascunho",
+      "SAVED": "Rascunho salvo",
+      "SAVE_ERROR": "Não foi possível salvar o rascunho",
+      "PUBLISH": "Publicar versão {version}",
+      "MORE": "Mais opções",
+      "RENAME": "Clique para renomear"
+    },
+    "STATUS": {
+      "DRAFT": "Rascunho",
+      "ACTIVE": "Ativo",
+      "PAUSED": "Pausado",
+      "TESTING": "Em teste"
+    },
+    "TOOLBAR": {
+      "LAYOUT": "Organizar",
+      "UNDO_SHORTCUT": "Desfazer (Ctrl+Z)",
+      "REDO_SHORTCUT": "Refazer (Ctrl+Shift+Z)",
+      "EXPORT": "Exportar JSON",
+      "IMPORT": "Importar JSON",
+      "WARNINGS": "Avisos ({count})",
+      "EXPORT_ERROR": "Não foi possível exportar este fluxo",
+      "ADD_BLOCK": "Adicionar bloco",
+      "ADD_STICKY": "Adicionar nota",
+      "SETTINGS": "Configurações do fluxo"
+    },
+    "IMPORT": {
+      "TITLE": "Substituir o rascunho?",
+      "DESCRIPTION": "Os blocos importados substituem tudo o que está no rascunho atual. Dá para desfazer enquanto o editor estiver aberto.",
+      "CONFIRM": "Substituir",
+      "INVALID": "Este arquivo não é um fluxo exportado"
+    },
+    "PUBLISH": {
+      "HAS_ERRORS": "Corrija os erros antes de publicar",
+      "SUCCESS": "Versão {version} publicada",
+      "ERROR": "Não foi possível publicar este fluxo"
+    },
+    "ACTIVATE": {
+      "TITLE": "Ativar agora?",
+      "DESCRIPTION": "O fluxo passa a rodar nas conversas que se encaixam no gatilho.",
+      "CONFIRM": "Ativar",
+      "CANCEL": "Agora não",
+      "SUCCESS": "Fluxo ativado",
+      "ERROR": "Não foi possível ativar este fluxo"
+    },
+    "TEST": {
+      "TITLE": "Testar o rascunho",
+      "DESCRIPTION": "Escolha uma conversa para rodar o rascunho atual como teste. Nada é publicado.",
+      "CONFIRM": "Testar nesta conversa",
+      "SEARCH": "Buscar pelo nome do contato",
+      "SEARCHING": "Buscando…",
+      "EMPTY": "Nenhuma conversa encontrada",
+      "CONVERSATION_NUMBER": "#{id}",
+      "SUCCESS": "Teste iniciado na conversa #{id}",
+      "ERROR": "Não foi possível iniciar o teste"
+    },
+    "PALETTE": {
+      "SEARCH": "Buscar blocos",
+      "EMPTY": "Nenhum bloco encontrado",
+      "HINT": "Arraste para o canvas ou clique para adicionar ao lado do bloco selecionado",
+      "CLOSE": "Fechar"
+    },
+    "CATEGORIES": {
+      "MESSAGES": "Mensagens",
+      "LOGIC": "Lógica",
+      "ACTIONS": "Ações",
+      "ATTENDANCE": "Atendimento",
+      "END": "Fim do fluxo"
+    },
+    "BLOCKS": {
+      "START": "Início",
+      "SETTINGS": "Configurações",
+      "MESSAGE": "Mensagem",
+      "QUESTION": "Pergunta",
+      "MENU": "Menu",
+      "TEMPLATE": "Template WhatsApp",
+      "CONDITION": "Condição",
+      "SCHEDULE": "Tabela de horários",
+      "WAIT": "Espera",
+      "CRM_ACTION": "Ações",
+      "WEBHOOK": "Webhook (HTTP)",
+      "SECRETARY": "Secretária Auris",
+      "TRANSFER": "Transferir para a equipe",
+      "END": "Encerrar",
+      "STICKY": "Nota",
+      "SUBFLOW": "Executar fluxo",
+      "AUDIENCE": "Público"
+    },
+    "OUTPUTS": {
+      "NEXT": "Em seguida",
+      "ANSWERED": "Respondeu",
+      "INVALID": "Resposta inválida",
+      "NO_REPLY": "Sem resposta",
+      "NO_REPLY_HINT": "padrão do fluxo",
+      "OPTION": "Opção {n}",
+      "BUTTON": "Botão {n}",
+      "BRANCH": "Caminho {n}",
+      "ELSE": "Senão",
+      "OPEN": "Aberto",
+      "CLOSED": "Fechado",
+      "RANGE": "Horário {n}",
+      "OUTSIDE_RANGES": "Fora dos horários",
+      "TIMEOUT": "Depois da espera",
+      "REPLIED": "Se o contato responder",
+      "SUCCESS": "Sucesso",
+      "FAILURE": "Falha",
+      "SECRETARY_TRANSFERRED": "Quando a Secretária transferir para a equipe",
+      "SECRETARY_TRANSFERRED_HINT": "fim: fica com a equipe",
+      "SUBFLOW_DONE": "Concluído",
+      "SUBFLOW_FAILED": "Erro ou parado",
+      "AUDIENCE_EMPTY": "Público vazio"
+    },
+    "SUMMARY": {
+      "EMPTY": "Clique para configurar",
+      "SETTINGS": "Tentativas: {attempts} · Sem resposta: {minutes} min",
+      "MESSAGES_MORE": "{text} (+{count})",
+      "BRANCHES": "Caminhos: {count}",
+      "INBOX_HOURS": "Horário de atendimento da caixa",
+      "RANGES": "Horários: {count}",
+      "WAIT_WORKING": "Até o próximo horário de atendimento",
+      "WAIT_UNTIL": "Até {time}",
+      "WAIT_DURATION": "Espera de {amount} {unit}",
+      "SECRETARY": "A Secretária conduz a conversa",
+      "END": "Encerra o fluxo",
+      "END_ERROR": "Encerra com erro: {reason}",
+      "SUBFLOW": "Executa: {name}",
+      "AUDIENCES": "{count} público | {count} públicos"
+    },
+    "UNITS": {
+      "MINUTES": "minuto(s)",
+      "HOURS": "hora(s)",
+      "DAYS": "dia(s)"
+    },
+    "DEFAULTS": {
+      "MENU_LIST_BUTTON": "Ver opções",
+      "MENU_FOOTER": "Responda com o número da opção."
+    },
+    "PANEL": {
+      "NAME": "Nome do bloco",
+      "DUPLICATE": "Duplicar",
+      "DELETE": "Excluir",
+      "CANCEL": "Cancelar",
+      "APPLY": "Aplicar",
+      "FORM_UNAVAILABLE": "O formulário deste bloco ainda não está disponível.",
+      "SETTINGS_TITLE": "Configurações do fluxo"
+    },
+    "FIELDS": {
+      "CONTENT": "a mensagem",
+      "MESSAGES": "as mensagens",
+      "TARGET": "onde salvar a resposta",
+      "OPTIONS": "as opções",
+      "INBOX_ID": "a caixa de entrada",
+      "TEMPLATE_NAME": "o template",
+      "BRANCHES": "as condições",
+      "RANGES": "os horários",
+      "AMOUNT": "o tempo de espera",
+      "TIME": "o horário",
+      "ACTIONS": "as ações",
+      "URL": "a URL",
+      "TEAM_ID": "o time ou o agente",
+      "AGENT_ID": "o agente",
+      "FLOW_ID": "O fluxo escolhido",
+      "AUDIENCE_IDS": "Os públicos"
+    },
+    "ISSUES": {
+      "FLOW": "Fluxo",
+      "NONE": "Nenhum aviso",
+      "UNKNOWN": "Revise este bloco",
+      "MISSING_EDGE": "A saída “{output}” não está ligada",
+      "REQUIRED_FIELD": "Preencha {field}",
+      "MISSING_REFERENCE": "{field} não existe mais",
+      "CYCLE_WITHOUT_WAIT": "Laço sem nenhum bloco que espere resposta, tempo ou a Secretária",
+      "TOO_MANY_NODES": "Mais de 150 blocos: divida em dois fluxos",
+      "INVALID_URL": "A URL precisa usar https e um endereço público",
+      "WAIT_TOO_LONG": "A espera não pode passar de 30 dias",
+      "MISSING_START": "O fluxo não tem o bloco Início",
+      "UNREACHABLE": "Este bloco não é alcançado a partir do Início",
+      "NO_REPLY_DEFAULT": "“{output}” usa o padrão do fluxo",
+      "AUTOMATION_WITHOUT_TEMPLATE": "Este fluxo não começa pela mensagem do contato: comece com um Template WhatsApp, não com Menu ou Pergunta (janela de 24 h)",
+      "TEMPLATE_NOT_APPROVED": "O template não está aprovado",
+      "INVALID_TRIGGER": {
+        "TYPE": "Escolha quando o fluxo começa",
+        "EVENT": "Complete o evento e as condições",
+        "KEYWORDS": "Adicione pelo menos uma palavra-chave",
+        "PIPELINE_STAGE_IDS": "Escolha pelo menos uma etapa do pipeline",
+        "SCHEDULE_TIME": "Escolha o horário do agendamento",
+        "SCHEDULE_DAYS": "Escolha pelo menos um dia do agendamento",
+        "SCHEDULE_AUDIENCE": "Escolha quem recebe o fluxo agendado"
+      },
+      "NEEDS_CONTACT": "Este bloco precisa de uma conversa. Num fluxo de uma execução só, use Público, Webhook, Espera ou Encerrar.",
+      "NEEDS_SINGLE_RUN": "O bloco Público só funciona em fluxos de uma execução só (Início Agendado ou Manual).",
+      "PARALLEL_PATHS": "A saída “{output}” vai para mais de um bloco. Caminhos paralelos só existem em fluxos de uma execução só (Agendado ou Manual)."
+    },
+    "STICKY": {
+      "DEFAULT": "## Nota\nClique duas vezes para editar. Aceita **Markdown**.",
+      "COLORS": {
+        "AMBER": "Amarelo",
+        "BLUE": "Azul",
+        "TEAL": "Verde",
+        "RUBY": "Vermelho",
+        "IRIS": "Roxo",
+        "SLATE": "Cinza"
+      },
+      "DELETE": "Excluir nota"
+    },
+    "TAGS": {
+      "ADD": "Tag",
+      "EDIT": "Tags do fluxo",
+      "SEARCH": "Buscar ou criar tag",
+      "EMPTY": "Nenhuma tag ainda",
+      "CREATE": "Criar tag \"{tag}\""
+    },
+    "RUN_NOW": "Executar agora",
+    "RUN_NOW_STARTED": "Execução iniciada. Acompanhe na aba Execuções.",
+    "RUN_NOW_ERROR": "Não foi possível executar o fluxo agora",
+    "TRIGGERS": {
+      "TITLE": "Gatilho",
+      "HINT": "Um fluxo tem um gatilho: escolher outro troca o do Início.",
+      "BACK": "Voltar",
+      "SOON": "Em breve",
+      "GROUPS": {
+        "ATTENDANCE": "Atendimento",
+        "PIPELINE": "Funil e pipeline",
+        "AGENDA": "Agenda",
+        "SCHEDULE": "Agendado",
+        "INTEGRATIONS": "Integrações e manual",
+        "ERP": "Gestão (ERP)",
+        "VIRTUAL_CLINIC": "Clínica Virtual"
+      },
+      "ITEMS": {
+        "CONVERSATION_STARTED": "Contato inicia atendimento",
+        "KEYWORD": "Palavra-chave na mensagem",
+        "CONVERSATION_CREATED": "Conversa criada",
+        "MESSAGE_CREATED": "Mensagem criada",
+        "MESSAGE_EDITED": "Mensagem editada",
+        "CONVERSATION_UPDATED": "Conversa atualizada",
+        "CONVERSATION_OPENED": "Conversa reaberta",
+        "CONVERSATION_RESOLVED": "Conversa resolvida",
+        "FUNNEL_UPDATED": "Etapa do funil mudou",
+        "PIPELINE_STAGE": "Contato entrou numa etapa do pipeline",
+        "APPOINTMENT_UPCOMING": "Consulta se aproximando",
+        "SCHEDULED": "Em dias e horários",
+        "WEBHOOK": "Chamada de outro sistema (webhook)",
+        "MANUAL": "Manual, outro fluxo ou Executar agora",
+        "CONVERSATION_STATUS": "Conversa parada num status",
+        "CUSTOMER_UNRESPONSIVE": "Cliente não respondeu",
+        "AGENT_UNRESPONSIVE": "Equipe não respondeu",
+        "CONVERSATION_INACTIVE": "Conversa sem atividade"
+      },
+      "HINTS": {
+        "CONVERSATION_STARTED": "Conversa nova, ou conversa resolvida que o contato reabre com uma mensagem.",
+        "KEYWORD": "A mensagem do contato é igual a, ou contém, uma das palavras (sem diferenciar maiúsculas e acentos).",
+        "CONVERSATION_CREATED": "Uma conversa nova é criada.",
+        "MESSAGE_CREATED": "Uma mensagem entra ou sai na conversa.",
+        "MESSAGE_EDITED": "Uma mensagem da conversa é editada.",
+        "CONVERSATION_UPDATED": "Algo muda na conversa: status, etiquetas, atendente ou atributos.",
+        "CONVERSATION_OPENED": "Uma conversa resolvida ou pendente volta a ficar aberta.",
+        "CONVERSATION_RESOLVED": "Uma conversa é resolvida.",
+        "CONVERSATION_STATUS": "A conversa continua no mesmo status pelo tempo escolhido.",
+        "CUSTOMER_UNRESPONSIVE": "A equipe respondeu e o cliente não escreveu de volta no tempo escolhido.",
+        "AGENT_UNRESPONSIVE": "O cliente escreveu e ninguém da equipe respondeu no tempo escolhido.",
+        "CONVERSATION_INACTIVE": "Nada acontece na conversa pelo tempo escolhido.",
+        "FUNNEL_UPDATED": "O contato muda de etapa no funil.",
+        "PIPELINE_STAGE": "O contato entra, ou é movido, para uma das etapas do pipeline da clínica.",
+        "APPOINTMENT_UPCOMING": "Algumas horas antes de uma consulta agendada.",
+        "SCHEDULED": "Nos dias e no horário escolhidos.",
+        "WEBHOOK": "Outro sistema (ERP, n8n) chama o endereço do fluxo.",
+        "MANUAL": "Pelo botão na conversa, pela ação \"Executar fluxo\" de outro fluxo ou por \"Executar agora\"."
+      },
+      "CHANGE": "Trocar gatilho"
+    },
+    "FIRST_STEP": {
+      "TITLE": "Adicionar primeiro passo",
+      "HINT": "Escolha o gatilho que inicia o fluxo"
+    },
+    "ASSISTANT": {
+      "TITLE": "Assistente de IA",
+      "OPEN": "Assistente de IA",
+      "INTRO": "Posso explicar este fluxo e o que aconteceu nas execuções, ou montar um fluxo para você revisar.",
+      "SUGGESTIONS": {
+        "EXPLAIN": "Explique o que este fluxo faz",
+        "LAST_RUN": "Por que a última execução parou?",
+        "CREATE": "Crie um fluxo que dá boas-vindas a contatos novos e pergunta o que precisam"
+      },
+      "PLACEHOLDER": "Pergunte ou descreva o fluxo que você quer",
+      "SEND": "Enviar",
+      "THINKING": "Pensando…",
+      "PROPOSAL": "Fluxo proposto: {count} blocos",
+      "ISSUES": "{count} item(ns) para preencher antes de publicar",
+      "APPLY": "Aplicar no rascunho",
+      "APPLIED": "Aplicado",
+      "APPLY_HINT": "Substitui os blocos do rascunho (as notas ficam). Desfaça com Ctrl+Z.",
+      "SETUP": "O assistente usa a chave da OpenAI da sua conta. Configure em Integrações para usar.",
+      "SETUP_LINK": "Configurar a OpenAI",
+      "ERRORS": {
+        "failed": "Não consegui responder agora. Tente de novo em instantes.",
+        "key_refused": "A OpenAI recusou a chave da conta. Confira em Configurações → Integrações → OpenAI.",
+        "no_key": "Configure a OpenAI em Configurações → Integrações para usar o assistente."
+      }
+    }
+  }
+}

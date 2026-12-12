@@ -67,5 +67,28 @@ RSpec.describe AgentBuilder, type: :model do
         expect(user.encrypted_password).not_to be_empty
       end
     end
+
+    context 'when a password is given' do
+      let(:params) { { email: email, inviter: current_user, account: account, password: 'Secret123!' } }
+
+      it 'creates a confirmed user who signs in with that password' do
+        user = agent_builder.perform
+        expect(user).to be_confirmed
+        expect(user.valid_password?('Secret123!')).to be(true)
+      end
+
+      it 'keeps the password of an existing user' do
+        existing = create(:user, email: email)
+
+        agent_builder.perform
+        expect(existing.reload.valid_password?('Password1!')).to be(true)
+      end
+    end
+
+    context 'when no password is given' do
+      it 'leaves the new user waiting for the email confirmation' do
+        expect(agent_builder.perform).not_to be_confirmed
+      end
+    end
   end
 end

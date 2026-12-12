@@ -6,6 +6,8 @@ class LossReasonDashboard < Administrate::BaseDashboard
     name: Field::String,
     position: Field::Number,
     active: Field::Boolean,
+    ai_context: Field::Text,
+    ai_fallback: Field::Boolean,
     created_at: Field::DateTime,
     updated_at: Field::DateTime
   }.freeze
@@ -15,6 +17,7 @@ class LossReasonDashboard < Administrate::BaseDashboard
     name
     position
     active
+    ai_fallback
   ].freeze
 
   SHOW_PAGE_ATTRIBUTES = %i[
@@ -22,6 +25,8 @@ class LossReasonDashboard < Administrate::BaseDashboard
     name
     position
     active
+    ai_context
+    ai_fallback
     created_at
     updated_at
   ].freeze
@@ -30,6 +35,8 @@ class LossReasonDashboard < Administrate::BaseDashboard
     name
     position
     active
+    ai_context
+    ai_fallback
   ].freeze
 
   COLLECTION_FILTERS = {}.freeze

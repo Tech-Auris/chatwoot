@@ -415,6 +415,35 @@ RSpec.describe 'Webhooks::WhatsappController', type: :request do
         expect(response).to have_http_status(:unauthorized)
       end
 
+      context 'when a send holds the channel lock' do
+        let(:lock_key) { format(BaileysHelper::CHANNEL_LOCK_ON_OUTGOING_MESSAGE_KEY, channel_id: baileys_channel.id) }
+
+        before do
+          allow(Webhooks::WhatsappEventsJob).to receive(:perform_now)
+          Redis::Alfred.set(lock_key, 1, ex: 30)
+        end
+
+        after { Redis::Alfred.delete(lock_key) }
+
+        it 're-enqueues status updates instead of waiting for the lock in the request' do
+          %w[messages.update message-receipt.update].each do |event|
+            post "/webhooks/whatsapp/#{baileys_channel.phone_number}", params: { event: event, awaitResponse: true }
+
+            expect(response).to have_http_status(:ok)
+          end
+
+          expect(Webhooks::WhatsappEventsJob).not_to have_received(:perform_now)
+          expect(Webhooks::WhatsappEventsJob).to have_received(:set).with(wait: Webhooks::WhatsappController::MESSAGE_NOT_FOUND_RETRY_DELAY).twice
+          expect(configured_job).to have_received(:perform_later).twice
+        end
+
+        it 'still processes other events synchronously' do
+          post "/webhooks/whatsapp/#{baileys_channel.phone_number}", params: { event: 'messages.upsert', awaitResponse: true }
+
+          expect(Webhooks::WhatsappEventsJob).to have_received(:perform_now)
+        end
+      end
+
       context 'when MessageNotFoundError is raised (race with SendReplyJob)' do
         before do
           allow(Webhooks::WhatsappEventsJob).to receive(:perform_now)

@@ -1,12 +1,16 @@
 class Api::V1::Accounts::CampaignsController < Api::V1::Accounts::BaseController
   PREVIEW_PER_PAGE = 25
   REPORT_PER_PAGE = 25
+  RUNS_LIMIT = 100
 
   before_action :campaign, except: [:index, :create, :import_audience, :audience_preview]
   before_action :check_authorization
+  before_action :ensure_recurring, only: [:pause, :resume, :finish, :runs]
+  before_action :ensure_not_ended, only: [:pause, :resume]
 
+  # The runs of a recurring campaign show up only inside it (see #runs).
   def index
-    @campaigns = Current.account.campaigns
+    @campaigns = Current.account.campaigns.where(parent_campaign_id: nil)
   end
 
   def show; end
@@ -22,6 +26,31 @@ class Api::V1::Accounts::CampaignsController < Api::V1::Accounts::BaseController
   def destroy
     @campaign.destroy!
     head :ok
+  end
+
+  # Pausing stops the next dates; resuming picks up from the next date from
+  # now on. Ending is for good.
+  def pause
+    @campaign.recurrence_paused!
+    render :show
+  end
+
+  def resume
+    @campaign.update!(recurrence_status: :active, next_run_at: @campaign.upcoming_run_at)
+    @campaign.recurrence_ended! if @campaign.next_run_at.nil?
+    render :show
+  end
+
+  def finish
+    @campaign.update!(recurrence_status: :ended, next_run_at: nil)
+    render :show
+  end
+
+  # One row per date of a recurring campaign, newest first: who the audience
+  # was at that moment, and what came of it.
+  def runs
+    runs = @campaign.runs.order(scheduled_at: :desc).limit(RUNS_LIMIT)
+    render json: { payload: runs.map { |run| serialize_run(run) } }
   end
 
   # Turns an uploaded CSV into contacts before the campaign is created, so the
@@ -86,6 +115,30 @@ class Api::V1::Accounts::CampaignsController < Api::V1::Accounts::BaseController
   end
 
   REPORT_STATUSES = %w[sent delivered read failed].freeze
+
+  def serialize_run(run)
+    messages = run.sent_messages
+    {
+      id: run.display_id,
+      scheduled_at: run.scheduled_at.to_i,
+      status: run.campaign_status,
+      skipped_reason: run.skipped_reason,
+      audience_count: run.completed? ? Array(run.audience).count { |entry| entry['type'] == 'Contact' } + run.skipped_recent_count : nil,
+      sent_count: messages.count,
+      skipped_recent_count: run.skipped_recent_count,
+      skipped_opt_out_count: run.skipped_opt_out_count,
+      replies_count: replies_count(run, messages)
+    }
+  end
+
+  # Conversations that got this run's message and had an answer from the
+  # contact after it.
+  def replies_count(run, messages)
+    Current.account.messages.incoming
+           .where(conversation_id: messages.select(:conversation_id))
+           .where(created_at: run.scheduled_at..)
+           .distinct.count(:conversation_id)
+  end
 
   def filtered_report_messages(messages)
     messages = messages.where(status: params[:status]) if REPORT_STATUSES.include?(params[:status])
@@ -175,13 +228,24 @@ class Api::V1::Accounts::CampaignsController < Api::V1::Accounts::BaseController
     }
   end
 
+  def ensure_recurring
+    render json: { error: 'Only a recurring campaign repeats' }, status: :unprocessable_entity unless @campaign.recurring?
+  end
+
+  # An ended recurring campaign never comes back.
+  def ensure_not_ended
+    render json: { error: 'The recurring campaign has ended' }, status: :unprocessable_entity if @campaign.recurrence_ended?
+  end
+
   def campaign
-    @campaign ||= Current.account.campaigns.find_by(display_id: params[:id])
+    @campaign ||= Current.account.campaigns.find_by!(display_id: params[:id])
   end
 
   def campaign_params
     params.require(:campaign).permit(:title, :description, :message, :enabled, :trigger_only_during_business_hours, :inbox_id, :sender_id,
-                                     :scheduled_at, :cadence_seconds, :conversation_label, :audience_file_name,
-                                     audience: [:type, :id], trigger_rules: {}, template_params: {})
+                                     :scheduled_at, :cadence_seconds, :conversation_label, :audience_file_name, :resend_after_days,
+                                     audience: [:type, :id], trigger_rules: {}, template_params: {},
+                                     recurrence_rule: [:frequency, :interval, :monthly_type, :monthly_week, :monthly_weekday, :month_day,
+                                                       :year_day, :year_month, :end_type, :end_date, :end_count, { week_days: [] }])
   end
 end

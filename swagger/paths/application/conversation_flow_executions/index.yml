@@ -1,0 +1,45 @@
+tags:
+- Flows
+operationId: list-conversation-flow-executions
+summary: Fluxo de uma conversa
+description: Execução atual, anteriores, histórico e os fluxos que podem ser iniciados. Qualquer usuário que enxerga a conversa,
+  em contas com o Flow builder ligado.
+security:
+- userApiKey: []
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            current:
+              oneOf:
+              - type: 'null'
+              - $ref: '#/components/schemas/flow_execution'
+            previous:
+              type: array
+              items:
+                $ref: '#/components/schemas/flow_execution'
+            events:
+              type: array
+              items:
+                $ref: '#/components/schemas/flow_execution_event'
+            available_flows:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  name:
+                    type: string
+                  status:
+                    type: string
+  '401':
+    description: Token inválido ou papel sem permissão
+  '403':
+    description: Flow builder não está ligado na conta
+  '404':
+    description: Não encontrado

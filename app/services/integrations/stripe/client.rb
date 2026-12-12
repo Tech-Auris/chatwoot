@@ -175,9 +175,23 @@ class Integrations::Stripe::Client
   # Every subscription, in any state. `status: 'all'` is what surfaces the
   # canceled and past_due ones — the default only returns the healthy ones,
   # which are exactly the rows nobody needs to look at.
-  def list_subscriptions
+  def list_subscriptions(customer_id: nil)
     with_error_handling do
-      Stripe::Subscription.list({ status: 'all', limit: PRODUCT_LIST_LIMIT }, request_options).auto_paging_each.to_a
+      Stripe::Subscription.list({ status: 'all', limit: PRODUCT_LIST_LIMIT, customer: customer_id }.compact, request_options)
+                          .auto_paging_each.to_a
+    end
+  end
+
+  # One more line on an existing subscription. `price_data` lets the line carry
+  # the customer's own cycle price under the catalogue product; the
+  # `proration_behavior` says whether the part of the current period is billed
+  # (`create_prorations`) or not (`none`, for a line already paid elsewhere).
+  def create_subscription_item(subscription_id:, price_data:, quantity:, proration_behavior:)
+    with_error_handling do
+      Stripe::SubscriptionItem.create(
+        { subscription: subscription_id, price_data: price_data, quantity: quantity, proration_behavior: proration_behavior },
+        request_options
+      )
     end
   end
 
@@ -219,30 +233,71 @@ class Integrations::Stripe::Client
   # swept into whatever invoice closes next — including the subscription's.
   #
   # Finalizing is what turns a draft into a collectible invoice, which is the
-  # state the write-off and the payment link need. Sending the e-mail is left
-  # to Stripe's own invoice settings; nothing here mails the customer.
+  # state the write-off and the payment link need. The customer is only mailed
+  # when `send_email` asks for it.
   #
   # Items are either a catalog price (`price_id` + quantity) or a free amount
   # (`description` + `unit_amount` in cents).
   # `options` carries the optional side of an invoice: `days_until_due`,
-  # `description`, `metadata` and `coupon_id`.
+  # `description`, `metadata`, `coupon_id`, `send_email`, and `payment_method_id`
+  # to charge a saved card right away instead of sending a payment link.
   def create_invoice(customer_id:, items:, **options)
     raise InvalidRequest, 'A fatura precisa de pelo menos um item' if items.blank?
 
     with_error_handling do
       invoice = Stripe::Invoice.create(
-        { customer: customer_id, collection_method: 'send_invoice',
-          days_until_due: options[:days_until_due].presence || DEFAULT_DAYS_UNTIL_DUE,
-          description: options[:description].presence, metadata: options[:metadata].presence, auto_advance: false,
-          discounts: discounts_for(options[:coupon_id]),
+        { customer: customer_id, description: options[:description].presence, metadata: options[:metadata].presence,
+          auto_advance: false, discounts: discounts_for(options[:coupon_id]),
           # Anything left pending on the customer by another flow stays out of
           # this invoice. A token charge must carry the token lines and nothing
           # else, whatever else is queued on that customer.
-          pending_invoice_items_behavior: 'exclude' }.compact,
+          pending_invoice_items_behavior: 'exclude' }.merge(collection_for(options)).compact,
         request_options
       )
       items.each { |item| create_invoice_item(invoice.id, customer_id, item) }
-      Stripe::Invoice.finalize_invoice(invoice.id, {}, request_options)
+      deliver(Stripe::Invoice.finalize_invoice(invoice.id, {}, request_options), options)
+    end
+  end
+
+  # The card a usage charge can be taken from: the customer's default one, else
+  # the most recently saved (the sales flow saves it for the token charges
+  # without making it the default). Nil when the customer has no card at all.
+  def saved_card(customer_id)
+    with_error_handling do
+      customer = Stripe::Customer.retrieve(customer_id, request_options)
+      cards = Stripe::Customer.list_payment_methods(customer_id, { type: 'card', limit: 10 }, request_options).data
+      default_id = customer.try(:invoice_settings).try(:default_payment_method)
+      cards.find { |card| card.id == default_id } || cards.first
+    end
+  end
+
+  def retrieve_invoice(invoice_id)
+    with_error_handling { Stripe::Invoice.retrieve(invoice_id, request_options) }
+  end
+
+  # Charges an open invoice on a given card. A declined card comes back as the
+  # (still open) invoice, as in `create_invoice`.
+  def charge_invoice(invoice_id, payment_method_id:)
+    with_error_handling do
+      Stripe::Invoice.pay(invoice_id, { payment_method: payment_method_id }, request_options)
+    rescue ::Stripe::CardError
+      Stripe::Invoice.retrieve(invoice_id, request_options)
+    end
+  end
+
+  # The card a setup session saved (`seti_…` → `pm_…` and its customer).
+  def retrieve_setup_intent(setup_intent_id)
+    with_error_handling { Stripe::SetupIntent.retrieve(setup_intent_id, request_options) }
+  end
+
+  def retrieve_payment_method(payment_method_id)
+    with_error_handling { Stripe::PaymentMethod.retrieve(payment_method_id, request_options) }
+  end
+
+  # Makes the card the one the customer's invoices are charged on.
+  def set_default_payment_method(customer_id, payment_method_id)
+    with_error_handling do
+      Stripe::Customer.update(customer_id, { invoice_settings: { default_payment_method: payment_method_id } }, request_options)
     end
   end
 
@@ -331,6 +386,34 @@ class Integrations::Stripe::Client
     with_error_handling { Stripe::SubscriptionSchedule.create({ from_subscription: subscription_id }, request_options) }
   end
 
+  # Products looked up by id, for the lines whose price was created inline at
+  # checkout (`price_data`) and so never show up in the catalog listing.
+  def retrieve_products(ids)
+    return [] if ids.blank?
+
+    with_error_handling { Stripe::Product.list({ ids: ids.uniq, limit: PRODUCT_LIST_LIMIT }, request_options).data }
+  end
+
+  # Moves one line of a subscription to a new amount from the next invoice on.
+  # A Stripe price is immutable, so the line gets a fresh inline price on the
+  # same product, currency and interval; `proration_behavior: 'none'` keeps the
+  # current cycle at the old amount instead of billing the difference.
+  def update_subscription_item(item, unit_amount:)
+    price = item.price
+    price_data = {
+      currency: price.currency, product: price.product, unit_amount: unit_amount,
+      recurring: { interval: price.recurring.interval, interval_count: price.recurring.interval_count }
+    }
+
+    with_error_handling do
+      Stripe::SubscriptionItem.update(item.id, { price_data: price_data, proration_behavior: 'none' }, request_options)
+    end
+  end
+
+  def retrieve_subscription_schedule(schedule_id)
+    with_error_handling { Stripe::SubscriptionSchedule.retrieve(schedule_id, request_options) }
+  end
+
   def update_subscription_schedule(schedule_id, attributes)
     with_error_handling { Stripe::SubscriptionSchedule.update(schedule_id, attributes, request_options) }
   end
@@ -379,11 +462,40 @@ class Integrations::Stripe::Client
     { amount_off: attributes[:amount_off].to_i, currency: attributes[:currency].presence || 'brl' }
   end
 
+  # A card on hand is charged at once; otherwise the customer pays through the
+  # invoice link within `days_until_due`.
+  def collection_for(options)
+    if options[:payment_method_id].present?
+      { collection_method: 'charge_automatically', default_payment_method: options[:payment_method_id] }
+    else
+      { collection_method: 'send_invoice', days_until_due: options[:days_until_due].presence || DEFAULT_DAYS_UNTIL_DUE }
+    end
+  end
+
+  # With auto_advance off Stripe never charges nor emails the invoice on its
+  # own; a charge the customer has to pay asks for one of them, one already
+  # paid elsewhere for neither.
+  def deliver(invoice, options)
+    return pay_with_card(invoice.id) if options[:payment_method_id].present?
+
+    options[:send_email] ? Stripe::Invoice.send_invoice(invoice.id, {}, request_options) : invoice
+  end
+
+  # A declined card is an answer, not a failure: the invoice exists and stays
+  # open, so it comes back for the caller to tell paid from unpaid.
+  def pay_with_card(invoice_id)
+    Stripe::Invoice.pay(invoice_id, {}, request_options)
+  rescue ::Stripe::CardError
+    Stripe::Invoice.retrieve(invoice_id, request_options)
+  end
+
   def create_invoice_item(invoice_id, customer_id, item)
     payload = { customer: customer_id, invoice: invoice_id }
 
     if item[:price_id].present?
-      payload[:price] = item[:price_id]
+      # Since API 2025-03-31.basil a catalog price goes under `pricing`; the old
+      # top-level `price` is rejected as an unknown parameter.
+      payload[:pricing] = { price: item[:price_id] }
       payload[:quantity] = item[:quantity].presence || 1
     else
       # A free amount carries the whole line total, so the quantity is folded

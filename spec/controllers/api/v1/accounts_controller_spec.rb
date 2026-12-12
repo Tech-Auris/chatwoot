@@ -216,6 +216,20 @@ RSpec.describe 'Accounts API', type: :request do
       # The frontend gates the "Meus Tickets" sidebar item, the flag icon
       # on messages, and the /tickets route on this flag. Ship it on the
       # account payload so no extra fetch is needed to render the shell.
+      it 'retires the Automations menu only when the flow builder is on and no standalone rule is left' do
+        rule = create(:automation_rule, account: account)
+        fetch = lambda do
+          get "/api/v1/accounts/#{account.id}", headers: admin.create_new_auth_token, as: :json
+          response.parsed_body['automations_retired']
+        end
+
+        expect(fetch.call).to be(false)
+        enable_flow_builder(account)
+        expect(fetch.call).to be(false)
+        rule.update_columns(flow_id: create(:flow, account: account).id) # rubocop:disable Rails/SkipsModelValidations
+        expect(fetch.call).to be(true)
+      end
+
       it 'reflects Integrations::Clickup::Setup.ready? as clickup_integration_enabled' do
         allow(Integrations::Clickup::Setup).to receive(:ready?).and_return(true)
 
@@ -317,6 +331,34 @@ RSpec.describe 'Accounts API', type: :request do
         %w[timezone industry company_size].each do |attribute|
           expect(account.reload.custom_attributes[attribute]).to eq(params[attribute.to_sym])
         end
+      end
+
+      it 'saves the revenue settings with the average ticket' do
+        revenue = { average_ticket: 350, revenue_tracking_enabled: true, revenue_estimate_enabled: false,
+                    ask_expected_amount: true, ask_realized_amount: true }
+        patch "/api/v1/accounts/#{account.id}", params: revenue, headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(account.reload).to have_attributes(average_ticket: 350, revenue_tracking?: true, revenue_estimate?: false)
+        expect(account.settings).to include('ask_expected_amount' => true, 'ask_realized_amount' => true)
+      end
+
+      it 'refuses to calculate revenue without an average ticket' do
+        patch "/api/v1/accounts/#{account.id}", params: { average_ticket: 0, revenue_tracking_enabled: true },
+                                                headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(account.reload.revenue_tracking?).to be(false)
+      end
+
+      it 'toggles the agent message deletion block' do
+        patch "/api/v1/accounts/#{account.id}",
+              params: { disable_agent_message_deletion: true },
+              headers: admin.create_new_auth_token,
+              as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(account.reload.disable_agent_message_deletion).to be(true)
       end
 
       it 'updates onboarding step to invite_team if onboarding step is present in account custom attributes' do

@@ -26,6 +26,17 @@ RSpec.describe 'Conversation appointments API', type: :request do
     expect(procedure).to include('name' => 'Protocolo', 'amount_paid' => 1200.5)
   end
 
+  it 'moves the appointment to the new ERP id sent with previous_external_id' do
+    create(:appointment, account: account, conversation: conversation, erp_source: erp, external_id: 'ag_1',
+                         scheduled_for: 1.day.ago)
+    patch url, params: { appointment: { external_id: 'ag_2', previous_external_id: 'ag_1', scheduled_for: '2026-11-20T09:00:00-03:00' } },
+               headers: admin.create_new_auth_token, as: :json
+
+    payload = response.parsed_body['payload']
+    expect(payload.size).to eq(1)
+    expect(payload.first).to include('external_id' => 'ag_2', 'status' => 'rescheduled')
+  end
+
   it 'answers 422 without a block' do
     patch url, params: {}, headers: admin.create_new_auth_token, as: :json
 

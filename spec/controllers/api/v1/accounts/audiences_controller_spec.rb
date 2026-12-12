@@ -195,6 +195,15 @@ RSpec.describe 'Audiences API', type: :request do
       expect(audience.events.last).to have_attributes(kind: 'download', user_id: administrator.id, contacts_count: 1, format: 'csv')
     end
 
+    it 'defuses formulas in the downloaded cells' do
+      contact_with_label('abc', name: '=HYPERLINK("http://x","y")')
+
+      post "#{base}/#{audience.id}/export", params: { columns: %w[name] }, headers: administrator.create_new_auth_token, as: :json
+
+      rows = CSV.parse(response.body.delete_prefix(Audiences::ExportService::BOM))
+      expect(rows.second).to eq([%('=HYPERLINK("http://x","y"))])
+    end
+
     it 'refuses an audience over the limit' do
       stub_const('Audience::MAX_CONTACTS', 0)
       contact_with_label('abc')
@@ -209,6 +218,35 @@ RSpec.describe 'Audiences API', type: :request do
       post "#{base}/#{audience.id}/export", headers: agent.create_new_auth_token, as: :json
 
       expect(response).to have_http_status(:unauthorized)
+    end
+  end
+
+  describe 'the patient birthday condition' do
+    let(:birthday_rule) { [{ attribute_key: 'patient_birthday', filter_operator: 'equal_to', values: ['today'], query_operator: nil }] }
+
+    it 'counts the contacts whose patient has a birthday today' do
+      contact = contact_with_label('abc')
+      create(:patient, account: account, contact: contact, birth_date: Date.new(1990, 12, 7))
+      contact_with_label('abc')
+
+      travel_to(Time.find_zone('America/Sao_Paulo').local(2026, 12, 7, 12)) do
+        post "#{base}/preview", params: { rule: birthday_rule }, headers: agent.create_new_auth_token, as: :json
+      end
+
+      expect(response.parsed_body['contacts_count']).to eq(1)
+    end
+
+    it 'is refused to a member without access to the patient data' do
+      allow(Contacts::PiiMasker).to receive(:restricted?).and_return(true)
+
+      post "#{base}/preview", params: { rule: birthday_rule }, headers: agent.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:forbidden)
+
+      post base, params: { name: 'Aniversariantes', kind: 'dynamic', exclusion: birthday_rule }, headers: agent.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:forbidden)
+
+      post "#{base}/preview", params: { rule: abc_rule }, headers: agent.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:ok)
     end
   end
 end

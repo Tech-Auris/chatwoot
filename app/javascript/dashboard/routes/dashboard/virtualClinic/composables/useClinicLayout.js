@@ -63,13 +63,17 @@ export function useClinicLayout() {
     }
   };
 
-  // Changes one teammate right away, outside the editor (the team panel).
-  const saveTeam = async (persona, patch) => {
+  // Changes teammates right away, outside the editor (the team panel):
+  // `{ persona: patch }`.
+  const saveTeams = async patches => {
     const next = clone(applySaved(saved.value));
-    Object.assign(next.team[persona], patch);
+    Object.entries(patches).forEach(([persona, patch]) =>
+      Object.assign(next.team[persona], patch)
+    );
     const { data } = await VirtualClinicAPI.saveLayout(toSaved(next));
     saved.value = data.layout;
   };
+  const saveTeam = (persona, patch) => saveTeams({ [persona]: patch });
 
   const restore = async () => {
     await VirtualClinicAPI.resetLayout();
@@ -160,6 +164,7 @@ export function useClinicLayout() {
     discard,
     save,
     saveTeam,
+    saveTeams,
     restore,
     select,
     moveSelected,

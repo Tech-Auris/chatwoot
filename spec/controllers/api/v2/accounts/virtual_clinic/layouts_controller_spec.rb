@@ -8,6 +8,7 @@ RSpec.describe 'Virtual clinic layout API', type: :request do
   let(:assets_dir) { Dir.mktmpdir }
   let(:layout) do
     {
+      version: 1,
       items: [{ sprite: '4_copa/geladeira.png', x: 648, y: 332 }],
       rooms: { RECEPTION: 'Recepção Centro' },
       team: { manager: { name: 'Marta', sheet: '8_pessoas/pessoa_01.png', x: 708, y: 90 } }
@@ -43,10 +44,22 @@ RSpec.describe 'Virtual clinic layout API', type: :request do
     expect(response).to have_http_status(:ok)
 
     get url, headers: agent.create_new_auth_token, as: :json
-    expect(response.parsed_body['layout']).to include('rooms' => { 'RECEPTION' => 'Recepção Centro' })
+    expect(response.parsed_body['layout']).to include('version' => 1, 'rooms' => { 'RECEPTION' => 'Recepção Centro' })
     expect(response.parsed_body['layout'].dig('team', 'manager')).to include('name' => 'Marta', 'x' => 708)
     expect(account.virtual_clinic_layout.updated_by).to eq(manager)
     expect(VirtualClinic::Persona.find!('manager', account: account.reload).name).to eq('Marta')
+  end
+
+  it 'lets a manager turn Luciano off and back on, but never Clara' do
+    put_layout(manager, team: { marketing: { sheet: '8_pessoas/pessoa_01.png', x: 708, y: 90, enabled: false } })
+    expect(response).to have_http_status(:ok)
+    expect(VirtualClinic::Persona.find!('marketing', account: account.reload)).not_to be_enabled
+
+    put_layout(manager, team: { marketing: { sheet: '8_pessoas/pessoa_01.png', x: 708, y: 90 } })
+    expect(VirtualClinic::Persona.find!('marketing', account: account.reload)).to be_enabled
+
+    put_layout(manager, team: { secretary: { sheet: '8_pessoas/pessoa_01.png', x: 304, y: 87, enabled: false } })
+    expect(response).to have_http_status(:unprocessable_entity)
   end
 
   it 'saves the look a teammate got in the avatar editor' do

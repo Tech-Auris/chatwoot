@@ -9,6 +9,7 @@ export default {
       name: 'tickets_index',
       meta: {
         permissions: ['administrator', 'agent', 'custom_role'],
+        featureAccess: 'module.tickets',
       },
       component: TicketsIndex,
       beforeEnter: (to, from, next) => {

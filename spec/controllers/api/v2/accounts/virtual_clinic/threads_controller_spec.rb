@@ -52,7 +52,17 @@ RSpec.describe 'Virtual clinic threads API', type: :request do
     expect(response.parsed_body.dig('manager', 'month')).to include('leads', 'appointments')
   end
 
-  it 'gives agents only the status of teammates that are not restricted' do
+  it 'does not open the conversation with a teammate the clinic turned off, nor give its status' do
+    VirtualClinicLayout.new(account: account, layout: { 'team' => { 'marketing' => { 'enabled' => false } } }).save!(validate: false)
+
+    get "/api/v2/accounts/#{account.id}/virtual_clinic/threads/marketing", headers: admin.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:not_found)
+
+    get "/api/v2/accounts/#{account.id}/virtual_clinic/status", headers: admin.create_new_auth_token, as: :json
+    expect(response.parsed_body.keys).not_to include('marketing')
+  end
+
+  it 'gives agents only the status of the teammates they see' do
     get "/api/v2/accounts/#{account.id}/virtual_clinic/status", headers: agent.create_new_auth_token, as: :json
 
     expect(response).to have_http_status(:ok)
@@ -70,6 +80,31 @@ RSpec.describe 'Virtual clinic threads API', type: :request do
 
   it 'is refused to agents' do
     get url, headers: agent.create_new_auth_token, as: :json
+
+    expect(response).to have_http_status(:unauthorized)
+  end
+
+  context 'when the access profile of the agent lets them talk to Clara' do
+    before do
+      profile = create(:access_profile, account: account, permissions: { 'ai_team.secretary' => true })
+      account.account_users.find_by(user: agent).update!(access_profile: profile)
+    end
+
+    it 'opens Clara but not Helena' do
+      get url, headers: agent.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:ok)
+
+      get "/api/v2/accounts/#{account.id}/virtual_clinic/threads/manager", headers: agent.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:unauthorized)
+    end
+  end
+
+  it 'is refused to a manager whose profile takes the teammate away' do
+    manager = create(:user, account: account, role: :manager)
+    profile = create(:access_profile, account: account, base_role: :manager, permissions: { 'ai_team.secretary' => false })
+    account.account_users.find_by(user: manager).update!(access_profile: profile)
+
+    get url, headers: manager.create_new_auth_token, as: :json
 
     expect(response).to have_http_status(:unauthorized)
   end

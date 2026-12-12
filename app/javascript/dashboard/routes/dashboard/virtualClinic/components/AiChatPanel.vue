@@ -8,6 +8,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import ChatChart from './ChatChart.vue';
 import HelenaNews from './HelenaNews.vue';
+import PersonaInfo from './PersonaInfo.vue';
 
 const props = defineProps({
   member: { type: Object, required: true },
@@ -15,8 +16,12 @@ const props = defineProps({
   alertCount: { type: Number, default: 0 },
   // The manager's news for this person (notifications, new version).
   news: { type: Object, default: null },
+  // The whole AI team (the ⓘ names who this teammate can ask).
+  team: { type: Array, default: () => [] },
+  // A question picked in the ⓘ of the team list, left in the field (not sent).
+  question: { type: String, default: '' },
 });
-const emit = defineEmits(['close', 'thinking']);
+const emit = defineEmits(['asked']);
 
 const { t, te } = useI18n();
 const { formatMessage } = useMessageFormatter();
@@ -29,6 +34,7 @@ const openedCount = ref(0);
 const draft = ref('');
 const notice = ref('');
 const list = ref(null);
+const input = ref(null);
 
 const persona = computed(() => props.member.persona);
 const isThinking = computed(() =>
@@ -48,8 +54,6 @@ const roleLabel = computed(() =>
   t(`VIRTUAL_CLINIC.PERSONAS.${persona.value.toUpperCase()}`)
 );
 
-watch(isThinking, value => emit('thinking', value ? persona.value : ''));
-
 const scrollToBottom = async () => {
   await nextTick();
   if (list.value) list.value.scrollTop = list.value.scrollHeight;
@@ -63,16 +67,6 @@ const loadAlerts = async () => {
   scrollToBottom();
   await VirtualClinicAPI.acknowledgeAlerts(persona.value);
 };
-
-const load = async () => {
-  notice.value = '';
-  const { data } = await VirtualClinicAPI.getThread(persona.value);
-  messages.value = data.messages;
-  openedCount.value = data.messages.length;
-  scrollToBottom();
-  loadAlerts();
-};
-watch(persona, load, { immediate: true });
 
 const toolLabel = name => {
   const key = `VIRTUAL_CLINIC.TOOLS.${name.toUpperCase()}`;
@@ -99,6 +93,32 @@ const send = async content => {
         : t('VIRTUAL_CLINIC.CHAT.SEND_ERROR');
   }
 };
+
+// A sample question from the ⓘ waits in the field for the person to send.
+const fillDraft = async question => {
+  draft.value = question;
+  await nextTick();
+  input.value?.focus();
+};
+const focusInput = () => input.value?.focus();
+
+const askPicked = () => {
+  if (!props.question) return;
+  fillDraft(props.question);
+  emit('asked');
+};
+watch(() => props.question, askPicked);
+
+const load = async () => {
+  notice.value = '';
+  const { data } = await VirtualClinicAPI.getThread(persona.value);
+  messages.value = data.messages;
+  openedCount.value = data.messages.length;
+  scrollToBottom();
+  loadAlerts();
+  askPicked();
+};
+watch(persona, load, { immediate: true });
 
 const retry = message => {
   const index = messages.value.indexOf(message);
@@ -146,10 +166,7 @@ useEmitter('virtualClinicMessageUpdated', data => {
 </script>
 
 <template>
-  <aside
-    class="flex flex-col h-full border-l w-[26rem] shrink-0 border-n-weak bg-n-solid-1"
-    @keydown.esc="emit('close')"
-  >
+  <section class="flex flex-col w-full h-full bg-n-solid-1">
     <header class="flex items-center gap-3 px-4 py-3 border-b border-n-weak">
       <span
         class="grid text-sm font-semibold rounded-full size-9 place-items-center bg-n-teal-3 text-n-teal-11"
@@ -167,149 +184,154 @@ useEmitter('virtualClinicMessageUpdated', data => {
           {{ t(`VIRTUAL_CLINIC.CHAT.SUBTITLE.${persona.toUpperCase()}`) }}
         </span>
       </div>
+      <span class="flex ml-auto">
+        <PersonaInfo
+          :member="member"
+          :team="team"
+          chat-enabled
+          @ask="fillDraft"
+          @chat="focusInput"
+        />
+      </span>
       <Button
         :label="t('VIRTUAL_CLINIC.CHAT.NEW')"
         icon="i-lucide-rotate-ccw"
         variant="ghost"
         size="xs"
-        class="ml-auto"
         @click="reset"
-      />
-      <Button
-        icon="i-lucide-x"
-        variant="ghost"
-        color="slate"
-        size="xs"
-        @click="emit('close')"
       />
     </header>
 
-    <div ref="list" class="flex flex-col flex-1 gap-3 p-4 overflow-y-auto">
-      <template
-        v-for="{ key, message, alert, news: itemNews } in timeline"
-        :key="key"
-      >
-        <div
-          v-if="alert"
-          class="self-start max-w-[92%] px-3 py-2 text-sm border rounded-2xl rounded-bl-sm border-n-amber-5 bg-n-amber-2 text-n-amber-12"
+    <div ref="list" class="flex-1 overflow-y-auto">
+      <div class="flex flex-col gap-3 p-4 w-full max-w-4xl mx-auto">
+        <template
+          v-for="{ key, message, alert, news: itemNews } in timeline"
+          :key="key"
         >
-          <p class="font-medium">
-            {{ t('VIRTUAL_CLINIC.CHAT.ALERT', { message: alert.message }) }}
-          </p>
-          <ul
-            v-if="alert.payload.patients?.length"
-            class="pl-5 mt-1 list-disc text-n-slate-12"
+          <div
+            v-if="alert"
+            class="self-start max-w-[92%] px-3 py-2 text-sm border rounded-2xl rounded-bl-sm border-n-amber-5 bg-n-amber-2 text-n-amber-12"
           >
-            <li
-              v-for="patient in alert.payload.patients"
-              :key="patient.conversation_id"
+            <p class="font-medium">
+              {{ t('VIRTUAL_CLINIC.CHAT.ALERT', { message: alert.message }) }}
+            </p>
+            <ul
+              v-if="alert.payload.patients?.length"
+              class="pl-5 mt-1 list-disc text-n-slate-12"
             >
-              {{
-                t('VIRTUAL_CLINIC.CHAT.ALERT_PATIENT', {
-                  name: patient.name || t('VIRTUAL_CLINIC.CHAT.NO_NAME'),
-                  id: patient.conversation_id,
-                  minutes: patient.waiting_minutes,
-                })
-              }}
-            </li>
-          </ul>
-          <ul
-            v-if="alert.payload.inboxes?.length"
-            class="pl-5 mt-1 list-disc text-n-slate-12"
-          >
-            <li v-for="inbox in alert.payload.inboxes" :key="inbox.name">
-              {{
-                inbox.reason === 'disconnected'
-                  ? t('VIRTUAL_CLINIC.CHAT.ALERT_DISCONNECTED', {
-                      name: inbox.name,
-                    })
-                  : t('VIRTUAL_CLINIC.CHAT.ALERT_SILENT', {
-                      name: inbox.name,
-                      hours: inbox.hours,
-                    })
-              }}
-            </li>
-          </ul>
-        </div>
-        <HelenaNews
-          v-else-if="itemNews"
-          class="self-start max-w-[92%]"
-          :notifications="itemNews.notifications"
-          :release="itemNews.release"
-        />
-        <p
-          v-else-if="message.role === 'user'"
-          class="self-end max-w-[80%] px-3 py-2 text-sm text-white rounded-2xl rounded-br-sm bg-n-brand whitespace-pre-wrap"
-        >
-          {{ message.content }}
-        </p>
-        <div
-          v-else-if="message.status === 'pending' && message.content"
-          class="self-start max-w-[92%] px-3 py-2 text-sm rounded-2xl rounded-bl-sm bg-n-alpha-2 text-n-slate-12"
-        >
-          <div
-            v-dompurify-html="formatMessage(message.content, false, false)"
-            class="leading-relaxed [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
-          />
-          <span
-            class="inline-block w-1.5 h-3.5 align-middle animate-pulse bg-n-slate-10"
-          />
-        </div>
-        <div
-          v-else-if="message.status === 'pending'"
-          class="self-start px-3 py-2 text-sm rounded-2xl rounded-bl-sm bg-n-alpha-2 text-n-slate-11"
-        >
-          {{
-            message.activity
-              ? t('VIRTUAL_CLINIC.CHAT.ACTIVITY', {
-                  name: member.name,
-                  tool: toolLabel(message.activity),
-                })
-              : t('VIRTUAL_CLINIC.CHAT.THINKING', { name: member.name })
-          }}
-        </div>
-        <div
-          v-else-if="message.status === 'failed'"
-          class="self-start max-w-[92%] px-3 py-2 text-sm rounded-2xl rounded-bl-sm bg-n-ruby-2 text-n-ruby-11"
-        >
-          <p>{{ message.content }}</p>
-          <button
-            type="button"
-            class="mt-1 text-xs font-medium underline"
-            @click="retry(message)"
-          >
-            {{ t('VIRTUAL_CLINIC.CHAT.RETRY') }}
-          </button>
-        </div>
-        <div
-          v-else
-          class="self-start max-w-[92%] px-3 py-2 text-sm rounded-2xl rounded-bl-sm bg-n-alpha-2 text-n-slate-12"
-        >
-          <div
-            v-dompurify-html="
-              formatMessage(message.content || '', false, false)
-            "
-            class="leading-relaxed [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_table]:w-full [&_table]:my-2 [&_td]:px-1.5 [&_td]:py-0.5 [&_td]:border-b [&_td]:border-n-weak [&_th]:px-1.5 [&_th]:text-left"
-          />
-          <ChatChart
-            v-for="(chart, index) in message.attachments || []"
-            :key="`chart-${message.id}-${index}`"
-            :chart="chart"
+              <li
+                v-for="patient in alert.payload.patients"
+                :key="patient.conversation_id"
+              >
+                {{
+                  t('VIRTUAL_CLINIC.CHAT.ALERT_PATIENT', {
+                    name: patient.name || t('VIRTUAL_CLINIC.CHAT.NO_NAME'),
+                    id: patient.conversation_id,
+                    minutes: patient.waiting_minutes,
+                  })
+                }}
+              </li>
+            </ul>
+            <ul
+              v-if="alert.payload.inboxes?.length"
+              class="pl-5 mt-1 list-disc text-n-slate-12"
+            >
+              <li v-for="inbox in alert.payload.inboxes" :key="inbox.name">
+                {{
+                  inbox.reason === 'disconnected'
+                    ? t('VIRTUAL_CLINIC.CHAT.ALERT_DISCONNECTED', {
+                        name: inbox.name,
+                      })
+                    : t('VIRTUAL_CLINIC.CHAT.ALERT_SILENT', {
+                        name: inbox.name,
+                        hours: inbox.hours,
+                      })
+                }}
+              </li>
+            </ul>
+          </div>
+          <HelenaNews
+            v-else-if="itemNews"
+            class="self-start max-w-[92%]"
+            :notifications="itemNews.notifications"
+            :release="itemNews.release"
           />
           <p
-            v-if="message.tool_calls?.length"
-            class="flex items-center gap-1 mt-2 text-xs text-n-slate-10"
+            v-else-if="message.role === 'user'"
+            class="self-end max-w-[80%] px-3 py-2 text-sm text-white rounded-2xl rounded-br-sm bg-n-brand whitespace-pre-wrap"
           >
-            <Icon icon="i-lucide-database" class="size-3" />
-            {{
-              t('VIRTUAL_CLINIC.CHAT.CONSULTED', { tools: toolsUsed(message) })
-            }}
+            {{ message.content }}
           </p>
-        </div>
-      </template>
+          <div
+            v-else-if="message.status === 'pending' && message.content"
+            class="self-start max-w-[92%] px-3 py-2 text-sm rounded-2xl rounded-bl-sm bg-n-alpha-2 text-n-slate-12"
+          >
+            <div
+              v-dompurify-html="formatMessage(message.content, false, false)"
+              class="leading-relaxed [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
+            />
+            <span
+              class="inline-block w-1.5 h-3.5 align-middle animate-pulse bg-n-slate-10"
+            />
+          </div>
+          <div
+            v-else-if="message.status === 'pending'"
+            class="self-start px-3 py-2 text-sm rounded-2xl rounded-bl-sm bg-n-alpha-2 text-n-slate-11"
+          >
+            {{
+              message.activity
+                ? t('VIRTUAL_CLINIC.CHAT.ACTIVITY', {
+                    name: member.name,
+                    tool: toolLabel(message.activity),
+                  })
+                : t('VIRTUAL_CLINIC.CHAT.THINKING', { name: member.name })
+            }}
+          </div>
+          <div
+            v-else-if="message.status === 'failed'"
+            class="self-start max-w-[92%] px-3 py-2 text-sm rounded-2xl rounded-bl-sm bg-n-ruby-2 text-n-ruby-11"
+          >
+            <p>{{ message.content }}</p>
+            <button
+              type="button"
+              class="mt-1 text-xs font-medium underline"
+              @click="retry(message)"
+            >
+              {{ t('VIRTUAL_CLINIC.CHAT.RETRY') }}
+            </button>
+          </div>
+          <div
+            v-else
+            class="self-start max-w-[92%] px-3 py-2 text-sm rounded-2xl rounded-bl-sm bg-n-alpha-2 text-n-slate-12"
+          >
+            <div
+              v-dompurify-html="
+                formatMessage(message.content || '', false, false)
+              "
+              class="leading-relaxed [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_table]:w-full [&_table]:my-2 [&_td]:px-1.5 [&_td]:py-0.5 [&_td]:border-b [&_td]:border-n-weak [&_th]:px-1.5 [&_th]:text-left"
+            />
+            <ChatChart
+              v-for="(chart, index) in message.attachments || []"
+              :key="`chart-${message.id}-${index}`"
+              :chart="chart"
+            />
+            <p
+              v-if="message.tool_calls?.length"
+              class="flex items-center gap-1 mt-2 text-xs text-n-slate-10"
+            >
+              <Icon icon="i-lucide-database" class="size-3" />
+              {{
+                t('VIRTUAL_CLINIC.CHAT.CONSULTED', {
+                  tools: toolsUsed(message),
+                })
+              }}
+            </p>
+          </div>
+        </template>
+      </div>
     </div>
 
-    <div class="flex flex-wrap gap-1.5 px-4 pb-2">
+    <div class="flex flex-wrap gap-1.5 px-4 pb-2 w-full max-w-4xl mx-auto">
       <button
         v-for="suggestion in member.suggestions"
         :key="suggestion"
@@ -321,9 +343,15 @@ useEmitter('virtualClinicMessageUpdated', data => {
         {{ suggestion }}
       </button>
     </div>
-    <p v-if="notice" class="px-4 pb-2 text-xs text-n-ruby-11">{{ notice }}</p>
-    <div class="flex items-end gap-2 px-4 pb-4">
+    <p
+      v-if="notice"
+      class="px-4 pb-2 text-xs text-n-ruby-11 w-full max-w-4xl mx-auto"
+    >
+      {{ notice }}
+    </p>
+    <div class="flex items-end gap-2 px-4 pb-4 w-full max-w-4xl mx-auto">
       <textarea
+        ref="input"
         v-model="draft"
         rows="2"
         class="flex-1 px-3 py-2 text-sm border rounded-xl resize-none border-n-weak bg-n-solid-2 text-n-slate-12"
@@ -339,5 +367,5 @@ useEmitter('virtualClinicMessageUpdated', data => {
         @click="send(draft)"
       />
     </div>
-  </aside>
+  </section>
 </template>

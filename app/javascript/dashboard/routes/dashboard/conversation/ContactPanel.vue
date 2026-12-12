@@ -28,6 +28,7 @@ import ShopifyOrdersList from 'dashboard/components/widgets/conversation/Shopify
 import SidebarActionsHeader from 'dashboard/components-next/SidebarActionsHeader.vue';
 import LinearIssuesList from 'dashboard/components/widgets/conversation/linear/IssuesList.vue';
 import LinearSetupCTA from 'dashboard/components/widgets/conversation/linear/LinearSetupCTA.vue';
+import ConversationFlowPanel from 'dashboard/components-next/Conversation/ConversationFlowPanel.vue';
 
 const props = defineProps({
   conversationId: {
@@ -69,6 +70,10 @@ const isFunnelEnabled = computed(
 // ícone no header da seção "Mensagens agendadas".
 const scheduledMessagesRoute = computed(() =>
   accountScopedRoute('scheduled_messages_index')
+);
+
+const isFlowBuilderEnabled = computed(() =>
+  isCloudFeatureEnabled(FEATURE_FLAGS.FLOW_BUILDER)
 );
 
 const isLinearFeatureEnabled = computed(() =>
@@ -243,6 +248,16 @@ onMounted(() => {
               "
             >
               <ContactPipelines :contact-id="contact.id" />
+            </AccordionItem>
+          </div>
+          <div v-else-if="element.name === 'flow' && isFlowBuilderEnabled">
+            <AccordionItem
+              :title="$t('FLOW_CONVERSATION.PANEL_TITLE')"
+              :is-open="isContactSidebarItemOpen('is_flow_open')"
+              compact
+              @toggle="value => toggleSidebarUIState('is_flow_open', value)"
+            >
+              <ConversationFlowPanel :conversation-id="conversationId" />
             </AccordionItem>
           </div>
           <div

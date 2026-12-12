@@ -55,13 +55,16 @@
       "ORIGEM": "Origem do lead",
       "INBOX_ID": "Caixa de entrada",
       "ASSIGNEE_ID": "Agente atribuído",
-      "STATUS": "Status da conversa"
+      "STATUS": "Status da conversa",
+      "LAST_ACTIVITY_DAYS_GT": "Sem atividade",
+      "PATIENT_BIRTHDAY": "Aniversário do paciente"
     },
     "OPERATORS": {
       "IS": "é",
       "IS_NOT": "não é",
       "INCLUDES": "inclui",
-      "EXCLUDES": "não inclui"
+      "EXCLUDES": "não inclui",
+      "MORE_THAN": "há mais de"
     },
     "STATUS": {
       "OPEN": "Aberta",
@@ -217,6 +220,11 @@
       "LOSS_REASON": "Motivo de perda",
       "ANY_LOSS_REASON": "Qualquer motivo",
       "SIZE": "{count} contatos se encaixam hoje"
+    },
+    "INACTIVITY_DAYS": "{days} dias",
+    "BIRTHDAY": {
+      "TODAY": "hoje",
+      "HELP": "Pela data de nascimento do cadastro do paciente (Prontuário → Pacientes), no fuso da conta. Quem nasceu em 29/02 entra em 28/02 nos anos que não são bissextos. Paciente sem data de nascimento, ou sem contato vinculado, não entra."
     }
   }
 }

@@ -40,6 +40,7 @@ class Campaign < ApplicationRecord
   auditable
 
   include UrlHelper
+  include RecurrenceRuleValidatable
 
   MIN_CADENCE_SECONDS = 10
 
@@ -62,26 +63,41 @@ class Campaign < ApplicationRecord
   validate :sender_must_belong_to_account
   validate :inbox_must_belong_to_account
   validate :saved_audience_within_limit, on: :create
-  validate :template_quality_must_allow_sending, on: :create
+  validate :template_quality_must_allow_sending, on: :create, unless: :skipped_reason?
+  validate :recurring_campaign_shape, if: :recurring?
 
   belongs_to :account
   belongs_to :inbox
   belongs_to :sender, class_name: 'User', optional: true
   # The saved audience (Marketing → Públicos) the campaign was sent to.
   belongs_to :audience_source, class_name: 'Audience', optional: true
+  # A recurring campaign never sends by itself: each date becomes a one-off
+  # "run" (a child campaign) that goes out like any other campaign.
+  belongs_to :parent_campaign, class_name: 'Campaign', optional: true
+  has_many :runs, class_name: 'Campaign', foreign_key: :parent_campaign_id, inverse_of: :parent_campaign, dependent: :destroy
 
   enum campaign_type: { ongoing: 0, one_off: 1 }
   # TODO : enabled attribute is unneccessary . lets move that to the campaign status with additional statuses like draft, disabled etc.
   enum campaign_status: { active: 0, completed: 1 }
+  enum recurrence_status: { active: 0, paused: 1, ended: 2 }, _prefix: :recurrence
+
+  scope :recurring, -> { where.not(recurrence_rule: nil) }
+  scope :recurring_due, -> { recurring.recurrence_active.where(next_run_at: ..Time.current) }
 
   has_many :conversations, dependent: :nullify, autosave: true
 
   before_validation :ensure_correct_campaign_attributes
+  before_save :schedule_recurrence, if: -> { recurring? && (recurrence_rule_changed? || scheduled_at_changed?) }
   after_commit :set_display_id, unless: :display_id?
+
+  def recurring?
+    recurrence_rule.present?
+  end
 
   def trigger!
     return unless one_off?
     return if completed?
+    return if recurring?
 
     execute_campaign
   end
@@ -97,7 +113,70 @@ class Campaign < ApplicationRecord
            .where("messages.additional_attributes ->> 'campaign_id' = ?", id.to_s)
   end
 
+  # Meta rates each template by how patients react to it. A Low (RED), paused
+  # or disabled one is never sent to a whole audience.
+  def template_blocked?
+    return false unless inbox&.inbox_type == 'Whatsapp' && template_params.present?
+
+    template_quality_blocks?(campaign_template)
+  end
+
+  # The first date from now on, keeping the time of day of the first send and
+  # worked out in the clinic's time zone. Nil once the rule has ended.
+  def upcoming_run_at(after: Time.current)
+    date = scheduled_at
+    while date && date <= after
+      date = RecurringScheduledMessages::RecurrenceCalculatorService.new(
+        recurrence_rule: recurrence_rule, last_date: date, time_zone: account.local_time_zone
+      ).next_date
+    end
+    date unless past_recurrence_end?(date)
+  end
+
+  def past_recurrence_end?(date)
+    rule = recurrence_rule.with_indifferent_access
+    case rule[:end_type]
+    when 'on_date'
+      date.nil? || date > Date.iso8601(rule[:end_date]).in_time_zone(account.local_time_zone).end_of_day
+    when 'after_count'
+      runs.count >= rule[:end_count].to_i
+    else
+      date.nil?
+    end
+  end
+
+  # A run of a recurring campaign leaves out whoever got any run of that same
+  # campaign in the last `resend_after_days` (0 sends to everyone), so "toda
+  # segunda para quem está sem atividade" doesn't repeat itself every week.
+  def recently_reached_contact_ids(contact_ids)
+    return [] if parent_campaign.nil? || parent_campaign.resend_after_days.to_i <= 0
+
+    sibling_ids = parent_campaign.runs.where.not(id: id).pluck(:id).map(&:to_s)
+    return [] if sibling_ids.empty?
+
+    recent_messages = account.messages
+                             .where(created_at: parent_campaign.resend_after_days.days.ago..)
+                             .where("messages.additional_attributes ->> 'campaign_id' IN (?)", sibling_ids)
+    Conversation.where(id: recent_messages.select(:conversation_id), contact_id: contact_ids).distinct.pluck(:contact_id)
+  end
+
   private
+
+  def schedule_recurrence
+    self.recurrence_status ||= :active
+    return if recurrence_ended?
+
+    self.next_run_at = upcoming_run_at(after: 1.minute.ago)
+    self.recurrence_status = :ended if next_run_at.nil?
+  end
+
+  # Only a saved audience is worked out again at each date, and recurring
+  # sends go out only through the official API, like the campaign of today.
+  def recurring_campaign_shape
+    validate_recurrence_rule_fields(recurrence_rule)
+    errors.add(:audience, 'must be a saved audience for a recurring campaign') if saved_audience_id.blank?
+    errors.add(:inbox, 'must use the official WhatsApp API for a recurring campaign') unless inbox&.channel.try(:provider) == 'whatsapp_cloud'
+  end
 
   def execute_campaign
     case inbox.inbox_type
@@ -144,8 +223,7 @@ class Campaign < ApplicationRecord
   # paused or disabled one to a whole audience only hurts the number, so the
   # campaign is refused; Medium (YELLOW) goes out with a warning on screen.
   def template_quality_must_allow_sending
-    return unless inbox&.inbox_type == 'Whatsapp' && template_params.present?
-    return unless template_quality_blocks?(campaign_template)
+    return unless template_blocked?
 
     errors.add(:base, I18n.t('errors.campaigns.template_quality_blocked'))
   end
@@ -178,7 +256,11 @@ class Campaign < ApplicationRecord
     errors.add(:sender_id, 'must belong to the same account as the campaign')
   end
 
+  # A recurring campaign never completes (it pauses or ends), and stays
+  # editable while active: changes apply from the next date on.
   def prevent_completed_campaign_from_update
+    return errors.add :status, 'The recurring campaign has ended' if recurring? && recurrence_ended? && !recurrence_status_changed?
+
     errors.add :status, 'The campaign is already completed' if !campaign_status_changed? && completed?
   end
 

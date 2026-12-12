@@ -23,6 +23,8 @@ import {
   templateQualityBlocksCampaign,
 } from 'dashboard/helper/templateQuality';
 import InboxStatusBadge from 'dashboard/components-next/Inbox/InboxStatusBadge.vue';
+import Switch from 'dashboard/components-next/switch/Switch.vue';
+import CampaignRecurrenceSettings from './CampaignRecurrenceSettings.vue';
 import { campaignWarnings } from 'dashboard/helper/whatsappHealth';
 
 // "Usar em disparo" on an audience opens the form with it already picked.
@@ -56,6 +58,9 @@ const initialState = {
   savedAudienceId: null,
   shouldLabelConversations: false,
   conversationLabel: null,
+  isRecurring: false,
+  recurrenceRule: null,
+  resendAfterDays: 30,
 };
 
 // Messages go out spaced by this interval instead of all at once. The floor of
@@ -107,6 +112,7 @@ const rules = {
     required: requiredIf(() => state.audienceSource === 'audience'),
   },
   cadenceValue: { required },
+  recurrenceRule: { required: requiredIf(() => state.isRecurring) },
 };
 
 const v$ = useVuelidate(rules, state);
@@ -197,7 +203,7 @@ const hasRequiredTemplateParams = computed(() => {
   return templateParserRef.value?.v$?.$invalid === false || true;
 });
 
-const audienceSourceOptions = computed(() => [
+const allAudienceSourceOptions = computed(() => [
   {
     value: 'labels',
     label: t('CAMPAIGN.WHATSAPP.CREATE.FORM.AUDIENCE_SOURCE.LABELS'),
@@ -211,6 +217,29 @@ const audienceSourceOptions = computed(() => [
     label: t('CAMPAIGN.WHATSAPP.CREATE.FORM.AUDIENCE_SOURCE.SAVED'),
   },
 ]);
+
+// A recurring campaign works its audience out again at every date, which only
+// a saved audience (Marketing → Públicos) can do.
+const audienceSourceOptions = computed(() =>
+  allAudienceSourceOptions.value.filter(
+    option => !state.isRecurring || option.value === 'audience'
+  )
+);
+
+watch(
+  () => state.isRecurring,
+  isRecurring => {
+    if (!isRecurring) return;
+    state.audienceSource = 'audience';
+    const date = state.scheduledAt || new Date();
+    state.recurrenceRule ??= {
+      frequency: 'weekly',
+      interval: 1,
+      week_days: [date.getDay()],
+      end_type: 'never',
+    };
+  }
+);
 
 // Saved audiences (Marketing → Públicos), with their size now.
 const savedAudiences = ref([]);
@@ -453,6 +482,10 @@ const prepareCampaignDetails = () => {
       : null,
     audience_file_name:
       state.audienceSource === 'file' ? csvFileName.value : null,
+    ...(state.isRecurring && {
+      recurrence_rule: state.recurrenceRule,
+      resend_after_days: Number(state.resendAfterDays) || 0,
+    }),
   };
 };
 
@@ -775,7 +808,11 @@ watch(
          icon on everything inside it. -->
     <div class="flex flex-col gap-1">
       <span class="mb-0.5 text-heading-3 text-n-slate-12">
-        {{ t('CAMPAIGN.WHATSAPP.CREATE.FORM.SCHEDULED_AT.LABEL') }}
+        {{
+          state.isRecurring
+            ? t('CAMPAIGN.WHATSAPP.RECURRENCE.FIRST_SEND')
+            : t('CAMPAIGN.WHATSAPP.CREATE.FORM.SCHEDULED_AT.LABEL')
+        }}
       </span>
       <DatePicker
         v-model:value="state.scheduledAt"
@@ -810,6 +847,21 @@ watch(
       >
         {{ formErrors.scheduledAt }}
       </p>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label
+        class="flex items-center gap-2 text-sm font-medium text-n-slate-12"
+      >
+        <Switch v-model="state.isRecurring" />
+        {{ t('CAMPAIGN.WHATSAPP.RECURRENCE.TOGGLE') }}
+      </label>
+      <CampaignRecurrenceSettings
+        v-if="state.isRecurring"
+        v-model:rule="state.recurrenceRule"
+        v-model:resend-after-days="state.resendAfterDays"
+        :first-send="state.scheduledAt"
+      />
     </div>
 
     <p

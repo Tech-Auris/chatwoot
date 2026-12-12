@@ -1,4 +1,10 @@
-import { lookSheet } from './avatar';
+import {
+  HIDDEN_STYLES,
+  PREMADE_LOOKS,
+  lookSheet,
+  plainLook,
+  splitLayer,
+} from './avatar';
 
 // The Clínica virtual (MVP: the same clinic for every account), from the
 // approved draft: a 40×20 grid of 32 px tiles. Coordinates are world
@@ -171,6 +177,15 @@ export const partitionRects = () =>
     return rects;
   });
 
+// The ticket call TV on its stand, where the green armchairs were, facing
+// the rows of chairs (see livePieces.js).
+const CALL_SCREEN_ITEM = { sprite: `${E}tv_pedestal.png`, x: 291, y: 331 };
+const GREEN_ARMCHAIRS = {
+  sprite: `${E}poltronas_verdes_dupla.png`,
+  x: 292,
+  y: 352,
+};
+
 const chairsRow = xs =>
   xs.map(x => ({ sprite: `${E}cadeira_azul_costas.png`, x, y: 530 }));
 
@@ -192,7 +207,7 @@ export const ITEMS = [
   // Sala de espera: the rows centered in the room, evenly spaced.
   { sprite: `${E}poltronas_beges_dupla.png`, x: 85, y: 352 },
   { sprite: `${E}mesinha_revistas.png`, x: 193, y: 367 },
-  { sprite: `${E}poltronas_verdes_dupla.png`, x: 292, y: 352 },
+  CALL_SCREEN_ITEM,
   { sprite: `${E}mesinha_revistas_2.png`, x: 400, y: 379 },
   { sprite: `${E}poltronas_beges_dupla.png`, x: 494, y: 352 },
   { sprite: `${E}bebedouro.png`, x: 600, y: 427 },
@@ -207,9 +222,8 @@ export const ITEMS = [
   { sprite: `${M}quadro_criativos.png`, x: 868, y: 12 },
   { sprite: `${M}planta.png`, x: 916, y: 52 },
   { sprite: `${M}cadeira_executiva.png`, x: 760, y: 118 },
-  // Shaped like Helena's desk (straight piece and an L), in his gray.
-  { sprite: `${M}mesa_reta.png`, x: 728, y: 158 },
-  { sprite: `${M}mesa_em_l.png`, x: 792, y: 132 },
+  // Helena's L desk, in his gray.
+  { sprite: `${M}mesa_l_inteira.png`, x: 728, y: 132 },
   // Two monitors seen from behind, facing Luciano.
   { sprite: `${M}monitor_costas.png`, x: 758, y: 150, sortY: 197 },
   { sprite: `${M}monitor_costas.png`, x: 787, y: 150, sortY: 197 },
@@ -224,8 +238,7 @@ export const ITEMS = [
   { sprite: `${G}arquivo_2.png`, x: 1202, y: 35 },
   { sprite: `${G}planta.png`, x: 1240, y: 52 },
   { sprite: `${G}cadeira_executiva_frente.png`, x: 1028, y: 118 },
-  { sprite: `${G}mesa_reta.png`, x: 996, y: 158 },
-  { sprite: `${G}mesa_em_l.png`, x: 1060, y: 132 },
+  { sprite: `${G}mesa_l_inteira.png`, x: 996, y: 132 },
   // Two monitors seen from behind, facing Helena.
   { sprite: `${G}monitor_costas.png`, x: 1010, y: 150, sortY: 197 },
   { sprite: `${G}monitor_costas.png`, x: 1039, y: 150, sortY: 197 },
@@ -237,7 +250,7 @@ export const ITEMS = [
   { sprite: `${C}maquina_bebidas.png`, x: 706, y: 340 },
   { sprite: `${C}cafeteira_bancada.png`, x: 760, y: 360 },
   { sprite: `${C}maquina_cafe.png`, x: 816, y: 340 },
-  { sprite: `${C}bebedouro.png`, x: 870, y: 355 },
+  { sprite: `${C}bebedouro.png`, x: 871, y: 351 },
   { sprite: `${C}cadeira_frente.png`, x: 788, y: 445 },
   { sprite: `${C}mesa_redonda.png`, x: 772, y: 470 },
   // Side chairs face the table: the left one is mirrored.
@@ -370,21 +383,33 @@ export function seatedDrop(persona, place) {
 // Where people arrive: in front of the glass door of the recepção.
 export const ENTRANCE = { x: 52, y: 44 };
 
-// The clinic team walks around as LimeZu premade characters, one per user.
+// The LimeZu premade characters of the people.
 export const PEOPLE_SHEETS = Array.from(
   { length: 18 },
   (_, i) => `8_pessoas/pessoa_${String(i + 1).padStart(2, '0')}.png`
 );
-export const sheetForUser = id => PEOPLE_SHEETS[id % PEOPLE_SHEETS.length];
+// Everyone makes their avatar on their first visit; until then (and for
+// someone whose look can't be read) a premade character per user stands in,
+// without the accessories that cover the face.
+export const defaultLook = id =>
+  plainLook(PEOPLE_SHEETS[id % PEOPLE_SHEETS.length]);
+export const sheetForUser = id => lookSheet(defaultLook(id));
 
 // The premade characters the avatar editor offers ("Avatar" tab): the AI
 // teammates and the people, those the art pack has. Other sheets of the pack
-// (the hair options drawn for Helena) are left out.
+// (the hair options drawn for Helena) and those in a hidden hairstyle are
+// left out.
 export const premadeSheets = paths =>
   [
     ...Object.values(CHARACTERS).map(({ sheet }) => sheet),
     ...PEOPLE_SHEETS,
-  ].filter(sheet => paths.includes(sheet));
+  ].filter(
+    sheet =>
+      paths.includes(sheet) &&
+      !HIDDEN_STYLES.includes(
+        splitLayer(PREMADE_LOOKS[sheet]?.hair || '').style
+      )
+  );
 
 // The sheet a teammate or person is drawn with: their own look when they
 // made one in the avatar editor.
@@ -460,13 +485,27 @@ const UPGRADES = [
     [x, 492],
     [{ x, y: 484 }],
   ]),
+  // The copa water cooler is now the one of the sala de espera (narrower and
+  // taller), standing where the old one stood.
+  [`${C}bebedouro.png`, [870, 355], [{ x: 871, y: 351 }]],
+  // Helena's and Luciano's desks: the straight piece and the L are now one
+  // L desk, where the two were.
   [
     `${M}mesa.png`,
     [744, 158],
-    [
-      { sprite: `${M}mesa_reta.png`, x: 728, y: 158 },
-      { sprite: `${M}mesa_em_l.png`, x: 792, y: 132 },
-    ],
+    [{ sprite: `${M}mesa_l_inteira.png`, x: 728, y: 132 }],
+  ],
+  [`${M}mesa_reta.png`, [728, 158], []],
+  [
+    `${M}mesa_em_l.png`,
+    [792, 132],
+    [{ sprite: `${M}mesa_l_inteira.png`, x: 728, y: 132 }],
+  ],
+  [`${G}mesa_reta.png`, [996, 158], []],
+  [
+    `${G}mesa_em_l.png`,
+    [1060, 132],
+    [{ sprite: `${G}mesa_l_inteira.png`, x: 996, y: 132 }],
   ],
   [
     `${M}poltrona_lateral.png`,
@@ -474,12 +513,37 @@ const UPGRADES = [
     [{ sprite: `${G}sofa_lateral.png`, x: 648, y: 172, flip: true }],
   ],
 ];
+
+// Changes to the default clinic after clinics started saving theirs, with
+// the layout version that brought them: pieces added, and pieces taken out
+// where the clinic never moved them. A clinic saved before that version gets
+// them (a piece it already placed is not added twice); once it saves again,
+// what it has is what it chose.
+export const LAYOUT_VERSION = 1;
+const CHANGES = [
+  { version: 1, add: [CALL_SCREEN_ITEM], remove: [GREEN_ARMCHAIRS] },
+];
+const samePlace = (a, b) => a.sprite === b.sprite && a.x === b.x && a.y === b.y;
+const changed = (items, version = 0) =>
+  CHANGES.filter(change => change.version > version).reduce(
+    (list, change) => [
+      ...list.filter(item => !change.remove.some(old => samePlace(item, old))),
+      ...change.add.filter(
+        piece => !list.some(({ sprite }) => sprite === piece.sprite)
+      ),
+    ],
+    items
+  );
+
 const upgrade = item => {
   const found = UPGRADES.find(
     ([sprite, [x, y]]) => item.sprite === sprite && item.x === x && item.y === y
   );
   return found ? found[2].map(piece => ({ ...item, ...piece })) : [item];
 };
+
+const savedItems = saved =>
+  changed(wholeDesk(saved.items).flatMap(upgrade), saved.version);
 
 // The saved layout of a clinic (only what the editor changes) on top of the
 // default one. `saved` is null when the clinic never edited it.
@@ -490,7 +554,7 @@ export function applySaved(saved) {
   return {
     floors: pick(FLOORS, saved.floors),
     walls: pick(WALLS, saved.walls),
-    items: saved.items ? wholeDesk(saved.items).flatMap(upgrade) : ITEMS,
+    items: saved.items ? savedItems(saved) : ITEMS,
     rooms: ROOMS.map(room => ({ ...room, name: saved.rooms?.[room.key] })),
     team: Object.fromEntries(
       Object.entries(CHARACTERS).map(([persona, spot]) => [
@@ -504,6 +568,7 @@ export function applySaved(saved) {
 // What goes to the API: the editable part only.
 export function toSaved(layout) {
   return {
+    version: LAYOUT_VERSION,
     floors: layout.floors.map(floor => floor.block),
     walls: layout.walls.map(wall => wall.block),
     items: layout.items.map(({ sprite, x, y, flip, sortY }) => ({
@@ -524,6 +589,8 @@ export function toSaved(layout) {
           x: Math.round(spot.x),
           y: Math.round(spot.y),
           ...(spot.name ? { name: spot.name } : {}),
+          // Turned off in "Equipe de IA" (on unless false).
+          ...(spot.enabled === false ? { enabled: false } : {}),
         },
       ])
     ),

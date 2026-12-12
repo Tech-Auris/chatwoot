@@ -21,7 +21,7 @@ class SuperAdmin::Financial::TokenBillingsController < SuperAdmin::ApplicationCo
   end
 
   rescue_from Financial::TokenUsageCsvParser::InvalidFile, Financial::TokenBillingService::MissingPrices,
-              Integrations::Stripe::Client::InvalidRequest do |e|
+              Financial::TokenBillingService::MissingPeriod, Integrations::Stripe::Client::InvalidRequest do |e|
     render json: { error: e.message }, status: :unprocessable_entity
   end
 
@@ -30,7 +30,9 @@ class SuperAdmin::Financial::TokenBillingsController < SuperAdmin::ApplicationCo
   def index; end
 
   def data
-    render json: { prices: catalog_prices, selected_prices: saved_prices }
+    # The due date the invoices issued now get (TokenInvoice.due_on_for).
+    render json: { prices: catalog_prices, selected_prices: saved_prices,
+                   due_on: TokenInvoice.due_on_for(Time.current.in_time_zone(Billing::DelinquencyLadder::TIME_ZONE).to_date) }
   end
 
   # Reads the spreadsheet and prices it. Nothing is sent to Stripe here.
@@ -44,11 +46,10 @@ class SuperAdmin::Financial::TokenBillingsController < SuperAdmin::ApplicationCo
     results = service.perform(
       billing_rows,
       description: params[:description],
-      days_until_due: params[:days_until_due],
-      period: params[:period]
+      charge_cards: ActiveModel::Type::Boolean.new.cast(params[:charge_cards]) || false
     )
 
-    render json: { results: results, issued_count: results.count { |row| row[:status] == 'issued' },
+    render json: { results: results, issued_count: results.count { |row| Financial::TokenBillingService::ISSUED_STATUSES.include?(row[:status]) },
                    prices_used: service.resolved_prices }, status: :created
   end
 
@@ -59,7 +60,7 @@ class SuperAdmin::Financial::TokenBillingsController < SuperAdmin::ApplicationCo
   end
 
   def service
-    @service ||= Financial::TokenBillingService.new(prices: price_params, client: client)
+    @service ||= Financial::TokenBillingService.new(prices: price_params, period: params[:period], client: client)
   end
 
   def ensure_configured

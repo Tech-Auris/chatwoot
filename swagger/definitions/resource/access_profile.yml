@@ -1,0 +1,25 @@
+type: object
+properties:
+  id:
+    type: integer
+  name:
+    type: string
+  description:
+    type:
+    - string
+    - 'null'
+  base_role:
+    type: string
+    description: Função-base. Um perfil só pode ser atribuído a quem tem essa função.
+    enum:
+    - agent
+    - manager
+  permissions:
+    type: object
+    description: 'Só o que difere do padrão da função-base, como `{"contacts.view_pii": false}`. As chaves vêm de `/access_profiles/catalog`.'
+  members_count:
+    type: integer
+  created_at:
+    type: integer
+  updated_at:
+    type: integer

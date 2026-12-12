@@ -16,10 +16,16 @@ class Sales::ContractForm
   attribute :whatsapp, :string
   ADDRESS_FIELDS.each { |field| attribute field, :string }
   attribute :payment_method, :string
+  # Optional billing contact: also gets the overdue notices, copied onto the
+  # account (Account#billing_contact_*). Not part of the contract itself.
+  BILLING_CONTACT_FIELDS = %w[financeiro_nome financeiro_whatsapp financeiro_email].freeze
+  BILLING_CONTACT_FIELDS.each { |field| attribute field, :string }
 
   LABELS = { razao_social: 'Razão social', cnpj: 'CNPJ', nome: 'Nome completo', cpf: 'CPF', email: 'E-mail', whatsapp: 'WhatsApp',
              cep: 'CEP', logradouro: 'Logradouro', numero: 'Número', bairro: 'Bairro', cidade: 'Cidade', uf: 'UF',
-             payment_method: 'Forma de pagamento', person_type: 'Tipo de contratação' }.freeze
+             payment_method: 'Forma de pagamento', person_type: 'Tipo de contratação',
+             financeiro_nome: 'Nome do financeiro', financeiro_whatsapp: 'WhatsApp do financeiro',
+             financeiro_email: 'E-mail do financeiro' }.freeze
 
   # The proposal page only speaks Portuguese, whatever the instance locale.
   # rubocop:disable Rails/I18nLocaleTexts
@@ -27,7 +33,7 @@ class Sales::ContractForm
   validates :nome, :cpf, :email, :whatsapp, :cep, :logradouro, :numero, :bairro, :cidade, :uf, :payment_method,
             presence: { message: 'é obrigatório' }
   validates :razao_social, :cnpj, presence: { message: 'é obrigatório' }, if: :pj?
-  validates :email, format: { with: URI::MailTo::EMAIL_REGEXP, message: 'inválido' }, allow_blank: true
+  validates :email, :financeiro_email, format: { with: URI::MailTo::EMAIL_REGEXP, message: 'inválido' }, allow_blank: true
   # rubocop:enable Rails/I18nLocaleTexts
   validate :documents_valid
   validate :address_valid
@@ -50,10 +56,21 @@ class Sales::ContractForm
     person_type == 'pj'
   end
 
+  # The billing contact of a confirmed contract's data, as account columns.
+  # Empty when the customer left the section blank, so it never wipes a
+  # contact set in Super Admin.
+  def self.billing_contact(data)
+    return {} if data.blank?
+
+    { billing_contact_name: data['financeiro_nome'], billing_contact_phone: data['financeiro_whatsapp'],
+      billing_contact_email: data['financeiro_email'] }.compact_blank
+  end
+
   # Stored on the contract: the confirmed data plus the address in one line.
   def data
     values = attributes.except('payment_method').merge('cpf' => format_document(cpf, 11), 'cnpj' => format_document(cnpj, 14))
     values = values.except('razao_social', 'cnpj') unless pj?
+    values = values.reject { |key, value| BILLING_CONTACT_FIELDS.include?(key) && value.blank? }
     values.merge('endereco' => full_address)
   end
 

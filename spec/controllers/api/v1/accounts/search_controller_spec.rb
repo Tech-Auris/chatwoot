@@ -47,6 +47,20 @@ RSpec.describe 'Search', type: :request do
     end
   end
 
+  describe 'GET /api/v1/accounts/{account.id}/search/messages when the query is cancelled' do
+    it 'returns a friendly error instead of a 500' do
+      allow(SearchService).to receive(:new).and_raise(ActiveRecord::QueryCanceled)
+
+      get "/api/v1/accounts/#{account.id}/search/messages",
+          headers: agent.create_new_auth_token,
+          params: { q: 'test' },
+          as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq(I18n.t('errors.search.timeout', locale: account.locale))
+    end
+  end
+
   describe 'GET /api/v1/accounts/{account.id}/search/contacts' do
     context 'when it is an unauthenticated user' do
       it 'returns unauthorized' do
@@ -167,6 +181,38 @@ RSpec.describe 'Search', type: :request do
 
         expect(response_data[:payload].keys).to contain_exactly(:conversations)
         expect(response_data[:payload][:conversations].length).to eq 1
+      end
+
+      it 'shows the first message without loading the whole conversation' do
+        message_queries = []
+        callback = lambda do |*, payload|
+          message_queries << payload[:sql] if payload[:sql].include?('FROM "messages" WHERE "messages"."conversation_id"')
+        end
+
+        ActiveSupport::Notifications.subscribed(callback, 'sql.active_record') do
+          get "/api/v1/accounts/#{account.id}/search/conversations",
+              headers: agent.create_new_auth_token,
+              params: { q: 'test' },
+              as: :json
+        end
+
+        conversation = JSON.parse(response.body, symbolize_names: true)[:payload][:conversations].first
+        expect(conversation[:message][:content]).to eq 'test1'
+        expect(message_queries).to all(include('LIMIT'))
+      end
+
+      it 'returns a conversation that has no messages yet' do
+        empty_contact = create(:contact, name: 'Empty Search Contact', account: account)
+        create(:conversation, account: account, contact: empty_contact, inbox: account.conversations.first.inbox)
+
+        get "/api/v1/accounts/#{account.id}/search/conversations",
+            headers: agent.create_new_auth_token,
+            params: { q: 'Empty Search' },
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        conversation = JSON.parse(response.body, symbolize_names: true)[:payload][:conversations].first
+        expect(conversation[:message]).to be_nil
       end
 
       context 'with advanced_search feature enabled', :opensearch do

@@ -1,4 +1,4 @@
-import { inject, provide, ref, computed } from 'vue';
+import { inject, provide, ref, computed, watch } from 'vue';
 import { usePolicy } from 'dashboard/composables/usePolicy';
 import { useRouter } from 'vue-router';
 import { useUISettings } from 'dashboard/composables/useUISettings';
@@ -55,6 +55,29 @@ export function useSidebarResize() {
   };
 }
 
+// Wide screens (routes with `meta.collapseSidebar`) collapse the sidebar on
+// entry without touching the saved preference, and give the previous width
+// back on exit — unless the user resized it meanwhile, which then sticks.
+export function useRouteSidebarCollapse({ route, sidebarWidth, isMobile }) {
+  let widthBefore = null;
+  watch(
+    () => !!route.meta?.collapseSidebar,
+    collapse => {
+      if (isMobile.value) return;
+      if (collapse) {
+        widthBefore = sidebarWidth.value;
+        sidebarWidth.value = MIN_WIDTH;
+        return;
+      }
+      if (widthBefore !== null && sidebarWidth.value === MIN_WIDTH) {
+        sidebarWidth.value = widthBefore;
+      }
+      widthBefore = null;
+    },
+    { immediate: true }
+  );
+}
+
 export function usePopoverState() {
   const setActivePopover = name => {
     clearTimeout(globalCloseTimeout);
@@ -92,7 +115,7 @@ export function useSidebarContext() {
   }
 
   const router = useRouter();
-  const { shouldShow } = usePolicy();
+  const { shouldShow, checkFeatureAccess } = usePolicy();
 
   const resolvePath = to => {
     if (to) return router.resolve(to)?.path || '/';
@@ -129,6 +152,17 @@ export function useSidebarContext() {
     return router.resolve(to)?.meta?.featureFlag || '';
   };
 
+  const resolveFeatureAccess = to => {
+    if (!to) return null;
+
+    if (to.params?.navigationPath) {
+      const targetRoute = findRouteByName(to.params.navigationPath);
+      return targetRoute?.meta?.featureAccess || null;
+    }
+
+    return router.resolve(to)?.meta?.featureAccess || null;
+  };
+
   const resolveInstallationType = to => {
     if (!to) return [];
 
@@ -146,13 +180,17 @@ export function useSidebarContext() {
     const featureFlag = resolveFeatureFlag(to);
     const installationType = resolveInstallationType(to);
 
-    return shouldShow(featureFlag, permissions, installationType);
+    return (
+      checkFeatureAccess(resolveFeatureAccess(to)) &&
+      shouldShow(featureFlag, permissions, installationType)
+    );
   };
 
   return {
     ...context,
     resolvePath,
     resolvePermissions,
+    resolveFeatureAccess,
     resolveFeatureFlag,
     isAllowed,
   };

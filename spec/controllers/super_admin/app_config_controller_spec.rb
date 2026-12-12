@@ -185,6 +185,32 @@ RSpec.describe 'Super Admin Application Config API', type: :request do
       expect(Sales::LeadWhatsappMessenger.account_id).to eq(account.id)
     end
 
+    it 'saves the billing WhatsApp apart from the commercial one, and allows leaving it blank' do
+      billing_inbox = create(:inbox, account: account)
+      params = { COMMERCIAL_WHATSAPP_ACCOUNT_ID: account.id, COMMERCIAL_WHATSAPP_INBOX_ID: inbox.id,
+                 COMMERCIAL_RESERVATION_REMINDER_TIME: '12:30' }
+
+      post '/super_admin/app_config?config=commercial',
+           params: { app_config: params.merge(BILLING_WHATSAPP_ACCOUNT_ID: account.id, BILLING_WHATSAPP_INBOX_ID: billing_inbox.id) }
+      GlobalConfig.clear_cache
+      expect(Billing::OverdueNoticeService.whatsapp_inbox).to eq(billing_inbox)
+
+      post '/super_admin/app_config?config=commercial',
+           params: { app_config: params.merge(BILLING_WHATSAPP_ACCOUNT_ID: '', BILLING_WHATSAPP_INBOX_ID: '') }
+      GlobalConfig.clear_cache
+      expect(Billing::OverdueNoticeService.whatsapp_inbox).to be_nil
+    end
+
+    it 'refuses a billing inbox that belongs to another account' do
+      post '/super_admin/app_config?config=commercial', params: {
+        app_config: { COMMERCIAL_WHATSAPP_ACCOUNT_ID: account.id, COMMERCIAL_WHATSAPP_INBOX_ID: inbox.id,
+                      COMMERCIAL_RESERVATION_REMINDER_TIME: '12:30', BILLING_WHATSAPP_ACCOUNT_ID: account.id,
+                      BILLING_WHATSAPP_INBOX_ID: create(:inbox, account: create(:account)).id }
+      }
+
+      expect(flash[:alert]).to include('caixa de cobrança')
+    end
+
     it 'refuses an inbox that belongs to another account' do
       other_inbox = create(:inbox, account: create(:account))
 

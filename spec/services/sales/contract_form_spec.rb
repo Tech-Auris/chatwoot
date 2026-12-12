@@ -33,4 +33,22 @@ RSpec.describe Sales::ContractForm do
     expect(form).to be_valid
     expect(form.data.keys).not_to include('razao_social', 'cnpj')
   end
+
+  it 'confirms without the billing contact, which then copies nothing onto the account' do
+    form = described_class.new(attributes)
+
+    expect(form).to be_valid
+    expect(described_class.billing_contact(form.data)).to eq({})
+  end
+
+  it 'keeps the optional billing contact as account columns, checking its e-mail only when given' do
+    form = described_class.new(attributes.merge(financeiro_nome: 'Roberto Lima', financeiro_whatsapp: '(11) 91234-5678',
+                                                financeiro_email: 'financeiro@clinica.com.br'))
+
+    expect(form).to be_valid
+    expect(described_class.billing_contact(form.data)).to eq(billing_contact_name: 'Roberto Lima', billing_contact_phone: '(11) 91234-5678',
+                                                             billing_contact_email: 'financeiro@clinica.com.br')
+    expect(described_class.new(attributes.merge(financeiro_email: 'financeiro')).tap(&:validate).errors.full_messages)
+      .to include('E-mail do financeiro inválido')
+  end
 end

@@ -17,6 +17,7 @@ class SuperAdmin::ApplicationController < Administrate::ApplicationController
                 :ai_open?, :ai_pages
   # authenticiation done via devise : SuperAdmin Model
   before_action :authenticate_super_admin!
+  before_action :enforce_mfa_setup!
   before_action :authorize_console_section!
   around_action :with_audit_context
 
@@ -67,6 +68,18 @@ class SuperAdmin::ApplicationController < Administrate::ApplicationController
   end
 
   private
+
+  def enforce_mfa_setup!
+    deadline = Mfa::EnforcementService.new(user: current_super_admin).setup_deadline
+    return unless deadline
+
+    if deadline.past?
+      sign_out(:super_admin)
+      redirect_to super_admin_session_path, flash: { error: I18n.t('errors.mfa.setup_overdue') }
+    else
+      flash.now[:mfa_setup] = I18n.t('errors.mfa.setup_pending', date: deadline.in_time_zone('America/Sao_Paulo').strftime('%d/%m/%Y %H:%M'))
+    end
+  end
 
   def authorize_console_section!
     return unless current_super_admin&.restricted?

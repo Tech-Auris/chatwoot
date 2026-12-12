@@ -58,4 +58,41 @@ RSpec.describe ActionCableBroadcastJob do
       end
     end
   end
+
+  describe 'patient data for restricted users' do
+    let(:restricted) { create(:user, account: account, role: :agent) }
+    let(:agent) { create(:user, account: account, role: :agent) }
+    let(:contact) { create(:contact, account: account, name: 'Maria Silva', phone_number: '+5511987654321', email: 'maria@example.com') }
+    let(:sent) { {} }
+
+    before do
+      account.account_users.find_by(user: restricted).update!(
+        access_profile: create(:access_profile, account: account, permissions: { 'contacts.view_pii' => false })
+      )
+      allow(ActionCable.server).to receive(:broadcast) { |member, payload| sent[member] = payload[:data] }
+    end
+
+    it 'sends the masked payload to the restricted member and the full one to the others' do
+      described_class.new.perform([restricted.pubsub_token, agent.pubsub_token], 'contact.updated',
+                                  contact.push_event_data.merge(account_id: account.id))
+
+      expect(sent[restricted.pubsub_token]).to include(name: 'Maria S.', phone_number: '+55 •• •••••-4321', email: 'm•••••@•••••')
+      expect(sent[agent.pubsub_token]).to include(name: 'Maria Silva', phone_number: '+5511987654321')
+    end
+
+    it 'delivers account stream events masked on the restricted member own token' do
+      described_class.new.perform(["account_#{account.id}"], 'contact.created', contact.push_event_data.merge(account_id: account.id))
+
+      expect(sent["account_#{account.id}"]).to include(name: 'Maria Silva')
+      expect(sent[restricted.pubsub_token]).to include(name: 'Maria S.')
+    end
+
+    it 'masks conversation updates refreshed from the database' do
+      conversation = create(:conversation, account: account, contact: contact)
+
+      described_class.new.perform([restricted.pubsub_token], 'conversation.updated', { id: conversation.display_id, account_id: account.id })
+
+      expect(sent[restricted.pubsub_token][:meta][:sender]).to include(name: 'Maria S.', phone_number: '+55 •• •••••-4321')
+    end
+  end
 end

@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { onClickOutside } from '@vueuse/core';
 import { MESSAGE_VARIABLES } from 'shared/constants/messages';
 import Input from 'dashboard/components-next/input/Input.vue';
@@ -27,9 +28,19 @@ const ALLOWED_KEYS = new Set([
   'inbox.name',
 ]);
 
-const variables = computed(() =>
-  MESSAGE_VARIABLES.filter(v => ALLOWED_KEYS.has(v.key))
-);
+const { t } = useI18n();
+
+// {{contact.patient_first_name}}: the first name on the patient record, or
+// the contact's when there is no patient (ContactDrop#patient_first_name).
+const variables = computed(() => {
+  const allowed = MESSAGE_VARIABLES.filter(v => ALLOWED_KEYS.has(v.key));
+  const lastName = allowed.findIndex(v => v.key === 'contact.last_name');
+  allowed.splice(lastName + 1, 0, {
+    key: 'contact.patient_first_name',
+    label: t('CAMPAIGN.WHATSAPP.PATIENT_FIRST_NAME_VARIABLE'),
+  });
+  return allowed;
+});
 
 const inputRef = ref(null);
 const wrapperRef = ref(null);

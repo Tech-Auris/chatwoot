@@ -32,6 +32,17 @@ RSpec.describe Audiences::Resolver do
     expect(contacts_for(rule: rule)).to contain_exactly(both)
   end
 
+  it 'takes the contacts with no activity for more than the days asked' do
+    quiet = create(:contact, account: account)
+    conversation_for(quiet, funnel_stage_id: qualifying.id).update_columns(last_activity_at: 10.days.ago) # rubocop:disable Rails/SkipsModelValidations
+    active = create(:contact, account: account)
+    conversation_for(active, funnel_stage_id: qualifying.id).update_columns(last_activity_at: 2.days.ago) # rubocop:disable Rails/SkipsModelValidations
+
+    rule = [condition('funnel_stage_id', [qualifying.id], 'equal_to', 'AND'), condition('last_activity_days_gt', [7])]
+
+    expect(contacts_for(rule: rule)).to contain_exactly(quiet)
+  end
+
   it 'lets a contact leave when its conversation no longer meets the rule' do
     contact = create(:contact, account: account)
     conversation = conversation_for(contact, funnel_stage_id: qualifying.id)
@@ -98,5 +109,48 @@ RSpec.describe Audiences::Resolver do
     create(:conversation, account: create(:account))
 
     expect(contacts_for).to be_empty
+  end
+
+  describe 'patient birthday is today' do
+    let(:birthday_rule) { [condition('patient_birthday', ['today'])] }
+    # 07/12/2026 23:30 in Brasília, already 08/12 in UTC.
+    let(:late_evening) { Time.find_zone('America/Sao_Paulo').local(2026, 12, 7, 23, 30) }
+
+    def contact_with_patient(birth_date, labels: [])
+      contact = create(:contact, account: account)
+      conversation_for(contact, labels: labels)
+      create(:patient, account: account, contact: contact, birth_date: birth_date)
+      contact
+    end
+
+    it 'takes the contacts whose patient has a birthday today in the account time zone' do
+      birthday = contact_with_patient(Date.new(1990, 12, 7))
+      contact_with_patient(Date.new(1990, 12, 8))
+      contact_with_patient(nil)
+      conversation_for(create(:contact, account: account))
+      create(:patient, account: account, birth_date: Date.new(1990, 12, 7))
+
+      travel_to(late_evening) { expect(contacts_for(rule: birthday_rule)).to contain_exactly(birthday) }
+    end
+
+    it 'holds together with the conversation conditions' do
+      tagged = contact_with_patient(Date.new(1990, 12, 7), labels: ['vip'])
+      contact_with_patient(Date.new(1990, 12, 7))
+
+      rule = [condition('patient_birthday', ['today'], 'equal_to', 'OR'), condition('labels', ['vip'])]
+
+      travel_to(late_evening) { expect(contacts_for(rule: rule)).to contain_exactly(tagged) }
+    end
+
+    it 'leaves out whoever has a birthday today when used in the exclusion' do
+      birthday = contact_with_patient(Date.new(1990, 12, 7), labels: ['abc'])
+      other = contact_with_patient(Date.new(1990, 5, 1), labels: ['abc'])
+
+      travel_to(late_evening) do
+        expect(contacts_for(rule: [condition('labels', ['abc'])], exclusion: birthday_rule)).to contain_exactly(other)
+        expect(contacts_for(rule: [condition('labels', ['abc'])], exclusion: [condition('labels', ['x'], 'equal_to', 'OR'), *birthday_rule]))
+          .not_to include(birthday)
+      end
+    end
   end
 end

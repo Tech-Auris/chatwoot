@@ -1,0 +1,16 @@
+tags:
+- Flows
+operationId: delete-flow-folder
+summary: Excluir pasta
+description: Os fluxos e subpastas sobem para a pasta de cima. Só Administrador e Gerente, em contas com o Flow builder ligado.
+security:
+- userApiKey: []
+responses:
+  '200':
+    description: Success
+  '401':
+    description: Token inválido ou papel sem permissão
+  '403':
+    description: Flow builder não está ligado na conta
+  '404':
+    description: Não encontrado

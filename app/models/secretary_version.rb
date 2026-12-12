@@ -11,6 +11,7 @@
 #  id          :bigint           not null, primary key
 #  name        :string           not null
 #  released_at :datetime
+#  secret      :string
 #  status      :integer          default("testing"), not null
 #  webhook_url :string           not null
 #  created_at  :datetime         not null
@@ -23,6 +24,8 @@
 #  index_secretary_versions_on_webhook_url  (webhook_url) UNIQUE
 #
 class SecretaryVersion < ApplicationRecord
+  include WebhookSecretable
+
   enum status: { testing: 0, active: 1, retired: 2 }
 
   has_many :account_secretaries, dependent: :restrict_with_error

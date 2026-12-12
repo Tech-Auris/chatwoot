@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe V2::Reports::CampaignAnalyticsBuilder do
-  let(:account) { create(:account, average_ticket: 500.00) }
+  let(:account) { create(:account, average_ticket: 500.00, revenue_tracking_enabled: true) }
   let(:params) do
     { since: 30.days.ago.to_time.to_i.to_s, until: Time.zone.now.end_of_day.to_time.to_i.to_s }
   end
@@ -52,7 +52,7 @@ RSpec.describe V2::Reports::CampaignAnalyticsBuilder do
           qualified_count: 2,
           scheduled_count: 1,
           attendance_count: 1,
-          revenue_cents: 50_000, # 1 attendance × 500.00 average_ticket
+          revenue_cents: 50_000, # 1 attendance with no value × 500.00 average_ticket
           spend_cents: 30_000
         )
         expect(row[:cpl_cents]).to eq(15_000) # 30_000 / 2 qualified

@@ -280,4 +280,128 @@ RSpec.describe 'Tickets API', type: :request do
       expect(response.status).to be_in([401, 403, 404])
     end
   end
+
+  describe 'manager approval' do
+    let(:team_manager) { create(:user, account: account, role: :manager, name: 'Carla') }
+    let(:ticket) do
+      create(:ticket, account: account, user: agent, approval_status: :pending,
+                      relatar_problema: 'Valor errado', comportamento_esperado: 'R$ 600')
+    end
+
+    before { account.update!(ticket_approval_required: true) }
+
+    it 'lets an approver edit the texts, keeping what the author wrote' do
+      patch "/api/v1/accounts/#{account.id}/tickets/#{ticket.id}",
+            params: { comportamento_esperado: 'R$ 650' },
+            headers: team_manager.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
+      ticket.reload
+      expect(ticket.comportamento_esperado).to eq('R$ 650')
+      expect(ticket.original_expected).to eq('R$ 600')
+      expect(ticket.original_problem).to be_nil
+      expect(ticket).to be_approval_pending
+    end
+
+    it 'approves with the edited text and sends the ticket once' do
+      expect do
+        post "/api/v1/accounts/#{account.id}/tickets/#{ticket.id}/approve",
+             params: { comportamento_esperado: 'R$ 650' },
+             headers: team_manager.create_new_auth_token, as: :json
+      end.to have_enqueued_job(Integrations::Clickup::CreateTaskJob).with(ticket.id).exactly(:once)
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['approval_status']).to eq('approved')
+      expect(response.parsed_body['approved_by']['name']).to eq('Carla')
+      ticket.reload
+      expect(ticket.comportamento_esperado).to eq('R$ 650')
+      expect(ticket.approval_decided_at).to be_present
+    end
+
+    it 'does not send a ticket twice when it was already decided' do
+      ticket.approve!(team_manager)
+
+      expect do
+        post "/api/v1/accounts/#{account.id}/tickets/#{ticket.id}/approve",
+             headers: team_manager.create_new_auth_token, as: :json
+      end.not_to have_enqueued_job(Integrations::Clickup::CreateTaskJob)
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it 'rejects with a reason and never sends the ticket' do
+      expect do
+        post "/api/v1/accounts/#{account.id}/tickets/#{ticket.id}/reject",
+             params: { reason: 'O valor certo é R$ 650' },
+             headers: team_manager.create_new_auth_token, as: :json
+      end.not_to have_enqueued_job(Integrations::Clickup::CreateTaskJob)
+
+      expect(response).to have_http_status(:success)
+      ticket.reload
+      expect(ticket).to be_approval_rejected
+      expect(ticket.rejection_reason).to eq('O valor certo é R$ 650')
+      expect(ticket.approved_by).to eq(team_manager)
+    end
+
+    it 'requires a reason to reject' do
+      post "/api/v1/accounts/#{account.id}/tickets/#{ticket.id}/reject",
+           params: { reason: ' ' },
+           headers: team_manager.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(ticket.reload).to be_approval_pending
+    end
+
+    it 'forbids an agent from approving, rejecting or editing' do
+      headers = agent.create_new_auth_token
+      post "/api/v1/accounts/#{account.id}/tickets/#{ticket.id}/approve", headers: headers, as: :json
+      expect(response).to have_http_status(:unauthorized)
+      post "/api/v1/accounts/#{account.id}/tickets/#{ticket.id}/reject", params: { reason: 'x' }, headers: headers, as: :json
+      expect(response).to have_http_status(:unauthorized)
+      patch "/api/v1/accounts/#{account.id}/tickets/#{ticket.id}", params: { relatar_problema: 'x' }, headers: headers, as: :json
+      expect(response).to have_http_status(:unauthorized)
+      expect(ticket.reload).to be_approval_pending
+    end
+
+    it 'lets an agent holding "Approve tickets" see and approve the team tickets' do
+      profile = create(:access_profile, account: account, base_role: 'agent', permissions: { 'tickets.approve' => true })
+      approver = create(:user, account: account, role: :agent)
+      approver.account_users.find_by(account: account).update!(access_profile: profile)
+      ticket
+
+      get "/api/v1/accounts/#{account.id}/tickets", headers: approver.create_new_auth_token, as: :json
+      expect(response.parsed_body['payload'].pluck('id')).to include(ticket.id)
+
+      post "/api/v1/accounts/#{account.id}/tickets/#{ticket.id}/approve", headers: approver.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:success)
+    end
+
+    it 'keeps pending tickets visible with hide_finished, counts them and filters them' do
+      ticket
+      create(:ticket, account: account, user: agent, approval_status: :rejected, rejection_reason: 'não', approved_by: team_manager)
+
+      get "/api/v1/accounts/#{account.id}/tickets", params: { hide_finished: 'true' },
+                                                    headers: team_manager.create_new_auth_token, as: :json
+      expect(response.parsed_body['payload'].pluck('id')).to eq([ticket.id])
+      expect(response.parsed_body['meta']['pending_approval_count']).to eq(1)
+
+      get "/api/v1/accounts/#{account.id}/tickets", params: { approval_status: 'pending' },
+                                                    headers: team_manager.create_new_auth_token, as: :json
+      expect(response.parsed_body['payload'].pluck('id')).to eq([ticket.id])
+
+      get "/api/v1/accounts/#{account.id}/tickets/pending_count", headers: team_manager.create_new_auth_token, as: :json
+      expect(response.parsed_body['pending_approval_count']).to eq(1)
+    end
+
+    it 'only lets approvers add information to a sent ticket' do
+      ticket.update!(approval_status: :approved, approved_by: team_manager, sync_status: :synced, clickup_task_id: 'CU_9')
+
+      post "/api/v1/accounts/#{account.id}/tickets/#{ticket.id}/add_comment",
+           params: { comment: 'mais info' }, headers: agent.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:unauthorized)
+
+      post "/api/v1/accounts/#{account.id}/tickets/#{ticket.id}/add_comment",
+           params: { comment: 'mais info' }, headers: team_manager.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:accepted)
+    end
+  end
 end

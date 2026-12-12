@@ -77,6 +77,7 @@ class Contact < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :conversations, dependent: :destroy_async
   has_many :appointments, dependent: :destroy_async
   has_many :pipeline_entries, dependent: :delete_all
+  has_one :patient, dependent: :nullify
   has_many :contact_inboxes, dependent: :destroy_async
   has_many :csat_survey_responses, dependent: :destroy_async
   has_many :inboxes, through: :contact_inboxes
@@ -90,6 +91,7 @@ class Contact < ApplicationRecord # rubocop:disable Metrics/ClassLength
   before_validation :prepare_contact_attributes
   after_create_commit :dispatch_create_event, :ip_lookup
   after_update_commit :dispatch_update_event
+  after_update_commit :forget_whatsapp_missing_answers, if: :saved_change_to_phone_number?
   after_destroy_commit :dispatch_destroy_event
   before_save :sync_contact_attributes
 
@@ -215,7 +217,7 @@ class Contact < ApplicationRecord # rubocop:disable Metrics/ClassLength
       marketing_opt_out_at: marketing_opt_out_at&.to_i,
       marketing_opt_out_source: marketing_opt_out_source,
       ai_disabled: ai_disabled
-    }
+    }.merge(patient: patient&.webhook_data)
   end
 
   def self.resolved_contacts(use_crm_v2: false)
@@ -278,6 +280,11 @@ class Contact < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   def dispatch_update_event
     Rails.configuration.dispatcher.dispatch(CONTACT_UPDATED, Time.zone.now, contact: self, changed_attributes: previous_changes)
+  end
+
+  # A "no WhatsApp" answer is about the number that was looked up, not the corrected one.
+  def forget_whatsapp_missing_answers
+    contact_inboxes.where.not(whatsapp_missing_checked_at: nil).find_each { |contact_inbox| contact_inbox.update!(whatsapp_missing_checked_at: nil) }
   end
 
   def dispatch_destroy_event

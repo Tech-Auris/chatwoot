@@ -4,6 +4,7 @@ RSpec.describe 'Activity Logs API', type: :request do
   let(:account) { create(:account) }
   let!(:admin) { create(:user, account: account, role: :administrator) }
   let!(:agent) { create(:user, account: account, role: :agent) }
+  let!(:manager) { create(:user, account: account, role: :manager) }
   let(:base_url) { "/api/v1/accounts/#{account.id}/activity_logs" }
 
   def create_log(**attributes)
@@ -15,10 +16,25 @@ RSpec.describe 'Activity Logs API', type: :request do
   before { ActivityLog.delete_all }
 
   describe 'GET /activity_logs' do
+    it 'defuses formulas in the exported cells' do
+      create_log(auditable_label: '=HYPERLINK("http://x","y")')
+
+      get "#{base_url}/export", headers: admin.create_new_auth_token
+
+      csv = CSV.parse(response.body.delete_prefix(ActivityLogs::ExportService::BOM), headers: true)
+      expect(csv.first[6]).to eq(%('=HYPERLINK("http://x","y")))
+    end
+
     it 'refuses agents' do
       get base_url, headers: agent.create_new_auth_token, as: :json
 
       expect(response).to have_http_status(:unauthorized)
+    end
+
+    it 'allows managers' do
+      get base_url, headers: manager.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
     end
 
     it 'lists the account logs, newest first, with the filter options' do

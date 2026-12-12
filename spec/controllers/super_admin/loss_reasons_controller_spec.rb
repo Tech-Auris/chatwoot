@@ -39,6 +39,14 @@ RSpec.describe 'Super Admin loss-reasons dashboard', type: :request do
       expect(response).to have_http_status(:redirect)
       expect(loss_reason.reload.name).to eq('Renomeado')
     end
+
+    it 'saves the AI context and the fallback flag' do
+      sign_in(super_admin, scope: :super_admin)
+      patch "/super_admin/loss_reasons/#{loss_reason.id}",
+            params: { loss_reason: { ai_context: 'Paciente diz que o valor está alto.', ai_fallback: '1' } }
+
+      expect(loss_reason.reload).to have_attributes(ai_context: 'Paciente diz que o valor está alto.', ai_fallback: true)
+    end
   end
 
   describe 'DELETE /super_admin/loss_reasons/:id' do

@@ -20,7 +20,7 @@ class Webhooks::TiktokEventsJob < MutexApplicationJob
 
   def channel_is_inactive?
     return true if channel.blank?
-    return true unless channel.account.accessible?
+    return true unless channel.account.receives_messages?
 
     false
   end

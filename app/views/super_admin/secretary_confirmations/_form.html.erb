@@ -1,0 +1,129 @@
+<%# Administrate's form, plus the reminder variable chips and the live check of the reminder templates. %>
+<%= form_for([namespace, page.resource], html: { class: "form" }) do |f| %>
+  <% if page.resource.errors.any? %>
+    <div id="error_explanation">
+      <h2>Não foi possível salvar: corrija os campos abaixo.</h2>
+      <ul>
+        <% page.resource.errors.full_messages.each do |message| %>
+          <li class="flash-error"><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <% page.attributes(controller.action_name).each do |title, attributes| -%>
+    <fieldset class="<%= "field-unit--nested" if title.present? %>">
+      <% if title.present? %>
+        <legend><%= t "helpers.label.#{f.object_name}.#{title}", default: title %></legend>
+      <% end %>
+
+      <% if title == 'reminders' %>
+        <div class="field-unit">
+          <div class="field-unit__label self-start pt-1"><label>Variáveis</label></div>
+          <div class="field-unit__field">
+            <div class="flex flex-wrap gap-2">
+              <% SecretaryConfirmation::TEMPLATE_VARIABLES.each do |variable| %>
+                <button type="button" class="px-2 py-1 font-mono text-sm rounded-full bg-n-blue-3 text-n-blue-11"
+                        data-reminder-variable="<%= "{{#{variable}}}" %>"><%= "{{#{variable}}}" %></button>
+              <% end %>
+            </div>
+            <p class="mt-1 text-sm text-n-slate-11">Clique para inserir no lembrete em edição.</p>
+          </div>
+        </div>
+      <% end %>
+
+      <% attributes.each do |attribute| %>
+        <div class="field-unit field-unit--<%= attribute.html_class %> field-unit--<%= requireness(attribute) %>">
+          <%= render_field attribute, f: f %>
+
+          <% hint_key = "administrate.field_hints.#{page.resource_name}.#{attribute.name}" %>
+          <% if I18n.exists?(hint_key) -%>
+            <div class="field-unit__hint"><%= I18n.t(hint_key) %></div>
+          <% end -%>
+        </div>
+      <% end %>
+    </fieldset>
+  <% end -%>
+
+  <div class="form-actions">
+    <%= f.submit 'Salvar confirmação' %>
+  </div>
+<% end %>
+
+<% content_for :javascript do %>
+  <script>
+    $(function () {
+      var VARIABLES = <%= raw SecretaryConfirmation::TEMPLATE_VARIABLES.to_json %>;
+      var PATTERN = /\{\{\s*([^}]*?)\s*\}\}/g;
+      var editing = null;
+
+      function distance(a, b) {
+        var row = Array.from({ length: b.length + 1 }, function (_, i) { return i; });
+        for (var i = 1; i <= a.length; i += 1) {
+          var previous = row[0];
+          row[0] = i;
+          for (var j = 1; j <= b.length; j += 1) {
+            var current = row[j];
+            row[j] = Math.min(row[j] + 1, row[j - 1] + 1, previous + (a[i - 1] === b[j - 1] ? 0 : 1));
+            previous = current;
+          }
+        }
+        return row[b.length];
+      }
+
+      function suggestion(name) {
+        var best = VARIABLES.slice().sort(function (a, b) { return distance(name, a) - distance(name, b); })[0];
+        return distance(name, best) <= 3 ? best : null;
+      }
+
+      function grow(textarea) {
+        textarea.style.height = 'auto';
+        textarea.style.height = textarea.scrollHeight + 'px';
+      }
+
+      function check(textarea) {
+        var warning = textarea.closest('[data-reminder]').querySelector('[data-reminder-warning]');
+        var unknown = Array.from(textarea.value.matchAll(PATTERN), function (match) { return match[1]; })
+          .filter(function (name, index, names) { return VARIABLES.indexOf(name) === -1 && names.indexOf(name) === index; });
+        var messages = unknown.map(function (name) {
+          var hint = suggestion(name);
+          return '⚠ Variável desconhecida: {{' + name + '}}.' + (hint ? ' Você quis dizer {{' + hint + '}}?' : '');
+        });
+        if (messages.length) messages.push('Não dá para salvar com variável fora da lista.');
+        warning.textContent = messages.join(' ');
+        warning.classList.toggle('hidden', !messages.length);
+        textarea.classList.toggle('border-n-ruby-9', messages.length > 0);
+      }
+
+      document.querySelectorAll('[data-reminder-text]').forEach(function (textarea) {
+        grow(textarea);
+        check(textarea);
+        textarea.addEventListener('input', function () { grow(textarea); check(textarea); });
+        textarea.addEventListener('focus', function () { editing = textarea; });
+      });
+
+      document.querySelectorAll('[data-reminder-open]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var reminder = button.closest('[data-reminder]');
+          var textarea = reminder.querySelector('[data-reminder-text]');
+          reminder.querySelector('[data-reminder-empty]').classList.add('hidden');
+          textarea.classList.remove('hidden');
+          grow(textarea);
+          textarea.focus();
+        });
+      });
+
+      document.querySelectorAll('[data-reminder-variable]').forEach(function (chip) {
+        chip.addEventListener('mousedown', function (event) { event.preventDefault(); });
+        chip.addEventListener('click', function () {
+          if (!editing) return;
+          var variable = chip.dataset.reminderVariable;
+          var start = editing.selectionStart;
+          editing.setRangeText(variable, start, editing.selectionEnd, 'end');
+          editing.dispatchEvent(new Event('input'));
+          editing.focus();
+        });
+      });
+    });
+  </script>
+<% end %>

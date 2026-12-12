@@ -20,8 +20,9 @@ class Sales::PixRenewalService
       # `effective_charge_amount` keeps the PIX percent that the customer
       # paid on the first invoice — otherwise every recurring PIX renewal
       # would bill the "list" total and drop the discount from the
-      # second period onwards.
-      amount: quote.effective_charge_amount,
+      # second period onwards. The add-ons bought since the sale
+      # (Settings → Minha assinatura) renew with it.
+      amount: quote.effective_charge_amount + (account.account_subscription&.upgrade_renewal_amount || 0),
       status: :pending
     )
   end

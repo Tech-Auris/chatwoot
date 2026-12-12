@@ -1,0 +1,67 @@
+type: object
+description: >-
+  A patient of the clinic, with the field names of the former Supabase `patient` table. A contact holds
+  at most one patient; a patient can exist without a contact. For a member without access to patient data, the name
+  comes shortened and the CPF, birth date and notes come hidden.
+properties:
+  id:
+    type: integer
+  type:
+    type: string
+    example: patient
+  contact_id:
+    type: integer
+    nullable: true
+    description: The linked contact, if any.
+  full_name:
+    type: string
+  phone_number:
+    type: string
+    nullable: true
+    description: E.164, e.g. +5511999998888.
+  e-mail:
+    type: string
+    nullable: true
+  cpf:
+    type: string
+    nullable: true
+    description: Digits only. Check digits validated; not unique (a dependent may use the guardian's).
+  birth_date:
+    type: string
+    format: date
+    nullable: true
+  health_insurance:
+    type: string
+    nullable: true
+  patient_id_ERP:
+    type: string
+    nullable: true
+    description: The patient's id in the clinic's ERP.
+  info:
+    type: string
+    nullable: true
+    description: Notes collected by the AI.
+  idioma:
+    type: string
+    nullable: true
+    description: The linked contact's language code (e.g. pt-br).
+  contact:
+    type: object
+    nullable: true
+    description: Summary of the linked contact.
+    properties:
+      id:
+        type: integer
+      name:
+        type: string
+      phone_number:
+        type: string
+      thumbnail:
+        type: string
+      last_activity_at:
+        type: integer
+        nullable: true
+  created_at:
+    type: integer
+  updated_at:
+    type: integer

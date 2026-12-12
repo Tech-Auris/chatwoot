@@ -36,11 +36,29 @@
     "DESCRIPTION": "Envie eventos de conversão para o Meta e o Google quando um lead atinge uma etapa do funil, recebe uma etiqueta ou uma automação dispara.",
     "GENERAL": {
       "TITLE": "Geral",
-      "DESCRIPTION": "Valores usados para calcular Receita e ROAS no relatório de Analytics.",
+      "DESCRIPTION": "Faturamento e ROAS do funil, dos relatórios e dos eventos enviados à Meta e ao Google.",
       "AVERAGE_TICKET": "Ticket médio de venda",
       "CURRENCY_PREFIX": "R$",
       "SAVE_SUCCESS": "Configuração geral salva",
-      "SAVE_ERROR": "Não foi possível salvar as configurações gerais"
+      "SAVE_ERROR": "Não foi possível salvar as configurações gerais",
+      "REVENUE_TRACKING": "Quero calcular Faturamento e ROAS",
+      "YES": "Sim",
+      "NO": "Não",
+      "AVERAGE_TICKET_REQUIRED": "Informe um ticket médio maior que zero.",
+      "CHECKLIST": {
+        "ESTIMATE": {
+          "TITLE": "Valor estimado",
+          "DESCRIPTION": "Mostra quantidade × ticket médio nas etapas antes do agendamento."
+        },
+        "EXPECTED": {
+          "TITLE": "Valor esperado",
+          "DESCRIPTION": "Pergunta o valor ao mover o card para Agendado."
+        },
+        "REALIZED": {
+          "TITLE": "Valor realizado",
+          "DESCRIPTION": "Pergunta o valor ao mover o card para Comparecimento (ganho)."
+        }
+      }
     },
     "STATUS": "Status",
     "STATUSES": {
@@ -79,6 +97,38 @@
     },
     "FIELD_HINTS": {
       "ADS_READ_TOKEN": "Opcional. Token com a permissão ads_read nas contas de anúncios, usado só para ler o gasto. Em branco, usa o token do primeiro pixel."
+    },
+    "TRACKED_LINKS": {
+      "TITLE": "Links de WhatsApp rastreáveis",
+      "DESCRIPTION": "Use em landing page, site, bio do Instagram e Google Meu Negócio. A conversa já chega com a origem e a campanha do link.",
+      "NEW": "+ Novo link",
+      "NEW_TITLE": "Novo link rastreável",
+      "EDIT_TITLE": "Editar link rastreável",
+      "NAME": "Nome",
+      "INBOX": "Caixa de WhatsApp",
+      "ORIGEM": "Origem do lead",
+      "CAMPAIGN": "Campanha",
+      "MESSAGE": "Mensagem pré-pronta",
+      "MESSAGE_HINT": "O lead verá no fim do texto: (cód. {code}). Se ele apagar o código, a conversa não recebe a origem do link.",
+      "NEW_CODE": "XXXXX",
+      "URL": "Link gerado",
+      "EMPTY": "Nenhum link rastreável ainda.",
+      "NO_INBOXES": "Conecte uma caixa de WhatsApp para criar links rastreáveis.",
+      "HEADERS": {
+        "NAME": "Nome",
+        "ORIGEM": "Origem / Campanha",
+        "LINK": "Link",
+        "CLICKS": "Cliques",
+        "CONVERSATIONS": "Conversas"
+      },
+      "COPY": "Copiar",
+      "COPIED": "Link copiado",
+      "DEACTIVATE": "Desativar",
+      "REACTIVATE": "Reativar",
+      "INACTIVE_TAG": "Desativado",
+      "DEACTIVATE_CONFIRM": "Desativar \"{name}\"? O link continua abrindo o WhatsApp, mas para de atribuir a origem.",
+      "SAVE_SUCCESS": "Link salvo",
+      "SAVE_ERROR": "Não foi possível salvar o link"
     },
     "EVENTS": {
       "TITLE": "Eventos de conversão",

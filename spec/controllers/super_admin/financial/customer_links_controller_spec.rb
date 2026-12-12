@@ -195,4 +195,27 @@ RSpec.describe 'Super Admin Financial Customer Links', type: :request do
       expect(account.reload.token_billing_enabled?).to be true
     end
   end
+
+  describe 'the token payment method' do
+    it 'allows an account to pay the tokens by boleto, and takes it back' do
+      post "/super_admin/financial/customer_links/#{pending_account.id}/token_boleto", params: { enabled: true }
+
+      expect(response.parsed_body['account']).to include('token_payment_method' => 'boleto')
+      expect(pending_account.reload).to be_token_payment_method_boleto
+
+      post "/super_admin/financial/customer_links/#{pending_account.id}/token_boleto", params: { enabled: false }
+
+      expect(pending_account.reload).to be_token_payment_method_none
+    end
+
+    it 'lists only the accounts with the AI on and no payment method for the tokens' do
+      create(:account, name: 'Conta com cartão', stripe_customer_id: 'cus_card', token_payment_method: :card)
+      create(:account, name: 'Conta sem IA', stripe_customer_id: 'cus_off', status: :ai_disabled)
+
+      get '/super_admin/financial/customer_links/data', params: { scope: 'linked', filter: 'token_payment_missing' }
+
+      expect(response.parsed_body['accounts'].pluck('name')).to eq(['Conta Conciliada'])
+      expect(response.parsed_body['accounts'].first).to include('token_payment_method' => 'none')
+    end
+  end
 end

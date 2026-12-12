@@ -16,6 +16,17 @@ RSpec.describe Sales::ConvertQuoteService do
     expect { described_class.new(quote: quote.reload).perform }.not_to have_enqueued_job(Sales::MetaPurchaseJob)
   end
 
+  it 'records the recurring lines of the proposal as the subscription of the account' do
+    quote.update!(billing_cycle: :annual, payment_method: :pix)
+    create(:sales_quote_item, sales_quote: quote, name: 'Plano Auris', unit_amount: 972_000, recurring_interval: 'year')
+    create(:sales_quote_item, sales_quote: quote, name: 'Implantação', unit_amount: 150_000, recurring_interval: nil)
+
+    subscription = described_class.new(quote: quote).perform.account.account_subscription
+
+    expect(subscription).to have_attributes(billing_cycle: 'annual', payment_method: 'pix', cycle_started_on: Date.current)
+    expect(subscription.items.pluck(:name, :unit_amount)).to eq([['Plano Auris', 972_000]])
+  end
+
   it 'creates the account named after the clinic' do
     result = described_class.new(quote: quote).perform
 
@@ -28,6 +39,24 @@ RSpec.describe Sales::ConvertQuoteService do
 
     expect(quote.reload).to have_attributes(status: 'converted', account_id: account.id)
     expect(account.reload.stripe_customer_id).to eq('cus_1')
+  end
+
+  it 'records the customer as who answers for the clinic' do
+    quote.update!(prospect_phone: '+5511988887777')
+    account = described_class.new(quote: quote).perform.account.reload
+
+    expect(account).to have_attributes(name_owner: 'Felicia Macedo', phone_contact: '+5511988887777',
+                                       email_contact: 'contato@clinicacinco.com.br')
+  end
+
+  it 'copies the billing contact confirmed on the contract onto the account' do
+    create(:sales_contract, sales_quote: quote, data: { 'financeiro_nome' => 'Roberto Lima', 'financeiro_whatsapp' => '11912345678',
+                                                        'financeiro_email' => 'financeiro@clinica.com.br' })
+
+    account = described_class.new(quote: quote).perform.account.reload
+
+    expect(account).to have_attributes(billing_contact_name: 'Roberto Lima', billing_contact_phone: '11912345678',
+                                       billing_contact_email: 'financeiro@clinica.com.br')
   end
 
   it 'gives the payer a login on the new account' do
@@ -45,6 +74,12 @@ RSpec.describe Sales::ConvertQuoteService do
     expect(account.custom_attributes).not_to have_key('onboarding_step')
   end
 
+  it 'starts the AI setup at its defaults, answering audio with audio' do
+    account = described_class.new(quote: quote).perform.account.reload
+
+    expect(account.ai_config).to eq(Account::AI_CONFIG_FIELDS.keys.index_with { nil }.merge('flag_audio_on_off' => true))
+  end
+
   it 'makes the customer a manager and the Auris user the administrator' do
     tech = create(:user)
     InstallationConfig.where(name: 'COMMERCIAL_ACCOUNT_ADMIN_USER_ID').first_or_create!(value: tech.id.to_s, locked: false)
@@ -55,6 +90,20 @@ RSpec.describe Sales::ConvertQuoteService do
 
     roles = account.account_users.includes(:user).to_h { |account_user| [account_user.user.email, account_user.role] }
     expect(roles).to eq('contato@clinicacinco.com.br' => 'manager', tech.email => 'administrator')
+  end
+
+  it 'also adds the AI user as an administrator' do
+    tech = create(:user)
+    ai_user = create(:user)
+    { 'COMMERCIAL_ACCOUNT_ADMIN_USER_ID' => tech.id, 'SECRETARY_AI_USER_ID' => ai_user.id }.each do |name, id|
+      InstallationConfig.where(name: name).first_or_create!(value: id.to_s, locked: false).update!(value: id.to_s)
+    end
+    GlobalConfig.clear_cache
+
+    account = described_class.new(quote: quote).perform.account
+
+    roles = account.account_users.includes(:user).to_h { |account_user| [account_user.user.email, account_user.role] }
+    expect(roles).to eq('contato@clinicacinco.com.br' => 'manager', tech.email => 'administrator', ai_user.email => 'administrator')
   end
 
   # Stripe retries webhooks, so this runs more than once for the same sale.

@@ -606,6 +606,68 @@ RSpec.describe 'Meta Templates API', type: :request do
     end
   end
 
+  describe 'GET /api/v2/accounts/{account_id}/meta_templates/analytics' do
+    let(:conversation) { create(:conversation, inbox: cloud_inbox, account: account) }
+
+    def send_template(name, status:, source_id: nil)
+      create(:message, inbox: cloud_inbox, account: account, conversation: conversation,
+                       message_type: :outgoing, status: status, source_id: source_id,
+                       additional_attributes: { 'template_params' => { 'name' => name, 'language' => 'pt_BR' } })
+    end
+
+    before do
+      cloud_channel.update!(message_templates: sample_templates + [{ 'id' => '456', 'name' => 'lembrete', 'language' => 'pt_BR' }])
+      send_template('confirmacao_agenda', status: :read, source_id: 'wamid.1')
+      send_template('confirmacao_agenda', status: :failed)
+    end
+
+    it 'returns the funnel of every cached template of the inbox, zeroed when it sent nothing' do
+      get "/api/v2/accounts/#{account.id}/meta_templates/analytics",
+          params: { inbox_id: cloud_inbox.id, period: '30d' }, headers: agent.create_new_auth_token
+
+      expect(response).to have_http_status(:success)
+      body = response.parsed_body
+      expect(body['period']).to eq('30d')
+      templates = body['templates'].index_by { |t| t['id'] }
+      expect(templates['123']['funnel']).to include('sent' => 2, 'accepted_by_meta' => 1, 'failed_sync' => 1, 'read' => 1)
+      expect(templates['456']).to include('name' => 'lembrete', 'language' => 'pt_br', 'failure_reasons' => [])
+      expect(templates['456']['funnel']['sent']).to eq(0)
+    end
+
+    it 'returns 422 for a non-cloud inbox' do
+      get "/api/v2/accounts/#{account.id}/meta_templates/analytics",
+          params: { inbox_id: baileys_inbox.id }, headers: admin.create_new_auth_token
+
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+
+    context 'with the reports cache on' do
+      around { |example| with_modified_env('REPORTS_CACHE_TTL_SECONDS' => '1') { example.run } }
+
+      before { ReportsCache.store.clear }
+
+      it 'computes the inbox once and serves the other templates and the batch from the cache' do
+        get "/api/v2/accounts/#{account.id}/meta_templates/123/analytics",
+            params: { inbox_id: cloud_inbox.id }, headers: admin.create_new_auth_token
+        expect(response.parsed_body['funnel']['sent']).to eq(2)
+
+        send_template('lembrete', status: :read, source_id: 'wamid.2')
+
+        get "/api/v2/accounts/#{account.id}/meta_templates/456/analytics",
+            params: { inbox_id: cloud_inbox.id }, headers: admin.create_new_auth_token
+        expect(response.parsed_body['funnel']['sent']).to eq(0)
+
+        get "/api/v2/accounts/#{account.id}/meta_templates/analytics",
+            params: { inbox_id: cloud_inbox.id }, headers: admin.create_new_auth_token
+        expect(response.parsed_body['templates'].find { |t| t['id'] == '456' }['funnel']['sent']).to eq(0)
+
+        get "/api/v2/accounts/#{account.id}/meta_templates/analytics",
+            params: { inbox_id: cloud_inbox.id, period: '7d' }, headers: admin.create_new_auth_token
+        expect(response.parsed_body['templates'].find { |t| t['id'] == '456' }['funnel']['sent']).to eq(1)
+      end
+    end
+  end
+
   describe 'POST /api/v2/accounts/{account_id}/meta_templates/upload_header_media' do
     # 2×2 red PNG — minimum valid PNG, small enough to embed. Anything
     # bigger would need a fixture file, and this test only cares that the

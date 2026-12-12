@@ -1,5 +1,5 @@
 # The clinic's agenda read live from the ERP or calendar it schedules in, for
-# the ERP → Agenda screen. Nothing is copied into our database: each source
+# the Gestão → Agenda screen. Nothing is copied into our database: each source
 # asks its ERP for the period on screen, with a short cache so going back and
 # forth between days doesn't call the ERP on every click.
 #
@@ -31,9 +31,9 @@ class Agenda::Source
 
   attr_reader :integration
 
-  # Only for the accounts with the ERP menu released (`erp_menu_enabled`).
+  # Only for the accounts with the Gestão menu released (`management_menu_enabled`).
   def self.for(account)
-    return unless account.erp_menu_enabled?
+    return unless account.management_menu_enabled?
 
     source = SOURCES[account.erp_source_id]
     integration = source && account.account_integrations.find_by(erp_source_id: account.erp_source_id)
@@ -41,7 +41,8 @@ class Agenda::Source
   end
 
   def self.available?(account)
-    account.erp_menu_enabled? && SOURCES.key?(account.erp_source_id) && account.account_integrations.exists?(erp_source_id: account.erp_source_id)
+    account.management_menu_enabled? && SOURCES.key?(account.erp_source_id) &&
+      account.account_integrations.exists?(erp_source_id: account.erp_source_id)
   end
 
   def initialize(integration)

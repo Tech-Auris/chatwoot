@@ -19,10 +19,21 @@ RSpec.describe VirtualClinic::Persona do
     marketing = described_class.find!('marketing')
 
     expect([marketing.name, marketing.model]).to eq(%w[Luciano gpt-5.1])
-    expect(marketing).to be_restricted.and(be_charts)
+    expect(marketing).to be_charts
     expect(marketing.tools).to include('analytics_marketing', 'campanhas_whatsapp', 'templates_meta', 'conversoes_pixel', 'publicos')
     expect(described_class.find!('secretary').tools)
       .not_to include('resumo_periodo', 'analytics_marketing', 'conversao_por_campanha', 'campanhas_whatsapp', 'publicos')
+  end
+
+  it 'keeps every teammate on until the clinic turns one off, and Clara always on' do
+    expect(described_class.all(account: account).map(&:enabled?)).to eq([true, true, true])
+
+    VirtualClinicLayout.new(account: account, layout: { 'team' => { 'marketing' => { 'enabled' => false }, 'secretary' => { 'enabled' => false } } })
+                       .save!(validate: false)
+
+    expect(described_class.all(account: account.reload).to_h { |persona| [persona.key, persona.enabled?] })
+      .to eq('secretary' => true, 'manager' => true, 'marketing' => false)
+    expect(described_class.all.map(&:can_disable?)).to eq([false, true, true])
   end
 
   it 'lets Helena and Luciano ask each other, and nobody else' do
@@ -58,6 +69,14 @@ RSpec.describe VirtualClinic::Persona do
     expect(described_class.all(account: account).map(&:name)).to eq(%w[Clara Marta Luciano])
     expect(described_class.find!('secretary', account: account).instructions(account: account, user: user))
       .to include('a Marta, a gerente, responde isso melhor')
+  end
+
+  it 'tells the page which tools each persona uses and who it can ask' do
+    json = described_class.find!('manager').as_json
+
+    expect(json).to include(persona: 'manager', name: 'Helena', delegates_to: %w[secretary marketing])
+    expect(json[:tools]).to include('funil_resumo', 'horarios_pico')
+    expect(described_class.find!('secretary').as_json).to include(delegates_to: [], tools: include('atendimento_agora'))
   end
 
   it 'refuses an unknown persona' do

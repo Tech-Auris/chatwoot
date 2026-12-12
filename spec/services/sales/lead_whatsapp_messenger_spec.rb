@@ -20,7 +20,7 @@ RSpec.describe Sales::LeadWhatsappMessenger do
     allow(Sales::ClickupProspectSearchService).to receive(:new).and_return(prospects)
     # The Baileys canonical-phone lookup asks the WhatsApp session; keep the
     # number as given.
-    allow(Whatsapp::CanonicalPhoneResolverService).to receive(:new).and_return(instance_double(Whatsapp::CanonicalPhoneResolverService, resolve: nil))
+    allow(Whatsapp::CanonicalPhoneResolverService).to receive(:new).and_return(instance_double(Whatsapp::CanonicalPhoneResolverService, lookup: nil))
   end
 
   it 'creates the contact from the ClickUp phone, opens a conversation and sends the message' do
