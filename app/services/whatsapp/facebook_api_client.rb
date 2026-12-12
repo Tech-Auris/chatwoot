@@ -51,6 +51,7 @@ class Whatsapp::FacebookApiClient
   def app_secret_matches?(app_secret)
     response = HTTParty.get(
       "#{BASE_URI}/#{@api_version}/me",
+      **GRAPH_REQUEST_OPTIONS,
       headers: request_headers,
       query: { fields: 'id', appsecret_proof: OpenSSL::HMAC.hexdigest('SHA256', app_secret.to_s, @access_token.to_s) }
     )
