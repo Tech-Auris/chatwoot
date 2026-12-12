@@ -34,6 +34,10 @@ export default {
     };
   },
   computed: {
+    // Meta's Calling API is only reachable by numbers connected through the embedded signup
+    isCallingAvailable() {
+      return this.inbox.provider_config?.source === 'embedded_signup';
+    },
     phoneNumber() {
       return (
         this.inbox.provider_config?.phone_number || this.inbox.phone_number
@@ -120,7 +124,10 @@ export default {
 </script>
 
 <template>
-  <div class="flex flex-col gap-6">
+  <div v-if="!isCallingAvailable" class="text-sm text-n-slate-11">
+    {{ $t('INBOX_MGMT.WHATSAPP_CALLING.NOT_AVAILABLE') }}
+  </div>
+  <div v-else class="flex flex-col gap-6">
     <div
       class="relative"
       :class="{ 'pointer-events-none opacity-60': isTogglingCalling }"

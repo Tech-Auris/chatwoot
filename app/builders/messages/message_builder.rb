@@ -163,11 +163,18 @@ class Messages::MessageBuilder # rubocop:disable Metrics/ClassLength
   end
 
   def message_type
+    return @message_type if @message_type == 'incoming' && voice_call_message?
+
     if @conversation.inbox.channel_type != 'Channel::Api' && @message_type == 'incoming'
       raise StandardError, 'Incoming messages are only allowed in Api inboxes'
     end
 
     @message_type
+  end
+
+  # The bubble of an inbound call is an incoming message on a non-API inbox
+  def voice_call_message?
+    @params[:content_type] == 'voice_call' && @conversation.inbox.channel.try(:voice_enabled?)
   end
 
   def sender

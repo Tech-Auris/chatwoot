@@ -1,5 +1,6 @@
 class Whatsapp::Providers::WhatsappCloudService < Whatsapp::Providers::BaseService # rubocop:disable Metrics/ClassLength
   include Whatsapp::GraphRequestOptions
+  include Whatsapp::Providers::WhatsappCloudCalling
 
   # Asked explicitly so the sync also brings each template's quality
   # (`quality_score`: score + date), which Meta leaves out by default.

@@ -76,6 +76,15 @@ describe WebhookListener do
 
       listener.message_created(message_created_event)
     end
+
+    # The Secretária must never answer a WhatsApp call bubble
+    it 'does not post the bubble of a call' do
+      inbox.update!(secretary_enabled: true)
+      message.update!(content_type: :voice_call)
+      expect(WebhookJob).not_to receive(:perform_later)
+
+      listener.message_created(message_created_event)
+    end
   end
 
   describe '#message_created' do

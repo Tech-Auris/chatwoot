@@ -165,12 +165,10 @@ class Whatsapp::IncomingCallService
     )
   end
 
-  # Ring the assignee if assigned; otherwise account-wide so any agent can pick up.
   def broadcast_incoming(call, sdp_offer)
     contact = call.contact
-    token = call.conversation.assignee&.pubsub_token
     broadcast(call, 'voice_call.incoming',
-              streams: token ? [token] : account_streams,
+              streams: ring_streams(call),
               direction: call.direction_label, inbox_id: call.inbox_id,
               sdp_offer: sdp_offer, ice_servers: Call.default_ice_servers,
               caller: { name: contact.name, phone: contact.phone_number, avatar: contact.avatar_url })
@@ -179,6 +177,18 @@ class Whatsapp::IncomingCallService
   def broadcast(call, event, streams: account_streams, **extra)
     payload = { event: event, data: base_payload(call).merge(extra) }
     streams.each { |s| ActionCable.server.broadcast(s, payload) }
+  end
+
+  # Rings the assignee alone; with no human assignee, the inbox agents who are online.
+  def ring_streams(call)
+    assignee = call.conversation.assignee
+    users = assignee && assignee.id != Conversation.ai_user_id ? [assignee] : online_inbox_agents
+    users.filter_map(&:pubsub_token)
+  end
+
+  def online_inbox_agents
+    online_ids = OnlineStatusTracker.get_available_users(inbox.account_id).filter_map { |id, status| id.to_i if status == 'online' }
+    inbox.assignable_agents.select { |user| online_ids.include?(user.id) && user.id != Conversation.ai_user_id }
   end
 
   def account_streams

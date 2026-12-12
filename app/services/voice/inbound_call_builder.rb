@@ -74,15 +74,14 @@ class Voice::InboundCallBuilder
     Whatsapp::PhoneNumberNormalizationService.new(inbox).normalize_and_find_contact_by_provider(digits, :cloud)
   end
 
+  # The call lands in the contact's open conversation on this inbox, like a message would.
   def resolve_conversation!(contact, contact_inbox)
-    if inbox.lock_to_single_conversation
-      reusable = account.conversations
-                        .where(contact_id: contact.id, inbox_id: inbox.id)
-                        .where.not(status: :resolved)
-                        .order(last_activity_at: :desc)
-                        .first
-      return reusable if reusable
-    end
+    reusable = account.conversations
+                      .where(contact_id: contact.id, inbox_id: inbox.id)
+                      .where.not(status: :resolved)
+                      .order(last_activity_at: :desc)
+                      .first
+    return reusable if reusable
 
     account.conversations.create!(
       contact_inbox_id: contact_inbox.id,

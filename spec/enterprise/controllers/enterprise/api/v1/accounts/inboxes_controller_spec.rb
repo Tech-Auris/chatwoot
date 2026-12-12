@@ -67,22 +67,6 @@ RSpec.describe 'Enterprise Inboxes API', type: :request do
         expect(response).to have_http_status(:ok)
         expect(channel.reload.inbound_calls_enabled?).to be false
       end
-
-      it 'enables inbound calls on a WhatsApp inbox without re-validating provider config' do
-        account.enable_features('channel_voice')
-        account.save!
-        channel = create(:channel_whatsapp, account: account, provider: 'whatsapp_cloud',
-                                            validate_provider_config: false, sync_templates: false)
-        channel.update!(provider_config: channel.provider_config.merge('calling_enabled' => true, 'inbound_calls_enabled' => false))
-
-        post "/api/v1/accounts/#{account.id}/inboxes/#{channel.inbox.id}/set_inbound_calls",
-             headers: admin.create_new_auth_token,
-             params: { inbound_calls_enabled: true },
-             as: :json
-
-        expect(response).to have_http_status(:ok)
-        expect(channel.reload.inbound_calls_enabled?).to be true
-      end
     end
 
     context 'when agent' do

@@ -778,7 +778,8 @@
       "BOT_CONFIGURATION": "Configuração do Bot",
       "ACCOUNT_HEALTH": "Saúde da conta",
       "CSAT": "CSAT",
-      "VOICE": "Voz"
+      "VOICE": "Voz",
+      "CALLS": "Ligações"
     },
     "VOICE_CONFIGURATION": {
       "ENABLE_VOICE": {
@@ -787,6 +788,31 @@
       },
       "CREDENTIALS": {
         "DESCRIPTION": "Chamada de voz requer credenciais de chave da API Twilio. Elas são usadas para gerar tokens para conexões de voz do agente."
+      },
+      "INBOUND": {
+        "LABEL": "Receber ligações dos pacientes",
+        "DESCRIPTION": "Permite que os pacientes liguem para este número. Desligado, as ligações recebidas são recusadas na hora: a equipe não é avisada e nenhuma conversa é criada. A equipe continua podendo ligar."
+      }
+    },
+    "WHATSAPP_CALLING": {
+      "ENABLE": {
+        "LABEL": "Ligações pelo WhatsApp",
+        "DESCRIPTION": "Permite que a equipe receba e faça ligações de voz por este número. Os pacientes podem ligar direto pelo WhatsApp."
+      },
+      "ENABLE_FAILED": "Não foi possível ativar as ligações neste número: ele ainda não está liberado na API de ligações do WhatsApp Business. Fale com a Meta para liberar o número e tente de novo.",
+      "NOT_AVAILABLE": "As ligações pelo WhatsApp só funcionam em números conectados pelo cadastro incorporado da Meta.",
+      "PHONE_NUMBER": {
+        "LABEL": "Número da clínica",
+        "HELP_TEXT": "Número do WhatsApp para o qual os pacientes vão ligar."
+      },
+      "HOW_IT_WORKS": {
+        "LABEL": "Como funciona",
+        "DESCRIPTION": "A ligação acontece direto entre o navegador da equipe e a Meta, sem outra credencial. O navegador precisa ter permissão para usar o microfone neste site."
+      },
+      "PERMISSION_REQUEST_BODY": {
+        "LABEL": "Mensagem do pedido de permissão",
+        "HELP_TEXT": "Enviada quando a equipe liga para um paciente que ainda não autorizou ligações. Deixe em branco para usar o texto padrão.",
+        "PLACEHOLDER": "Gostaríamos de ligar para você em relação à sua conversa."
       }
     },
     "CHANNEL_PREFERENCES": "Preferências do Canal",

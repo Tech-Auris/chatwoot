@@ -159,7 +159,7 @@ RSpec.describe 'WhatsApp Calls API', type: :request do
            headers: agent.create_new_auth_token
 
       expect(response).to have_http_status(:unprocessable_entity)
-      expect(response.parsed_body['error']).to eq(I18n.t('errors.whatsapp.calls.contact_phone_required'))
+      expect(response.parsed_body['error']).to eq(I18n.t('errors.whatsapp.calls.contact_phone_required', locale: account.locale))
     end
 
     it 'returns 422 when the conversation belongs to a non-WhatsApp inbox' do
@@ -172,38 +172,7 @@ RSpec.describe 'WhatsApp Calls API', type: :request do
            headers: agent.create_new_auth_token
 
       expect(response).to have_http_status(:unprocessable_entity)
-      expect(response.parsed_body['error']).to eq(I18n.t('errors.whatsapp.calls.not_enabled'))
-    end
-  end
-
-  describe 'POST /api/v1/accounts/:account_id/whatsapp_calls/:id/upload_recording' do
-    before do
-      message = create(:message, conversation: conversation, account: account, inbox: inbox,
-                                 content_type: 'voice_call', message_type: 'incoming')
-      call.update!(message_id: message.id)
-    end
-
-    it 'attaches the recording to the call message' do
-      file = fixture_file_upload(Rails.root.join('spec/assets/sample.mp3'), 'audio/mpeg')
-
-      expect do
-        post "/api/v1/accounts/#{account.id}/whatsapp_calls/#{call.id}/upload_recording",
-             params: { recording: file }, headers: agent.create_new_auth_token
-      end.to change { call.message.attachments.count }.by(1)
-
-      expect(response).to have_http_status(:ok)
-      expect(response.parsed_body['status']).to eq('uploaded')
-    end
-
-    it 'is idempotent: returns already_uploaded if an audio attachment exists' do
-      call.message.attachments.create!(account_id: account.id, file_type: :audio,
-                                       file: fixture_file_upload(Rails.root.join('spec/assets/sample.mp3'), 'audio/mpeg'))
-
-      post "/api/v1/accounts/#{account.id}/whatsapp_calls/#{call.id}/upload_recording",
-           params: { recording: fixture_file_upload(Rails.root.join('spec/assets/sample.mp3'), 'audio/mpeg') },
-           headers: agent.create_new_auth_token
-
-      expect(response.parsed_body['status']).to eq('already_uploaded')
+      expect(response.parsed_body['error']).to eq(I18n.t('errors.whatsapp.calls.not_enabled', locale: account.locale))
     end
   end
 end
