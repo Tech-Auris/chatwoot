@@ -3,6 +3,7 @@
 # table (the `chatwoot_account_id` and `status_secretaria` columns; any other is
 # ignored). A blank status leaves the account as it is, and a suspended account
 # stays suspended: blocking the whole account is decided in AurisChat only.
+# An overdue account stays too: billing wins (Billing::DelinquencyLadder).
 #
 # Dry run unless `apply: true`.
 class Account::StatusSupabaseImport
@@ -29,10 +30,16 @@ class Account::StatusSupabaseImport
 
     account_id = line['chatwoot_account_id'].to_i
     row = Row.new(account_id: account_id, account: Account.find_by(id: account_id), status: SUPABASE_STATUSES[line['status_secretaria'].to_i])
-    row.error = 'conta não encontrada' if row.account.nil?
-    row.error ||= "status_secretaria #{line['status_secretaria']} desconhecido" if row.status.nil?
-    row.error ||= 'conta suspensa, mantida' if row.account.suspended?
+    row.error = row_error(row, line['status_secretaria'])
     row
+  end
+
+  def row_error(row, supabase_status)
+    return 'conta não encontrada' if row.account.nil?
+    return "status_secretaria #{supabase_status} desconhecido" if row.status.nil?
+    return 'conta suspensa, mantida' if row.account.suspended?
+
+    'inadimplente, mantida pela régua' if row.account.billing_hold?
   end
 
   def save(row)

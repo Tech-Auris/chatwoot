@@ -1,5 +1,16 @@
 {
   "CONTACT_PANEL": {
+    "PATIENTS": {
+      "TITLE": "Patient",
+      "CPF": "CPF",
+      "BIRTH_DATE": "Birth date",
+      "AGE": "{date} ({age} years)",
+      "HEALTH_INSURANCE": "Health insurance",
+      "ERP_PATIENT_ID": "ERP ID",
+      "ITEM": "{label}: {value}"
+    },
+    "PROTECTED": "protected",
+    "PROTECTED_NOTICE": "Phone, e-mail, documents, full name and photo of the patient are protected by your access profile.",
     "AI_DISABLED": {
       "TITLE": "AI replies to this contact",
       "HELP": "Turned on, the AI replies to this contact in every inbox and conversation. Turn it off so their messages arrive with the AI off and stay with the team.",
@@ -327,6 +338,28 @@
   },
 
   "CONTACTS_LAYOUT": {
+    "PATIENTS": {
+      "TITLE": "Patient",
+      "ADD": "Add patient",
+      "EMPTY": "No patient linked to this contact yet.",
+      "SAVE": "Save patient",
+      "DELETE": "Remove",
+      "CONFIRM_DELETE": "Click again to remove",
+      "SUCCESS_MESSAGE": "Patient saved",
+      "DELETE_SUCCESS": "Patient removed",
+      "ERROR_MESSAGE": "Couldn't save the patient. Please try again.",
+      "CPF_INVALID": "Invalid CPF. Check the digits.",
+      "FORM": {
+        "NAME": "Full name",
+        "CPF": "CPF",
+        "BIRTH_DATE": "Birth date",
+        "HEALTH_INSURANCE": "Health insurance",
+        "PHONE_NUMBER": "Phone",
+        "EMAIL": "E-mail",
+        "ERP_PATIENT_ID": "Patient ID in the ERP",
+        "PATIENT_NOTES": "Notes collected by the AI"
+      }
+    },
     "HEADER": {
       "TITLE": "Contacts",
       "SEARCH_TITLE": "Search contacts",
@@ -680,6 +713,7 @@
         "CONTACT_CREATING": "Creating contact..."
       },
       "MARKETING_OPT_OUT_WARNING": "This contact has a marketing opt-out: they asked not to receive marketing messages.",
+      "WHATSAPP_NUMBER_MISSING": "This number does not have WhatsApp. Messages will not be delivered.",
       "INBOX_BLOCKED": {
         "DISCONNECTED": "This number is disconnected. Reconnect WhatsApp in Settings → Inboxes to send from it.",
         "CONNECTING": "This number is reconnecting. Wait for the connection to finish to send from it."

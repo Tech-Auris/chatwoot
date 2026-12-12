@@ -69,6 +69,112 @@ RSpec.describe 'Clinic pipelines in automations and filters' do # rubocop:disabl
     end
   end
 
+  describe 'Funil atualizado event' do
+    it 'schedules the rule message when the contact enters the stage of the clinic pipeline' do
+      conversation
+      create(:automation_rule, account: account, event_name: 'funnel_updated',
+                               conditions: [{ attribute_key: 'pipeline_stage_id', filter_operator: 'equal_to', values: [retorno.id],
+                                              query_operator: nil }],
+                               actions: [{ action_name: 'create_scheduled_message',
+                                           action_params: [{ delay_minutes: 180 * 24 * 60, content: 'Hora da limpeza!' }] }])
+      entry = create(:pipeline_entry, pipeline: pipeline, contact: contact)
+      allow(Rails.configuration.dispatcher).to receive(:dispatch)
+      Pipelines::MoveEntryService.new(entry: entry, stage: retorno).perform
+      event = Events::Base.new('pipeline_entry.updated', Time.zone.now, entry: entry, previous_stage: acompanhamento, new_stage: retorno)
+
+      AutomationRuleListener.instance.pipeline_entry_updated(event)
+
+      expect(conversation.scheduled_messages.sole).to have_attributes(content: 'Hora da limpeza!', status: 'pending')
+      expect(conversation.scheduled_messages.sole.scheduled_at).to be_within(1.minute).of(180.days.from_now)
+    end
+  end
+
+  describe 'cancel if the contact leaves the stage' do
+    let(:rule) do
+      create(:automation_rule, account: account, event_name: 'funnel_updated',
+                               conditions: [{ attribute_key: 'pipeline_stage_id', filter_operator: 'equal_to', values: [retorno.id],
+                                              query_operator: nil }],
+                               actions: [{ action_name: 'create_scheduled_message',
+                                           action_params: [{ delay_minutes: 60, content: 'Hora da limpeza!', cancel_on_stage_exit: true }] }])
+    end
+    let!(:entry) { create(:pipeline_entry, pipeline: pipeline, contact: contact, stage: retorno) }
+
+    def pipeline_event(new_stage)
+      Events::Base.new('pipeline_entry.updated', Time.zone.now, entry: entry, previous_stage: retorno, new_stage: new_stage)
+    end
+
+    before do
+      allow(Rails.configuration.dispatcher).to receive(:dispatch)
+      AutomationRules::ActionService.new(rule, account, conversation).perform
+    end
+
+    it 'stores the stage the contact is on' do
+      expect(conversation.scheduled_messages.sole.watched_stage).to eq(retorno)
+    end
+
+    it 'cancels the message when the contact moves off the stage' do
+      Pipelines::MoveEntryService.new(entry: entry, stage: acompanhamento).perform
+
+      AutomationRuleListener.instance.pipeline_entry_updated(pipeline_event(acompanhamento))
+
+      expect(conversation.scheduled_messages.sole).to have_attributes(
+        status: 'failed', failure_reason: I18n.t('scheduled_messages.left_stage', locale: account.locale)
+      )
+    end
+
+    it 'keeps the message while the contact stays on the stage' do
+      AutomationRuleListener.instance.pipeline_entry_updated(pipeline_event(retorno))
+
+      expect(conversation.scheduled_messages.pluck(:status)).to all(eq('pending'))
+    end
+
+    it 'cancels at send time when the stage changed without an event' do
+      entry.update!(pipeline_stage_id: acompanhamento.id)
+
+      travel_to(2.hours.from_now) { ScheduledMessages::SendScheduledMessageJob.new.perform(conversation.scheduled_messages.sole.id) }
+
+      expect(conversation.scheduled_messages.sole.status).to eq('failed')
+      expect(conversation.messages.where(message_type: :outgoing, private: false)).to be_empty
+    end
+  end
+
+  describe 'move to the next stage after sending' do
+    def stage_rule(stage, content)
+      create(:automation_rule, account: account, event_name: 'funnel_updated',
+                               conditions: [{ attribute_key: 'pipeline_stage_id', filter_operator: 'equal_to', values: [stage.id],
+                                              query_operator: nil }],
+                               actions: [{ action_name: 'create_scheduled_message',
+                                           action_params: [{ delay_minutes: 180 * 24 * 60, content: content, advance_on_send: true }] }])
+    end
+
+    def entered(entry, previous_stage)
+      AutomationRuleListener.instance.pipeline_entry_updated(
+        Events::Base.new('pipeline_entry.updated', Time.zone.now, entry: entry, previous_stage: previous_stage, new_stage: entry.stage)
+      )
+    end
+
+    it 'chains the sequence: each message moves the contact and the next stage rule schedules the next one' do
+      conversation
+      stage_rule(acompanhamento, 'Seis meses')
+      stage_rule(retorno, 'Doze meses')
+      allow(Rails.configuration.dispatcher).to receive(:dispatch)
+      entry = create(:pipeline_entry, pipeline: pipeline, contact: contact, stage: acompanhamento)
+
+      entered(entry, nil)
+      first = conversation.scheduled_messages.sole
+      expect(first).to have_attributes(content: 'Seis meses', advance_on_send: true, watched_stage: acompanhamento)
+
+      travel_to(181.days.from_now) do
+        ScheduledMessages::SendScheduledMessageJob.new.perform(first.id)
+        expect(entry.reload.stage).to eq(retorno)
+        entered(entry, acompanhamento)
+      end
+
+      expect(first.reload.status).to eq('sent')
+      expect(conversation.scheduled_messages.pending.sole).to have_attributes(content: 'Doze meses', watched_stage: retorno)
+    end
+  end
+
   describe 'rule validation' do
     it 'asks for the loss reason when moving to Perdido' do
       rule = build(:automation_rule, account: account, actions: [{ action_name: 'move_to_pipeline_stage', action_params: [lost.id] }])

@@ -32,7 +32,8 @@ class VirtualClinic::LayoutValidator
   private
 
   def validate
-    return invalid! unless @layout.is_a?(Hash) && (@layout.keys - %w[floors walls items rooms team]).empty?
+    return invalid! unless @layout.is_a?(Hash) && (@layout.keys - %w[version floors walls items rooms team]).empty?
+    return invalid! unless @layout['version'].nil? || integer?(@layout['version'])
 
     check_blocks('floors', FLOORS)
     check_blocks('walls', WALLS)
@@ -87,6 +88,7 @@ class VirtualClinic::LayoutValidator
 
     check_look(seat)
     check_name(seat['name']) if seat.key?('name')
+    check_enabled(persona, seat['enabled']) if seat.key?('enabled')
     add(:team_outside, persona: persona) unless inside?(seat['x'], seat['y'], FRAME_WIDTH, FRAME_HEIGHT)
   end
 
@@ -102,6 +104,11 @@ class VirtualClinic::LayoutValidator
     return invalid! unless path.is_a?(String) && folder.match?(path)
 
     add(:unknown_art, path: path) unless assets.include?(path)
+  end
+
+  # Only a teammate the clinic may turn off (not Clara) can be off.
+  def check_enabled(persona, enabled)
+    invalid! unless enabled == true || (enabled == false && VirtualClinic::Persona::ALWAYS_ENABLED.exclude?(persona))
   end
 
   def check_name(name)

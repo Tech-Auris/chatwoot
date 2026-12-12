@@ -16,6 +16,8 @@ class SuperAdmin::Devise::SessionsController < Devise::SessionsController
       redirect_to super_admin_sessions_mfa_challenge_path and return
     end
 
+    return refuse_overdue_mfa_setup if Mfa::EnforcementService.new(user: @super_admin).overdue?
+
     sign_in(:super_admin, @super_admin)
     flash.discard
     redirect_to super_admin_home_path_for(@super_admin)
@@ -28,6 +30,10 @@ class SuperAdmin::Devise::SessionsController < Devise::SessionsController
   end
 
   private
+
+  def refuse_overdue_mfa_setup
+    redirect_to super_admin_session_path, flash: { error: I18n.t('errors.mfa.setup_overdue') }
+  end
 
   def valid_credentials?
     @super_admin = SuperAdmin.find_by!(email: params[:super_admin][:email])

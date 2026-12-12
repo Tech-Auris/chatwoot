@@ -1,0 +1,215 @@
+{
+  "FLOWS": {
+    "SIDEBAR": "Fluxos",
+    "HEADER": "Fluxos",
+    "DESCRIPTION": "Monte automações em blocos: mensagens, menus, perguntas, ações no CRM e a passagem para a Secretária Auris ou para a equipe. Cada fluxo começa por um gatilho: um evento, uma mensagem, um horário, um webhook ou à mão.",
+    "SEARCH_PLACEHOLDER": "Buscar por nome",
+    "LOADING": "Carregando fluxos...",
+    "EMPTY": "Nenhum fluxo ainda. Crie o primeiro em “Novo fluxo”.",
+    "NO_RESULTS": "Nenhum fluxo encontrado",
+    "FILTERS": {
+      "ALL_STATUSES": "Todos os status",
+      "SORT": {
+        "UPDATED": "Atualizados recentemente",
+        "CREATED": "Criados recentemente",
+        "NAME": "Nome (A-Z)",
+        "NAME_DESC": "Nome (Z-A)"
+      },
+      "TITLE": "Filtros",
+      "TAGS": "Tags",
+      "STATUS": "Status",
+      "NO_TAGS": "Nenhum fluxo tem tags ainda. Adicione tags no editor, ao lado do nome do fluxo.",
+      "CLEAR": "Limpar filtros",
+      "BY_TAG": "Filtrar pela tag {tag}",
+      "SHOW_ARCHIVED": "Mostrar fluxos arquivados"
+    },
+    "STATUS": {
+      "DRAFT": "Rascunho",
+      "ACTIVE": "Ativo",
+      "PAUSED": "Pausado",
+      "TESTING": "Em teste",
+      "DRAFT_HINT": "Publique o fluxo no editor para poder ativá-lo.",
+      "ARCHIVED": "Arquivado"
+    },
+    "TABLE_HEADER": {
+      "NAME": "Nome",
+      "TRIGGER": "Gatilho",
+      "INBOXES": "Caixas",
+      "STATUS": "Status",
+      "UPDATED": "Atualizado",
+      "ACTIONS": "Ações"
+    },
+    "UPDATED_BY": "por {name}",
+    "TRIGGER_SUMMARY": {
+      "CONVERSATION_STARTED": "Contato inicia atendimento",
+      "AUDIENCE_NEW": "só contato novo",
+      "AUDIENCE_RETURNING": "só quem já tem conversa anterior",
+      "KEYWORD": "Palavra-chave: {keywords}",
+      "MANUAL": "Manual ou por outro fluxo",
+      "EVENT": "Evento: {event}",
+      "EVENT_WAIT": "espera {duration}",
+      "EVENT_INACTIVE": "parada há {duration}",
+      "EVENT_BEFORE": "{duration} antes",
+      "DURATION": {
+        "MINUTES": "{n} min",
+        "HOURS": "{n} h",
+        "DAYS": "{n} d"
+      },
+      "PIPELINE_STAGE": "Contato no pipeline · {count} etapa | Contato no pipeline · {count} etapas",
+      "SCHEDULED": "Agendado: {days} às {time}",
+      "WEBHOOK": "Webhook de entrada",
+      "NONE": "Sem gatilho"
+    },
+    "INBOX_SUMMARY": {
+      "SECRETARY": "Caixas da Secretária",
+      "ANY": "Qualquer caixa"
+    },
+    "ACTIONS": {
+      "IMPORT": "Importar JSON",
+      "NEW": "Novo fluxo",
+      "EDIT": "Editar",
+      "MORE": "Mais ações",
+      "DUPLICATE": "Duplicar",
+      "EXPORT": "Exportar JSON",
+      "TEST": "Colocar em teste",
+      "ACTIVATE": "Ativar para todos",
+      "STOP": "Parar as conversas em andamento",
+      "DELETE": "Excluir",
+      "MOVE": "Mover para pasta",
+      "ARCHIVE": "Arquivar",
+      "UNARCHIVE": "Desarquivar"
+    },
+    "API": {
+      "ERROR": "Não foi possível concluir. Tente de novo."
+    },
+    "STATUS_CHANGE": {
+      "ACTIVE": "Fluxo ativado",
+      "PAUSED": "Fluxo pausado. As conversas que já estão nele terminam normalmente.",
+      "TESTING": "Fluxo em teste: só roda para contatos com a etiqueta teste-fluxo."
+    },
+    "DELETE": {
+      "TITLE": "Excluir “{name}” definitivamente?",
+      "DESCRIPTION": "O fluxo some de vez, inclusive dos arquivados. O histórico das conversas continua mostrando o nome dele.",
+      "CONFIRM": "Excluir",
+      "SUCCESS": "Fluxo excluído"
+    },
+    "STOP": {
+      "TITLE": "Parar as conversas em andamento?",
+      "DESCRIPTION": "1 conversa sai do fluxo e a IA volta ao estado de antes. Se ela estiver com a Secretária, fica como está. | {count} conversas saem do fluxo e a IA volta ao estado de antes. As que estão com a Secretária ficam como estão.",
+      "CONFIRM": "Parar as conversas",
+      "SUCCESS": "Nenhuma conversa estava no fluxo | 1 conversa encerrada | {count} conversas encerradas"
+    },
+    "DUPLICATE": {
+      "SUCCESS": "Cópia criada como rascunho"
+    },
+    "IMPORT": {
+      "SUCCESS": "Fluxo importado como rascunho",
+      "INVALID_FILE": "Este arquivo não é um fluxo exportado válido.",
+      "UNRESOLVED_TITLE": "Fluxo importado com pendências",
+      "UNRESOLVED_DESCRIPTION": "O fluxo foi criado como rascunho, mas estes itens não existem nesta conta e ficaram vazios. Eles aparecem nos Avisos do editor.",
+      "UNRESOLVED_ITEM": "{kind}: {name}",
+      "OPEN_EDITOR": "Abrir no editor",
+      "CLOSE": "Fechar",
+      "KINDS": {
+        "inbox": "Caixa",
+        "team": "Time",
+        "agent": "Agente",
+        "label": "Etiqueta",
+        "attribute": "Atributo",
+        "funnel_stage": "Etapa do funil",
+        "pipeline_stage": "Etapa do pipeline",
+        "template": "Template",
+        "loss_reason": "Motivo de perda",
+        "conversion_event": "Evento de conversão",
+        "flow": "Fluxo",
+        "audience": "Público"
+      }
+    },
+    "NEW": {
+      "TITLE": "Novo fluxo",
+      "DESCRIPTION_LABEL": "Descrição",
+      "DESCRIPTION_PLACEHOLDER": "Para que serve este fluxo",
+      "START_FROM_LABEL": "Começar de",
+      "BLANK": "Em branco",
+      "TEMPLATE_OPTION": "Modelo: {name}",
+      "CONFIRM": "Criar e abrir o editor",
+      "OR_IMPORT": "Ou comece de um arquivo exportado:"
+    },
+    "FOLDERS": {
+      "NEW": "Nova pasta",
+      "NEW_MENU": "Mais opções",
+      "ROOT": "Fluxos",
+      "NO_FOLDER": "Fluxos (sem pasta)",
+      "ITEMS": "{n} item | {n} itens",
+      "EMPTY": "Esta pasta está vazia",
+      "RENAME": "Renomear",
+      "DELETE": "Excluir pasta",
+      "NAME_LABEL": "Nome da pasta",
+      "NAME_PLACEHOLDER": "Ex.: Marketing",
+      "CREATE_TITLE": "Nova pasta",
+      "RENAME_TITLE": "Renomear pasta",
+      "SAVE": "Salvar",
+      "CREATE": "Criar pasta",
+      "CREATED": "Pasta criada",
+      "RENAMED": "Pasta renomeada",
+      "DELETE_TITLE": "Excluir a pasta {name}?",
+      "DELETE_DESCRIPTION": "Os fluxos e as subpastas dela vão para {parent}. Nenhum fluxo é apagado.",
+      "DELETED": "Pasta excluída",
+      "MOVE_TITLE": "Mover {name}",
+      "MOVE_CONFIRM": "Mover",
+      "MOVED": "Fluxo movido para {folder}"
+    },
+    "ARCHIVE": {
+      "TITLE": "Arquivar “{name}”?",
+      "DESCRIPTION": "O fluxo para de rodar e sai da lista. Ele fica em Filtros → Mostrar fluxos arquivados, de onde pode ser desarquivado ou excluído.",
+      "WITH_EXECUTIONS": "1 conversa em andamento será encerrada, com a IA voltando ao estado de antes do fluxo. Se ela estiver com a Secretária, termina sem mexer na IA. | {count} conversas em andamento serão encerradas, com a IA voltando ao estado de antes do fluxo. As que estão com a Secretária terminam sem mexer na IA.",
+      "CONFIRM": "Arquivar",
+      "SUCCESS": "Fluxo arquivado",
+      "UNARCHIVED": "Fluxo desarquivado. Ele volta pausado: ative quando quiser."
+    },
+    "TABS": {
+      "FLOWS": "Fluxos",
+      "EXECUTIONS": "Execuções",
+      "VARIABLES": "Variáveis"
+    },
+    "EXECUTIONS": {
+      "ALL_FLOWS": "Todos os fluxos",
+      "AUTO_REFRESH": "Atualização automática",
+      "STOP_ALL": "Parar todas",
+      "STOP_SELECTED": "Parar {count} selecionada | Parar {count} selecionadas",
+      "STOPPED": "{count} execução parada | {count} execuções paradas",
+      "EMPTY": "Nenhuma execução encontrada. As execuções de todos os fluxos da conta aparecem aqui.",
+      "TABLE": {
+        "FLOW": "Fluxo",
+        "STATUS": "Status",
+        "STARTED": "Início",
+        "RUN_TIME": "Duração",
+        "ID": "ID"
+      }
+    },
+    "VARIABLES": {
+      "HELP": "As variáveis guardam dados que podem ser usados em todos os fluxos. Use o prefixo vars para referenciá-las (ex.: {example}). As variáveis não mudam durante a execução de um fluxo.",
+      "LOADING": "Carregando variáveis...",
+      "EMPTY": "Nenhuma variável criada ainda.",
+      "NEW": "Nova variável",
+      "CREATE": "Criar variável",
+      "EDIT": "Editar variável",
+      "SAVE": "Salvar",
+      "SAVED": "Variável salva",
+      "DELETE": "Excluir",
+      "DELETED": "Variável excluída",
+      "DELETE_TITLE": "Excluir a variável {key}?",
+      "DELETE_DESCRIPTION": "Os fluxos que usam essa variável passam a receber um valor vazio.",
+      "KEY_LABEL": "Chave",
+      "KEY_PLACEHOLDER": "link_agenda",
+      "KEY_INVALID": "Use letras, números e _ (sem espaços ou acentos), começando por letra ou _.",
+      "VALUE_LABEL": "Valor",
+      "VALUE_PLACEHOLDER": "https://...",
+      "TABLE": {
+        "KEY": "Chave",
+        "VALUE": "Valor",
+        "USAGE": "Uso"
+      }
+    }
+  }
+}

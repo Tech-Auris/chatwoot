@@ -1,5 +1,16 @@
 {
   "CONTACT_PANEL": {
+    "PATIENTS": {
+      "TITLE": "Paciente",
+      "CPF": "CPF",
+      "BIRTH_DATE": "Nascimento",
+      "AGE": "{date} ({age} anos)",
+      "HEALTH_INSURANCE": "Convênio",
+      "ERP_PATIENT_ID": "ID no ERP",
+      "ITEM": "{label}: {value}"
+    },
+    "PROTECTED": "protegido",
+    "PROTECTED_NOTICE": "Telefone, e-mail, documentos, nome completo e foto do paciente ficam protegidos pelo seu perfil de acesso.",
     "AI_DISABLED": {
       "TITLE": "IA responde este contato",
       "HELP": "Ligado, a Auris responde este contato em todas as caixas e conversas. Desligue para que as mensagens dele cheguem com a IA desligada e fiquem só com a equipe.",
@@ -326,6 +337,28 @@
     }
   },
   "CONTACTS_LAYOUT": {
+    "PATIENTS": {
+      "TITLE": "Paciente",
+      "ADD": "Adicionar paciente",
+      "EMPTY": "Nenhum paciente ligado a este contato ainda.",
+      "SAVE": "Salvar paciente",
+      "DELETE": "Remover",
+      "CONFIRM_DELETE": "Clique de novo para remover",
+      "SUCCESS_MESSAGE": "Paciente salvo",
+      "DELETE_SUCCESS": "Paciente removido",
+      "ERROR_MESSAGE": "Não foi possível salvar o paciente. Tente novamente.",
+      "CPF_INVALID": "CPF inválido. Confira os dígitos.",
+      "FORM": {
+        "NAME": "Nome completo",
+        "CPF": "CPF",
+        "BIRTH_DATE": "Data de nascimento",
+        "HEALTH_INSURANCE": "Convênio",
+        "PHONE_NUMBER": "Telefone",
+        "EMAIL": "E-mail",
+        "ERP_PATIENT_ID": "ID do paciente no ERP",
+        "PATIENT_NOTES": "Observações coletadas pela IA"
+      }
+    },
     "HEADER": {
       "TITLE": "Contatos",
       "SEARCH_TITLE": "Pesquisar contatos",
@@ -677,6 +710,7 @@
         "CONTACT_CREATING": "Criando contato..."
       },
       "MARKETING_OPT_OUT_WARNING": "Este contato está com opt-out de marketing: ele pediu para não receber mensagens de marketing.",
+      "WHATSAPP_NUMBER_MISSING": "Este número não tem WhatsApp. As mensagens não serão entregues.",
       "INBOX_BLOCKED": {
         "DISCONNECTED": "Este número está desconectado. Reconecte o WhatsApp em Configurações → Caixas de Entrada para enviar por ele.",
         "CONNECTING": "Este número está reconectando. Aguarde a conexão terminar para enviar por ele."

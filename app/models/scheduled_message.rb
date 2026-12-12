@@ -7,17 +7,20 @@
 #  content                        :text
 #  failure_reason                 :string
 #  hold_on_reply                  :boolean          default(FALSE), not null
+#  marketing                      :boolean          default(FALSE), not null
 #  scheduled_at                   :datetime
 #  status                         :integer          default("draft"), not null
 #  template_params                :jsonb
 #  created_at                     :datetime         not null
 #  updated_at                     :datetime         not null
+#  watched_stage_type             :string
 #  account_id                     :bigint           not null
 #  author_id                      :bigint
 #  conversation_id                :bigint           not null
 #  inbox_id                       :bigint           not null
 #  message_id                     :bigint
 #  recurring_scheduled_message_id :bigint
+#  watched_stage_id               :bigint
 #
 # Indexes
 #
@@ -54,10 +57,25 @@ class ScheduledMessage < ApplicationRecord
   belongs_to :author, polymorphic: true, optional: true
   belongs_to :message, optional: true
   belongs_to :recurring_scheduled_message, optional: true
+  # The funnel stage the contact was on when an automation scheduled the
+  # message with "cancel if the contact leaves the stage" (FunnelStage on the
+  # Agendamento, PipelineStage on a clinic pipeline).
+  belongs_to :watched_stage, polymorphic: true, optional: true
 
   has_one_attached :attachment
 
+  # A message scheduled by an automation or a flow (e.g. post-sale, months ahead) is only held
+  # by a reply in the days right before its send time; a manual one by any reply until then.
+  AUTOMATION_AUTHOR_TYPES = %w[AutomationRule Flow].freeze
+  AUTOMATION_HOLD_WINDOW = 7.days
+
   enum status: { draft: 0, pending: 1, sent: 2, failed: 3, held: 4 }
+
+  # Marketing messages scheduled by an automation or a flow (post-sale): sent
+  # only in business hours, at most one per contact a day, and even when the
+  # conversation was resolved meanwhile.
+  AUTOMATED_AUTHOR_TYPES = %w[AutomationRule Flow].freeze
+  scope :post_sale, -> { where(marketing: true, author_type: AUTOMATED_AUTHOR_TYPES) }
 
   before_validation :process_message_variables, if: :content_changed?
 
@@ -72,11 +90,49 @@ class ScheduledMessage < ApplicationRecord
     pending
       .where('scheduled_at <= ?', Time.current)
       .joins(:conversation)
-      .merge(Conversation.where(status: [:open, :pending]))
+      .where('conversations.status IN (?) OR (scheduled_messages.marketing AND scheduled_messages.author_type IN (?))',
+             Conversation.statuses.values_at('open', 'pending'), AUTOMATED_AUTHOR_TYPES)
   }
 
   def due_for_sending?
-    scheduled_at.present? && scheduled_at <= Time.current && conversation&.status&.in?(%w[open pending])
+    return false unless scheduled_at.present? && scheduled_at <= Time.current
+
+    post_sale? || conversation&.status&.in?(%w[open pending])
+  end
+
+  def post_sale?
+    marketing? && author_type.in?(AUTOMATED_AUTHOR_TYPES)
+  end
+
+  # A post-sale message shows its real time: the caixa's next opening when
+  # its delay ends off-hours.
+  def move_into_business_hours
+    return unless post_sale?
+
+    self.scheduled_at = V2::Reports::Home::BusinessHours.for_inbox(inbox).next_open_at(inbox_id, scheduled_at)
+  end
+
+  def left_watched_stage?
+    case watched_stage_type
+    when 'PipelineStage'
+      !PipelineEntry.open_entries.exists?(contact_id: conversation.contact_id, pipeline_stage_id: watched_stage_id)
+    when 'FunnelStage'
+      conversation.funnel_stage_id != watched_stage_id
+    else
+      false
+    end
+  end
+
+  def held_by_reply_at?(replied_at)
+    return true unless author_type.in?(AUTOMATION_AUTHOR_TYPES)
+
+    scheduled_at <= replied_at + AUTOMATION_HOLD_WINDOW
+  end
+
+  def cancel_for_left_stage!
+    reason = I18n.with_locale(account.locale) { I18n.t('scheduled_messages.left_stage') }
+    update!(status: :failed, failure_reason: reason)
+    Rails.configuration.dispatcher.dispatch(Events::Types::SCHEDULED_MESSAGE_UPDATED, Time.zone.now, scheduled_message: self)
   end
 
   def push_event_data

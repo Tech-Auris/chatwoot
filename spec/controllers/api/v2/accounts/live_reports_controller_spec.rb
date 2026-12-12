@@ -168,4 +168,19 @@ RSpec.describe 'Api::V2::Accounts::LiveReports', type: :request do
       end
     end
   end
+
+  describe 'cached live numbers' do
+    around { |example| with_modified_env('REPORTS_CACHE_TTL_SECONDS' => '1') { example.run } }
+
+    before { ReportsCache.store.clear }
+
+    it 'keeps the numbers for a few seconds' do
+      create(:conversation, account: account, status: :open)
+      2.times do
+        get "/api/v2/accounts/#{account.id}/live_reports/conversation_metrics", headers: admin.create_new_auth_token, as: :json
+        expect(response.parsed_body['open']).to eq(1)
+        create(:conversation, account: account, status: :open)
+      end
+    end
+  end
 end

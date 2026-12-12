@@ -19,15 +19,31 @@ class Sales::ConvertQuoteService
       quote.update!(account: account, status: :converted)
     end
 
-    quote.events.create!(event: 'converted', metadata: { account_id: account.id })
-    # Once per account, after the transaction: n8n sets up what lives outside
-    # AurisChat (Drive folders, Supabase client rows).
-    Sales::AccountCreatedWebhookJob.perform_later(quote.id)
-    Sales::MetaPurchaseJob.perform_later(quote.id, Time.current.to_i)
+    after_conversion(account)
     Result.new(quote: quote, account: account, created: true)
   end
 
   private
+
+  # Once per account, after the transaction: the subscription record
+  # (Settings → Minha assinatura) and n8n, which sets up what lives outside
+  # AurisChat (Drive folders, Supabase client rows).
+  def after_conversion(account)
+    quote.events.create!(event: 'converted', metadata: { account_id: account.id })
+    AccountSubscription.from_quote!(quote)
+    adopt_token_payment_method(account)
+    Sales::AccountCreatedWebhookJob.perform_later(quote.id)
+    Sales::MetaPurchaseJob.perform_later(quote.id, Time.current.to_i)
+  end
+
+  # The token card (or the waiver, a boleto) the proposal settled becomes the
+  # account's. Stripe failing here must not undo the sale: the backfill rake
+  # (billing:backfill_token_payment_methods) catches it up.
+  def adopt_token_payment_method(account)
+    Billing::TokenPaymentMethod.new(account).adopt_from_quote!(quote)
+  rescue Integrations::Stripe::Client::Error => e
+    Rails.logger.warn("[convert quote] token payment method of quote #{quote.id} not adopted: #{e.message}")
+  end
 
   attr_reader :quote
 
@@ -42,15 +58,25 @@ class Sales::ConvertQuoteService
   #
   # The customer is the account's manager; Auris's own user (Super Admin →
   # Settings → Commercial) is its administrator. Auris sets the account up,
-  # so the sign-up questionnaire (`onboarding_step`) is skipped.
+  # so the sign-up questionnaire (`onboarding_step`) is skipped. The customer
+  # also answers for the clinic (owner and contact), as the `account.created`
+  # webhook tells n8n. The AI setup starts at its defaults (AccountAiConfig), so
+  # n8n reads it from here and not from the `cliente` row it creates.
   def build_account
     customer, account = AccountBuilder.new(**builder_attributes).perform
     account.update!(locale: ACCOUNT_LOCALE, reporting_timezone: REPORTING_TIMEZONE, funnel_enabled: true,
-                    custom_attributes: account.custom_attributes.except('onboarding_step'))
+                    custom_attributes: account.custom_attributes.except('onboarding_step'),
+                    name_owner: quote.prospect_name.presence || customer.name, phone_contact: quote.prospect_phone,
+                    email_contact: quote.prospect_email, ai_config: {}, **billing_contact)
     account.update!(stripe_customer_id: quote.stripe_customer_id) if quote.stripe_customer_id.present?
     account.account_users.find_by!(user: customer).update!(role: :manager)
     add_auris_admin(account)
     account
+  end
+
+  # The billing contact the customer confirmed on the contract, if any.
+  def billing_contact
+    Sales::ContractForm.billing_contact(quote.contracts.order(:created_at).last&.data)
   end
 
   def add_auris_admin(account)

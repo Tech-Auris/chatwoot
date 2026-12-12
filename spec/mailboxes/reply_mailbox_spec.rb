@@ -387,6 +387,13 @@ RSpec.describe ReplyMailbox do
       described_subject
       expect(conversation.present?).to be(false)
     end
+
+    it 'keeps the email, silently, when the delinquency ladder suspended the account' do
+      account.update!(status: :suspended, billing_overdue_since: 11.days.ago, billing_hold_status: :suspended, billing_suspended_at: 1.day.ago)
+
+      expect { described_subject }.not_to have_enqueued_job(EventDispatcherJob)
+      expect(conversation.messages.incoming.count).to eq(1)
+    end
   end
 
   describe 'add mail as a new ticket in the email inbox' do

@@ -60,6 +60,7 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
     merge_auris_settings(permitted_params)
     merge_auris_menus(permitted_params)
     merge_follow_up(permitted_params)
+    merge_ai_config(permitted_params)
     permitted_params
   end
 
@@ -109,13 +110,25 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
   def merge_auris_settings(permitted_params)
     return if params[:auris_settings].blank?
 
-    auris = params.require(:auris_settings).permit(:funnel_enabled, :ai_status_uses_attribute, :multi_language_ai, :whatsapp_groups_enabled,
-                                                   :allow_dynamic_special_scenario)
+    auris = params.require(:auris_settings).permit(:funnel_enabled, :ai_status_uses_attribute, :reopen_hands_to_ai, :multi_language_ai,
+                                                   :whatsapp_groups_enabled, :allow_dynamic_special_scenario, :delayed_automations,
+                                                   :flow_builder)
     permitted_params[:funnel_enabled] = auris[:funnel_enabled] == '1'
     permitted_params[:ai_status_uses_attribute] = auris[:ai_status_uses_attribute] == '1'
+    permitted_params[:reopen_hands_to_ai] = auris[:reopen_hands_to_ai] == '1'
     permitted_params[:multi_language_ai] = auris[:multi_language_ai] == '1'
     permitted_params[:whatsapp_groups_enabled] = auris[:whatsapp_groups_enabled] == '1'
     permitted_params[:allow_dynamic_special_scenario] = auris[:allow_dynamic_special_scenario] == '1'
+    permitted_params[:feature_delayed_automations] = auris[:delayed_automations] == '1'
+    permitted_params[:feature_flow_builder] = auris[:flow_builder] == '1'
+  end
+
+  # Saves the "Configuração da IA" block into `settings.ai_config` (see SuperAdmin::AccountSetup).
+  def merge_ai_config(permitted_params)
+    return if params[:ai_config].blank?
+
+    ai_config = SuperAdmin::AccountSetup.ai_config(params.require(:ai_config), params[:id] && requested_resource.ai_config)
+    permitted_params[:ai_config] = ai_config if ai_config
   end
 
   # Maps the "Auris menus" grid checkboxes (rendered by AurisAccountMenusField)
@@ -133,40 +146,16 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
   def merge_auris_menus(permitted_params)
     return if params[:auris_menus].blank?
 
-    menus = params.require(:auris_menus).permit(
-      :inbox_view_menu_enabled,
-      :help_center_menu_enabled,
-      :campaigns_live_chat_menu_enabled,
-      :campaigns_sms_menu_enabled,
-      :settings_macros_menu_enabled,
-      :virtual_clinic_enabled,
-      :erp_menu_enabled
-    )
-    permitted_params[:inbox_view_menu_enabled] = menus[:inbox_view_menu_enabled] == '1'
-    permitted_params[:help_center_menu_enabled] = menus[:help_center_menu_enabled] == '1'
-    permitted_params[:campaigns_live_chat_menu_enabled] = menus[:campaigns_live_chat_menu_enabled] == '1'
-    permitted_params[:campaigns_sms_menu_enabled] = menus[:campaigns_sms_menu_enabled] == '1'
-    permitted_params[:settings_macros_menu_enabled] = menus[:settings_macros_menu_enabled] == '1'
-    permitted_params[:virtual_clinic_enabled] = menus[:virtual_clinic_enabled] == '1'
-    permitted_params[:erp_menu_enabled] = menus[:erp_menu_enabled] == '1'
+    menus = params.require(:auris_menus).permit(*AurisAccountMenusField::MENUS.keys)
+    AurisAccountMenusField::MENUS.each_key { |key| permitted_params[key] = menus[key] == '1' }
   end
 
   # Maps the "Follow-up" block (rendered by AccountFollowUpField) onto
-  # `settings.follow_up`. Blank FUP inputs are dropped.
+  # `settings.follow_up` (see SuperAdmin::AccountSetup).
   def merge_follow_up(permitted_params)
     return if params[:follow_up].blank?
 
-    follow_up = params.require(:follow_up).permit(steps: [], end_flow: %i[enabled wait_minutes summary_message escalation_message])
-    end_flow = follow_up[:end_flow] || {}
-    permitted_params[:follow_up] = {
-      steps: Array(follow_up[:steps]).compact_blank.map(&:to_i),
-      end_flow: {
-        enabled: end_flow[:enabled] == '1',
-        wait_minutes: end_flow[:wait_minutes].presence&.to_i,
-        summary_message: end_flow[:summary_message].presence,
-        escalation_message: end_flow[:escalation_message].presence
-      }
-    }
+    permitted_params[:follow_up] = SuperAdmin::AccountSetup.follow_up(params.require(:follow_up))
   end
 end
 

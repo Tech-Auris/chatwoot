@@ -12,12 +12,13 @@ class Integrations::Clickup::CreateTaskJob < ApplicationJob
 
   def perform(ticket_id)
     ticket = Ticket.find_by(id: ticket_id)
-    return if ticket.nil? || ticket.sync_synced?
+    return if ticket.nil? || ticket.sync_synced? || !ticket.sendable?
 
     client = Integrations::Clickup::Client.new
     return mark_failed(ticket, 'CLICKUP_API_KEY is not configured') unless client.configured?
 
     apply_clickup_response(ticket, create_clickup_task(client, ticket))
+    upload_attachments(ticket)
   rescue Integrations::Clickup::Client::Unauthorized => e
     # No point retrying — the key needs to be fixed by the admin.
     mark_failed(ticket, e.message)
@@ -36,7 +37,7 @@ class Integrations::Clickup::CreateTaskJob < ApplicationJob
       list_id: Integrations::Clickup::FieldMap::FEEDBACK_LIST_ID,
       name: build_task_name(ticket),
       description: '',
-      custom_fields: build_custom_fields(ticket)
+      custom_fields: build_custom_fields(client, ticket)
     )
   end
 
@@ -53,6 +54,10 @@ class Integrations::Clickup::CreateTaskJob < ApplicationJob
       sync_attempts: ticket.sync_attempts + 1,
       sync_error: nil
     )
+  end
+
+  def upload_attachments(ticket)
+    ticket.attachments.each { |attachment| Integrations::Clickup::AttachFileJob.perform_later(ticket.id, attachment.id) }
   end
 
   def register_failure(ticket, error)
@@ -86,7 +91,7 @@ class Integrations::Clickup::CreateTaskJob < ApplicationJob
     "#{ticket.display_id} - #{excerpt}"
   end
 
-  def build_custom_fields(ticket)
+  def build_custom_fields(client, ticket)
     fields = base_custom_fields(ticket)
 
     if ticket.comportamento_esperado.present?
@@ -100,7 +105,22 @@ class Integrations::Clickup::CreateTaskJob < ApplicationJob
     canal_option = Integrations::Clickup::FieldMap.canal_option_for(ticket.conversation&.inbox)
     fields << { id: Integrations::Clickup::FieldMap::FIELDS[:canal], value: canal_option } if canal_option.present?
 
+    approved_by = approved_by_field(client, ticket)
+    fields << approved_by if approved_by
+
     fields
+  end
+
+  # "Aprovado por" carries who approved the ticket and when, for tickets that went through the
+  # manager approval (or were opened by an approver while it was on).
+  def approved_by_field(client, ticket)
+    return unless ticket.approval_approved? && ticket.approved_by
+
+    field_id = Integrations::Clickup::FieldMap.approved_by_field_id(client)
+    return if field_id.blank?
+
+    decided_at = ticket.approval_decided_at.in_time_zone(ticket.account.local_time_zone).strftime('%d/%m/%Y %H:%M')
+    { id: field_id, value: "#{ticket.approved_by.name} (#{decided_at})" }
   end
 
   # Text of the message the agent picked when opening the feedback, so the

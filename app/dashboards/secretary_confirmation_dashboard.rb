@@ -4,17 +4,17 @@ class SecretaryConfirmationDashboard < Administrate::BaseDashboard
   ATTRIBUTE_TYPES = {
     id: Field::Number,
     account: Field::BelongsTo.with_options(searchable: true, searchable_fields: ['name']),
-    versao_workflow: Field::String,
+    versao_workflow: WorkflowVersionField,
     calendar_id: Field::String,
-    inbox_id: Field::String,
+    inbox_id: AccountInboxField,
     unidade_id: Field::Number,
-    message_96h: Field::Text,
-    message_72h: Field::Text,
-    message_48h: Field::Text,
-    message: Field::Text,
-    message_hj: Field::Text,
-    message_2h: Field::Text,
-    message_30m: Field::Text,
+    message_96h: ReminderTemplateField,
+    message_72h: ReminderTemplateField,
+    message_48h: ReminderTemplateField,
+    message: ReminderTemplateField,
+    message_hj: ReminderTemplateField,
+    message_2h: ReminderTemplateField,
+    message_30m: ReminderTemplateField,
     created_at: Field::DateTime,
     updated_at: Field::DateTime
   }.freeze
@@ -24,8 +24,10 @@ class SecretaryConfirmationDashboard < Administrate::BaseDashboard
   SHOW_PAGE_ATTRIBUTES = %i[id account versao_workflow calendar_id inbox_id unidade_id
                             message_96h message_72h message_48h message message_hj message_2h message_30m created_at updated_at].freeze
 
-  FORM_ATTRIBUTES = %i[account versao_workflow calendar_id inbox_id unidade_id
-                       message_96h message_72h message_48h message message_hj message_2h message_30m].freeze
+  FORM_ATTRIBUTES = {
+    '' => %i[account versao_workflow inbox_id calendar_id unidade_id],
+    'reminders' => %i[message_96h message_72h message_48h message message_hj message_2h message_30m]
+  }.freeze
 
   # Search `account:<id>` to list one account's reminder settings.
   COLLECTION_FILTERS = {

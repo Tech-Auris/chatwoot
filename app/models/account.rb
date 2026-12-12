@@ -6,28 +6,43 @@
 #  ai_status_uses_attribute         :boolean          default(TRUE), not null
 #  auto_resolve_duration            :integer
 #  average_ticket                   :decimal(12, 2)
+#  billing_ai_hold_reasons          :string           default([]), not null, is an Array
+#  billing_hold_status              :integer
+#  billing_invoice_url              :string
+#  billing_overdue_since            :datetime
+#  billing_suspended_at             :datetime
 #  campaigns_live_chat_menu_enabled :boolean          default(FALSE), not null
 #  campaigns_sms_menu_enabled       :boolean          default(FALSE), not null
 #  custom_attributes                :jsonb
 #  domain                           :string(100)
+#  email_contact                    :string
 #  environment                      :integer          default("test"), not null
-#  erp_menu_enabled                 :boolean          default(FALSE), not null
 #  feature_flags                    :bigint           default(0), not null
+#  feature_flags_ext_1              :bigint           default(0), not null
 #  funnel_enabled                   :boolean          default(FALSE), not null
+#  guid                             :string
 #  help_center_menu_enabled         :boolean          default(FALSE), not null
 #  inbox_view_menu_enabled          :boolean          default(FALSE), not null
 #  internal_attributes              :jsonb            not null
 #  limits                           :jsonb
 #  locale                           :integer          default("pt_BR")
+#  management_menu_enabled          :boolean          default(FALSE), not null
 #  mcp_enabled                      :boolean          default(FALSE), not null
 #  mcp_enabled_at                   :datetime
 #  multi_language_ai                :boolean          default(FALSE), not null
 #  name                             :string           not null
+#  name_owner                       :string
+#  phone_contact                    :string
+#  reopen_hands_to_ai               :boolean          default(FALSE), not null
 #  settings                         :jsonb
 #  settings_macros_menu_enabled     :boolean          default(FALSE), not null
 #  status                           :integer          default("active")
+#  status_before_billing            :integer
 #  support_email                    :string(100)
 #  token_billing_enabled            :boolean          default(TRUE), not null
+#  token_payment_method             :integer          default("none"), not null
+#  token_payment_method_id          :string
+#  token_payment_missing_since      :datetime
 #  whatsapp_groups_enabled          :boolean          default(TRUE), not null
 #  virtual_clinic_enabled           :boolean          default(FALSE), not null
 #  created_at                       :datetime         not null
@@ -39,7 +54,9 @@
 #
 # Indexes
 #
+#  index_accounts_on_billing_overdue_since  (billing_overdue_since) WHERE (billing_overdue_since IS NOT NULL)
 #  index_accounts_on_erp_source_id       (erp_source_id)
+#  index_accounts_on_guid                (guid) UNIQUE
 #  index_accounts_on_status              (status)
 #  index_accounts_on_stripe_customer_id  (stripe_customer_id) UNIQUE WHERE (stripe_customer_id IS NOT NULL)
 #
@@ -53,7 +70,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   include Auditable
   auditable account: :id
 
-  # used for single column multi flags
+  # used for multi-flag bitset columns
   include FlagShihTzu
   include Reportable
   include Featurable
@@ -62,6 +79,8 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   include AccountEmailRateLimitable
   include AccountSettingsSchema
   include AccountFollowUp
+  include AccountAiConfig
+  include AccountAgentAssigneeTabs
 
   DEFAULT_QUERY_SETTING = {
     flag_query_mode: :bit_operator,
@@ -69,6 +88,8 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   }.freeze
 
   validates :name, presence: true
+  validates :guid, uniqueness: true, allow_nil: true
+  normalizes :guid, with: ->(guid) { guid.strip.presence }
   # `domain` is the inbound email domain used to construct reply addresses
   # (see `inbound_email_domain`). Do not repurpose it for a website or any
   # non-mail-related domain.
@@ -89,15 +110,28 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # Whether the secretary swaps the prompt's <special_scenarios> block for the
   # list of SecretarySpecialScenario (instructions fetched on demand by the AI).
   store_accessor :settings, :allow_dynamic_special_scenario
+  # When true, agents (role `agent`, no custom role) can no longer delete messages; see MessagePolicy.
+  store_accessor :settings, :disable_agent_message_deletion
+  # When true, a ticket opened by someone without `tickets.approve` waits for an approver before it
+  # goes to Auris (ClickUp); see Tickets::CreateService.
+  store_accessor :settings, :ticket_approval_required
   include AccountCaptainAutoResolve
+  include AccountRevenueTracking
 
   has_many :account_users, dependent: :destroy_async
+  has_many :access_profiles, dependent: :delete_all # the foreign key would block a deferred delete
+  has_many :billing_events, class_name: 'AccountBillingEvent', dependent: :delete_all
+  has_many :token_invoices, dependent: :delete_all
   has_many :agent_bot_inboxes, dependent: :destroy_async
   has_many :agent_bots, dependent: :destroy_async
   has_many :api_channels, dependent: :destroy_async, class_name: '::Channel::Api'
   has_many :articles, dependent: :destroy_async, class_name: '::Article'
   has_many :assignment_policies, dependent: :destroy_async
   has_many :automation_rules, dependent: :destroy_async
+  has_many :flows, dependent: :destroy_async
+  has_many :flow_folders, dependent: :delete_all
+  has_many :flow_variables, dependent: :delete_all
+  has_many :automation_rule_pending_executions, dependent: :delete_all
   has_many :macros, dependent: :destroy_async
   has_many :campaigns, dependent: :destroy_async
   has_many :audiences, dependent: :destroy_async
@@ -122,17 +156,20 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :secretary_confirmation_send_logs, dependent: :delete_all
   has_many :account_prompts, dependent: :delete_all
   has_many :account_integrations, dependent: :delete_all
+  has_many :account_auris_configs, dependent: :delete_all
   has_many :internal_chat_categories, class_name: 'InternalChat::Category', dependent: :destroy_async
   has_many :internal_chat_channels, class_name: 'InternalChat::Channel', dependent: :destroy_async
   has_many :funnel_stage_changes, dependent: :destroy_async
   has_many :pipelines, dependent: :destroy_async
   has_many :pipeline_entries, dependent: :delete_all
+  has_many :patients, dependent: :delete_all
   has_many :appointments, dependent: :destroy_async
   has_many :follow_ups, dependent: :destroy_async
   has_many :labels, dependent: :destroy_async
   has_many :marketing_integrations, dependent: :destroy_async
   has_many :marketing_pixels, dependent: :destroy_async
   has_many :conversion_events, dependent: :destroy_async
+  has_many :tracked_links, dependent: :destroy_async
   has_many :conversion_event_dispatches, dependent: :destroy_async
   has_many :campaign_spends, dependent: :destroy_async
   has_many :line_channels, dependent: :destroy_async, class_name: '::Channel::Line'
@@ -155,6 +192,8 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :simulator_channels, dependent: :destroy_async, class_name: '::Channel::Simulator'
   has_many :webhooks, dependent: :destroy_async
   has_one :account_secretary, dependent: :destroy
+  has_one :account_subscription, dependent: :destroy
+  has_many :upgrade_orders, dependent: :delete_all # the foreign key would block a deferred delete
   has_one :virtual_clinic_layout, dependent: :destroy
   has_many :virtual_clinic_alerts, dependent: :destroy_async
   has_many :virtual_clinic_summaries, dependent: :destroy_async
@@ -166,8 +205,18 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   enum :locale, LANGUAGES_CONFIG.map { |key, val| [val[:iso_639_1_code], key] }.to_h, prefix: true
   # Only `suspended` blocks the account. The others keep the team working and
   # only change what the n8n secretary does (see AccountStatus).
-  enum :status, { active: 0, suspended: 1, payment_pending: 2, ai_disabled: 3, ai_disabled_with_message: 4 }
+  STATUSES = { active: 0, suspended: 1, payment_pending: 2, ai_disabled: 3, ai_disabled_with_message: 4 }.freeze
+  enum :status, STATUSES
   scope :accessible, -> { where.not(status: :suspended) }
+  # Kept by the delinquency ladder (Billing::DelinquencyLadder): the status the
+  # account had when the charge failed, and the one the ladder set last. When
+  # the account is no longer in the latter, the team changed it by hand.
+  enum :status_before_billing, STATUSES, prefix: true
+  enum :billing_hold_status, STATUSES, prefix: true
+  scope :billing_overdue, -> { where.not(billing_overdue_since: nil) }
+  # How the postpaid token invoices are paid: the card saved in Stripe, a
+  # boleto (Asaas) the finance team allowed, or nothing yet.
+  enum :token_payment_method, { none: 0, card: 1, boleto: 2 }, prefix: true
   # `test` is the default for freshly created accounts; migrations backfill
   # existing accounts to `production` so the simulator banner/badge never
   # surfaces on live customer accounts without an explicit Super Admin flip.
@@ -182,11 +231,17 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   scope :with_auto_resolve, -> { where("(settings ->> 'auto_resolve_after')::int IS NOT NULL") }
 
   before_validation :validate_limit_keys
+  # n8n links the clinic in the Dashboard to the account through this guid.
+  before_create { self.guid ||= SecureRandom.uuid }
   after_create_commit :notify_creation
   after_create_commit :setup_internal_chat
+  after_create_commit :create_default_access_profiles
+  after_create_commit :add_ai_user
+  after_update :resume_delayed_automations, if: -> { saved_change_to_feature_delayed_automations? && feature_delayed_automations? }
   after_destroy :remove_account_sequences
   after_update_commit :clear_unread_conversation_counts_cache, if: :saved_change_to_feature_conversation_unread_counts?
   after_update_commit :push_whatsapp_groups_to_baileys, if: :saved_change_to_whatsapp_groups_enabled?
+  after_update_commit :flow_builder_toggled, if: :saved_change_to_feature_flow_builder?
   after_commit :ensure_simulator_inbox!, on: %i[create update], if: :env_test?
 
   def secretary_version_name
@@ -236,6 +291,35 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
     !suspended?
   end
 
+  # In the delinquency ladder: a Stripe charge failed and is not paid yet.
+  def billing_overdue?
+    billing_overdue_since.present?
+  end
+
+  # The AI is held off by billing for any reason (Billing::DelinquencyLadder):
+  # the license ladder or a token reason.
+  def billing_hold?
+    billing_overdue? || billing_ai_hold_reasons.any?
+  end
+
+  # Suspended by the delinquency ladder, and still in the status it set. The
+  # patients' messages are then kept, silently (see Dispatcher), instead of
+  # dropped as in a suspension by the team.
+  def holding_messages?
+    suspended? && billing_suspended_at.present? && status == billing_hold_status
+  end
+
+  # Whether a message arriving from a channel is taken in.
+  def receives_messages?
+    accessible? || holding_messages?
+  end
+
+  # Where the clinic's calendar lives: recurring sends ("toda segunda às 09:00")
+  # are worked out in it.
+  def local_time_zone
+    reporting_timezone.presence || 'America/Sao_Paulo'
+  end
+
   def webhook_data
     {
       id: id,
@@ -260,7 +344,8 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
       ai_status_uses_attribute: ai_status_uses_attribute,
       multi_language_ai: multi_language_ai,
       whatsapp_groups_enabled: whatsapp_groups_enabled,
-      allow_dynamic_special_scenario: allow_dynamic_special_scenario || false
+      allow_dynamic_special_scenario: allow_dynamic_special_scenario || false,
+      reopen_hands_to_ai: reopen_hands_to_ai
     }
   end
 
@@ -355,16 +440,42 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
     InternalChat::DefaultChannelSetupService.new(account: self).perform
   end
 
+  def create_default_access_profiles
+    AccessProfile.ensure_defaults!(self)
+  end
+
+  # The secretary (n8n) acts through the AI user ("IA | Auris"); without it in
+  # the account every AurisChat call answers 401 and the replies never land.
+  def add_ai_user
+    ai_user = User.find_by(id: Conversation.ai_user_id)
+    return Rails.logger.warn("[Account##{id}] AI user not found (SECRETARY_AI_USER_ID), not added") if ai_user.nil?
+
+    account_users.find_or_create_by!(user: ai_user) { |account_user| account_user.role = :administrator }
+  end
+
   def clear_unread_conversation_counts_cache
     ::Conversations::UnreadCounts::Store.clear_account!(id)
   end
 
   # The QR Code connections learn the switch on their next setup; re-send it
   # now so turning groups on or off in Super Admin takes effect right away.
+  # Flows reuse the delayed automations for their "Evento" waits, so the flow builder brings them on,
+  # and the Automations move into Fluxos; turning it off ends every run in progress.
+  def flow_builder_toggled
+    return Flows::DisableAccountJob.perform_later(self) unless feature_flow_builder?
+
+    enable_features!('delayed_automations') unless feature_delayed_automations?
+    Flows::MigrateAutomationsJob.perform_later(self)
+  end
+
   def push_whatsapp_groups_to_baileys
     whatsapp_channels.where(provider: 'baileys').where("provider_connection->>'connection' = ?", 'open').find_each do |channel|
       Channels::Whatsapp::BaileysConnectionCheckJob.perform_later(channel)
     end
+  end
+
+  def resume_delayed_automations
+    AutomationRulePendingExecution.reschedule_paused(self)
   end
 
   trigger.after(:insert).for_each(:row) do

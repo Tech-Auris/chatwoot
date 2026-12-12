@@ -7,6 +7,7 @@ class SecretaryVersionDashboard < Administrate::BaseDashboard
     released_at: Field::DateTime,
     webhook_url: Field::String.with_options(truncate: 2048),
     workflow_id: Field::String,
+    secret: Field::String,
     status: Field::Select.with_options(searchable: false, collection: ->(_field) { SecretaryVersion.statuses.keys }),
     account_secretaries: Field::HasMany,
     created_at: Field::DateTime,
@@ -28,6 +29,7 @@ class SecretaryVersionDashboard < Administrate::BaseDashboard
     released_at
     webhook_url
     workflow_id
+    secret
     created_at
     updated_at
   ].freeze

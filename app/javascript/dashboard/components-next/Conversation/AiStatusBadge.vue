@@ -13,6 +13,8 @@ const props = defineProps({
   // The contact has "IA responde este contato" off: turning the AI on here
   // only lasts until the contact's next message.
   contactAiDisabled: { type: Boolean, default: false },
+  // A flow is driving the conversation and turned the AI off.
+  disabledByFlow: { type: Boolean, default: false },
   // `sm` fits the dense rows (conversation list, funnel); `md` is the
   // conversation header.
   size: {
@@ -26,11 +28,11 @@ const { t } = useI18n();
 const store = useStore();
 const isToggling = ref(false);
 
-const stateLabel = computed(() =>
-  props.aiEnabled
-    ? t('CONVERSATION.AI_STATUS.ON_LABEL')
-    : t('CONVERSATION.AI_STATUS.OFF_LABEL')
-);
+const stateLabel = computed(() => {
+  if (props.aiEnabled) return t('CONVERSATION.AI_STATUS.ON_LABEL');
+  if (props.disabledByFlow) return t('FLOW_CONVERSATION.HEADER.AI_OFF_BY_FLOW');
+  return t('CONVERSATION.AI_STATUS.OFF_LABEL');
+});
 
 const tooltip = computed(() => {
   const parts = [

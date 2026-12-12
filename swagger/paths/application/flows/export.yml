@@ -1,0 +1,21 @@
+tags:
+- Flows
+operationId: export-flow
+summary: Exportar fluxo
+description: JSON do rascunho para importar em outra conta. Valores de cabeçalhos secretos não saem. Só Administrador e Gerente,
+  em contas com o Flow builder ligado.
+security:
+- userApiKey: []
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          type: object
+  '401':
+    description: Token inválido ou papel sem permissão
+  '403':
+    description: Flow builder não está ligado na conta
+  '404':
+    description: Não encontrado

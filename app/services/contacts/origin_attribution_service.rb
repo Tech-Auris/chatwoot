@@ -32,6 +32,7 @@ class Contacts::OriginAttributionService
     'Evento',
     'Facebook',
     'Google',
+    'Google Meu Negócio',
     'Indicação de cliente',
     'Indicação de colega',
     'Influenciador',

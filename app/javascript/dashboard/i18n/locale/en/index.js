@@ -2,8 +2,10 @@ import advancedFilters from './advancedFilters.json';
 import groups from './groups.json';
 import agentBots from './agentBots.json';
 import agentMgmt from './agentMgmt.json';
+import accessProfiles from './accessProfiles.json';
 import attributesMgmt from './attributesMgmt.json';
 import activityLogs from './activityLogs.json';
+import subscription from './subscription.json';
 import auditLogs from './auditLogs.json';
 import automation from './automation.json';
 import bulkActions from './bulkActions.json';
@@ -28,10 +30,15 @@ import inboxMgmt from './inboxMgmt.json';
 import integrationApps from './integrationApps.json';
 import integrations from './integrations.json';
 import funnel from './funnel.json';
+import flows from './flows.json';
+import flowEditor from './flowEditor.json';
+import flowBlocks from './flowBlocks.json';
+import flowConversation from './flowConversation.json';
 import pipelines from './pipelines.json';
 import home from './home.json';
 import internalChat from './internalChat.json';
 import agenda from './agenda.json';
+import patients from './patients.json';
 import virtualClinic from './virtualClinic.json';
 import kanban from './kanban.json';
 import labelsMgmt from './labelsMgmt.json';
@@ -58,6 +65,7 @@ import mfa from './mfa.json';
 import onboarding from './onboarding.json';
 import sessionLimit from './sessionLimit.json';
 import yearInReview from './yearInReview.json';
+import retrospective from './retrospective.json';
 import tickets from './tickets.json';
 
 export default {
@@ -65,8 +73,10 @@ export default {
   ...groups,
   ...agentBots,
   ...agentMgmt,
+  ...accessProfiles,
   ...attributesMgmt,
   ...activityLogs,
+  ...subscription,
   ...auditLogs,
   ...automation,
   ...bulkActions,
@@ -91,10 +101,15 @@ export default {
   ...integrationApps,
   ...integrations,
   ...funnel,
+  ...flows,
+  ...flowEditor,
+  ...flowBlocks,
+  ...flowConversation,
   ...pipelines,
   ...home,
   ...internalChat,
   ...agenda,
+  ...patients,
   ...virtualClinic,
   ...kanban,
   ...labelsMgmt,
@@ -121,5 +136,6 @@ export default {
   ...onboarding,
   ...sessionLimit,
   ...yearInReview,
+  ...retrospective,
   ...tickets,
 };

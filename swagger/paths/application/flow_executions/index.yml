@@ -1,0 +1,62 @@
+tags:
+- Flows
+operationId: list-flow-executions
+summary: Listar execuções de um fluxo
+description: Da mais recente para a mais antiga, 50 por página. Só Administrador e Gerente.
+security:
+- userApiKey: []
+parameters:
+- name: page
+  in: query
+  required: false
+  schema:
+    type: integer
+  description: Página, começando em 1
+- name: status
+  in: query
+  required: false
+  schema:
+    type: string
+    enum:
+    - running
+    - waiting
+    - executing
+    - completed
+    - stopped
+    - failed
+  description: Situação
+- name: started_from
+  in: query
+  required: false
+  schema:
+    type: integer
+  description: Unix timestamp
+- name: started_to
+  in: query
+  required: false
+  schema:
+    type: integer
+  description: Unix timestamp
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            payload:
+              type: array
+              items:
+                $ref: '#/components/schemas/flow_execution_row'
+            meta:
+              type: object
+              properties:
+                page:
+                  type: integer
+                has_more:
+                  type: boolean
+  '401':
+    description: Token inválido ou papel sem permissão
+  '404':
+    description: Não encontrado

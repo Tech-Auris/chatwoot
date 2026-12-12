@@ -10,6 +10,8 @@ import FollowUpBadge from 'dashboard/components-next/Conversation/FollowUpBadge.
 import FunnelStageBadge from 'dashboard/components-next/Conversation/FunnelStageBadge.vue';
 import ContactPipelinesButton from 'dashboard/components-next/Conversation/ContactPipelinesButton.vue';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
+import { isConductingFlow } from 'dashboard/components-next/Conversation/flowExecutionFormatters';
 import MoreActions from './MoreActions.vue';
 import Avatar from 'next/avatar/Avatar.vue';
 import SLACardLabel from './components/SLACardLabel.vue';
@@ -44,9 +46,16 @@ const currentChat = computed(() => store.getters.getSelectedChat);
 // The funnel badge only exists for accounts that use the funnel at all.
 // `getCurrentAccount` is not a getter — reading it yields undefined, which
 // would hide the badge on every account, funnel or not.
-const { currentAccount } = useAccount();
+const { currentAccount, isCloudFeatureEnabled } = useAccount();
 const isFunnelEnabled = computed(
   () => currentAccount.value?.funnel_enabled === true
+);
+
+// The Secretária block is not "in flow": she drives the conversation there.
+const isInFlow = computed(
+  () =>
+    isCloudFeatureEnabled(FEATURE_FLAGS.FLOW_BUILDER) &&
+    isConductingFlow(props.chat?.flow_execution)
 );
 
 const accountId = computed(() => store.getters.getCurrentAccountId);
@@ -220,7 +229,22 @@ const copyConversationId = async () => {
         :conversation-id="chat.id"
         :ai-enabled="chat.ai_enabled !== false"
         :contact-ai-disabled="!!currentContact.ai_disabled"
+        :disabled-by-flow="isInFlow"
       />
+      <span
+        v-if="isInFlow"
+        v-tooltip="chat.flow_execution.flow_name"
+        class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full max-w-48 bg-n-blue-3 text-n-blue-11"
+      >
+        <span class="i-lucide-zap size-3 flex-shrink-0" />
+        <span class="truncate">
+          {{
+            $t('FLOW_CONVERSATION.HEADER.IN_FLOW', {
+              flowName: chat.flow_execution.flow_name,
+            })
+          }}
+        </span>
+      </span>
       <FollowUpBadge
         v-if="chat?.follow_up"
         size="md"

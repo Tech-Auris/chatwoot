@@ -301,6 +301,8 @@
     "TRAIL_BUTTON": "Buy Now",
     "DELETED_USER": "Deleted User",
     "EMAIL_VERIFICATION_PENDING": "It seems that you haven't verified your email address yet. Please check your inbox for the verification email.",
+    "MFA_SETUP_PENDING": "Set up two-factor authentication by {date}. After that you will not be able to sign in.",
+    "MFA_SETUP_ACTION": "Set up now",
     "RESEND_VERIFICATION_MAIL": "Resend verification email",
     "EMAIL_VERIFICATION_SENT": "Verification email has been sent. Please check your inbox.",
     "ACCOUNT_SUSPENDED": {
@@ -376,8 +378,9 @@
     "FUNNEL": "Funnel",
     "HOME_OVERVIEW": "Home",
     "VIRTUAL_CLINIC": "Virtual clinic",
-    "ERP": "ERP",
-    "ERP_AGENDA": "Agenda",
+    "MANAGEMENT": "Medical records",
+    "MANAGEMENT_PATIENTS": "Patients",
+    "MANAGEMENT_AGENDA": "Agenda",
     "INTERNAL_CHAT": "Internal Chat",
     "KANBAN": "Kanban",
     "CAPTAIN": "Captain",
@@ -391,10 +394,12 @@
     "CAPTAIN_SETTINGS": "Settings",
     "HOME": "Home",
     "AGENTS": "Agents",
+    "ACCESS_PROFILES": "Access profiles",
     "AGENT_BOTS": "Bots",
     "APPS": "Apps",
     "AUDIT_LOGS": "Audit Logs",
     "ACTIVITY_LOGS": "Change history",
+    "SUBSCRIPTION": "My subscription",
     "INBOXES": "Inboxes",
     "NOTIFICATIONS": "Notifications",
     "CANNED_RESPONSES": "Canned Responses",
@@ -1033,6 +1038,30 @@
     "UNAVAILABLE": {
       "TITLE": "Simulator is only available in test mode",
       "MESSAGE": "Switch this account back to the test environment to use the simulator."
+    }
+  },
+  "BILLING_OVERDUE": {
+    "PAY_BUTTON": "Settle payment",
+    "BANNER": {
+      "TITLE": "The subscription payment was declined.",
+      "SUSPENSION_IN_DAYS": "The AI is off and access will be suspended in {days} days ({date}). Follow the conversations manually until the payment is settled.",
+      "SUSPENSION_TOMORROW": "The AI is off and access will be suspended tomorrow ({date}). Follow the conversations manually until the payment is settled."
+    },
+    "SUSPENDED": {
+      "TITLE": "Account suspended due to pending payment",
+      "MESSAGE": "The subscription payment was declined and was not settled in time, so access to the platform and the AI are suspended. As soon as the payment is approved, everything comes back automatically."
+    },
+    "TOKENS": {
+      "PENDING": "AI token payment pending ({amount}, due on {dueOn}). Pay by {payUntil} so the AI is not turned off.",
+      "PENDING_SHARE": "AI token payment pending. Tell the person in charge: the AI will be turned off on {aiOffOn}.",
+      "AI_OFF": "The AI is off because the AI token invoice was not paid. Follow the chat manually. It comes back on its own as soon as the payment arrives.",
+      "PAYMENT_MISSING": "Register the payment method for the AI tokens by {date} so the AI stays on.",
+      "PAYMENT_MISSING_AI_OFF": "The AI is off because no payment method for the AI tokens was registered. It comes back as soon as the card is registered.",
+      "PAY": "Pay now",
+      "REGISTER_CARD": "Register card",
+      "SHARE": "Share on WhatsApp",
+      "SHARE_TEXT": "The AI token invoice of {clinic} ({amount}) is pending. Without the payment, the AI will be turned off on {aiOffOn}. Pay here: {url}",
+      "SHARE_TEXT_CARD": "The AI of {clinic} needs a payment method for the AI tokens. Please register the card in Settings → My subscription so the AI is not turned off."
     }
   }
 }

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { ENTRANCE, ITEMS, sheetForUser } from '../engine/layout';
+import { ENTRANCE, ITEMS, defaultLook, sheetForUser } from '../engine/layout';
+import { avatarKey } from '../engine/avatar';
 import {
   COLUMNS,
   ROWS,
@@ -217,6 +218,19 @@ describe('createAvatar', () => {
 describe('sheetForUser', () => {
   it('always gives the same person the same character', () => {
     expect(sheetForUser(7)).toBe(sheetForUser(7));
-    expect(sheetForUser(7)).toMatch(/^8_pessoas\/pessoa_\d{2}\.png$/);
+    expect(sheetForUser(7)).toBe(avatarKey(defaultLook(7)));
+  });
+
+  it('leaves out face covers and very long hair', () => {
+    // 6 → pessoa_07 (mustache, long hair), 15 → pessoa_16 (mask),
+    // 1 → pessoa_02 (beanie, kept).
+    expect(defaultLook(6)).toEqual({
+      body: 'Body_32x32_02',
+      eyes: 'Eyes_32x32_04',
+      outfit: 'Outfit_16_32x32_02',
+      hair: 'Hairstyle_09_32x32_08',
+    });
+    expect(defaultLook(15).accessory).toBeUndefined();
+    expect(defaultLook(1).accessory).toBe('Accessory_11_Beanie_32x32_03');
   });
 });

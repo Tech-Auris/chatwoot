@@ -1,0 +1,180 @@
+{
+  "FLOW_CONVERSATION": {
+    "PANEL_TITLE": "Flow",
+    "CURRENT": {
+      "TITLE": "Current execution",
+      "EMPTY": "No flow running in this conversation.",
+      "VERSION": "v{number}",
+      "TEST_BADGE": "Test",
+      "CURRENT_NODE": "Current block: {name}",
+      "TIMEOUT_REPLY": "No reply by {time}: follows the no-reply path.",
+      "TIMEOUT_TIME": "At {time}, the flow moves on.",
+      "ON_TRANSFER": "If the Secretary transfers: {name}",
+      "ON_TRANSFER_TEAM": "If the Secretary transfers: stays with the team",
+      "TAKEOVER": "Leading the conversation (AI off)",
+      "BACKGROUND": "In the background"
+    },
+    "SITUATION": {
+      "RUNNING": "Running",
+      "WAITING_REPLY": "Waiting for a reply",
+      "WAITING_UNTIL": "Waiting until {time}",
+      "SECRETARY": "With the Auris Secretary"
+    },
+    "ACTIONS": {
+      "STOP": "Stop flow",
+      "OPEN_EDITOR": "Open in editor"
+    },
+    "STOP_DIALOG": {
+      "TITLE": "Stop the flow?",
+      "DESCRIPTION": "The flow ends in this conversation and sends no more messages. The AI stays off, because whoever stops the flow takes over. To hand it back to the Secretary, use the AI button.",
+      "CONFIRM": "Stop flow",
+      "SUCCESS": "Flow stopped",
+      "ERROR": "Could not stop the flow"
+    },
+    "START": {
+      "TITLE": "Start flow",
+      "PLACEHOLDER": "Choose a flow",
+      "BUTTON": "Start",
+      "TESTING_SUFFIX": "(testing)",
+      "SUCCESS": "Flow started",
+      "ERROR": "Could not start the flow"
+    },
+    "START_ERRORS": {
+      "BUSY": "Another flow is running in this conversation.",
+      "GROUP": "Flows don't run in group conversations.",
+      "NOT_PUBLISHED": "This flow has no published version yet."
+    },
+    "TIMELINE": {
+      "TITLE": "Timeline",
+      "TITLE_LAST": "Timeline of the last execution",
+      "EMPTY": "No events recorded."
+    },
+    "PREVIOUS": {
+      "TITLE": "Previous executions"
+    },
+    "ENDED_STATUS": {
+      "COMPLETED": "Completed",
+      "STOPPED": "Stopped",
+      "FAILED": "Failed"
+    },
+    "ENDED_REASONS": {
+      "HANDED_TO_TEAM": "Handed to the team",
+      "CLOSED": "Completed",
+      "HUMAN_REPLIED": "An agent replied",
+      "AI_ENABLED_ELSEWHERE": "The AI was turned on outside the flow",
+      "SECRETARY_TRANSFERRED": "The Secretary transferred; conversation with the team",
+      "SECRETARY_UNAVAILABLE": "Secretary unavailable",
+      "RESOLVED": "Completed and conversation resolved",
+      "NO_REPLY": "No reply from the contact",
+      "EXPIRED": "Deadline expired",
+      "STOPPED_MANUALLY": "Stopped manually",
+      "FLOW_STOPPED": "The flow's executions were stopped",
+      "FLAG_DISABLED": "Flows turned off for the account",
+      "ERROR": "Execution error",
+      "LOOP_LIMIT": "Repetition limit reached",
+      "BUSY": "Another flow was leading the conversation",
+      "ENDED_WITH_ERROR": "Ended with an error"
+    },
+    "EVENTS": {
+      "STARTED": "Flow {flowName} started ({origin})",
+      "START_IGNORED": "Flow {flowName} not started: {reason}",
+      "AI_DISABLED": "AI turned off in this conversation",
+      "SECRETARY_DIRECT": "Straight to the Auris Secretary (AI kept on)",
+      "NODE_ENTERED": "Entered the block {nodeName}",
+      "MESSAGE_SENT": "Message sent ({nodeName}): {content}",
+      "REPLY_RECEIVED": "Reply received: {content}",
+      "OPTION_MATCHED": "Option recognized in {nodeName}: {optionTitle}",
+      "INVALID_REPLY": "Invalid reply in {nodeName} (attempt {attempt})",
+      "ATTRIBUTE_SAVED": "Attribute saved: {key} = {value}",
+      "BRANCH_TAKEN": "{nodeName}: path {branchName}",
+      "CRM_ACTION": "Action: {actionName}",
+      "CRM_ACTION_FAILED": "Action failed: {actionName} ({error})",
+      "HTTP_REQUEST": "HTTP call {method} {url}: {status} in {duration} ms",
+      "HTTP_REQUEST_FAILED": "HTTP call {method} {url} failed: {error}",
+      "REMINDER_SENT": "No-reply reminder sent",
+      "SECRETARY_ENTERED": "Handed to the Auris Secretary (AI on)",
+      "SECRETARY_UNAVAILABLE": "Secretary unavailable: {reason}",
+      "SECRETARY_TRANSFERRED": "The Secretary transferred (AI turned off by {by}). Next block: {nextNodeName}",
+      "SECRETARY_TRANSFERRED_TO_TEAM": "The Secretary transferred (AI turned off by {by}): flow ended, conversation with the team",
+      "WAITING": "Waiting for {waitingFor}",
+      "FINISHED": "Flow ended: {reason}",
+      "INBOX_SWITCHED": "Moved to the {inboxName} inbox",
+      "END_ERROR": "Error: {message}",
+      "SUBFLOW_STARTED": "Called the {flowName} flow",
+      "SUBFLOW_FINISHED": "The {flowName} flow ended: {status}",
+      "SUBFLOW_FAILED": "Could not call the flow: {reason}",
+      "AUDIENCE_LOADED": "Audience loaded: {total} contacts",
+      "HTTP_REQUEST_BATCH": "HTTP call {method} {url} (batch {batch} of {batches}): {status} in {duration} ms",
+      "HTTP_REQUEST_BATCH_FAILED": "HTTP call {method} {url} (batch {batch} of {batches}) failed: {status}{error}"
+    },
+    "STARTED_BY": {
+      "TRIGGER": "trigger",
+      "AUTOMATION": "automation",
+      "MANUAL": "started manually",
+      "TEST": "test",
+      "SUBFLOW": "another flow"
+    },
+    "TRIGGER_TYPES": {
+      "CONVERSATION_STARTED": "new conversation",
+      "KEYWORD": "keyword",
+      "MANUAL": "manual",
+      "EVENT": "event",
+      "PIPELINE_STAGE": "pipeline",
+      "SCHEDULED": "schedule",
+      "WEBHOOK": "webhook"
+    },
+    "START_IGNORED_REASONS": {
+      "BUSY": "another flow is running"
+    },
+    "SECRETARY_UNAVAILABLE_REASONS": {
+      "AI_OFF_BEFORE": "the AI was off before the flow",
+      "NO_SECRETARY": "the inbox has no Secretary",
+      "CONTACT": "the contact has the AI turned off",
+      "INBOX": "the inbox is paused",
+      "SCHEDULE": "outside the AI's working hours"
+    },
+    "TRANSFERRED_BY": {
+      "N8N": "the Secretary",
+      "AGENT": "an agent",
+      "AUTOMATION": "an automation",
+      "SYSTEM": "the system"
+    },
+    "WAITING_FOR": {
+      "REPLY": "the contact's reply",
+      "TIME": "{time}",
+      "SECRETARY": "the Auris Secretary",
+      "SUBFLOW": "the other flow to end"
+    },
+    "CRM_ACTIONS": {
+      "ADD_LABEL": "add label",
+      "REMOVE_LABEL": "remove label",
+      "SET_CUSTOM_ATTRIBUTE": "set attribute",
+      "REMOVE_CUSTOM_ATTRIBUTE": "remove attribute",
+      "MOVE_TO_FUNNEL_STAGE": "move funnel stage",
+      "MOVE_TO_PIPELINE_STAGE": "move pipeline stage",
+      "CHANGE_PRIORITY": "change priority",
+      "ASSIGN_ORIGEM": "set origin",
+      "ADD_PRIVATE_NOTE": "add private note",
+      "TRIGGER_CONVERSION_EVENT": "send conversion event"
+    },
+    "HEADER": {
+      "IN_FLOW": "In flow: {flowName}",
+      "AI_OFF_BY_FLOW": "AI turned off by the flow"
+    },
+    "MESSAGE": {
+      "LABEL": "Flow",
+      "TOOLTIP": "{flowName} · {nodeName}"
+    },
+    "REPLY_BOX": {
+      "WARNING": "If you reply, the flow stops in this conversation"
+    },
+    "SUBFLOW_FAILED_REASONS": {
+      "NOT_FOUND": "flow not found, or it is this one",
+      "TOO_DEEP": "too many flows called inside each other (3 at most)",
+      "NOT_PUBLISHED": "the flow is not published",
+      "BUSY": "another flow is leading the conversation",
+      "FLAG_DISABLED": "flows are off in the account",
+      "DELETED": "the flow was deleted"
+    }
+  }
+}

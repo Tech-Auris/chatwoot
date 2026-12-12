@@ -4,6 +4,7 @@
 #
 #  id                :bigint           not null, primary key
 #  online_user_ids   :bigint           default([]), not null, is an Array
+#  eligible_user_ids :bigint           is an Array
 #  reason            :integer          default(0), not null
 #  created_at        :datetime         not null
 #  account_id        :bigint           not null
@@ -66,6 +67,7 @@ class AiAssignmentAttempt < ApplicationRecord
     return if conversation.nil? || conversation.team_id.blank?
     return unless ia_driven_user?(triggered_by)
 
+    statuses = OnlineStatusTracker.get_available_users(conversation.account_id)
     create!(
       reason: reason,
       conversation: conversation,
@@ -73,7 +75,8 @@ class AiAssignmentAttempt < ApplicationRecord
       team: conversation.team,
       agent_assigned_id: conversation.assignee_id,
       triggered_by: triggered_by,
-      online_user_ids: online_team_member_ids_for(conversation)
+      online_user_ids: online_team_member_ids_for(conversation, statuses),
+      eligible_user_ids: eligible_user_ids_for(conversation, statuses)
     )
   rescue StandardError => e
     Rails.logger.warn("[AiAssignmentAttempt] failed to record for conversation=#{conversation&.id}: #{e.class}: #{e.message}")
@@ -81,26 +84,36 @@ class AiAssignmentAttempt < ApplicationRecord
   end
 
   # "Active in the team" means anyone with a live heartbeat in Chatwoot
-  # (`online` or `busy`) AND a member of the target team. `busy` is
-  # included for the same reason the prior snapshot job did: those agents
-  # are logged in and the auto-assigner could still have routed to them.
+  # (`online` or `busy`) AND a member of the target team: who the clinic sees
+  # as around. Whether they could actually get the conversation is
+  # `eligible_user_ids`.
   ACTIVE_STATUSES = %w[online busy].freeze
 
-  def self.online_team_member_ids_for(conversation)
+  def self.online_team_member_ids_for(conversation, statuses)
     team_member_ids = conversation.team.members.ids
-    available = OnlineStatusTracker.get_available_users(conversation.account_id)
-                                   .select { |_, status| ACTIVE_STATUSES.include?(status) }
-                                   .keys.map(&:to_i)
+    available = statuses.select { |_, status| ACTIVE_STATUSES.include?(status) }.keys.map(&:to_i)
     available & team_member_ids
   end
 
-  # Categorises the attempt for the "IA → Humano" report. Mirrors the
-  # status tags the old activity-message-based report emitted, but is
-  # now derivable from a single row instead of regex + snapshot join.
+  # Who the auto-assigner could pick, by its own rule
+  # (AssignmentHandler#find_assignee_from_team): team member AND agent of the
+  # inbox with capacity left, `online` only unless the team also assigns to
+  # offline members.
+  def self.eligible_user_ids_for(conversation, statuses)
+    team = conversation.team
+    pool = conversation.inbox.member_ids_with_assignment_capacity & team.members.ids
+    return pool if team.auto_assign_include_offline?
+
+    pool & statuses.select { |_, status| status == 'online' }.keys.map(&:to_i)
+  end
+
+  # Categorises the attempt for the "IA → Humano" report. `eligible_user_ids`
+  # is nil on attempts recorded before it existed: those keep the old rule.
   def status_tag
     return 'assigned_via_team'   if agent_assigned_id.present? && online_user_ids.include?(agent_assigned_id)
     return 'assigned_via_team_offline' if agent_assigned_id.present?
     return 'failed_no_online'    if online_user_ids.empty?
+    return 'failed_not_eligible' if eligible_user_ids == []
 
     'failed_with_online'
   end

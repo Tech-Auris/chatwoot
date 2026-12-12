@@ -277,6 +277,18 @@ RSpec.describe ScheduledMessage, type: :model do
 
       expect(described_class.due_for_sending.pluck(:id)).to contain_exactly(due_same_minute.id, overdue.id)
     end
+
+    it 'includes post-sale messages (marketing from an automation) of a resolved conversation, and only those' do
+      conversation.update!(status: :resolved)
+      post_sale = create_scheduled_message(author: automation_rule, marketing: true, scheduled_at: 1.minute.from_now)
+      create_scheduled_message(author: automation_rule, scheduled_at: 1.minute.from_now)
+      create_scheduled_message(marketing: true, scheduled_at: 1.minute.from_now)
+
+      travel_to(5.minutes.from_now) do
+        expect(described_class.due_for_sending.pluck(:id)).to contain_exactly(post_sale.id)
+        expect(post_sale.reload.due_for_sending?).to be(true)
+      end
+    end
   end
 
   describe '#process_message_variables' do

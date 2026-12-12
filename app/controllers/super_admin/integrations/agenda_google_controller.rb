@@ -1,5 +1,5 @@
 # Super Admin → Settings → Google: connects the Google account the clinics
-# share their calendars with, for the ERP → Agenda screen (Agenda::GoogleConnection).
+# share their calendars with, for the Gestão → Agenda screen (Agenda::GoogleConnection).
 class SuperAdmin::Integrations::AgendaGoogleController < SuperAdmin::ApplicationController
   STATE = :agenda_google_state
 

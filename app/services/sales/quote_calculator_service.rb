@@ -8,13 +8,19 @@
 #
 # Order matters:
 #   1. Waivers (isenções) run first — cuts on specific items: the product-scoped
-#      discounts from Commercial → Descontos, and a coupon scoped to a Stripe
-#      product like "Isenção da Implantação — 100%".
-#   2. Order-wide discounts (reunião, indicação…) run on what is left and add
+#      discounts from Commercial → Descontos (percent or fixed amount), and a
+#      coupon scoped to a Stripe product like "Isenção da Implantação — 100%".
+#      Together they never take a line below zero. Only the part that lands
+#      on one-off lines counts in `waivers_amount`, which the CRM subtracts
+#      from the implementation value; a cut on a recurring line is absorbed by
+#      the subscription.
+#   2. Order-wide percentages (reunião, indicação…) run on what is left and add
 #      up — 10% + 5% is 15% of the same base, not one on top of the other — so
 #      the seller does not double-discount a line a waiver already zeroed.
-#   3. Untargeted percentage coupons run alongside them on the same base.
-#   4. PIX runs at the payment step on the sum still on the table.
+#   3. Order-wide fixed amounts come off after them, like an R$ coupon.
+#   4. Untargeted percentage coupons run alongside the percentages on the same
+#      base.
+#   5. PIX runs at the payment step on the sum still on the table.
 class Sales::QuoteCalculatorService
   Result = Struct.new(:subtotal, :discount, :total, :summary, :meeting_discount_amount, :waivers_amount, :applied_discounts,
                       keyword_init: true)
@@ -42,7 +48,7 @@ class Sales::QuoteCalculatorService
       total: subtotal - discount,
       summary: parts.pluck(:label).join(' + ').presence,
       meeting_discount_amount: expiring_amount(applied),
-      waivers_amount: parts.select { |part| part[:key] == :waiver }.sum { |part| part[:amount] },
+      waivers_amount: parts.sum { |part| part[:waiver].to_i },
       applied_discounts: applied
     )
   end
@@ -57,6 +63,10 @@ class Sales::QuoteCalculatorService
 
   def line_total(item)
     item[:unit_amount].to_i * (item[:quantity].presence || 1).to_i
+  end
+
+  def lines_total(lines)
+    lines.sum { |item| line_total(item) }
   end
 
   def discount_parts(subtotal)
@@ -78,23 +88,58 @@ class Sales::QuoteCalculatorService
   end
 
   # A discount tied to products only touches the lines sold from them; one
-  # whose products are not in the cart does not apply at all.
+  # whose products are not in the cart does not apply at all. A fixed amount
+  # is one cut over all those lines, not one per line. Each discount stops at
+  # what the earlier ones left on its lines, so stacking a percent and a fixed
+  # amount on the same product never takes it below zero. `waiver` is the
+  # share that fell on one-off lines.
   def product_discount_parts
+    left = items.map { |item| line_total(item) }
+
     discounts.select { |discount| discount[:stripe_product_ids].present? }.filter_map do |discount|
-      scoped = items.select { |item| discount[:stripe_product_ids].include?(item[:stripe_product_id].to_s) }
-                    .sum { |item| line_total(item) }
+      indexes = items.each_index.select { |index| discount[:stripe_product_ids].include?(items[index][:stripe_product_id].to_s) }
+      scoped = lines_total(indexes.map { |index| items[index] })
       next if scoped.zero?
 
-      { key: :waiver, amount: percent_of(scoped, discount[:percent]), label: discount[:label], discount: discount }
+      product_discount_part(discount, indexes, scoped, left)
     end
   end
 
+  def product_discount_part(discount, indexes, scoped, left)
+    available = indexes.sum { |index| left[index] }
+    one_off = indexes.reject { |index| items[index][:recurring] }.sum { |index| left[index] }
+    amount = [discount_amount(discount, scoped), available].min
+    waiver = available.zero? ? 0 : (amount * one_off / available.to_f).round
+    indexes.each { |index| left[index] -= amount * left[index] / available.to_f } unless available.zero?
+
+    { amount: amount, waiver: waiver, label: discount[:label], discount: discount }
+  end
+
+  # Percentages first, all on the same base; fixed amounts after them, each
+  # capped at what is still on the table.
   def order_discount_parts(base)
     return [] if base.zero?
 
-    discounts.select { |discount| discount[:stripe_product_ids].blank? }.map do |discount|
-      { amount: percent_of(base, discount[:percent]), label: discount[:label], discount: discount }
+    fixed, percents = discounts.select { |discount| discount[:stripe_product_ids].blank? }.partition { |discount| fixed?(discount) }
+    percent_parts = percents.map { |discount| { amount: percent_of(base, discount[:percent]), label: discount[:label], discount: discount } }
+    percent_parts + fixed_order_parts(fixed, base - percent_parts.sum { |part| part[:amount] })
+  end
+
+  def fixed_order_parts(fixed, left)
+    fixed.map do |discount|
+      amount = discount_amount(discount, [left, 0].max)
+      left -= amount
+      { amount: amount, label: discount[:label], discount: discount }
     end
+  end
+
+  # Proposals saved before fixed amounts existed carry no `kind`: a percent.
+  def fixed?(discount)
+    discount[:kind] == 'fixed'
+  end
+
+  def discount_amount(discount, base)
+    fixed?(discount) ? [discount[:amount_cents].to_i, base].min : percent_of(base, discount[:percent])
   end
 
   # Stripe coupons scoped to a specific product are the way the operator
@@ -123,12 +168,12 @@ class Sales::QuoteCalculatorService
 
   def scoped_coupon_part(scoped_subtotal)
     if coupon[:percent_off].to_f.positive?
-      amount = percent_of(scoped_subtotal, coupon[:percent_off])
-      { key: :waiver, amount: [amount, scoped_subtotal].min,
+      amount = [percent_of(scoped_subtotal, coupon[:percent_off]), scoped_subtotal].min
+      { amount: amount, waiver: amount,
         label: "cupom #{coupon_name} (#{format_percent(coupon[:percent_off])}%)" }
     elsif coupon[:amount_off].to_i.positive?
-      { key: :waiver, amount: [coupon[:amount_off].to_i, scoped_subtotal].min,
-        label: "cupom #{coupon_name}" }
+      amount = [coupon[:amount_off].to_i, scoped_subtotal].min
+      { amount: amount, waiver: amount, label: "cupom #{coupon_name}" }
     end
   end
 

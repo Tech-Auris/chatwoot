@@ -1,0 +1,43 @@
+tags:
+- Flows
+operationId: start-conversation-flow
+summary: Iniciar fluxo numa conversa
+description: Inicia a versão publicada de um fluxo ativo. Qualquer usuário que enxerga a conversa, em contas com o Flow builder
+  ligado.
+security:
+- userApiKey: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          flow_id:
+            type: integer
+        required:
+        - flow_id
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/flow_execution'
+  '401':
+    description: Token inválido ou papel sem permissão
+  '403':
+    description: Flow builder não está ligado na conta
+  '404':
+    description: Não encontrado
+  '422':
+    description: Não foi possível iniciar (`reason`)
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            error:
+              type: string
+            reason:
+              type: string

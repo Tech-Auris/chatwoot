@@ -43,6 +43,16 @@ RSpec.describe VirtualClinic::SummaryJob do
     )
   end
 
+  it "keeps Luciano's summary while the clinic has him off, without sending it" do
+    summary = create(:virtual_clinic_summary, account: account, user: admin, persona: :marketing, monthly: true, hour: 8)
+    VirtualClinicLayout.new(account: account, layout: { 'team' => { 'marketing' => { 'enabled' => false } } }).save!(validate: false)
+
+    travel_to(monday_first) { described_class.perform_now }
+
+    expect(account.virtual_clinic_alerts.where(persona: :marketing)).to be_empty
+    expect(summary.reload.monthly).to be(true)
+  end
+
   it 'sends nothing at another hour, twice in the same hour, or to agents' do
     create(:virtual_clinic_summary, account: account, user: admin, hour: 9)
     create(:virtual_clinic_summary, account: account, user: agent, hour: 8)

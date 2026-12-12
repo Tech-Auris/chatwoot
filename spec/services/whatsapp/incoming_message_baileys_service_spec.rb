@@ -179,6 +179,46 @@ describe Whatsapp::IncomingMessageBaileysService do
         expect(inbox.channel.provider_connection['qr_data_url']).to be_nil
       end
 
+      context 'with a pairing code' do
+        it 'stores the code and drops the QR it replaces' do
+          inbox.channel.update_provider_connection!(connection: 'connecting', qr_data_url: 'data:image/jpeg;base64,')
+          params = base_params.merge(data: { connection: 'connecting', pairingCode: 'ABCD1234' })
+
+          described_class.new(inbox: inbox, params: params).perform
+
+          expect(inbox.channel.provider_connection['pairing_code']).to eq('ABCD1234')
+          expect(inbox.channel.provider_connection['qr_data_url']).to be_nil
+        end
+
+        it 'keeps the code while still connecting' do
+          inbox.channel.update_provider_connection!(connection: 'connecting', pairing_code: 'ABCD1234')
+          params = base_params.merge(data: { connection: 'connecting' })
+
+          described_class.new(inbox: inbox, params: params).perform
+
+          expect(inbox.channel.provider_connection['pairing_code']).to eq('ABCD1234')
+        end
+
+        it 'drops the code when a QR replaces it' do
+          inbox.channel.update_provider_connection!(connection: 'connecting', pairing_code: 'ABCD1234')
+          params = base_params.merge(data: { connection: 'connecting', qrDataUrl: 'data:image/jpeg;base64,' })
+
+          described_class.new(inbox: inbox, params: params).perform
+
+          expect(inbox.channel.provider_connection['pairing_code']).to be_nil
+          expect(inbox.channel.provider_connection['qr_data_url']).to eq('data:image/jpeg;base64,')
+        end
+
+        it 'clears the code once the connection opens' do
+          inbox.channel.update_provider_connection!(connection: 'connecting', pairing_code: 'ABCD1234')
+          params = base_params.merge(data: { connection: 'open' })
+
+          described_class.new(inbox: inbox, params: params).perform
+
+          expect(inbox.channel.provider_connection['pairing_code']).to be_nil
+        end
+      end
+
       it "removes error value if it's not present in the data" do
         inbox.channel.update_provider_connection!(error: 'wrong_phone_number')
         params = base_params.merge(
@@ -213,6 +253,39 @@ describe Whatsapp::IncomingMessageBaileysService do
         described_class.new(inbox: inbox, params: next_cycle).perform
 
         expect(inbox.channel.reload.provider_connection['quarantine']).to be_nil
+      end
+
+      it 'persists a reported send stall and clears it only when the connection reopens' do
+        params = base_params.merge(
+          {
+            data: {
+              error: 'send_stall_detected',
+              sendStall: { consecutiveTimeouts: 3, stalledForMs: 120_000, action: 'suppressed', until: '2026-08-21T12:00:00.000Z' }
+            }
+          }
+        )
+        stall_error = I18n.t('errors.inboxes.channel.provider_connection.send_stall_detected')
+
+        described_class.new(inbox: inbox, params: params).perform
+
+        expect(inbox.channel.provider_connection).to include(
+          'error' => stall_error,
+          'send_stall' => {
+            'consecutive_timeouts' => 3, 'stalled_for_ms' => 120_000, 'action' => 'suppressed', 'until' => '2026-08-21T12:00:00.000Z'
+          }
+        )
+
+        # Reported once per episode: an unrelated update must not clear the warning.
+        described_class.new(inbox: inbox, params: base_params.merge({ data: { reachoutTimeLock: { isActive: false } } })).perform
+
+        expect(inbox.channel.reload.provider_connection['send_stall']).to include('consecutive_timeouts' => 3)
+        expect(inbox.channel.provider_connection['error']).to eq(stall_error)
+
+        # `open` is a new socket: the one event that means recovery.
+        described_class.new(inbox: inbox, params: base_params.merge({ data: { connection: 'open' } })).perform
+
+        expect(inbox.channel.reload.provider_connection['send_stall']).to be_nil
+        expect(inbox.channel.provider_connection['error']).to be_nil
       end
 
       context 'with reach-out time-lock (error 463 / account restriction)' do
@@ -397,6 +470,43 @@ describe Whatsapp::IncomingMessageBaileysService do
 
         expect(message).to be_present
         expect(message.content_attributes[:external_created_at]).to eq(timestamp)
+      end
+
+      # A blocked contact opens no conversation and reaches neither the AI secretary nor
+      # webhooks/automations (all fed by message_created), while the echo of a reply typed
+      # on the clinic's phone is kept so the agent's own answer does not go missing.
+      context 'when the contact is blocked' do
+        let!(:contact) { create(:contact, account: inbox.account, name: 'John Doe', phone_number: '+5511912345678', blocked: true) }
+
+        before do
+          stub_request(:post, %r{/on-whatsapp}).to_return(status: 200, body: { data: [] }.to_json, headers: { 'Content-Type' => 'application/json' })
+          create(:contact_inbox, inbox: inbox, contact: contact, source_id: '12345678')
+          allow(Rails.configuration.dispatcher).to receive(:dispatch).and_call_original
+        end
+
+        it 'files neither the message nor a conversation and dispatches no message_created' do
+          expect { described_class.new(inbox: inbox, params: params).perform }
+            .not_to change(Message, :count)
+
+          expect(inbox.conversations).to be_empty
+          expect(Rails.configuration.dispatcher).not_to have_received(:dispatch).with(Events::Types::MESSAGE_CREATED, any_args)
+        end
+
+        it 'still files the echo of a reply typed on the phone' do
+          raw_message[:key][:fromMe] = true
+
+          described_class.new(inbox: inbox, params: params).perform
+
+          expect(inbox.messages.find_by(source_id: 'msg_123')).to be_outgoing
+        end
+
+        it 'files the message again once the contact is unblocked' do
+          contact.update!(blocked: false)
+
+          described_class.new(inbox: inbox, params: params).perform
+
+          expect(inbox.messages.find_by(source_id: 'msg_123')).to be_incoming
+        end
       end
 
       context 'when updating contact avatar' do
@@ -1451,6 +1561,29 @@ describe Whatsapp::IncomingMessageBaileysService do
           expect(message.reload.content).to eq('New message content')
           expect(message.is_edited).to be(true)
           expect(message.previous_content).to eq(original_content)
+        end
+
+        it 'runs the "Message Edited" rules on the new text and not the "Message Created" ones' do
+          conditions = [{ 'attribute_key' => 'content', 'filter_operator' => 'contains', 'values' => ['orçamento'], 'query_operator' => nil }]
+          create(:automation_rule, account: message.account, event_name: 'message_edited', conditions: conditions,
+                                   actions: [{ 'action_name' => 'add_label', 'action_params' => ['orcamento'] }])
+          create(:automation_rule, account: message.account, event_name: 'message_created', conditions: conditions,
+                                   actions: [{ 'action_name' => 'add_label', 'action_params' => ['criada'] }])
+          update_payload[:update] = { message: { editedMessage: { message: { conversation: 'quero orçamento' } } } }
+
+          perform_enqueued_jobs(only: EventDispatcherJob) { described_class.new(inbox: inbox, params: params).perform }
+
+          expect(conversation.reload.label_list).to eq(['orcamento'])
+        end
+
+        it 'does not announce a redelivered edit with the same text' do
+          update_payload[:update] = { message: { editedMessage: { message: { conversation: 'quero orçamento' } } } }
+          described_class.new(inbox: inbox, params: params).perform
+          allow(Rails.configuration.dispatcher).to receive(:dispatch)
+
+          described_class.new(inbox: inbox, params: params).perform
+
+          expect(Rails.configuration.dispatcher).not_to have_received(:dispatch).with(Events::Types::MESSAGE_EDITED, anything, anything)
         end
       end
     end

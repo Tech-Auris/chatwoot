@@ -5,20 +5,28 @@ class Api::V2::Accounts::LiveReportsController < Api::V1::Accounts::BaseControll
   before_action :check_authorization
 
   def conversation_metrics
-    render json: {
-      open: @conversations.open.count,
-      unattended: @conversations.open.unattended.count,
-      unassigned: @conversations.open.unassigned.count,
-      pending: @conversations.pending.count
-    }
+    render json: (cached('live_reports/conversation_metrics') do
+      {
+        open: @conversations.open.count,
+        unattended: @conversations.open.unattended.count,
+        unassigned: @conversations.open.unassigned.count,
+        pending: @conversations.pending.count
+      }
+    end)
   end
 
   def grouped_conversation_metrics
+    render json: cached('live_reports/grouped_conversation_metrics') { group_metrics }
+  end
+
+  private
+
+  def group_metrics
     count_by_group = @conversations.open.group(@group_scope).count
     unattended_by_group = @conversations.open.unattended.group(@group_scope).count
     unassigned_by_group = @conversations.open.unassigned.group(@group_scope).count
 
-    group_metrics = count_by_group.map do |group_id, count|
+    count_by_group.map do |group_id, count|
       metric = {
         open: count,
         unattended: unattended_by_group[group_id] || 0,
@@ -27,11 +35,15 @@ class Api::V2::Accounts::LiveReportsController < Api::V1::Accounts::BaseControll
       metric[@group_scope] = group_id
       metric
     end
-
-    render json: group_metrics
   end
 
-  private
+  def cached(endpoint, &)
+    ReportsCache.fetch(
+      kind: :live, endpoint: endpoint, account_id: Current.account.id,
+      scope: ReportsCache.report_scope(Current.account_user),
+      params: { team_id: team&.id, group_by: @group_scope }, &
+    )
+  end
 
   def check_authorization
     authorize :report, :view?

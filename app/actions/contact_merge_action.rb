@@ -13,6 +13,7 @@ class ContactMergeAction
       merge_messages
       merge_contact_inboxes
       merge_contact_notes
+      merge_patients
       merge_and_remove_mergee_contact
       @base_contact.record_activity('merge', { 'merged_contact' => ["#{@mergee_contact.name} (##{@mergee_contact.id})", nil] })
     end
@@ -41,6 +42,14 @@ class ContactMergeAction
     Note.where(contact_id: @mergee_contact.id, account_id: @mergee_contact.account_id).find_each do |note|
       note.update!(contact_id: @base_contact.id)
     end
+  end
+
+  # The mergee's patient moves to the base contact when it has none; otherwise it stays, unlinked
+  # (a contact holds one patient, and deleting the mergee only unlinks it).
+  def merge_patients
+    return if Patient.exists?(contact_id: @base_contact.id)
+
+    Patient.find_by(contact_id: @mergee_contact.id)&.update!(contact_id: @base_contact.id)
   end
 
   def merge_messages

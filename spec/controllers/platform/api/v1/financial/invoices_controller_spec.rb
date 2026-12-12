@@ -24,11 +24,13 @@ RSpec.describe 'Platform Financial Invoices API', type: :request do
     allow(client).to receive(:list_prices).and_return(
       Struct.new(:data).new([stripe_price('price_text', 6), stripe_price('price_media', 10), stripe_price('price_audio', 49)])
     )
+    allow(client).to receive(:list_invoices).and_return(Struct.new(:data).new([]))
+    allow(client).to receive(:saved_card).and_return(nil)
   end
 
   describe 'POST /platform/api/v1/financial/invoices/preview' do
     it 'rejects a request without a platform token' do
-      post '/platform/api/v1/financial/invoices/preview', params: { usage: usage, prices: prices }, as: :json
+      post '/platform/api/v1/financial/invoices/preview', params: { usage: usage, prices: prices, period: '2026-07' }, as: :json
 
       expect(response).to have_http_status(:unauthorized)
     end
@@ -39,7 +41,7 @@ RSpec.describe 'Platform Financial Invoices API', type: :request do
       expect(client).not_to receive(:create_invoice)
 
       post '/platform/api/v1/financial/invoices/preview',
-           params: { usage: usage, prices: prices },
+           params: { usage: usage, prices: prices, period: '2026-07' },
            headers: { api_access_token: platform_app.access_token.token }, as: :json
 
       expect(response).to have_http_status(:success)
@@ -72,7 +74,7 @@ RSpec.describe 'Platform Financial Invoices API', type: :request do
       allow(client).to receive(:create_invoice).and_return(invoice)
 
       post '/platform/api/v1/financial/invoices',
-           params: { usage: usage },
+           params: { usage: usage, period: '2026-07' },
            headers: { api_access_token: platform_app.access_token.token }, as: :json
 
       expect(response).to have_http_status(:created)
@@ -85,7 +87,7 @@ RSpec.describe 'Platform Financial Invoices API', type: :request do
       allow(client).to receive(:create_invoice).and_return(invoice)
 
       post '/platform/api/v1/financial/invoices',
-           params: { usage: usage, prices: prices },
+           params: { usage: usage, prices: prices, period: '2026-07' },
            headers: { api_access_token: platform_app.access_token.token }, as: :json
 
       expect(response.parsed_body['prices_used']['text']).to include('price_id' => 'price_text', 'unit_amount' => 6)
@@ -94,7 +96,7 @@ RSpec.describe 'Platform Financial Invoices API', type: :request do
 
     it 'refuses the run when no price was sent and none was ever chosen' do
       post '/platform/api/v1/financial/invoices',
-           params: { usage: usage },
+           params: { usage: usage, period: '2026-07' },
            headers: { api_access_token: platform_app.access_token.token }, as: :json
 
       expect(response).to have_http_status(:unprocessable_entity)
@@ -105,18 +107,27 @@ RSpec.describe 'Platform Financial Invoices API', type: :request do
       unlinked = create(:account, name: 'Sem Vínculo')
 
       post '/platform/api/v1/financial/invoices',
-           params: { usage: [{ account_id: unlinked.id, text: 10, media: 0, audio: 0 }], prices: prices },
+           params: { usage: [{ account_id: unlinked.id, text: 10, media: 0, audio: 0 }], prices: prices, period: '2026-07' },
            headers: { api_access_token: platform_app.access_token.token }, as: :json
 
       expect(response).to have_http_status(:created)
       expect(response.parsed_body['results'].first).to include('status' => 'skipped')
       expect(response.parsed_body['issued_count']).to eq(0)
     end
+
+    it 'refuses a run without a period, since nothing else stops a month from being billed twice' do
+      post '/platform/api/v1/financial/invoices',
+           params: { usage: usage, prices: prices },
+           headers: { api_access_token: platform_app.access_token.token }, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to include('Informe o período')
+    end
   end
 
   it 'rejects a platform app that is not allowed to reach billing' do
     other_headers = { api_access_token: create(:platform_app).access_token.token }
-    post '/platform/api/v1/financial/invoices/preview', params: { usage: usage, prices: prices }, headers: other_headers, as: :json
+    post '/platform/api/v1/financial/invoices/preview', params: { usage: usage, prices: prices, period: '2026-07' }, headers: other_headers, as: :json
 
     expect(response).to have_http_status(:forbidden)
   end

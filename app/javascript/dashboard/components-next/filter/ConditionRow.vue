@@ -122,6 +122,22 @@ const inputFieldType = computed(() => {
   return 'text';
 });
 
+/**
+ * Returns the empty value matching the input of an operator, so the model stays
+ * compatible with the component that renders it. For example, a multi-select
+ * expects an array while a plain text input expects a string.
+ * @param {Object} operator - The selected operator
+ * @param {Object} filter - The selected filter type
+ * @returns {Array|Object|string}
+ */
+const emptyValueForInputType = (operator, filter) => {
+  const type = getInputType(operator, filter);
+  if (type === 'multiSelect') return [];
+  if (type === 'funnelStage') return filter.multiple ? [] : {};
+  if (['searchSelect', 'booleanSelect'].includes(type)) return {};
+  return '';
+};
+
 const resetModelOnAttributeKeyChange = newAttributeKey => {
   /**
    * Resets the filter values and operator when the attribute key changes. This ensures that
@@ -131,18 +147,20 @@ const resetModelOnAttributeKeyChange = newAttributeKey => {
    */
   const filter = getFilterFromFilterTypes(newAttributeKey);
   const newOperator = getOperator(filter, filterOperator.value);
-  const newInputType = getInputType(newOperator, filter);
-  if (newInputType === 'multiSelect') {
-    values.value = [];
-  } else if (newInputType === 'funnelStage') {
-    values.value = filter.multiple ? [] : {};
-  } else if (['searchSelect', 'booleanSelect'].includes(newInputType)) {
-    values.value = {};
-  } else {
-    values.value = '';
-  }
+  values.value = emptyValueForInputType(newOperator, filter);
   filterOperator.value = newOperator.value;
 };
+
+// Operators like `is_present` hide the input, so any previously typed value has to go with it.
+// Otherwise it stays in the model and gets persisted when the filter is saved as a folder.
+watch(currentOperator, (newOperator, oldOperator) => {
+  if (!newOperator || newOperator.value === oldOperator?.value) return;
+  if (newOperator.hasInput && oldOperator?.hasInput) return;
+
+  values.value = newOperator.hasInput
+    ? emptyValueForInputType(newOperator, currentFilter.value)
+    : [];
+});
 
 watch([attributeKey, values, filterOperator], () => {
   showErrors.value = false;
@@ -163,7 +181,7 @@ defineExpose({ validate, resetValidation });
 <template>
   <li class="list-none">
     <div
-      class="flex items-center gap-2 rounded-md"
+      class="flex flex-wrap items-center gap-2 rounded-md"
       :class="{
         'animate-wiggle': showErrors && validationError,
       }"
@@ -173,61 +191,71 @@ defineExpose({ validate, resetValidation });
         v-model="queryOperator"
         variant="faded"
         hide-icon
-        class="text-sm"
+        class="text-sm shrink-0"
         :options="queryOperatorOptions"
       />
       <FilterSelect
         v-model="displayAttributeKey"
         variant="faded"
+        class="shrink-0"
         :options="filterTypes"
         @update:model-value="resetModelOnAttributeKeyChange"
       />
       <FilterSelect
         v-model="filterOperator"
         variant="ghost"
+        class="shrink-0"
         :options="currentFilter?.filterOperators"
       />
-      <template v-if="currentOperator?.hasInput">
-        <MultiSelect
-          v-if="inputType === 'multiSelect'"
-          v-model="values"
-          :options="currentFilter.options"
-          dropdown-max-height="max-h-72"
+      <div
+        :class="
+          currentOperator?.hasInput
+            ? 'flex flex-1 basis-60 items-start gap-2 min-w-0'
+            : 'contents'
+        "
+      >
+        <template v-if="currentOperator?.hasInput">
+          <MultiSelect
+            v-if="inputType === 'multiSelect'"
+            v-model="values"
+            :options="currentFilter.options"
+            dropdown-max-height="max-h-72"
+          />
+          <FunnelStagePicker
+            v-else-if="inputType === 'funnelStage'"
+            v-model:attribute-key="attributeKey"
+            v-model:values="values"
+            :multiple="currentFilter.multiple"
+          />
+          <SingleSelect
+            v-else-if="inputType === 'searchSelect'"
+            v-model="values"
+            :options="currentFilter.options"
+            dropdown-max-height="max-h-64"
+          />
+          <SingleSelect
+            v-else-if="inputType === 'booleanSelect'"
+            v-model="values"
+            disable-search
+            :options="booleanOptions"
+          />
+          <Input
+            v-else
+            v-model="values"
+            :type="inputFieldType"
+            class="flex-1 [&>input]:h-8 [&>input]:py-1.5 [&>input]:outline-offset-0"
+            :placeholder="t('FILTER.INPUT_PLACEHOLDER')"
+          />
+        </template>
+        <Button
+          sm
+          solid
+          slate
+          icon="i-lucide-trash"
+          class="flex-shrink-0"
+          @click.stop="emit('remove')"
         />
-        <FunnelStagePicker
-          v-else-if="inputType === 'funnelStage'"
-          v-model:attribute-key="attributeKey"
-          v-model:values="values"
-          :multiple="currentFilter.multiple"
-        />
-        <SingleSelect
-          v-else-if="inputType === 'searchSelect'"
-          v-model="values"
-          :options="currentFilter.options"
-          dropdown-max-height="max-h-64"
-        />
-        <SingleSelect
-          v-else-if="inputType === 'booleanSelect'"
-          v-model="values"
-          disable-search
-          :options="booleanOptions"
-        />
-        <Input
-          v-else
-          v-model="values"
-          :type="inputFieldType"
-          class="[&>input]:h-8 [&>input]:py-1.5 [&>input]:outline-offset-0"
-          :placeholder="t('FILTER.INPUT_PLACEHOLDER')"
-        />
-      </template>
-      <Button
-        sm
-        solid
-        slate
-        icon="i-lucide-trash"
-        class="flex-shrink-0"
-        @click.stop="emit('remove')"
-      />
+      </div>
     </div>
     <span v-if="showErrors && validationError" class="text-sm text-n-ruby-11">
       {{ t(`FILTER.ERRORS.${validationError}`) }}

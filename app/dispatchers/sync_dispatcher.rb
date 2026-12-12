@@ -9,7 +9,9 @@ class SyncDispatcher < BaseDispatcher
       ActionCableListener.instance,
       AgentBotListener.instance,
       # Sync (not async): we need `Current.user` to identify the IA.
-      AiAssignmentListener.instance
+      AiAssignmentListener.instance,
+      # Sync: a patient's message must be claimed by a flow before its webhook reaches n8n.
+      FlowClaimListener.instance
     ]
   end
 end

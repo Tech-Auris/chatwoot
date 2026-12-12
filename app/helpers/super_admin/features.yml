@@ -192,3 +192,9 @@ autentique:
   enabled: true
   icon: 'icon-draft-line'
   config_key: 'autentique'
+automations:
+  name: 'Automations'
+  description: 'The secret the "Send webhook event" action of automations and macros signs its calls with, for n8n to check.'
+  enabled: true
+  icon: 'icon-lock-line'
+  config_key: 'automations'

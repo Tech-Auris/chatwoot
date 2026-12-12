@@ -579,6 +579,24 @@ RSpec.describe 'Inboxes API', type: :request do
         end
       end
 
+      it 'turns the reopen team setting on and off and exposes it' do
+        patch "/api/v1/accounts/#{account.id}/inboxes/#{inbox.id}",
+              headers: admin.create_new_auth_token, params: { drop_assignee_outside_team_on_reopen: true }, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['drop_assignee_outside_team_on_reopen']).to be(true)
+        expect(inbox.reload.drop_assignee_outside_team_on_reopen).to be(true)
+
+        get "/api/v1/accounts/#{account.id}/inboxes/#{inbox.id}", headers: admin.create_new_auth_token, as: :json
+        expect(response.parsed_body['drop_assignee_outside_team_on_reopen']).to be(true)
+
+        patch "/api/v1/accounts/#{account.id}/inboxes/#{inbox.id}",
+              headers: admin.create_new_auth_token, params: { drop_assignee_outside_team_on_reopen: false }, as: :json
+
+        expect(response.parsed_body['drop_assignee_outside_team_on_reopen']).to be(false)
+        expect(inbox.reload.drop_assignee_outside_team_on_reopen).to be(false)
+      end
+
       it 'updates api inbox when administrator' do
         api_channel = create(:channel_api, account: account)
         api_inbox = create(:inbox, channel: api_channel, account: account)
@@ -1057,6 +1075,40 @@ RSpec.describe 'Inboxes API', type: :request do
         expect(response).to have_http_status(:success)
         inbox_data = JSON.parse(response.body, symbolize_names: true)
         expect(inbox_data[:agent_bot][:name]).to eq agent_bot.name
+        expect(inbox_data[:agent_bot]).not_to have_key(:access_token)
+      end
+
+      it 'returns the access token of an account agent bot to administrators' do
+        agent_bot = create(:agent_bot, account: account)
+        create(:agent_bot_inbox, agent_bot: agent_bot, inbox: inbox)
+        get "/api/v1/accounts/#{account.id}/inboxes/#{inbox.id}/agent_bot",
+            headers: admin.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body.dig('agent_bot', 'access_token')).to eq(agent_bot.access_token.token)
+      end
+
+      it 'does not return the access token of an account agent bot to agents' do
+        agent_bot = create(:agent_bot, account: account)
+        create(:agent_bot_inbox, agent_bot: agent_bot, inbox: inbox)
+        get "/api/v1/accounts/#{account.id}/inboxes/#{inbox.id}/agent_bot",
+            headers: agent.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['agent_bot']).not_to have_key('access_token')
+      end
+
+      it 'does not return the access token of a global agent bot even to administrators' do
+        agent_bot = create(:agent_bot)
+        create(:agent_bot_inbox, agent_bot: agent_bot, inbox: inbox)
+        get "/api/v1/accounts/#{account.id}/inboxes/#{inbox.id}/agent_bot",
+            headers: admin.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['agent_bot']).not_to have_key('access_token')
       end
     end
   end
@@ -1128,6 +1180,39 @@ RSpec.describe 'Inboxes API', type: :request do
 
         expect(response).to have_http_status(:not_found)
         expect(inbox.reload.agent_bot).to be_nil
+      end
+    end
+  end
+
+  describe 'POST /api/v1/accounts/{account.id}/inboxes/:id/on_whatsapp' do
+    let(:channel) { create(:channel_whatsapp, account: account, provider: 'baileys', sync_templates: false, validate_provider_config: false) }
+    let(:path) { "/api/v1/accounts/#{account.id}/inboxes/#{channel.inbox.id}/on_whatsapp" }
+
+    before do
+      allow_any_instance_of(Channel::Whatsapp).to receive(:on_whatsapp) do |_channel, jid| # rubocop:disable RSpec/AnyInstance
+        responses.fetch(jid)
+      end
+    end
+
+    context 'when advisory and both the 13d and the 12d forms have no WhatsApp' do
+      let(:responses) { { '5531998010696@s.whatsapp.net' => { 'exists' => false }, '553198010696@s.whatsapp.net' => { 'exists' => false } } }
+
+      it 'answers exists false' do
+        post path, params: { phone_number: '+5531998010696', advisory: true }, headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body).to eq('exists' => false)
+      end
+    end
+
+    context 'when advisory and the lookup fails' do
+      let(:responses) { {} }
+
+      it 'leaves exists out, so the form reads it as unknown' do
+        post path, params: { phone_number: '+5531998010696', advisory: true }, headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body).to eq({})
       end
     end
   end
@@ -1205,6 +1290,51 @@ RSpec.describe 'Inboxes API', type: :request do
           expect(response).to have_http_status(:not_found)
         end
       end
+    end
+  end
+
+  describe 'POST /api/v1/accounts/{account.id}/inboxes/{inbox.id}/recheck_payment_issue' do
+    let(:whatsapp_channel) do
+      create(:channel_whatsapp, account: account, provider: 'whatsapp_cloud', sync_templates: false, validate_provider_config: false)
+    end
+    let(:whatsapp_inbox) { whatsapp_channel.inbox }
+    let(:health_service) { instance_double(Whatsapp::HealthService) }
+    let(:url) { "/api/v1/accounts/#{account.id}/inboxes/#{whatsapp_inbox.id}/recheck_payment_issue" }
+
+    before do
+      whatsapp_channel.flag_payment_issue!
+      allow(Whatsapp::HealthService).to receive(:new).and_return(health_service)
+    end
+
+    it 'lowers the alert when Meta no longer reports the payment issue' do
+      allow(health_service).to receive(:fetch_health_status) { whatsapp_channel.reload.update_health_summary!(health_errors: []) }
+
+      post url, headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['payment_issue']).to be_nil
+      expect(whatsapp_channel.reload.payment_issue).to be_nil
+    end
+
+    it 'raises it back when Meta still reports the payment issue' do
+      allow(health_service).to receive(:fetch_health_status) do
+        whatsapp_channel.reload.update_health_summary!(health_errors: [{ 'error_code' => 131_042 }])
+      end
+      manager = create(:user, account: account, role: :manager)
+
+      post url, headers: manager.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['payment_issue']).to include('source' => 'health_check')
+    end
+
+    it 'is not allowed for an agent' do
+      create(:inbox_member, user: agent, inbox: whatsapp_inbox)
+
+      post url, headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(whatsapp_channel.reload.payment_issue).to be_present
     end
   end
 
@@ -1548,6 +1678,69 @@ RSpec.describe 'Inboxes API', type: :request do
 
         expect(response).to have_http_status(:unauthorized)
       end
+    end
+  end
+
+  describe 'POST /api/v1/accounts/:account_id/inboxes/:id/request_pairing_code' do
+    let(:channel) { create(:channel_whatsapp, account: account, provider: 'baileys', validate_provider_config: false) }
+    let(:inbox) { channel.inbox }
+    let(:service_double) { instance_double(Whatsapp::Providers::WhatsappBaileysService, request_pairing_code: true) }
+
+    before do
+      allow(Whatsapp::Providers::WhatsappBaileysService).to receive(:new).with(whatsapp_channel: channel).and_return(service_double)
+    end
+
+    it 'returns unauthorized when unauthenticated' do
+      post "/api/v1/accounts/#{account.id}/inboxes/#{inbox.id}/request_pairing_code"
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it 'does not let an agent assigned to the inbox ask for a code' do
+      create(:inbox_member, user: agent, inbox: inbox)
+
+      post "/api/v1/accounts/#{account.id}/inboxes/#{inbox.id}/request_pairing_code",
+           headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(service_double).not_to have_received(:request_pairing_code)
+    end
+
+    it 'asks the provider for a code for an administrator' do
+      post "/api/v1/accounts/#{account.id}/inboxes/#{inbox.id}/request_pairing_code",
+           headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(service_double).to have_received(:request_pairing_code)
+    end
+
+    it 'asks the provider for a code for a manager' do
+      manager = create(:user, account: account, role: :manager)
+
+      post "/api/v1/accounts/#{account.id}/inboxes/#{inbox.id}/request_pairing_code",
+           headers: manager.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    it 'returns unprocessable entity for a whatsapp channel using a non-baileys provider' do
+      cloud_channel = create(:channel_whatsapp, account: account, provider: 'whatsapp_cloud',
+                                                sync_templates: false, validate_provider_config: false)
+
+      post "/api/v1/accounts/#{account.id}/inboxes/#{cloud_channel.inbox.id}/request_pairing_code",
+           headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+
+    it 'returns service unavailable when the provider is unavailable' do
+      allow(service_double).to receive(:request_pairing_code)
+        .and_raise(Whatsapp::Providers::WhatsappBaileysService::ProviderUnavailableError)
+
+      post "/api/v1/accounts/#{account.id}/inboxes/#{inbox.id}/request_pairing_code",
+           headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:service_unavailable)
     end
   end
 

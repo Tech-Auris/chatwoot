@@ -1,0 +1,27 @@
+tags:
+- Access Profiles
+operationId: update-access-profile
+summary: Alterar perfil de acesso
+description: A mudança vale na hora para quem usa o perfil. Ninguém altera o perfil que usa. Só Administrador e Gerente, sempre
+  dentro da própria conta.
+security:
+- userApiKey: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: '#/components/schemas/access_profile_update_payload'
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/access_profile'
+  '401':
+    description: Token inválido ou papel sem permissão
+  '404':
+    description: Perfil não encontrado nesta conta
+  '422':
+    description: Nome repetido, ou capacidade desconhecida ou acima do teto da função-base

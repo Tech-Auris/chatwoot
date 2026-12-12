@@ -11,3 +11,19 @@
     <% end %>
   </div>
 </div>
+<script>
+  // Hiding "Não atribuídas" hides "Todas" too (also enforced on save).
+  (function () {
+    var unassigned = document.getElementById('auris_menus_hide_agent_unassigned_tab');
+    var all = document.getElementById('auris_menus_hide_agent_all_tab');
+    if (!unassigned || !all) return;
+
+    function sync() {
+      if (unassigned.checked) all.checked = true;
+      all.disabled = unassigned.checked;
+    }
+
+    unassigned.addEventListener('change', sync);
+    sync();
+  })();
+</script>

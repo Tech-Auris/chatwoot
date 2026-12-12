@@ -645,6 +645,7 @@ RSpec.describe Conversation do
         snoozed_until: conversation.snoozed_until,
         custom_attributes: conversation.custom_attributes,
         first_reply_created_at: nil,
+        flow_execution: nil,
         contact_last_seen_at: conversation.contact_last_seen_at.to_i,
         agent_last_seen_at: conversation.agent_last_seen_at.to_i,
         created_at: conversation.created_at.to_i,
@@ -655,7 +656,8 @@ RSpec.describe Conversation do
         group_type: 'individual',
         # Auris additions to the conversation push payload.
         ai_enabled: conversation.ai_enabled,
-        summary: conversation.summary
+        summary: conversation.summary,
+        whatsapp_missing_checked_at: nil
       }
     end
 
@@ -1392,6 +1394,30 @@ RSpec.describe Conversation do
       end
 
       expect(conversation.messaging_window[:kind]).to eq('standard_24h')
+    end
+  end
+
+  describe '#status_changed_at' do
+    let(:conversation) { create(:conversation) }
+
+    it 'is set on create' do
+      expect(conversation.status_changed_at).to be_present
+    end
+
+    it 'is updated on every status transition' do
+      original = conversation.status_changed_at
+
+      travel_to(1.hour.from_now) { conversation.update!(status: :resolved) }
+
+      expect(conversation.reload.status_changed_at).to be > original
+    end
+
+    it 'is untouched by non-status saves' do
+      original = conversation.status_changed_at
+
+      travel_to(1.hour.from_now) { conversation.update!(priority: :high) }
+
+      expect(conversation.reload.status_changed_at).to be_within(1.second).of(original)
     end
   end
 end

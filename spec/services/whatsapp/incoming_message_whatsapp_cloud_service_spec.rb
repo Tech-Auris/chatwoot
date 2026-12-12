@@ -603,6 +603,65 @@ describe Whatsapp::IncomingMessageWhatsappCloudService do
         expect(tracked_message.reload.external_error).to eq('131026: Re-engagement message')
       end
     end
+
+    describe 'payment issue alert' do
+      let(:conversation_for_status) do
+        create(:conversation, account: whatsapp_channel.account, inbox: whatsapp_channel.inbox)
+      end
+      let!(:template_message) do
+        create(:message, account: whatsapp_channel.account, inbox: whatsapp_channel.inbox, conversation: conversation_for_status,
+                         message_type: :outgoing, source_id: 'wamid.TEMPLATE', status: :sent,
+                         additional_attributes: { 'template_params' => { 'name' => 'hello' } })
+      end
+
+      def status_payload(new_status, errors: nil)
+        status_entry = { id: template_message.source_id, status: new_status, timestamp: '1664799904', recipient_id: '2423423243' }
+        status_entry[:errors] = errors if errors
+        {
+          phone_number: whatsapp_channel.phone_number,
+          object: 'whatsapp_business_account',
+          entry: [{ changes: [{ value: { statuses: [status_entry] } }] }]
+        }.with_indifferent_access
+      end
+
+      it 'raises the alert when Meta refuses a send for the payment issue' do
+        payment_error = [{ code: 131_042, title: 'Business eligibility payment issue' }]
+        described_class.new(inbox: whatsapp_channel.inbox, params: status_payload('failed', errors: payment_error)).perform
+
+        expect(whatsapp_channel.reload.payment_issue).to include('source' => 'send_failure')
+      end
+
+      it 'leaves the alert off for any other failure' do
+        described_class.new(inbox: whatsapp_channel.inbox,
+                            params: status_payload('failed', errors: [{ code: 131_026, title: 'Undeliverable' }])).perform
+
+        expect(whatsapp_channel.reload.payment_issue).to be_nil
+      end
+
+      it 'lowers an alert raised by a send once a later template is delivered' do
+        whatsapp_channel.update!(provider_connection: { 'payment_issue' => { 'since' => 1.hour.ago.iso8601, 'source' => 'send_failure' } })
+
+        described_class.new(inbox: whatsapp_channel.inbox, params: status_payload('delivered')).perform
+
+        expect(whatsapp_channel.reload.payment_issue).to be_nil
+      end
+
+      it 'keeps an alert raised by the health check when a template is delivered' do
+        whatsapp_channel.update!(provider_connection: { 'payment_issue' => { 'since' => 1.hour.ago.iso8601, 'source' => 'health_check' } })
+
+        described_class.new(inbox: whatsapp_channel.inbox, params: status_payload('delivered')).perform
+
+        expect(whatsapp_channel.reload.payment_issue).to include('source' => 'health_check')
+      end
+
+      it 'keeps the alert when the delivered template was sent before it was raised' do
+        whatsapp_channel.update!(provider_connection: { 'payment_issue' => { 'since' => 1.minute.from_now.iso8601, 'source' => 'send_failure' } })
+
+        described_class.new(inbox: whatsapp_channel.inbox, params: status_payload('delivered')).perform
+
+        expect(whatsapp_channel.reload.payment_issue).to be_present
+      end
+    end
   end
 
   # Métodos auxiliares para reduzir o tamanho do exemplo
@@ -730,6 +789,15 @@ describe Whatsapp::IncomingMessageWhatsappCloudService do
 
       conversation = whatsapp_channel.inbox.conversations.last
       expect(conversation.origem).to be_nil
+    end
+
+    it 'gives the conversation the tracked link origem when the first message carries its code, ahead of gclid' do
+      link = create(:tracked_link, inbox: whatsapp_channel.inbox, origem: 'Site', campaign_name: 'LP Implante')
+      perform_with_referral(text: "Olá! gclid=xyz (cód. #{link.code})", referral: nil)
+
+      conversation = whatsapp_channel.inbox.conversations.last
+      expect(conversation.origem).to eq('Site')
+      expect(conversation.additional_attributes['campaign_referral']).to include('source_id' => link.source_id, 'campaign_name' => 'LP Implante')
     end
   end
 end

@@ -109,6 +109,22 @@
           "ERROR": "Failed to update audio transcription setting"
         }
       },
+      "AGENT_MESSAGE_DELETION": {
+        "TITLE": "Disable message deletion by agents",
+        "NOTE": "When enabled, agents can no longer delete messages in conversations (including the WhatsApp \"delete for everyone\"). Administrators and managers keep the option.",
+        "API": {
+          "SUCCESS": "Message deletion setting updated successfully",
+          "ERROR": "Failed to update message deletion setting"
+        }
+      },
+      "TICKET_APPROVAL": {
+        "TITLE": "Approve tickets before sending them to Auris",
+        "NOTE": "When on, tickets opened by someone without the \"Approve tickets\" permission wait in My Tickets until a manager (or someone with the permission) approves or rejects them. It only turns on when the account has a manager or someone with the permission.",
+        "API": {
+          "SUCCESS": "Ticket approval updated successfully",
+          "ERROR": "Could not update the ticket approval"
+        }
+      },
       "AUTO_RESOLVE_DURATION": {
         "LABEL": "Inactivity duration for resolution",
         "HELP": "Duration after a conversation should auto resolve if there is no activity",

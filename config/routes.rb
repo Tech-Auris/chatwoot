@@ -10,6 +10,9 @@ Rails.application.routes.draw do
 
   post 'resend_confirmation', to: 'auth/resend_confirmations#create'
 
+  # Public trackable WhatsApp link (Configurações → Pixel e Dados). No login.
+  get 'w/:slug', to: 'tracked_links#show', as: :tracked_link_redirect
+
   ## renders the frontend paths only if its not an api only server
   if ActiveModel::Type::Boolean.new.cast(ENV.fetch('CW_API_ONLY_SERVER', false))
     root to: 'api#index'
@@ -58,6 +61,7 @@ Rails.application.routes.draw do
   end
 
   get '/health', to: 'health#show'
+  get '/contact_avatars/:token', to: 'contact_avatar_previews#show', as: :contact_avatar_preview
   get '/api', to: 'api#index'
   namespace :api, defaults: { format: 'json' } do
     namespace :v1 do
@@ -94,7 +98,7 @@ Rails.application.routes.draw do
           get 'scheduled_messages', to: 'scheduled_messages#index', defaults: { format: :json }
           post 'scheduled_messages/conversation', to: 'scheduled_messages#conversation', defaults: { format: :json }
           delete 'scheduled_messages/:id', to: 'scheduled_messages#destroy', defaults: { format: :json }
-          # ERP → Agenda: the clinic's agenda read live from its ERP or calendar.
+          # Gestão → Agenda: the clinic's agenda read live from its ERP or calendar.
           get 'agenda', to: 'agenda#show', defaults: { format: :json }
           namespace :captain do
             resource :preferences, only: [:show, :update]
@@ -140,8 +144,16 @@ Rails.application.routes.draw do
           end
           resources :assignable_agents, only: [:index]
           resource :audit_logs, only: [:show]
+          resource :retrospective, only: [:show]
           resources :activity_logs, only: [:index, :show] do
             get :export, on: :collection
+          end
+          resource :subscription, only: [:show] do
+            get :catalog
+            post :preview
+            post :orders, action: :create_order
+            get 'orders/:order_id', action: :order_status, as: :order
+            post :token_card
           end
           resources :callbacks, only: [] do
             collection do
@@ -155,6 +167,31 @@ Rails.application.routes.draw do
           resources :automation_rules, only: [:index, :create, :show, :update, :destroy] do
             post :clone
           end
+          resources :flows, only: [:index, :create, :show, :update, :destroy] do
+            collection do
+              get :templates
+              post :import
+            end
+            resources :executions, only: [:index, :show], controller: 'flow_executions'
+            member do
+              post :duplicate
+              get :export
+              post :validate
+              post :publish
+              post :test
+              post :run_now
+              post :assistant
+              post :archive
+              post :unarchive
+              post :stop_executions
+              post :attachments
+            end
+          end
+          resources :flow_executions, only: [:index] do
+            post :stop, on: :member
+          end
+          resources :flow_folders, only: [:index, :create, :update, :destroy]
+          resources :flow_variables, only: [:index, :create, :update, :destroy]
           resources :macros, only: [:index, :create, :show, :update, :destroy] do
             post :execute, on: :member
           end
@@ -173,6 +210,10 @@ Rails.application.routes.draw do
             end
             member do
               get :report
+              get :runs
+              post :pause
+              post :resume
+              post :end, action: :finish
             end
           end
           resources :audiences, only: [:index, :show, :create, :update, :destroy] do
@@ -190,6 +231,12 @@ Rails.application.routes.draw do
             end
           end
           resources :funnel_stages, only: [:index, :show]
+          resources :appointments, only: [] do
+            collection do
+              get :pending_attendance
+              get :pending_confirmation
+            end
+          end
           resources :loss_reasons, only: [:index, :show]
           resources :secretary_resources, only: [] do
             get :lookup, on: :collection
@@ -260,6 +307,7 @@ Rails.application.routes.draw do
               resources :scheduled_messages, only: [:index, :create, :update, :destroy]
               resources :recurring_scheduled_messages, only: [:index, :create, :update, :destroy]
               resources :follow_ups, only: [:index, :create, :update]
+              resources :flow_executions, only: [:index, :create]
               resources :assignments, only: [:create]
               resources :labels, only: [:create, :index]
               resource :participants, only: [:show, :create, :update, :destroy]
@@ -348,6 +396,7 @@ Rails.application.routes.draw do
             end
           end
           resources :groups, only: [:create]
+          resources :patients, only: [:index, :show, :create, :update, :destroy]
           resources :contacts, only: [:index, :show, :update, :create, :destroy] do
             collection do
               get :active
@@ -430,12 +479,14 @@ Rails.application.routes.draw do
             post :set_agent_bot, on: :member
             post :setup_channel_provider, on: :member
             post :import_whatsapp_session, on: :member
+            post :request_pairing_code, on: :member
             post :disconnect_channel_provider, on: :member
             post :toggle_reconnection, on: :member
             post :convert_provider, on: :member
             delete :avatar, on: :member
             post :sync_templates, on: :member
             get :health, on: :member
+            post :recheck_payment_issue, on: :member
             post :register_webhook, on: :member
             post :reset_secret, on: :member
             post :on_whatsapp, on: :member
@@ -463,6 +514,11 @@ Rails.application.routes.draw do
             end
           end
           resources :labels, only: [:index, :show, :create, :update, :destroy]
+          resources :access_profiles, only: [:index, :show, :create, :update, :destroy] do
+            collection do
+              get :catalog
+            end
+          end
 
           resources :marketing_integrations, only: [:index, :show, :create, :update, :destroy] do
             member do
@@ -476,6 +532,7 @@ Rails.application.routes.draw do
             end
           end
           resources :conversion_events, only: [:index, :show, :create, :update, :destroy]
+          resources :tracked_links, only: [:index, :create, :update, :destroy]
 
           resources :notifications, only: [:index, :update, :destroy] do
             collection do
@@ -516,11 +573,17 @@ Rails.application.routes.draw do
             end
           end
 
-          resources :tickets, only: [:index, :show, :create] do
+          resources :tickets, only: [:index, :show, :create, :update] do
+            collection do
+              get :pending_count
+            end
             member do
               post :add_comment
+              post :approve
+              post :reject
             end
           end
+          resource :ticket_approval, only: [:update]
 
           # Assignment V2 Routes
           resources :assignment_policies do
@@ -557,6 +620,7 @@ Rails.application.routes.draw do
 
           namespace :whatsapp do
             resource :authorization, only: [:create]
+            post 'zapi/:inbox_id/rotate_webhook_token', to: 'zapi_webhook_tokens#create'
           end
 
           resources :webhooks, only: [:index, :create, :update, :destroy]
@@ -673,10 +737,20 @@ Rails.application.routes.draw do
       resources :erp_sources, only: [:index]
       resources :secretary_confirmations, only: [:index]
 
-      # Read-only account setup for super admins, used by the MCP Auris admin tools.
+      # Account setup for super admins, used by the MCP Auris admin tools: read
+      # with any token, edited with the personal access token only.
       namespace :super_admin, module: :auris_admin do
         resources :accounts, only: [:index] do
-          get :secretary_context, on: :member
+          member do
+            get :secretary_context
+            patch :follow_up, to: 'account_settings#follow_up'
+            patch :ai_config, to: 'account_settings#ai_config'
+          end
+          resources :prompts, only: %i[create update], controller: 'account_prompts'
+          resources :special_scenarios, only: %i[create update], controller: 'secretary_special_scenarios'
+          resources :resources, only: %i[create update], controller: 'secretary_resources'
+          resources :confirmations, only: %i[create update], controller: 'secretary_confirmations'
+          resources :integrations, only: %i[update], param: :erp_source_id, controller: 'account_integrations'
         end
         resource :secretary_prompt, only: [:show]
       end
@@ -767,7 +841,9 @@ Rails.application.routes.draw do
               get :grouped_conversation_metrics
             end
           end
-          resources :ia_human_distribution_reports, only: [:index]
+          resources :ia_human_distribution_reports, only: [:index] do
+            collection { get :distribution }
+          end
           resources :message_failure_reports, only: [:index]
           resources :follow_up_reports, only: [:index] do
             collection { get :in_progress }
@@ -799,6 +875,7 @@ Rails.application.routes.draw do
               post :install_follow_up
               post :sync
               post :upload_header_media
+              get :analytics, action: :inbox_analytics
             end
             member do
               get :analytics
@@ -918,6 +995,7 @@ Rails.application.routes.draw do
   post 'webhooks/twitter', to: 'api/v1/webhooks#twitter_events'
   post 'webhooks/line/:line_channel_id', to: 'webhooks/line#process_payload'
   post 'webhooks/telegram/:bot_token', to: 'webhooks/telegram#process_payload'
+  post 'webhooks/flows/:token', to: 'webhooks/flows#create'
   post 'webhooks/sms/:phone_number', to: 'webhooks/sms#process_payload'
   get 'webhooks/whatsapp/:phone_number', to: 'webhooks/whatsapp#verify'
   post 'webhooks/whatsapp/:phone_number', to: 'webhooks/whatsapp#process_payload'
@@ -984,13 +1062,16 @@ Rails.application.routes.draw do
   require 'sidekiq/web'
   require 'sidekiq/cron/web'
 
-  devise_for :super_admins, path: 'super_admin', controllers: { sessions: 'super_admin/devise/sessions' }
+  devise_for :super_admins, path: 'super_admin', controllers: { sessions: 'super_admin/devise/sessions' },
+                            skip: [:passwords, :registrations, :confirmations]
   devise_scope :super_admin do
     get 'super_admin/logout', to: 'super_admin/devise/sessions#destroy'
     namespace :super_admin do
       root to: 'dashboard#index'
 
       resource :app_config, only: [:show, :create]
+      # Rotates the secret the automation and macro webhooks are signed with (Settings → Automations).
+      resource :automation_webhook_secret, only: [:create]
       resource :push_diagnostics, only: [:show, :create] do
         post :destroy_subscriptions, on: :collection
       end
@@ -1016,7 +1097,7 @@ Rails.application.routes.draw do
         end
 
         # The Google account the clinics share their calendars with, read by
-        # ERP → Agenda. Connected under Super Admin → Settings → Google.
+        # Gestão → Agenda. Connected under Super Admin → Settings → Google.
         resource :agenda_google, only: [], controller: 'agenda_google' do
           post :connect
           get :callback
@@ -1089,6 +1170,7 @@ Rails.application.routes.draw do
           member do
             post :customer
             post :token_billing
+            post :token_boleto
           end
         end
 
@@ -1131,6 +1213,16 @@ Rails.application.routes.draw do
             post :preview
           end
         end
+
+        resources :price_adjustments, only: [:index, :create], controller: 'price_adjustments' do
+          collection do
+            get :data
+            post :preview
+          end
+          member do
+            post :cancel
+          end
+        end
       end
 
       # order of resources affect the order of sidebar navigation in super admin
@@ -1156,12 +1248,12 @@ Rails.application.routes.draw do
         post :seed, on: :member
         post :reset_cache, on: :member
         post :provision_simulator_inbox, on: :member
-        resource :secretary, only: [:show], controller: 'account_secretaries' do
-          post :regenerate_secret
-        end
+        resource :secretary, only: [:show], controller: 'account_secretaries'
       end
       resources :users, only: [:index, :new, :create, :show, :edit, :update, :destroy] do
         delete :avatar, on: :member, action: :destroy_avatar
+        post :extend_mfa_grace, on: :member
+        post :impersonate, on: :member
       end
 
       resources :access_tokens, only: [:index, :show]
@@ -1172,7 +1264,9 @@ Rails.application.routes.draw do
       resources :platform_apps, only: [:index, :new, :create, :show, :edit, :update, :destroy]
       resources :funnel_stages, only: [:index, :new, :create, :show, :edit, :update, :destroy]
       resources :loss_reasons, only: [:index, :new, :create, :show, :edit, :update, :destroy]
-      resources :secretary_versions, only: [:index, :new, :create, :show, :edit, :update]
+      resources :secretary_versions, only: [:index, :new, :create, :show, :edit, :update] do
+        post :regenerate_secret, on: :member
+      end
       resources :secretary_special_scenarios, only: [:index, :new, :create, :show, :edit, :update, :destroy]
       resources :secretary_resources, only: [:index, :new, :create, :show, :edit, :update, :destroy]
       resources :secretary_confirmations, only: [:index, :new, :create, :show, :edit, :update, :destroy]
@@ -1181,6 +1275,8 @@ Rails.application.routes.draw do
       resources :account_integrations, only: [:index, :new, :create, :show, :edit, :update, :destroy] do
         get :configure, on: :collection
       end
+      resources :auris_configs, only: [:index, :new, :create, :show, :edit, :update]
+      resources :account_auris_configs, only: [:index, :new, :create, :show, :edit, :update, :destroy]
       resources :account_statuses, only: [:index, :show, :edit, :update]
       resources :ai_providers, only: [:index, :new, :create, :show, :edit, :update]
       resources :ai_models, only: [:index, :new, :create, :show, :edit, :update]
@@ -1192,6 +1288,8 @@ Rails.application.routes.draw do
         get :data, on: :collection
         get :activity, on: :collection
       end
+      # What super admins changed through the API (the MCP Auris admin tools).
+      resources :api_activity_logs, only: [:index]
       resources :platform_banners
       resource :instance_status, only: [:show]
       namespace :reports do

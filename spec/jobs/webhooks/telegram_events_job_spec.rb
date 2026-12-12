@@ -34,6 +34,17 @@ RSpec.describe Webhooks::TelegramEventsJob do
       described_class.perform_now(params.with_indifferent_access)
     end
 
+    it 'processes the events of an account the delinquency ladder suspended' do
+      telegram_channel.account.update!(status: :suspended, billing_overdue_since: 11.days.ago, billing_hold_status: :suspended,
+                                       billing_suspended_at: 1.day.ago)
+      process_service = instance_double(Telegram::IncomingMessageService, perform: true)
+      allow(Telegram::IncomingMessageService).to receive(:new).and_return(process_service)
+
+      described_class.perform_now(params.with_indifferent_access)
+
+      expect(process_service).to have_received(:perform)
+    end
+
     it 'logs a warning and does not process events if account is suspended' do
       account = telegram_channel.account
       account.update!(status: :suspended)

@@ -273,6 +273,24 @@ describe Messages::MessageBuilder do
                                                      })
       end
 
+      context 'when the recorded audio is a private note' do
+        let(:params) do
+          ActionController::Parameters.new({
+                                             attachments: [Rack::Test::UploadedFile.new('spec/assets/sample.mp3', 'audio/mpeg')],
+                                             is_recorded_audio: ['sample.mp3'],
+                                             private: true
+                                           })
+        end
+
+        it 'attaches the recording to the note like any other message' do
+          message = message_builder
+
+          expect(message).to be_private
+          expect(message.attachments.first.file_type).to eq 'audio'
+          expect(message.attachments.first.meta).to include('is_recorded_audio' => true)
+        end
+      end
+
       context 'when transcode_audio is set' do
         let(:params) do
           ActionController::Parameters.new({
@@ -292,6 +310,19 @@ describe Messages::MessageBuilder do
           expect(Audio::TranscodeService).to have_received(:new)
           expect(service_instance).to have_received(:perform)
           expect(message.attachments.first.meta).to include('is_recorded_audio' => true)
+        end
+
+        it 'saves the transcoded file when the message is created' do
+          movie = instance_double(FFMPEG::Movie, valid?: true)
+          allow(FFMPEG::Movie).to receive(:new).and_return(movie)
+          allow(movie).to receive(:transcode) { |output_path, _options| File.binwrite(output_path, 'fake_opus_data') }
+
+          attachment = message_builder.reload.attachments.first
+
+          expect(attachment.file.filename.to_s).to eq('sample.ogg')
+          expect(attachment.file.content_type).to eq('audio/ogg')
+          expect(attachment.file.download).to eq('fake_opus_data')
+          expect(attachment.meta).to include('is_recorded_audio' => true)
         end
 
         it 'does not transcode non-audio attachments' do

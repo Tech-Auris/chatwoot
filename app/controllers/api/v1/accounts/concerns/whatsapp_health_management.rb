@@ -4,7 +4,7 @@ module Api::V1::Accounts::Concerns::WhatsappHealthManagement
   included do
     skip_before_action :check_authorization, only: [:health, :register_webhook]
     before_action :check_admin_authorization?, only: [:register_webhook]
-    before_action :validate_whatsapp_cloud_channel, only: [:health, :register_webhook]
+    before_action :validate_whatsapp_cloud_channel, only: [:health, :register_webhook, :recheck_payment_issue]
   end
 
   def sync_templates
@@ -22,6 +22,20 @@ module Api::V1::Accounts::Concerns::WhatsappHealthManagement
   rescue StandardError => e
     Rails.logger.error "[INBOX HEALTH] Error fetching health data: #{e.message}"
     render json: { error: e.message }, status: :unprocessable_entity
+  end
+
+  # "Já regularizei": lowers the payment alert and asks Meta again on the spot.
+  # The health check raises it back if Meta still reports the payment issue,
+  # and a send that fails again raises it too.
+  def recheck_payment_issue
+    channel = @inbox.channel
+    channel.clear_payment_issue!
+    begin
+      Whatsapp::HealthService.new(channel).fetch_health_status
+    rescue StandardError => e
+      Rails.logger.warn "[INBOX HEALTH] Payment recheck could not reach Meta for inbox #{@inbox.id}: #{e.message}"
+    end
+    render json: { payment_issue: channel.reload.payment_issue }
   end
 
   def register_webhook

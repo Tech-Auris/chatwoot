@@ -2,9 +2,10 @@
 // - attendance (only Clara): serving patients through the n8n secretary,
 //   paid by us, from the live status. The Clínica virtual only reads it;
 // - assistant: talking to the teammate here, which needs the AI assistant
-//   (MCP) and the clinic's OpenAI key. One key for the whole AI team, so this
-//   face is the same for every teammate (`aiTeam.chat_enabled`).
-// Who can't talk to the team (agents) only sees Clara's attendance.
+//   (MCP) and the clinic's OpenAI key, and an access profile that lets the
+//   user talk to that teammate (`member.chat_access`, `member.chat_enabled`).
+// Who can't talk to a teammate doesn't see its assistant face (Clara keeps her
+// attendance for everyone).
 const REASONS = {
   ai_not_found: 'AI_NOT_FOUND',
   openai_key: 'MISSING_OPENAI',
@@ -17,16 +18,26 @@ const attendance = status => ({
   reason: status?.secretary?.off_duty_reason || null,
 });
 
-const assistant = aiTeam => ({
+const memberOf = (persona, aiTeam) =>
+  aiTeam?.members?.find(member => member.persona === persona);
+
+// Whether the user can talk to this teammate right now.
+export const canChat = (persona, aiTeam) =>
+  memberOf(persona, aiTeam)?.chat_enabled === true;
+
+const assistant = (member, aiTeam) => ({
   key: 'assistant',
-  on: aiTeam?.chat_enabled === true,
+  on: member.chat_enabled === true,
   reason: aiTeam?.chat_missing || null,
 });
 
-export const faces = (persona, status, aiTeam) => [
-  ...(persona === 'secretary' ? [attendance(status)] : []),
-  ...(aiTeam?.manages_team ? [assistant(aiTeam)] : []),
-];
+export const faces = (persona, status, aiTeam) => {
+  const member = memberOf(persona, aiTeam);
+  return [
+    ...(persona === 'secretary' ? [attendance(status)] : []),
+    ...(member?.chat_access ? [assistant(member, aiTeam)] : []),
+  ];
+};
 
 // Faded only when every face of the teammate is off.
 export const isFaded = (persona, status, aiTeam) => {

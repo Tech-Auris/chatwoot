@@ -127,6 +127,7 @@
     "GROUPS_DISABLED_BANNER": "As mensagens de grupo estão desativadas. Ative o suporte completo a grupos (gratuito) para ver e enviar mensagens.",
     "GROUPS_DISABLED_BANNER_NON_ADMIN": "As mensagens de grupo estão desativadas. Entre em contato com o administrador para ativar o suporte completo a grupos.",
     "CONTACT_AI_DISABLED_BANNER": "IA desligada para este contato: ela não responde em nenhuma conversa. Altere no painel do contato.",
+    "WHATSAPP_NUMBER_MISSING_BANNER": "Este número não tinha WhatsApp na verificação de {date}. Mensagens enviadas para ele não são entregues.",
     "GROUPS_DISABLED_CTA": "Saiba como ativar (gratuito)",
     "OLD_INSTAGRAM_INBOX_REPLY_BANNER": "Esta conta do Instagram foi migrada para a nova caixa de entrada do canal do Instagram. Todas as novas mensagens serão mostradas lá. Você não poderá mais enviar mensagens desta conversa.",
     "REPLYING_TO": "Você está respondendo a:",
@@ -145,9 +146,11 @@
     "REPLIED_TO_STORY": "Respondido ao seu story",
     "UNSUPPORTED_MESSAGE": "Esta mensagem não é suportada. Você pode ver esta mensagem no aplicativo.",
     "UNSUPPORTED_MESSAGE_WHATSAPP": "Esta mensagem não é suportada. Você pode ver esta mensagem no aplicativo do WhatsApp.",
+    "UNSUPPORTED_MESSAGE_REASON": "Motivo informado pelo WhatsApp: {reason}",
     "UNSUPPORTED_MESSAGE_FACEBOOK": "Esta mensagem não é suportada. Você pode ver esta mensagem no aplicativo Facebook Messenger.",
     "UNSUPPORTED_MESSAGE_INSTAGRAM": "Esta mensagem não é suportada. Você pode ver esta mensagem no aplicativo do Instagram.",
     "UNSUPPORTED_MESSAGE_TIKTOK": "Esta mensagem não é compatível. Você pode visualizá-la no aplicativo do TikTok.",
+    "VIEW_ONCE_MESSAGE_WHATSAPP": "O WhatsApp não entrega mensagens de visualização única a dispositivos conectados. Esta mensagem só pode ser aberta no celular pareado.",
     "SUCCESS_DELETE_MESSAGE": "Mensagem excluída com sucesso",
     "FAIL_DELETE_MESSSAGE": "Não foi possível excluir a mensagem! Tente novamente",
     "NO_RESPONSE": "Sem resposta",
@@ -426,11 +429,22 @@
       "END_CALL": "Encerrar chamada"
     },
     "INBOX": {
+      "WHATSAPP_PAYMENT_ISSUE": {
+        "MESSAGE": "Há um problema com a forma de pagamento na Meta. Suas mensagens podem não ser enviadas.",
+        "MESSAGE_CONTACT_ADMIN": "Há um problema com a forma de pagamento na Meta e as mensagens podem não ser enviadas. Avise o administrador da clínica.",
+        "OPEN_META": "Resolver na Meta",
+        "RECHECK": "Já regularizei",
+        "RESOLVED": "A Meta não informa mais problema de pagamento.",
+        "STILL_PENDING": "A Meta ainda informa o problema de pagamento. Pode levar alguns minutos depois de regularizar.",
+        "RECHECK_FAILED": "Não foi possível consultar a Meta. Tente novamente."
+      },
       "WHATSAPP_PROVIDER_CONNECTION": {
         "NOT_CONNECTED": "O WhatsApp não está conectado. Por favor conecte o seu dispositivo novamente.",
         "NOT_CONNECTED_CONTACT_ADMIN": "O WhatsApp não está conectado. Clique no botão ao lado para tentar reconectar, ou contate o seu administrador para conectar o dispositivo novamente.",
         "LINK_DEVICE": "Conectar dispositivo",
-        "RECONNECT_FAILED": "Falha ao reconectar. Por favor, contate o seu administrador para conectar o dispositivo novamente."
+        "RECONNECT_FAILED": "Falha ao reconectar. Por favor, contate o seu administrador para conectar o dispositivo novamente.",
+        "SEND_STALL": "WhatsApp conectado, mas não consegue enviar mensagens. Se não voltar sozinho em alguns minutos, desconecte e conecte o dispositivo novamente.",
+        "SEND_STALL_CONTACT_ADMIN": "WhatsApp conectado, mas não consegue enviar mensagens. Suas respostas não serão entregues: contate o administrador para conectar o dispositivo novamente."
       },
       "WHATSAPP_REACHOUT_RESTRICTION": {
         "RESTRICTED": "O WhatsApp restringiu temporariamente o início de novas conversas a partir deste número.",
@@ -458,6 +472,7 @@
       "CANCEL": "Cancelar",
       "SUBMIT": "Enviar feedback",
       "SUCCESS": "Feedback enviado. Obrigado por ajudar o nosso time a evoluir.",
+      "SUCCESS_PENDING_APPROVAL": "Feedback registrado. Ele segue para a nossa equipe depois da aprovação do gerente da clínica.",
       "ERRORS": {
         "TOO_MANY_ATTACHMENTS": "Você pode anexar no máximo {max} arquivos.",
         "FILE_TOO_LARGE": "{name} tem mais de 5MB.",
@@ -583,7 +598,13 @@
         "ATTENDED": "Compareceu",
         "NO_SHOW": "Não compareceu",
         "CANCELED": "Cancelado"
-      }
+      },
+      "EXPECTED_AMOUNT": "Valor esperado",
+      "REALIZED_AMOUNT": "Valor realizado",
+      "EDIT_AMOUNT": "Editar valor",
+      "SAVE": "Salvar",
+      "CANCEL": "Cancelar",
+      "SAVE_ERROR": "Não foi possível salvar o valor."
     }
   },
   "SCHEDULED_MESSAGES": {
@@ -799,6 +820,7 @@
     "TITLE": "Anúncio de origem",
     "VIEW_AD": "Ver anúncio",
     "VIA_FORM": "via formulário",
+    "VIA_TRACKED_LINK": "Link rastreável",
     "CAMPAIGN": "Campanha: {name}"
   },
   "CONVERSATION_PARTICIPANTS": {

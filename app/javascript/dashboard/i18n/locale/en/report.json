@@ -729,6 +729,7 @@
       "EMPTY_STATE": "No Meta ad or AurisChat campaign brought leads in the period.",
       "UNTITLED_AD": "Untitled ad",
       "INTERNAL_CAMPAIGN": "Internal campaign",
+      "TRACKED_LINK": "Trackable link",
       "HEADERS": {
         "AD_ID": "ID",
         "AD_TITLE": "Title",
@@ -789,6 +790,9 @@
       "VIA_TEAM": "✅ via team",
       "VIA_TEAM_OFFLINE": "🟧 via team (agent offline)",
       "FAILED": "⚠️ not assigned",
+      "FAILED_NOT_ELIGIBLE": "🚫 nobody eligible in the inbox",
+      "FAILED_HINT": "Someone in the team could get the conversation in this inbox, but nobody was assigned. Older transfers, recorded before eligibility was tracked, only need someone in the team to be around.",
+      "FAILED_NOT_ELIGIBLE_HINT": "The team had people around, but none of them could get the conversation in this inbox: not an agent of the inbox, Busy, or at the conversation limit.",
       "FAILED_NO_ONLINE": "🔴 nobody online",
       "AVG_FIRST_HUMAN_REPLY": "⏱ Average time to first human reply",
       "WITHOUT_HUMAN_REPLY": "💬 No human reply yet"
@@ -817,6 +821,40 @@
       "ALL": "All reasons",
       "AI": "By the AI",
       "SCHEDULE": "Schedule"
+    },
+    "EXPORT": "Export CSV",
+    "ALL_TEAMS": "All teams",
+    "ALL_AGENTS": "All agents",
+    "NO_AGENT": "No agent",
+    "FIRST_REPLY": {
+      "ALL": "1st reply: all",
+      "REPLIED": "Replied",
+      "UNANSWERED": "No human reply"
+    },
+    "CARD_FILTER": {
+      "assigned_via_team": "Assigned via team",
+      "assigned_via_team_offline": "Via team (agent offline)",
+      "failed_with_online": "Not assigned",
+      "failed_not_eligible": "Nobody eligible in the inbox",
+      "failed_no_online": "Nobody online",
+      "without_human_reply": "No human reply"
+    },
+    "FILTER_CHIP": "Filter: {filters} · {count} conversations",
+    "CLEAR_FILTER": "Clear",
+    "TABS": {
+      "CONVERSATIONS": "Conversations",
+      "DISTRIBUTION": "Distribution by agent"
+    },
+    "DISTRIBUTION": {
+      "AGENT": "Agent",
+      "RECEIVED": "Received",
+      "PERCENT": "% of total",
+      "WITHOUT_HUMAN_REPLY": "No human reply",
+      "AVG_FIRST_REPLY": "Average 1st reply",
+      "ALONG_THE_DAY": "Throughout the day",
+      "HOUR": "{hour}h",
+      "TOTAL": "Total",
+      "HOURS_HINT": "handovers per hour (Brasília time)"
     }
   },
   "FOLLOW_UP_REPORT": {

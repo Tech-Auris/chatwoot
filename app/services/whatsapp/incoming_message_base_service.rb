@@ -124,6 +124,7 @@ class Whatsapp::IncomingMessageBaseService # rubocop:disable Metrics/ClassLength
     return if @contact.blank?
 
     message = messages_data.first
+    ::Conversations::TrackedLinkAttributionService.new(inbox: @inbox, conversation: @conversation, message_body: message.dig(:text, :body)).perform
     ::Contacts::OriginAttributionService.new(
       inbox: @inbox,
       conversation: @conversation,
@@ -144,7 +145,7 @@ class Whatsapp::IncomingMessageBaseService # rubocop:disable Metrics/ClassLength
   # Blocked contacts should not generate new incoming messages, but we still
   # accept echoes so outgoing messages tracked from native apps are preserved.
   def contact_processable?
-    @contact.present? && !(@contact.blocked? && !outgoing_echo)
+    @contact.present? && !Whatsapp::BlockedSender.silenced?(@contact, from_me: outgoing_echo.present?)
   end
 
   def process_statuses
@@ -166,6 +167,18 @@ class Whatsapp::IncomingMessageBaseService # rubocop:disable Metrics/ClassLength
     end
     message.save!
     ::Whatsapp::MarketingOptOut.refused_by_meta!(message, error[:code]) if error
+    track_payment_issue(message, new_status, error)
+  end
+
+  # A send refused for Meta's payment issue raises the inbox alert right away;
+  # a template delivered afterwards shows the payment is back and lowers it.
+  def track_payment_issue(message, new_status, error)
+    channel = inbox.channel
+    if error && error[:code].to_s == Channel::Whatsapp::PAYMENT_ISSUE_CODE
+      channel.flag_payment_issue!
+    elsif %w[delivered read].include?(new_status) && message.additional_attributes&.dig('template_params').present?
+      channel.clear_payment_issue_after_delivery!(message.created_at)
+    end
   end
 
   # Meta retries each status (sent / delivered / read) independently, so
@@ -194,24 +207,57 @@ class Whatsapp::IncomingMessageBaseService # rubocop:disable Metrics/ClassLength
   end
 
   # WhatsApp delivers messages it cannot render (e.g. coexistence companion-device syncs that
-  # fail with error 131060) as type: unsupported with no content. We still persist a placeholder
-  # so the contact/conversation isn't created "headless" and agents know to check the WhatsApp app.
+  # fail with error 131060, or types the Cloud API does not forward, 131051) as type: unsupported
+  # with no content. We still persist a placeholder so the contact/conversation isn't created
+  # "headless" and agents know to check the WhatsApp app.
   #
-  # Meta's reason (code, title and details) is kept on the message: without it there
-  # is no way to tell which ad format or message kind keeps coming in unsupported.
+  # Meta's reason (code, title and details) is kept in `unsupported_reason`, not in
+  # `external_error`: that field means "we failed to send" and would flag a received message
+  # as a send failure.
   def create_unsupported_message(message)
     Rails.logger.warn "Whatsapp unsupported message: #{message.to_json}"
     process_in_reply_to(message)
     create_message(message, source_id: message[:id])
-    @message.content = I18n.t('conversations.messages.whatsapp.unsupported_message')
-    @message.content_attributes = @message.content_attributes.merge(is_unsupported: true)
-    @message.external_error = unsupported_reason(message) if error_webhook_event?(message)
+    mark_as_unsupported(unsupported_reason(message))
     @message.save!
   end
 
+  def mark_as_unsupported(reason = nil)
+    @message.content = account_translation('conversations.messages.whatsapp.unsupported_message')
+    attrs = { is_unsupported: true }
+    attrs[:unsupported_reason] = reason if reason.present?
+    @message.content_attributes = @message.content_attributes.merge(attrs)
+  end
+
   def unsupported_reason(message)
-    error = message[:errors].first
-    [error[:code], error[:title], error.dig(:error_data, :details)].compact_blank.join(' - ')
+    error = message[:errors]&.first
+    return if error.blank?
+
+    { code: error[:code], title: error[:title], details: error.dig(:error_data, :details) }.compact_blank
+  end
+
+  # A received message we could not turn into text nor download a file for would be saved
+  # empty and hidden in the UI (e.g. the first message of a Click-to-WhatsApp lead in a
+  # format we don't map). Ad leads get a line naming the ad so the AI and the team can reply;
+  # anything else falls back to the unsupported placeholder.
+  def fill_empty_incoming_message(message)
+    return if outgoing_echo || @message.content.present? || @message.attachments.any?
+
+    Rails.logger.warn "Whatsapp message without content: #{message.to_json}"
+    referral = @message.content_attributes.with_indifferent_access[:referral]
+    return mark_as_unsupported if referral.blank?
+
+    @message.content = if referral[:title].present?
+                         account_translation('conversations.messages.whatsapp.ad_lead_message', title: referral[:title])
+                       else
+                         account_translation('conversations.messages.whatsapp.ad_lead_message_without_title')
+                       end
+  end
+
+  # Webhooks run in the default locale; text we store as the message content must follow
+  # the account's language, since it is what agents and the automations read.
+  def account_translation(key, **)
+    I18n.with_locale(account.locale) { I18n.t(key, **) }
   end
 
   # Cloud delivers a reaction removal as a webhook with empty emoji. Our schema
@@ -291,6 +337,7 @@ class Whatsapp::IncomingMessageBaseService # rubocop:disable Metrics/ClassLength
     create_message(message, source_id: message[:id])
     attach_files
     attach_location if message_type == 'location'
+    fill_empty_incoming_message(message)
     @message.save!
   end
 
@@ -399,7 +446,7 @@ class Whatsapp::IncomingMessageBaseService # rubocop:disable Metrics/ClassLength
   end
 
   def attach_files
-    return if %w[text button interactive location contacts reaction].include?(message_type)
+    return if %w[text button interactive location contacts reaction order system].include?(message_type)
 
     attachment_payload = messages_data.first[message_type.to_sym]
     @message.content ||= attachment_payload[:caption]

@@ -275,7 +275,7 @@ describe ActionCableListener do
     let!(:manager) { create(:user, account: account, role: :manager) }
     let(:event_name) { :'inbox.provider_connection_updated' }
     let(:provider_connection) do
-      { 'connection' => 'connecting', 'qr_data_url' => 'data:image/png;base64,qr', 'error' => nil }
+      { 'connection' => 'connecting', 'qr_data_url' => 'data:image/png;base64,qr', 'pairing_code' => 'ABCD1234', 'error' => nil }
     end
     let(:event) { Events::Base.new(event_name, Time.zone.now, inbox: inbox, provider_connection: provider_connection) }
 
@@ -291,7 +291,7 @@ describe ActionCableListener do
       listener.inbox_provider_connection_updated(event)
     end
 
-    it 'sends the QR code and error to administrators' do
+    it 'sends the QR code, pairing code and error to administrators' do
       allow(ActionCableBroadcastJob).to receive(:perform_later).with([agent.pubsub_token], anything, anything)
       allow(ActionCableBroadcastJob).to receive(:perform_later).with([manager.pubsub_token], anything, anything)
       expect(ActionCableBroadcastJob).to receive(:perform_later).with(
@@ -299,7 +299,7 @@ describe ActionCableListener do
         'inbox.provider_connection_updated',
         {
           inbox_id: inbox.id,
-          provider_connection: { connection: 'connecting', qr_data_url: 'data:image/png;base64,qr', error: nil },
+          provider_connection: { connection: 'connecting', qr_data_url: 'data:image/png;base64,qr', pairing_code: 'ABCD1234', error: nil },
           account_id: account.id
         }
       )
@@ -310,7 +310,7 @@ describe ActionCableListener do
     # Managers manage Baileys pairings on their account too — a regression
     # here locks them out of the "Conectar dispositivo" modal because the
     # QR frame never lands on their WebSocket. Mirror the admin payload.
-    it 'sends the QR code and error to managers' do
+    it 'sends the QR code, pairing code and error to managers' do
       allow(ActionCableBroadcastJob).to receive(:perform_later).with([agent.pubsub_token], anything, anything)
       allow(ActionCableBroadcastJob).to receive(:perform_later).with([admin.pubsub_token], anything, anything)
       expect(ActionCableBroadcastJob).to receive(:perform_later).with(
@@ -318,7 +318,7 @@ describe ActionCableListener do
         'inbox.provider_connection_updated',
         {
           inbox_id: inbox.id,
-          provider_connection: { connection: 'connecting', qr_data_url: 'data:image/png;base64,qr', error: nil },
+          provider_connection: { connection: 'connecting', qr_data_url: 'data:image/png;base64,qr', pairing_code: 'ABCD1234', error: nil },
           account_id: account.id
         }
       )
@@ -341,6 +341,54 @@ describe ActionCableListener do
               connection: 'connecting',
               reachout_time_lock: { 'is_active' => true, 'time_enforcement_ends' => '2026-06-19T21:52:39.000Z' }
             },
+            account_id: account.id
+          }
+        )
+        allow(ActionCableBroadcastJob).to receive(:perform_later).with([admin.pubsub_token], anything, anything)
+        allow(ActionCableBroadcastJob).to receive(:perform_later).with([manager.pubsub_token], anything, anything)
+
+        listener.inbox_provider_connection_updated(event)
+      end
+    end
+
+    context 'when a send stall is present' do
+      let(:provider_connection) do
+        { 'connection' => 'open', 'send_stall' => { 'consecutive_timeouts' => 3, 'action' => 'suppressed' } }
+      end
+
+      # The push is the only thing that reaches an agent already sitting in the conversation.
+      it 'includes the stall in the agent broadcast' do
+        expect(ActionCableBroadcastJob).to receive(:perform_later).with(
+          [agent.pubsub_token],
+          'inbox.provider_connection_updated',
+          {
+            inbox_id: inbox.id,
+            provider_connection: {
+              connection: 'open',
+              send_stall: { 'consecutive_timeouts' => 3, 'action' => 'suppressed' }
+            },
+            account_id: account.id
+          }
+        )
+        allow(ActionCableBroadcastJob).to receive(:perform_later).with([admin.pubsub_token], anything, anything)
+        allow(ActionCableBroadcastJob).to receive(:perform_later).with([manager.pubsub_token], anything, anything)
+
+        listener.inbox_provider_connection_updated(event)
+      end
+    end
+
+    context 'when the health summary and a payment issue are present' do
+      let(:payment_issue) { { 'since' => '2026-12-09T10:00:00-03:00', 'source' => 'health_check' } }
+      let(:provider_connection) { { 'health' => { 'quality_rating' => 'GREEN' }, 'payment_issue' => payment_issue } }
+
+      # The frontend replaces the whole object, so a push without them would drop the badges and the alert.
+      it 'keeps both in the agent broadcast' do
+        expect(ActionCableBroadcastJob).to receive(:perform_later).with(
+          [agent.pubsub_token],
+          'inbox.provider_connection_updated',
+          {
+            inbox_id: inbox.id,
+            provider_connection: { health: { 'quality_rating' => 'GREEN' }, payment_issue: payment_issue },
             account_id: account.id
           }
         )
@@ -438,6 +486,59 @@ describe ActionCableListener do
       )
 
       listener.conversation_unread_count_changed(event)
+    end
+  end
+
+  describe 'internal chat notifications of a member without internal_chat.access' do
+    let(:channel) { create(:internal_chat_channel, :dm, account: account) }
+    let(:message) { create(:internal_chat_message, account: account, channel: channel, sender: admin) }
+    let(:notification) do
+      create(:notification, account: account, user: agent, notification_type: 'internal_chat_new_message',
+                            primary_actor: channel, secondary_actor: message)
+    end
+
+    before do
+      notification
+      deny_capability_by_default('internal_chat.access')
+      allow(ActionCableBroadcastJob).to receive(:perform_later)
+    end
+
+    it 'does not deliver their update' do
+      listener.notification_updated(Events::Base.new(:'notification.updated', Time.zone.now, notification: notification))
+
+      expect(ActionCableBroadcastJob).not_to have_received(:perform_later)
+    end
+  end
+
+  describe 'conversations hidden by an access profile' do
+    let!(:restricted) { create(:user, account: account, role: :agent) }
+
+    before do
+      create(:inbox_member, inbox: inbox, user: restricted)
+      profile = create(:access_profile, account: account, permissions: { 'conversations.view_others' => false })
+      account.account_users.find_by(user: restricted).update!(access_profile: profile)
+      allow(ActionCableBroadcastJob).to receive(:perform_later)
+    end
+
+    it 'does not deliver message events to a member who cannot see the conversation' do
+      message = create(:message, message_type: 'outgoing', account: account, inbox: inbox, conversation: conversation)
+
+      listener.message_created(Events::Base.new(:'message.created', Time.zone.now, message: message))
+
+      expect(ActionCableBroadcastJob).to have_received(:perform_later)
+        .with(satisfy { |tokens| tokens.include?(agent.pubsub_token) && tokens.exclude?(restricted.pubsub_token) }, 'message.created', anything)
+        .at_least(:once)
+      expect(ActionCableBroadcastJob).not_to have_received(:perform_later)
+        .with(satisfy { |tokens| tokens.include?(restricted.pubsub_token) }, 'message.created', anything)
+    end
+
+    it 'tells the member who stops seeing the conversation after an assignment' do
+      listener.assignee_changed(Events::Base.new(:'assignee.changed', Time.zone.now, conversation: conversation))
+
+      expect(ActionCableBroadcastJob).to have_received(:perform_later)
+        .with(satisfy { |tokens| tokens.exclude?(restricted.pubsub_token) }, 'assignee.changed', anything)
+      expect(ActionCableBroadcastJob).to have_received(:perform_later)
+        .with([restricted.pubsub_token], 'conversation.hidden', { id: conversation.id, account_id: account.id })
     end
   end
 end

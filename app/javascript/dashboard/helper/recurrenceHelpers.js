@@ -309,3 +309,93 @@ export function formatShortcutLabel(shortcut, t, locale = 'en') {
 
   return t(`SCHEDULED_MESSAGES.RECURRENCE.${label}`, params);
 }
+
+function nthWeekdayOfMonth(year, month, weekday, week) {
+  if (week === -1) {
+    const last = new Date(year, month + 1, 0);
+    return last.getDate() - ((last.getDay() - weekday + 7) % 7);
+  }
+  const firstWeekday = new Date(year, month, 1).getDay();
+  const day = 1 + ((weekday - firstWeekday + 7) % 7) + (week - 1) * 7;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  return day <= daysInMonth ? day : nthWeekdayOfMonth(year, month, weekday, -1);
+}
+
+function nextOccurrence(rule, date) {
+  const interval = rule.interval || 1;
+  const next = new Date(date);
+  switch (rule.frequency) {
+    case 'daily':
+      next.setDate(next.getDate() + interval);
+      return next;
+    case 'weekly': {
+      const days = [...(rule.week_days || [])].sort((a, b) => a - b);
+      if (!days.length) return null;
+      const later = days.find(d => d > date.getDay());
+      const offset =
+        later !== undefined
+          ? later - date.getDay()
+          : 7 - date.getDay() + days[0] + (interval - 1) * 7;
+      next.setDate(next.getDate() + offset);
+      return next;
+    }
+    case 'monthly': {
+      const target = new Date(
+        date.getFullYear(),
+        date.getMonth() + interval,
+        1
+      );
+      const year = target.getFullYear();
+      const month = target.getMonth();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const day =
+        rule.monthly_type === 'day_of_week'
+          ? nthWeekdayOfMonth(
+              year,
+              month,
+              rule.monthly_weekday,
+              rule.monthly_week
+            )
+          : Math.min(rule.month_day || date.getDate(), daysInMonth);
+      next.setFullYear(year, month, day);
+      return next;
+    }
+    case 'yearly': {
+      const year = date.getFullYear() + interval;
+      const month = (rule.year_month || date.getMonth() + 1) - 1;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      next.setFullYear(
+        year,
+        month,
+        Math.min(rule.year_day || date.getDate(), daysInMonth)
+      );
+      return next;
+    }
+    default:
+      return null;
+  }
+}
+
+/**
+ * The first `count` dates of a recurrence starting at `firstDate` (itself
+ * included), keeping its time of day, the same way the backend works them out
+ * (RecurringScheduledMessages::RecurrenceCalculatorService), and stopping at
+ * the rule's end.
+ */
+export function upcomingOccurrences(rule, firstDate, count = 3) {
+  if (!rule?.frequency || !firstDate) return [];
+
+  const endDate =
+    rule.end_type === 'on_date' && rule.end_date
+      ? new Date(`${rule.end_date}T23:59:59`)
+      : null;
+  const maxCount = rule.end_type === 'after_count' ? rule.end_count : Infinity;
+  const dates = [];
+  let date = new Date(firstDate);
+  while (date && dates.length < Math.min(count, maxCount)) {
+    if (endDate && date > endDate) break;
+    dates.push(date);
+    date = nextOccurrence(rule, date);
+  }
+  return dates;
+}

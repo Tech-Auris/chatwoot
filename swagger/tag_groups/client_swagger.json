@@ -753,6 +753,10 @@
           "days_until_due": {
             "type": "integer",
             "description": "Days until the invoice is due. Defaults to 7."
+          },
+          "charge_cards": {
+            "type": "boolean",
+            "description": "Charge on the spot the accounts whose Stripe customer has a saved card. The others, and everyone when false, get the invoice by e-mail. Defaults to false."
           }
         },
         "required": [
@@ -764,7 +768,7 @@
         "properties": {
           "issued_count": {
             "type": "integer",
-            "description": "How many invoices were actually issued."
+            "description": "How many invoices were actually issued, charged or not."
           },
           "results": {
             "type": "array",
@@ -786,10 +790,12 @@
                   "type": "string",
                   "enum": [
                     "issued",
+                    "charged",
+                    "charge_failed",
                     "skipped",
                     "failed"
                   ],
-                  "description": "`skipped` means the account could not be billed (not found, no Stripe customer linked, or no usage); `failed` means Stripe refused it. One failure does not abort the remaining invoices."
+                  "description": "`issued` means the invoice was e-mailed to the customer; `charged` that the saved card paid it; `charge_failed` that the card was declined and the open invoice's link has to be sent by hand. `skipped` means the account could not be billed (not found, no Stripe customer linked, or no usage); `failed` means Stripe refused it. One failure does not abort the remaining invoices."
                 },
                 "error": {
                   "type": "string",
@@ -863,6 +869,22 @@
                 "issue": {
                   "type": "string",
                   "description": "Why this account cannot be billed, when it cannot."
+                },
+                "card": {
+                  "type": "object",
+                  "nullable": true,
+                  "description": "The saved card a `charge_cards` run would charge; null when the customer has none.",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "brand": {
+                      "type": "string"
+                    },
+                    "last4": {
+                      "type": "string"
+                    }
+                  }
                 },
                 "quantities": {
                   "type": "object"
@@ -1777,6 +1799,94 @@
           }
         }
       },
+      "patient": {
+        "type": "object",
+        "description": "A patient of the clinic, with the field names of the former Supabase `patient` table. A contact holds at most one patient; a patient can exist without a contact. For a member without access to patient data, the name comes shortened and the CPF, birth date and notes come hidden.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string",
+            "example": "patient"
+          },
+          "contact_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "The linked contact, if any."
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "phone_number": {
+            "type": "string",
+            "nullable": true,
+            "description": "E.164, e.g. +5511999998888."
+          },
+          "e-mail": {
+            "type": "string",
+            "nullable": true
+          },
+          "cpf": {
+            "type": "string",
+            "nullable": true,
+            "description": "Digits only. Check digits validated; not unique (a dependent may use the guardian's)."
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "health_insurance": {
+            "type": "string",
+            "nullable": true
+          },
+          "patient_id_ERP": {
+            "type": "string",
+            "nullable": true,
+            "description": "The patient's id in the clinic's ERP."
+          },
+          "info": {
+            "type": "string",
+            "nullable": true,
+            "description": "Notes collected by the AI."
+          },
+          "idioma": {
+            "type": "string",
+            "nullable": true,
+            "description": "The linked contact's language code (e.g. pt-br)."
+          },
+          "contact": {
+            "type": "object",
+            "nullable": true,
+            "description": "Summary of the linked contact.",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "phone_number": {
+                "type": "string"
+              },
+              "thumbnail": {
+                "type": "string"
+              },
+              "last_activity_at": {
+                "type": "integer",
+                "nullable": true
+              }
+            }
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "integer"
+          }
+        }
+      },
       "message": {
         "type": "object",
         "properties": {
@@ -2212,6 +2322,7 @@
             "type": "string",
             "enum": [
               "agent",
+              "manager",
               "administrator"
             ],
             "description": "The role of the agent"
@@ -2226,6 +2337,19 @@
               "null"
             ],
             "description": "The custom role id of the agent"
+          },
+          "access_profile_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Perfil de acesso do membro"
+          },
+          "access_profile_name": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -4963,6 +5087,52 @@
           }
         }
       },
+      "patient_payload": {
+        "type": "object",
+        "properties": {
+          "contact_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Contact to link the patient to (same account, without a patient yet). null unlinks."
+          },
+          "full_name": {
+            "type": "string",
+            "example": "Maria da Silva"
+          },
+          "phone_number": {
+            "type": "string",
+            "example": "+5511999998888"
+          },
+          "e-mail": {
+            "type": "string"
+          },
+          "cpf": {
+            "type": "string",
+            "example": "529.982.247-25",
+            "description": "With or without punctuation; an invalid CPF answers 422 with attributes [\"cpf\"]."
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "example": "1990-03-01",
+            "description": "yyyy-mm-dd or dd/mm/yyyy."
+          },
+          "health_insurance": {
+            "type": "string"
+          },
+          "patient_id_ERP": {
+            "type": "string"
+          },
+          "info": {
+            "type": "string"
+          },
+          "idioma": {
+            "type": "string",
+            "example": "Português",
+            "description": "Sets the linked contact's language (name or code, e.g. \"Inglês\", \"en-us\")."
+          }
+        }
+      },
       "account_update_payload": {
         "type": "object",
         "properties": {
@@ -5241,6 +5411,7 @@
             "type": "string",
             "enum": [
               "agent",
+              "manager",
               "administrator"
             ],
             "description": "Whether its administrator or agent",
@@ -5260,6 +5431,13 @@
             "type": "boolean",
             "description": "Whether the availability status of agent is configured to go offline automatically when away.",
             "example": true
+          },
+          "access_profile_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Perfil de acesso do membro. Precisa ser da mesma função-base; envie vazio para voltar ao padrão da função. Ninguém altera o próprio."
           }
         }
       },
@@ -5273,6 +5451,7 @@
             "type": "string",
             "enum": [
               "agent",
+              "manager",
               "administrator"
             ],
             "description": "Whether its administrator or agent",
@@ -5292,6 +5471,13 @@
             "type": "boolean",
             "description": "Whether the availability status of agent is configured to go offline automatically when away.",
             "example": true
+          },
+          "access_profile_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Perfil de acesso do membro. Precisa ser da mesma função-base; envie vazio para voltar ao padrão da função. Ninguém altera o próprio."
           }
         }
       },
@@ -8507,6 +8693,468 @@
             }
           }
         }
+      },
+      "flow": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "description": "Só `active` e `testing` rodam. Em `testing`, os gatilhos só disparam para contatos ou conversas com a etiqueta `teste-fluxo`.",
+            "enum": [
+              "draft",
+              "active",
+              "paused",
+              "testing"
+            ]
+          },
+          "folder_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "trigger": {
+            "type": "object",
+            "description": "Gatilho do rascunho. `type`: conversation_started, keyword, event, pipeline_stage, scheduled, webhook ou manual."
+          },
+          "settings": {
+            "type": "object",
+            "description": "Configurações do fluxo (mensagem de resposta inválida, tentativas, sem resposta, palavras de parada)."
+          },
+          "published_version": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  },
+                  "number": {
+                    "type": "integer"
+                  },
+                  "published_at": {
+                    "type": "integer",
+                    "description": "Unix timestamp"
+                  }
+                }
+              }
+            ]
+          },
+          "has_unpublished_changes": {
+            "type": "boolean"
+          },
+          "lock_version": {
+            "type": "integer",
+            "description": "Envie junto do `draft_graph` para não sobrescrever a edição de outra pessoa."
+          },
+          "nodes_count": {
+            "type": "integer"
+          },
+          "executions_in_progress_count": {
+            "type": "integer"
+          },
+          "executions_with_secretary_count": {
+            "type": "integer"
+          },
+          "webhook_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "URL do webhook de entrada, quando o gatilho é `webhook`. Contém o token: trate como senha."
+          },
+          "created_by": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "updated_by": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "activated_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "archived_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "integer"
+          },
+          "draft_graph": {
+            "type": "object",
+            "description": "Blocos e ligações do rascunho. Só vem na resposta de um fluxo individual. Cabeçalhos secretos aparecem mascarados."
+          }
+        }
+      },
+      "flow_execution": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "flow_id": {
+            "type": "integer"
+          },
+          "flow_name": {
+            "type": "string"
+          },
+          "flow_version_number": {
+            "type": "integer"
+          },
+          "test": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "waiting",
+              "executing",
+              "completed",
+              "stopped",
+              "failed"
+            ]
+          },
+          "waiting_for": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "O que a execução espera (por exemplo `secretary`)."
+          },
+          "takeover": {
+            "type": "boolean",
+            "description": "A execução assumiu a conversa (IA desligada)."
+          },
+          "current_node": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "next_on_transfer": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "due_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "started_by": {
+            "type": "string",
+            "description": "`trigger`, `manual` ou `test`, entre outros."
+          },
+          "ended_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Por que terminou (por exemplo `stopped_manually`, `flow_stopped`, `expired`, `busy`, `error`, `loop_limit`)."
+          },
+          "started_at": {
+            "type": "integer"
+          },
+          "ended_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      },
+      "flow_execution_row": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/flow_execution"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "contact": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "conversation_display_id": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "flow_execution_event": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "node_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "node_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "type": "object"
+          },
+          "created_at": {
+            "type": "integer"
+          }
+        }
+      },
+      "flow_folder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parent_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "integer"
+          }
+        }
+      },
+      "access_profile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "base_role": {
+            "type": "string",
+            "description": "Função-base. Um perfil só pode ser atribuído a quem tem essa função.",
+            "enum": [
+              "agent",
+              "manager"
+            ]
+          },
+          "permissions": {
+            "type": "object",
+            "description": "Só o que difere do padrão da função-base, como `{\"contacts.view_pii\": false}`. As chaves vêm de `/access_profiles/catalog`."
+          },
+          "members_count": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "integer"
+          }
+        }
+      },
+      "access_profile_create_payload": {
+        "type": "object",
+        "properties": {
+          "access_profile": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Único na conta, até 100 caracteres",
+                "maxLength": 100
+              },
+              "description": {
+                "type": "string"
+              },
+              "base_role": {
+                "type": "string",
+                "enum": [
+                  "agent",
+                  "manager"
+                ]
+              },
+              "permissions": {
+                "type": "object",
+                "description": "Capacidade → true/false. Valores iguais ao padrão da função não são guardados."
+              }
+            },
+            "required": [
+              "name",
+              "base_role"
+            ]
+          }
+        },
+        "required": [
+          "access_profile"
+        ]
+      },
+      "access_profile_update_payload": {
+        "type": "object",
+        "properties": {
+          "access_profile": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "description": {
+                "type": "string"
+              },
+              "base_role": {
+                "type": "string",
+                "enum": [
+                  "agent",
+                  "manager"
+                ]
+              },
+              "permissions": {
+                "type": "object",
+                "description": "Substitui as escolhas do perfil."
+              }
+            }
+          }
+        },
+        "required": [
+          "access_profile"
+        ]
       }
     },
     "parameters": {
@@ -8843,6 +9491,7 @@
         "Custom Filters",
         "Funnel",
         "Inboxes",
+        "Patients",
         "Integrations",
         "Labels",
         "Messages",
@@ -8854,6 +9503,8 @@
         "Webhooks",
         "Automation Rule",
         "Help Center",
+        "Flows",
+        "Access Profiles",
         "Internal Chat Categories",
         "Internal Chat Channels",
         "Internal Chat Channel Members",

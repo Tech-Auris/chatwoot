@@ -9,6 +9,7 @@ export default {
       component: HomeIndex,
       meta: {
         permissions: ['administrator', 'manager', 'agent'],
+        featureAccess: 'module.home',
       },
     },
   ],

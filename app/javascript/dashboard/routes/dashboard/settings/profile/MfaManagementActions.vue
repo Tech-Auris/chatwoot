@@ -1,4 +1,5 @@
 <script setup>
+import { useMapGetter } from 'dashboard/composables/store';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
@@ -20,6 +21,8 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['disableMfa', 'regenerateBackupCodes']);
+
+const currentUser = useMapGetter('getCurrentUser');
 
 const { t } = useI18n();
 
@@ -126,8 +129,11 @@ defineExpose({
         </div>
       </div>
 
-      <!-- Disable MFA -->
-      <div class="bg-n-solid-1 rounded-xl outline-1 outline-n-weak outline p-5">
+      <!-- Disable MFA: not offered to whom it is mandatory -->
+      <div
+        v-if="!currentUser.mfa_required"
+        class="bg-n-solid-1 rounded-xl outline-1 outline-n-weak outline p-5"
+      >
         <div class="flex-1 flex flex-col gap-2">
           <div class="flex items-center gap-2">
             <Icon

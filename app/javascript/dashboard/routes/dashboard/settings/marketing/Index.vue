@@ -3,8 +3,11 @@ import { useI18n } from 'vue-i18n';
 import GeneralSection from './GeneralSection.vue';
 import IntegrationsSection from './IntegrationsSection.vue';
 import ConversionEventsSection from './ConversionEventsSection.vue';
+import TrackedLinksSection from './TrackedLinksSection.vue';
+import { useAdmin } from 'dashboard/composables/useAdmin';
 
 const { t } = useI18n();
+const { isAdmin } = useAdmin();
 </script>
 
 <template>
@@ -21,5 +24,6 @@ const { t } = useI18n();
     <GeneralSection />
     <IntegrationsSection />
     <ConversionEventsSection />
+    <TrackedLinksSection v-if="isAdmin" />
   </div>
 </template>

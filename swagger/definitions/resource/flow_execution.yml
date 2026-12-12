@@ -1,0 +1,73 @@
+type: object
+properties:
+  id:
+    type: integer
+  flow_id:
+    type: integer
+  flow_name:
+    type: string
+  flow_version_number:
+    type: integer
+  test:
+    type: boolean
+  status:
+    type: string
+    enum:
+    - running
+    - waiting
+    - executing
+    - completed
+    - stopped
+    - failed
+  waiting_for:
+    type:
+    - string
+    - 'null'
+    description: O que a execução espera (por exemplo `secretary`).
+  takeover:
+    type: boolean
+    description: A execução assumiu a conversa (IA desligada).
+  current_node:
+    oneOf:
+    - type: 'null'
+    - type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        name:
+          type:
+          - string
+          - 'null'
+  next_on_transfer:
+    oneOf:
+    - type: 'null'
+    - type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        name:
+          type:
+          - string
+          - 'null'
+  due_at:
+    type:
+    - integer
+    - 'null'
+  started_by:
+    type: string
+    description: '`trigger`, `manual` ou `test`, entre outros.'
+  ended_reason:
+    type:
+    - string
+    - 'null'
+    description: Por que terminou (por exemplo `stopped_manually`, `flow_stopped`, `expired`, `busy`, `error`, `loop_limit`).
+  started_at:
+    type: integer
+  ended_at:
+    type:
+    - integer
+    - 'null'

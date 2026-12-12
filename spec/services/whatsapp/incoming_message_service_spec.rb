@@ -24,6 +24,28 @@ describe Whatsapp::IncomingMessageService do
       }.with_indifferent_access
     end
 
+    context 'when the contact is blocked' do
+      let(:contact) { create(:contact, account: whatsapp_channel.account, phone_number: "+#{wa_id}", blocked: true) }
+
+      before { create(:contact_inbox, inbox: whatsapp_channel.inbox, contact: contact, source_id: wa_id) }
+
+      it 'files neither the message nor a conversation' do
+        expect { described_class.new(inbox: whatsapp_channel.inbox, params: params).perform }.not_to change(Message, :count)
+        expect(whatsapp_channel.inbox.conversations).to be_empty
+      end
+
+      it 'still files the echo of a reply typed on the phone' do
+        echo_params = {
+          'messages' => [{ 'from' => '1234567890', 'to' => wa_id, 'id' => 'echo_1', 'text' => { 'body' => 'Reply' },
+                           'timestamp' => '1633034394', 'type' => 'text' }]
+        }.with_indifferent_access
+
+        described_class.new(inbox: whatsapp_channel.inbox, params: echo_params, outgoing_echo: true).perform
+
+        expect(whatsapp_channel.inbox.messages.find_by(source_id: 'echo_1')).to be_outgoing
+      end
+    end
+
     context 'when valid text message params' do
       it 'creates appropriate conversations, message and contacts' do
         described_class.new(inbox: whatsapp_channel.inbox, params: params).perform
@@ -270,16 +292,28 @@ describe Whatsapp::IncomingMessageService do
         expect(Contact.count).to eq(1)
         expect(whatsapp_channel.inbox.messages.count).to eq(1)
         message = whatsapp_channel.inbox.messages.last
-        expect(message.content).to eq('This message is unavailable.')
+        expect(message.content).to eq('Esta mensagem não está disponível.')
         expect(message.content_attributes['is_unsupported']).to be(true)
       end
 
-      it "keeps Meta's reason on the unsupported message" do
+      it 'writes the placeholder in the account language' do
+        whatsapp_channel.inbox.account.update!(locale: 'en')
+        params = {
+          'contacts' => [{ 'profile' => { 'name' => 'Sojan Jose' }, 'wa_id' => '2423423243' }],
+          'messages' => [{ :from => '2423423243', :id => 'wamid.unsupported-en', :timestamp => '1667047370', :type => 'unsupported' }]
+        }.with_indifferent_access
+
+        described_class.new(inbox: whatsapp_channel.inbox, params: params).perform
+
+        expect(whatsapp_channel.inbox.messages.last.content).to eq('This message is unavailable.')
+      end
+
+      it "keeps Meta's reason without flagging the received message as a send failure" do
         params = {
           'contacts' => [{ 'profile' => { 'name' => 'Sojan Jose' }, 'wa_id' => '2423423243' }],
           'messages' => [{
-            'errors' => [{ 'code' => 131_051, 'title' => 'Message type unknown',
-                           'error_data' => { 'details' => 'Message type is currently not supported' } }],
+            'errors' => [{ 'code' => 131_060, 'title' => 'This message is unavailable.',
+                           'error_data' => { 'details' => 'This message is currently unavailable.' } }],
             :from => '2423423243', :id => 'wamid.unsupported-reason', :timestamp => '1667047370', :type => 'unsupported'
           }]
         }.with_indifferent_access
@@ -287,7 +321,61 @@ describe Whatsapp::IncomingMessageService do
         described_class.new(inbox: whatsapp_channel.inbox, params: params).perform
 
         message = whatsapp_channel.inbox.messages.last
-        expect(message.content_attributes['external_error']).to eq('131051 - Message type unknown - Message type is currently not supported')
+        expect(message).to be_incoming
+        expect(message.status).not_to eq('failed')
+        expect(message.content_attributes['external_error']).to be_nil
+        expect(message.content_attributes['unsupported_reason']).to eq(
+          'code' => 131_060, 'title' => 'This message is unavailable.', 'details' => 'This message is currently unavailable.'
+        )
+      end
+    end
+
+    context 'when an incoming message has no readable content' do
+      let(:referral) do
+        { 'source_type' => 'ad', 'source_id' => '120', 'source_url' => 'https://fb.me/ad', 'headline' => 'Botox em Copacabana',
+          'ctwa_clid' => 'clid-123' }
+      end
+
+      def incoming_params(message)
+        {
+          'contacts' => [{ 'profile' => { 'name' => 'Sojan Jose' }, 'wa_id' => '2423423243' }],
+          'messages' => [{ 'from' => '2423423243', 'id' => "wamid.#{SecureRandom.hex(4)}", 'timestamp' => '1667047370' }.merge(message)]
+        }.with_indifferent_access
+      end
+
+      it 'turns a WhatsApp Flow reply into field lines' do
+        params = incoming_params(
+          'type' => 'interactive',
+          'interactive' => { 'type' => 'nfm_reply',
+                             'nfm_reply' => { 'name' => 'flow', 'body' => 'Sent',
+                                              'response_json' => '{"nome":"Ana","procedimento":"Botox","flow_token":"x"}' } }
+        )
+
+        described_class.new(inbox: whatsapp_channel.inbox, params: params).perform
+
+        expect(whatsapp_channel.inbox.messages.last.content).to eq("nome: Ana\nprocedimento: Botox")
+      end
+
+      it 'names the ad when an ad lead arrives without text' do
+        params = incoming_params('type' => 'order', 'order' => { 'catalog_id' => '1' }, 'referral' => referral)
+
+        described_class.new(inbox: whatsapp_channel.inbox, params: params).perform
+
+        message = whatsapp_channel.inbox.messages.last
+        expect(message.content).to eq('Lead do anúncio "Botox em Copacabana" (a mensagem do WhatsApp veio sem texto).')
+        expect(message.content_attributes['referral']['ctwa_clid']).to eq('clid-123')
+        expect(message.content_attributes['is_unsupported']).to be_nil
+        expect(message.conversation.additional_attributes['campaign_referral']).to be_present
+      end
+
+      it 'stores the unsupported placeholder when there is no ad' do
+        params = incoming_params('type' => 'system', 'system' => {})
+
+        described_class.new(inbox: whatsapp_channel.inbox, params: params).perform
+
+        message = whatsapp_channel.inbox.messages.last
+        expect(message.content).to eq('Esta mensagem não está disponível.')
+        expect(message.content_attributes['is_unsupported']).to be(true)
       end
     end
 
@@ -315,6 +403,34 @@ describe Whatsapp::IncomingMessageService do
         expect(message.status).to eq('sent')
         described_class.new(inbox: whatsapp_channel.inbox, params: status_params).perform
         expect(message.reload.status).to eq('read')
+      end
+
+      it 'looks the message up by source_id without ordering by created_at' do
+        status_params = {
+          'statuses' => [{ 'recipient_id' => from, 'id' => from, 'status' => 'read' }]
+        }.with_indifferent_access
+        queries = []
+        callback = ->(*, payload) { queries << payload[:sql] if payload[:sql].include?('"source_id" = ') }
+        ActiveSupport::Notifications.subscribed(callback, 'sql.active_record') do
+          described_class.new(inbox: whatsapp_channel.inbox, params: status_params).perform
+        end
+
+        expect(queries).not_to be_empty
+        expect(queries).to all(satisfy { |sql| sql.exclude?('ORDER BY') && sql.exclude?('LIMIT') })
+      end
+
+      it 'still updates the oldest message when two share the same source_id' do
+        original = Message.find_by!(source_id: from)
+        duplicate = create(:message, inbox: whatsapp_channel.inbox, conversation: original.conversation,
+                                     account: original.account, source_id: from, status: :sent, created_at: original.created_at + 1.minute)
+        status_params = {
+          'statuses' => [{ 'recipient_id' => from, 'id' => from, 'status' => 'read' }]
+        }.with_indifferent_access
+
+        described_class.new(inbox: whatsapp_channel.inbox, params: status_params).perform
+
+        expect(original.reload.status).to eq('read')
+        expect(duplicate.reload.status).to eq('sent')
       end
 
       it 'update status message to failed' do

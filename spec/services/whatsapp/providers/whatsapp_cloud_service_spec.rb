@@ -109,9 +109,63 @@ describe Whatsapp::Providers::WhatsappCloudService do
         expect(service.send_message('+123456789', message)).to eq 'message_id'
       end
 
-      it 'does not send voice flag for recorded audio in non-ogg format' do
-        attachment = message.attachments.new(account_id: message.account_id, file_type: :audio, meta: { 'is_recorded_audio' => true })
-        attachment.file.attach(io: Rails.root.join('spec/assets/sample.mp3').open, filename: 'sample.mp3', content_type: 'audio/mpeg')
+      %w[sample.mp3 sample.m4a sample.aac].each do |fixture|
+        it "sends the voice flag for a recorded #{fixture.split('.').last} too" do
+          attachment = message.attachments.new(account_id: message.account_id, file_type: :audio, meta: { 'is_recorded_audio' => true })
+          attachment.file.attach(io: Rails.root.join("spec/assets/#{fixture}").open, filename: fixture)
+
+          stub_request(:post, 'https://graph.facebook.com/v24.0/123456789/messages')
+            .with(
+              body: hash_including({
+                                     messaging_product: 'whatsapp',
+                                     to: '+123456789',
+                                     type: 'audio',
+                                     audio: WebMock::API.hash_including({ link: anything, voice: true })
+                                   })
+            )
+            .to_return(status: 200, body: whatsapp_response.to_json, headers: response_headers)
+          expect(service.send_message('+123456789', message)).to eq 'message_id'
+        end
+      end
+
+      ['audio/ogg; codecs=opus', 'AUDIO/OGG', ' audio/ogg ; codecs=opus'].each do |stored|
+        it "reads the media type out of #{stored.inspect}" do
+          attachment = message.attachments.new(account_id: message.account_id, file_type: :audio, meta: { 'is_recorded_audio' => true })
+          attachment.file.attach(io: Rails.root.join('spec/assets/sample.ogg').open, filename: 'voice.ogg')
+          attachment.save!
+          attachment.file.blob.update_column(:content_type, stored) # rubocop:disable Rails/SkipsModelValidations
+          message.attachments.reload
+
+          stub_request(:post, 'https://graph.facebook.com/v24.0/123456789/messages')
+            .with(
+              body: hash_including({
+                                     messaging_product: 'whatsapp',
+                                     to: '+123456789',
+                                     type: 'audio',
+                                     audio: WebMock::API.hash_including({ link: anything, voice: true })
+                                   })
+            )
+            .to_return(status: 200, body: whatsapp_response.to_json, headers: response_headers)
+          expect(service.send_message('+123456789', message)).to eq 'message_id'
+        end
+      end
+
+      it 'leaves the voice flag off when the recorded audio goes out as a document' do
+        attachment = message.attachments.new(account_id: message.account_id, file_type: :file, meta: { 'is_recorded_audio' => true })
+        attachment.file.attach(io: Rails.root.join('spec/assets/sample.mp3').open, filename: 'sample.mp3')
+
+        stub_request(:post, 'https://graph.facebook.com/v24.0/123456789/messages')
+          .with(body: hash_including({ messaging_product: 'whatsapp', to: '+123456789', type: 'document' }))
+          .to_return(status: 200, body: whatsapp_response.to_json, headers: response_headers)
+
+        expect(service.send_message('+123456789', message)).to eq 'message_id'
+        expect(WebMock).not_to(have_requested(:post, 'https://graph.facebook.com/v24.0/123456789/messages')
+          .with { |req| JSON.parse(req.body).dig('document', 'voice') })
+      end
+
+      it 'leaves the voice flag off when the audio is not flagged as recorded' do
+        attachment = message.attachments.new(account_id: message.account_id, file_type: :audio, meta: { 'is_recorded_audio' => false })
+        attachment.file.attach(io: Rails.root.join('spec/assets/sample.ogg').open, filename: 'voice.ogg')
 
         stub_request(:post, 'https://graph.facebook.com/v24.0/123456789/messages')
           .with(
@@ -124,7 +178,26 @@ describe Whatsapp::Providers::WhatsappCloudService do
           )
           .to_return(status: 200, body: whatsapp_response.to_json, headers: response_headers)
 
-        # Ensure voice flag is NOT present for non-ogg audio
+        expect(service.send_message('+123456789', message)).to eq 'message_id'
+        expect(WebMock).not_to(have_requested(:post, 'https://graph.facebook.com/v24.0/123456789/messages')
+          .with { |req| JSON.parse(req.body).dig('audio', 'voice') })
+      end
+
+      it 'leaves the voice flag off for an audio type WhatsApp does not accept for voice' do
+        attachment = message.attachments.new(account_id: message.account_id, file_type: :audio, meta: { 'is_recorded_audio' => true })
+        attachment.file.attach(io: Rails.root.join('spec/assets/sample.wav').open, filename: 'sample.wav')
+
+        stub_request(:post, 'https://graph.facebook.com/v24.0/123456789/messages')
+          .with(
+            body: hash_including({
+                                   messaging_product: 'whatsapp',
+                                   to: '+123456789',
+                                   type: 'audio',
+                                   audio: WebMock::API.hash_including({ link: anything })
+                                 })
+          )
+          .to_return(status: 200, body: whatsapp_response.to_json, headers: response_headers)
+
         expect(service.send_message('+123456789', message)).to eq 'message_id'
         expect(WebMock).not_to(have_requested(:post, 'https://graph.facebook.com/v24.0/123456789/messages')
           .with { |req| JSON.parse(req.body).dig('audio', 'voice') })
@@ -389,6 +462,64 @@ describe Whatsapp::Providers::WhatsappCloudService do
         template = whatsapp_channel.reload.message_templates.first
         expect(template['header_media_id']).to eq('CACHED_ID')
       end
+
+      # Meta signs the preview URL and the `oh`/`oe` params change on every
+      # listing. Keying the cache on the full URL re-uploaded every header on
+      # every sync and the on-demand sync hit the 15s request timeout.
+      it 'reuses the existing header_media_id when only the signed query of the URL changed' do
+        whatsapp_channel.update!(message_templates: [
+                                   { 'id' => '1', 'name' => 'confirmacao',
+                                     'header_media_id' => 'CACHED_ID',
+                                     'header_media_source_url' => 'https://scontent.whatsapp.net/v/preview.png?oh=old&oe=111',
+                                     'components' => [] }
+                                 ])
+
+        stub_request(:get, templates_url)
+          .to_return(status: 200, headers: response_headers, body: {
+            data: [
+              { id: '1', name: 'confirmacao',
+                components: [
+                  { type: 'HEADER', format: 'IMAGE',
+                    example: { header_handle: ['https://scontent.whatsapp.net/v/preview.png?oh=new&oe=222'] } }
+                ] }
+            ]
+          }.to_json)
+
+        expect(subject).not_to receive(:upload_media_from_url) # rubocop:disable RSpec/SubjectStub -- boundary the test guards is exactly "no upload happens"
+
+        subject.sync_templates
+
+        template = whatsapp_channel.reload.message_templates.first
+        expect(template['header_media_id']).to eq('CACHED_ID')
+        expect(template['header_media_source_url']).to eq('https://scontent.whatsapp.net/v/preview.png?oh=new&oe=222')
+      end
+
+      it 'uploads again when the header file itself changed' do
+        whatsapp_channel.update!(message_templates: [
+                                   { 'id' => '1', 'name' => 'confirmacao',
+                                     'header_media_id' => 'CACHED_ID',
+                                     'header_media_source_url' => 'https://scontent.whatsapp.net/v/old.png?oh=a',
+                                     'components' => [] }
+                                 ])
+
+        stub_request(:get, templates_url)
+          .to_return(status: 200, headers: response_headers, body: {
+            data: [
+              { id: '1', name: 'confirmacao',
+                components: [
+                  { type: 'HEADER', format: 'IMAGE', example: { header_handle: ['https://scontent.whatsapp.net/v/new.png?oh=b'] } }
+                ] }
+            ]
+          }.to_json)
+
+        # rubocop:disable RSpec/SubjectStub -- Meta media upload is covered by its own spec; here we assert the sync wiring
+        allow(subject).to receive(:upload_media_from_url).and_return(success: true, id: 'FRESH_MEDIA_ID')
+        # rubocop:enable RSpec/SubjectStub
+
+        subject.sync_templates
+
+        expect(whatsapp_channel.reload.message_templates.first['header_media_id']).to eq('FRESH_MEDIA_ID')
+      end
     end
   end
 
@@ -404,6 +535,15 @@ describe Whatsapp::Providers::WhatsappCloudService do
 
       expect(subject.upload_media_from_url('https://scontent.whatsapp.net/preview.png')).to eq(success: true, id: 'MEDIA_ID')
       expect(upload).to have_been_requested
+    end
+
+    # A hung Meta upload must fail this one header, not the whole sync.
+    it 'returns a failure when Meta does not answer in time' do
+      stub_request(:get, 'https://scontent.whatsapp.net/preview.png')
+        .to_return(status: 200, body: 'png-bytes', headers: { 'Content-Type' => 'image/png' })
+      stub_request(:post, 'https://graph.facebook.com/v22.0/123456789/media').to_timeout
+
+      expect(subject.upload_media_from_url('https://scontent.whatsapp.net/preview.png')).to include(success: false)
     end
   end
 
@@ -534,7 +674,19 @@ describe Whatsapp::Providers::WhatsappCloudService do
         service.send(:handle_error, error_response_object, message)
 
         expect(message.reload.status).to eq('failed')
-        expect(message.reload.external_error).to eq(error_message)
+        expect(message.reload.external_error).to eq("100: #{error_message}")
+      end
+    end
+
+    context 'when Meta refuses the send for the payment issue (#131042)' do
+      let(:error_message) { 'Business eligibility payment issue' }
+      let(:error_response) { { 'error' => { 'message' => error_message, 'code' => 131_042 } } }
+
+      it 'keeps the code on the message and raises the payment alert on the inbox' do
+        service.send(:handle_error, error_response_object, message)
+
+        expect(message.reload.external_error).to eq('131042: Business eligibility payment issue')
+        expect(whatsapp_channel.reload.payment_issue).to include('source' => 'send_failure')
       end
     end
 

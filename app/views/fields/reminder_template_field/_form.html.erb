@@ -1,0 +1,18 @@
+<% errors = f.object.errors[field.attribute] %>
+<% open = field.data.present? || errors.any? %>
+<div class="field-unit__label self-start pt-2">
+  <%= f.label field.attribute %>
+</div>
+<div class="field-unit__field" data-reminder>
+  <div class="flex items-center justify-between gap-4 px-3 py-2 border border-dashed rounded-md border-n-slate-8 <%= 'hidden' if open %>"
+       data-reminder-empty>
+    <span class="text-n-slate-11">Sem lembrete</span>
+    <button type="button" class="button button--alt" data-reminder-open>+ Cadastrar</button>
+  </div>
+  <%= f.text_area field.attribute, rows: 2, class: "leading-relaxed resize-none overflow-hidden #{'hidden' unless open}",
+                                   data: { reminder_text: true } %>
+  <p class="hidden px-3 py-2 mt-1 text-sm rounded-md bg-n-amber-3 text-n-amber-11" data-reminder-warning></p>
+  <% errors.each do |message| %>
+    <p class="mt-1 text-sm text-n-ruby-11"><%= message %></p>
+  <% end %>
+</div>

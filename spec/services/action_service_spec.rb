@@ -297,6 +297,76 @@ describe ActionService do
 
       expect(conversation.scheduled_messages.last.attachment).to be_attached
     end
+
+    it 'skips a marketing message for a contact who opted out of marketing' do
+      conversation = create(:conversation, account: account)
+      conversation.contact.update!(marketing_opt_out: true)
+
+      described_class.new(conversation).create_scheduled_message([{ content: 'Hora da limpeza', delay_minutes: 10, marketing: true }])
+
+      expect(conversation.scheduled_messages).to be_empty
+    end
+
+    it 'schedules a marketing message for a contact who did not opt out, marked as marketing' do
+      conversation = create(:conversation, account: account)
+
+      described_class.new(conversation).create_scheduled_message([{ content: 'Hora da limpeza', delay_minutes: 10, marketing: true }])
+
+      expect(conversation.scheduled_messages.sole.marketing).to be(true)
+    end
+
+    it 'moves a marketing message a flow schedules off-hours to the next opening' do
+      zone = ActiveSupport::TimeZone['America/Sao_Paulo']
+      conversation = create(:conversation, account: account)
+      Current.executed_by = create(:flow, account: account)
+
+      travel_to(zone.parse('2027-06-05 13:00')) do
+        described_class.new(conversation).create_scheduled_message([{ content: 'Oi', delay_minutes: 10, marketing: true }])
+      end
+
+      expect(conversation.scheduled_messages.sole.scheduled_at).to eq(zone.parse('2027-06-07 08:00'))
+    ensure
+      Current.reset
+    end
+
+    it 'keeps the delay of a marketing message scheduled by hand' do
+      zone = ActiveSupport::TimeZone['America/Sao_Paulo']
+      conversation = create(:conversation, account: account)
+      Current.user = create(:user, account: account)
+
+      travel_to(zone.parse('2027-06-05 13:00')) do
+        described_class.new(conversation).create_scheduled_message([{ content: 'Oi', delay_minutes: 10, marketing: true }])
+      end
+
+      expect(conversation.scheduled_messages.sole.scheduled_at).to eq(zone.parse('2027-06-05 13:10'))
+    end
+
+    it 'does not watch a stage outside an automation' do
+      conversation = create(:conversation, account: account)
+
+      described_class.new(conversation).create_scheduled_message([{ content: 'Oi', delay_minutes: 10, cancel_on_stage_exit: true }])
+
+      expect(conversation.scheduled_messages.sole.watched_stage).to be_nil
+    end
+
+    it 'saves hold_on_reply when the option is on and leaves it off by default' do
+      conversation = create(:conversation, account: account)
+      service = described_class.new(conversation)
+
+      service.create_scheduled_message([{ content: 'Retém', delay_minutes: 10, hold_on_reply: true }])
+      service.create_scheduled_message([{ content: 'Não retém', delay_minutes: 10 }])
+
+      expect(conversation.scheduled_messages.order(:id).pluck(:hold_on_reply)).to eq([true, false])
+    end
+
+    it 'schedules a message that is not marketing even for a contact who opted out' do
+      conversation = create(:conversation, account: account)
+      conversation.contact.update!(marketing_opt_out: true)
+
+      described_class.new(conversation).create_scheduled_message([{ content: 'Lembrete', delay_minutes: 10 }])
+
+      expect(conversation.scheduled_messages.sole.marketing).to be(false)
+    end
   end
 
   # Fase 2 · PR B: the `trigger_conversion_event` automation action fans out

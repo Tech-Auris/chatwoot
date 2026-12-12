@@ -2,7 +2,7 @@ type: object
 properties:
   issued_count:
     type: integer
-    description: How many invoices were actually issued.
+    description: How many invoices were actually issued, charged or not.
   results:
     type: array
     description: One entry per account of the payload, in the order it was sent.
@@ -20,10 +20,14 @@ properties:
           type: string
           enum:
             - issued
+            - charged
+            - charge_failed
             - skipped
             - failed
           description: >-
-            `skipped` means the account could not be billed (not found, no Stripe
+            `issued` means the invoice was e-mailed to the customer; `charged` that
+            the saved card paid it; `charge_failed` that the card was declined and
+            the open invoice's link has to be sent by hand. `skipped` means the account could not be billed (not found, no Stripe
             customer linked, or no usage); `failed` means Stripe refused it. One
             failure does not abort the remaining invoices.
         error:

@@ -77,6 +77,25 @@ class Integrations::Asaas::Client
     }.compact)
   end
 
+  # A single charge — what a 1x card payment is, since an instalment book
+  # needs at least two parcels — or a boleto.
+  # `external_reference` ties the charge back to what it pays (the Stripe id
+  # of a token invoice), and comes back on the webhook.
+  def create_payment(customer_id:, billing_type:, value_cents:, due_date:, description: nil, external_reference: nil) # rubocop:disable Metrics/ParameterLists
+    post_json('/payments', {
+      customer: customer_id,
+      billingType: billing_type,
+      value: (value_cents.to_i / 100.0).round(2),
+      dueDate: due_date.to_date.iso8601,
+      description: description.presence,
+      externalReference: external_reference.presence
+    }.compact)
+  end
+
+  def delete_payment(payment_id)
+    delete("/payments/#{payment_id}")
+  end
+
   # Lists the payments AsaaS created under an instalment charge, ordered by
   # due date. The first one's `invoiceUrl` is what the customer opens right
   # after signing — the AsaaS-hosted page that shows the first boleto (with
@@ -90,17 +109,17 @@ class Integrations::Asaas::Client
   # with nowhere to land, so it is taken down rather than left open. AsaaS
   # cancels the parent and every child payment in one call.
   def delete_installment(installment_id)
-    response = HTTParty.delete(
-      "#{base_url}/installments/#{installment_id}",
-      headers: default_headers,
-      timeout: DEFAULT_TIMEOUT
-    )
+    delete("/installments/#{installment_id}")
+  end
+
+  private
+
+  def delete(path)
+    response = HTTParty.delete("#{base_url}#{path}", headers: default_headers, timeout: DEFAULT_TIMEOUT)
     parse(response)
   rescue HTTParty::Error, SocketError, Errno::ECONNREFUSED, Net::OpenTimeout, Net::ReadTimeout => e
     raise ProviderUnavailable, e.message
   end
-
-  private
 
   def get_json(path, query = {})
     response = HTTParty.get(

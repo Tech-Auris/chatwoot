@@ -21,4 +21,15 @@ RSpec.describe RoomChannel do
     expect(subscription).to have_stream_for(user.pubsub_token)
     expect(subscription).to have_stream_for("account_#{account.id}")
   end
+
+  it 'keeps a restricted user off the account stream' do
+    account.account_users.find_by(user: user).update!(
+      access_profile: create(:access_profile, account: account, permissions: { 'contacts.view_pii' => false })
+    )
+
+    subscribe(user_id: user.id, pubsub_token: user.pubsub_token, account_id: account.id)
+
+    expect(subscription).to have_stream_for(user.pubsub_token)
+    expect(subscription).not_to have_stream_for("account_#{account.id}")
+  end
 end

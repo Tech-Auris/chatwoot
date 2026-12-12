@@ -529,6 +529,72 @@ RSpec.describe 'Conversations API', type: :request do
         end
       end
     end
+
+    context 'when it is an authenticated bot' do
+      let(:bot) { create(:agent_bot, account: account) }
+      let(:other_account) { create(:account) }
+      let(:other_inbox) { create(:inbox, account: other_account) }
+      let(:other_contact) { create(:contact, account: other_account) }
+      let!(:other_contact_inbox) do
+        create(:contact_inbox, contact: other_contact, inbox: other_inbox)
+      end
+
+      before { allow(Rails.configuration.dispatcher).to receive(:dispatch) }
+
+      it 'does not create a conversation in another account from its source_id' do
+        expect do
+          post "/api/v1/accounts/#{account.id}/conversations",
+               headers: { api_access_token: bot.access_token.token },
+               params: { source_id: other_contact_inbox.source_id, message: { content: 'hi' } },
+               as: :json
+        end.not_to change(other_account.conversations, :count)
+
+        expect(response).to have_http_status(:not_found)
+      end
+
+      it 'creates a conversation for a source_id in its own account' do
+        expect do
+          post "/api/v1/accounts/#{account.id}/conversations",
+               headers: { api_access_token: bot.access_token.token },
+               params: { source_id: contact_inbox.source_id },
+               as: :json
+        end.to change(account.conversations, :count).by(1)
+
+        expect(response).to have_http_status(:success)
+      end
+
+      it 'still creates conversations when agents may not start them' do
+        deny_capability_by_default('conversations.create')
+
+        post "/api/v1/accounts/#{account.id}/conversations",
+             headers: { api_access_token: bot.access_token.token },
+             params: { source_id: contact_inbox.source_id },
+             as: :json
+
+        expect(response).to have_http_status(:success)
+      end
+    end
+
+    context 'when the agent access profile takes starting conversations away' do
+      let(:agent) { create(:user, account: account, role: :agent) }
+
+      before do
+        create(:inbox_member, user: agent, inbox: inbox)
+        profile = create(:access_profile, account: account, base_role: :agent, permissions: { 'conversations.create' => false })
+        agent.account_users.find_by(account: account).update!(access_profile: profile)
+      end
+
+      it 'refuses to start a conversation' do
+        expect do
+          post "/api/v1/accounts/#{account.id}/conversations",
+               headers: agent.create_new_auth_token,
+               params: { source_id: contact_inbox.source_id },
+               as: :json
+        end.not_to change(Conversation, :count)
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
   end
 
   describe 'POST /api/v1/accounts/{account.id}/conversations/:id/toggle_status' do
@@ -623,6 +689,37 @@ RSpec.describe 'Conversations API', type: :request do
         expect(conversation.reload.status).to eq('snoozed')
         expect(conversation.reload.snoozed_until.to_i).to eq(snoozed_until)
       end
+
+      it 'changes the status and self assigns when expected_status matches' do
+        conversation.update!(status: 'resolved', assignee_id: nil)
+
+        post "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/toggle_status",
+             headers: agent.create_new_auth_token,
+             params: { status: 'open', expected_status: 'resolved' },
+             as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body.dig('payload', 'current_status')).to eq('open')
+        expect(conversation.reload.status).to eq('open')
+        expect(conversation.assignee).to eq(agent)
+      end
+
+      it 'answers 409 without changing anything when expected_status does not match' do
+        conversation.update!(status: 'resolved')
+        allow(Rails.configuration.dispatcher).to receive(:dispatch)
+
+        expect do
+          post "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/toggle_status",
+               headers: agent.create_new_auth_token,
+               params: { status: 'open', expected_status: 'pending' },
+               as: :json
+        end.not_to(change { conversation.messages.count })
+
+        expect(response).to have_http_status(:conflict)
+        expect(response.parsed_body).to eq('error' => 'conversation status changed', 'current_status' => 'resolved')
+        expect(conversation.reload.status).to eq('resolved')
+        expect(Rails.configuration.dispatcher).not_to have_received(:dispatch)
+      end
     end
 
     context 'when it is an authenticated bot' do
@@ -658,6 +755,79 @@ RSpec.describe 'Conversations API', type: :request do
         expect(Rails.configuration.dispatcher).to have_received(:dispatch)
           .with(Events::Types::CONVERSATION_BOT_HANDOFF, kind_of(Time), conversation: pending_conversation, notifiable_assignee_change: false,
                                                                         changed_attributes: anything, performed_by: anything)
+      end
+
+      it 'hands off a pending conversation when expected_status matches' do
+        create(:agent_bot_inbox, inbox: inbox, agent_bot: agent_bot)
+        allow(Rails.configuration.dispatcher).to receive(:dispatch)
+
+        post "/api/v1/accounts/#{account.id}/conversations/#{pending_conversation.display_id}/toggle_status",
+             headers: { api_access_token: agent_bot.access_token.token },
+             params: { status: 'open', expected_status: 'pending' },
+             as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(pending_conversation.reload.status).to eq('open')
+        expect(Rails.configuration.dispatcher).to have_received(:dispatch)
+          .with(Events::Types::CONVERSATION_BOT_HANDOFF, kind_of(Time), hash_including(conversation: pending_conversation))
+      end
+
+      it 'leaves a conversation resolved meanwhile untouched and answers 409' do
+        create(:agent_bot_inbox, inbox: inbox, agent_bot: agent_bot)
+        pending_conversation.update!(status: 'resolved')
+
+        post "/api/v1/accounts/#{account.id}/conversations/#{pending_conversation.display_id}/toggle_status",
+             headers: { api_access_token: agent_bot.access_token.token },
+             params: { status: 'open', expected_status: 'pending' },
+             as: :json
+
+        expect(response).to have_http_status(:conflict)
+        expect(response.parsed_body['current_status']).to eq('resolved')
+        expect(pending_conversation.reload.status).to eq('resolved')
+      end
+
+      it 'answers 409 when the conversation is resolved after the request loaded it' do
+        create(:agent_bot_inbox, inbox: inbox, agent_bot: agent_bot)
+        # An agent's resolve committing between the request loading the conversation and the bot's toggle.
+        allow_any_instance_of(Api::V1::Accounts::ConversationsController) # rubocop:disable RSpec/AnyInstance
+          .to receive(:toggle_status_if_expected).and_wrap_original do |original|
+            Conversation.find(pending_conversation.id).update!(status: :resolved)
+            original.call
+          end
+
+        post "/api/v1/accounts/#{account.id}/conversations/#{pending_conversation.display_id}/toggle_status",
+             headers: { api_access_token: agent_bot.access_token.token },
+             params: { status: 'open', expected_status: 'pending' },
+             as: :json
+
+        expect(response).to have_http_status(:conflict)
+        expect(pending_conversation.reload.status).to eq('resolved')
+      end
+
+      it 'refuses an expected_status that is not a conversation status' do
+        create(:agent_bot_inbox, inbox: inbox, agent_bot: agent_bot)
+
+        post "/api/v1/accounts/#{account.id}/conversations/#{pending_conversation.display_id}/toggle_status",
+             headers: { api_access_token: agent_bot.access_token.token },
+             params: { status: 'open', expected_status: 'closed' },
+             as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['error']).to eq('expected_status is not a conversation status')
+        expect(pending_conversation.reload.status).to eq('pending')
+      end
+
+      it 'refuses a blank expected_status instead of toggling unconditionally' do
+        create(:agent_bot_inbox, inbox: inbox, agent_bot: agent_bot)
+        pending_conversation.update!(status: 'resolved')
+
+        post "/api/v1/accounts/#{account.id}/conversations/#{pending_conversation.display_id}/toggle_status",
+             headers: { api_access_token: agent_bot.access_token.token },
+             params: { status: 'open', expected_status: '' },
+             as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(pending_conversation.reload.status).to eq('resolved')
       end
     end
   end

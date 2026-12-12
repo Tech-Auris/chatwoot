@@ -464,6 +464,159 @@ describe Whatsapp::BaileysHandlers::MessagesUpsert do
     end
   end
 
+  describe 'album and wrapped media handling' do
+    let(:phone) { '5511912345678' }
+    let(:lid) { '12345678' }
+    let(:album_marker) { raw_upsert('msg_album_marker', albumMessage: { expectedImageCount: 3, expectedVideoCount: 0 }) }
+
+    def raw_upsert(id, message)
+      {
+        key: { id: id, remoteJid: "#{phone}@s.whatsapp.net", remoteJidAlt: "#{lid}@lid", fromMe: false, addressingMode: 'pn' },
+        pushName: 'Gabriel',
+        messageTimestamp: timestamp,
+        message: { messageContextInfo: { deviceListMetadata: {}, deviceListMetadataVersion: 2 } }.merge(message)
+      }
+    end
+
+    def album_child(id, image_message)
+      stub_request(:get, whatsapp_channel.media_url(id)).to_return(status: 200, body: 'fake image data')
+      raw_upsert(id, associatedChildMessage: { message: { imageMessage: { mimetype: 'image/jpeg' }.merge(image_message) } })
+    end
+
+    def perform_upsert(*raw_messages)
+      params = { webhookVerifyToken: webhook_verify_token, event: 'messages.upsert', data: { type: 'notify', messages: raw_messages } }
+      Whatsapp::IncomingMessageBaileysService.new(inbox: inbox, params: params).perform
+    end
+
+    it 'ignores the album marker and creates no message' do
+      expect { perform_upsert(album_marker) }.not_to change(Message, :count)
+    end
+
+    it 'creates one image message per album item, keeping the caption, and no unsupported message' do
+      children = [
+        album_child('msg_album_child_1', caption: 'Album photo'),
+        album_child('msg_album_child_2', {}),
+        album_child('msg_album_child_3', {})
+      ]
+
+      expect { perform_upsert(album_marker, *children) }.to change(inbox.messages, :count).by(3)
+
+      messages = inbox.messages.order(:id)
+      expect(messages.map(&:is_unsupported)).to all(be_falsey)
+      expect(messages.map { |message| message.attachments.map(&:file_type) }).to all(eq(['image']))
+      expect(messages.first.content).to eq('Album photo')
+    end
+
+    it 'unwraps an album item nested inside an ephemeral message' do
+      stub_request(:get, whatsapp_channel.media_url('msg_nested_wrappers_1')).to_return(status: 200, body: 'fake image data')
+      raw_message = raw_upsert('msg_nested_wrappers_1', ephemeralMessage: {
+                                 message: { associatedChildMessage: { message: { imageMessage: { caption: 'Nested album photo',
+                                                                                                 mimetype: 'image/jpeg' } } } }
+                               })
+
+      expect { perform_upsert(raw_message) }.to change(inbox.messages, :count).by(1)
+
+      message = inbox.messages.last
+      expect(message.content).to eq('Nested album photo')
+      expect(message.is_unsupported).to be_falsey
+      expect(message.attachments.first.file_type).to eq('image')
+    end
+
+    it 'gives the conversation the tracked link origem when the first message carries its code' do
+      link = create(:tracked_link, inbox: inbox, origem: 'Google Meu Negócio')
+      click = create(:tracked_link_click, tracked_link: link, params: { 'gclid' => 'abc' })
+
+      perform_upsert(raw_upsert('msg_tracked_link', conversation: "Olá! Quero agendar. (cód. #{link.code})"))
+
+      conversation = inbox.messages.last.conversation
+      expect(conversation.origem).to eq('Google Meu Negócio')
+      expect(conversation.additional_attributes['campaign_referral']).to include('source_type' => 'tracked_link', 'gclid' => 'abc')
+      expect(click.reload.conversation_id).to eq(conversation.id)
+    end
+
+    it 'captures the Click-to-WhatsApp ad referral carried by an album item' do
+      ad_reply = { title: 'Agende ja sua Avaliacao', sourceType: 'ad', sourceId: '1120214541917380261',
+                   sourceUrl: 'https://fb.me/criativox', ctwaClid: 'AaRDg86i-z5_xrIOfs9Adr1example' }
+      raw_message = album_child('msg_album_ctwa', caption: 'Album photo', contextInfo: { externalAdReply: ad_reply })
+
+      perform_upsert(raw_message)
+
+      message = inbox.messages.last
+      expect(message.content_attributes['referral']).to include(
+        'source_id' => '1120214541917380261', 'ctwa_clid' => 'AaRDg86i-z5_xrIOfs9Adr1example'
+      )
+      expect(message.conversation.additional_attributes['campaign_referral']).to include('source_id' => '1120214541917380261')
+    end
+
+    it 'unwraps a lottie sticker into a sticker message with media' do
+      stub_request(:get, whatsapp_channel.media_url('msg_lottie_1')).to_return(status: 200, body: 'fake sticker data')
+      raw_message = raw_upsert('msg_lottie_1', lottieStickerMessage: {
+                                 message: { stickerMessage: { mimetype: 'application/was', isLottie: true } }
+                               })
+
+      expect { perform_upsert(raw_message) }.to change(inbox.messages, :count).by(1)
+
+      message = inbox.messages.last
+      expect(message.is_unsupported).to be_falsey
+      expect(message.attachments.first.file_type).to eq('image')
+    end
+  end
+
+  describe 'view-once message handling' do
+    let(:phone) { '18668392077' }
+
+    def deliver(*entries)
+      params = { webhookVerifyToken: webhook_verify_token, event: 'messages.upsert',
+                 data: { type: 'notify', messages: entries } }
+      Whatsapp::IncomingMessageBaileysService.new(inbox: inbox, params: params).perform
+    end
+
+    # WhatsApp does not deliver view-once content to linked devices, so Baileys forwards the
+    # key alone. Raising on it dead-lettered the job and the agent never learned it arrived.
+    it 'stores a content-less row flagged as view-once' do
+      entry = { key: { id: 'view_once_1', remoteJid: "#{phone}@s.whatsapp.net", fromMe: false, isViewOnce: true },
+                messageTimestamp: timestamp, pushName: 'Ana' }
+
+      expect { deliver(entry) }.to change(inbox.messages, :count).by(1)
+
+      message = inbox.messages.find_by(source_id: 'view_once_1')
+      expect(message.content).to be_nil
+      expect(message).to be_incoming
+      expect(message.is_unsupported).to be(true)
+      expect(message.is_view_once).to be(true)
+    end
+
+    it 'stores one sent from the paired phone as outgoing' do
+      entry = { key: { id: 'view_once_2', remoteJid: "#{phone}@s.whatsapp.net", fromMe: true, isViewOnce: true },
+                messageTimestamp: timestamp, status: 2 }
+
+      deliver(entry)
+
+      message = inbox.messages.find_by(source_id: 'view_once_2')
+      expect(message).to be_outgoing
+      expect(message.is_view_once).to be(true)
+    end
+
+    # The batch is iterated, so an entry that raised also lost every entry after it.
+    it 'keeps processing the entries after it in the same payload' do
+      view_once = { key: { id: 'view_once_3', remoteJid: "#{phone}@s.whatsapp.net", fromMe: false, isViewOnce: true },
+                    messageTimestamp: timestamp }
+      text = { key: { id: 'after_view_once', remoteJid: "#{phone}@s.whatsapp.net", fromMe: false },
+               messageTimestamp: timestamp, message: { conversation: 'oi' } }
+
+      deliver(view_once, text)
+
+      expect(inbox.messages.find_by(source_id: 'after_view_once')&.content).to eq('oi')
+    end
+
+    it 'ignores an entry with no message that is not view-once, whether the key is absent or null' do
+      absent = { key: { id: 'no_message_1', remoteJid: "#{phone}@s.whatsapp.net", fromMe: false }, messageTimestamp: timestamp }
+      null = absent.merge(key: absent[:key].merge(id: 'no_message_2'), message: nil)
+
+      expect { deliver(absent, null) }.not_to change(Message, :count)
+    end
+  end
+
   describe 'filename extraction' do
     let(:phone) { '5511912345678' }
 

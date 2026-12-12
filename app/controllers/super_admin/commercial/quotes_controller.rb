@@ -57,6 +57,7 @@ class SuperAdmin::Commercial::QuotesController < SuperAdmin::ApplicationControll
 
   def create
     return render_mixed_period_error if mixed_recurring_periods?
+    return render_existing_accounts_warning if !params[:confirm_existing_account] && existing_accounts.exists?
 
     quote = SalesQuote.new(quote_attributes.merge(ad_click_attributes))
     quote.items = item_records
@@ -113,7 +114,8 @@ class SuperAdmin::Commercial::QuotesController < SuperAdmin::ApplicationControll
         name: item[:name],
         # Carried through so the calculator can honour a Stripe coupon
         # scoped to specific products (`applies_to.products`).
-        stripe_product_id: item[:stripe_product_id] }
+        stripe_product_id: item[:stripe_product_id],
+        recurring: item[:recurring_interval].present? }
     end
   end
 
@@ -186,6 +188,31 @@ class SuperAdmin::Commercial::QuotesController < SuperAdmin::ApplicationControll
                                    .uniq
     periods.length > 1
   end
+
+  # A paid proposal always opens a new account (Sales::ConvertQuoteService), so
+  # selling an upgrade to a customer this way duplicates the clinic — upgrades
+  # go through Settings → My subscription. The seller is warned and can still go
+  # ahead: the same person may be opening a second clinic.
+  def existing_accounts
+    email = clickup_prospect[:email].to_s.strip.downcase
+    return Account.none if email.blank?
+
+    owners = AccountUser.where(role: %i[administrator manager]).joins(:user).where(users: { email: email }).select(:account_id)
+    Account.where(id: owners).or(Account.where('LOWER(email_contact) = ?', email)).order(:id)
+  end
+
+  def render_existing_accounts_warning
+    accounts = existing_accounts.to_a
+    names = accounts.map { |account| "#{account.name} (##{account.id})" }.join(', ')
+    render json: { error: format(EXISTING_ACCOUNT_MESSAGE, names: names),
+                   existing_accounts: accounts.map { |account| { id: account.id, name: account.name } } },
+           status: :conflict
+  end
+
+  EXISTING_ACCOUNT_MESSAGE = (
+    'Este cliente já tem conta no AurisChat: %<names>s. Pagar esta proposta cria uma conta nova. ' \
+      'Para upgrade, use Configurações → Minha assinatura na conta do cliente.'
+  ).freeze
 
   def render_mixed_period_error
     render json: { error: MIXED_PERIODS_MESSAGE }, status: :unprocessable_entity

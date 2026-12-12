@@ -32,12 +32,15 @@ module Whatsapp::BaileysHandlers::ConnectionUpdate
   def provider_connection_payload(data)
     current = inbox.channel.provider_connection || {}
     next_connection = data[:connection] || current['connection']
+    stall = send_stall_payload(data, current)
 
     {
       connection: next_connection,
       qr_data_url: resolve_qr_data_url(data, current, next_connection),
-      error: data[:error] ? I18n.t("errors.inboxes.channel.provider_connection.#{data[:error]}", default: data[:error].to_s.humanize) : nil,
+      pairing_code: resolve_pairing_code(data, current, next_connection),
+      error: connection_error(data, stall),
       quarantine: quarantine_payload(data),
+      send_stall: stall,
       reachout_time_lock: reachout_time_lock_payload(data),
       # new_chat_cap never rides a connection.update (it arrives via message-capping.update / the
       # poll). update_provider_connection! replaces provider_connection wholesale, so without
@@ -64,6 +67,33 @@ module Whatsapp::BaileysHandlers::ConnectionUpdate
     return current['coverage_until'] if next_connection != 'open' || current['connection'] == 'open'
 
     inbox.messages.where.not(source_id: nil).maximum(:created_at)&.iso8601
+  end
+
+  # A preserved stall keeps its sentence too: re-derived from the stall rather than copied from
+  # the stored error, which could be an unrelated one.
+  def connection_error(data, stall)
+    return I18n.t("errors.inboxes.channel.provider_connection.#{data[:error]}", default: data[:error].to_s.humanize) if data[:error]
+
+    I18n.t('errors.inboxes.channel.provider_connection.send_stall_detected') if stall.present?
+  end
+
+  # Rides only the send_stall_detected webhook: the connection is receiving but every send times
+  # out. The provider reports it once per episode, so unrelated updates preserve it; only the
+  # connection reaching `open` again (a new socket) clears it.
+  def send_stall_payload(data, current)
+    raw = data[:sendStall]
+    if raw.blank?
+      return nil if data[:connection] == 'open' && data[:error].blank?
+
+      return current['send_stall']
+    end
+
+    {
+      consecutive_timeouts: raw[:consecutiveTimeouts],
+      stalled_for_ms: raw[:stalledForMs],
+      action: raw[:action],
+      until: raw[:until]
+    }.compact
   end
 
   # Rides only the reconnect_loop_detected webhook (baileys-api quarantines a phone after a
@@ -119,7 +149,17 @@ module Whatsapp::BaileysHandlers::ConnectionUpdate
   # flicker between QR and spinner; clear it whenever the connection leaves the connecting state.
   def resolve_qr_data_url(data, current, next_connection)
     return data[:qrDataUrl] if data[:qrDataUrl].present?
-    return current['qr_data_url'] if next_connection == 'connecting'
+    return current['qr_data_url'] if next_connection == 'connecting' && data[:pairingCode].blank?
+
+    nil
+  end
+
+  # Pairing by code is the same pairing typed on the phone instead of scanned, so the code
+  # follows the QR's lifecycle, and only one of the two is ever on screen: a new QR replaces
+  # the code and a new code replaces the QR.
+  def resolve_pairing_code(data, current, next_connection)
+    return data[:pairingCode] if data[:pairingCode].present?
+    return current['pairing_code'] if next_connection == 'connecting' && data[:qrDataUrl].blank?
 
     nil
   end

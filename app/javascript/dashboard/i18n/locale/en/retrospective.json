@@ -1,0 +1,79 @@
+{
+  "RETROSPECTIVE": {
+    "BANNER": {
+      "MESSAGE": "Your {year} with Auris is here: see what the AI did for your clinic this year.",
+      "ACTION": "See the retrospective"
+    },
+    "MENU_ITEM": "Retrospective {year}",
+    "COUNTER": "{current} of {total}",
+    "CLOSE": "Close",
+    "NEXT": "Next",
+    "BACK": "Back",
+    "DATA_RANGE": "Data from {from} to {to}",
+    "SLIDES": {
+      "AI_CONVERSATIONS": {
+        "KICKER": "Your {year} with Auris",
+        "TEXT": "conversations the AI {verb} at {clinic}",
+        "VERB": "handled",
+        "CHIP_LABEL": "AI messages",
+        "CHIP_VALUE": "{count} sent"
+      },
+      "HOURS_SAVED": {
+        "KICKER": "Time given back",
+        "TEXT": "that the AI {verb} to your receptionists",
+        "VERB": "gave back",
+        "SUPPORT": "That's {days} working days of a receptionist."
+      },
+      "APPOINTMENTS": {
+        "KICKER": "Full schedule",
+        "TEXT": "appointments the AI {verb}",
+        "VERB": "booked",
+        "CHIP_LABEL": "Record month",
+        "CHIP_VALUE": "{month} · {count} appointments"
+      },
+      "AFTER_HOURS": {
+        "KICKER": "After hours",
+        "TEXT": "conversations the AI {verb} while the clinic was closed",
+        "VERB": "handled",
+        "CHIP_LABEL": "Latest conversation of the year",
+        "CHIP_VALUE": "{time} on {date}"
+      },
+      "REENGAGED": {
+        "KICKER": "Follow-up",
+        "TEXT": "patients the AI {verb} with follow-ups",
+        "VERB": "brought back",
+        "CHIP_LABEL": "Follow-ups sent",
+        "CHIP_VALUE": "{count} sent"
+      },
+      "RESPONSE_TIME": {
+        "KICKER": "Speed",
+        "TEXT": "is the usual time for the AI to {verb} a patient",
+        "VERB": "answer",
+        "CHIP_LABEL": "Busiest day",
+        "CHIP_VALUE": "{date} · {count} conversations"
+      },
+      "NEW_CONTACTS": {
+        "KICKER": "New patients",
+        "TEXT": "new contacts {verb} at the clinic",
+        "VERB": "arrived"
+      },
+      "ATTENDED_APPOINTMENTS": {
+        "KICKER": "Attendance",
+        "TEXT": "appointments the patient {verb}",
+        "VERB": "attended"
+      },
+      "SCHEDULED_SENDS": {
+        "KICKER": "Always there",
+        "TEXT": "scheduled messages and campaigns {verb}",
+        "VERB": "sent"
+      }
+    },
+    "FINAL": {
+      "TITLE": "Happy New Year!",
+      "SUBTITLE": "We'll be with you in {year}!",
+      "THANKS": "Thank you for caring for your patients with Auris.",
+      "REPLAY": "See it again",
+      "CLOSE": "Close"
+    }
+  }
+}

@@ -7,13 +7,16 @@ import {
 import account from './account/account.routes';
 import activityLogs from './activityLogs/activityLogs.routes';
 import agent from './agents/agent.routes';
+import accessProfiles from './accessProfiles/accessProfiles.routes';
 import assignmentPolicy from './assignmentPolicy/assignmentPolicy.routes';
 import agentBot from './agentBots/agentBot.routes';
 import attributes from './attributes/attributes.routes';
 import automation from './automation/automation.routes';
 import auditlogs from './auditlogs/audit.routes';
 import billing from './billing/billing.routes';
+import subscription from './subscription/subscription.routes';
 import canned from './canned/canned.routes';
+import flows from './flows/flows.routes';
 import inbox from './inbox/inbox.routes';
 import integrations from './integrations/integrations.routes';
 import labels from './labels/labels.routes';
@@ -52,13 +55,16 @@ export default {
     ...account.routes,
     ...activityLogs.routes,
     ...agent.routes,
+    ...accessProfiles.routes,
     ...assignmentPolicy.routes,
     ...agentBot.routes,
     ...attributes.routes,
     ...automation.routes,
     ...auditlogs.routes,
     ...billing.routes,
+    ...subscription.routes,
     ...canned.routes,
+    ...flows.routes,
     ...inbox.routes,
     ...integrations.routes,
     ...labels.routes,

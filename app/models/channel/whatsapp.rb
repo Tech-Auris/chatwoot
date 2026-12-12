@@ -36,8 +36,14 @@ class Channel::Whatsapp < ApplicationRecord # rubocop:disable Metrics/ClassLengt
   # UI-relevant subset of the baileys new-chat message cap payload that we persist in
   # provider_connection. server_sent_timestamp is intentionally dropped (it changes on every
   # snapshot, so keeping it would make the 5-min poll re-broadcast every cycle for no reason).
+  # Meta's "Business eligibility payment issue": the WhatsApp account has no
+  # valid payment method, so paid messages (templates) stop going out.
+  PAYMENT_ISSUE_CODE = '131042'.freeze
+  # provider_connection keys whose change must refresh the inbox list cached in the browser.
+  INBOX_CACHED_STATE = %w[connection health payment_issue].freeze
   NEW_CHAT_CAP_KEYS = %w[capping_status ote_status mv_status total_quota used_quota cycle_start_timestamp cycle_end_timestamp].freeze
   before_validation :ensure_webhook_verify_token
+  before_save :keep_zapi_webhook_verify_token, if: -> { provider == 'zapi' && persisted? && !provider_changed? }
 
   validates :provider, inclusion: { in: PROVIDERS }
   validates :phone_number, presence: true, uniqueness: true
@@ -164,8 +170,7 @@ class Channel::Whatsapp < ApplicationRecord # rubocop:disable Metrics/ClassLengt
     normalized = provider_connection.deep_stringify_keys
     return if normalized == self.provider_connection
 
-    previous_connection = self.provider_connection&.dig('connection')
-    previous_health = self.provider_connection&.dig('health')
+    previous_cached = self.provider_connection.to_h.slice(*INBOX_CACHED_STATE)
     assign_attributes(provider_connection: normalized)
     # NOTE: Skip `validate_provider_config?` check.
     # `Inbox.no_touching` suppresses the `has_one :inbox, touch: true` callback
@@ -175,7 +180,7 @@ class Channel::Whatsapp < ApplicationRecord # rubocop:disable Metrics/ClassLengt
     Inbox.no_touching { save!(validate: false) }
     broadcast_provider_connection_updated
     # The inbox list is cached in the browser; a new quality/status must reach it too.
-    invalidate_inbox_cache_key if normalized['connection'] != previous_connection || normalized['health'] != previous_health
+    invalidate_inbox_cache_key if normalized.slice(*INBOX_CACHED_STATE) != previous_cached
   end
 
   # Proactive (REST poll) / push update of just the reach-out lock. Unlike the connection.update
@@ -206,21 +211,65 @@ class Channel::Whatsapp < ApplicationRecord # rubocop:disable Metrics/ClassLengt
   # Official API numbers: quality and account status read from Meta by
   # Whatsapp::HealthService, kept here so lists (the "Via:" picker, the inbox
   # grid) can show them without calling Meta for every inbox.
+  # The health check also keeps the payment alert: it raises it while Meta
+  # reports a payment problem (131042) and lowers the one it raised once Meta
+  # stops reporting it. An alert raised by a failed send is left alone.
   def update_health_summary!(health)
     summary = health.to_h.stringify_keys.slice('quality_rating', 'phone_status', 'account_review_status', 'can_send_message',
-                                               'health_errors', 'messaging_limit_tier')
-    with_lock { update_provider_connection!(provider_connection.merge('health' => summary)) }
+                                               'health_errors', 'messaging_limit_tier', 'business_id')
+    payment_reported = Array(summary['health_errors']).any? { |error| error['error_code'].to_s == PAYMENT_ISSUE_CODE }
+    with_lock do
+      state = provider_connection.merge('health' => summary)
+      if payment_reported
+        state['payment_issue'] = payment_issue_mark('health_check')
+      elsif payment_issue&.dig('source') == 'health_check'
+        state.delete('payment_issue')
+      end
+      update_provider_connection!(state)
+    end
+  end
+
+  def payment_issue
+    provider_connection['payment_issue'].presence
+  end
+
+  # A send refused with 131042 raises the alert right away, without waiting
+  # for the next health check. An alert already raised keeps its origin.
+  def flag_payment_issue!
+    return if provider != 'whatsapp_cloud' || payment_issue.present?
+
+    with_lock do
+      update_provider_connection!(provider_connection.merge('payment_issue' => payment_issue_mark('send_failure'))) if payment_issue.blank?
+    end
+  end
+
+  # A template delivered after a send failure raised the alert shows the
+  # payment went through. `sent_at` is when that template was created.
+  def clear_payment_issue_after_delivery!(sent_at)
+    issue = payment_issue
+    return if issue.blank? || issue['source'] != 'send_failure' || sent_at < Time.zone.parse(issue['since'])
+
+    clear_payment_issue!
+  end
+
+  def clear_payment_issue!
+    with_lock { update_provider_connection!(provider_connection.except('payment_issue')) if payment_issue.present? }
   end
 
   # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
   def provider_connection_data
     data = { connection: provider_connection['connection'] }
     data[:health] = provider_connection['health'] if provider_connection['health'].present?
+    data[:payment_issue] = payment_issue if payment_issue.present?
     data[:reachout_time_lock] = provider_connection['reachout_time_lock'] if provider_connection['reachout_time_lock'].present?
     data[:new_chat_cap] = provider_connection['new_chat_cap'] if provider_connection['new_chat_cap'].present?
+    # Agent-visible: a stall carries no credential, and `connection` still reads 'open' throughout,
+    # so without it the conversation has nothing to warn the agent with.
+    data[:send_stall] = provider_connection['send_stall'] if provider_connection['send_stall'].present?
     # Auris: managers also need the QR/error to manage Baileys pairings, not just administrators.
     if Current.account_user&.administrator? || Current.account_user&.manager?
       data[:qr_data_url] = provider_connection['qr_data_url']
+      data[:pairing_code] = provider_connection['pairing_code']
       data[:error] = provider_connection['error']
       data[:history_import] = history_import_state if history_import_state.present?
     end
@@ -431,6 +480,7 @@ class Channel::Whatsapp < ApplicationRecord # rubocop:disable Metrics/ClassLengt
 
   delegate :setup_channel_provider, to: :provider_service
   delegate :import_session, to: :provider_service
+  delegate :request_pairing_code, to: :provider_service
   delegate :presence_subscribe, to: :provider_service
   delegate :send_message, to: :provider_service
   delegate :send_template, to: :provider_service
@@ -461,10 +511,21 @@ class Channel::Whatsapp < ApplicationRecord # rubocop:disable Metrics/ClassLengt
     perform_webhook_setup
   rescue StandardError => e
     Rails.logger.error "[WHATSAPP] Webhook setup failed: #{e.message}"
-    prompt_reauthorization!
+    prompt_reauthorization! if credentials_refused?(e)
   end
 
   private
+
+  # Reauthorization makes Webhooks::WhatsappEventsJob drop every inbound webhook until someone
+  # reconnects, so only a missing credential (the ArgumentError from WebhookSetupService) or Meta
+  # refusing it asks for it; a timeout or a 5xx does not. Meta's error sits under the `cause` of the
+  # "Webhook setup failed" re-raise.
+  def credentials_refused?(error)
+    return true if error.is_a?(ArgumentError)
+
+    error = error.cause until error.nil? || error.is_a?(Whatsapp::ApiError)
+    error.present? && error.credentials_refused?
+  end
 
   # The realtime event above only reaches clients connected at that instant, while the
   # inbox payload lives in the browser's IndexedDB behind an account-level cache key
@@ -475,6 +536,12 @@ class Channel::Whatsapp < ApplicationRecord # rubocop:disable Metrics/ClassLengt
   # (QR rotation, reach-out lock, quota) off the invalidation path.
   def invalidate_inbox_cache_key
     account&.update_cache_key(Inbox.name.underscore)
+  end
+
+  # Keeps the first `since` while the alert stays up; only the origin moves to
+  # the health check once Meta reports it there too.
+  def payment_issue_mark(source)
+    { 'since' => payment_issue&.dig('since') || Time.current.iso8601, 'source' => source }
   end
 
   def broadcast_provider_connection_updated
@@ -488,6 +555,13 @@ class Channel::Whatsapp < ApplicationRecord # rubocop:disable Metrics/ClassLengt
 
   def ensure_webhook_verify_token
     provider_config['webhook_verify_token'] ||= SecureRandom.hex(16) if provider.in?(%w[whatsapp_cloud baileys zapi])
+  end
+
+  # Only a rotation (WhatsappZapiService#rotate_webhook_token!) replaces a Z-API webhook token, never a
+  # provider_config sent back by a client that still holds the replaced one.
+  def keep_zapi_webhook_verify_token
+    stored = provider_config_in_database.to_h['webhook_verify_token']
+    provider_config['webhook_verify_token'] = stored if stored.present?
   end
 
   def validate_provider_config

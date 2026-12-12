@@ -96,6 +96,7 @@ const exportCsv = async () => {
 
 onMounted(() => {
   store.dispatch('agents/get');
+  store.dispatch('accessProfiles/get');
   fetchLogs(1);
 });
 </script>

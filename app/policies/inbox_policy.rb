@@ -70,11 +70,23 @@ class InboxPolicy < ApplicationPolicy
     @account_user.administrator? || @account_user.manager?
   end
 
+  def recheck_payment_issue?
+    @account_user.administrator? || @account_user.manager?
+  end
+
   def reset_secret?
     @account_user.administrator? || @account_user.manager?
   end
 
+  def rotate_zapi_webhook_token?
+    @account_user.administrator?
+  end
+
   def import_whatsapp_session?
+    @account_user.administrator? || @account_user.manager?
+  end
+
+  def request_pairing_code?
     @account_user.administrator? || @account_user.manager?
   end
 

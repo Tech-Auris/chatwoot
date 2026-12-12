@@ -1,0 +1,63 @@
+{
+  "PATIENTS_PAGE": {
+    "TITLE": "Pacientes",
+    "SUBTITLE": "Todos os pacientes da clínica, com ou sem contato no atendimento.",
+    "NEW": "Novo paciente",
+    "COUNT": "{count} paciente | {count} pacientes",
+    "FILTERS": {
+      "SEARCH": "Buscar por nome, CPF, telefone, e-mail ou ID no ERP",
+      "ALL_HEALTH_INSURANCES": "Todos os convênios",
+      "ALL_LINKS": "Com e sem contato",
+      "LINKED": "Com contato",
+      "UNLINKED": "Sem contato",
+      "ANY_BIRTHDAY": "Aniversário em qualquer mês",
+      "BIRTHDAY_IN": "Aniversariantes de {month}",
+      "SORT_NAME": "Ordem alfabética",
+      "SORT_RECENT": "Cadastrados por último",
+      "SORT_BIRTHDAY": "Dia do aniversário",
+      "CLEAR": "Limpar filtros"
+    },
+    "TABLE": {
+      "PATIENT": "Paciente",
+      "CPF": "CPF",
+      "BIRTH_DATE": "Nascimento",
+      "AGE": "{date} ({age} anos)",
+      "HEALTH_INSURANCE": "Convênio",
+      "ERP_PATIENT_ID": "ID no ERP",
+      "CONTACT": "Contato",
+      "LAST_ACTIVITY": "Última atividade",
+      "NO_CONTACT": "Sem contato"
+    },
+    "EMPTY": "Nenhum paciente encontrado.",
+    "ERROR": "Não foi possível carregar os pacientes."
+  },
+  "PATIENT_PAGE": {
+    "BACK": "Pacientes",
+    "NEW_TITLE": "Novo paciente",
+    "DATA": "Dados do paciente",
+    "SAVE": "Salvar",
+    "CREATE": "Criar paciente",
+    "DELETE": "Excluir paciente",
+    "CONFIRM_DELETE": "Clique de novo para excluir",
+    "CREATED": "Paciente criado.",
+    "SAVED": "Paciente salvo.",
+    "DELETED": "Paciente excluído.",
+    "ERROR": "Não foi possível salvar o paciente.",
+    "CPF_INVALID": "CPF inválido (confira os dígitos)",
+    "CONTACT": {
+      "TITLE": "Contato no atendimento",
+      "NONE": "Sem contato vinculado. Vincule para ver os atendimentos deste paciente.",
+      "OPEN": "Abrir contato",
+      "UNLINK": "Desvincular",
+      "SEARCH": "Buscar contato por nome ou telefone",
+      "NO_RESULTS": "Nenhum contato encontrado.",
+      "SAVE_HINT": "Salve o paciente para gravar o vínculo."
+    },
+    "CONVERSATIONS": {
+      "TITLE": "Atendimentos",
+      "EMPTY": "Nenhuma conversa com este contato.",
+      "NO_CONTACT": "Os atendimentos aparecem aqui quando o paciente tem um contato vinculado.",
+      "LOAD_MORE": "Carregar mais"
+    }
+  }
+}

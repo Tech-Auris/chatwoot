@@ -27,6 +27,7 @@ import ScheduledMessageRecipient from './ScheduledMessageRecipient.vue';
 import { INBOX_TYPES } from 'dashboard/helper/inbox';
 import { sendBlockReason } from 'dashboard/helper/whatsappHealth';
 import WhatsappConnectionBanner from 'dashboard/components-next/Inbox/WhatsappConnectionBanner.vue';
+import WhatsappPaymentBanner from 'dashboard/components-next/Inbox/WhatsappPaymentBanner.vue';
 import InboxStatusBadge from 'dashboard/components-next/Inbox/InboxStatusBadge.vue';
 import RecurrenceDropdown from './RecurrenceDropdown.vue';
 import RecurrenceCustomModal from './RecurrenceCustomModal.vue';
@@ -674,6 +675,7 @@ watch(
           <InboxStatusBadge :inbox="currentInbox" labeled />
         </div>
         <WhatsappConnectionBanner :inbox="currentInbox" />
+        <WhatsappPaymentBanner :inbox="currentInbox" />
       </div>
 
       <div class="flex flex-col gap-2">

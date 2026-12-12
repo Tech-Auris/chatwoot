@@ -22,6 +22,9 @@ if resource.custom_attributes.present?
 end
 json.domain @account.domain
 json.features @account.enabled_features
+# With the flow builder, the Automations menu retires once every rule was brought into Fluxos.
+json.automations_retired @account.feature_flow_builder? && !@account.automation_rules.standalone.exists?
+json.flow_assistant_available @account.feature_flow_builder? && Flows::AssistantService.api_key(@account).present?
 json.id @account.id
 json.locale @account.locale
 json.name @account.name
@@ -43,6 +46,21 @@ json.agenda_enabled Agenda::Source.available?(@account)
 json.settings_macros_menu_enabled @account.settings_macros_menu_enabled
 json.support_email @account.support_email
 json.status @account.status
+# The delinquency ladder, for the overdue warning on the platform.
+json.billing_overdue_since @account.billing_overdue_since
+json.suspension_on Billing::DelinquencyLadder.new(@account).suspension_on
+json.billing_invoice_url @account.billing_invoice_url
+# The postpaid tokens, for the platform bar: the oldest token invoice past its
+# warning (Billing::TokenInvoiceLadder) and the deadline to register a payment
+# method (Billing::TokenPaymentRequirement).
+json.billing_ai_hold_reasons @account.billing_ai_hold_reasons
+token_overdue = @account.token_invoices.status_open.where.not(overdue_notice_at: nil).order(:due_on).first
+json.token_overdue token_overdue && {
+  period: token_overdue.period, amount: token_overdue.amount, due_on: token_overdue.due_on, ai_off_on: token_overdue.ai_off_on,
+  ai_off: token_overdue.ai_off_at.present?, url: token_overdue.hosted_invoice_url
+}
+payment_missing_ai_off_on = Billing::TokenNoticeMessageBuilder.payment_missing_ai_off_on(@account)
+json.token_payment_missing_ai_off_on(@account.token_payment_method_none? ? payment_missing_ai_off_on : nil)
 json.environment @account.environment
 json.secretary_version_name @account.account_secretary&.secretary_version&.name
 json.clickup_integration_enabled Integrations::Clickup::Setup.ready?
