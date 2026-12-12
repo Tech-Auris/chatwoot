@@ -27,6 +27,16 @@ class CampaignsAPI extends ApiClient {
     });
   }
 
+  // A recurring campaign: one row per date it went out (or was skipped).
+  runs(campaignId) {
+    return axios.get(`${this.url}/${campaignId}/runs`);
+  }
+
+  // Pause, resume or end ('end') a recurring campaign.
+  changeRecurrence(campaignId, action) {
+    return axios.post(`${this.url}/${campaignId}/${action}`);
+  }
+
   // Lists who a campaign would reach, for either audience source, before the
   // campaign exists.
   audiencePreview({ labelIds = [], contactIds = [], audienceId, page = 1 }) {

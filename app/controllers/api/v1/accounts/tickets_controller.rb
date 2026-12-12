@@ -1,20 +1,29 @@
 class Api::V1::Accounts::TicketsController < Api::V1::Accounts::BaseController
+  include RequiresCapability
+  requires_capability 'module.tickets', only: %i[index show add_comment pending_count update approve reject]
   before_action :fetch_message, only: [:create]
-  before_action :fetch_ticket, only: [:show, :add_comment]
+  before_action :fetch_ticket, only: [:show, :add_comment, :update, :approve, :reject]
 
   # Meus Tickets. The scope narrows via `TicketPolicy::Scope` — an agent
   # sees their own tickets, a manager or admin sees everything in the
   # account with an extra Agente column on the frontend.
   def index
     @tickets = policy_scope(Ticket)
+    @pending_approval_count = @tickets.approval_pending.count
     @tickets = @tickets.where(clickup_status_name: status_filter) if status_filter.present?
+    @tickets = @tickets.where(approval_status: approval_filter) if approval_filter.present?
     # Meus Tickets has a "Ocultar finalizadas" checkbox that hides every
     # ticket whose ClickUp status collapsed to 'encerrado' (the AurisChat
-    # closed state). Applied AFTER the status filter so the two can be
-    # combined (e.g. filter=aberto has no encerrados anyway; hide_finished
-    # with no filter drops just the closed ones).
-    @tickets = @tickets.where.not(clickup_status_name: 'encerrado') if hide_finished?
+    # closed state) and every rejected one. Tickets not sent yet (no ClickUp
+    # status, e.g. waiting for approval) stay. Applied AFTER the status
+    # filter so the two can be combined.
+    @tickets = hide_finished(@tickets) if hide_finished?
     @tickets = @tickets.recent_first.page(params[:page])
+  end
+
+  # Badge on the Meus Tickets menu: tickets of the account waiting for approval.
+  def pending_count
+    render json: { pending_approval_count: policy_scope(Ticket).approval_pending.count }
   end
 
   def show
@@ -27,14 +36,46 @@ class Api::V1::Accounts::TicketsController < Api::V1::Accounts::BaseController
     @ticket = ::Tickets::CreateService.new(
       user: Current.user,
       message: @message,
-      params: ticket_params
+      params: ticket_params,
+      attachments: Array(params[:attachments]).compact
     ).perform
-
-    schedule_attachment_uploads(@ticket) if attachment_uploads.present?
 
     render :show, status: :created
   rescue ActiveRecord::RecordInvalid => e
     render json: { error: e.record.errors.full_messages.to_sentence }, status: :unprocessable_entity
+  end
+
+  # The approver's "Salvar edição": rewrites the texts of a pending ticket.
+  # The message and the attachments stay as the author picked them.
+  def update
+    authorize @ticket, :update?
+    @ticket.edit_texts(ticket_params)
+    @ticket.save!
+    @ticket.broadcast_update(notify: false)
+    render :show
+  rescue ActiveRecord::RecordInvalid => e
+    render json: { error: e.record.errors.full_messages.to_sentence }, status: :unprocessable_entity
+  end
+
+  # Sends the ticket to Auris, with the approver's edits when given.
+  def approve
+    authorize @ticket, :approve?
+    return render_already_decided unless @ticket.approve!(Current.user, ticket_params)
+
+    @ticket.broadcast_update(notify: true)
+    render :show
+  rescue ActiveRecord::RecordInvalid => e
+    render json: { error: e.record.errors.full_messages.to_sentence }, status: :unprocessable_entity
+  end
+
+  # The ticket never reaches Auris; the author sees the reason in Meus Tickets.
+  def reject
+    authorize @ticket, :reject?
+    return render json: { error: I18n.t('errors.tickets.rejection_reason_required') }, status: :unprocessable_entity if params[:reason].blank?
+    return render_already_decided unless @ticket.reject!(Current.user, params[:reason])
+
+    @ticket.broadcast_update(notify: true)
+    render :show
   end
 
   def add_comment
@@ -45,7 +86,7 @@ class Api::V1::Accounts::TicketsController < Api::V1::Accounts::BaseController
     comment_body = params[:comment].to_s
     ::Integrations::Clickup::AddCommentJob.perform_later(@ticket.id, comment_body, Current.user&.id)
     record_local_update(comment_body)
-    broadcast_ticket_update
+    @ticket.broadcast_update(notify: false)
 
     head :accepted
   end
@@ -68,8 +109,20 @@ class Api::V1::Accounts::TicketsController < Api::V1::Accounts::BaseController
     params[:status].to_s.strip.presence
   end
 
+  def approval_filter
+    params[:approval_status].to_s.strip.presence
+  end
+
   def hide_finished?
     ActiveModel::Type::Boolean.new.cast(params[:hide_finished])
+  end
+
+  def hide_finished(tickets)
+    tickets.where.not(clickup_status_name: 'encerrado').or(tickets.where(clickup_status_name: nil)).where.not(approval_status: :rejected)
+  end
+
+  def render_already_decided
+    render json: { error: I18n.t('errors.tickets.already_decided') }, status: :unprocessable_entity
   end
 
   # Local half of add_comment: append a row to the ticket's Atualização
@@ -79,37 +132,5 @@ class Api::V1::Accounts::TicketsController < Api::V1::Accounts::BaseController
   def record_local_update(body)
     actor_name = Current.user&.name.presence || 'Agente'
     @ticket.ticket_updates.create!(user: Current.user, actor_name: actor_name, body: body)
-  end
-
-  # Push the fresh timeline to every open Meus Tickets tab (owner + every
-  # admin/manager on the account). `notify: false` — the operator posted
-  # the comment themselves and does not need to toast their own tab.
-  def broadcast_ticket_update
-    tokens = []
-    tokens << @ticket.user.pubsub_token if @ticket.user&.pubsub_token.present?
-    tokens.concat(@ticket.account.administrators.pluck(:pubsub_token))
-    tokens = tokens.compact_blank.uniq
-    return if tokens.blank?
-
-    ::ActionCableBroadcastJob.perform_later(
-      tokens,
-      'ticket.updated',
-      { account_id: @ticket.account_id, ticket: @ticket.push_event_data, notify: false }
-    )
-  end
-
-  # PR2: attachments come in as multipart uploads. Persist each to
-  # ActiveStorage first (cheap, temporary), then hand the blob off to a job
-  # that streams it to ClickUp. Once ClickUp confirms, the local blob can
-  # go away — ClickUp is the canonical store.
-  def schedule_attachment_uploads(ticket)
-    attachment_uploads.each do |file|
-      blob = ActiveStorage::Blob.create_and_upload!(io: file.tempfile, filename: file.original_filename, content_type: file.content_type)
-      ::Integrations::Clickup::AttachFileJob.perform_later(ticket.id, blob.signed_id)
-    end
-  end
-
-  def attachment_uploads
-    Array(params[:attachments]).compact
   end
 end

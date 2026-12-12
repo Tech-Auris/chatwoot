@@ -1,3 +1,4 @@
+json.type 'contact'
 json.email contact.email
 json.id contact.id
 json.name contact.name

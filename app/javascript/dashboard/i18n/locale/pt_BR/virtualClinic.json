@@ -11,7 +11,8 @@
       "ENABLE_MCP": "Ativar equipe de IA",
       "MISSING_OPENAI": "Cadastre uma chave da OpenAI para conversar com toda a equipe de IA.",
       "CONFIGURE_OPENAI": "Configurar chave OpenAI",
-      "CHAT_SECTION": "Equipe de IA"
+      "CHAT_SECTION": "Equipe de IA",
+      "ACCESS_LINK": "Quem pode conversar com a equipe"
     },
     "RAIL": {
       "MAP": "Clínica",
@@ -171,19 +172,27 @@
     },
     "AVATAR": {
       "TITLE": "Editar seu avatar",
+      "TITLE_FIRST": "Monte seu avatar",
+      "FIRST_HINT": "Antes de entrar na clínica, escolha sua pele, seus olhos e sua roupa. Cabelo e acessório são opcionais.",
       "TITLE_TEAM": "Aparência de {name}",
       "EDIT": "Editar aparência",
       "DONE": "Pronto",
+      "ENTER": "Entrar na clínica",
       "RANDOM": "Visual aleatório",
+      "RESTART": "Começar do zero",
       "NONE": "Nenhum",
       "PARTS": {
-        "PREMADE": "Avatar",
         "BODY": "Pele",
         "EYES": "Olhos",
         "OUTFIT": "Roupa",
         "HAIR": "Cabelo",
         "ACCESSORY": "Acessório"
-      }
+      },
+      "MODES": {
+        "BUILD": "Montar",
+        "PREMADE": "Usar um pronto"
+      },
+      "OPTIONAL": "opcional"
     },
     "NEWS": {
       "NOTIFICATIONS": "Você tem 1 notificação nova | Você tem {n} notificações novas",
@@ -215,6 +224,19 @@
       "SAVED": "Configurações salvas.",
       "SAVE_ERROR": "Não foi possível salvar as configurações."
     },
+    "TEAM_SETTINGS": {
+      "OPEN": "Escolher a equipe de IA",
+      "TITLE": "Equipe de IA",
+      "DESCRIPTION": "Escolha quais agentes a clínica usa. Agente desativado some do mapa, da lista e do chat para todos.",
+      "ALWAYS_ON": "Sempre ativa: atende os pacientes e cuida da recepção",
+      "ABOUT": {
+        "MANAGER": "Indicadores, comparecimento e equipe",
+        "MARKETING": "Campanhas, origem dos leads e conversões"
+      },
+      "SAVE": "Salvar",
+      "SAVED": "Equipe de IA salva.",
+      "SAVE_ERROR": "Não foi possível salvar a equipe de IA."
+    },
     "SUMMARY": {
       "QUESTION": "Quero receber o resumo de {name}:",
       "PERIODS": {
@@ -236,6 +258,77 @@
       "CHRISTMAS": "Natal",
       "HALLOWEEN": "Halloween",
       "PARTY": "Festa"
+    },
+    "CALL_SCREEN": {
+      "TITLE": "Painel de chamada",
+      "CLOSE": "Fechar",
+      "TICKET": "Senha",
+      "ROOM": "Sala",
+      "TIME": "Hora",
+      "WAIT": "Aguarde ser chamado pela sua senha",
+      "HISTORY": "Histórico de chamadas",
+      "TICKER": "Bem-vindo(a) à {clinic} · Aguarde ser chamado pela sua senha · Mantenha o celular no silencioso · Chegue 15 minutos antes da consulta"
+    },
+    "ABOUT": {
+      "TITLE": "Sobre {name}",
+      "OPEN": "Sobre {name}",
+      "DOES": "O que faz",
+      "ACCESS": "O que consulta",
+      "WHY": "Por que existe",
+      "NO_ACCESS": "O que não vê",
+      "CAN_ASK": "Pode perguntar para",
+      "CHAT": "Conversar com {name}",
+      "CLOSE": "Fechar",
+      "ASK": "Pergunte, por exemplo",
+      "FOOTER": "Só consulta dados, não envia mensagens nem altera nada. Responde a administradores e gerentes.",
+      "FOOTER_OFF": {
+        "MCP": "A conversa está desligada: ative o Assistente IA para conversar.",
+        "OPENAI_KEY": "A conversa está desligada: cadastre uma chave da OpenAI para conversar.",
+        "ROLE": "Seu perfil de acesso não libera conversar com esse agente."
+      },
+      "SECRETARY": {
+        "DOES": "Acompanha o atendimento do dia: quem está sendo atendido, quem espera resposta, follow-ups e o que foi passado para a equipe.",
+        "WHY": "É o que a secretária precisa para cuidar da fila de pacientes. Números de gestão ficam com {manager} e marketing com {marketing}.",
+        "NO_ACCESS": [
+          "campanhas e anúncios",
+          "funil e conversão",
+          "desempenho da equipe"
+        ],
+        "QUESTIONS": [
+          "Quem está esperando resposta há mais tempo?",
+          "Resume a conversa da Maria Souza.",
+          "Quais follow-ups saem hoje?",
+          "Quem você passou para um humano hoje?",
+          "Quais mensagens estão agendadas para hoje?"
+        ]
+      },
+      "MANAGER": {
+        "DOES": "Olha a clínica como um todo: leads, funil, agendamentos, faltas, equipe e comparação entre períodos.",
+        "WHY": "A gerência precisa da visão completa para decidir. Não conversa com pacientes nem mexe em nada.",
+        "NO_ACCESS": ["dados financeiros (até o ERP ter o financeiro)"],
+        "QUESTIONS": [
+          "Como foi este mês comparado ao anterior?",
+          "Onde estamos perdendo mais pacientes?",
+          "Quais atendentes converteram mais este mês?",
+          "Qual o horário de pico da clínica?",
+          "Qual nossa taxa de faltas?"
+        ]
+      },
+      "MARKETING": {
+        "DOES": "Acompanha campanhas de anúncios e de WhatsApp, templates, conversões do Pixel e públicos.",
+        "WHY": "Marketing tem dados próprios (investimento, custo por agendamento) que só fazem sentido juntos.",
+        "NO_ACCESS": [
+          "conversas dos pacientes",
+          "dados de contato dos pacientes"
+        ],
+        "QUESTIONS": [
+          "Qual campanha trouxe mais pacientes?",
+          "Quanto estou pagando por agendamento?",
+          "Como foi o último disparo?",
+          "Algum template foi rejeitado?",
+          "O Pixel está enviando as conversões?"
+        ]
+      }
     }
   }
 }

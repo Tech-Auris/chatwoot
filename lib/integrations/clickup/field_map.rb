@@ -32,6 +32,10 @@ module Integrations::Clickup::FieldMap
     resposta_para_cliente: '50570ced-f352-486f-b03e-dfde3e8549a2'
   }.freeze
 
+  # Name of the Feedback list field that shows who approved the ticket (manager approval). Its id is
+  # looked up by name (see `approved_by_field_id`), so the field only has to be created in ClickUp.
+  APPROVED_BY_FIELD_NAME = 'Aprovado por'.freeze
+
   # Ambiente dropdown option ids. We pick between them based on the
   # FRONTEND_URL env var so the ops team can filter by production vs
   # homolog without the operator having to select the environment.
@@ -125,6 +129,17 @@ module Integrations::Clickup::FieldMap
     return AMBIENTE_OPTIONS[:homologacao] if account.respond_to?(:env_test?) && account.env_test?
 
     AMBIENTE_OPTIONS[:producao]
+  end
+
+  # Id of the "Aprovado por" field on the Feedback list, nil while nobody created it. Cached once
+  # found; a failed lookup only drops the field from the task.
+  def self.approved_by_field_id(client)
+    Rails.cache.fetch('clickup/feedback/approved_by_field_id', expires_in: 1.day, skip_nil: true) do
+      client.list_fields(FEEDBACK_LIST_ID).find { |field| field['name'].to_s.strip.casecmp?(APPROVED_BY_FIELD_NAME) }&.dig('id')
+    end
+  rescue Integrations::Clickup::Client::Error => e
+    Rails.logger.warn("[ClickUp] could not look up the #{APPROVED_BY_FIELD_NAME} field: #{e.message}")
+    nil
   end
 
   # Collapse a raw ClickUp status name to the AurisChat canonical form.

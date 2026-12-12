@@ -29,7 +29,7 @@
       "PLACEHOLDER": "Senha",
       "ERROR": "A senha é muito curta.",
       "IS_INVALID_PASSWORD": "A senha deve conter pelo menos 1 letra maiúscula, 1 letra minúscula, 1 número e 1 caractere especial.",
-      "REQUIREMENTS_LENGTH": "Pelo menos 6 caracteres",
+      "REQUIREMENTS_LENGTH": "Pelo menos {min} caracteres",
       "REQUIREMENTS_UPPERCASE": "Pelo menos uma letra maiúscula",
       "REQUIREMENTS_LOWERCASE": "Pelo menos uma letra minúscula",
       "REQUIREMENTS_NUMBER": "Pelo menos um número",

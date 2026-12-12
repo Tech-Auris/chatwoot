@@ -23,12 +23,11 @@ RSpec.describe Secretary::WebhookMigration do
     expect(account.reload.account_secretary.ai_model).to eq(default_model)
   end
 
-  it 'moves the webhook into the account secretary config, keeping its secret' do
+  it 'moves the webhook into the account secretary config' do
     described_class.new(apply: true).perform
 
     secretary = account.reload.account_secretary
     expect(secretary.secretary_version).to have_attributes(name: 'v3.2', webhook_url: v32_url)
-    expect(secretary.secret).to eq(webhook.secret)
     expect([reception, sales].map { |inbox| inbox.reload.secretary_enabled }).to all(be(true))
     expect(Webhook.exists?(webhook.id)).to be(false)
   end
@@ -60,13 +59,14 @@ RSpec.describe Secretary::WebhookMigration do
     expect(Webhook.exists?(other.id)).to be(true)
   end
 
-  it 'is undone by the restore, with the same URL and secret' do
+  it 'is undone by the restore, with the same URL, signed with the version secret' do
     webhook.update!(inbox_ids: [sales.id])
     described_class.new(apply: true).perform
 
+    version_secret = SecretaryVersion.find_by!(name: 'v3.2').secret
     restored = Secretary::WebhookRestore.new.perform.first
 
-    expect(restored).to have_attributes(url: v32_url, secret: webhook.secret, inbox_ids: [sales.id], subscriptions: ['message_created'])
+    expect(restored).to have_attributes(url: v32_url, secret: version_secret, inbox_ids: [sales.id], subscriptions: ['message_created'])
     expect(account.reload.account_secretary.secretary_version).to be_nil
     expect(sales.reload.secretary_enabled).to be(false)
   end

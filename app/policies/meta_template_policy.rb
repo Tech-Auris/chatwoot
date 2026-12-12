@@ -24,6 +24,11 @@ class MetaTemplatePolicy < ApplicationPolicy
     index?
   end
 
+  # The same counts for every template of the inbox at once.
+  def inbox_analytics?
+    index?
+  end
+
   # The Auris kit catalog with this inbox's clinic data and template status.
   def kit?
     index?

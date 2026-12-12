@@ -1,0 +1,300 @@
+{
+  "format": "aurischat-flow",
+  "version": 1,
+  "name": "Confirmação de consulta",
+  "description": "Lembrete da consulta com Confirmar, Reagendar e Cancelar. Inicie pela automação \"Consulta em 24 horas → Iniciar fluxo\".",
+  "references": {
+    "funnel_stage": {
+      "0": "Confirmado"
+    }
+  },
+  "trigger": {
+    "type": "manual",
+    "inbox_scope": "selected",
+    "inbox_ids": [],
+    "audience": "all",
+    "exclude": {
+      "label_ids": [],
+      "funnel_stage_ids": [],
+      "pipeline_stage_ids": [],
+      "human_assigned": false
+    },
+    "keywords": [],
+    "keyword_match": "contains",
+    "keyword_scope": "first_message",
+    "cooldown_minutes": null
+  },
+  "settings": {
+    "no_reply": {
+      "reminder_minutes": null,
+      "reminder_message": "",
+      "timeout_minutes": 720,
+      "fallback": {
+        "type": "end",
+        "team_id": null
+      }
+    }
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "start",
+        "type": "start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {}
+      },
+      {
+        "id": "settings",
+        "type": "settings",
+        "position": {
+          "x": 0,
+          "y": -160
+        },
+        "data": {}
+      },
+      {
+        "id": "n_lembrete",
+        "type": "template",
+        "position": {
+          "x": 300,
+          "y": 0
+        },
+        "data": {
+          "name": "Lembrete 24h",
+          "inbox_id": null,
+          "template_name": "lembrete_24h",
+          "language": "pt_BR",
+          "category": "UTILITY",
+          "body_text": "Olá, {{nome}}! Seu atendimento na {{account.name}} é amanhã, dia {{dia}} às {{hora}}, com {{profissional}}.",
+          "params": {
+            "nome": "{{contact.first_name}}",
+            "dia": "{{appointment.date}}",
+            "hora": "{{appointment.time}}",
+            "profissional": "{{appointment.professional_name}}"
+          },
+          "buttons": [
+            {
+              "id": "confirmar",
+              "title": "Confirmar"
+            },
+            {
+              "id": "reagendar",
+              "title": "Reagendar"
+            },
+            {
+              "id": "cancelar",
+              "title": "Cancelar"
+            }
+          ],
+          "no_reply_minutes": 720
+        }
+      },
+      {
+        "id": "n_confirmado",
+        "type": "crm_action",
+        "position": {
+          "x": 620,
+          "y": -200
+        },
+        "data": {
+          "name": "Marcar confirmado",
+          "actions": [
+            {
+              "action_name": "move_to_funnel_stage",
+              "action_params": [
+                0
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "n_msg_confirmado",
+        "type": "message",
+        "position": {
+          "x": 920,
+          "y": -200
+        },
+        "data": {
+          "name": "Presença confirmada",
+          "messages": [
+            {
+              "id": "b1",
+              "kind": "text",
+              "content": "Presença confirmada ✅ Até {{appointment.date}} às {{appointment.time}}!",
+              "delay_seconds": 0
+            }
+          ]
+        }
+      },
+      {
+        "id": "n_fim",
+        "type": "end",
+        "position": {
+          "x": 1220,
+          "y": -200
+        },
+        "data": {
+          "name": "Encerrar",
+          "message": "",
+          "resolve": false
+        }
+      },
+      {
+        "id": "n_msg_reagendar",
+        "type": "message",
+        "position": {
+          "x": 620,
+          "y": 0
+        },
+        "data": {
+          "name": "Ver horários",
+          "messages": [
+            {
+              "id": "b1",
+              "kind": "text",
+              "content": "Claro! Vou ver outros horários para você.",
+              "delay_seconds": 0
+            }
+          ]
+        }
+      },
+      {
+        "id": "n_secretaria",
+        "type": "secretary",
+        "position": {
+          "x": 920,
+          "y": 0
+        },
+        "data": {
+          "name": "Secretária Auris",
+          "message": "",
+          "note": "Paciente pediu para reagendar a consulta de {{appointment.date}} às {{appointment.time}}."
+        }
+      },
+      {
+        "id": "n_nota_cancelar",
+        "type": "crm_action",
+        "position": {
+          "x": 620,
+          "y": 200
+        },
+        "data": {
+          "name": "Nota de cancelamento",
+          "actions": [
+            {
+              "action_name": "add_private_note",
+              "action_params": [
+                "Paciente pediu para cancelar a consulta de {{appointment.date}} às {{appointment.time}}"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "n_recepcao",
+        "type": "transfer",
+        "position": {
+          "x": 920,
+          "y": 200
+        },
+        "data": {
+          "name": "Recepção",
+          "team_id": null,
+          "agent_id": null,
+          "message": "Tudo bem, vou passar para a nossa recepção concluir o cancelamento.",
+          "note": ""
+        }
+      },
+      {
+        "id": "n_fim_sem_resposta",
+        "type": "end",
+        "position": {
+          "x": 620,
+          "y": 400
+        },
+        "data": {
+          "name": "Sem resposta",
+          "message": "",
+          "resolve": false
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e_start_out",
+        "source": "start",
+        "sourceHandle": "out",
+        "target": "n_lembrete"
+      },
+      {
+        "id": "e_n_lembrete_opt_confirmar",
+        "source": "n_lembrete",
+        "sourceHandle": "opt_confirmar",
+        "target": "n_confirmado"
+      },
+      {
+        "id": "e_n_confirmado_out",
+        "source": "n_confirmado",
+        "sourceHandle": "out",
+        "target": "n_msg_confirmado"
+      },
+      {
+        "id": "e_n_msg_confirmado_out",
+        "source": "n_msg_confirmado",
+        "sourceHandle": "out",
+        "target": "n_fim"
+      },
+      {
+        "id": "e_n_lembrete_opt_reagendar",
+        "source": "n_lembrete",
+        "sourceHandle": "opt_reagendar",
+        "target": "n_msg_reagendar"
+      },
+      {
+        "id": "e_n_msg_reagendar_out",
+        "source": "n_msg_reagendar",
+        "sourceHandle": "out",
+        "target": "n_secretaria"
+      },
+      {
+        "id": "e_n_lembrete_opt_cancelar",
+        "source": "n_lembrete",
+        "sourceHandle": "opt_cancelar",
+        "target": "n_nota_cancelar"
+      },
+      {
+        "id": "e_n_nota_cancelar_out",
+        "source": "n_nota_cancelar",
+        "sourceHandle": "out",
+        "target": "n_recepcao"
+      },
+      {
+        "id": "e_n_lembrete_invalid",
+        "source": "n_lembrete",
+        "sourceHandle": "invalid",
+        "target": "n_secretaria"
+      },
+      {
+        "id": "e_n_lembrete_no_reply",
+        "source": "n_lembrete",
+        "sourceHandle": "no_reply",
+        "target": "n_fim_sem_resposta"
+      },
+      {
+        "id": "e_n_secretaria_transferred",
+        "source": "n_secretaria",
+        "sourceHandle": "transferred",
+        "target": "n_recepcao"
+      }
+    ],
+    "viewport": {
+      "x": 0,
+      "y": 0,
+      "zoom": 1
+    }
+  }
+}

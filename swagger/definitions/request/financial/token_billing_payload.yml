@@ -43,5 +43,10 @@ properties:
   days_until_due:
     type: integer
     description: Days until the invoice is due. Defaults to 7.
+  charge_cards:
+    type: boolean
+    description: >-
+      Charge on the spot the accounts whose Stripe customer has a saved card.
+      The others, and everyone when false, get the invoice by e-mail. Defaults to false.
 required:
   - usage

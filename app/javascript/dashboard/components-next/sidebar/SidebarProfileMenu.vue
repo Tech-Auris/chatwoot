@@ -6,6 +6,10 @@ import { useI18n } from 'vue-i18n';
 import Avatar from 'next/avatar/Avatar.vue';
 import SidebarProfileMenuStatus from './SidebarProfileMenuStatus.vue';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
+import {
+  useRetrospective,
+  RETROSPECTIVE_YEAR,
+} from '../retrospective/useRetrospective';
 
 import {
   DropdownContainer,
@@ -35,6 +39,9 @@ const isFeatureEnabledonAccount = useMapGetter(
   'accounts/isFeatureEnabledonAccount'
 );
 
+const { isAvailable: isRetrospectiveAvailable, open: openRetrospective } =
+  useRetrospective();
+
 const showChatSupport = computed(() => {
   return (
     isFeatureEnabledonAccount.value(
@@ -54,6 +61,13 @@ const menuItems = computed(() => {
       click: () => {
         window.$chatwoot.toggle();
       },
+    },
+    {
+      show: isRetrospectiveAvailable.value,
+      showOnCustomBrandedInstance: true,
+      label: t('RETROSPECTIVE.MENU_ITEM', { year: RETROSPECTIVE_YEAR }),
+      icon: 'i-lucide-sparkles',
+      click: openRetrospective,
     },
     {
       show: true,

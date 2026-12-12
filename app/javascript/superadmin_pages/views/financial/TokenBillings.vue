@@ -26,7 +26,10 @@ const file = ref(null);
 const preview = ref(null);
 const description = ref('');
 const period = ref('');
-const daysUntilDue = ref(7);
+// Worked out by the server (day 5, or 4 days after a late issue).
+const dueOn = ref('');
+// Off: the saved card is charged on the due date by the daily job.
+const chargeCards = ref(false);
 const loading = ref(false);
 const issuing = ref(false);
 const error = ref(null);
@@ -85,6 +88,7 @@ const fetchData = async () => {
     if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
 
     prices.value = body.prices || [];
+    dueOn.value = body.due_on || '';
     // Last month's choice comes back filled in, so nobody re-picks it monthly.
     // What the team chose last month wins; otherwise the catalog is matched by
     // product name so the screen opens ready to import.
@@ -115,6 +119,12 @@ const allPricesChosen = computed(() =>
   CATEGORIES.every(category => selectedPrices.value[category])
 );
 
+// The period decides which customers were already billed, so a preview made
+// for another period no longer holds.
+const onPeriodChange = () => {
+  preview.value = null;
+};
+
 const submitPreview = async () => {
   loading.value = true;
   error.value = null;
@@ -122,6 +132,7 @@ const submitPreview = async () => {
   try {
     const form = new FormData();
     form.append('file', file.value);
+    form.append('period', period.value);
     CATEGORIES.forEach(category => {
       form.append(`prices[${category}]`, selectedPrices.value[category]);
     });
@@ -168,7 +179,7 @@ const submitIssue = async () => {
         prices: selectedPrices.value,
         description: description.value,
         period: period.value,
-        days_until_due: daysUntilDue.value,
+        charge_cards: chargeCards.value,
       }),
     });
     const body = await res.json().catch(() => ({}));
@@ -184,8 +195,31 @@ const submitIssue = async () => {
 };
 
 const statusLabel = status =>
-  ({ issued: 'Emitida', skipped: 'Ignorada', failed: 'Falhou' })[status] ||
-  status;
+  ({
+    issued: 'Enviada por e-mail',
+    charged: 'Cobrada no cartão',
+    charge_failed: 'Cartão recusado',
+    skipped: 'Ignorada',
+    failed: 'Falhou',
+  })[status] || status;
+
+const STATUS_CLASSES = {
+  issued: 'bg-green-50 text-green-700',
+  charged: 'bg-green-50 text-green-700',
+  charge_failed: 'bg-yellow-50 text-yellow-700',
+  failed: 'bg-red-50 text-red-700',
+};
+
+// What the customer goes through: the saved card is charged (at once or on the
+// due date), anyone without one pays through the link (or the boleto).
+const collectionLabel = line =>
+  line.card ? `Cartão ${line.card.brand} •••• ${line.card.last4}` : 'Link';
+
+const dueOnLabel = computed(() => {
+  if (!dueOn.value) return '—';
+  const [year, month, day] = dueOn.value.split('-');
+  return `${day}/${month}/${year}`;
+});
 </script>
 
 <template>
@@ -282,11 +316,26 @@ const statusLabel = status =>
         </p>
         <input type="file" accept=".csv,text/csv" @change="onFileChange" />
 
+        <label class="block text-xs text-slate-500 mt-4 max-w-xs">
+          Período da cobrança
+          <input
+            v-model.trim="period"
+            type="text"
+            placeholder="2026-11"
+            class="mt-1 w-full border border-slate-200 rounded px-2 py-1.5 text-sm"
+            @input="onPeriodChange"
+          />
+          <span class="block mt-1 text-slate-400">
+            Clientes que já têm fatura de tokens deste período ficam fora do
+            lote.
+          </span>
+        </label>
+
         <div class="mt-4">
           <button
             type="button"
             class="px-3 py-1.5 rounded bg-woot-500 text-white text-sm disabled:opacity-40"
-            :disabled="!file || !allPricesChosen || loading"
+            :disabled="!file || !allPricesChosen || !period || loading"
             @click="submitPreview"
           >
             {{ loading ? 'Calculando…' : 'Conferir totais' }}
@@ -315,6 +364,7 @@ const statusLabel = status =>
               <th class="py-2 text-right">Mídia</th>
               <th class="py-2 text-right">Áudio</th>
               <th class="py-2 text-right">Total</th>
+              <th class="py-2 text-right">Cobrança</th>
             </tr>
           </thead>
           <tbody>
@@ -341,6 +391,9 @@ const statusLabel = status =>
               <td class="py-2 text-right text-slate-900">
                 {{ formatAmount(line.total_amount) }}
               </td>
+              <td class="py-2 text-right text-slate-600">
+                {{ collectionLabel(line) }}
+              </td>
             </tr>
           </tbody>
         </table>
@@ -350,7 +403,10 @@ const statusLabel = status =>
             {{ blockedLines.length }} linha(s) fora do lote:
           </p>
           <ul class="text-xs text-yellow-700 list-disc pl-4">
-            <li v-for="line in blockedLines" :key="line.account_id">
+            <li
+              v-for="(line, index) in blockedLines"
+              :key="`${line.account_id}-${index}`"
+            >
               {{ line.account_name || 'conta ' + line.account_id }} —
               {{ line.issue }}
             </li>
@@ -367,25 +423,17 @@ const statusLabel = status =>
               class="mt-1 w-full border border-slate-200 rounded px-2 py-1.5 text-sm"
             />
           </label>
-          <label class="block text-xs text-slate-500">
-            Vencimento (dias)
-            <input
-              v-model.number="daysUntilDue"
-              type="number"
-              min="1"
-              class="mt-1 w-full border border-slate-200 rounded px-2 py-1.5 text-sm"
-            />
-          </label>
-          <label class="block text-xs text-slate-500">
-            Período (para conferência depois)
-            <input
-              v-model="period"
-              type="text"
-              placeholder="2026-07"
-              class="mt-1 w-full border border-slate-200 rounded px-2 py-1.5 text-sm"
-            />
-          </label>
+          <div class="block text-xs text-slate-500">
+            Vencimento
+            <p class="mt-1 py-1.5 text-sm text-slate-900">{{ dueOnLabel }}</p>
+            <p>Cartão cobrado nesse dia; IA desligada 6 dias depois.</p>
+          </div>
         </div>
+
+        <label class="flex items-center gap-2 mt-4 text-sm text-slate-700">
+          <input v-model="chargeCards" type="checkbox" />
+          Cobrar na hora no cartão salvo (em vez de no vencimento)
+        </label>
 
         <div class="flex items-center gap-3 mt-5">
           <button
@@ -401,8 +449,8 @@ const statusLabel = status =>
             }}
           </button>
           <span class="text-xs text-slate-500">
-            As faturas vão para clientes reais e não podem ser desfeitas em
-            lote.
+            Quem tem cartão salvo é cobrado na hora; os demais recebem a fatura
+            por e-mail. Nada disso pode ser desfeito em lote.
           </span>
         </div>
       </div>
@@ -431,11 +479,7 @@ const statusLabel = status =>
                 <span
                   class="text-xs px-2 py-1 rounded"
                   :class="
-                    row.status === 'issued'
-                      ? 'bg-green-50 text-green-700'
-                      : row.status === 'failed'
-                        ? 'bg-red-50 text-red-700'
-                        : 'bg-slate-25 text-slate-600'
+                    STATUS_CLASSES[row.status] || 'bg-slate-25 text-slate-600'
                   "
                 >
                   {{ statusLabel(row.status) }}

@@ -19,6 +19,12 @@ RSpec.describe AutomationRules::ActionService do
         expect(WebhookJob).to receive(:perform_later)
         described_class.new(rule, account, conversation).perform
       end
+
+      it 'signs the webhook with the automation webhook secret' do
+        expect(WebhookJob).to receive(:perform_later)
+          .with('https://example.com', hash_including(event: "automation_event.#{rule.event_name}"), secret: AutomationRules::WebhookSecret.value)
+        described_class.new(rule, account, conversation).perform
+      end
     end
 
     context 'when the account is configured to pt_BR' do
@@ -75,6 +81,12 @@ RSpec.describe AutomationRules::ActionService do
         expect(WebhookJob).to receive(:perform_later)
         described_class.new(rule, account, conversation).perform
       end
+
+      it 'signs the webhook with the automation webhook secret' do
+        expect(WebhookJob).to receive(:perform_later)
+          .with('https://example.com', hash_including(event: "automation_event.#{rule.event_name}"), secret: AutomationRules::WebhookSecret.value)
+        described_class.new(rule, account, conversation).perform
+      end
     end
 
     describe '#perform with send_message action' do
@@ -96,6 +108,27 @@ RSpec.describe AutomationRules::ActionService do
         conversation = create(:conversation, inbox: twitter_inbox, additional_attributes: { type: 'tweet' })
         expect(message_builder).not_to receive(:perform)
         described_class.new(rule, account, conversation).perform
+      end
+    end
+
+    describe '#perform with send_message action marked as marketing' do
+      before { rule.update!(actions: [{ action_name: 'send_message', action_params: ['Promoção', nil, { marketing: true }] }]) }
+
+      it 'does not send it to a contact who opted out of marketing' do
+        conversation.contact.update!(marketing_opt_out: true)
+
+        expect { described_class.new(rule, account, conversation).perform }.not_to(change { conversation.messages.outgoing.count })
+      end
+
+      it 'sends it to a contact who did not opt out' do
+        expect { described_class.new(rule, account, conversation).perform }.to change { conversation.messages.outgoing.count }.by(1)
+      end
+
+      it 'sends a message that is not marketing to a contact who opted out' do
+        conversation.contact.update!(marketing_opt_out: true)
+        rule.update!(actions: [{ action_name: 'send_message', action_params: ['Lembrete'] }])
+
+        expect { described_class.new(rule, account, conversation).perform }.to change { conversation.messages.outgoing.count }.by(1)
       end
     end
 
@@ -159,6 +192,14 @@ RSpec.describe AutomationRules::ActionService do
         expect(TeamNotifications::AutomationNotificationMailer).to receive(:conversation_creation).with(conversation, team, 'Hello').and_call_original
         described_class.new(rule, account, conversation).perform
       end
+
+      it 'never emails a team of another account' do
+        foreign = create(:team, account: create(:account))
+        rule.actions = [{ action_name: 'send_email_to_team', action_params: [{ team_ids: [foreign.id], message: 'Hello' }] }]
+
+        expect(TeamNotifications::AutomationNotificationMailer).not_to receive(:conversation_creation)
+        described_class.new(rule, account, conversation).perform
+      end
     end
 
     describe '#perform with remove assignment actions' do
@@ -178,6 +219,28 @@ RSpec.describe AutomationRules::ActionService do
 
         expect(conversation.reload.assignee).to be_nil
         expect(conversation.team).to be_nil
+      end
+    end
+
+    describe '#perform with remove_custom_attribute action' do
+      before do
+        conversation.update!(custom_attributes: { 'fechamento' => 'Em negociação', 'origem' => 'tráfego pago' })
+        rule.actions = [{ action_name: 'remove_custom_attribute', action_params: ['fechamento'] }]
+        rule.save!
+      end
+
+      # Writing an empty value instead would leave the key behind, and on a list attribute that reads
+      # as unset on screen while hiding the control an agent would use to clear it.
+      it 'drops the key instead of emptying it, and leaves the other attributes alone' do
+        described_class.new(rule, account, conversation).perform
+
+        expect(conversation.reload.custom_attributes).to eq({ 'origem' => 'tráfego pago' })
+      end
+
+      it 'does not touch the conversation when the attribute was never set' do
+        rule.update!(actions: [{ action_name: 'remove_custom_attribute', action_params: ['inexistente'] }])
+
+        expect { described_class.new(rule, account, conversation).perform }.not_to(change { conversation.reload.updated_at })
       end
     end
 
@@ -305,6 +368,25 @@ RSpec.describe AutomationRules::ActionService do
         expect(scheduled_message.content).to eq('Scheduled')
         expect(scheduled_message.author).to eq(rule)
         expect(scheduled_message.attachment).to be_attached
+      end
+
+      context 'with a post-sale message (marketing) whose delay ends off-hours' do
+        let(:zone) { ActiveSupport::TimeZone['America/Sao_Paulo'] }
+
+        def schedule(marketing:)
+          rule.actions = [{ action_name: 'create_scheduled_message',
+                            action_params: [{ content: 'Como foi o tratamento?', delay_minutes: 10, marketing: marketing }] }]
+          travel_to(zone.parse('2027-06-03 23:10')) { described_class.new(rule, account, conversation).perform }
+          conversation.scheduled_messages.last
+        end
+
+        it 'schedules it for the next opening' do
+          expect(schedule(marketing: true).scheduled_at).to eq(zone.parse('2027-06-04 08:00'))
+        end
+
+        it 'keeps the delay of a message that is not marketing' do
+          expect(schedule(marketing: false).scheduled_at).to eq(zone.parse('2027-06-03 23:20'))
+        end
       end
     end
   end

@@ -70,4 +70,21 @@ RSpec.describe ConversationPolicy, type: :policy do
       end
     end
   end
+
+  permissions :create? do
+    it 'allows a member without a profile' do
+      expect(subject).to permit(agent_context, Conversation)
+    end
+
+    it 'denies an agent whose profile takes starting conversations away' do
+      profile = create(:access_profile, account: account, base_role: :agent, permissions: { 'conversations.create' => false })
+      agent_context[:account_user].update!(access_profile: profile)
+
+      expect(subject).not_to permit(agent_context, Conversation)
+    end
+
+    it 'keeps allowing bots' do
+      expect(subject).to permit({ user: create(:agent_bot), account: account, account_user: nil }, Conversation)
+    end
+  end
 end

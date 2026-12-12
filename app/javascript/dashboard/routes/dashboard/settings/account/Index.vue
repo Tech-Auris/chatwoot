@@ -16,6 +16,8 @@ import SecretaryVersion from './components/SecretaryVersion.vue';
 import BuildInfo from './components/BuildInfo.vue';
 import AccountDelete from './components/AccountDelete.vue';
 import AudioTranscription from './components/AudioTranscription.vue';
+import AgentMessageDeletion from './components/AgentMessageDeletion.vue';
+import TicketApproval from './components/TicketApproval.vue';
 import SectionLayout from './components/SectionLayout.vue';
 
 export default {
@@ -27,6 +29,8 @@ export default {
     BuildInfo,
     AccountDelete,
     AudioTranscription,
+    AgentMessageDeletion,
+    TicketApproval,
     SectionLayout,
     WithLabel,
     NextInput,
@@ -63,7 +67,12 @@ export default {
       uiFlags: 'accounts/getUIFlags',
       isFeatureEnabledonAccount: 'accounts/isFeatureEnabledonAccount',
       isOnChatwootCloud: 'globalConfig/isOnChatwootCloud',
+      currentRole: 'getCurrentRole',
     }),
+    // Managers only reach the ticket approval; the rest stays with administrators.
+    isAdministrator() {
+      return this.currentRole === 'administrator';
+    },
     showAudioTranscriptionConfig() {
       return this.isFeatureEnabledonAccount(
         this.accountId,
@@ -151,7 +160,7 @@ export default {
 <template>
   <div class="flex flex-col w-full max-w-2xl ltr:mr-auto rtl:ml-auto">
     <BaseSettingsHeader :title="$t('GENERAL_SETTINGS.TITLE')" />
-    <div class="flex-grow flex-shrink min-w-0 mt-3">
+    <div v-if="isAdministrator" class="flex-grow flex-shrink min-w-0 mt-3">
       <SectionLayout
         :title="$t('GENERAL_SETTINGS.FORM.GENERAL_SECTION.TITLE')"
         :description="$t('GENERAL_SETTINGS.FORM.GENERAL_SECTION.NOTE')"
@@ -239,12 +248,18 @@ export default {
 
       <woot-loading-state v-if="uiFlags.isFetchingItem" />
     </div>
-    <AudioTranscription v-if="showAudioTranscriptionConfig" />
-    <AccountId />
-    <SecretaryVersion />
-    <div v-if="!uiFlags.isFetchingItem && isOnChatwootCloud">
-      <AccountDelete />
-    </div>
-    <BuildInfo />
+    <template v-if="isAdministrator">
+      <AudioTranscription v-if="showAudioTranscriptionConfig" />
+      <AgentMessageDeletion v-if="!uiFlags.isFetchingItem" />
+    </template>
+    <TicketApproval v-if="!uiFlags.isFetchingItem" />
+    <template v-if="isAdministrator">
+      <AccountId />
+      <SecretaryVersion />
+      <div v-if="!uiFlags.isFetchingItem && isOnChatwootCloud">
+        <AccountDelete />
+      </div>
+      <BuildInfo />
+    </template>
   </div>
 </template>

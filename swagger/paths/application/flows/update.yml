@@ -1,0 +1,68 @@
+tags:
+- Flows
+operationId: update-flow
+summary: Alterar fluxo
+description: 'Altera nome, pasta, etiquetas, gatilho, configurações, rascunho ou situação. Para ativar, publique antes e envie
+  `status: active`. Só Administrador e Gerente, em contas com o Flow builder ligado.'
+security:
+- userApiKey: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          name:
+            type: string
+          description:
+            type: string
+          status:
+            type: string
+            enum:
+            - draft
+            - active
+            - paused
+            - testing
+          folder_id:
+            type:
+            - integer
+            - 'null'
+          tags:
+            type: array
+            items:
+              type: string
+          trigger:
+            type: object
+          settings:
+            type: object
+          draft_graph:
+            type: object
+          lock_version:
+            type: integer
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/flow'
+  '401':
+    description: Token inválido ou papel sem permissão
+  '403':
+    description: Flow builder não está ligado na conta
+  '404':
+    description: Não encontrado
+  '409':
+    description: O rascunho foi alterado por outra pessoa (`lock_version` antigo)
+  '422':
+    description: Dados inválidos
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            error:
+              type: string
+            reason:
+              type: string

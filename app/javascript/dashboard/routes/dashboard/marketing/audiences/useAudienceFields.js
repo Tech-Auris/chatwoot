@@ -5,6 +5,7 @@ import formatDistanceToNow from 'date-fns/formatDistanceToNow';
 import fromUnixTime from 'date-fns/fromUnixTime';
 import { resolveDateFnsLocale } from 'dashboard/helper/dateFnsLocale';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
+import { usePolicy } from 'dashboard/composables/usePolicy';
 import { ORIGEM_OPTIONS } from 'dashboard/helper/origemOptions';
 
 // The fields an audience rule accepts (the same ones Audiences::Resolver
@@ -20,13 +21,21 @@ export const FIELD_KEYS = [
   'inbox_id',
   'assignee_id',
   'status',
+  'last_activity_days_gt',
+  'patient_birthday',
 ];
+
+// "Sem atividade há mais de X dias": the conversation's last activity.
+const INACTIVITY_DAYS = [3, 7, 14, 30, 60, 90];
 
 const STATUSES = ['open', 'resolved', 'pending', 'snoozed'];
 
 export function useAudienceFields() {
   const { t, locale } = useI18n();
   const store = useStore();
+  // The patient's birthday is personal data: hidden from whoever cannot see
+  // it, as the birthday filter on Pacientes.
+  const canViewPii = usePolicy().checkFeatureAccess('contacts.view_pii');
 
   const labels = useMapGetter('labels/getLabels');
   const stages = useMapGetter('funnelStages/getFunnelStages');
@@ -53,6 +62,8 @@ export function useAudienceFields() {
     inbox_id: t('AUDIENCES.FIELDS.INBOX_ID'),
     assignee_id: t('AUDIENCES.FIELDS.ASSIGNEE_ID'),
     status: t('AUDIENCES.FIELDS.STATUS'),
+    last_activity_days_gt: t('AUDIENCES.FIELDS.LAST_ACTIVITY_DAYS_GT'),
+    patient_birthday: t('AUDIENCES.FIELDS.PATIENT_BIRTHDAY'),
   }));
   const fieldLabel = key => fieldLabels.value[key] || key;
 
@@ -64,7 +75,9 @@ export function useAudienceFields() {
   }));
 
   const fields = computed(() =>
-    FIELD_KEYS.map(key => ({ value: key, label: fieldLabel(key) }))
+    FIELD_KEYS.filter(key => key !== 'patient_birthday' || canViewPii).map(
+      key => ({ value: key, label: fieldLabel(key) })
+    )
   );
 
   const optionsFor = key => {
@@ -96,14 +109,28 @@ export function useAudienceFields() {
         return (agents.value || []).map(a => ({ value: a.id, label: a.name }));
       case 'status':
         return STATUSES.map(s => ({ value: s, label: statusLabels.value[s] }));
+      case 'last_activity_days_gt':
+        return INACTIVITY_DAYS.map(days => ({
+          value: days,
+          label: t('AUDIENCES.INACTIVITY_DAYS', { days }),
+        }));
+      case 'patient_birthday':
+        return [{ value: 'today', label: t('AUDIENCES.BIRTHDAY.TODAY') }];
       default:
         return [];
     }
   };
 
-  // Labels read "inclui / não inclui"; every other field "é / não é".
-  const operatorsFor = key =>
-    key === 'labels'
+  // Labels read "inclui / não inclui"; inactivity "há mais de"; every other
+  // field "é / não é".
+  const operatorsFor = key => {
+    if (key === 'last_activity_days_gt') {
+      return [{ value: 'equal_to', label: t('AUDIENCES.OPERATORS.MORE_THAN') }];
+    }
+    if (key === 'patient_birthday') {
+      return [{ value: 'equal_to', label: t('AUDIENCES.OPERATORS.IS') }];
+    }
+    return key === 'labels'
       ? [
           { value: 'equal_to', label: t('AUDIENCES.OPERATORS.INCLUDES') },
           { value: 'not_equal_to', label: t('AUDIENCES.OPERATORS.EXCLUDES') },
@@ -112,6 +139,7 @@ export function useAudienceFields() {
           { value: 'equal_to', label: t('AUDIENCES.OPERATORS.IS') },
           { value: 'not_equal_to', label: t('AUDIENCES.OPERATORS.IS_NOT') },
         ];
+  };
 
   const describe = condition => {
     const key = condition.attribute_key;

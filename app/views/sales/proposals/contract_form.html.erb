@@ -77,6 +77,27 @@
       </div>
     </section>
 
+    <section class="flex flex-col gap-3" data-billing-contact>
+      <div>
+        <h2 class="text-sm font-medium text-slate-800">Contato do financeiro (opcional)</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Se informado, ele também recebe os avisos de cobrança por e-mail e WhatsApp.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label class="text-sm text-slate-600">
+          Nome
+          <%= f.text_field :financeiro_nome, value: @form.financeiro_nome, class: input_class %>
+        </label>
+        <label class="text-sm text-slate-600">
+          WhatsApp
+          <%= f.telephone_field :financeiro_whatsapp, value: @form.financeiro_whatsapp, class: input_class %>
+        </label>
+        <label class="text-sm text-slate-600 sm:col-span-2">
+          E-mail
+          <%= f.email_field :financeiro_email, value: @form.financeiro_email, class: input_class %>
+        </label>
+      </div>
+    </section>
+
     <section class="flex flex-col gap-3">
       <div>
         <h2 class="text-sm font-medium text-slate-800">Endereço</h2>

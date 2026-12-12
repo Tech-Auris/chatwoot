@@ -127,6 +127,8 @@ tags:
     description: Custom fields for contacts and conversations
   - name: Custom Filters
     description: Saved filters for conversations
+  - name: Patients
+    description: The clinic's patients, linked to the contacts (Prontuário)
   - name: Funnel
     description: Kanban-style conversation funnel — stages, board view and audit trail
   - name: Inboxes
@@ -153,6 +155,10 @@ tags:
     description: Workflow automation rules
   - name: Help Center
     description: Knowledge base management
+  - name: Flows
+    description: Fluxos (automações visuais), execuções, pastas e webhook de entrada
+  - name: Access Profiles
+    description: Perfis de acesso por membro
   - name: Contacts API
     description: Public contact APIs
   - name: Conversations API
@@ -201,6 +207,7 @@ x-tagGroups:
       - Custom Filters
       - Funnel
       - Inboxes
+      - Patients
       - Integrations
       - Labels
       - Messages
@@ -212,6 +219,8 @@ x-tagGroups:
       - Webhooks
       - Automation Rule
       - Help Center
+      - Flows
+      - Access Profiles
       - Internal Chat Categories
       - Internal Chat Channels
       - Internal Chat Channel Members

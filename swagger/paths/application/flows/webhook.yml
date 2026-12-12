@@ -1,0 +1,70 @@
+tags:
+- Flows
+operationId: trigger-flow-webhook
+summary: Disparar fluxo pelo webhook de entrada
+description: |
+  Para ERP, n8n ou outro sistema iniciar um fluxo para um contato. Copie a URL no bloco de gatilho do fluxo (ou em `webhook_url`).
+
+  **Não usa `api_access_token`:** o token na URL é a credencial. Trate a URL como senha.
+
+  - O fluxo precisa estar publicado, ativo (ou em teste) e com gatilho de webhook.
+  - O contato é procurado por `identifier`, depois `email`, depois `phone_number`. Se não existir, é criado, e para isso precisa de telefone ou e-mail.
+  - Os valores de `data` ficam disponíveis nos blocos como `{{trigger.data.chave}}`.
+  - Fluxo em teste só roda para contato com a etiqueta `teste-fluxo`.
+  - Limite de 120 chamadas por minuto para cada URL.
+security: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          contact:
+            type: object
+            properties:
+              phone_number:
+                type: string
+                description: Com DDI e DDD
+              email:
+                type: string
+              identifier:
+                type: string
+              name:
+                type: string
+          data:
+            type: object
+            description: Dados livres usados nos blocos
+        required:
+        - contact
+      example:
+        contact:
+          phone_number: '+5511999999999'
+          name: Ana
+        data:
+          dia: 05/03
+responses:
+  '202':
+    description: Execução iniciada
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            execution_id:
+              type: integer
+  '404':
+    description: Token inválido, fluxo não ativo ou sem gatilho de webhook
+  '422':
+    description: Contato sem telefone, e-mail ou identifier, ou o fluxo não pôde iniciar
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            error:
+              type: string
+            reason:
+              type: string
+  '429':
+    description: Muitas requisições

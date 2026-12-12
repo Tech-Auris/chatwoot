@@ -111,6 +111,17 @@ RSpec.describe Webhooks::WhatsappEventsJob do
       job.perform_now(phone_number: 'random_phone_number')
     end
 
+    # The delinquency ladder keeps them for the clinic to see once it pays.
+    it 'takes in the messages of an account the delinquency ladder suspended' do
+      channel.account.update!(status: :suspended, billing_overdue_since: 11.days.ago, billing_hold_status: :suspended,
+                              billing_suspended_at: 1.day.ago)
+      allow(Whatsapp::IncomingMessageWhatsappCloudService).to receive(:new).and_return(process_service)
+
+      job.perform_now(params)
+
+      expect(Whatsapp::IncomingMessageWhatsappCloudService).to have_received(:new)
+    end
+
     it 'still takes in the messages of an account with the AI off for missing payment' do
       channel.account.update!(status: :payment_pending)
       allow(Whatsapp::IncomingMessageWhatsappCloudService).to receive(:new).and_return(process_service)

@@ -5,6 +5,8 @@ json.meta do
   json.total_count @tickets.total_count
   json.current_page @tickets.current_page
   json.per_page @tickets.limit_value
+  # Tickets waiting for approval, regardless of the filters — the "Aguardando aprovação" tab count.
+  json.pending_approval_count @pending_approval_count
 end
 
 json.payload do

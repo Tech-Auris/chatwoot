@@ -12,6 +12,7 @@ import {
 
 import AddAgent from './AddAgent.vue';
 import EditAgent from './EditAgent.vue';
+import { useAgentRoles } from './useAgentRoles';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import SettingsLayout from '../SettingsLayout.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -49,10 +50,12 @@ const filteredAgentList = computed(() => {
 const uiFlags = computed(() => getters['agents/getUIFlags'].value);
 const currentUserId = computed(() => getters.getCurrentUserID.value);
 const customRoles = useMapGetter('customRole/getCustomRoles');
+const { isManager } = useAgentRoles();
 
 onMounted(() => {
   store.dispatch('agents/get');
   store.dispatch('customRole/getCustomRole');
+  store.dispatch('accessProfiles/get');
 });
 
 const findCustomRole = agent =>
@@ -80,12 +83,16 @@ const verifiedAdministrators = computed(() => {
   );
 });
 
+// A manager sees administrators in the list but cannot touch them.
+const isLockedForManager = agent =>
+  isManager.value && agent.role === 'administrator';
+
 const showEditAction = agent => {
-  return currentUserId.value !== agent.id;
+  return currentUserId.value !== agent.id && !isLockedForManager(agent);
 };
 
 const showDeleteAction = agent => {
-  if (currentUserId.value === agent.id) {
+  if (currentUserId.value === agent.id || isLockedForManager(agent)) {
     return false;
   }
 
@@ -237,6 +244,19 @@ const confirmDeletion = () => {
                     </div>
                   </div>
                 </span>
+                <template v-if="agent.role !== 'administrator'">
+                  <div class="w-px h-3 bg-n-strong rounded-lg" />
+                  <span
+                    v-tooltip.top="$t('AGENT_MGMT.ACCESS_PROFILE.LABEL')"
+                    class="flex items-center gap-1 text-body-main text-n-slate-11"
+                  >
+                    <span class="i-lucide-shield-check size-3.5" />
+                    {{
+                      agent.access_profile_name ||
+                      $t('AGENT_MGMT.ACCESS_PROFILE.DEFAULT')
+                    }}
+                  </span>
+                </template>
                 <div class="w-px h-3 bg-n-strong rounded-lg" />
                 <span
                   v-if="agent.confirmed"
@@ -291,6 +311,7 @@ const confirmDeletion = () => {
         :email="currentAgent.email"
         :availability="currentAgent.availability_status"
         :custom-role-id="currentAgent.custom_role_id"
+        :access-profile-id="currentAgent.access_profile_id"
         @close="hideEditPopup"
       />
     </woot-modal>

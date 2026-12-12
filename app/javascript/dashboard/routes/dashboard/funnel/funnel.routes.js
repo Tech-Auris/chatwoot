@@ -10,6 +10,7 @@ const funnelRoutes = {
       component: FunnelIndex,
       meta: {
         permissions: ['administrator', 'manager', 'agent'],
+        featureAccess: 'module.funnel',
       },
       beforeEnter: (to, from, next) => {
         const accountId = Number(to.params.accountId);

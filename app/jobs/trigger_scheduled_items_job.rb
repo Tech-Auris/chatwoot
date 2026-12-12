@@ -2,9 +2,10 @@ class TriggerScheduledItemsJob < ApplicationJob
   queue_as :scheduled_jobs
 
   def perform
-    # trigger the scheduled campaign jobs
-    Campaign.where(campaign_type: :one_off,
-                   campaign_status: :active).where(scheduled_at: 3.days.ago..Time.current).all.find_each(batch_size: 100) do |campaign|
+    # trigger the scheduled campaign jobs. A recurring campaign never sends by
+    # itself: Campaigns::TriggerRecurringCampaignsJob creates its runs.
+    Campaign.where(campaign_type: :one_off, campaign_status: :active, recurrence_rule: nil)
+            .where(scheduled_at: 3.days.ago..Time.current).find_each(batch_size: 100) do |campaign|
       Campaigns::TriggerOneoffCampaignJob.perform_later(campaign)
     end
 
@@ -22,6 +23,9 @@ class TriggerScheduledItemsJob < ApplicationJob
 
     # Job to check WhatsApp connection status
     Channels::Whatsapp::BaileysConnectionCheckSchedulerJob.perform_later
+
+    # Job to trigger pending executions
+    AutomationRules::TriggerPendingExecutionsJob.perform_later
   end
 end
 

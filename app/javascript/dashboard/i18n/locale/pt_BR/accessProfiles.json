@@ -1,0 +1,79 @@
+{
+  "ACCESS_PROFILES": {
+    "HEADER": {
+      "TITLE": "Perfis de acesso",
+      "DESCRIPTION": "Decida o que cada membro da equipe vê e pode fazer. Um perfil parte de uma função-base e é checado no servidor."
+    },
+    "LOADING": "Carregando os perfis de acesso...",
+    "NEW": "Novo perfil",
+    "COPY_NAME": "{name} (cópia)",
+    "ROLES": {
+      "MANAGER": "Gerente",
+      "AGENT": "Agente"
+    },
+    "LIST": {
+      "BASE": "Perfis padrão",
+      "CUSTOM": "Perfis personalizados",
+      "EMPTY": "Nenhum perfil personalizado ainda.",
+      "MEMBERS": "nenhum membro | 1 membro | {n} membros"
+    },
+    "EDITOR": {
+      "OWN_PROFILE": "Este é o seu próprio perfil de acesso, então você não pode alterá-lo.",
+      "DEFAULT_BADGE": "Padrão",
+      "DEFAULT_HINT": "Vale para todos os membros desta função sem um perfil personalizado. Pode ser editado, mas não excluído.",
+      "DEFAULT_MANAGER_ADMIN_ONLY": "Só administradores alteram o perfil padrão de gerente, porque é o acesso dos próprios gerentes.",
+      "NEW_TITLE": "Novo perfil de acesso",
+      "DUPLICATE": "Duplicar",
+      "NAME": "Nome",
+      "NAME_PLACEHOLDER": "Ex.: Recepção restrita",
+      "BASE_ROLE": "Função-base",
+      "DESCRIPTION": "Descrição",
+      "REQUIRES": "Depende de: {names}",
+      "SAVE": "Salvar perfil",
+      "SAVE_SUCCESS": "Perfil de acesso salvo",
+      "SAVE_ERROR": "Não foi possível salvar o perfil de acesso"
+    },
+    "DELETE": {
+      "BUTTON": "Excluir",
+      "TITLE": "Excluir este perfil de acesso?",
+      "MESSAGE": "Nenhum membro usa este perfil. | 1 membro volta ao padrão da função. | {n} membros voltam ao padrão da função.",
+      "CONFIRM": "Sim, excluir",
+      "CANCEL": "Cancelar",
+      "SUCCESS": "Perfil de acesso excluído",
+      "ERROR": "Não foi possível excluir o perfil de acesso"
+    },
+    "GROUPS": {
+      "MODULES": "Menus visíveis",
+      "TICKETS": "Tickets",
+      "CONVERSATIONS": "Conversas",
+      "PATIENT_DATA": "Dados do paciente",
+      "CONTACTS": "Contatos",
+      "AI_TEAM": "Equipe de IA"
+    },
+    "CAPABILITIES": {
+      "MODULE_HOME": "Início",
+      "INTERNAL_CHAT_ACCESS": "Chat Interno",
+      "MODULE_TICKETS": "Meus Tickets",
+      "MODULE_PATIENTS": "Prontuário › Pacientes",
+      "MODULE_ERP_AGENDA": "Prontuário › Agenda",
+      "MODULE_VIRTUAL_CLINIC": "Clínica virtual",
+      "MODULE_FUNNEL": "Funil",
+      "MODULE_CONTACTS": "Contatos",
+      "MODULE_MARKETING": "Marketing",
+      "TICKETS_APPROVE": "Aprovar tickets",
+      "CONVERSATIONS_VIEW_UNASSIGNED": "Ver conversas não atribuídas",
+      "CONVERSATIONS_VIEW_OTHERS": "Ver conversas atribuídas a outros agentes",
+      "CONVERSATIONS_VIEW_AI": "Ver conversas em atendimento pela IA",
+      "CONVERSATIONS_ALL_INBOXES": "Ver conversas de todas as caixas",
+      "CONVERSATIONS_CREATE": "Iniciar nova conversa",
+      "MESSAGES_DELETE": "Excluir mensagens",
+      "CONTACTS_VIEW_PII": "Ver dados do paciente (nome completo, foto, telefone, e-mail e documentos)",
+      "CONTACTS_EXPORT": "Exportar contatos",
+      "CONTACTS_IMPORT": "Importar contatos",
+      "CONTACTS_DELETE": "Excluir contatos",
+      "AI_TEAM_SECRETARY": "Conversar com a Secretária",
+      "AI_TEAM_MANAGER": "Conversar com a Gerente",
+      "AI_TEAM_MARKETING": "Conversar com o Marketing"
+    }
+  }
+}

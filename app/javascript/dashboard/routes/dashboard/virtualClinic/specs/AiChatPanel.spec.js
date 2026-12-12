@@ -26,11 +26,17 @@ const member = {
   suggestions: ['Quem você está atendendo agora?'],
 };
 
-const mountPanel = (alertCount = 0, news = null) =>
+const mountPanel = (alertCount = 0, news = null, question = '') =>
   mount(AiChatPanel, {
-    props: { member, alertCount, news },
+    props: { member, alertCount, news, question },
     global: {
-      stubs: { Button: true, Icon: true, ChatChart: true, HelenaNews: true },
+      stubs: {
+        Button: true,
+        Icon: true,
+        ChatChart: true,
+        HelenaNews: true,
+        PersonaInfo: true,
+      },
       directives: {
         dompurifyHtml: (el, binding) => {
           el.innerHTML = binding.value;
@@ -43,6 +49,17 @@ describe('AiChatPanel', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     VirtualClinicAPI.getThread.mockResolvedValue({ data: { messages: [] } });
+  });
+
+  it('leaves the question picked in the ⓘ in the field, without sending', async () => {
+    const wrapper = mountPanel(0, null, 'Quais follow-ups saem hoje?');
+    await flushPromises();
+
+    expect(VirtualClinicAPI.sendMessage).not.toHaveBeenCalled();
+    expect(wrapper.find('textarea').element.value).toBe(
+      'Quais follow-ups saem hoje?'
+    );
+    expect(wrapper.emitted('asked')).toHaveLength(1);
   });
 
   it('sends a suggestion, shows the AI thinking and renders the answer when it arrives', async () => {
@@ -70,7 +87,6 @@ describe('AiChatPanel', () => {
       'Quem você está atendendo agora?'
     );
     expect(wrapper.text()).toContain('VIRTUAL_CLINIC.CHAT.THINKING');
-    expect(wrapper.emitted('thinking').at(-1)).toEqual(['secretary']);
 
     emitter.emit('virtualClinicMessageUpdated', {
       id: 2,

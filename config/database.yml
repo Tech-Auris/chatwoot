@@ -9,6 +9,12 @@ default: &default
   # to find and recover connections from dead threads
   reaping_frequency: <%= ENV.fetch('DB_POOL_REAPING_FREQUENCY', 30) %>
   checkout_timeout: <%= ENV.fetch('DB_CHECKOUT_TIMEOUT', 5) %>
+  # seconds a connection may stay idle in the pool before the reaper closes it
+  # (Rails default 300). Lower it to release idle Postgres backends sooner.
+  idle_timeout: <%= ENV.fetch('DB_POOL_IDLE_TIMEOUT', 300) %>
+  # 'false' sends queries without server-side prepared statements, so each
+  # backend stops caching up to 1000 plans per connection (Rails default true).
+  prepared_statements: <%= ENV.fetch('DB_PREPARED_STATEMENTS', 'true') != 'false' %>
   variables:
     # we are setting this value to be close to the racktimeout value. we will iterate and reduce this value going forward
     statement_timeout: <%= ENV["POSTGRES_STATEMENT_TIMEOUT"] || "14s" %>

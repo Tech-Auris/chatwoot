@@ -18,7 +18,7 @@ module SuperAdmin::NavigationHelper
   def ai_open?
     params[:controller].in? %w[super_admin/secretary_versions super_admin/secretary_special_scenarios super_admin/secretary_resources
                                super_admin/secretary_confirmations super_admin/secretary_prompts super_admin/account_prompts
-                               super_admin/ai_providers super_admin/ai_models]
+                               super_admin/auris_configs super_admin/account_auris_configs super_admin/ai_providers super_admin/ai_models]
   end
 
   def ai_pages
@@ -29,6 +29,7 @@ module SuperAdmin::NavigationHelper
       { label: 'Confirmations', url: super_admin_secretary_confirmations_url },
       { label: 'Base Prompt', url: super_admin_secretary_prompts_url },
       { label: 'Prompts', url: super_admin_account_prompts_url },
+      { label: 'n8n Configs', url: super_admin_auris_configs_url },
       { label: 'Providers', url: super_admin_ai_providers_url },
       { label: 'LLMs', url: super_admin_ai_models_url }
     ]
@@ -49,7 +50,7 @@ module SuperAdmin::NavigationHelper
   def operations_open?
     params[:controller].in? %w[super_admin/reports/health_score super_admin/reports/inbox_status super_admin/reports/follow_up_audit
                                super_admin/terms_acceptances super_admin/terms_acceptance_requests
-                               super_admin/login_events]
+                               super_admin/login_events super_admin/api_activity_logs]
   end
 
   def operations_pages
@@ -64,7 +65,8 @@ module SuperAdmin::NavigationHelper
       { label: 'Auditoria de FUP', url: super_admin_reports_follow_up_audit_url },
       terms,
       terms_campaigns,
-      { label: 'Login events', url: super_admin_login_events_url }
+      { label: 'Login events', url: super_admin_login_events_url },
+      { label: 'Alterações via API', url: super_admin_api_activity_logs_url }
     ]
   end
 
@@ -93,7 +95,8 @@ module SuperAdmin::NavigationHelper
       { label: 'Invoices', url: super_admin_financial_invoices_url },
       { label: 'PIX renewals', url: super_admin_financial_pix_renewals_url },
       { label: 'Coupons', url: super_admin_financial_coupons_url },
-      { label: 'Token billing', url: super_admin_financial_token_billings_url }
+      { label: 'Token billing', url: super_admin_financial_token_billings_url },
+      { label: 'Reajuste do mensal', url: super_admin_financial_price_adjustments_url }
     ]
   end
 end

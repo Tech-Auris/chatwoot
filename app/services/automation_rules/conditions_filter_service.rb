@@ -61,6 +61,10 @@ class AutomationRules::ConditionsFilterService < FilterService
   end
 
   def apply_filter(query_hash, current_index)
+    # A declared custom_attribute_type means an account attribute. Message keys are not reserved names,
+    # so an account attribute called `sender_id` would otherwise be answered by the message column.
+    return apply_custom_attribute_filter(query_hash, current_index) if query_hash['custom_attribute_type'].present?
+
     conversation_filter = @conversation_filters[query_hash['attribute_key']]
     contact_filter = @contact_filters[query_hash['attribute_key']]
     message_filter = @message_filters[query_hash['attribute_key']]
@@ -71,10 +75,14 @@ class AutomationRules::ConditionsFilterService < FilterService
       @query_string += contact_query_string(contact_filter, query_hash.with_indifferent_access, current_index)
     elsif message_filter
       @query_string += message_query_string(message_filter, query_hash.with_indifferent_access, current_index)
-    elsif custom_attribute(query_hash['attribute_key'], @account, query_hash['custom_attribute_type'])
-      # send table name according to attribute key right now we are supporting contact based custom attribute filter
-      @query_string += custom_attribute_query(query_hash.with_indifferent_access, query_hash['custom_attribute_type'], current_index)
+    else
+      apply_custom_attribute_filter(query_hash, current_index)
     end
+  end
+
+  # custom_attribute_query answers '' when the account has no attribute by that name.
+  def apply_custom_attribute_filter(query_hash, current_index)
+    @query_string += custom_attribute_query(query_hash.with_indifferent_access, query_hash['custom_attribute_type'], current_index)
   end
 
   # If attribute_changed type filter is present perform this against array
@@ -112,6 +120,8 @@ class AutomationRules::ConditionsFilterService < FilterService
     attribute_key = query_hash['attribute_key']
     query_operator = query_hash['query_operator']
 
+    return sender_id_query_string(query_hash, current_index) if attribute_key == 'sender_id'
+
     attribute_key = 'processed_message_content' if attribute_key == 'content'
     attribute_key = 'private' if attribute_key == 'private_note'
 
@@ -125,6 +135,14 @@ class AutomationRules::ConditionsFilterService < FilterService
         " messages.#{attribute_key} #{filter_operator_value} #{query_operator} "
       end
     end
+  end
+
+  # The Sender condition offers agents, so it always means an agent: messages.sender_id is polymorphic,
+  # and a contact holding the same id must not match. A message without a sender never matches.
+  def sender_id_query_string(query_hash, current_index)
+    membership = filter_operation(query_hash.merge('filter_operator' => 'equal_to'), current_index)
+    negation = query_hash['filter_operator'] == 'not_equal_to' ? 'NOT ' : ''
+    " #{negation}(messages.sender_type = 'User' AND messages.sender_id #{membership}) #{query_hash['query_operator']} "
   end
 
   # This will be used in future for contact automation rule
@@ -142,9 +160,12 @@ class AutomationRules::ConditionsFilterService < FilterService
     end
   end
 
-  def conversation_query_string(table_name, current_filter, query_hash, current_index)
+  def conversation_query_string(table_name, current_filter, query_hash, current_index) # rubocop:disable Metrics/CyclomaticComplexity
     attribute_key = query_hash['attribute_key']
     query_operator = query_hash['query_operator']
+    return assignee_presence_filter(table_name, query_hash) if assignee_presence_condition?(query_hash)
+    return " #{tag_filter_query(query_hash, current_index)} " if attribute_key == 'labels'
+
     filter_operator_value = filter_operation(query_hash, current_index)
 
     case current_filter['attribute_type']
@@ -157,39 +178,44 @@ class AutomationRules::ConditionsFilterService < FilterService
       " contacts.additional_attributes ->> '#{attribute_key}' #{filter_operator_value} #{query_operator} "
     when 'pipeline_entry'
       pipeline_stage_condition(query_hash, current_index)
+    when 'flow_execution'
+      flow_active_condition(query_hash)
     when 'standard'
-      if attribute_key == 'labels'
-        build_label_query_string(query_hash, current_index, query_operator)
-      else
-        " #{table_name}.#{attribute_key} #{filter_operator_value} #{query_operator} "
-      end
+      " #{table_name}.#{attribute_key} #{filter_operator_value} #{query_operator} "
     end
-  end
-
-  def build_label_query_string(query_hash, current_index, query_operator)
-    case query_hash['filter_operator']
-    when 'equal_to'
-      return " 1=0 #{query_operator} " if query_hash['values'].blank?
-
-      value_placeholder = "value_#{current_index}"
-      @filter_values[value_placeholder] = query_hash['values'].first
-      " tags.name = :#{value_placeholder} #{query_operator} "
-    when 'not_equal_to'
-      return " 1=0 #{query_operator} " if query_hash['values'].blank?
-
-      value_placeholder = "value_#{current_index}"
-      @filter_values[value_placeholder] = query_hash['values'].first
-      " tags.name != :#{value_placeholder} #{query_operator} "
-    when 'is_present'
-      " tags.id IS NOT NULL #{query_operator} "
-    when 'is_not_present'
-      " tags.id IS NULL #{query_operator} "
-    else
-      " tags.id #{filter_operation(query_hash, current_index)} #{query_operator} "
-    end
-  end
+  end # rubocop:enable Metrics/CyclomaticComplexity
 
   private
+
+  def flow_active_condition(query_hash)
+    value = Array(query_hash['values']).first
+    wanted = ActiveModel::Type::Boolean.new.cast(value.is_a?(Hash) ? value['id'] : value)
+    wanted = !wanted if query_hash['filter_operator'] == 'not_equal_to'
+    statuses = FlowExecution::UNFINISHED_STATUSES.map { |status| FlowExecution.statuses[status] }.join(', ')
+    "#{wanted ? '' : 'NOT '}EXISTS (SELECT 1 FROM flow_executions WHERE flow_executions.conversation_id = conversations.id " \
+      "AND flow_executions.status IN (#{statuses}) AND flow_executions.takeover) " \
+      "#{query_hash['query_operator']} "
+  end
+
+  def assignee_presence_condition?(query_hash)
+    query_hash['attribute_key'] == 'assignee_id' && query_hash['filter_operator'].in?(%w[is_present is_not_present])
+  end
+
+  # Assignee ownership can live in either column until it is standardized as a polymorphic association.
+  def assignee_presence_filter(table_name, query_hash)
+    if query_hash[:filter_operator] == 'is_present'
+      return "(#{table_name}.assignee_id IS NOT NULL OR #{table_name}.assignee_agent_bot_id IS NOT NULL) #{query_hash[:query_operator]}"
+    end
+
+    "(#{table_name}.assignee_id IS NULL AND #{table_name}.assignee_agent_bot_id IS NULL) #{query_hash[:query_operator]}"
+  end
+
+  def filter_config
+    {
+      entity: 'Conversation',
+      table_name: 'conversations'
+    }
+  end
 
   def base_relation
     records = Conversation.where(id: @conversation.id).joins(
@@ -198,20 +224,7 @@ class AutomationRules::ConditionsFilterService < FilterService
       'LEFT OUTER JOIN messages on messages.conversation_id = conversations.id'
     )
 
-    # Only add label joins when label conditions exist
-    if label_conditions?
-      records = records.joins(
-        'LEFT OUTER JOIN taggings ON taggings.taggable_id = conversations.id AND taggings.taggable_type = \'Conversation\''
-      ).joins(
-        'LEFT OUTER JOIN tags ON taggings.tag_id = tags.id'
-      )
-    end
-
     records = records.where(messages: { id: @options[:message].id }) if @options[:message].present?
     records
-  end
-
-  def label_conditions?
-    @rule.conditions.any? { |condition| condition['attribute_key'] == 'labels' }
   end
 end

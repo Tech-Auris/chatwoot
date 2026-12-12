@@ -300,4 +300,30 @@ RSpec.describe Marketing::MetaCapiDispatcher do
       expect(dispatch.reload.status).to eq('permanently_failed')
     end
   end
+
+  describe 'value of a funnel stage event' do
+    let(:booked_stage) { create(:funnel_stage, name: 'Agendado', position: 3) }
+    let(:conversion_event) do
+      create(:conversion_event, account: account, name: 'Agendado', meta_event_name: 'QualifiedLead',
+                                trigger_type: :funnel_stage_reached, trigger_config: { 'funnel_stage_id' => booked_stage.id })
+    end
+
+    before do
+      create(:appointment, account: account, conversation: conversation, expected_amount_cents: 120_000)
+      stub_meta_success
+    end
+
+    it 'sends the expected value of the appointment in BRL' do
+      account.update!(average_ticket: 300, revenue_tracking_enabled: true)
+      described_class.new(dispatch: dispatch).perform
+
+      expect(JSON.parse(captured[:body])['data'].first['custom_data']).to eq('value' => 1200.0, 'currency' => 'BRL')
+    end
+
+    it 'sends no value when the account does not calculate revenue' do
+      described_class.new(dispatch: dispatch).perform
+
+      expect(JSON.parse(captured[:body])['data'].first).not_to have_key('custom_data')
+    end
+  end
 end

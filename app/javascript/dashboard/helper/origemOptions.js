@@ -9,6 +9,7 @@ export const ORIGEM_OPTIONS = [
   'Evento',
   'Facebook',
   'Google',
+  'Google Meu Negócio',
   'Indicação de cliente',
   'Indicação de colega',
   'Influenciador',

@@ -57,18 +57,24 @@ RSpec.describe 'Commercial Stripe webhook', type: :request do
     end
   end
 
-  describe 'the recurring card' do
+  describe 'the subscriptions on the card' do
     let(:account) { create(:account) }
+    let(:stripe) { instance_double(Integrations::Stripe::Client) }
 
     def invoice_event(type, subscription: 'sub_1')
       Stripe::Event.construct_from(
         type: type,
-        data: { object: { id: 'in_1', object: 'invoice', created: 1_794_000_000,
+        data: { object: { id: 'in_1', object: 'invoice', created: 1_794_000_000, customer: 'cus_1',
+                          hosted_invoice_url: 'https://invoice.stripe.com/i/in_1',
                           parent: { subscription_details: { subscription: subscription } } } }
       )
     end
 
-    before { quote.update!(payment_method: :card_recurring, billing_cycle: :annual) }
+    before do
+      quote.update!(payment_method: :card_recurring, billing_cycle: :annual)
+      allow(Integrations::Stripe::Client).to receive(:new).and_return(stripe)
+      allow(stripe).to receive(:list_invoices).and_return(Stripe::ListObject.construct_from(data: []))
+    end
 
     it 'keeps the subscription and plans its renewal when the first charge is paid' do
       payload = event(mode: 'subscription')
@@ -78,41 +84,51 @@ RSpec.describe 'Commercial Stripe webhook', type: :request do
       expect(quote.reload).to have_attributes(status: 'converted', stripe_subscription_id: 'sub_1')
     end
 
+    # The monthly card is a subscription too: its later invoices must find
+    # their way back to the account.
+    it 'keeps the subscription of the monthly card, with no renewal to plan' do
+      quote.update!(payment_method: :card, billing_cycle: :monthly)
+      payload = event(mode: 'subscription')
+      payload['data']['object']['subscription'] = 'sub_monthly'
+
+      expect { post_event(payload) }.not_to have_enqueued_job(Sales::CardRecurringScheduleJob)
+      expect(quote.reload.stripe_subscription_id).to eq('sub_monthly')
+    end
+
     context 'with the account already running' do
       before { quote.update!(stripe_subscription_id: 'sub_1', account: account, status: :converted) }
 
-      it 'starts the overdue count when a monthly charge fails, once' do
+      it 'turns the AI off when a charge fails, once' do
         post_event(invoice_event('invoice.payment_failed'))
         travel(3.days) { post_event(invoice_event('invoice.payment_failed')) }
 
-        expect(quote.reload.payment_overdue_since).to eq(Time.zone.at(1_794_000_000))
-        expect(quote.events.where(event: 'payment_failed').count).to eq(1)
+        expect(account.reload).to have_attributes(status: 'ai_disabled', billing_invoice_url: 'https://invoice.stripe.com/i/in_1')
+        expect(account.billing_events.where(event: 'payment_failed', sales_quote: quote).count).to eq(1)
       end
 
-      it 'stops the count and brings back an account suspended for it when the charge is paid' do
-        quote.update!(payment_overdue_since: 31.days.ago)
-        Sales::OverdueSuspensionJob.perform_now
+      it 'brings the account back when the charge is paid' do
+        post_event(invoice_event('invoice.payment_failed'))
+        travel(12.days) { Billing::DelinquencyLadderJob.perform_now }
 
         post_event(invoice_event('invoice.paid'))
 
-        expect(quote.reload.payment_overdue_since).to be_nil
         expect(account.reload).to be_active
+        expect(account).not_to be_billing_overdue
       end
 
-      it 'keeps an account the team suspended for another reason' do
-        quote.update!(payment_overdue_since: 2.days.ago)
-        account.suspended!
+      it 'works the same for the monthly card' do
+        quote.update!(payment_method: :card, billing_cycle: :monthly)
 
-        post_event(invoice_event('invoice.paid'))
+        post_event(invoice_event('invoice.payment_failed'))
 
-        expect(account.reload).to be_suspended
+        expect(account.reload).to be_ai_disabled
       end
 
       it 'ignores invoices of other subscriptions' do
         post_event(invoice_event('invoice.payment_failed', subscription: 'sub_other'))
 
         expect(response).to have_http_status(:ok)
-        expect(quote.reload.payment_overdue_since).to be_nil
+        expect(account.reload).to be_active
       end
     end
   end
@@ -129,6 +145,68 @@ RSpec.describe 'Commercial Stripe webhook', type: :request do
     it 'enqueues the ClickUp status flip once the card is on file' do
       expect { post_event(event(mode: 'setup')) }
         .to have_enqueued_job(Sales::ClickupCrmSyncJob).with(quote.id, 'closed')
+    end
+  end
+
+  describe 'the token card' do
+    let(:account) { create(:account, stripe_customer_id: 'cus_1') }
+    let(:stripe) { instance_double(Integrations::Stripe::Client) }
+
+    before do
+      allow(Integrations::Stripe::Client).to receive(:new).and_return(stripe)
+      allow(stripe).to receive(:retrieve_setup_intent).with('seti_1')
+                                                      .and_return(Stripe::SetupIntent.construct_from(payment_method: 'pm_1', customer: 'cus_1'))
+      allow(stripe).to receive(:set_default_payment_method)
+    end
+
+    it 'saves a card registered in Minha assinatura on the account, as the default card' do
+      payload = Stripe::Event.construct_from(
+        type: 'checkout.session.completed',
+        data: { object: { id: 'cs_2', object: 'checkout.session', mode: 'setup', setup_intent: 'seti_1',
+                          metadata: { account_id: account.id.to_s } } }
+      )
+
+      post_event(payload)
+
+      expect(account.reload).to have_attributes(token_payment_method: 'card', token_payment_method_id: 'pm_1')
+      expect(stripe).to have_received(:set_default_payment_method).with('cus_1', 'pm_1')
+    end
+
+    it 'gives the proposal card to the account once the sale is an account' do
+      quote.update!(account: account)
+
+      post_event(event(mode: 'setup'))
+
+      expect(account.reload).to have_attributes(token_payment_method: 'card', token_payment_method_id: 'pm_1')
+    end
+  end
+
+  describe 'a token invoice' do
+    let(:account) { create(:account) }
+    let!(:token_invoice) do
+      account.token_invoices.create!(stripe_invoice_id: 'in_tokens', period: '2026-11', due_on: Date.new(2026, 12, 5),
+                                     overdue_notice_at: 5.days.ago, ai_off_at: 1.day.ago)
+    end
+
+    def invoice_event(type)
+      Stripe::Event.construct_from(type: type, data: { object: { id: 'in_tokens', object: 'invoice',
+                                                                 metadata: { aurischat_billing_source: 'token_batch' } } })
+    end
+
+    before { Billing::DelinquencyLadder.new(account).hold!(:token_overdue) }
+
+    it 'gives the AI back when it is paid' do
+      post_event(invoice_event('invoice.paid'))
+
+      expect(token_invoice.reload).to be_status_paid
+      expect(account.reload).to be_active
+    end
+
+    it 'lets go of the AI when it is voided' do
+      post_event(invoice_event('invoice.voided'))
+
+      expect(token_invoice.reload).to be_status_void
+      expect(account.reload).to be_active
     end
   end
 

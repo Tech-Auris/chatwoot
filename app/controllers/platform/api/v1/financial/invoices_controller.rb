@@ -13,7 +13,8 @@ class Platform::Api::V1::Financial::InvoicesController < Platform::Api::V1::Fina
     render json: { error: "Stripe unavailable: #{e.message}" }, status: :bad_gateway
   end
 
-  rescue_from Financial::TokenBillingService::MissingPrices, Integrations::Stripe::Client::InvalidRequest do |e|
+  rescue_from Financial::TokenBillingService::MissingPrices, Financial::TokenBillingService::MissingPeriod,
+              Integrations::Stripe::Client::InvalidRequest do |e|
     render json: { error: e.message }, status: :unprocessable_entity
   end
 
@@ -29,17 +30,17 @@ class Platform::Api::V1::Financial::InvoicesController < Platform::Api::V1::Fina
       usage_rows,
       description: params[:description],
       days_until_due: params[:days_until_due],
-      period: params[:period]
+      charge_cards: ActiveModel::Type::Boolean.new.cast(params[:charge_cards]) || false
     )
 
-    render json: { results: results, issued_count: results.count { |row| row[:status] == 'issued' },
+    render json: { results: results, issued_count: results.count { |row| Financial::TokenBillingService::ISSUED_STATUSES.include?(row[:status]) },
                    prices_used: token_service.resolved_prices }, status: :created
   end
 
   private
 
   def token_service
-    @token_service ||= Financial::TokenBillingService.new(prices: price_params)
+    @token_service ||= Financial::TokenBillingService.new(prices: price_params, period: params[:period])
   end
 
   # Prices may come in the request or, when omitted, from what the finance team

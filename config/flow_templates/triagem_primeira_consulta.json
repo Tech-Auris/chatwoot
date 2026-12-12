@@ -1,0 +1,226 @@
+{
+  "format": "aurischat-flow",
+  "version": 1,
+  "name": "Triagem de primeira consulta",
+  "description": "Contato novo escolhe o que precisa; quem quer agendar informa nome e convênio e segue para a Secretária Auris.",
+  "references": {},
+  "trigger": {
+    "type": "conversation_started",
+    "inbox_scope": "secretary",
+    "inbox_ids": [],
+    "audience": "new",
+    "exclude": {
+      "label_ids": [],
+      "funnel_stage_ids": [],
+      "pipeline_stage_ids": [],
+      "human_assigned": false
+    },
+    "keywords": [],
+    "keyword_match": "contains",
+    "keyword_scope": "first_message",
+    "cooldown_minutes": null
+  },
+  "settings": {},
+  "graph": {
+    "nodes": [
+      {
+        "id": "start",
+        "type": "start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {}
+      },
+      {
+        "id": "settings",
+        "type": "settings",
+        "position": {
+          "x": 0,
+          "y": -160
+        },
+        "data": {}
+      },
+      {
+        "id": "n_menu",
+        "type": "menu",
+        "position": {
+          "x": 300,
+          "y": 0
+        },
+        "data": {
+          "name": "Menu inicial",
+          "content": "Olá, {{contact.first_name}}! 😊 Como podemos te ajudar?",
+          "options": [
+            {
+              "id": "agendar",
+              "title": "Agendar consulta",
+              "aliases": [
+                "agendar",
+                "consulta",
+                "marcar"
+              ]
+            },
+            {
+              "id": "valores",
+              "title": "Valores e convênios",
+              "aliases": [
+                "valor",
+                "preço",
+                "convênio",
+                "convenio"
+              ]
+            },
+            {
+              "id": "recepcao",
+              "title": "Falar com a recepção",
+              "aliases": [
+                "recepção",
+                "atendente",
+                "humano"
+              ]
+            }
+          ],
+          "interactive_type": "button",
+          "list_button_text": "Ver opções",
+          "footer": "Responda com o número da opção.",
+          "save_to": null,
+          "no_reply_minutes": 30
+        }
+      },
+      {
+        "id": "n_nome",
+        "type": "question",
+        "position": {
+          "x": 620,
+          "y": -120
+        },
+        "data": {
+          "name": "Nome completo",
+          "content": "Para começar, qual é o seu nome completo?",
+          "target": {
+            "type": "contact_name",
+            "key": null
+          },
+          "validation": "full_name",
+          "min_length": 2,
+          "no_reply_minutes": 30
+        }
+      },
+      {
+        "id": "n_convenio",
+        "type": "question",
+        "position": {
+          "x": 920,
+          "y": -120
+        },
+        "data": {
+          "name": "Convênio",
+          "content": "Você tem convênio? Se sim, qual? Se não, responda \"particular\".",
+          "target": {
+            "type": "conversation_attribute",
+            "key": "convenio"
+          },
+          "validation": "text",
+          "min_length": 2,
+          "no_reply_minutes": 30
+        }
+      },
+      {
+        "id": "n_secretaria",
+        "type": "secretary",
+        "position": {
+          "x": 1220,
+          "y": -120
+        },
+        "data": {
+          "name": "Secretária Auris",
+          "message": "Perfeito! Vou te ajudar a agendar 😊",
+          "note": "Triagem: quer agendar. Nome: {{contact.name}}"
+        }
+      },
+      {
+        "id": "n_recepcao",
+        "type": "transfer",
+        "position": {
+          "x": 1520,
+          "y": 120
+        },
+        "data": {
+          "name": "Recepção",
+          "team_id": null,
+          "agent_id": null,
+          "message": "Vou te passar para a nossa recepção, só um instante 😊",
+          "note": ""
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e_start_out",
+        "source": "start",
+        "sourceHandle": "out",
+        "target": "n_menu"
+      },
+      {
+        "id": "e_n_menu_opt_agendar",
+        "source": "n_menu",
+        "sourceHandle": "opt_agendar",
+        "target": "n_nome"
+      },
+      {
+        "id": "e_n_menu_opt_valores",
+        "source": "n_menu",
+        "sourceHandle": "opt_valores",
+        "target": "n_secretaria"
+      },
+      {
+        "id": "e_n_menu_opt_recepcao",
+        "source": "n_menu",
+        "sourceHandle": "opt_recepcao",
+        "target": "n_recepcao"
+      },
+      {
+        "id": "e_n_menu_invalid",
+        "source": "n_menu",
+        "sourceHandle": "invalid",
+        "target": "n_recepcao"
+      },
+      {
+        "id": "e_n_nome_answered",
+        "source": "n_nome",
+        "sourceHandle": "answered",
+        "target": "n_convenio"
+      },
+      {
+        "id": "e_n_nome_invalid",
+        "source": "n_nome",
+        "sourceHandle": "invalid",
+        "target": "n_recepcao"
+      },
+      {
+        "id": "e_n_convenio_answered",
+        "source": "n_convenio",
+        "sourceHandle": "answered",
+        "target": "n_secretaria"
+      },
+      {
+        "id": "e_n_convenio_invalid",
+        "source": "n_convenio",
+        "sourceHandle": "invalid",
+        "target": "n_secretaria"
+      },
+      {
+        "id": "e_n_secretaria_transferred",
+        "source": "n_secretaria",
+        "sourceHandle": "transferred",
+        "target": "n_recepcao"
+      }
+    ],
+    "viewport": {
+      "x": 0,
+      "y": 0,
+      "zoom": 1
+    }
+  }
+}

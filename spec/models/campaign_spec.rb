@@ -246,4 +246,42 @@ RSpec.describe Campaign do
       expect(campaign).not_to be_valid
     end
   end
+
+  describe 'a recurring campaign' do
+    let(:account) { create(:account) }
+    let(:channel) do
+      create(:channel_whatsapp, account: account, provider: 'whatsapp_cloud', validate_provider_config: false, sync_templates: false)
+    end
+    let(:audience) { create(:audience, account: account) }
+    let(:rule) { { 'frequency' => 'weekly', 'interval' => 1, 'week_days' => [1], 'end_type' => 'never' } }
+
+    def recurring(**attributes)
+      build(:campaign, account: account, inbox: channel.inbox, audience: [{ 'type' => 'Audience', 'id' => audience.id }],
+                       scheduled_at: 1.day.from_now, recurrence_rule: rule, **attributes)
+    end
+
+    it 'needs a saved audience and an official API number' do
+      expect(recurring).to be_valid
+
+      label = create(:label, account: account)
+      expect(recurring(audience: [{ 'type' => 'Label', 'id' => label.id }]).tap(&:validate).errors.attribute_names).to include(:audience)
+
+      baileys = create(:channel_whatsapp, account: account, provider: 'baileys', validate_provider_config: false, sync_templates: false)
+      expect(recurring(inbox: baileys.inbox).tap(&:validate).errors.attribute_names).to include(:inbox)
+    end
+
+    it 'validates its rule like a recurring scheduled message' do
+      expect(recurring(recurrence_rule: rule.merge('frequency' => 'hourly')).tap(&:validate).errors.attribute_names).to include(:recurrence_rule)
+    end
+
+    it 'starts active with the first send as its next date, and stays editable' do
+      campaign = recurring
+      campaign.save!
+
+      expect(campaign).to be_recurrence_active
+      expect(campaign.next_run_at).to eq(campaign.scheduled_at)
+
+      expect(campaign.update(title: 'Nova', template_params: { 'name' => 'outro' })).to be(true)
+    end
+  end
 end

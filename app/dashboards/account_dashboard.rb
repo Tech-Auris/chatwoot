@@ -48,6 +48,17 @@ class AccountDashboard < Administrate::BaseDashboard
     }),
     environment: EnvironmentField.with_options(collection: [%w[Test test], %w[Production production]]),
     average_ticket: Field::Number.with_options(decimals: 2, step: 0.01),
+    # Who answers for the clinic, from the Supabase `cliente` table.
+    name_owner: Field::String,
+    phone_contact: Field::String,
+    email_contact: Field::Email,
+    # Who also gets the overdue notices (Billing::NoticeRecipients), from the
+    # contract form or set here.
+    billing_contact_name: Field::String,
+    billing_contact_phone: Field::String,
+    billing_contact_email: Field::Email,
+    # Integration key from the Supabase `cliente` table (n8n and the Dashboard).
+    guid: Field::String,
     # The ERP the clinic schedules in, with a shortcut to its integration.
     erp_source_id: ErpSourceField,
     # `searchable: false` is required: `reporting_timezone` is a
@@ -62,6 +73,8 @@ class AccountDashboard < Administrate::BaseDashboard
     account_secretary: SecretaryField,
     # Lives in `settings.follow_up`, not a column: kept out of the search SQL.
     follow_up: AccountFollowUpField.with_options(searchable: false),
+    # Lives in `settings.ai_config`, not a column: kept out of the search SQL.
+    ai_config: AccountAiConfigField.with_options(searchable: false),
     funnel_enabled: Field::Boolean,
     ai_status_uses_attribute: Field::Boolean,
     # Read through `account_secretary`, not a column: `searchable: false`
@@ -75,7 +88,9 @@ class AccountDashboard < Administrate::BaseDashboard
     settings_macros_menu_enabled: Field::Boolean,
     account_users: Field::HasMany,
     account_prompts: AccountPromptsField,
+    secretary_special_scenarios: SecretarySpecialScenariosField,
     account_integrations: AccountIntegrationsField,
+    account_auris_configs: AccountAurisConfigsField,
     custom_attributes: Field::String
   }.merge(enterprise_attribute_types).freeze
 
@@ -116,14 +131,24 @@ class AccountDashboard < Administrate::BaseDashboard
     locale
     status
     environment
+    name_owner
+    phone_contact
+    email_contact
+    billing_contact_name
+    billing_contact_phone
+    billing_contact_email
+    guid
     average_ticket
     erp_source_id
     reporting_timezone
     auris_settings
     auris_menus
     follow_up
+    ai_config
     account_prompts
+    secretary_special_scenarios
     account_integrations
+    account_auris_configs
     conversations
     account_users
   ] + enterprise_show_page_attributes).freeze
@@ -144,6 +169,13 @@ class AccountDashboard < Administrate::BaseDashboard
     locale
     status
     environment
+    name_owner
+    phone_contact
+    email_contact
+    billing_contact_name
+    billing_contact_phone
+    billing_contact_email
+    guid
     average_ticket
     erp_source_id
     reporting_timezone
@@ -151,6 +183,7 @@ class AccountDashboard < Administrate::BaseDashboard
     auris_menus
     account_secretary
     follow_up
+    ai_config
   ] + enterprise_form_attributes).freeze
 
   # COLLECTION_FILTERS

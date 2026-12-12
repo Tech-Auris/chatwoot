@@ -17,7 +17,7 @@ class Conversations::CampaignReferralAttributionService
   ALLOWED_KEYS = %w[
     source_type source_id source_url title body campaign_name
     utm_source utm_medium utm_campaign utm_term utm_content
-    fbclid gclid captured_at
+    fbclid gclid captured_at tracked_link_id
   ].freeze
 
   pattr_initialize [:conversation!, :referral!]

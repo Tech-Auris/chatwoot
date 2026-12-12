@@ -14,6 +14,7 @@
 }
 </style>
 
+<% if @allowed_configs.any? %>
 <section class="main-content__body">
   <%= form_with url: super_admin_app_config_url(config: @config) , method: :post do |form| %>
     <% ungrouped_config_keys.each do |key| %>
@@ -47,6 +48,7 @@
     </div>
   <% end %>
 </section>
+<% end %>
 
 <% if @config == 'clickup' %>
   <%= render 'clickup_webhook_panel' %>
@@ -60,6 +62,10 @@
   <%= render 'autentique_connection_panel' %>
 <% end %>
 
+<% if @config == 'automations' %>
+  <%= render 'automation_webhook_secret_panel' %>
+<% end %>
+
 <% if @config == 'google' %>
   <%= render 'agenda_google_connection_panel' %>
 <% end %>
@@ -67,24 +73,25 @@
 <% content_for :javascript do %>
   <script>
   document.addEventListener('DOMContentLoaded', () => {
-    // Settings → Commercial: the inbox list only offers the inboxes of the
-    // account picked above it.
-    const accountSelect = document.getElementById('commercial_account_select');
-    const inboxSelect = document.getElementById('commercial_inbox_select');
-    if (accountSelect && inboxSelect) {
+    // Settings → Commercial: each inbox list only offers the inboxes of the
+    // account picked above it (the blank option stays for settings without
+    // a default).
+    document.querySelectorAll('select[data-account-select]').forEach(inboxSelect => {
+      const accountSelect = document.getElementById(inboxSelect.dataset.accountSelect);
+      if (!accountSelect) return;
       const filterInboxes = () => {
         const options = Array.from(inboxSelect.options);
         options.forEach(option => {
-          option.hidden = option.dataset.accountId !== accountSelect.value;
+          option.hidden = option.value !== '' && option.dataset.accountId !== accountSelect.value;
         });
         if (inboxSelect.selectedOptions[0]?.hidden) {
-          const first = options.find(option => !option.hidden);
+          const first = options.find(option => !option.hidden && option.value !== '') || options.find(option => !option.hidden);
           inboxSelect.value = first ? first.value : '';
         }
       };
       accountSelect.addEventListener('change', filterInboxes);
       filterInboxes();
-    }
+    });
 
     document.querySelectorAll('.toggle-password').forEach(button => {
       button.addEventListener('click', () => {

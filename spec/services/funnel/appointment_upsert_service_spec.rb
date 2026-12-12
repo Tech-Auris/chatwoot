@@ -39,6 +39,28 @@ RSpec.describe Funnel::AppointmentUpsertService do
     expect(account.appointments.first).to have_attributes(status: 'rescheduled', professional_name: 'Dra. Ana')
   end
 
+  it 'moves the appointment to the new id when the ERP books the new date under another id' do
+    record(booking, stage_name: 'Confirmado')
+    appointment = record(booking.merge(external_id: 'ag_900', previous_external_id: 'ag_789', scheduled_for: '2026-11-20T09:00:00-03:00'))
+
+    expect(account.appointments.count).to eq(1)
+    expect(appointment).to have_attributes(external_id: 'ag_900', status: 'rescheduled', professional_name: 'Dra. Ana')
+  end
+
+  it 'updates the new id when it is already recorded, leaving the previous one alone' do
+    record(booking)
+    record(booking.merge(external_id: 'ag_900'))
+    record(booking.merge(external_id: 'ag_900', previous_external_id: 'ag_789', scheduled_for: '2026-11-20T09:00:00-03:00'))
+
+    expect(account.appointments.pluck(:external_id)).to contain_exactly('ag_789', 'ag_900')
+  end
+
+  it 'creates the appointment when previous_external_id is unknown' do
+    appointment = record(booking.merge(previous_external_id: 'ag_000'))
+
+    expect(appointment).to have_attributes(external_id: 'ag_789', status: 'scheduled')
+  end
+
   it 'keeps keys left out and clears keys sent as null' do
     record(booking)
     appointment = record({ source_id: other_erp.id, external_id: 'ag_789', professional: nil })
@@ -86,5 +108,56 @@ RSpec.describe Funnel::AppointmentUpsertService do
 
   it 'refuses an unknown source_id' do
     expect { record(booking.merge(source_id: 999_999)) }.to raise_error(ArgumentError, /999999/)
+  end
+
+  describe 'values' do
+    let(:attendance) { { source_id: other_erp.id, external_id: 'ag_789' } }
+    let(:procedures) { [{ id: 'proc_3', name: 'Botox', amount_paid: '350.00' }, { id: 'proc_8', name: 'Retorno', amount_paid: nil }] }
+
+    it 'records the expected value sent with the booking' do
+      expect(record(booking.merge(expected_amount: '1200.50')).expected_amount_cents).to eq(120_050)
+    end
+
+    it 'takes the average ticket as the expected value when the account calculates revenue' do
+      account.update!(average_ticket: 300, revenue_tracking_enabled: true)
+
+      expect(record(booking, stage_name: 'Agendado').expected_amount_cents).to eq(30_000)
+    end
+
+    it 'leaves the expected value empty when the account does not calculate revenue' do
+      expect(record(booking, stage_name: 'Agendado').expected_amount_cents).to be_nil
+    end
+
+    it 'sets the realized value to the sum of the procedures with a price' do
+      record(booking)
+
+      expect(record(attendance.merge(procedures: procedures), attendance: true).realized_amount_cents).to eq(35_000)
+    end
+
+    it 'keeps a typed realized value when the procedures come later' do
+      record(booking)
+      record(attendance.merge(realized_amount: 500), attendance: true)
+
+      appointment = record(attendance.merge(procedures: procedures), attendance: true)
+      expect(appointment).to have_attributes(realized_amount_cents: 50_000, realized_amount_manual: true)
+    end
+
+    it 'edits an appointment by its id, even a manual one among others' do
+      record(booking)
+      manual = conversation.appointments.create!(account: account, contact: conversation.contact, status: :attended)
+
+      record({ id: manual.id, realized_amount: 900 }, attendance: true)
+
+      expect(manual.reload).to have_attributes(realized_amount_cents: 90_000, realized_amount_manual: true)
+      expect(conversation.appointments.count).to eq(2)
+    end
+
+    it 'hands the realized value back to the procedures when it is cleared' do
+      record(booking)
+      record(attendance.merge(procedures: procedures, realized_amount: 500), attendance: true)
+
+      appointment = record(attendance.merge(realized_amount: nil), attendance: true)
+      expect(appointment).to have_attributes(realized_amount_cents: 35_000, realized_amount_manual: false)
+    end
   end
 end

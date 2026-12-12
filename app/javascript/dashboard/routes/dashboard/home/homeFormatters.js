@@ -9,9 +9,11 @@ export const variation = (total, previous) => {
 export const formatDuration = seconds => {
   if (seconds === null || seconds === undefined) return '—';
   const total = Math.round(seconds);
-  const hours = Math.floor(total / 3600);
+  const days = Math.floor(total / 86400);
+  const hours = Math.floor((total % 86400) / 3600);
   const minutes = Math.floor((total % 3600) / 60);
   const secs = total % 60;
+  if (days) return hours ? `${days} d ${hours} h` : `${days} d`;
   if (hours) return minutes ? `${hours} h ${minutes} min` : `${hours} h`;
   if (minutes) return secs ? `${minutes} min ${secs} s` : `${minutes} min`;
   return `${secs} s`;

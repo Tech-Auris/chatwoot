@@ -15,11 +15,15 @@ const state = {
   },
   currentStatusFilter: null,
   unreadCount: 0,
+  // Tickets of the account waiting for approval (manager approval), from the
+  // server so the menu badge survives a reload.
+  pendingApprovalCount: 0,
   uiFlags: {
     fetchingList: false,
     fetchingItem: false,
     creatingItem: false,
     addingComment: false,
+    decidingItem: false,
   },
 };
 
@@ -35,6 +39,13 @@ const getters = {
   },
   getUnreadCount(_state) {
     return _state.unreadCount;
+  },
+  getPendingApprovalCount(_state) {
+    return _state.pendingApprovalCount;
+  },
+  // Menu badge for approvers: unread updates plus tickets waiting for them.
+  getApproverMenuCount(_state) {
+    return _state.unreadCount + _state.pendingApprovalCount;
   },
   getRecordById: _state => id =>
     _state.records.find(t => Number(t.id) === Number(id)) || null,
@@ -64,16 +75,24 @@ const actions = {
     }
     return true;
   },
-  fetchAll: async ({ commit }, { page = 1, status, hideFinished } = {}) => {
+  fetchAll: async (
+    { commit },
+    { page = 1, status, approvalStatus, hideFinished } = {}
+  ) => {
     commit(types.default.SET_TICKETS_UI_FLAG, { fetchingList: true });
     try {
       const response = await TicketsAPI.fetchAll({
         page,
         status,
+        approvalStatus,
         hideFinished,
       });
       const { payload = [], meta = {} } = response.data || {};
       commit(types.default.SET_TICKETS, payload);
+      commit(
+        types.default.SET_TICKETS_PENDING_APPROVAL_COUNT,
+        meta.pending_approval_count ?? 0
+      );
       commit(types.default.SET_TICKETS_META, {
         totalCount: meta.total_count ?? payload.length,
         currentPage: meta.current_page ?? page,
@@ -99,12 +118,40 @@ const actions = {
       return throwErrorMessage(error);
     }
   },
-  // Called by the ActionCable listener when the ClickUp webhook applied a
-  // status/response change. `notify` differentiates the loud transitions
-  // (resolvido/restrição/encerrado + new resposta) from routine ones.
-  updateFromWebsocket: ({ commit }, { ticket, notify }) => {
+  fetchPendingCount: async ({ commit }) => {
+    const response = await TicketsAPI.pendingCount();
+    commit(
+      types.default.SET_TICKETS_PENDING_APPROVAL_COUNT,
+      response.data?.pending_approval_count ?? 0
+    );
+  },
+  // Approver actions on a pending ticket: `update` saves edited texts,
+  // `approve` sends it to Auris (with the edits), `reject` needs a reason.
+  decide: async ({ commit, dispatch }, { id, action, payload }) => {
+    commit(types.default.SET_TICKETS_UI_FLAG, { decidingItem: true });
+    try {
+      const request = {
+        update: () => TicketsAPI.updateTexts(id, payload),
+        approve: () => TicketsAPI.approve(id, payload),
+        reject: () => TicketsAPI.reject(id, payload),
+      }[action];
+      const response = await request();
+      commit(types.default.UPSERT_TICKET, response.data);
+      if (action !== 'update') dispatch('fetchPendingCount');
+      return response.data;
+    } catch (error) {
+      return throwErrorMessage(error);
+    } finally {
+      commit(types.default.SET_TICKETS_UI_FLAG, { decidingItem: false });
+    }
+  },
+  // Called by the ActionCable listener when a ticket changed (ClickUp
+  // webhook, approval, new ticket waiting for approval). `notify`
+  // differentiates the loud transitions from routine ones.
+  updateFromWebsocket: ({ commit, dispatch }, { ticket, notify }) => {
     commit(types.default.UPSERT_TICKET, ticket);
     if (notify) commit(types.default.INCREMENT_UNREAD_TICKETS);
+    dispatch('fetchPendingCount').catch(() => {});
   },
   markSeen: ({ commit }) => {
     commit(types.default.RESET_UNREAD_TICKETS);
@@ -141,6 +188,9 @@ const mutations = {
       next[idx] = { ..._state.records[idx], ...ticket };
       _state.records = next;
     }
+  },
+  [types.default.SET_TICKETS_PENDING_APPROVAL_COUNT](_state, count) {
+    _state.pendingApprovalCount = count;
   },
   [types.default.INCREMENT_UNREAD_TICKETS](_state) {
     _state.unreadCount += 1;

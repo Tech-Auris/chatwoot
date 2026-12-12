@@ -46,10 +46,19 @@ class SuperAdmin::UsersController < SuperAdmin::ApplicationController
   # and `dashboard`:
   #
 
+  def extend_mfa_grace
+    Mfa::EnforcementService.new(user: requested_resource).restart_grace_period!
+    redirect_to super_admin_user_path(requested_resource), notice: I18n.t('errors.mfa.grace_extended')
+  end
+
   def destroy_avatar
     avatar = requested_resource.avatar
     avatar.purge
     redirect_back(fallback_location: super_admin_users_path)
+  end
+
+  def impersonate
+    redirect_to requested_resource.generate_sso_link_with_impersonation, status: :see_other, allow_other_host: true
   end
 
   def scoped_resource

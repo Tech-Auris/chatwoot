@@ -1,0 +1,111 @@
+{
+  "SUBSCRIPTION_SETTINGS": {
+    "HEADER": {
+      "TITLE": "My subscription",
+      "DESCRIPTION": "Your plan, AI token usage, pending items and add-on purchases."
+    },
+    "LOADING": "Loading your subscription…",
+    "ERRORS": {
+      "FETCH": "Could not load your subscription.",
+      "ORDER": "Could not complete the purchase right now."
+    },
+    "CYCLES": {
+      "monthly": "Monthly",
+      "semiannual": "Semiannual",
+      "annual": "Annual"
+    },
+    "PER_CYCLE": {
+      "monthly": "{amount}/month",
+      "semiannual": "{amount}/semester",
+      "annual": "{amount}/year"
+    },
+    "SUMMARY": {
+      "TITLE": "My subscription",
+      "PLAN": "Plan",
+      "RENEWS": "{cycle} · renews on {date}",
+      "ITEM": "{name} · {quantity}",
+      "TOTAL": "License total",
+      "EMPTY": "Your subscription is not registered here yet. Please contact the Auris sales team."
+    },
+    "PENDING": {
+      "TITLE": "Pending items",
+      "NONE": "Pending items: none.",
+      "INVOICE": "Invoice {number} of {amount}, due on {date}",
+      "RENEWAL": "Renewal on {date}: {amount}",
+      "ORDER": "Add-on awaiting payment: {items}",
+      "PAY": "Pay"
+    },
+    "TOKENS": {
+      "TITLE": "AI tokens",
+      "MONTH": "Month",
+      "MESSAGES": "Messages",
+      "AMOUNT": "Amount",
+      "STATUS": "Status",
+      "EMPTY": "No token invoices yet.",
+      "STATUSES": {
+        "paid": "paid",
+        "open": "open",
+        "draft": "draft",
+        "void": "void",
+        "uncollectible": "uncollectible"
+      },
+      "INVOICE": "{month} invoice",
+      "DUE_ON": "Due date",
+      "OVERDUE": "overdue",
+      "AI_OFF_ON": "AI turned off on",
+      "PAYMENT_METHOD": "Payment method",
+      "METHODS": {
+        "card": "Card {card}",
+        "card_unknown": "Saved card",
+        "boleto": "Boleto",
+        "none": "Not registered"
+      },
+      "CATEGORY": "Category",
+      "QUANTITY": "Qty.",
+      "CATEGORIES": {
+        "text": "Text messages",
+        "media": "Media and transcription",
+        "audio": "Audios"
+      },
+      "PAY": "Pay now",
+      "PAY_BOLETO": "Open boleto",
+      "VIEW": "View invoice",
+      "REGISTER_CARD": "Register card",
+      "CHANGE_CARD": "Change card",
+      "CARD_SAVED": "Card saved. It may take a few seconds to show up here.",
+      "MISSING": "Register a card by {date} so the AI stays on.",
+      "HISTORY": "Previous invoices"
+    },
+    "UPGRADE": {
+      "TITLE": "Buy add-ons",
+      "RECURRING_TITLE": "Added to the subscription (until the end of the cycle)",
+      "ONE_OFF_TITLE": "Paid once",
+      "HIRE": "Buy",
+      "EMPTY": "No add-ons available right now.",
+      "DECREASE": "Decrease",
+      "INCREASE": "Increase",
+      "SUMMARY": "{items}, from {from} to {to} ({months})",
+      "MONTHS": "{count} month | {count} months",
+      "PIX": "PIX upfront: {amount}",
+      "PIX_DISCOUNT": "(discount already applied)",
+      "CARD": "Card in up to {count}x of {amount} interest-free",
+      "INSTALLMENT_OPTION": "{count}x of {amount}",
+      "RENEWAL_NOTE": "On the {date} renewal the add-on is already included, with everything due on the same date.",
+      "STRIPE_NOTE": "The add-on joins your card subscription and is charged with it: + {amount}/month on the next charges.",
+      "PAY": "Pay and unlock now",
+      "CONFIRM": "Confirm purchase"
+    },
+    "PAYMENT": {
+      "PIX_TITLE": "Pay with PIX",
+      "PIX_HELP": "Scan the QR code or copy the code. Items are unlocked automatically as soon as the payment is confirmed.",
+      "COPY": "Copy PIX code",
+      "COPIED": "PIX code copied",
+      "CARD_TITLE": "Pay by card",
+      "CARD_HELP": "The payment page opened in a new tab. Items are unlocked automatically as soon as the payment is confirmed.",
+      "OPEN_CARD": "Open payment page",
+      "WAITING": "Waiting for the payment…",
+      "PAID": "Purchase confirmed! The items are already unlocked.",
+      "BACK": "Back"
+    }
+  }
+}

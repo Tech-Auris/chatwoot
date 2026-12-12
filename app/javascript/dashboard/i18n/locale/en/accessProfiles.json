@@ -1,0 +1,79 @@
+{
+  "ACCESS_PROFILES": {
+    "HEADER": {
+      "TITLE": "Access profiles",
+      "DESCRIPTION": "Decide what each team member sees and can do. A profile starts from a base role and is checked by the server."
+    },
+    "LOADING": "Loading access profiles...",
+    "NEW": "New profile",
+    "COPY_NAME": "{name} (copy)",
+    "ROLES": {
+      "MANAGER": "Manager",
+      "AGENT": "Agent"
+    },
+    "LIST": {
+      "BASE": "Default profiles",
+      "CUSTOM": "Custom profiles",
+      "EMPTY": "No custom profiles yet.",
+      "MEMBERS": "no members | 1 member | {n} members"
+    },
+    "EDITOR": {
+      "OWN_PROFILE": "This is your own access profile, so you can't change it.",
+      "DEFAULT_BADGE": "Default",
+      "DEFAULT_HINT": "Applies to every member of this role without a custom profile. It can be edited but not deleted.",
+      "DEFAULT_MANAGER_ADMIN_ONLY": "Only administrators change the default manager profile, since it is the managers' own access.",
+      "NEW_TITLE": "New access profile",
+      "DUPLICATE": "Duplicate",
+      "NAME": "Name",
+      "NAME_PLACEHOLDER": "E.g.: Restricted front desk",
+      "BASE_ROLE": "Base role",
+      "DESCRIPTION": "Description",
+      "REQUIRES": "Needs: {names}",
+      "SAVE": "Save profile",
+      "SAVE_SUCCESS": "Access profile saved",
+      "SAVE_ERROR": "Could not save the access profile"
+    },
+    "DELETE": {
+      "BUTTON": "Delete",
+      "TITLE": "Delete this access profile?",
+      "MESSAGE": "No member uses it. | 1 member goes back to the role default. | {n} members go back to the role default.",
+      "CONFIRM": "Yes, delete",
+      "CANCEL": "Cancel",
+      "SUCCESS": "Access profile deleted",
+      "ERROR": "Could not delete the access profile"
+    },
+    "GROUPS": {
+      "MODULES": "Visible menus",
+      "TICKETS": "Tickets",
+      "CONVERSATIONS": "Conversations",
+      "PATIENT_DATA": "Patient data",
+      "CONTACTS": "Contacts",
+      "AI_TEAM": "AI team"
+    },
+    "CAPABILITIES": {
+      "MODULE_HOME": "Home",
+      "INTERNAL_CHAT_ACCESS": "Internal chat",
+      "MODULE_TICKETS": "My tickets",
+      "MODULE_PATIENTS": "Medical records › Patients",
+      "MODULE_ERP_AGENDA": "Medical records › Schedule",
+      "MODULE_VIRTUAL_CLINIC": "Virtual clinic",
+      "MODULE_FUNNEL": "Funnel",
+      "MODULE_CONTACTS": "Contacts",
+      "MODULE_MARKETING": "Marketing",
+      "TICKETS_APPROVE": "Approve tickets",
+      "CONVERSATIONS_VIEW_UNASSIGNED": "See unassigned conversations",
+      "CONVERSATIONS_VIEW_OTHERS": "See conversations assigned to other agents",
+      "CONVERSATIONS_VIEW_AI": "See conversations handled by the AI",
+      "CONVERSATIONS_ALL_INBOXES": "See conversations of every inbox",
+      "CONVERSATIONS_CREATE": "Start a new conversation",
+      "MESSAGES_DELETE": "Delete messages",
+      "CONTACTS_VIEW_PII": "See the patient's data (full name, photo, phone, e-mail and documents)",
+      "CONTACTS_EXPORT": "Export contacts",
+      "CONTACTS_IMPORT": "Import contacts",
+      "CONTACTS_DELETE": "Delete contacts",
+      "AI_TEAM_SECRETARY": "Talk to the Secretary",
+      "AI_TEAM_MANAGER": "Talk to the Manager",
+      "AI_TEAM_MARKETING": "Talk to Marketing"
+    }
+  }
+}

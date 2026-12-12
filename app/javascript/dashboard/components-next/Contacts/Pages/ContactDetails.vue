@@ -12,7 +12,9 @@ import ContactsForm from 'dashboard/components-next/Contacts/ContactsForm/Contac
 import ConfirmContactDeleteDialog from 'dashboard/components-next/Contacts/ContactsForm/ConfirmContactDeleteDialog.vue';
 import MarketingOptOutToggle from 'dashboard/components-next/Contacts/MarketingOptOutToggle.vue';
 import AiDisabledToggle from 'dashboard/components-next/Contacts/AiDisabledToggle.vue';
+import ContactPatients from 'dashboard/components-next/Contacts/ContactPatients/ContactPatients.vue';
 import Policy from 'dashboard/components/policy.vue';
+import { usePolicy } from 'dashboard/composables/usePolicy';
 
 const props = defineProps({
   selectedContact: {
@@ -25,6 +27,8 @@ const emit = defineEmits(['goToContactsList']);
 
 const { t } = useI18n();
 const store = useStore();
+const { checkFeatureAccess } = usePolicy();
+const canViewPii = checkFeatureAccess('contacts.view_pii');
 
 const confirmDeleteContactDialogRef = ref(null);
 
@@ -129,14 +133,28 @@ const handleAvatarDelete = async () => {
         :src="avatarSrc || ''"
         :name="selectedContact?.name || ''"
         :size="72"
-        allow-upload
+        :allow-upload="canViewPii"
+        :class="{ 'blur-[2px]': !canViewPii }"
         @upload="handleAvatarUpload"
         @delete="handleAvatarDelete"
       />
       <div class="flex flex-col gap-1">
         <h3 class="text-base font-medium text-n-slate-12">
           {{ selectedContact?.name }}
+          <span
+            v-if="!canViewPii"
+            class="px-1.5 ml-1 text-xs font-normal rounded-md bg-n-alpha-2 text-n-slate-11"
+          >
+            {{ t('CONTACT_PANEL.PROTECTED') }}
+          </span>
         </h3>
+        <p
+          v-if="!canViewPii"
+          class="flex items-center gap-1.5 mb-0 text-xs text-n-slate-11"
+        >
+          <span class="i-lucide-shield-check text-sm" />
+          {{ t('CONTACT_PANEL.PROTECTED_NOTICE') }}
+        </p>
         <div class="flex flex-col gap-1.5">
           <span
             v-if="selectedContact?.identifier"
@@ -177,6 +195,10 @@ const handleAvatarDelete = async () => {
         @click="updateContact"
       />
     </div>
+    <ContactPatients
+      v-if="selectedContact?.id"
+      :contact-id="selectedContact.id"
+    />
     <MarketingOptOutToggle
       v-if="selectedContact?.id"
       :contact-id="selectedContact.id"
@@ -185,7 +207,10 @@ const handleAvatarDelete = async () => {
       v-if="selectedContact?.id"
       :contact-id="selectedContact.id"
     />
-    <Policy :permissions="['administrator', 'manager']">
+    <Policy
+      :permissions="['administrator', 'agent']"
+      feature-access="contacts.delete"
+    >
       <div
         class="flex flex-col items-start w-full gap-4 pt-6 border-t border-n-strong"
       >

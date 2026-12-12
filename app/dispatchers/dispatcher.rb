@@ -13,6 +13,8 @@ class Dispatcher
   end
 
   def dispatch(event_name, timestamp, data, _async = false)
+    return if held_account?(data)
+
     @sync_dispatcher.dispatch(event_name, timestamp, data)
     @async_dispatcher.dispatch(event_name, timestamp, data)
   end
@@ -20,5 +22,16 @@ class Dispatcher
   def load_listeners
     @sync_dispatcher.load_listeners
     @async_dispatcher.load_listeners
+  end
+
+  private
+
+  # The patients' messages a suspended account keeps for the delinquency
+  # ladder (Account#holding_messages?) go into the conversations, but nothing
+  # reacts to them: no AI, n8n or account webhook, automation, flow or
+  # notification. Every one of those listens here.
+  def held_account?(data)
+    record = data.values_at(:message, :conversation, :contact, :inbox).compact.first
+    record.present? && record.account.holding_messages?
   end
 end

@@ -6,13 +6,16 @@
     "FILTERS": {
       "STATUS": "Status",
       "ALL": "All",
-      "HIDE_FINISHED": "Hide closed"
+      "HIDE_FINISHED": "Hide closed",
+      "PENDING_APPROVAL": "Waiting for approval ({count})"
     },
     "STATUS": {
       "ABERTO": "Open",
       "EM_ANALISE": "In review",
       "ENCERRADO": "Closed",
-      "PENDING_SYNC": "Syncing…"
+      "PENDING_SYNC": "Syncing…",
+      "PENDING_APPROVAL": "Waiting for approval",
+      "REJECTED": "Rejected"
     },
     "COLUMNS": {
       "DISPLAY_ID": "ID",
@@ -49,6 +52,23 @@
       "ADD_COMMENT_SUBMIT": "Send",
       "COMMENT_SUCCESS": "Information sent to our team.",
       "COMMENT_ERROR": "Could not send the information. Please try again."
+    },
+    "APPROVAL": {
+      "WAITING": "This ticket is waiting for the approval of the clinic's manager before it goes to our team.",
+      "EXPECTED_EDITABLE": "Expected behavior (you can edit it)",
+      "REASON_LABEL": "Reason (required only to reject)",
+      "REJECT": "Reject",
+      "SAVE": "Save changes",
+      "APPROVE": "Approve and send to Auris",
+      "SAVED": "Changes saved.",
+      "APPROVED": "Ticket approved and sent to Auris.",
+      "REJECTED": "Ticket rejected.",
+      "ERROR": "Could not update the ticket. Please try again.",
+      "APPROVED_BY": "Approved by {name} on {date}",
+      "REJECTED_BY": "Rejected by {name} on {date}",
+      "APPROVED_BY_SHORT": "Approved by {name}",
+      "REJECTED_BY_SHORT": "Rejected by {name}",
+      "ORIGINAL_TEXT": "Text written by who opened the ticket"
     },
     "NOTIFICATIONS": {
       "STATUS_CHANGED": "There is an update on one of your feedback tickets."

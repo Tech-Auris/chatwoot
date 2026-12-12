@@ -9,6 +9,13 @@ internal_check_new_versions_job:
   class: 'Internal::TriggerDailyScheduledItemsJob'
   queue: scheduled_jobs
 
+# every hour
+# signs out administrators whose MFA setup window has run out
+mfa_enforce_deadline_job:
+  cron: '15 * * * *'
+  class: 'Mfa::EnforceDeadlineJob'
+  queue: scheduled_jobs
+
 # executed daily at 0300 UTC
 # computes the per-account health score snapshot consumed by the
 # super_admin Health Score report (one row per account per day)
@@ -31,10 +38,27 @@ sales_reservation_reminder_job:
   queue: low
 
 # every day at 10:00 UTC (07:00 São Paulo)
-# suspends the accounts whose recurring-card charge is 30 days overdue
-sales_overdue_suspension_job:
+# delinquency ladder: suspends the accounts whose Stripe charge is 10 days
+# unpaid and clears the messages kept after 30 days of suspension
+billing_delinquency_ladder_job:
   cron: '0 10 * * *'
-  class: 'Sales::OverdueSuspensionJob'
+  class: 'Billing::DelinquencyLadderJob'
+  queue: low
+
+# every day at 10:00 UTC (07:00 São Paulo)
+# postpaid tokens: charges the card on the due date, warns the day after,
+# turns the AI off on day 11, and checks the token payment method
+billing_token_ladder_job:
+  cron: '0 10 * * *'
+  class: 'Billing::TokenLadderJob'
+  queue: low
+
+# every day at 10:00 UTC (07:00 São Paulo)
+# monthly plan raises (Financeiro → Reajuste do mensal): e-mails the customers
+# 30 days ahead and moves their Stripe subscriptions on the date
+billing_price_adjustment_job:
+  cron: '0 10 * * *'
+  class: 'Billing::PriceAdjustmentJob'
   queue: low
 
 marketing_spend_sync_job:
@@ -47,11 +71,43 @@ trigger_scheduled_items_job:
   class: 'TriggerScheduledItemsJob'
   queue: scheduled_jobs
 
+# every 5 minutes
+# creates the run of each recurring campaign whose next date has come; the
+# run is then sent by TriggerScheduledItemsJob like any one-off campaign
+trigger_recurring_campaigns_job:
+  cron: '*/5 * * * *'
+  class: 'Campaigns::TriggerRecurringCampaignsJob'
+  queue: scheduled_jobs
+
 # executed every minute.
 trigger_scheduled_messages_job:
   cron: '* * * * *'
   class: 'ScheduledMessages::TriggerScheduledMessagesJob'
   queue: scheduled_jobs
+
+# executed every minute: flow waits ("sem resposta", Espera) and stuck runs.
+flows_trigger_due_executions_job:
+  cron: '* * * * *'
+  class: 'Flows::TriggerDueExecutionsJob'
+  queue: scheduled_jobs
+
+# executed every 5 minutes: flows with the "Agendado" trigger.
+flows_scheduled_trigger_job:
+  cron: '*/5 * * * *'
+  class: 'Flows::ScheduledTriggerJob'
+  queue: scheduled_jobs
+
+# executed every 5 minutes: automations "Consulta em N horas".
+automation_appointment_upcoming_job:
+  cron: '*/5 * * * *'
+  class: 'AutomationRules::AppointmentUpcomingJob'
+  queue: scheduled_jobs
+
+# executed daily at 0330 UTC: flow history older than 90 days.
+flows_purge_events_job:
+  cron: '30 3 * * *'
+  class: 'Flows::PurgeEventsJob'
+  queue: purgable
 
 # executed hourly for scheduled jobs that do not need minute-level cadence
 trigger_hourly_scheduled_items_job:
@@ -154,4 +210,18 @@ virtual_clinic_alerts_job:
 virtual_clinic_summary_job:
   cron: '0 * * * *'
   class: 'VirtualClinic::SummaryJob'
+  queue: scheduled_jobs
+
+# every hour
+# cancels the upgrades (Settings → Minha assinatura) left unpaid for 3 days
+billing_expire_upgrade_orders_job:
+  cron: '20 * * * *'
+  class: 'Billing::ExpireUpgradeOrdersJob'
+  queue: scheduled_jobs
+
+# executed once, on 15/12 at 0600 UTC (03:00 in São Paulo; the job only runs in 2026)
+# freezes the Retrospectiva 2026 numbers of every account, after the 14/12 cutoff
+retrospective_compute_all_job:
+  cron: '0 6 15 12 *'
+  class: 'Retrospective::ComputeAllJob'
   queue: scheduled_jobs

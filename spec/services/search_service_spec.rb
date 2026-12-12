@@ -90,6 +90,43 @@ describe SearchService do
         expect(search.perform[:messages].map(&:id)).to eq([message2.id, message.id])
       end
 
+      it 'only searches the last 30 days by default' do
+        old = create(:message, account: account, inbox: inbox, content: 'harry from long ago', created_at: 40.days.ago)
+        recent = create(:message, account: account, inbox: inbox, content: 'harry from last week', created_at: 20.days.ago)
+        search = described_class.new(current_user: user, current_account: account, params: { q: 'harry' }, search_type: 'Message')
+
+        ids = search.perform[:messages].map(&:id)
+        expect(ids).to include(recent.id)
+        expect(ids).not_to include(old.id)
+      end
+
+      it 'only searches the last 7 days for a 3 character term' do
+        old = create(:message, account: account, inbox: inbox, content: 'aut from two weeks ago', created_at: 14.days.ago)
+        recent = create(:message, account: account, inbox: inbox, content: 'aut from yesterday', created_at: 1.day.ago)
+        search = described_class.new(current_user: user, current_account: account, params: { q: 'aut' }, search_type: 'Message')
+
+        expect(search.perform[:messages].map(&:id)).to eq([recent.id])
+        expect(old).to be_persisted
+      end
+
+      it 'runs the search under its own statement timeout' do
+        timeouts = []
+        allow(ActiveRecord::Base.connection).to receive(:execute).and_wrap_original do |original, sql, *args|
+          timeouts << sql if sql.start_with?('SET LOCAL statement_timeout')
+          original.call(sql, *args)
+        end
+        search = described_class.new(current_user: user, current_account: account, params: { q: 'Harry' }, search_type: 'Message')
+
+        expect(search.perform[:messages]).to be_loaded
+        expect(timeouts).to eq(["SET LOCAL statement_timeout = '5s'"])
+      end
+
+      it 'does not search messages for a term shorter than 3 characters' do
+        search = described_class.new(current_user: user, current_account: account, params: { q: 'Ha' }, search_type: 'Message')
+
+        expect(search.perform[:messages]).to be_empty
+      end
+
       context 'with feature flag for search type' do
         let(:params) { { q: 'Harry' } }
         let(:search_type) { 'Message' }
@@ -195,8 +232,9 @@ describe SearchService do
           search = described_class.new(current_user: user, current_account: account, params: params, search_type: 'Message')
           results = search.perform[:messages]
 
-          expect(results.map(&:id)).to include(recent_message.id, old_message.id, inbox2_message.id)
-          expect(results.map(&:id)).not_to include(agent_message.id)
+          # Without `since` the default 30-day window applies, so the 80-day-old message is out.
+          expect(results.map(&:id)).to include(recent_message.id, inbox2_message.id)
+          expect(results.map(&:id)).not_to include(agent_message.id, old_message.id)
         end
 
         it 'filters messages by sender (agent)' do
@@ -258,6 +296,43 @@ describe SearchService do
         params = { q: new_converstion.display_id }
         search = described_class.new(current_user: user, current_account: account, params: params, search_type: 'Conversation')
         expect(search.perform[:conversations].map(&:id)).to include new_converstion.id
+      end
+
+      it 'finds the conversation number typed with #, but not a part of it' do
+        random = create(:contact, account_id: account.id, name: 'random', email: 'random@random.test', identifier: 'random')
+        numbered = create(:conversation, contact: random, inbox: inbox, account: account)
+        numbered.update_column(:display_id, 4321) # rubocop:disable Rails/SkipsModelValidations
+
+        by_hash = described_class.new(current_user: user, current_account: account, params: { q: '#4321' }, search_type: 'Conversation')
+        partial = described_class.new(current_user: user, current_account: account, params: { q: '432' }, search_type: 'Conversation')
+
+        expect(by_hash.perform[:conversations].map(&:id)).to eq [numbered.id]
+        expect(partial.perform[:conversations]).to be_empty
+      end
+
+      it 'finds the conversations of a contact by part of the phone number' do
+        harry.update!(phone_number: '+5511987654321')
+        params = { q: '87654321' }
+        search = described_class.new(current_user: user, current_account: account, params: params, search_type: 'Conversation')
+
+        expect(search.perform[:conversations].map(&:id)).to eq [conversation.id]
+      end
+
+      it 'keeps out conversations of inboxes the member cannot see' do
+        other_inbox = create(:inbox, account: account)
+        create(:conversation, contact: harry, inbox: other_inbox, account: account)
+        search = described_class.new(current_user: user, current_account: account, params: { q: 'Harry' }, search_type: 'Conversation')
+
+        expect(search.perform[:conversations].map(&:id)).to eq [conversation.id]
+      end
+
+      it 'looks up the conversation number and the contact apart, with no OR across both tables' do
+        search = described_class.new(current_user: user, current_account: account, params: { q: '12' }, search_type: 'Conversation')
+        sql = search.send(:filter_conversations).to_sql
+
+        expect(sql).to include('UNION')
+        expect(sql).not_to include('JOIN contacts')
+        expect(sql).not_to include('cast(conversations.display_id as text)')
       end
     end
 

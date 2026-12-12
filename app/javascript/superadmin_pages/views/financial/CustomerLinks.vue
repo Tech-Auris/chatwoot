@@ -25,6 +25,9 @@ const meta = ref({
 });
 const page = ref(1);
 const search = ref('');
+// "IA ligada sem forma de pagamento": accounts billed for tokens, with the AI
+// on, without a saved card nor boleto allowed.
+const onlyPaymentMissing = ref(false);
 const loading = ref(false);
 const saving = ref(false);
 const error = ref(null);
@@ -62,6 +65,7 @@ const fetchData = async () => {
       page: String(page.value),
     });
     if (search.value.trim()) params.set('search', search.value.trim());
+    if (onlyPaymentMissing.value) params.set('filter', 'token_payment_missing');
 
     const body = await request(`${props.componentData.data_url}?${params}`);
     accounts.value = body.accounts || [];
@@ -79,6 +83,10 @@ onMounted(() => {
 });
 
 watch([activeTab, page], fetchData);
+watch(onlyPaymentMissing, () => {
+  page.value = 1;
+  fetchData();
+});
 
 const changeTab = tab => {
   if (activeTab.value === tab) return;
@@ -172,6 +180,30 @@ const toggleTokenBilling = account => {
   );
 };
 
+const PAYMENT_METHOD_LABELS = {
+  card: 'Pagamento dos tokens: cartão',
+  boleto: 'Pagamento dos tokens: boleto',
+  none: 'Pagamento dos tokens: sem forma',
+};
+
+// Boleto is the way out for customers without a card: it keeps their AI on
+// when the token payment method is required.
+const toggleTokenBoleto = account => {
+  const enabling = account.token_payment_method !== 'boleto';
+  const message = enabling
+    ? `Liberar "${account.name}" para pagar os tokens por boleto? As próximas faturas de tokens saem com boleto do Asaas.`
+    : `Tirar a liberação de boleto de "${account.name}"? Sem cartão cadastrado, a conta fica sem forma de pagamento dos tokens.`;
+  // eslint-disable-next-line no-alert
+  if (!window.confirm(message)) return;
+
+  run(() =>
+    request(`${linkUrl(account.id)}/token_boleto`, {
+      method: 'POST',
+      body: { enabled: enabling },
+    })
+  );
+};
+
 const customerLabel = customer => {
   if (!customer) return '—';
   const parts = [customer.name || customer.id];
@@ -237,6 +269,13 @@ const customerLabel = customer => {
           class="border border-slate-100 rounded-md p-2 text-sm w-72"
         />
         <button type="submit" class="text-sm text-woot-500">Buscar</button>
+        <label class="flex items-center gap-2 text-sm text-slate-700">
+          <input v-model="onlyPaymentMissing" type="checkbox" />
+          IA ligada sem forma de pagamento
+          <span class="text-xs text-slate-400">
+            {{ meta.token_payment_missing_count }}
+          </span>
+        </label>
         <span class="ml-auto text-xs text-slate-500">
           {{ meta.total_count }} conta(s) nesta aba
         </span>
@@ -273,6 +312,16 @@ const customerLabel = customer => {
                 </div>
                 <div class="text-xs text-slate-400 mt-1">
                   ID da conta: {{ account.id }}
+                </div>
+                <div
+                  class="text-xs mt-1"
+                  :class="
+                    account.token_payment_method === 'none'
+                      ? 'text-yellow-700'
+                      : 'text-slate-500'
+                  "
+                >
+                  {{ PAYMENT_METHOD_LABELS[account.token_payment_method] }}
                 </div>
               </td>
 
@@ -343,6 +392,22 @@ const customerLabel = customer => {
                     account.token_billing_enabled
                       ? 'Tokens: cobra'
                       : 'Tokens: não cobra'
+                  }}
+                </button>
+                <button
+                  type="button"
+                  class="mr-3"
+                  :class="
+                    account.token_payment_method === 'boleto'
+                      ? 'text-slate-600'
+                      : 'text-woot-500'
+                  "
+                  @click="toggleTokenBoleto(account)"
+                >
+                  {{
+                    account.token_payment_method === 'boleto'
+                      ? 'Boleto: liberado'
+                      : 'Liberar boleto'
                   }}
                 </button>
                 <button

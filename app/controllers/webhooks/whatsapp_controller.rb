@@ -10,6 +10,10 @@ class Webhooks::WhatsappController < ActionController::API
   # margem generosa mesmo durante picos.
   MESSAGE_NOT_FOUND_RETRY_DELAY = 10.seconds
 
+  # Baileys status events that take the per-channel outgoing mutex. While a send
+  # holds it, processing them synchronously parks a Puma thread in a sleep loop.
+  CHANNEL_LOCKED_SYNC_EVENTS = %w[messages.update message-receipt.update].freeze
+
   def process_payload
     if inactive_whatsapp_number?
       Rails.logger.warn("Rejected webhook for inactive WhatsApp number: #{params[:phone_number]}")
@@ -123,6 +127,8 @@ class Webhooks::WhatsappController < ActionController::API
   end
 
   def perform_sync
+    return defer_to_background('channel lock busy') if baileys_channel_lock_busy?
+
     Webhooks::WhatsappEventsJob.perform_now(params.to_unsafe_hash)
   rescue Whatsapp::IncomingMessageBaileysService::InvalidWebhookVerifyToken
     head :unauthorized
@@ -133,23 +139,37 @@ class Webhooks::WhatsappController < ActionController::API
     # Baileys não entre em loop de retry HTTP — o job re-enfileirado tem
     # `retry_on` configurado para a mesma exceção, então se o race persistir
     # o Sidekiq segue retentando com folga.
+    defer_to_background('MessageNotFoundError')
+  end
+
+  # Same fallback for both cases: answer 200 now and let Sidekiq process the
+  # event a bit later (it waits for the mutex there, outside Puma).
+  def defer_to_background(reason)
     Rails.logger.warn(
-      '[whatsapp_webhook] MessageNotFoundError, re-enqueueing with delay ' \
+      "[whatsapp_webhook] #{reason}, re-enqueueing with delay " \
       "phone=#{params[:phone_number]} event=#{params[:event]}"
     )
     Webhooks::WhatsappEventsJob.set(wait: MESSAGE_NOT_FOUND_RETRY_DELAY).perform_later(params.to_unsafe_hash)
     head :ok
   end
 
+  def baileys_channel_lock_busy?
+    return false unless CHANNEL_LOCKED_SYNC_EVENTS.include?(params[:event].to_s)
+    return false unless whatsapp_channel&.provider == 'baileys'
+
+    Redis::Alfred.exists?(format(BaileysHelper::CHANNEL_LOCK_ON_OUTGOING_MESSAGE_KEY, channel_id: whatsapp_channel.id))
+  end
+
   # Providers Meta does not sign carry the channel's webhook_verify_token, checked here before
   # anything is queued so a forged payload never reaches the queues. Baileys echoes it in every
-  # body; Z-API cannot, so it is appended to the URL registered on Z-API. Fail closed when missing.
+  # body; Z-API cannot, so it is appended to the URL registered on Z-API (and the service also
+  # accepts the token it just rotated away from). Fail closed when missing.
   def verify_provider_token!
     case whatsapp_channel&.provider
     when 'baileys'
       head :unauthorized unless matches_webhook_verify_token?(params[:webhookVerifyToken])
     when 'zapi'
-      head :unauthorized unless matches_webhook_verify_token?(params[:token])
+      head :unauthorized unless Whatsapp::Providers::WhatsappZapiService.new(whatsapp_channel: whatsapp_channel).valid_webhook_token?(params[:token])
     end
   end
 

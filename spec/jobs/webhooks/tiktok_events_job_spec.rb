@@ -70,6 +70,16 @@ RSpec.describe Webhooks::TiktokEventsJob do
       expect(Tiktok::MessageService).not_to have_received(:new)
     end
 
+    it 'processes the messages of an account the delinquency ladder suspended' do
+      account.update!(status: :suspended, billing_overdue_since: 11.days.ago, billing_hold_status: :suspended, billing_suspended_at: 1.day.ago)
+      message_service = instance_double(Tiktok::MessageService, perform: true)
+      allow(Tiktok::MessageService).to receive(:new).and_return(message_service)
+
+      job.perform({ event: 'im_receive_msg', user_openid: 'biz-123', content: { conversation_id: 'tt-conv-1' }.to_json })
+
+      expect(message_service).to have_received(:perform)
+    end
+
     it 'does nothing when account is suspended' do
       allow(Channel::Tiktok).to receive(:find_by).and_return(channel)
       allow(channel.account).to receive(:accessible?).and_return(false)

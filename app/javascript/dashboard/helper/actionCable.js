@@ -21,6 +21,7 @@ class ActionCableConnector extends BaseActionCableConnector {
       'user:logout': this.onLogout,
       'page:reload': this.onReload,
       'assignee.changed': this.onAssigneeChanged,
+      'conversation.hidden': this.onConversationHidden,
       'conversation.typing_on': this.onTypingOn,
       'conversation.typing_off': this.onTypingOff,
       'conversation.recording': this.onRecording,
@@ -28,6 +29,7 @@ class ActionCableConnector extends BaseActionCableConnector {
       'presence.update': this.onPresenceUpdate,
       'contact.deleted': this.onContactDelete,
       'contact.updated': this.onContactUpdate,
+      'patient.updated': this.onPatientUpdated,
       'contact.group_synced': this.onContactGroupSynced,
       'conversation.mentioned': this.onConversationMentioned,
       'notification.created': this.onNotificationCreated,
@@ -40,6 +42,7 @@ class ActionCableConnector extends BaseActionCableConnector {
       'account.enrichment_completed': this.onEnrichmentCompleted,
       'inbox.provider_connection_updated':
         this.onInboxProviderConnectionUpdated,
+      'feature_access.changed': this.onFeatureAccessChanged,
       'copilot.message.created': this.onCopilotMessageCreated,
       'scheduled_message.created': this.onScheduledMessageCreated,
       'scheduled_message.updated': this.onScheduledMessageUpdated,
@@ -66,6 +69,8 @@ class ActionCableConnector extends BaseActionCableConnector {
       'internal_chat.poll.voted': this.onInternalChatPollVoted,
       'ticket.updated': this.onTicketUpdated,
       'meta_template.status_updated': this.onMetaTemplateStatusUpdated,
+      'flow_execution.updated': this.onFlowExecutionUpdated,
+      'flow_assistant.reply': this.onFlowAssistantReply,
     };
   }
 
@@ -110,6 +115,12 @@ class ActionCableConnector extends BaseActionCableConnector {
     if (id) {
       this.app.$store.dispatch('updateConversation', payload);
     }
+    this.fetchConversationStats();
+  };
+
+  // The member's access profile no longer lets them see the conversation.
+  onConversationHidden = ({ id }) => {
+    this.app.$store.dispatch('removeConversation', id);
     this.fetchConversationStats();
   };
 
@@ -191,6 +202,25 @@ class ActionCableConnector extends BaseActionCableConnector {
         },
       },
     });
+  };
+
+  // A flow started, moved, waits or ended in a conversation. The store keeps
+  // the summary for the header badge / reply-box warning; the open "Fluxo"
+  // panel listens to the bus event and refetches the full history.
+  onFlowExecutionUpdated = data => {
+    // The dashboard keys conversations by display_id.
+    const conversationId = data.display_id ?? data.id;
+    this.app.$store.dispatch('updateConversationFlowExecution', {
+      conversationId,
+      flowExecution: data.flow_execution,
+    });
+    emitter.emit(BUS_EVENTS.FLOW_EXECUTION_UPDATED, { conversationId });
+  };
+
+  // The flow editor's AI assistant answered (Flows::AssistantJob).
+  // eslint-disable-next-line class-methods-use-this
+  onFlowAssistantReply = data => {
+    emitter.emit(BUS_EVENTS.FLOW_ASSISTANT_REPLY, data);
   };
 
   onScheduledMessageCreated = data => {
@@ -333,6 +363,13 @@ class ActionCableConnector extends BaseActionCableConnector {
     });
   };
 
+  // The features this member may use changed (an access profile was edited or assigned):
+  // ReconnectService reads the user again and leaves what is no longer reachable.
+  // eslint-disable-next-line class-methods-use-this
+  onFeatureAccessChanged = () => {
+    emitter.emit(BUS_EVENTS.FEATURE_ACCESS_CHANGED);
+  };
+
   onCacheInvalidate = data => {
     const keys = data.cache_keys;
     this.app.$store.dispatch('labels/revalidate', { newKey: keys.label });
@@ -375,6 +412,12 @@ class ActionCableConnector extends BaseActionCableConnector {
   // eslint-disable-next-line class-methods-use-this
   onVirtualClinicMessageUpdated = data => {
     emitter.emit('virtualClinicMessageUpdated', data);
+  };
+
+  // A patient was created, changed or removed (by the team or the AI): the open patient lists reload.
+  // eslint-disable-next-line class-methods-use-this
+  onPatientUpdated = data => {
+    emitter.emit(BUS_EVENTS.PATIENT_UPDATED, data);
   };
 
   // One AI teammate asking another (the map walks the manager over).

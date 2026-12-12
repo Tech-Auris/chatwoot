@@ -19,8 +19,6 @@
 # transitions into `FieldMap::NOTIFIABLE_STATUS_SLUGS` (encerrado), the
 # frontend fires a toast + bumps the sidebar unread badge.
 class Webhooks::Clickup::ProcessEventService
-  TICKET_UPDATED_EVENT = 'ticket.updated'.freeze
-
   def initialize(payload)
     @payload = payload.is_a?(Hash) ? payload.with_indifferent_access : {}
   end
@@ -57,7 +55,7 @@ class Webhooks::Clickup::ProcessEventService
     return if ticket.clickup_status_name == mapped_name
 
     ticket.update!(clickup_status_name: mapped_name)
-    broadcast(ticket, notify: notifiable_transition?(mapped_name, item.dig(:after, :type)))
+    ticket.broadcast_update(notify: notifiable_transition?(mapped_name, item.dig(:after, :type)))
   end
 
   # We only care about the "Resposta para o Cliente" custom field.
@@ -75,7 +73,7 @@ class Webhooks::Clickup::ProcessEventService
     ticket.ticket_updates.create!(actor_name: TicketUpdate::AURIS_ACTOR_NAME, body: new_value)
     # A brand-new customer-facing response is always worth a toast — the
     # ops team wrote it specifically for the operator to relay.
-    broadcast(ticket, notify: true)
+    ticket.broadcast_update(notify: true)
   end
 
   # ClickUp `after` for a text custom field is a hash like { value: "..." },
@@ -93,30 +91,5 @@ class Webhooks::Clickup::ProcessEventService
     return true if Integrations::Clickup::FieldMap::NOTIFIABLE_STATUS_SLUGS.include?(slug)
 
     Integrations::Clickup::FieldMap::TERMINAL_STATUS_TYPES.include?(status_type.to_s)
-  end
-
-  def broadcast(ticket, notify:)
-    tokens = broadcast_tokens_for(ticket)
-    return if tokens.blank?
-
-    ::ActionCableBroadcastJob.perform_later(
-      tokens.uniq,
-      TICKET_UPDATED_EVENT,
-      {
-        account_id: ticket.account_id,
-        ticket: ticket.push_event_data,
-        notify: notify
-      }
-    )
-  end
-
-  # Owner gets every update; administrators of the same account get them too
-  # because they see the full Meus Tickets list. Agents outside the owner
-  # never see other agents' tickets so their tokens are excluded.
-  def broadcast_tokens_for(ticket)
-    tokens = []
-    tokens << ticket.user.pubsub_token if ticket.user&.pubsub_token.present?
-    tokens.concat(ticket.account.administrators.pluck(:pubsub_token))
-    tokens.compact_blank
   end
 end

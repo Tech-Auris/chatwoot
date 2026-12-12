@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, onBeforeMount } from 'vue';
+import { computed, inject, ref, onBeforeMount } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useStore } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
@@ -9,6 +9,7 @@ import WootMessageEditor from 'dashboard/components/widgets/WootWriter/Editor.vu
 import DurationInput from 'dashboard/components-next/input/DurationInput.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import AutomationActionTemplateFallback from './AutomationActionTemplateFallback.vue';
+import AutomationActionToggle from './AutomationActionToggle.vue';
 import { DURATION_UNITS } from 'dashboard/components-next/input/constants';
 import { DEFAULT_SCHEDULED_MESSAGE_DELAY_MINUTES } from 'dashboard/routes/dashboard/settings/automation/constants.js';
 
@@ -33,6 +34,10 @@ const MAX_DELAY_MINUTES = 999 * 24 * 60; // 999 days
 
 const { t } = useI18n();
 const store = useStore();
+// The flow builder keeps the files on the flow and provides its own upload (resolves to the blob id).
+const uploadAttachment = inject('automationUploadAttachment', file =>
+  store.dispatch('automations/uploadAttachment', file)
+);
 
 const normalizedParams = computed(() => {
   const value = props.modelValue;
@@ -55,6 +60,46 @@ const content = computed({
   },
   set: value => updateParams({ content: value }),
 });
+
+const marketing = computed({
+  get: () => !!normalizedParams.value.marketing,
+  set: value => updateParams({ marketing: value }),
+});
+
+const cancelOnStageExit = computed({
+  get: () => !!normalizedParams.value.cancel_on_stage_exit,
+  set: value => updateParams({ cancel_on_stage_exit: value }),
+});
+
+// Moving to the next stage after sending only makes sense while the contact is
+// still on the stage, so it turns on (and locks) "cancel if the contact leaves".
+const advanceOnSend = computed({
+  get: () => !!normalizedParams.value.advance_on_send,
+  set: value =>
+    updateParams(
+      value
+        ? { advance_on_send: true, cancel_on_stage_exit: true }
+        : { advance_on_send: false }
+    ),
+});
+
+const holdOnReply = computed({
+  get: () => !!normalizedParams.value.hold_on_reply,
+  set: value => updateParams({ hold_on_reply: value }),
+});
+
+const hasStageCondition = computed(() =>
+  props.conditions.some(condition =>
+    ['funnel_stage_id', 'pipeline_stage_id'].includes(condition.attribute_key)
+  )
+);
+
+// Only clinic pipelines: the Agendamento (`funnel_stage_id`) is moved by Auris.
+const hasPipelineStageCondition = computed(() =>
+  props.conditions.some(
+    condition => condition.attribute_key === 'pipeline_stage_id'
+  )
+);
 
 const delayMinutes = computed({
   get: () =>
@@ -122,7 +167,7 @@ const onFileUpload = async file => {
 
   attachmentState.value = 'uploading';
   try {
-    const id = await store.dispatch('automations/uploadAttachment', file.file);
+    const id = await uploadAttachment(file.file);
     updateParams({ blob_id: id });
     attachmentState.value = 'uploaded';
     attachmentFileName.value = file.file.name;
@@ -223,6 +268,42 @@ const onTemplateChange = (value, message) => {
       :model-value="templateParams"
       :conditions="conditions"
       @update:model-value="onTemplateChange"
+    />
+
+    <AutomationActionToggle
+      v-model="marketing"
+      class="mt-2"
+      :label="$t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_MARKETING_LABEL')"
+      :description="$t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_MARKETING_HELP')"
+    />
+
+    <AutomationActionToggle
+      v-if="hasStageCondition"
+      v-model="cancelOnStageExit"
+      :disabled="hasPipelineStageCondition && advanceOnSend"
+      :label="
+        $t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_CANCEL_ON_STAGE_EXIT_LABEL')
+      "
+      :description="
+        $t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_CANCEL_ON_STAGE_EXIT_HELP')
+      "
+    />
+
+    <AutomationActionToggle
+      v-if="hasPipelineStageCondition"
+      v-model="advanceOnSend"
+      :label="$t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_ADVANCE_ON_SEND_LABEL')"
+      :description="
+        $t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_ADVANCE_ON_SEND_HELP')
+      "
+    />
+
+    <AutomationActionToggle
+      v-model="holdOnReply"
+      :label="$t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_HOLD_ON_REPLY_LABEL')"
+      :description="
+        $t('AUTOMATION.ACTION.SCHEDULED_MESSAGE_HOLD_ON_REPLY_HELP')
+      "
     />
   </div>
 </template>

@@ -22,7 +22,8 @@ RSpec.describe Sales::AccountCreatedWebhookJob do
       signature = "sha256=#{OpenSSL::HMAC.hexdigest('SHA256', 'shh', request.body)}"
       request.headers['X-Auris-Signature'] == signature &&
         body['event'] == 'account.created' &&
-        body['account']['id'] == account.id && body['account']['name'] == 'Clínica Cinco' &&
+        body['account']['id'] == account.id && body['account']['guid'] == account.guid && account.guid.present? &&
+        body['account']['name'] == 'Clínica Cinco' &&
         body['customer']['email'] == 'contato@clinicacinco.com.br' &&
         body['company']['document'] == '11222333000181' &&
         body['plan']['billing_cycle'] == 'annual' && body['plan']['items'].first['quantity'] == 12 &&

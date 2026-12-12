@@ -87,6 +87,13 @@ RSpec.describe User do
       user.invalidate_sso_auth_token(sso_auth_token)
       expect(user.valid_sso_auth_token?(sso_auth_token)).to be false
     end
+
+    it 'consumes a token only once' do
+      sso_auth_token = user.generate_sso_auth_token
+
+      expect(user.consume_sso_auth_token(sso_auth_token)).to be true
+      expect(user.consume_sso_auth_token(sso_auth_token)).to be false
+    end
   end
 
   describe 'access token' do
@@ -172,7 +179,7 @@ RSpec.describe User do
 
         expect(uri).to include('otpauth://totp/')
         expect(uri).to include(CGI.escape(user.email))
-        expect(uri).to include('Chatwoot')
+        expect(uri).to include('issuer=Auris')
       end
     end
 

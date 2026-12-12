@@ -118,17 +118,41 @@ class Api::V2::Accounts::MetaTemplatesController < Api::V1::Accounts::BaseContro
   # many attempts, how many Meta accepted (source_id present), how many
   # were later delivered / read / failed. The frontend renders this inside
   # the detail drawer with a 7d / 30d / 90d switcher — invalid period
-  # values fall back to 30d in the service.
+  # values fall back to 30d in the service. Cut from the inbox-wide result,
+  # so opening one template leaves the others cached.
   def analytics
     template = find_template_or_render_404
     return if template.nil?
 
-    render json: Whatsapp::TemplateAnalyticsService.new(
-      inbox: @inbox,
+    analytics = inbox_template_analytics
+    entry = Whatsapp::TemplateAnalyticsService.entry_for(analytics, template['name'], template['language'])
+    render json: {
+      period: analytics['period'],
+      period_days: analytics['period_days'],
       template_name: template['name'],
-      template_language: template['language'],
-      period: params[:period]
-    ).call
+      template_language: entry['language'],
+      funnel: entry['funnel'],
+      failure_reasons: entry['failure_reasons']
+    }
+  end
+
+  # The funnel of every cached template of the inbox in one request and one
+  # query (the MCP asked once per template, 25 at a time). Templates that
+  # sent nothing in the period come with a zeroed funnel.
+  def inbox_analytics
+    analytics = inbox_template_analytics
+    templates = @inbox.channel.message_templates
+    templates = [] unless templates.is_a?(Array) # jsonb default is {}
+
+    render json: {
+      period: analytics['period'],
+      period_days: analytics['period_days'],
+      templates: templates.map do |template|
+        entry = Whatsapp::TemplateAnalyticsService.entry_for(analytics, template['name'], template['language'])
+        { id: template['id'], name: template['name'], language: entry['language'], funnel: entry['funnel'],
+          failure_reasons: entry['failure_reasons'] }
+      end
+    }
   end
 
   # Proxies an operator-uploaded media file through Meta's resumable
@@ -359,6 +383,17 @@ class Api::V2::Accounts::MetaTemplatesController < Api::V1::Accounts::BaseContro
       message_templates_last_updated: Time.now.utc
     )
     Rails.logger.info "[meta-templates] ensure_created: merged id=#{created['id']} (was #{templates.size}, now #{templates.size + 1})"
+  end
+
+  # Counts of one caixa, the same for every member who opens it: cached per
+  # account, inbox and period (`as_json` keeps the shape equal with the cache
+  # on or off).
+  def inbox_template_analytics
+    period = Whatsapp::TemplateAnalyticsService.period_key(params[:period])
+    ReportsCache.fetch(
+      kind: :template_analytics, endpoint: 'meta_templates/analytics', account_id: Current.account.id,
+      scope: { inbox_id: @inbox.id }, params: { period: period }
+    ) { Whatsapp::TemplateAnalyticsService.new(inbox: @inbox, period: period).call }.as_json
   end
 
   def render_upload_error(status, message, details: nil, code: nil)

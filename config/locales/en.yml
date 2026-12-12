@@ -30,6 +30,11 @@
 # available at https://guides.rubyonrails.org/i18n.html.
 
 en:
+  access_profiles:
+    defaults:
+      manager: Manager
+      agent: Agent
+      taken_name: '%{name} (default)'
   macros:
     message_not_sent: 'Macro "%{name}": the message was not sent. %{reason}'
   whatsapp_send_block:
@@ -37,9 +42,29 @@ en:
     connecting: "This number is reconnecting."
   scheduled_messages:
     not_sent: 'The scheduled message was not sent: %{reason}'
+    left_stage: 'Canceled: the contact left the funnel stage before the send time.'
+    marketing_opt_out: 'The contact asked not to receive marketing messages.'
   hello: 'Hello world'
   activerecord:
     attributes:
+      # The Super Admin confirmations screen is in pt-BR in every locale: it is
+      # being built for the clinics to fill in themselves.
+      secretary_confirmation:
+        account: 'Conta'
+        account_id: 'Conta'
+        versao_workflow: 'Versão do workflow'
+        inbox_id: 'Caixa de entrada'
+        calendar_id: 'Agenda'
+        unidade_id: 'Unidade'
+        message_96h: '96h antes'
+        message_72h: '72h antes'
+        message_48h: '48h antes'
+        message: '24h antes (véspera)'
+        message_hj: 'No dia'
+        message_2h: '2h antes'
+        message_30m: '30min antes'
+        created_at: 'Criado em'
+        updated_at: 'Atualizado em'
       account:
         average_ticket: 'Average ticket'
         funnel_enabled: 'Funnel menu enabled'
@@ -48,6 +73,9 @@ en:
         ai_model_label: 'AI model'
         erp_source: 'ERP'
         erp_source_id: 'ERP'
+      patient:
+        cpf: 'CPF'
+        contact_id: 'Contact'
     # Administrate uses `model.model_name.human(count: …)` to render both
     # the super-admin sidebar label (plural / `other`) and the "New …"
     # button label (singular / `one`). Choose forms that read naturally in
@@ -68,12 +96,43 @@ en:
       operations_notification:
         one: 'notification'
         other: 'Notification Center'
+    errors:
+    tickets:
+      approval_without_approver: Add a manager or give someone the "Approve tickets" permission before turning on ticket approval
+      already_decided: This ticket was already approved or rejected
+      rejection_reason_required: Tell why the ticket was rejected
+      approval_required_to_comment: Only someone who can approve tickets can add information to a ticket sent to Auris
+      models:
+        secretary_confirmation:
+          no_template: 'Preencha ao menos um lembrete'
+          unknown_variable: 'usa a variável desconhecida %{variable}'
+          unknown_variable_with_suggestion: 'usa a variável desconhecida %{variable}. Você quis dizer %{suggestion}?'
+          attributes:
+            versao_workflow:
+              inclusion: 'precisa ser uma das versões da lista'
+            inbox_id:
+              blank: 'é obrigatória'
+              not_in_account: 'não é uma caixa de entrada desta conta'
+        secretary_special_scenario:
+          attributes:
+            name:
+              taken: 'already exists in this account: edit the existing scenario instead of creating another'
   # `helpers.label.<resource>.<attribute>` is what Administrate reads to
   # render the column header on the index table and the row label on the
   # show page. Without these, it falls back to the auto-humanized
   # attribute name ("Operations Notification Acks").
   helpers:
     label:
+      # Index columns and form legend of the Super Admin confirmations screen (pt-BR in every locale).
+      secretary_confirmation:
+        id: 'ID'
+        account: 'Conta'
+        account_id: 'Conta'
+        versao_workflow: 'Versão do workflow'
+        inbox_id: 'Caixa de entrada'
+        calendar_id: 'Agenda'
+        unidade_id: 'Unidade'
+        reminders: 'Lembretes (preencha ao menos um)'
       operations_notification:
         operations_notification_acks: 'Notification acks'
         accounts_summary: 'Accounts'
@@ -84,6 +143,14 @@ en:
         ai_model_label: 'Model AI'
         erp_source: 'ERP'
         erp_source_id: 'ERP'
+        ai_config: 'AI setup'
+        name_owner: 'Owner'
+        phone_contact: 'Contact phone'
+        email_contact: 'Contact email'
+        billing_contact_name: 'Billing contact — name'
+        billing_contact_phone: 'Billing contact — WhatsApp'
+        billing_contact_email: 'Billing contact — e-mail'
+        guid: 'Integration GUID'
   internal_chat:
     default_category_name: 'Channels'
     default_channel_name: 'General'
@@ -103,6 +170,7 @@ en:
     reset_password_saml_user: This account uses SAML authentication. Password reset is not available. Please contact your administrator.
     login_saml_user: This account uses SAML authentication. Please sign in through your organization's SAML provider.
     saml_not_available: SAML authentication is not available in this installation.
+    mfa_sign_in_required: Two-factor authentication is required for your account. Sign in to continue.
     inbox_deletetion_response: Your inbox deletion request will be processed in some time.
 
   profile_settings:
@@ -110,10 +178,20 @@ en:
       cannot_revoke_current: You cannot revoke the current session.
 
   errors:
+    search:
+      timeout: The search took too long. Try a longer or more specific term.
+    agents:
+      password_not_editable: This user's password can't be changed here
+    subscription:
+      no_stripe_customer: This account is not ready for card payments yet. Please talk to Auris support.
+    access_profiles:
+      own_profile: You can't change your own access profile
+      not_assignable: This access profile can't be given to this member
     mcp:
       terms_required: Accept the term to turn on the AI assistant (MCP)
       oauth_not_allowed: The AI assistant (MCP) is only for administrators and managers of an account where it is turned on, or for Auris super admins
     account:
+      average_ticket_required: must be greater than zero to calculate revenue and ROAS
       follow_up:
         invalid_steps: must have up to %{max} follow-ups, each a whole number of minutes greater than zero
         invalid_wait_minutes: must have a waiting time in whole minutes greater than zero
@@ -165,13 +243,21 @@ en:
         loss_reason_required: Moving to this funnel stage needs a loss reason
     scheduled_messages:
       cannot_delete_processed: Cannot delete a scheduled message that has already been sent or failed
+    database:
+      query_canceled: 'The request took too long to complete. Please try again.'
     saml:
       feature_not_enabled: SAML feature not enabled for this account
       sso_not_enabled: SAML SSO is not enabled for this installation
     data_import:
       data_type:
         invalid: Invalid data type
+    patients:
+      cpf:
+        invalid: 'is invalid (check the digits)'
+      contact:
+        taken: 'already has a patient'
     contacts:
+      pii_protected: Your access profile does not show the patient's data, so it can't be changed or sent from here
       import:
         failed: File is blank
       export:
@@ -196,6 +282,15 @@ en:
     slack:
       invalid_channel_id: 'Invalid slack channel. Please try again'
     whatsapp:
+      outgoing:
+        provider_error: 'WhatsApp could not send this message right now.'
+        provider_unreachable: 'Could not reach the WhatsApp provider.'
+        send_timed_out: 'The send timed out and may have reached WhatsApp. Check the conversation on WhatsApp before sending it again.'
+        send_outcome_unknown: 'The send timed out and may have gone through. Check the conversation on WhatsApp before sending it again.'
+        send_stalled: 'The WhatsApp connection is not accepting sends right now.'
+        media_too_large: 'The attachment is too large to send.'
+        invalid_payload: 'WhatsApp rejected the message content.'
+        still_processing: 'The message was still being sent and could not be confirmed. Check the conversation on WhatsApp before sending it again.'
       token_exchange_failed: 'Failed to exchange code for access token. Please try again.'
       invalid_token_permissions: 'The access token does not have the required permissions for WhatsApp.'
       phone_info_fetch_failed: 'Failed to fetch phone number information. Please try again.'
@@ -230,6 +325,7 @@ en:
         provider_connection:
           wrong_phone_number: The phone number you are trying to link is not the same as the one you have configured. Please make sure the phone number is correct before scanning the QR code.
           reconnect_loop_detected: The connection could not be re-established after several attempts. Automatic retries continue at increasing intervals. If this persists, disconnect the inbox and pair it again by scanning a new QR code.
+          send_stall_detected: This connection is receiving messages but cannot send them. If it does not clear on its own within a few minutes, disconnect the inbox and connect again by scanning a new QR code.
     meta_templates:
       non_cloud_inbox: This endpoint is only available for inboxes using the WhatsApp Cloud provider.
       sync_failed: Could not refresh templates from Meta. Please try again in a few seconds.
@@ -259,6 +355,10 @@ en:
       feature_unavailable: MFA feature is not available. Please configure encryption keys.
       challenge_expired: The verification step expired. Sign in again.
       too_many_attempts: Too many wrong codes. Sign in again in 15 minutes.
+      setup_overdue: 'Two-factor authentication is mandatory for administrators and the setup deadline has passed. Ask the Auris team to reopen your access.'
+      setup_pending: 'Two-factor authentication is mandatory for your account. Set it up by %{date}, or you will not be able to sign in.'
+      required_for_role: 'Two-factor authentication is mandatory for administrators and cannot be disabled'
+      grace_extended: 'New 7-day window to set up MFA'
     topup:
       credits_required: Credits amount is required
       invalid_credits: Invalid credits amount
@@ -387,6 +487,8 @@ en:
         ip: 'IP'
         changes: 'Changes'
   audiences:
+    patient_birthday:
+      forbidden: 'You cannot use the patient birthday without access to patient personal data.'
     export:
       over_limit: 'This audience has more than %{limit} contacts. Split it, for example with a smaller window, to download it.'
       columns:
@@ -425,6 +527,8 @@ en:
     stages:
       won: Won
       lost: Lost
+    events:
+      advanced_after_message: "Post-sale message sent"
     errors:
       closing_stage_locked: "Won and Lost cannot be renamed"
       closing_stage_delete: "Won and Lost cannot be deleted"
@@ -447,6 +551,8 @@ en:
       whatsapp:
         list_button_label: 'Choose an item'
         unsupported_message: 'This message is unavailable.'
+        ad_lead_message: 'Lead from the ad "%{title}" (the WhatsApp message came without text).'
+        ad_lead_message_without_title: 'Lead from an ad (the WhatsApp message came without text).'
         history_media_unavailable: 'Media from the WhatsApp Business app history (not available)'
         call_permission_request_body: 'We would like to call you regarding your conversation.'
       voice_call:
@@ -482,6 +588,9 @@ en:
         self_assigned: '%{user_name} self-assigned this conversation'
         assigned: 'Assigned to %{assignee_name} by %{user_name}'
         removed: 'Conversation unassigned by %{user_name}'
+        removed_not_in_conversation_team: "Conversation unassigned from %{assignee_name} because they are not a member of the conversation's team %{team_name}"
+        handed_to_ai_on_reopen: 'Conversation handed back to the AI because the patient wrote again'
+        handed_to_ai_on_reopen_from: 'Conversation handed back to the AI because the patient wrote again (previously with %{assignee_name})'
       team:
         assigned: 'Assigned to %{team_name} by %{user_name}'
         assigned_with_assignee: 'Assigned to %{assignee_name} via %{team_name} by %{user_name}'
@@ -802,7 +911,87 @@ en:
         fourth: "fourth"
         fifth: "fifth"
         last: "last"
+  # Overdue notices of the delinquency ladder (Billing::OverdueNoticeMessageBuilder),
+  # by WhatsApp and e-mail. %{b} / %{b_end} wrap the bold parts.
+  billing_overdue_notice:
+    subject:
+      failed: "Payment declined: the AI of %{clinic} was turned off"
+      reminder: "Payment pending: %{days} days until the suspension"
+      last_day: "Payment pending: access will be suspended tomorrow"
+      suspended: "Access suspended due to pending payment"
+      paid: "Payment received: everything is back to normal"
+    greeting: "Hi, %{name}!"
+    greeting_plain: "Hi!"
+    from: "This is the Auris billing team."
+    email_greeting: "Hi, %{name},"
+    email_greeting_plain: "Hi,"
+    status_failed: "The subscription payment of %{b}%{clinic}%{b_end} was declined today (%{failed_on}). That is why the %{b}AI was turned off%{b_end} and patients are not getting automatic replies. Ask the front desk to follow the chat manually."
+    status_overdue: "The subscription payment of %{b}%{clinic}%{b_end} was declined on %{failed_on}. That is why the %{b}AI is off%{b_end} and patients are not getting automatic replies. Ask the front desk to follow the chat manually."
+    status_suspended: "The subscription payment of %{b}%{clinic}%{b_end} was declined on %{failed_on} and, as it was not settled within %{days_total} days, %{b}access to the platform was suspended%{b_end} today (%{suspension_on}). The %{b}AI is still off%{b_end} and patients are not getting automatic replies: ask the front desk to follow up with patients manually until the payment is settled."
+    deadline_days: "%{b}%{days} days%{b_end} left until access is suspended (%{suspension_on})."
+    deadline_tomorrow: "Access to the platform will be %{b}suspended tomorrow%{b_end} (%{suspension_on})."
+    pay_link: "To settle the payment: %{url}"
+    pay_button: Settle payment
+    automatic: "As soon as the payment is approved, the AI and the access come back automatically."
+    status_paid: "We received the subscription payment of %{b}%{clinic}%{b_end} on %{paid_on}."
+    paid_back: "The %{b}AI is answering patients again%{b_end} and access to the platform is normal. There is nothing else to do."
+    thanks: "Thank you!"
+  billing_token_notice:
+    subject:
+      token_issued: "AI token invoice for %{month}: %{amount}"
+      token_overdue: "AI token payment pending: the AI will be turned off on %{ai_off_on}"
+      token_ai_disabled: "The AI of %{clinic} was turned off: AI token invoice unpaid"
+      token_paid: "AI token payment received"
+      token_payment_missing: "Register the payment method for the AI tokens by %{register_until}"
+      token_payment_missing_ai_disabled: "The AI of %{clinic} was turned off: no payment method for the tokens"
+    greeting: "Hi, %{name}!"
+    greeting_plain: "Hi!"
+    from: "This is the Auris billing team."
+    email_greeting: "Hi, %{name},"
+    email_greeting_plain: "Hi,"
+    issued: "The AI token invoice of %{b}%{clinic}%{b_end} for %{month} closed at %{b}%{amount}%{b_end}. Usage: %{report}."
+    issued_card: "It will be %{b}charged automatically on the saved card on %{due_on}%{b_end}."
+    issued_boleto: "It is due on %{b}%{due_on}%{b_end}. The boleto is in the link below."
+    issued_none: "It is due on %{b}%{due_on}%{b_end}. You can pay through the link below."
+    report_place: "The usage report is also in Settings → My subscription."
+    overdue: "We did not find the payment of the AI token invoice of %{b}%{clinic}%{b_end} (%{month}, %{amount}, due on %{due_on})."
+    overdue_deadline: "For the AI to keep answering your patients, pay by %{b}%{pay_until}%{b_end}. Without the payment, the AI will be turned off on %{b}%{ai_off_on}%{b_end}. The platform keeps working normally."
+    ai_disabled: "The AI token invoice of %{b}%{clinic}%{b_end} (%{month}, %{amount}) was not paid, so the %{b}AI was turned off%{b_end} today (%{today}). The platform keeps working normally: ask the front desk to follow the chat manually."
+    automatic: "As soon as the payment arrives, the AI comes back on its own."
+    paid: "We received the payment of the AI token invoice of %{b}%{clinic}%{b_end} (%{month}, %{amount}) on %{today}."
+    paid_ai_back: "The %{b}AI is answering patients again%{b_end}. There is nothing else to do."
+    thanks: "Thank you!"
+    payment_missing: "For the AI of %{b}%{clinic}%{b_end} to stay on, a payment method for the AI tokens (credit card) must be registered."
+    payment_missing_deadline: "Register it by %{b}%{register_until}%{b_end} in Settings → My subscription. Without it, the AI will be turned off on %{b}%{payment_missing_ai_off_on}%{b_end}."
+    payment_missing_ai_disabled: "As no payment method for the AI tokens was registered, the %{b}AI of %{clinic} was turned off%{b_end} today (%{today}). The platform keeps working normally."
+    payment_missing_back: "Register the card in Settings → My subscription and the AI comes back at once."
+    pay_link: "To pay: %{url}"
+    register_link: "To register: %{url}"
+    pay_button: Pay now
+    register_button: Register card
+    card_label: "%{brand} ending in %{last4}"
+    categories:
+      text:
+        one: "%{quantity} text message"
+        other: "%{quantity} text messages"
+      media:
+        one: "%{quantity} media and transcription"
+        other: "%{quantity} media and transcriptions"
+      audio:
+        one: "%{quantity} audio"
+        other: "%{quantity} audios"
   mailer:
+    billing:
+      price_adjustment:
+        subject: Your Auris plan price is changing
+        thanks: Thank you for having Auris at your clinic!
+        body: "Starting with the %{month} invoice, your monthly plan goes from <strong>%{old_amount}</strong> to <strong>%{new_amount}</strong>."
+        why: The adjustment helps us keep evolving the AI, bringing new features and improving your clinic's service.
+        closing: Thank you for choosing Auris!
+        signature: The Auris Team
+        footer: "If you have questions about the new price or want to know other plans, <a href=\"%{consultant_url}\">talk to your consultant</a>. You can also see your subscription details in <a href=\"%{subscription_url}\">My subscription</a>."
+        month: "%{month} %{year}"
+        months: [January, February, March, April, May, June, July, August, September, October, November, December]
     common:
       hi: Hi %{name}
       hi_plain: Hi
@@ -849,6 +1038,11 @@ en:
         full_body: "Conversation #%{conversation_id} in %{inbox_name} has missed the SLA for resolution time under policy %{sla_policy_name}."
         action: Please address immediately.
     administrator_notifications:
+      ticket_approval:
+        pending_approval:
+          subject: "Ticket #%{id} is waiting for your approval"
+          body: "%{author} opened ticket #%{id}. It only goes to Auris after someone with the \"Approve tickets\" permission approves it."
+          action: "Click <a href=\"%{url}\">here</a> to review, approve or reject it in My Tickets."
       channel_notifications:
         whatsapp_disconnect:
           subject: Your Whatsapp connection has expired

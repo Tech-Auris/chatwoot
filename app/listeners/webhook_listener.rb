@@ -270,7 +270,7 @@ class WebhookListener < BaseListener # rubocop:disable Metrics/ClassLength
     return if version.nil?
 
     WebhookJob.perform_later(version.webhook_url, payload, :account_webhook,
-                             secret: secretary.secret,
+                             secret: version.secret,
                              delivery_id: SecureRandom.uuid)
   end
 

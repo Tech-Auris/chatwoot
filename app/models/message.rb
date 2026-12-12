@@ -89,6 +89,10 @@ class Message < ApplicationRecord
   # NOTE: Allow skipping message flooding validation for bulk operations like imports/cloning
   attr_accessor :skip_message_flooding_validation
 
+  # Set by a caller that writes an edit before the channel has taken it, so the edit is announced
+  # only once the channel accepts it. See `#announce_edit`.
+  attr_accessor :defer_edit_announcement
+
   enum message_type: { incoming: 0, outgoing: 1, activity: 2, template: 3 }
   enum content_type: {
     text: 0,
@@ -116,11 +120,12 @@ class Message < ApplicationRecord
   # [:is_reaction] : Used to denote if the message is a reaction and differentiate it from a simple reply message
   # [:is_edited, :previous_content] : Used to indicated edited message and previous content (before edit)
   # [:zapi_args] : Used to pass additional arguments specific to Z-API WhatsApp provider
+  # [:is_view_once] : A view-once message, which WhatsApp does not deliver to linked devices; set alongside :is_unsupported
 
   store :content_attributes, accessors: [:submitted_email, :items, :submitted_values, :email, :in_reply_to, :deleted,
                                          :external_created_at, :story_sender, :story_id, :external_error,
                                          :translations, :in_reply_to_external_id, :is_unsupported, :data,
-                                         :is_reaction, :is_edited, :previous_content, :zapi_args], coder: JSON
+                                         :is_reaction, :is_edited, :previous_content, :zapi_args, :is_view_once], coder: JSON
 
   store :external_source_ids, accessors: [:slack], coder: JSON, prefix: :external_source_id
 
@@ -162,6 +167,9 @@ class Message < ApplicationRecord
 
   after_update_commit :dispatch_update_event
   after_commit :reindex_for_search, if: :should_index?, on: [:create, :update]
+  # Declared last so it runs before the other commit callbacks (reverse order under the 7.0
+  # defaults): the conversation they broadcast then already carries the cleared flag.
+  after_commit :clear_whatsapp_missing_flag, on: [:create, :update], if: :proves_whatsapp_presence?
 
   def channel_token
     @token ||= inbox.channel.try(:page_access_token)
@@ -217,9 +225,15 @@ class Message < ApplicationRecord
   UNSUPPORTED_WEBHOOK_CONTENT = 'Olá'.freeze
 
   def webhook_safe_content(source)
-    return UNSUPPORTED_WEBHOOK_CONTENT if content_attributes.is_a?(Hash) && content_attributes['is_unsupported']
+    return unsupported_webhook_content if content_attributes.is_a?(Hash) && content_attributes['is_unsupported']
 
     Messages::WebhookContentNormalizer.normalize(source)
+  end
+
+  # A view-once message goes out blank instead: there is nothing the AI could answer,
+  # and the secretary flow drops a message with no text and no attachment.
+  def unsupported_webhook_content
+    content_attributes['is_view_once'] ? '' : UNSUPPORTED_WEBHOOK_CONTENT
   end
 
   def webhook_data
@@ -270,6 +284,30 @@ class Message < ApplicationRecord
     ActiveModel::Type::Boolean.new.cast(content_attributes['is_reaction']) == true
   end
 
+  def deleted?
+    ActiveModel::Type::Boolean.new.cast(content_attributes['deleted']) == true
+  end
+
+  # A removed reaction is a deleted row on purpose: the reactions controller reuses the
+  # row and marks it deleted, and its empty content is the payload that clears the
+  # reaction on the contact's phone. Guards that keep deleted messages off the channel
+  # have to let it through.
+  def removed_reaction?
+    deleted? && content_attributes['is_reaction'].present?
+  end
+
+  # `content_attributes` is a single JSON column, so writing any of its accessors from a stale
+  # object rewrites the whole hash and drops flags another request set meanwhile (e.g. `deleted`,
+  # written by the DELETE endpoint while the send was in flight). Reloads the row under
+  # FOR UPDATE before writing, which also serializes with those concurrent writers.
+  def update_under_lock!(attributes)
+    # `lock!` refuses a record with unsaved changes: flush what the caller left dirty, as a plain
+    # `update!` would, but never the stale `content_attributes` hash.
+    restore_attributes(['content_attributes']) if content_attributes_changed?
+    save! if changed?
+    with_lock { update!(attributes) }
+  end
+
   def valid_first_reply?
     return false unless human_response? && !private?
     return false if reaction?
@@ -291,6 +329,12 @@ class Message < ApplicationRecord
       }
     )
     save!
+  end
+
+  # An agent's edit is written before the channel takes it and written back when the channel refuses.
+  # The caller sets `defer_edit_announcement` and announces here once the channel has accepted.
+  def announce_edit
+    send_edited_event if edited_in_place?
   end
 
   def send_update_event
@@ -392,6 +436,27 @@ class Message < ApplicationRecord
     update_contact_activity
   end
 
+  # A message from the contact, or a live delivery/read receipt, proves the number has
+  # WhatsApp, so a "no WhatsApp" flag left by an earlier lookup stops warning. An echo of a
+  # send from the paired phone is born delivered (no status change), and a history import
+  # replays old traffic, so neither counts.
+  def proves_whatsapp_presence?
+    return false if Current.history_import || inbox.channel_type != 'Channel::Whatsapp'
+    return incoming? if previously_new_record?
+
+    outgoing? && saved_change_to_status? && (delivered? || read?)
+  end
+
+  # Only flags set before this message existed: a receipt for a message sent before the
+  # lookup says nothing about the number now.
+  def clear_whatsapp_missing_flag
+    flagged = ContactInbox.where(inbox_id: inbox_id, contact_id: conversation.contact_id, whatsapp_missing_checked_at: ..created_at).to_a
+    return if flagged.empty?
+
+    flagged.each { |contact_inbox| contact_inbox.update!(whatsapp_missing_checked_at: nil) }
+    conversation.reload_contact_inbox
+  end
+
   def update_contact_activity
     sender.update!(last_activity_at: DateTime.now) if sender.is_a?(Contact)
   end
@@ -484,6 +549,18 @@ class Message < ApplicationRecord
     return if previous_changes.blank?
 
     send_update_event
+    send_edited_event if edited_in_place? && !defer_edit_announcement
+  end
+
+  # The body changed and the row is marked as edited. Undoing a failed edit writes the body back with
+  # the marker off, and a redelivered edit writes the same body (no change), so neither announces.
+  def edited_in_place?
+    previous_changes.key?('content') && is_edited
+  end
+
+  def send_edited_event
+    Rails.configuration.dispatcher.dispatch(MESSAGE_EDITED, Time.zone.now, message: self, performed_by: Current.executed_by,
+                                                                           previous_changes: previous_changes)
   end
 
   def send_reply
@@ -501,6 +578,7 @@ class Message < ApplicationRecord
     return unless incoming?
     return if reaction?
 
+    conversation.check_assignee_team_on_reopen
     conversation.open! if conversation.snoozed? || conversation.pending?
 
     reopen_resolved_conversation if conversation.resolved?
@@ -521,15 +599,30 @@ class Message < ApplicationRecord
 
   def reopen_resolved_conversation
     # mark resolved bot conversation as pending to be reopened by bot processor service
-    if conversation.inbox.active_bot?
-      conversation.pending!
-    elsif conversation.inbox.api?
-      Current.executed_by = sender if reopened_by_contact?
-      conversation.open!
-    else
-      conversation.open!
-    end
+    return conversation.pending! if conversation.inbox.active_bot?
+
+    Current.executed_by = sender if conversation.inbox.api? && reopened_by_contact?
+    conversation.hand_reopen_to_ai unless private?
+    conversation.open!
+    @reopened_conversation = true
   end
+
+  public
+
+  # This message reopened a resolved conversation (read by the flow trigger "contato inicia atendimento").
+  def reopened_conversation?
+    @reopened_conversation.present?
+  end
+
+  def sent_by_flow?
+    content_attributes['flow_execution_id'].present?
+  end
+
+  def human_reply?
+    human_response?
+  end
+
+  private
 
   def reopened_by_contact?
     incoming? && !private? && Current.user.class != sender.class && sender.instance_of?(Contact)

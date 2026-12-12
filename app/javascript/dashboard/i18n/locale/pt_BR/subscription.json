@@ -1,0 +1,111 @@
+{
+  "SUBSCRIPTION_SETTINGS": {
+    "HEADER": {
+      "TITLE": "Minha assinatura",
+      "DESCRIPTION": "Seu plano, o consumo de tokens da IA, as pendências e a contratação de adicionais."
+    },
+    "LOADING": "Carregando sua assinatura…",
+    "ERRORS": {
+      "FETCH": "Não foi possível carregar sua assinatura.",
+      "ORDER": "Não foi possível contratar agora."
+    },
+    "CYCLES": {
+      "monthly": "Mensal",
+      "semiannual": "Semestral",
+      "annual": "Anual"
+    },
+    "PER_CYCLE": {
+      "monthly": "{amount}/mês",
+      "semiannual": "{amount}/semestre",
+      "annual": "{amount}/ano"
+    },
+    "SUMMARY": {
+      "TITLE": "Minha assinatura",
+      "PLAN": "Plano",
+      "RENEWS": "{cycle} · renova em {date}",
+      "ITEM": "{name} · {quantity}",
+      "TOTAL": "Total da licença",
+      "EMPTY": "Sua assinatura ainda não está cadastrada aqui. Fale com o comercial da Auris."
+    },
+    "PENDING": {
+      "TITLE": "Pendências",
+      "NONE": "Pendências: nenhuma.",
+      "INVOICE": "Fatura {number} de {amount}, vence em {date}",
+      "RENEWAL": "Renovação de {date}: {amount}",
+      "ORDER": "Adicional aguardando pagamento: {items}",
+      "PAY": "Pagar"
+    },
+    "TOKENS": {
+      "TITLE": "Tokens da IA",
+      "MONTH": "Mês",
+      "MESSAGES": "Mensagens",
+      "AMOUNT": "Valor",
+      "STATUS": "Situação",
+      "EMPTY": "Nenhuma fatura de tokens ainda.",
+      "STATUSES": {
+        "paid": "paga",
+        "open": "em aberto",
+        "draft": "rascunho",
+        "void": "cancelada",
+        "uncollectible": "não cobrável"
+      },
+      "INVOICE": "Fatura de {month}",
+      "DUE_ON": "Vencimento",
+      "OVERDUE": "em atraso",
+      "AI_OFF_ON": "Desligamento da IA",
+      "PAYMENT_METHOD": "Forma de pagamento",
+      "METHODS": {
+        "card": "Cartão {card}",
+        "card_unknown": "Cartão cadastrado",
+        "boleto": "Boleto",
+        "none": "Não cadastrada"
+      },
+      "CATEGORY": "Categoria",
+      "QUANTITY": "Qtd.",
+      "CATEGORIES": {
+        "text": "Mensagens de texto",
+        "media": "Mídia e transcrição",
+        "audio": "Áudios"
+      },
+      "PAY": "Pagar agora",
+      "PAY_BOLETO": "Abrir boleto",
+      "VIEW": "Ver fatura",
+      "REGISTER_CARD": "Cadastrar cartão",
+      "CHANGE_CARD": "Trocar cartão",
+      "CARD_SAVED": "Cartão cadastrado. Pode levar alguns segundos para aparecer aqui.",
+      "MISSING": "Cadastre um cartão até {date} para a IA continuar ligada.",
+      "HISTORY": "Faturas anteriores"
+    },
+    "UPGRADE": {
+      "TITLE": "Contratar adicionais",
+      "RECURRING_TITLE": "Entram na mensalidade (até o fim do ciclo)",
+      "ONE_OFF_TITLE": "Pagos uma vez",
+      "HIRE": "Contratar",
+      "EMPTY": "Nenhum adicional disponível para contratação no momento.",
+      "DECREASE": "Diminuir",
+      "INCREASE": "Aumentar",
+      "SUMMARY": "{items}, de {from} a {to} ({months})",
+      "MONTHS": "{count} mês | {count} meses",
+      "PIX": "PIX à vista: {amount}",
+      "PIX_DISCOUNT": "(desconto já aplicado)",
+      "CARD": "Cartão em até {count}x de {amount} sem juros",
+      "INSTALLMENT_OPTION": "{count}x de {amount}",
+      "RENEWAL_NOTE": "Na renovação de {date} o adicional já entra junto, com tudo vencendo na mesma data.",
+      "STRIPE_NOTE": "O adicional entra na sua assinatura do cartão e passa a ser cobrado junto: + {amount}/mês nas próximas cobranças.",
+      "PAY": "Pagar e liberar agora",
+      "CONFIRM": "Confirmar contratação"
+    },
+    "PAYMENT": {
+      "PIX_TITLE": "Pague com PIX",
+      "PIX_HELP": "Escaneie o QR Code ou copie o código. A liberação é automática assim que o pagamento for confirmado.",
+      "COPY": "Copiar código PIX",
+      "COPIED": "Código PIX copiado",
+      "CARD_TITLE": "Pague no cartão",
+      "CARD_HELP": "A página de pagamento abriu em uma nova aba. A liberação é automática assim que o pagamento for confirmado.",
+      "OPEN_CARD": "Abrir página de pagamento",
+      "WAITING": "Aguardando o pagamento…",
+      "PAID": "Contratação confirmada! Os itens já estão liberados.",
+      "BACK": "Voltar"
+    }
+  }
+}

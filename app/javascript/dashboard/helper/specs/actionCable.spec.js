@@ -1,4 +1,6 @@
 import { describe, it, beforeEach, expect, vi } from 'vitest';
+import { emitter } from 'shared/helpers/mitt';
+import { BUS_EVENTS } from 'shared/constants/busEvents';
 import ActionCableConnector from '../actionCable';
 
 vi.mock('shared/helpers/mitt', () => ({
@@ -115,6 +117,57 @@ describe('ActionCableConnector - Copilot Tests', () => {
       expect(mockDispatch).toHaveBeenCalledWith(
         'copilotMessages/upsert',
         copilotData
+      );
+    });
+  });
+
+  describe('flow_execution.updated event handler', () => {
+    it('patches the conversation by display_id and tells the open panel', () => {
+      const flowExecution = {
+        id: 9,
+        flow_name: 'Triagem',
+        waiting_for: 'reply',
+      };
+      actionCable.onReceived({
+        event: 'flow_execution.updated',
+        data: {
+          id: 1001,
+          display_id: 42,
+          account_id: 1,
+          flow_execution: flowExecution,
+        },
+      });
+      expect(mockDispatch).toHaveBeenCalledWith(
+        'updateConversationFlowExecution',
+        { conversationId: 42, flowExecution }
+      );
+      expect(emitter.emit).toHaveBeenCalledWith(
+        BUS_EVENTS.FLOW_EXECUTION_UPDATED,
+        { conversationId: 42 }
+      );
+    });
+  });
+
+  describe('conversation.hidden', () => {
+    it('drops the conversation from the list', () => {
+      actionCable.onReceived({
+        event: 'conversation.hidden',
+        data: { id: 7, account_id: 1 },
+      });
+
+      expect(mockDispatch).toHaveBeenCalledWith('removeConversation', 7);
+    });
+  });
+
+  describe('feature_access.changed', () => {
+    it('asks the dashboard to read the member features again', () => {
+      actionCable.onReceived({
+        event: 'feature_access.changed',
+        data: { account_id: 1 },
+      });
+
+      expect(emitter.emit).toHaveBeenCalledWith(
+        BUS_EVENTS.FEATURE_ACCESS_CHANGED
       );
     });
   });

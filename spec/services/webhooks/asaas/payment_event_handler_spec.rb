@@ -125,4 +125,51 @@ RSpec.describe Webhooks::Asaas::PaymentEventHandler do
       expect(SalesAsaasInstallmentPayment.count).to eq(0)
     end
   end
+
+  describe 'upgrades bought on Minha assinatura' do
+    let(:account) { create(:account) }
+    let!(:order) { create(:upgrade_order, account: account, payment_method: 'card', installments: 2, asaas_installment_id: 'inst_up_1') }
+
+    before { create(:account_subscription, account: account) }
+
+    it 'registers the upgrade on the first money in, and only once' do
+      described_class.new(event: 'PAYMENT_RECEIVED', payment: payment('installment' => 'inst_up_1')).perform
+      described_class.new(event: 'PAYMENT_CONFIRMED', payment: payment('installment' => 'inst_up_1')).perform
+
+      expect(order.reload.status).to eq('paid')
+      expect(account.account_subscription.items.sum(:quantity)).to eq(1)
+    end
+
+    it 'matches a 1x card charge by its own id' do
+      order.update!(installments: 1, asaas_installment_id: 'pay_single')
+
+      described_class.new(event: 'PAYMENT_RECEIVED', payment: payment('id' => 'pay_single', 'installment' => nil)).perform
+
+      expect(order.reload.status).to eq('paid')
+    end
+  end
+
+  describe 'the boleto of a token invoice' do
+    let(:account) { create(:account, token_payment_method: :boleto) }
+    let!(:token_invoice) do
+      account.token_invoices.create!(stripe_invoice_id: 'in_tokens', period: '2026-11', due_on: Date.new(2026, 12, 5),
+                                     asaas_payment_id: 'pay_tokens', overdue_notice_at: 5.days.ago, ai_off_at: 1.day.ago)
+    end
+
+    before { Billing::DelinquencyLadder.new(account).hold!(:token_overdue) }
+
+    it 'marks the Stripe invoice paid and gives the AI back' do
+      described_class.new(event: 'PAYMENT_RECEIVED', payment: payment('id' => 'pay_tokens', 'installment' => nil)).perform
+
+      expect(stripe_client).to have_received(:pay_invoice_out_of_band).with('in_tokens', paid_via: 'asaas')
+      expect(token_invoice.reload).to be_status_paid
+      expect(account.reload).to be_active
+    end
+
+    it 'ignores an overdue boleto' do
+      described_class.new(event: 'PAYMENT_OVERDUE', payment: payment('id' => 'pay_tokens', 'installment' => nil)).perform
+
+      expect(token_invoice.reload).to be_status_open
+    end
+  end
 end

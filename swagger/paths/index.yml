@@ -627,6 +627,30 @@
   delete:
     $ref: ./application/custom_filters/delete.yml
 
+# Patients
+/api/v1/accounts/{account_id}/patients:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+  get:
+    $ref: ./application/patients/index.yml
+  post:
+    $ref: ./application/patients/create.yml
+/api/v1/accounts/{account_id}/patients/{id}:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: ID of the patient
+  get:
+    $ref: ./application/patients/show.yml
+  patch:
+    $ref: ./application/patients/update.yml
+  delete:
+    $ref: ./application/patients/delete.yml
+
 # Funnel
 /api/v1/accounts/{account_id}/loss_reasons:
   parameters:
@@ -1159,3 +1183,236 @@
           application/json:
             schema:
               $ref: '#/components/schemas/conversation_messages'
+
+# Access Profiles
+/api/v1/accounts/{account_id}/access_profiles:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+  get:
+    $ref: ./application/access_profiles/index.yml
+  post:
+    $ref: ./application/access_profiles/create.yml
+/api/v1/accounts/{account_id}/access_profiles/catalog:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+  get:
+    $ref: ./application/access_profiles/catalog.yml
+/api/v1/accounts/{account_id}/access_profiles/{id}:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: ID do perfil
+  get:
+    $ref: ./application/access_profiles/show.yml
+  patch:
+    $ref: ./application/access_profiles/update.yml
+  delete:
+    $ref: ./application/access_profiles/delete.yml
+
+# Flows
+/api/v1/accounts/{account_id}/flows:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+  get:
+    $ref: ./application/flows/index.yml
+  post:
+    $ref: ./application/flows/create.yml
+/api/v1/accounts/{account_id}/flows/templates:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+  get:
+    $ref: ./application/flows/templates.yml
+/api/v1/accounts/{account_id}/flows/import:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+  post:
+    $ref: ./application/flows/import.yml
+/api/v1/accounts/{account_id}/flows/{id}:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: ID do fluxo
+  get:
+    $ref: ./application/flows/show.yml
+  patch:
+    $ref: ./application/flows/update.yml
+  delete:
+    $ref: ./application/flows/delete.yml
+/api/v1/accounts/{account_id}/flows/{id}/export:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: ID do fluxo
+  get:
+    $ref: ./application/flows/export.yml
+/api/v1/accounts/{account_id}/flows/{id}/duplicate:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: ID do fluxo
+  post:
+    $ref: ./application/flows/duplicate.yml
+/api/v1/accounts/{account_id}/flows/{id}/validate:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: ID do fluxo
+  post:
+    $ref: ./application/flows/validate.yml
+/api/v1/accounts/{account_id}/flows/{id}/publish:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: ID do fluxo
+  post:
+    $ref: ./application/flows/publish.yml
+/api/v1/accounts/{account_id}/flows/{id}/run_now:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: ID do fluxo
+  post:
+    $ref: ./application/flows/run_now.yml
+/api/v1/accounts/{account_id}/flows/{id}/archive:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: ID do fluxo
+  post:
+    $ref: ./application/flows/archive.yml
+/api/v1/accounts/{account_id}/flows/{id}/unarchive:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: ID do fluxo
+  post:
+    $ref: ./application/flows/unarchive.yml
+/api/v1/accounts/{account_id}/flows/{id}/stop_executions:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: ID do fluxo
+  post:
+    $ref: ./application/flows/stop_executions.yml
+/api/v1/accounts/{account_id}/flows/{flow_id}/executions:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+    - name: flow_id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: ID do fluxo
+  get:
+    $ref: ./application/flow_executions/index.yml
+/api/v1/accounts/{account_id}/flows/{flow_id}/executions/{id}:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+    - name: flow_id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: ID do fluxo
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: ID da execução
+  get:
+    $ref: ./application/flow_executions/show.yml
+/api/v1/accounts/{account_id}/flow_executions/{id}/stop:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: ID da execução
+  post:
+    $ref: ./application/flow_executions/stop.yml
+/api/v1/accounts/{account_id}/flow_folders:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+  get:
+    $ref: ./application/flow_folders/index.yml
+  post:
+    $ref: ./application/flow_folders/create.yml
+/api/v1/accounts/{account_id}/flow_folders/{id}:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: ID da pasta
+  patch:
+    $ref: ./application/flow_folders/update.yml
+  delete:
+    $ref: ./application/flow_folders/delete.yml
+/api/v1/accounts/{account_id}/conversations/{conversation_id}/flow_executions:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+    - name: conversation_id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: 'display_id da conversa'
+  get:
+    $ref: ./application/conversation_flow_executions/index.yml
+  post:
+    $ref: ./application/conversation_flow_executions/create.yml
+/webhooks/flows/{token}:
+  parameters:
+    - name: token
+      in: path
+      required: true
+      schema:
+        type: string
+      description: Token do webhook de entrada do fluxo
+  post:
+    $ref: ./application/flows/webhook.yml

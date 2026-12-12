@@ -4,6 +4,7 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
   include HmacConcern
 
   before_action :conversation, except: [:index, :meta, :search, :create, :filter, :presence_subscribe_bulk]
+  before_action -> { authorize Conversation, :create? }, only: [:create]
   before_action :inbox, :contact, :contact_inbox, only: [:create]
 
   ATTACHMENT_RESULTS_PER_PAGE = 100
@@ -85,6 +86,8 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
   end
 
   def transcript
+    return render(json: { error: I18n.t('errors.contacts.pii_protected') }, status: :forbidden) if contact_pii_restricted?
+
     render json: { error: 'email param missing' }, status: :unprocessable_entity and return if params[:email].blank?
     return render_payment_required('Email transcript is not available on your plan') unless @conversation.account.email_transcript_enabled?
     return head :too_many_requests unless @conversation.account.within_email_rate_limit?
@@ -99,6 +102,8 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
   # state; the service caps how many run at once to avoid OOM (see
   # Conversations::TranscriptPdfService).
   def transcript_pdf
+    return render(json: { error: I18n.t('errors.contacts.pii_protected') }, status: :forbidden) if contact_pii_restricted?
+
     service = Conversations::TranscriptPdfService.new(conversation: @conversation)
     send_data service.perform,
               filename: service.filename,
@@ -121,9 +126,36 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
 
   def toggle_status
     # FIXME: move this logic into a service object
-    if pending_to_open_by_bot?
-      @conversation.bot_handoff!
-    elsif params[:status].present?
+    return toggle_status_if_expected if params.key?(:expected_status)
+    return @conversation.bot_handoff! if pending_to_open_by_bot?
+
+    apply_toggle_status
+  end
+
+  # A caller that decided from a status it read earlier sends that status as `expected_status`, and the change applies
+  # only while the conversation still holds it; otherwise nothing changes and the answer is 409 with the current status.
+  # The row lock orders the check and the write against any other write to the conversation, and the handoff event
+  # is dispatched only after the lock's transaction commits.
+  def toggle_status_if_expected
+    unless Conversation.statuses.key?(params[:expected_status])
+      return render json: { error: 'expected_status is not a conversation status' }, status: :unprocessable_entity
+    end
+
+    handoff = false
+    current = @conversation.with_lock do
+      next @conversation.status if @conversation.status != params[:expected_status]
+
+      handoff = pending_to_open_by_bot?
+      handoff ? @conversation.bot_handoff!(dispatch_event: false) : apply_toggle_status
+      nil
+    end
+    return render json: { error: 'conversation status changed', current_status: current }, status: :conflict if current
+
+    @conversation.dispatch_bot_handoff_event if handoff
+  end
+
+  def apply_toggle_status
+    if params[:status].present?
       set_conversation_status
       @status = @conversation.save!
     else
@@ -295,7 +327,8 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
     # fallback for the old case where we do look up only using source id
     # In future we need to change this and make sure we do look up on combination of inbox_id and source_id
     # and deprecate the support of passing only source_id as the param
-    @contact_inbox ||= ::ContactInbox.find_by!(source_id: params[:source_id])
+    lookup_scope = @inbox ? @inbox.contact_inboxes : ContactInbox.joins(:inbox).where(inboxes: { account_id: Current.account.id })
+    @contact_inbox ||= lookup_scope.find_by!(source_id: params[:source_id])
     authorize @contact_inbox.inbox, :show?
   rescue ActiveRecord::RecordNotUnique
     render json: { error: 'source_id should be unique' }, status: :unprocessable_entity

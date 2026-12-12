@@ -17,7 +17,9 @@ const error = ref(null);
 const emptyForm = () => ({
   id: null,
   name: '',
+  kind: 'percent',
   percent: '',
+  amount: '',
   scope: 'order',
   stripe_product_ids: [],
   expires_with_reservation: false,
@@ -62,11 +64,21 @@ const fetchData = async () => {
 onMounted(fetchData);
 
 // A product the discount points at may have been archived in Stripe since;
-// it still shows by id so the scope never silently looks empty.
-const productName = id =>
-  products.value.find(product => product.id === id)?.name || id;
+// it still shows by id so the scope never silently looks empty. A recurring
+// one (the plan) says so, since the cut then repeats on every charge.
+const productName = id => {
+  const product = products.value.find(item => item.id === id);
+  if (!product) return id;
+  return product.recurring ? `${product.name} (recorrente)` : product.name;
+};
 
-const formatPercent = percent => `${Number(percent)}%`;
+const formatDiscount = discount =>
+  discount.kind === 'fixed'
+    ? new Intl.NumberFormat('pt-BR', {
+        style: 'currency',
+        currency: 'BRL',
+      }).format(discount.amount_cents / 100)
+    : `${Number(discount.percent)}%`;
 
 const newDiscount = () => {
   form.value = emptyForm();
@@ -75,6 +87,8 @@ const newDiscount = () => {
 const editDiscount = discount => {
   form.value = {
     ...discount,
+    kind: discount.kind || 'percent',
+    amount: discount.amount_cents ? discount.amount_cents / 100 : '',
     scope: discount.stripe_product_ids.length ? 'products' : 'order',
     stripe_product_ids: [...discount.stripe_product_ids],
   };
@@ -105,7 +119,9 @@ const canSave = computed(
   () =>
     form.value &&
     form.value.name.trim() &&
-    Number(form.value.percent) > 0 &&
+    Number(
+      form.value.kind === 'fixed' ? form.value.amount : form.value.percent
+    ) > 0 &&
     (form.value.scope === 'order' || form.value.stripe_product_ids.length) &&
     !saving.value
 );
@@ -116,7 +132,10 @@ const save = async () => {
   const { id, scope, ...fields } = form.value;
   const discount = {
     name: fields.name,
-    percent: fields.percent,
+    kind: fields.kind,
+    percent: fields.kind === 'percent' ? fields.percent : null,
+    amount_cents:
+      fields.kind === 'fixed' ? Math.round(Number(fields.amount) * 100) : null,
     stripe_product_ids: scope === 'products' ? fields.stripe_product_ids : [],
     expires_with_reservation: fields.expires_with_reservation,
     active: fields.active,
@@ -178,6 +197,30 @@ const save = async () => {
             />
           </label>
           <label class="flex-1 text-sm text-n-slate-11">
+            Tipo
+            <select
+              v-model="form.kind"
+              class="mt-1 w-full border border-slate-200 rounded px-3 py-2 text-sm"
+            >
+              <option value="percent">Percentual (%)</option>
+              <option value="fixed">Valor fixo (R$)</option>
+            </select>
+          </label>
+          <label
+            v-if="form.kind === 'fixed'"
+            class="flex-1 text-sm text-n-slate-11"
+          >
+            Valor (R$)
+            <input
+              v-model="form.amount"
+              type="number"
+              min="0.01"
+              step="0.01"
+              placeholder="500,00"
+              class="mt-1 w-full border border-slate-200 rounded px-3 py-2 text-sm"
+            />
+          </label>
+          <label v-else class="flex-1 text-sm text-n-slate-11">
             Percentual
             <input
               v-model="form.percent"
@@ -199,7 +242,7 @@ const save = async () => {
             </label>
             <label class="flex items-center gap-2">
               <input v-model="form.scope" type="radio" value="products" />
-              Produtos específicos (avulsos)
+              Produtos específicos
             </label>
           </div>
 
@@ -236,14 +279,14 @@ const save = async () => {
                   class="w-full text-left px-3 py-1.5 text-sm !text-slate-700 !bg-transparent hover:!bg-slate-100"
                   @click="addProduct(product)"
                 >
-                  {{ product.name }}
+                  {{ productName(product.id) }}
                 </button>
               </li>
               <li
                 v-if="!availableProducts.length"
                 class="px-3 py-1.5 text-sm text-slate-500"
               >
-                Nenhum produto avulso para "{{ productSearch }}".
+                Nenhum produto para "{{ productSearch }}".
               </li>
             </ul>
           </div>
@@ -290,7 +333,7 @@ const save = async () => {
           <thead>
             <tr class="text-left text-xs text-n-slate-11">
               <th class="py-2">Nome</th>
-              <th class="py-2">%</th>
+              <th class="py-2">Desconto</th>
               <th class="py-2">Aplica em</th>
               <th class="py-2">Vence com a reserva</th>
               <th class="py-2">Ativo</th>
@@ -305,7 +348,7 @@ const save = async () => {
               :class="{ 'opacity-50': !discount.active }"
             >
               <td class="py-2 text-n-slate-12">{{ discount.name }}</td>
-              <td class="py-2">{{ formatPercent(discount.percent) }}</td>
+              <td class="py-2">{{ formatDiscount(discount) }}</td>
               <td class="py-2">
                 <span v-if="!discount.stripe_product_ids.length">
                   Pedido todo

@@ -249,39 +249,35 @@ const actions = {
     { commit },
     { conversationId, status, snoozedUntil = null, customAttributes = null }
   ) => {
-    try {
-      // Update custom attributes first if provided
-      if (customAttributes) {
-        await ConversationApi.updateCustomAttributes({
-          conversationId,
-          customAttributes,
-        });
-        commit(types.UPDATE_CONVERSATION_CUSTOM_ATTRIBUTES, {
-          conversationId,
-          customAttributes,
-        });
-      }
-
-      const {
-        data: {
-          payload: {
-            current_status: updatedStatus,
-            snoozed_until: updatedSnoozedUntil,
-          } = {},
-        } = {},
-      } = await ConversationApi.toggleStatus({
+    // Update custom attributes first if provided
+    if (customAttributes) {
+      await ConversationApi.updateCustomAttributes({
         conversationId,
-        status,
-        snoozedUntil,
+        customAttributes,
       });
-      commit(types.CHANGE_CONVERSATION_STATUS, {
+      commit(types.UPDATE_CONVERSATION_CUSTOM_ATTRIBUTES, {
         conversationId,
-        status: updatedStatus,
-        snoozedUntil: updatedSnoozedUntil,
+        customAttributes,
       });
-    } catch (error) {
-      // Handle error
     }
+
+    const {
+      data: {
+        payload: {
+          current_status: updatedStatus,
+          snoozed_until: updatedSnoozedUntil,
+        } = {},
+      } = {},
+    } = await ConversationApi.toggleStatus({
+      conversationId,
+      status,
+      snoozedUntil,
+    });
+    commit(types.CHANGE_CONVERSATION_STATUS, {
+      conversationId,
+      status: updatedStatus,
+      snoozedUntil: updatedSnoozedUntil,
+    });
   },
 
   createPendingMessageAndSend: async ({ dispatch }, data) => {
@@ -391,6 +387,10 @@ const actions = {
     }
   },
 
+  removeConversation({ commit }, conversationId) {
+    commit(types.DELETE_CONVERSATION, conversationId);
+  },
+
   addConversation({ commit, state, dispatch, rootState }, conversation) {
     const { currentInbox, appliedFilters } = state;
     const {
@@ -437,6 +437,16 @@ const actions = {
     });
 
     if (sender) dispatch('contacts/setContact', sender);
+  },
+
+  updateConversationFlowExecution(
+    { commit },
+    { conversationId, flowExecution }
+  ) {
+    commit(types.UPDATE_CONVERSATION_FLOW_EXECUTION, {
+      conversationId,
+      flowExecution,
+    });
   },
 
   updateConversationLastActivity(

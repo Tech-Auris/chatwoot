@@ -5,9 +5,19 @@
 # conversation appointments endpoint to fix data without moving the stage.
 #
 # The appointment is found by `source_id` + `external_id`, so resending the
-# same call updates it. Without `external_id` it falls back to the lead's only
+# same call updates it; the dashboard edits one by its AurisChat `id`. Without `external_id` it falls back to the lead's only
 # open appointment, and refuses when there is more than one. Keys left out
 # keep their value; keys sent as null clear it.
+#
+# `previous_external_id` is for an ERP that books the new date under a new id
+# (the old booking becomes "Remarcado" in the ERP): the appointment
+# found by it takes the new `external_id`, so the lead keeps one appointment.
+#
+# Values (in reais, like `amount_paid`): `appointment.expected_amount` is the
+# "Valor esperado" (the average ticket when a booking comes without one, if
+# the account calculates revenue); `attendance.realized_amount` is the
+# "Valor realizado" typed by the team. Without it, the realized value is the
+# sum of the procedures' prices, recalculated whenever they change.
 class Funnel::AppointmentUpsertService
   # Stage name → status the appointment takes when the lead moves there.
   STAGE_STATUSES = {
@@ -25,6 +35,7 @@ class Funnel::AppointmentUpsertService
     attendance ? apply_attendance : apply_booking
     appointment.save!
     replace_procedures if attendance && attributes.key?(:procedures)
+    sum_procedures if attendance
     appointment
   end
 
@@ -42,12 +53,37 @@ class Funnel::AppointmentUpsertService
     assign_reference(:professional)
     assign_reference(:procedure)
     appointment.status = booking_status(previous_date)
+    assign_expected_amount
   end
 
   def apply_attendance
     assign_time(:attended_at)
     appointment.attended_at ||= Time.current unless attributes.key?(:attended_at)
     appointment.status = 'attended'
+    assign_realized_amount
+  end
+
+  def assign_expected_amount
+    appointment.expected_amount_cents = to_cents(attributes[:expected_amount]) if attributes.key?(:expected_amount)
+    return unless appointment.expected_amount_cents.nil? && account.revenue_tracking?
+
+    appointment.expected_amount_cents = account.average_ticket_cents
+  end
+
+  # A value typed by the team wins over the procedures; sending null hands
+  # the value back to them.
+  def assign_realized_amount
+    return unless attributes.key?(:realized_amount)
+
+    appointment.realized_amount_cents = to_cents(attributes[:realized_amount])
+    appointment.realized_amount_manual = !appointment.realized_amount_cents.nil?
+  end
+
+  def sum_procedures
+    return if appointment.realized_amount_manual?
+
+    total = appointment.procedures.filter_map(&:amount_paid_cents).presence&.sum
+    appointment.update!(realized_amount_cents: total) if appointment.realized_amount_cents != total
   end
 
   # An explicit status wins, then the stage the lead moves to; a new date on an
@@ -95,11 +131,24 @@ class Funnel::AppointmentUpsertService
   end
 
   def appointment
-    @appointment ||= external_id.present? ? find_by_external_id : only_open_appointment
+    @appointment ||= if attributes[:id].present?
+                       conversation.appointments.find(attributes[:id])
+                     elsif external_id.present?
+                       find_by_external_id
+                     else
+                       only_open_appointment
+                     end
   end
 
   def find_by_external_id
-    account.appointments.find_or_initialize_by(erp_source_id: erp_source&.id, external_id: external_id)
+    scope = account.appointments.where(erp_source_id: erp_source&.id)
+    scope.find_by(external_id: external_id) || previous_appointment(scope) || scope.new(external_id: external_id)
+  end
+
+  def previous_appointment(scope)
+    return if attributes[:previous_external_id].blank?
+
+    scope.find_by(external_id: attributes[:previous_external_id].to_s)&.tap { |found| found.external_id = external_id }
   end
 
   def only_open_appointment

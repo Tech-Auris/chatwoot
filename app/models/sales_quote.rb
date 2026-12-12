@@ -36,7 +36,6 @@
 #  meeting_discount          :boolean          default(FALSE), not null
 #  meeting_discount_amount   :integer          default(0), not null
 #  payment_method            :integer
-#  payment_overdue_since     :datetime
 #  prospect_document         :string
 #  prospect_email            :string
 #  prospect_name             :string

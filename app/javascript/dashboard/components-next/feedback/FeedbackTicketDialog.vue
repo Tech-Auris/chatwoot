@@ -107,13 +107,17 @@ const handleSubmit = async () => {
   if (!canSubmit.value || !messageId.value) return;
 
   try {
-    await store.dispatch('tickets/create', {
+    const ticket = await store.dispatch('tickets/create', {
       messageId: messageId.value,
       relatarProblema: relatarProblema.value.trim(),
       comportamentoEsperado: comportamentoEsperado.value.trim(),
       attachments: attachments.value,
     });
-    useAlert(t('CONVERSATION.FEEDBACK_TICKET.SUCCESS'));
+    useAlert(
+      ticket?.approval_status === 'pending'
+        ? t('CONVERSATION.FEEDBACK_TICKET.SUCCESS_PENDING_APPROVAL')
+        : t('CONVERSATION.FEEDBACK_TICKET.SUCCESS')
+    );
     dialogRef.value?.close();
   } catch (error) {
     useAlert(

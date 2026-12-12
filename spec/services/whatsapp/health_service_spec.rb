@@ -59,7 +59,7 @@ RSpec.describe Whatsapp::HealthService do
     # into the same response payload.
     it 'merges the WABA account_review_status + business_verification_status into the payload' do
       stub_request(:get, %r{graph.facebook.com/.+/#{waba_id}})
-        .with(query: hash_including(fields: 'account_review_status,business_verification_status'))
+        .with(query: hash_including(fields: 'account_review_status,business_verification_status,owner_business_info'))
         .to_return(
           status: 200,
           body: { account_review_status: 'FLAGGED', business_verification_status: 'verified' }.to_json,
@@ -73,9 +73,22 @@ RSpec.describe Whatsapp::HealthService do
       expect(result[:business_verification_status]).to eq('verified')
     end
 
+    it 'returns the business portfolio that owns the WABA as business_id' do
+      stub_request(:get, %r{graph.facebook.com/.+/#{waba_id}})
+        .with(query: hash_including(fields: 'account_review_status,business_verification_status,owner_business_info'))
+        .to_return(status: 200, body: { owner_business_info: { id: '987654321', name: 'Clínica' } }.to_json,
+                   headers: { 'Content-Type' => 'application/json' })
+
+      result = service.fetch_health_status
+
+      expect(result[:business_id]).to eq('987654321')
+      expect(result[:waba_id]).to eq(waba_id)
+      expect(channel.reload.provider_connection.dig('health', 'business_id')).to eq('987654321')
+    end
+
     it 'returns the number status, which is where Meta says it is banned' do
       stub_request(:get, %r{graph.facebook.com/.+/#{waba_id}})
-        .with(query: hash_including(fields: 'account_review_status,business_verification_status'))
+        .with(query: hash_including(fields: 'account_review_status,business_verification_status,owner_business_info'))
         .to_return(status: 200, body: {}.to_json, headers: { 'Content-Type' => 'application/json' })
 
       result = service.fetch_health_status
@@ -86,7 +99,7 @@ RSpec.describe Whatsapp::HealthService do
     # The "Via:" picker and the inbox grid read this instead of calling Meta.
     it 'keeps the quality and account status on the channel for the inbox badges' do
       stub_request(:get, %r{graph.facebook.com/.+/#{waba_id}})
-        .with(query: hash_including(fields: 'account_review_status,business_verification_status'))
+        .with(query: hash_including(fields: 'account_review_status,business_verification_status,owner_business_info'))
         .to_return(status: 200, body: { account_review_status: 'APPROVED' }.to_json, headers: { 'Content-Type' => 'application/json' })
 
       service.fetch_health_status
@@ -101,7 +114,7 @@ RSpec.describe Whatsapp::HealthService do
     # rejected account review alone does not stop it.
     it 'returns whether Meta lets the number send, with the reason and the fix Meta gives' do
       stub_request(:get, %r{graph.facebook.com/.+/#{waba_id}})
-        .with(query: hash_including(fields: 'account_review_status,business_verification_status'))
+        .with(query: hash_including(fields: 'account_review_status,business_verification_status,owner_business_info'))
         .to_return(status: 200, body: { account_review_status: 'REJECTED' }.to_json, headers: { 'Content-Type' => 'application/json' })
 
       result = service.fetch_health_status
@@ -115,7 +128,7 @@ RSpec.describe Whatsapp::HealthService do
 
     it 'still returns the phone health data when the WABA call fails' do
       stub_request(:get, %r{graph.facebook.com/.+/#{waba_id}})
-        .with(query: hash_including(fields: 'account_review_status,business_verification_status'))
+        .with(query: hash_including(fields: 'account_review_status,business_verification_status,owner_business_info'))
         .to_return(status: 400, body: { error: { message: 'missing scope' } }.to_json)
 
       result = service.fetch_health_status
@@ -133,7 +146,7 @@ RSpec.describe Whatsapp::HealthService do
       expect(result[:display_phone_number]).to eq('+55 51 9273-3008')
       expect(result).not_to have_key(:account_review_status)
       expect(WebMock).not_to have_requested(:get, %r{graph.facebook.com/.+/#{waba_id}})
-        .with(query: hash_including(fields: 'account_review_status,business_verification_status'))
+        .with(query: hash_including(fields: 'account_review_status,business_verification_status,owner_business_info'))
     end
 
     # Real support case: two coexistence numbers lost the WABA on Meta's side
@@ -170,6 +183,19 @@ RSpec.describe Whatsapp::HealthService do
         expect { service.fetch_health_status }.to raise_error(RuntimeError)
         expect(channel.reauthorization_required?).to be(false)
       end
+    end
+  end
+
+  # Webmock answers instantly, so the ceiling is asserted on the calls themselves.
+  describe 'the ceiling on the health reads' do
+    it 'passes the wait ceiling and turns off the retry on both Graph calls' do
+      allow(HTTParty).to receive(:get).and_return(
+        instance_double(HTTParty::Response, success?: true, parsed_response: { 'id' => phone_number_id })
+      )
+
+      service.fetch_health_status
+
+      expect(HTTParty).to have_received(:get).with(anything, hash_including(timeout: 10, max_retries: 0)).twice
     end
   end
 end

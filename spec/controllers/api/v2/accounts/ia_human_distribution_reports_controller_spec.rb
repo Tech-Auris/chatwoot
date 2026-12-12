@@ -257,6 +257,142 @@ RSpec.describe 'IA Human Distribution Reports API', type: :request do
                                           'failed_no_online' => 1, 'failed_with_online' => 0)
       end
 
+      context 'with the new filters, cards and sorting' do
+        let(:other_team) { create(:team, account: account, name: 'Comercial') }
+        let(:conv_other_team) { create(:conversation, account: account, inbox: inbox) }
+
+        before do
+          create(:ai_assignment_attempt,
+                 conversation: conv_other_team, account: account, team: other_team,
+                 agent_assigned: nil, triggered_by: ia_user, online_user_ids: [agent_user.id],
+                 created_at: reference_time + 3.minutes)
+          create(:message, conversation: conv_success, account: account, inbox: inbox, message_type: :outgoing,
+                           sender: agent_user, created_at: reference_time + 10.minutes)
+          create(:message, conversation: conv_offline, account: account, inbox: inbox, message_type: :outgoing,
+                           sender: agent_user, created_at: reference_time + 41.minutes)
+        end
+
+        def url
+          "/api/v2/accounts/#{account.id}/ia_human_distribution_reports"
+        end
+
+        def fetch(extra = {})
+          get url, params: { from: range_from, to: range_to }.merge(extra), headers: admin.create_new_auth_token
+          response.parsed_body
+        end
+
+        it 'filters by team, and the cards follow it' do
+          body = fetch(team_id: other_team.id)
+
+          expect(body['rows'].pluck('conversation_id')).to eq([conv_other_team.display_id])
+          expect(body['totals']).to include('total' => 1, 'failed_with_online' => 1)
+        end
+
+        it 'filters by assigned agent and by "no agent"' do
+          expect(fetch(agent_id: agent_user.id)['rows'].pluck('conversation_id'))
+            .to contain_exactly(conv_success.display_id, conv_offline.display_id)
+          expect(fetch(agent_id: 'none')['rows'].pluck('conversation_id'))
+            .to contain_exactly(conv_no_online.display_id, conv_other_team.display_id)
+        end
+
+        it 'filters the list by first reply without changing the cards' do
+          body = fetch(first_reply: 'unanswered')
+
+          expect(body['rows'].pluck('conversation_id')).to contain_exactly(conv_no_online.display_id, conv_other_team.display_id)
+          expect(body['meta']['total_count']).to eq(2)
+          expect(body['totals']).to include('total' => 4, 'without_human_reply' => 2)
+          expect(fetch(first_reply: 'replied')['rows'].length).to eq(2)
+        end
+
+        it 'filters the list by the clicked card while the cards keep the totals' do
+          body = fetch(status_tag: 'failed_with_online')
+
+          expect(body['rows'].pluck('conversation_id')).to eq([conv_other_team.display_id])
+          expect(body['meta']['total_count']).to eq(1)
+          expect(body['totals']).to include('total' => 4, 'assigned_via_team' => 1, 'failed_with_online' => 1, 'failed_no_online' => 1)
+        end
+
+        it 'counts apart the handovers nobody in the inbox could get' do
+          conv_not_eligible = create(:conversation, account: account, inbox: inbox)
+          create(:ai_assignment_attempt,
+                 conversation: conv_not_eligible, account: account, team: team, agent_assigned: nil,
+                 triggered_by: ia_user, online_user_ids: [agent_user.id], eligible_user_ids: [],
+                 created_at: reference_time + 4.minutes)
+
+          body = fetch(status_tag: 'failed_not_eligible')
+
+          expect(body['rows'].pluck('conversation_id')).to eq([conv_not_eligible.display_id])
+          expect(body['rows'].first['status_text']).to eq('não conseguiu atribuir - ninguém apto na caixa')
+          expect(body['totals']).to include('total' => 5, 'failed_with_online' => 1, 'failed_not_eligible' => 1)
+          expect(fetch(sort: 'status', direction: 'asc')['rows'].pluck('status_tag'))
+            .to eq(%w[assigned_via_team assigned_via_team_offline failed_with_online failed_not_eligible failed_no_online])
+        end
+
+        it 'sorts by first reply, unanswered first from the longest waiting, then the slowest answered' do
+          ids = fetch(sort: 'first_reply', direction: 'desc')['rows'].pluck('conversation_id')
+          expect(ids).to eq([conv_no_online, conv_other_team, conv_offline, conv_success].map(&:display_id))
+
+          ids = fetch(sort: 'first_reply', direction: 'asc')['rows'].pluck('conversation_id')
+          expect(ids).to eq([conv_success, conv_offline, conv_other_team, conv_no_online].map(&:display_id))
+        end
+
+        it 'sorts by team, agent, inbox and status across the whole period' do
+          expect(fetch(sort: 'team', direction: 'asc')['rows'].first['conversation_id']).to eq(conv_other_team.display_id)
+          expect(fetch(sort: 'agent', direction: 'asc')['rows'].first(2).pluck('agent_name')).to eq(%w[Agente Agente])
+          expect(fetch(sort: 'inbox', direction: 'asc')['rows'].length).to eq(4)
+          expect(fetch(sort: 'status', direction: 'asc')['rows'].pluck('status_tag'))
+            .to eq(%w[assigned_via_team assigned_via_team_offline failed_with_online failed_no_online])
+          expect(fetch(sort: 'conversation', direction: 'asc')['rows'].pluck('conversation_id'))
+            .to eq([conv_success, conv_offline, conv_no_online, conv_other_team].map(&:display_id).sort)
+        end
+
+        it 'falls back to the newest handover first on an unknown sort' do
+          ids = fetch(sort: 'drop table', direction: 'sideways')['rows'].pluck('conversation_id')
+          expect(ids).to eq([conv_other_team, conv_no_online, conv_offline, conv_success].map(&:display_id))
+        end
+
+        it 'exports the filtered, sorted list as CSV' do
+          get "#{url}.csv", params: { from: range_from, to: range_to, agent_id: agent_user.id, sort: 'first_reply', direction: 'desc' },
+                            headers: admin.create_new_auth_token
+
+          expect(response.media_type).to eq('text/csv')
+          csv = CSV.parse(response.body)
+          expect(csv.first).to eq(['Data/hora transferência', 'Lead criado', 'Conversa', 'Caixa', 'Time', 'Agente', 'Ativos no time',
+                                   '1ª resposta humana (min)', 'Respondido por', 'Status', 'Motivo'])
+          expect(csv.drop(1).map { |row| [row[2], row[7], row[8]] })
+            .to eq([[conv_offline.display_id.to_s, '40', 'Agente'], [conv_success.display_id.to_s, '10', 'Agente']])
+        end
+
+        it 'distributes per assigned agent and per hour in Brasília time, with a "no agent" line' do
+          get "#{url}/distribution", params: { from: range_from, to: range_to }, headers: admin.create_new_auth_token
+
+          body = response.parsed_body
+          expect(body['rows'].length).to eq(2)
+          expect(body['rows'].first).to include('agent_id' => agent_user.id, 'agent_name' => 'Agente', 'received' => 2,
+                                                'without_human_reply' => 0, 'avg_first_reply_seconds' => 25 * 60,
+                                                'hours' => { '11' => 2 })
+          expect(body['rows'].last).to include('agent_id' => nil, 'received' => 2, 'without_human_reply' => 2,
+                                               'avg_first_reply_seconds' => nil)
+          expect(body['total']).to include('received' => 4, 'without_human_reply' => 2)
+          expect(body['hours']).to eq([11])
+        end
+
+        it 'distributes following the filters and the clicked card' do
+          get "#{url}/distribution", params: { from: range_from, to: range_to, status_tag: 'failed_no_online' },
+                                     headers: admin.create_new_auth_token
+
+          expect(response.parsed_body['total']['received']).to eq(1)
+        end
+
+        it 'exports the distribution as CSV' do
+          get "#{url}/distribution.csv", params: { from: range_from, to: range_to }, headers: admin.create_new_auth_token
+
+          csv = CSV.parse(response.body)
+          expect(csv.first).to eq(['Atendente', 'Recebidos', 'Do total (%)', 'Sem resposta humana', 'Tempo médio 1ª resposta (min)', '11h'])
+          expect(csv.drop(1)).to eq([%w[Agente 2 50 0 25 2], ['Sem agente', '2', '50', '2', nil, '2'], ['Total', '4', '100', '2', '25', '4']])
+        end
+      end
+
       context 'with the first human reply after the handover' do
         before do
           # The IA writes as a regular user: its message must not count.

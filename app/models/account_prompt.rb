@@ -36,7 +36,12 @@
 #  fk_rails_...  (account_id => accounts.id)
 #
 class AccountPrompt < ApplicationRecord
+  include Auditable
+
   belongs_to :account
+
+  # The clinic's change history shows that the text changed, not the Auris prompt itself.
+  auditable filtered: %i[ai_prompt_system_message]
 
   scope :general, -> { where("inbox_ids = '{}'") }
   scope :specific, -> { where("inbox_ids <> '{}'") }

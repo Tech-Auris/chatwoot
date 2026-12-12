@@ -12,18 +12,23 @@ class V2::Reports::HomeBuilder
   end
 
   # The top of the page: it ignores the filters, so the page only asks for it
-  # when it opens and on the minute refresh.
+  # when it opens and on the periodic refresh.
   def build
-    {
-      timezone: home_scope.zone.tzinfo.name,
-      available_inboxes: inbox_rows(permitted_inboxes),
-      today: V2::Reports::Home::TodayBuilder.new(scope: home_scope).build
-    }
+    cached('home', home_scope) do
+      {
+        timezone: home_scope.zone.tzinfo.name,
+        available_inboxes: inbox_rows(permitted_inboxes),
+        today: V2::Reports::Home::TodayBuilder.new(scope: home_scope).build
+      }
+    end
   end
 
   # One section of the indicator cards, for the picked period and filters.
   def section(name)
-    V2::Reports::Home::MetricsBuilder.new(scope: metrics_scope, period: period).section(name)
+    scope = metrics_scope
+    cached("home/section/#{name}", scope, since: rounded(:since), until: rounded(:until)) do
+      V2::Reports::Home::MetricsBuilder.new(scope: scope, period: period).section(name)
+    end
   end
 
   # The conversations behind one card, for its detail dialog.
@@ -69,9 +74,25 @@ class V2::Reports::HomeBuilder
     @period ||= build_period
   end
 
+  # Shared by every user who sees the same caixas: the key carries the caixas
+  # the numbers are computed from, never the user.
+  def cached(endpoint, scope, extra = {}, &)
+    ReportsCache.fetch(
+      kind: :home, endpoint: endpoint, account_id: account.id,
+      scope: { inbox_ids: scope.inbox_ids.sort },
+      params: extra.merge(origem: scope.origem, timezone: scope.zone.tzinfo.name), &
+    )
+  end
+
+  # The period is floored to the cache TTL so requests a few seconds apart
+  # compute (and share) the same window.
+  def rounded(name)
+    ReportsCache.round_time(params[name], :home)
+  end
+
   def build_period
-    until_time = params[:until].present? ? Time.zone.at(params[:until].to_i) : Time.current
-    since = params[:since].present? ? Time.zone.at(params[:since].to_i) : until_time - DEFAULT_PERIOD
+    until_time = params[:until].present? ? Time.zone.at(rounded(:until)) : Time.current
+    since = params[:since].present? ? Time.zone.at(rounded(:since)) : until_time - DEFAULT_PERIOD
     V2::Reports::Home::Period.new(since: since.in_time_zone(home_scope.zone), until_time: until_time.in_time_zone(home_scope.zone))
   end
 end

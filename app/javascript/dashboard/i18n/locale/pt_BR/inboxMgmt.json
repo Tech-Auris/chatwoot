@@ -361,8 +361,12 @@
           "LINK_BUTTON": "Conectar dispositivo",
           "LINK_DEVICE_MODAL": {
             "TITLE": "Conecte o seu dispositivo",
-            "SUBTITLE": "Escaneie o QR code para conectar seu dispositivo. Certifique-se de que o número de telefone esteja correto antes de escanear.",
+            "SUBTITLE": "Conecte o seu dispositivo a esta caixa de entrada. Confira se o número de telefone está correto antes de começar.",
             "LOADING_QRCODE": "Carregando QR code...",
+            "USE_PAIRING_CODE": "Conectar com um código",
+            "USE_QRCODE": "Usar o QR code",
+            "LOADING_PAIRING_CODE": "Pedindo um código...",
+            "PAIRING_CODE_HELP": "No celular, abra o WhatsApp, vá em Dispositivos conectados → Conectar dispositivo, toque em \"Conectar com número de telefone\" e digite este código. Ele expira em alguns minutos: se expirar, peça um novo.",
             "RECONNECTING": "Conectando...",
             "LINK_DEVICE": "Conectar dispositivo",
             "DISCONNECT": "Desconectar",
@@ -1058,7 +1062,14 @@
       "WHATSAPP_CLIENT_TOKEN_TITLE": "Token de Segurança",
       "WHATSAPP_CLIENT_TOKEN_SUBHEADER": "Seu Token de Segurança Z-API (veja a aba Segurança no painel do Z-API).",
       "WHATSAPP_CLIENT_TOKEN_UPDATE_TITLE": "Atualizar Token de Segurança",
-      "WHATSAPP_CLIENT_TOKEN_UPDATE_SUBHEADER": "Digite o novo Token de Segurança aqui"
+      "WHATSAPP_CLIENT_TOKEN_UPDATE_SUBHEADER": "Digite o novo Token de Segurança aqui",
+      "ZAPI_WEBHOOK_TOKEN": {
+        "TITLE": "Endereço de recebimento",
+        "HELP": "A Z-API entrega as mensagens desta caixa num endereço com uma chave própria. Se esse endereço vazar (um log, um chamado de suporte), gere um novo: a Z-API passa a usá-lo e o antigo deixa de funcionar logo em seguida.",
+        "BUTTON": "Gerar novo endereço",
+        "SUCCESS": "Novo endereço registrado na Z-API.",
+        "ERROR": "A Z-API não aceitou o novo endereço. A caixa continua recebendo pelo atual; tente de novo."
+      }
     },
     "TIMEZONE": {
       "LABEL": "Fuso horário",
@@ -1081,6 +1092,10 @@
       "MAX_ASSIGNMENT_LIMIT_SUB_TEXT": "Limitar o número máximo de conversas desta caixa de entrada que pode ser atribuído automaticamente a um agente"
     },
     "ASSIGNMENT": {
+      "REOPEN_TEAM": {
+        "TITLE": "Na reabertura, manter o responsável só se ele estiver no time da conversa",
+        "DESCRIPTION": "Quando a mensagem de um cliente reabre uma conversa resolvida ou adiada que tem time, o responsável continua com ela só se for membro desse time. Se não for, a conversa vai para Não atribuídas, com o time e as etiquetas de antes. Conversas atribuídas à IA não são afetadas."
+      },
       "TITLE": "Atribuição de conversa",
       "DESCRIPTION": "Atribua automaticamente as conversas recebidas aos agentes disponíveis com base nas políticas de atribuição",
       "ENABLE_AUTO_ASSIGNMENT": "Ativar atribuição automática de conversas",

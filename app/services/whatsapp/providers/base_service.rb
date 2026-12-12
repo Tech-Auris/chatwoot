@@ -96,10 +96,13 @@ class Whatsapp::Providers::BaseService
       raise Whatsapp::Providers::TransientError.new(error_code: error_code, meta_message: error_message)
     end
 
-    message.external_error = error_message
+    # Same "code: reason" shape as the failed status webhook, so the code is
+    # kept and failures can be found by it.
+    message.external_error = [error_code, error_message].compact.join(': ')
     message.status = :failed
     message.save!
     Whatsapp::MarketingOptOut.refused_by_meta!(message, error_code)
+    whatsapp_channel.flag_payment_issue! if error_code.to_s == Channel::Whatsapp::PAYMENT_ISSUE_CODE
   end
 
   def create_buttons(items)
@@ -130,8 +133,10 @@ class Whatsapp::Providers::BaseService
     }
   end
 
+  # A flow Menu picks buttons or list itself (`interactive_type`); otherwise up to 3 items are buttons.
   def create_payload_based_on_items(message)
-    if message.content_attributes['items'].length <= 3
+    interactive_type = message.content_attributes['interactive_type']
+    if interactive_type == 'button' || (interactive_type != 'list' && message.content_attributes['items'].length <= 3)
       create_button_payload(message)
     else
       create_list_payload(message)
@@ -148,7 +153,8 @@ class Whatsapp::Providers::BaseService
     rows = create_rows(message.content_attributes['items'])
     section1 = { 'rows' => rows }
     sections = [section1]
-    json_hash = { :button => I18n.t('conversations.messages.whatsapp.list_button_label'), 'sections' => sections }
+    button = message.content_attributes['list_button_text'].presence || I18n.t('conversations.messages.whatsapp.list_button_label')
+    json_hash = { :button => button.truncate(20), 'sections' => sections }
     create_payload('list', message.outgoing_content, JSON.generate(json_hash))
   end
 

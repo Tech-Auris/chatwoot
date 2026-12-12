@@ -127,6 +127,7 @@
     "GROUPS_DISABLED_BANNER": "Group messages are disabled. Enable full group support (free) to view and send messages.",
     "GROUPS_DISABLED_BANNER_NON_ADMIN": "Group messages are disabled. Contact your administrator to enable full group support.",
     "CONTACT_AI_DISABLED_BANNER": "The AI is off for this contact: it does not reply in any conversation. Change it in the contact panel.",
+    "WHATSAPP_NUMBER_MISSING_BANNER": "This number did not have WhatsApp when checked on {date}. Messages sent to it are not delivered.",
     "GROUPS_DISABLED_CTA": "Learn how to enable (free)",
     "OLD_INSTAGRAM_INBOX_REPLY_BANNER": "This Instagram account was migrated to the new Instagram channel inbox. All new messages will show up there. You won’t be able to send messages from this conversation anymore.",
     "REPLYING_TO": "You are replying to:",
@@ -145,9 +146,11 @@
     "REPLIED_TO_STORY": "Replied to your story",
     "UNSUPPORTED_MESSAGE": "This message is unsupported. You can view this message on the app.",
     "UNSUPPORTED_MESSAGE_WHATSAPP": "This message is unsupported. You can view this message on the WhatsApp app.",
+    "UNSUPPORTED_MESSAGE_REASON": "Reason given by WhatsApp: {reason}",
     "UNSUPPORTED_MESSAGE_FACEBOOK": "This message is unsupported. You can view this message on the Facebook Messenger app.",
     "UNSUPPORTED_MESSAGE_INSTAGRAM": "This message is unsupported. You can view this message on the Instagram app.",
     "UNSUPPORTED_MESSAGE_TIKTOK": "This message is unsupported. You can view this message on the TikTok app.",
+    "VIEW_ONCE_MESSAGE_WHATSAPP": "WhatsApp does not deliver view-once messages to linked devices. This message can only be opened on the paired phone.",
     "SUCCESS_DELETE_MESSAGE": "Message deleted successfully",
     "FAIL_DELETE_MESSSAGE": "Couldn't delete message! Try again",
     "NO_RESPONSE": "No response",
@@ -426,11 +429,22 @@
       "END_CALL": "End call"
     },
     "INBOX": {
+      "WHATSAPP_PAYMENT_ISSUE": {
+        "MESSAGE": "There is a problem with the payment method on Meta. Your messages may not be sent.",
+        "MESSAGE_CONTACT_ADMIN": "There is a problem with the payment method on Meta and messages may not be sent. Let the clinic administrator know.",
+        "OPEN_META": "Fix it on Meta",
+        "RECHECK": "I've fixed it",
+        "RESOLVED": "Meta no longer reports the payment problem.",
+        "STILL_PENDING": "Meta still reports the payment problem. It may take a few minutes after the fix.",
+        "RECHECK_FAILED": "Could not check with Meta. Please try again."
+      },
       "WHATSAPP_PROVIDER_CONNECTION": {
         "NOT_CONNECTED": "WhatsApp is not connected. Please link your device again.",
         "NOT_CONNECTED_CONTACT_ADMIN": "WhatsApp is not connected. Click this button to try to reconnect, or please contact your administrator to link your device again.",
         "LINK_DEVICE": "Link device",
-        "RECONNECT_FAILED": "Failed to reconnect. Please contact your administrator to link your device again."
+        "RECONNECT_FAILED": "Failed to reconnect. Please contact your administrator to link your device again.",
+        "SEND_STALL": "WhatsApp is connected but cannot send messages. If it does not recover on its own in a few minutes, disconnect and link the device again.",
+        "SEND_STALL_CONTACT_ADMIN": "WhatsApp is connected but cannot send messages. Your replies will not be delivered: contact your administrator to link the device again."
       },
       "WHATSAPP_REACHOUT_RESTRICTION": {
         "RESTRICTED": "WhatsApp has temporarily restricted starting new conversations from this number.",
@@ -458,6 +472,7 @@
       "CANCEL": "Cancel",
       "SUBMIT": "Send feedback",
       "SUCCESS": "Feedback sent. Thank you for helping our team improve.",
+      "SUCCESS_PENDING_APPROVAL": "Feedback saved. It goes to our team once the clinic manager approves it.",
       "ERRORS": {
         "TOO_MANY_ATTACHMENTS": "You can attach at most {max} files.",
         "FILE_TOO_LARGE": "{name} is larger than 5MB.",
@@ -584,7 +599,13 @@
         "ATTENDED": "Attended",
         "NO_SHOW": "No-show",
         "CANCELED": "Canceled"
-      }
+      },
+      "EXPECTED_AMOUNT": "Expected value",
+      "REALIZED_AMOUNT": "Realized value",
+      "EDIT_AMOUNT": "Edit value",
+      "SAVE": "Save",
+      "CANCEL": "Cancel",
+      "SAVE_ERROR": "Could not save the value."
     }
   },
   "SCHEDULED_MESSAGES": {
@@ -800,6 +821,7 @@
     "TITLE": "Origin ad",
     "VIEW_AD": "View ad",
     "VIA_FORM": "via form",
+    "VIA_TRACKED_LINK": "Trackable link",
     "CAMPAIGN": "Campaign: {name}"
   },
   "CONVERSATION_PARTICIPANTS": {

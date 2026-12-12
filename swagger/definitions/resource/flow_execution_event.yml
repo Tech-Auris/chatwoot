@@ -1,0 +1,18 @@
+type: object
+properties:
+  id:
+    type: integer
+  kind:
+    type: string
+  node_id:
+    type:
+    - string
+    - 'null'
+  node_type:
+    type:
+    - string
+    - 'null'
+  data:
+    type: object
+  created_at:
+    type: integer
