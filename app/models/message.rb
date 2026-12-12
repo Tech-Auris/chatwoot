@@ -134,6 +134,7 @@ class Message < ApplicationRecord
   scope :non_activity_messages, -> { where.not(message_type: :activity).reorder('created_at desc') }
   scope :today, -> { where("date_trunc('day', created_at) = ?", Date.current) }
   scope :voice_calls, -> { where(content_type: :voice_call) }
+  scope :with_call, -> { includes(call: [:contact, { inbox: :channel }]) }
   # Excludes reactions whose user-facing state is invisible (toggled off or
   # blank). Used when picking a "last meaningful message" for chat list
   # previews — a removed reaction shouldn't drive the preview text.
@@ -161,6 +162,7 @@ class Message < ApplicationRecord
 
   has_many :attachments, dependent: :destroy, autosave: true, before_add: :validate_attachments_limit
   has_one :csat_survey_response, dependent: :destroy_async
+  has_one :call, class_name: 'Call', dependent: :nullify, inverse_of: :message
   has_many :notifications, as: :primary_actor, dependent: :destroy_async
 
   after_create_commit :execute_after_create_commit_callbacks
@@ -184,6 +186,7 @@ class Message < ApplicationRecord
     )
     data[:echo_id] = echo_id if echo_id.present?
     data[:attachments] = attachments.map(&:push_event_data) if attachments.present?
+    merge_call_attributes(data)
     merge_sender_attributes(data)
   end
 
@@ -200,6 +203,11 @@ class Message < ApplicationRecord
       # of 500ing the whole tab.
       contact_inbox: { source_id: conversation.contact_inbox&.source_id }
     }
+  end
+
+  # The call bubble carries its call (status, who answered, duration)
+  def merge_call_attributes(data)
+    data[:call] = call.push_event_data if voice_call? && call.present?
   end
 
   def merge_sender_attributes(data)

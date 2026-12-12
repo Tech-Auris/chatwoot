@@ -275,8 +275,7 @@ pt_BR:
         not_supported: 'Reautenticação não é suportado por este tipo de canal WhatsApp.'
       calls:
         not_enabled: 'As chamadas não estão habilitadas para esta caixa de entrada'
-        no_recording: 'Nenhum arquivo de gravação fornecido'
-        no_message: 'A chamada não possui mensagem associada'
+        not_supported: 'Esta caixa de entrada não aceita ligações pelo WhatsApp'
         sdp_offer_required: 'sdp_offer é obrigatório'
         contact_phone_required: 'Número de telefone do contato é obrigatório'
         permission_request_failed: 'Falha ao enviar solicitação de permissão de chamada'

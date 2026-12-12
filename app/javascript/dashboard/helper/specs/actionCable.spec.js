@@ -2,6 +2,28 @@ import { describe, it, beforeEach, expect, vi } from 'vitest';
 import { emitter } from 'shared/helpers/mitt';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import ActionCableConnector from '../actionCable';
+import { useCallsStore } from 'dashboard/stores/calls';
+import {
+  applyOutboundAnswer,
+  cleanupWhatsappSession,
+  isLocalWhatsappCall,
+} from 'dashboard/composables/useWhatsappCallSession';
+
+vi.mock('dashboard/stores/calls', () => {
+  const store = {
+    calls: [],
+    addCall: vi.fn(),
+    removeCall: vi.fn(),
+    setCallActive: vi.fn(),
+  };
+  return { useCallsStore: () => store };
+});
+
+vi.mock('dashboard/composables/useWhatsappCallSession', () => ({
+  applyOutboundAnswer: vi.fn(),
+  cleanupWhatsappSession: vi.fn(),
+  isLocalWhatsappCall: vi.fn(),
+}));
 
 vi.mock('shared/helpers/mitt', () => ({
   emitter: {
@@ -169,6 +191,63 @@ describe('ActionCableConnector - Copilot Tests', () => {
       expect(emitter.emit).toHaveBeenCalledWith(
         BUS_EVENTS.FEATURE_ACCESS_CHANGED
       );
+    });
+  });
+
+  describe('WhatsApp voice_call events', () => {
+    const incoming = {
+      provider: 'whatsapp',
+      id: 7,
+      call_id: 'wacid_1',
+      conversation_id: 3,
+      inbox_id: 2,
+      sdp_offer: 'offer',
+      ice_servers: [],
+      caller: { name: 'Mariana' },
+    };
+
+    it('rings an incoming call when the agent is online', () => {
+      store.$store.getters.getCurrentUserAvailability = 'online';
+      actionCable.onVoiceCallIncoming(incoming);
+
+      expect(useCallsStore().addCall).toHaveBeenCalledWith(
+        expect.objectContaining({
+          callSid: 'wacid_1',
+          callId: 7,
+          provider: 'whatsapp',
+          callDirection: 'inbound',
+          sdpOffer: 'offer',
+        })
+      );
+    });
+
+    it('does not ring an agent who is busy', () => {
+      store.$store.getters.getCurrentUserAvailability = 'busy';
+      actionCable.onVoiceCallIncoming(incoming);
+
+      expect(useCallsStore().addCall).not.toHaveBeenCalled();
+    });
+
+    it('applies the SDP answer of an outbound call', async () => {
+      await actionCable.onVoiceCallOutboundConnected({
+        provider: 'whatsapp',
+        id: 7,
+        sdp_answer: 'answer',
+      });
+
+      expect(applyOutboundAnswer).toHaveBeenCalledWith(7, 'answer');
+    });
+
+    it('tears down WebRTC only in the tab that owns the ended call', () => {
+      isLocalWhatsappCall.mockReturnValue(false);
+      actionCable.onVoiceCallEnded({
+        provider: 'whatsapp',
+        id: 7,
+        call_id: 'wacid_1',
+      });
+
+      expect(cleanupWhatsappSession).not.toHaveBeenCalled();
+      expect(useCallsStore().removeCall).toHaveBeenCalledWith('wacid_1');
     });
   });
 });

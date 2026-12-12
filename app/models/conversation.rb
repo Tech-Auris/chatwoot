@@ -141,6 +141,7 @@ class Conversation < ApplicationRecord
   has_many :open_appointments, -> { open }, class_name: 'Appointment', inverse_of: :conversation, dependent: nil
   has_many :mentions, dependent: :destroy_async
   has_many :messages, dependent: :destroy_async, autosave: true
+  has_many :calls, dependent: :destroy_async
   has_one :csat_survey_response, dependent: :destroy_async
   has_many :conversation_participants, dependent: :destroy_async
   has_many :notifications, as: :primary_actor, dependent: :destroy_async
@@ -564,8 +565,18 @@ class Conversation < ApplicationRecord
     (
       previous_changes.keys.intersect?(list_of_keys) ||
       (previous_changes['additional_attributes'].present? &&
-       previous_changes['additional_attributes'][1].keys.intersect?(%w[conversation_language campaign_referral]))
+       previous_changes['additional_attributes'][1].keys.intersect?(%w[conversation_language campaign_referral])) ||
+      call_attributes_changed?
     )
+  end
+
+  # Call lifecycle writes (call_status/call_direction) rebroadcast conversation_updated. Compares
+  # before/after values: once the keys exist, any other additional_attributes write would match.
+  def call_attributes_changed?
+    return false if previous_changes['additional_attributes'].blank?
+
+    before, after = previous_changes['additional_attributes']
+    %w[call_status call_direction].any? { |key| (before || {})[key] != (after || {})[key] }
   end
 
   def load_attributes_created_by_db_triggers

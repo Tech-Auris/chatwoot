@@ -1,13 +1,11 @@
 class Api::V1::Accounts::WhatsappCallsController < Api::V1::Accounts::BaseController
   PERMISSION_REQUEST_THROTTLE = 5.minutes
 
-  before_action :set_call, only: %i[show accept reject terminate upload_recording]
+  before_action :set_call, only: %i[show accept reject terminate]
   before_action :set_conversation, only: :initiate
   before_action :ensure_calling_enabled, only: :initiate
   before_action :ensure_sdp_offer, only: :initiate
   before_action :ensure_contact_phone, only: :initiate
-  before_action :ensure_recording_present, only: :upload_recording
-  before_action :ensure_call_message, only: :upload_recording
 
   rescue_from Voice::CallErrors::NotRinging,
               Voice::CallErrors::AlreadyAccepted,
@@ -27,10 +25,6 @@ class Api::V1::Accounts::WhatsappCallsController < Api::V1::Accounts::BaseContro
 
   def terminate
     call_service.terminate
-  end
-
-  def upload_recording
-    @upload_status = @call.message.with_lock { attach_recording_idempotently }
   end
 
   def initiate
@@ -76,25 +70,6 @@ class Api::V1::Accounts::WhatsappCallsController < Api::V1::Accounts::BaseContro
     return if @conversation.contact&.phone_number.present?
 
     render_could_not_create_error(I18n.t('errors.whatsapp.calls.contact_phone_required'))
-  end
-
-  def ensure_recording_present
-    return if params[:recording].present?
-
-    render_could_not_create_error(I18n.t('errors.whatsapp.calls.no_recording'))
-  end
-
-  def ensure_call_message
-    return if @call.message.present?
-
-    render_could_not_create_error(I18n.t('errors.whatsapp.calls.no_message'))
-  end
-
-  def attach_recording_idempotently
-    return 'already_uploaded' if @call.message.attachments.exists?(file_type: :audio)
-
-    @call.message.attachments.create!(account_id: @call.account_id, file_type: :audio, file: params[:recording])
-    'uploaded'
   end
 
   def create_outbound_call

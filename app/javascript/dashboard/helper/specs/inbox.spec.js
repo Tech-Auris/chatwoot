@@ -1,8 +1,11 @@
 import {
   INBOX_TYPES,
+  VOICE_CALL_PROVIDERS,
   getInboxClassByType,
   getInboxIconByType,
   getInboxWarningIconClass,
+  getVoiceCallProvider,
+  isVoiceCallEnabled,
 } from '../inbox';
 
 describe('#Inbox Helpers', () => {
@@ -164,6 +167,35 @@ describe('#Inbox Helpers', () => {
       expect(getInboxWarningIconClass('Channel::FacebookPage', true)).toEqual(
         'warning'
       );
+    });
+  });
+
+  describe('voice calls', () => {
+    const whatsappInbox = {
+      channel_type: INBOX_TYPES.WHATSAPP,
+      voice_enabled: true,
+    };
+    const twilioInbox = {
+      channel_type: INBOX_TYPES.TWILIO,
+      voice_enabled: true,
+    };
+
+    it('returns the WhatsApp provider for a WhatsApp inbox with calling on', () => {
+      expect(getVoiceCallProvider(whatsappInbox)).toBe(
+        VOICE_CALL_PROVIDERS.WHATSAPP
+      );
+    });
+
+    it('returns no provider when calling is off', () => {
+      expect(
+        getVoiceCallProvider({ ...whatsappInbox, voice_enabled: false })
+      ).toBeNull();
+    });
+
+    // The contact panel, new conversation form and inbox icon dial through Twilio only
+    it('keeps isVoiceCallEnabled for Twilio voice inboxes', () => {
+      expect(isVoiceCallEnabled(twilioInbox)).toBe(true);
+      expect(isVoiceCallEnabled(whatsappInbox)).toBe(false);
     });
   });
 });

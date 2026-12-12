@@ -300,6 +300,12 @@
           "PLACEHOLDER": "Please enter the Business Account ID obtained from Facebook developer dashboard.",
           "ERROR": "Please enter a valid value."
         },
+        "APP_SECRET": {
+          "LABEL": "App Secret",
+          "PLACEHOLDER": "Paste your Meta app's App Secret",
+          "HELP": "In your app on developers.facebook.com, open App settings > Basic and copy the App secret. It confirms that each webhook really comes from Meta.",
+          "ERROR": "This field is required"
+        },
         "WEBHOOK_VERIFY_TOKEN": {
           "LABEL": "Webhook Verify Token",
           "PLACEHOLDER": "Enter a verify token which you want to configure for Facebook webhooks.",
@@ -778,7 +784,8 @@
       "BOT_CONFIGURATION": "Bot Configuration",
       "ACCOUNT_HEALTH": "Account Health",
       "CSAT": "CSAT",
-      "VOICE": "Voice"
+      "VOICE": "Voice",
+      "CALLS": "Calls"
     },
     "VOICE_CONFIGURATION": {
       "ENABLE_VOICE": {
@@ -981,6 +988,17 @@
       "WHATSAPP_SECTION_TITLE": "API Key",
       "WHATSAPP_SECTION_UPDATE_TITLE": "Update API Key",
       "WHATSAPP_SECTION_UPDATE_PLACEHOLDER": "Enter the new API Key here",
+      "WHATSAPP_APP_SECRET": {
+        "TITLE": "App Secret",
+        "HELP": "The secret of the Meta app that issued this inbox's access token. It confirms that each webhook really comes from Meta.",
+        "MISSING": "This inbox has no App Secret, so its webhooks are accepted without checking that they come from Meta. They will soon be refused: add the App Secret to keep receiving messages.",
+        "CONFIGURED": "App Secret configured",
+        "PLACEHOLDER": "Paste the App Secret",
+        "ADD": "Add",
+        "REPLACE": "Replace",
+        "SUCCESS": "App Secret saved",
+        "ERROR": "Could not save the App Secret. Check that it belongs to the same Meta app that issued this inbox's access token."
+      },
       "WHATSAPP_SECTION_UPDATE_BUTTON": "Update",
       "WHATSAPP_EMBEDDED_SIGNUP_TITLE": "WhatsApp Embedded Signup",
       "WHATSAPP_EMBEDDED_SIGNUP_SUBHEADER": "This inbox is connected through WhatsApp embedded signup.",
@@ -1462,6 +1480,27 @@
       "TIKTOK": "TikTok",
       "VOICE": "Voice",
       "SIMULATOR": "Simulator"
+    },
+    "WHATSAPP_CALLING": {
+      "ENABLE": {
+        "LABEL": "Enable WhatsApp Calling",
+        "DESCRIPTION": "Allow agents to receive and place WhatsApp Cloud calls on this inbox. Customers can call this business number directly from WhatsApp."
+      },
+      "ENABLE_FAILED": "Voice calling couldn't be turned on for this number — it isn't enrolled in the WhatsApp Business Calling API yet. Reach out to Meta or your WhatsApp Business Solution Provider to onboard it, then try again.",
+      "NOT_AVAILABLE": "WhatsApp calling is only available for numbers connected through the Meta embedded signup.",
+      "PHONE_NUMBER": {
+        "LABEL": "Business phone number",
+        "HELP_TEXT": "WhatsApp number that customers will call."
+      },
+      "HOW_IT_WORKS": {
+        "LABEL": "How it works",
+        "DESCRIPTION": "Calls are placed peer-to-peer between the agent's browser and Meta — no extra credentials are required. Make sure the agent's browser has microphone permission for this site."
+      },
+      "PERMISSION_REQUEST_BODY": {
+        "LABEL": "Call permission request message",
+        "HELP_TEXT": "Shown to the contact when they haven't yet consented to receive calls. Leave blank to use the default.",
+        "PLACEHOLDER": "We would like to call you regarding your conversation."
+      }
     }
   }
 }

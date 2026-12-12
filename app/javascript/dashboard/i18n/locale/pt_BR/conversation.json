@@ -195,7 +195,13 @@
         "RT": "RT {status}",
         "MISSED": "perdidas",
         "DUE": "venceu"
-      }
+      },
+      "WHATSAPP_CALL": "Ligar pelo WhatsApp",
+      "WHATSAPP_CALL_FAILED": "Não foi possível iniciar a ligação pelo WhatsApp.",
+      "VOICE_CALL": "Ligar",
+      "VOICE_CALL_FAILED": "Não foi possível iniciar a ligação.",
+      "WHATSAPP_CALL_PERMISSION_REQUESTED": "Pedido de permissão enviado ao paciente. Tente ligar de novo quando ele aceitar.",
+      "WHATSAPP_CALL_PERMISSION_PENDING": "O pedido de permissão já foi enviado há pouco. Tente ligar de novo quando o paciente aceitar."
     },
     "RESOLVE_DROPDOWN": {
       "MARK_PENDING": "Deixar pendente",
@@ -426,7 +432,11 @@
       "HANDLED_IN_ANOTHER_TAB": "Sendo atendida em outra aba",
       "REJECT_CALL": "Recusar",
       "JOIN_CALL": "Entrar na chamada",
-      "END_CALL": "Encerrar chamada"
+      "END_CALL": "Encerrar chamada",
+      "DISMISS_CALL": "Dispensar",
+      "MUTE": "Desligar microfone",
+      "UNMUTE": "Ligar microfone",
+      "GO_TO_CONVERSATION": "Ir para a conversa"
     },
     "INBOX": {
       "WHATSAPP_PAYMENT_ISSUE": {

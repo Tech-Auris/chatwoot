@@ -1,6 +1,7 @@
-module Enterprise::Whatsapp::Providers::WhatsappCloudService
+# WhatsApp Cloud Calling API (voice calls between the agent's browser and Meta).
+module Whatsapp::Providers::WhatsappCloudCalling
   # Calls API + the call_permission_request interactive message both require Graph
-  # API v17+; OSS phone_id_path is locked at v13.0 for legacy /messages compatibility.
+  # API v17+; phone_id_path is locked at v13.0 for legacy /messages compatibility.
   # Use the configured global version (defaulting to v22.0) for call-flow endpoints.
   WHATSAPP_CALLING_API_VERSION_FALLBACK = 'v22.0'.freeze
 
@@ -38,6 +39,20 @@ module Enterprise::Whatsapp::Providers::WhatsappCloudService
       "#{calls_phone_id_path}/calls", headers: api_headers, body: initiate_call_body(to_phone_number, sdp_offer)
     )
     process_initiate_call_response(response)
+  end
+
+  # Sets the number's calling status at Meta ('ENABLED'/'DISABLED'). Returns true, or raises
+  # with Meta's user-facing message so the settings page can show it.
+  def update_calling_status(status)
+    response = HTTParty.post(
+      "#{calls_phone_id_path}/settings", headers: api_headers, body: { calling: { status: status } }.to_json
+    )
+    return true if response.success?
+
+    parsed = response.parsed_response.is_a?(Hash) ? response.parsed_response : {}
+    message = parsed.dig('error', 'error_user_msg') || parsed.dig('error', 'message') || 'Failed to update calling status'
+    Rails.logger.error "[WHATSAPP CALL] update_calling_status failed: status=#{response.code} body=#{response.body}"
+    raise message
   end
 
   private

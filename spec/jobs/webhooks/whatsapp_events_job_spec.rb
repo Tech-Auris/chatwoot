@@ -419,6 +419,56 @@ RSpec.describe Webhooks::WhatsappEventsJob do
     end
   end
 
+  describe 'WhatsApp calls' do
+    def call_params(number)
+      {
+        object: 'whatsapp_business_account',
+        phone_number: number.phone_number,
+        entry: [{ changes: [{ field: 'calls',
+                              value: { metadata: { phone_number_id: number.provider_config['phone_number_id'],
+                                                   display_phone_number: number.phone_number.delete('+') },
+                                       calls: [{ id: 'wacid_1', from: '5511999990000', event: 'connect' }],
+                                       statuses: [{ id: 'wacid_1', type: 'call', status: 'ACCEPTED' }] } }] }]
+      }
+    end
+
+    it 'hands each call event and call status of an official number to the incoming call service' do
+      allow(Whatsapp::IncomingCallService).to receive(:new).and_return(process_service)
+
+      job.perform_now(call_params(channel))
+
+      expect(Whatsapp::IncomingCallService).to have_received(:new)
+        .with(inbox: channel.inbox, params: { calls: [hash_including(id: 'wacid_1', event: 'connect')] })
+      expect(Whatsapp::IncomingCallService).to have_received(:new)
+        .with(inbox: channel.inbox, params: { statuses: [hash_including(id: 'wacid_1', status: 'ACCEPTED')] })
+    end
+
+    it 'hands a call permission reply to its service instead of creating a message' do
+      allow(Whatsapp::CallPermissionReplyService).to receive(:new).and_return(process_service)
+      allow(Whatsapp::IncomingMessageWhatsappCloudService).to receive(:new)
+      reply = params.deep_dup
+      reply[:entry][0][:changes][0][:value][:messages] = [{ from: '5511999990000', id: 'wamid.reply', type: 'interactive',
+                                                            interactive: { type: 'call_permission_reply',
+                                                                           call_permission_reply: { response: 'accept' } } }]
+
+      job.perform_now(reply)
+
+      expect(Whatsapp::CallPermissionReplyService).to have_received(:new).with(inbox: channel.inbox, params: anything)
+      expect(Whatsapp::IncomingMessageWhatsappCloudService).not_to have_received(:new)
+    end
+
+    # Call webhooks only come from Meta; on a Baileys number the payload is forged.
+    it 'ignores call events on a non-Cloud number' do
+      baileys = create(:channel_whatsapp, provider: 'baileys', sync_templates: false, validate_provider_config: false)
+      allow(Whatsapp::IncomingCallService).to receive(:new)
+      allow(Whatsapp::IncomingMessageBaileysService).to receive(:new).and_return(process_service)
+
+      job.perform_now(call_params(baileys).except(:object))
+
+      expect(Whatsapp::IncomingCallService).not_to have_received(:new)
+    end
+  end
+
   describe 'coexistence history and contacts (WhatsApp Business app)' do
     def coexistence_params(field, value, number: channel)
       {
