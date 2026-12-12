@@ -5,6 +5,14 @@ import { BUS_EVENTS } from 'shared/constants/busEvents';
 import { emitter } from 'shared/helpers/mitt';
 import { useImpersonation } from 'dashboard/composables/useImpersonation';
 import { pendingGroupNavigation } from 'dashboard/helper/pendingGroupNavigation';
+import { useCallsStore } from 'dashboard/stores/calls';
+import {
+  applyOutboundAnswer,
+  cleanupWhatsappSession,
+  isLocalWhatsappCall,
+} from 'dashboard/composables/useWhatsappCallSession';
+import { VOICE_CALL_PROVIDERS } from 'dashboard/helper/inbox';
+import { VOICE_CALL_DIRECTION } from 'dashboard/components-next/message/constants';
 
 const { isImpersonating } = useImpersonation();
 
@@ -67,6 +75,10 @@ class ActionCableConnector extends BaseActionCableConnector {
       'internal_chat.reaction.created': this.onInternalChatReactionCreated,
       'internal_chat.reaction.deleted': this.onInternalChatReactionDeleted,
       'internal_chat.poll.voted': this.onInternalChatPollVoted,
+      'voice_call.incoming': this.onVoiceCallIncoming,
+      'voice_call.outbound_connected': this.onVoiceCallOutboundConnected,
+      'voice_call.outbound_accepted': this.onVoiceCallOutboundAccepted,
+      'voice_call.ended': this.onVoiceCallEnded,
       'ticket.updated': this.onTicketUpdated,
       'meta_template.status_updated': this.onMetaTemplateStatusUpdated,
       'flow_execution.updated': this.onFlowExecutionUpdated,
@@ -513,6 +525,58 @@ class ActionCableConnector extends BaseActionCableConnector {
       channelId: data.internal_chat_channel_id,
       poll: data,
     });
+  };
+
+  // The server only rings the online agents of the inbox (or the assignee);
+  // an agent who set themselves busy/offline in this tab still doesn't ring.
+  onVoiceCallIncoming = data => {
+    if (data?.provider !== VOICE_CALL_PROVIDERS.WHATSAPP) return;
+    const availability = this.app.$store.getters.getCurrentUserAvailability;
+    if (availability !== 'online') return;
+
+    useCallsStore().addCall({
+      callSid: data.call_id,
+      callId: data.id,
+      conversationId: data.conversation_id,
+      inboxId: data.inbox_id,
+      callDirection: VOICE_CALL_DIRECTION.INBOUND,
+      provider: VOICE_CALL_PROVIDERS.WHATSAPP,
+      sdpOffer: data.sdp_offer,
+      iceServers: data.ice_servers,
+      caller: data.caller,
+    });
+  };
+
+  // `connect` is the WebRTC tunnel-ready signal (~20s before pickup on outbound
+  // calls): apply the SDP answer, but stay non-active until `outbound_accepted`.
+  // applyOutboundAnswer ignores other agents' calls and buffers an answer that
+  // arrives before /initiate returned this tab's call id.
+  // eslint-disable-next-line class-methods-use-this
+  onVoiceCallOutboundConnected = async data => {
+    if (data?.provider !== VOICE_CALL_PROVIDERS.WHATSAPP || !data.sdp_answer)
+      return;
+    try {
+      await applyOutboundAnswer(data.id, data.sdp_answer);
+    } catch (_) {
+      /* noop */
+    }
+  };
+
+  // The contact picked up (Meta status ACCEPTED): the timer starts.
+  // eslint-disable-next-line class-methods-use-this
+  onVoiceCallOutboundAccepted = data => {
+    if (data?.provider !== VOICE_CALL_PROVIDERS.WHATSAPP) return;
+    const store = useCallsStore();
+    if (!store.calls.some(c => c.callSid === data.call_id)) return;
+    store.setCallActive(data.call_id);
+  };
+
+  // Reaches the whole account: only the tab that owns the call tears down WebRTC.
+  // eslint-disable-next-line class-methods-use-this
+  onVoiceCallEnded = data => {
+    if (data?.provider !== VOICE_CALL_PROVIDERS.WHATSAPP) return;
+    if (isLocalWhatsappCall(data.id)) cleanupWhatsappSession();
+    useCallsStore().removeCall(data.call_id);
   };
 }
 

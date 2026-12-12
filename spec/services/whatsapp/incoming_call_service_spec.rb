@@ -46,8 +46,17 @@ describe Whatsapp::IncomingCallService do
 
   describe 'inbound connect' do
     let(:sdp_offer) { "v=0\r\n...sdp..." }
+    let(:online_agent) { create(:user, account: account, role: :agent) }
+    let(:offline_agent) { create(:user, account: account, role: :agent) }
 
-    it 'creates the Call + Conversation + voice_call message and broadcasts voice_call.incoming' do
+    before do
+      create(:inbox_member, user: online_agent, inbox: inbox)
+      create(:inbox_member, user: offline_agent, inbox: inbox)
+      allow(OnlineStatusTracker).to receive(:get_available_users)
+        .with(account.id).and_return({ online_agent.id.to_s => 'online', offline_agent.id.to_s => 'busy' })
+    end
+
+    it 'creates the Call + Conversation + voice_call message and rings the online inbox agents' do
       allow(ActionCable.server).to receive(:broadcast)
 
       params = call_payload(event: 'connect', session: { sdp: sdp_offer, sdp_type: 'offer' })
@@ -59,9 +68,41 @@ describe Whatsapp::IncomingCallService do
                                       provider_call_id: provider_call_id)
       expect(call.meta['sdp_offer']).to eq(sdp_offer)
       expect(ActionCable.server).to have_received(:broadcast).with(
-        "account_#{account.id}",
+        online_agent.pubsub_token,
         hash_including(event: 'voice_call.incoming', data: hash_including(sdp_offer: sdp_offer))
       )
+      expect(ActionCable.server).not_to have_received(:broadcast).with(offline_agent.pubsub_token, anything)
+      expect(ActionCable.server).not_to have_received(:broadcast).with("account_#{account.id}", anything)
+    end
+
+    it 'rings only the assignee of the open conversation, which receives the call' do
+      contact = create(:contact, account: account, phone_number: "+#{from_number}")
+      contact_inbox = create(:contact_inbox, contact: contact, inbox: inbox, source_id: from_number)
+      conversation = create(:conversation, account: account, inbox: inbox, contact: contact,
+                                           contact_inbox: contact_inbox, assignee: offline_agent)
+      allow(ActionCable.server).to receive(:broadcast)
+
+      params = call_payload(event: 'connect', session: { sdp: sdp_offer, sdp_type: 'offer' })
+      expect { described_class.new(inbox: inbox, params: params).perform }.not_to change(Conversation, :count)
+
+      expect(Call.last.conversation).to eq(conversation)
+      expect(ActionCable.server).to have_received(:broadcast).with(offline_agent.pubsub_token, hash_including(event: 'voice_call.incoming'))
+      expect(ActionCable.server).not_to have_received(:broadcast).with(online_agent.pubsub_token, anything)
+    end
+
+    it 'rings the online inbox agents when the conversation is with the AI user' do
+      ai_user = create(:user, account: account, role: :agent)
+      allow(Conversation).to receive(:ai_user_id).and_return(ai_user.id)
+      contact = create(:contact, account: account, phone_number: "+#{from_number}")
+      contact_inbox = create(:contact_inbox, contact: contact, inbox: inbox, source_id: from_number)
+      create(:conversation, account: account, inbox: inbox, contact: contact, contact_inbox: contact_inbox, assignee: ai_user)
+      allow(ActionCable.server).to receive(:broadcast)
+
+      params = call_payload(event: 'connect', session: { sdp: sdp_offer, sdp_type: 'offer' })
+      described_class.new(inbox: inbox, params: params).perform
+
+      expect(ActionCable.server).to have_received(:broadcast).with(online_agent.pubsub_token, hash_including(event: 'voice_call.incoming'))
+      expect(ActionCable.server).not_to have_received(:broadcast).with(ai_user.pubsub_token, anything)
     end
   end
 

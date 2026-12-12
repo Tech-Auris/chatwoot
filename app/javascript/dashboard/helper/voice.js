@@ -18,6 +18,10 @@ const isVoiceCallMessage = message => {
   return CONTENT_TYPES.VOICE_CALL === message?.content_type;
 };
 
+// WhatsApp calls ring through the voice_call.* cable events, sent only to the
+// agents who should ring; the message events reach the whole account.
+const isWhatsappCallMessage = message => message?.call?.provider === 'whatsapp';
+
 const shouldSkipCall = (callDirection, senderId, currentUserId) => {
   return callDirection === 'outbound' && senderId !== currentUserId;
 };
@@ -58,7 +62,7 @@ function extractCallData(message) {
 }
 
 export function handleVoiceCallCreated(message, currentUserId) {
-  if (!isVoiceCallMessage(message)) return;
+  if (!isVoiceCallMessage(message) || isWhatsappCallMessage(message)) return;
 
   const { callSid, callDirection, conversationId, assigneeId, senderId } =
     extractCallData(message);
@@ -104,6 +108,8 @@ export function handleVoiceCallUpdated(commit, message, currentUserId) {
     callStatus: status,
     callSid,
   });
+
+  if (isWhatsappCallMessage(message)) return;
 
   if (
     !shouldShowCall({

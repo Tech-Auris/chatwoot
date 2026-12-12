@@ -465,17 +465,14 @@ Rails.application.routes.draw do
           end
           resources :reporting_events, only: [:index] if ChatwootApp.enterprise?
 
-          if ChatwootApp.enterprise?
-            resources :whatsapp_calls, only: [:show] do
-              member do
-                post :accept
-                post :reject
-                post :terminate
-                post :upload_recording
-              end
-              collection do
-                post :initiate
-              end
+          resources :whatsapp_calls, only: [:show] do
+            member do
+              post :accept
+              post :reject
+              post :terminate
+            end
+            collection do
+              post :initiate
             end
           end
 
@@ -500,13 +497,13 @@ Rails.application.routes.draw do
             post :register_webhook, on: :member
             post :reset_secret, on: :member
             post :on_whatsapp, on: :member
+            post :enable_whatsapp_calling, on: :member
+            post :disable_whatsapp_calling, on: :member
+            post :set_inbound_calls, on: :member
             if ChatwootApp.enterprise?
               resource :conference, only: %i[create destroy], controller: 'conference' do
                 get :token, on: :member
               end
-              post :enable_whatsapp_calling, on: :member
-              post :disable_whatsapp_calling, on: :member
-              post :set_inbound_calls, on: :member
             end
 
             resource :ai_schedule, only: [:show, :update], controller: 'inbox_ai_schedules'

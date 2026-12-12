@@ -127,16 +127,16 @@ RSpec.describe Voice::InboundCallBuilder do
     end
   end
 
-  context 'when the inbox has lock_to_single_conversation enabled' do
+  context 'when the contact has an open conversation on the inbox' do
     let!(:contact) { create(:contact, account: account, phone_number: from_number) }
     let!(:contact_inbox) { create(:contact_inbox, contact: contact, inbox: inbox, source_id: from_number) }
     let!(:existing_open_conversation) do
       create(:conversation, account: account, inbox: inbox, contact: contact, contact_inbox: contact_inbox, status: :open)
     end
 
-    before { inbox.update!(lock_to_single_conversation: true) }
+    before { inbox.update!(lock_to_single_conversation: false) }
 
-    it 'reuses the most recent non-resolved conversation' do
+    it 'reuses the most recent non-resolved conversation, even without lock_to_single_conversation' do
       call = nil
       expect { call = perform_builder }.not_to change(account.conversations, :count)
       expect(call.conversation).to eq(existing_open_conversation)

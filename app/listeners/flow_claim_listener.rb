@@ -6,6 +6,8 @@
 class FlowClaimListener < BaseListener
   def message_created(event)
     message = event.data[:message]
+    return if message.voice_call?
+
     conversation = message.conversation
     return unless watched?(conversation)
 

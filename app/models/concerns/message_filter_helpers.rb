@@ -5,7 +5,10 @@ module MessageFilterHelpers
     incoming? || outgoing?
   end
 
+  # A call bubble never goes out: the Secretária (n8n) and agent bots must not answer a call.
   def webhook_sendable?
+    return false if voice_call?
+
     incoming? || outgoing? || template?
   end
 
