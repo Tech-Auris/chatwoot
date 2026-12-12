@@ -45,7 +45,7 @@ describe Whatsapp::GraphRequestOptions do
     counts = guarded_sources.index_with { |path| graph_calls(Rails.root.join(path).read).size }
 
     expect(counts).to eq(
-      'app/services/whatsapp/facebook_api_client.rb' => 9,
+      'app/services/whatsapp/facebook_api_client.rb' => 10,
       'app/services/whatsapp/health_service.rb' => 2
     )
   end
