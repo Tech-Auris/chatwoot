@@ -3,6 +3,7 @@ require 'rails_helper'
 RSpec.describe 'Inbox WhatsApp calling API', type: :request do
   let(:account) { create(:account) }
   let(:admin) { create(:user, account: account, role: :administrator) }
+  let(:manager) { create(:user, account: account, role: :manager) }
   let(:agent) { create(:user, account: account, role: :agent) }
   let(:channel) do
     create(:channel_whatsapp, account: account, provider: 'whatsapp_cloud',
@@ -51,6 +52,16 @@ RSpec.describe 'Inbox WhatsApp calling API', type: :request do
       expect(response.parsed_body['error']).to eq(I18n.t('errors.whatsapp.calls.not_supported', locale: account.locale))
     end
 
+    it 'lets a manager turn calling on' do
+      allow(provider_service).to receive(:update_calling_status).with('ENABLED').and_return(true)
+
+      post "/api/v1/accounts/#{account.id}/inboxes/#{channel.inbox.id}/enable_whatsapp_calling",
+           headers: manager.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(channel.reload.voice_enabled?).to be true
+    end
+
     it 'is forbidden for agents' do
       post "/api/v1/accounts/#{account.id}/inboxes/#{channel.inbox.id}/enable_whatsapp_calling",
            headers: agent.create_new_auth_token, as: :json
@@ -69,6 +80,16 @@ RSpec.describe 'Inbox WhatsApp calling API', type: :request do
       expect(response).to have_http_status(:ok)
       expect(channel.reload.voice_enabled?).to be false
     end
+
+    it 'lets a manager turn calling off' do
+      channel.update!(provider_config: channel.provider_config.merge('calling_enabled' => true))
+
+      post "/api/v1/accounts/#{account.id}/inboxes/#{channel.inbox.id}/disable_whatsapp_calling",
+           headers: manager.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(channel.reload.voice_enabled?).to be false
+    end
   end
 
   describe 'POST /api/v1/accounts/:account_id/inboxes/:id/set_inbound_calls' do
@@ -80,6 +101,23 @@ RSpec.describe 'Inbox WhatsApp calling API', type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(channel.reload.inbound_calls_enabled?).to be true
+    end
+
+    it 'lets a manager turn inbound calls off' do
+      channel.update!(provider_config: channel.provider_config.merge('calling_enabled' => true))
+
+      post "/api/v1/accounts/#{account.id}/inboxes/#{channel.inbox.id}/set_inbound_calls",
+           headers: manager.create_new_auth_token, params: { inbound_calls_enabled: false }, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(channel.reload.inbound_calls_enabled?).to be false
+    end
+
+    it 'is forbidden for agents' do
+      post "/api/v1/accounts/#{account.id}/inboxes/#{channel.inbox.id}/set_inbound_calls",
+           headers: agent.create_new_auth_token, params: { inbound_calls_enabled: false }, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
     end
   end
 end
