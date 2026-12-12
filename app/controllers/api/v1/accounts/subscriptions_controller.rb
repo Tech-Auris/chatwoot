@@ -148,8 +148,8 @@ class Api::V1::Accounts::SubscriptionsController < Api::V1::Accounts::BaseContro
   end
 
   def pending_renewals
-    PixRenewal.alerting.where(account: Current.account).order(:due_on).map do |renewal|
-      { due_on: renewal.due_on, amount: renewal.amount, status: renewal.status, url: renewal.hosted_invoice_url }
+    LicenseRenewal.alerting.where(account: Current.account).order(:due_on).map do |renewal|
+      { due_on: renewal.due_on, amount: renewal.amount, status: renewal.status, url: renewal.public_url }
     end
   end
 

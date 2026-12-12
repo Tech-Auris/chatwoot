@@ -23,9 +23,20 @@ class BillingMailer < ApplicationMailer
     send_mail_with_liquid(to: email, subject: @notice.subject)
   end
 
+  # One license renewal notice (Billing::RenewalNoticeService) to one recipient.
+  def renewal_notice(kind, email, name, due_on, renewal_id = nil)
+    return unless smtp_config_set_or_development?
+
+    @renewal_notice = Billing::RenewalNoticeMessageBuilder.new(account: Current.account, kind: kind, due_on: Date.parse(due_on),
+                                                              renewal: LicenseRenewal.find_by(id: renewal_id))
+    @notice_name = name
+    send_mail_with_liquid(to: email, subject: @renewal_notice.subject)
+  end
+
   private
 
   def liquid_locals
+    return super.merge(renewal_notice_locals) if @renewal_notice
     return super.merge(overdue_notice_locals) if @notice
 
     super.merge(
@@ -46,6 +57,14 @@ class BillingMailer < ApplicationMailer
     }
   end
 
+  def renewal_notice_locals
+    {
+      paragraphs: @renewal_notice.email_paragraphs(@notice_name),
+      renewal_url: (@renewal_notice.renewal_url if @renewal_notice.renew_link?),
+      renew_button: @renewal_notice.renew_button
+    }
+  end
+
   def notice_builder(kind, token_invoice_id)
     return Billing::OverdueNoticeMessageBuilder.new(account: Current.account, kind: kind) unless kind.start_with?('token_')
 
@@ -63,7 +82,6 @@ class BillingMailer < ApplicationMailer
   # The commercial WhatsApp number (Settings → Commercial), the same one the
   # reservation messages go out from.
   def consultant_url
-    number = Inbox.find_by(id: Sales::LeadWhatsappMessenger.inbox_id)&.channel.try(:phone_number).to_s.delete('^0-9')
-    number.present? ? "https://wa.me/#{number}" : ENV.fetch('FRONTEND_URL', '')
+    Billing::RenewalNoticeMessageBuilder.consultant_url
   end
 end

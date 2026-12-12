@@ -22,22 +22,30 @@
 #  created_at                 :datetime         not null
 #  updated_at                 :datetime         not null
 #  autentique_document_id     :string
+#  account_id                 :bigint
+#  license_renewal_id         :bigint
 #  sales_contract_template_id :bigint           not null
-#  sales_quote_id             :bigint           not null
+#  sales_quote_id             :bigint
 #
 # Indexes
 #
+#  index_sales_contracts_on_account_id                  (account_id)
 #  index_sales_contracts_on_autentique_document_id      (autentique_document_id) UNIQUE
+#  index_sales_contracts_on_license_renewal_id          (license_renewal_id)
 #  index_sales_contracts_on_sales_contract_template_id  (sales_contract_template_id)
 #  index_sales_contracts_on_sales_quote_id              (sales_quote_id)
 #
 # Foreign Keys
 #
+#  fk_rails_...  (account_id => accounts.id) ON DELETE => nullify
+#  fk_rails_...  (license_renewal_id => license_renewals.id) ON DELETE => nullify
 #  fk_rails_...  (sales_contract_template_id => sales_contract_templates.id)
 #  fk_rails_...  (sales_quote_id => sales_quotes.id) ON DELETE => cascade
 #
 class SalesContract < ApplicationRecord
-  belongs_to :sales_quote
+  belongs_to :sales_quote, optional: true
+  belongs_to :account, optional: true
+  belongs_to :license_renewal, optional: true
   belongs_to :sales_contract_template
 
   enum :status, { failed: 0, awaiting_signature: 1, signed: 2, rejected: 3, cancelled: 4, expired: 5 }, prefix: true

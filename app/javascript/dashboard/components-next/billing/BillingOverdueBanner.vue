@@ -5,6 +5,7 @@ import { useAdmin } from 'dashboard/composables/useAdmin';
 import { frontendURL } from 'dashboard/helper/URLHelper';
 import {
   billingNotice,
+  daysUntil,
   daysUntilSuspension,
   suspensionDateLabel,
   dayMonth,
@@ -19,6 +20,10 @@ import {
 //
 // Admins and managers pay (or register the card); everyone else shares the
 // warning on WhatsApp with whoever pays.
+//
+// The license renewal is warned from 15 days before the due date: blue until
+// 6 days, yellow from 5 to the day before, red once it expired (AI off, access
+// ended on the 10th day).
 const props = defineProps({
   account: {
     type: Object,
@@ -41,15 +46,46 @@ const subscriptionUrl = computed(() =>
   frontendURL(`accounts/${props.account.id}/settings/subscription`)
 );
 
+// The day the access ends after an expired renewal: the ladder's, or the
+// due date plus its 10 days before the ladder starts.
+const renewalSuspensionOn = computed(() => {
+  const account = props.account;
+  if (account.suspension_on) return account.suspension_on;
+  const date = new Date(`${account.license_renewal.due_on}T00:00:00`);
+  date.setDate(date.getDate() + 10);
+  const pad = value => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+});
+
 const severe = computed(
   () =>
     notice.value === 'license' ||
+    notice.value === 'renewal_expired' ||
     notice.value === 'payment_missing_ai_off' ||
     (notice.value === 'token_overdue' && props.account.token_overdue.ai_off)
 );
 
+const renewalInfo = computed(
+  () =>
+    notice.value === 'renewal' &&
+    props.account.license_renewal.phase === 'upcoming'
+);
+
 const message = computed(() => {
   const account = props.account;
+  if (notice.value === 'renewal') {
+    const days = daysUntil(account.license_renewal.due_on);
+    return days <= 1
+      ? t('BILLING_OVERDUE.RENEWAL.DUE_TOMORROW')
+      : t('BILLING_OVERDUE.RENEWAL.DUE_IN_DAYS', { days });
+  }
+  if (notice.value === 'renewal_expired') {
+    const date = renewalSuspensionOn.value;
+    const days = daysUntil(date);
+    return days <= 1
+      ? t('BILLING_OVERDUE.RENEWAL.EXPIRED_TOMORROW', { date: dayMonth(date) })
+      : t('BILLING_OVERDUE.RENEWAL.EXPIRED', { days, date: dayMonth(date) });
+  }
   if (notice.value === 'license') {
     const days = daysUntilSuspension(account);
     const date = suspensionDateLabel(account);
@@ -82,6 +118,22 @@ const message = computed(() => {
 // the payment method is registered in Minha assinatura.
 const action = computed(() => {
   const account = props.account;
+  if (notice.value === 'renewal' || notice.value === 'renewal_expired') {
+    const { url, due_on: dueOn } = account.license_renewal;
+    if (canPay.value) {
+      return { href: url, label: t('BILLING_OVERDUE.RENEWAL.RENEW') };
+    }
+    const text = t('BILLING_OVERDUE.RENEWAL.SHARE_TEXT', {
+      clinic: account.name,
+      date: dayMonth(dueOn),
+      url,
+    });
+    return {
+      href: `https://wa.me/?text=${encodeURIComponent(text)}`,
+      label: t('BILLING_OVERDUE.TOKENS.SHARE'),
+      share: true,
+    };
+  }
   if (notice.value === 'license') {
     return account.billing_invoice_url
       ? {
@@ -130,9 +182,12 @@ const action = computed(() => {
     :class="
       severe
         ? 'bg-n-ruby-3 border-n-ruby-6 text-n-ruby-11'
-        : 'bg-n-amber-3 border-n-amber-6 text-n-amber-11'
+        : renewalInfo
+          ? 'bg-n-blue-3 border-n-blue-6 text-n-blue-11'
+          : 'bg-n-amber-3 border-n-amber-6 text-n-amber-11'
     "
     data-test-id="billing-overdue-banner"
+    :data-tone="severe ? 'red' : renewalInfo ? 'blue' : 'yellow'"
   >
     <p class="flex items-center gap-2 mb-0">
       <span class="i-lucide-triangle-alert size-4 shrink-0" />
@@ -154,7 +209,9 @@ const action = computed(() => {
           ? 'bg-n-teal-9 hover:bg-n-teal-10'
           : severe
             ? 'bg-n-ruby-9 hover:bg-n-ruby-10'
-            : 'bg-n-amber-9 hover:bg-n-amber-10',
+            : renewalInfo
+              ? 'bg-n-blue-9 hover:bg-n-blue-10'
+              : 'bg-n-amber-9 hover:bg-n-amber-10',
       ]"
     >
       {{ action.label }}

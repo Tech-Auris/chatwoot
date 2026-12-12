@@ -1,6 +1,7 @@
 # The first AsaaS payment of a sale — card in instalments or parcelled
 # boleto: the customer paid on the AsaaS link and the finance team confirmed
-# it in the AsaaS dashboard. From here the proposal becomes an account.
+# it in the AsaaS dashboard. From here the proposal becomes an account, and
+# the license period that renews it is opened.
 #
 # Runs the same conversion the PIX flow does — creates a Stripe customer,
 # rides a one-off "paid out of band" invoice through Stripe so the books
@@ -11,7 +12,7 @@
 class Sales::RegisterAsaasPaymentService
   class InvalidTransition < StandardError; end
 
-  Result = Struct.new(:quote, :account, keyword_init: true)
+  Result = Struct.new(:quote, :account, :renewal, keyword_init: true)
 
   def initialize(quote:, client: nil)
     @quote = quote
@@ -33,7 +34,7 @@ class Sales::RegisterAsaasPaymentService
 
     account = Sales::ConvertQuoteService.new(quote: quote).perform.account
     Sales::ClickupCrmSyncJob.perform_later(quote.id, 'paid_fields')
-    Result.new(quote: quote.reload, account: account)
+    Result.new(quote: quote.reload, account: account, renewal: open_first_renewal(account))
   end
 
   private
@@ -42,6 +43,14 @@ class Sales::RegisterAsaasPaymentService
 
   def client
     @client ||= Integrations::Stripe::Client.new
+  end
+
+  # A semiannual or annual plan paid by hand renews on the same date a cycle
+  # ahead (LicenseRenewal); the monthly plan is a Stripe subscription.
+  def open_first_renewal(account)
+    return if quote.billing_cycle.blank? || quote.billing_cycle_monthly?
+
+    Billing::LicenseRenewalService.open_period(account: account, from: Date.current, quote: quote)
   end
 
   # The Stripe customer is the anchor for everything that hangs off the account

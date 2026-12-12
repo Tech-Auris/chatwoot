@@ -1,0 +1,9 @@
+{% for paragraph in paragraphs %}
+<p>{{ paragraph }}</p>
+{% endfor %}
+
+{% if renewal_url %}
+<p style="margin: 24px 0;">
+  <a href="{{ renewal_url }}" style="display: inline-block; padding: 12px 20px; background: #1F93FF; color: #FFFFFF; font-weight: 600; text-decoration: none; border-radius: 6px;">{{ renew_button }}</a>
+</p>
+{% endif %}

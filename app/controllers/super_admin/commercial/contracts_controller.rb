@@ -13,7 +13,8 @@ class SuperAdmin::Commercial::ContractsController < SuperAdmin::ApplicationContr
   end
 
   def templates
-    SalesContractTemplate.publish!(content: params.require(:content), created_by_name: current_super_admin.name)
+    SalesContractTemplate.publish!(content: params.require(:content), created_by_name: current_super_admin.name,
+                                   requires_resign_on_renewal: ActiveModel::Type::Boolean.new.cast(params[:requires_resign_on_renewal]) || false)
     render json: payload
   rescue ActiveRecord::RecordInvalid => e
     render json: { error: e.record.errors.full_messages.to_sentence }, status: :unprocessable_entity
@@ -50,7 +51,9 @@ class SuperAdmin::Commercial::ContractsController < SuperAdmin::ApplicationContr
       auto_sign: Sales::ContractSettings.auto_sign?,
       autentique_configured: Integrations::Autentique::Client.new.configured?,
       template: current.slice(:version, :content, :created_by_name, :created_at),
-      versions: SalesContractTemplate.latest_first.map { |template| template.slice(:version, :created_by_name, :created_at) },
+      versions: SalesContractTemplate.latest_first.map do |template|
+        template.slice(:version, :created_by_name, :created_at, :requires_resign_on_renewal)
+      end,
       fields: Sales::ContractVariables::FIELDS
     }
   end

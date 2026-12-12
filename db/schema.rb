@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_11_120100) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_11_180000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1795,6 +1795,42 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_11_120100) do
     t.index ["user_id"], name: "index_leaves_on_user_id"
   end
 
+  create_table "license_renewals", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "sales_quote_id"
+    t.date "due_on", null: false
+    t.integer "amount", null: false
+    t.integer "status", default: 0, null: false
+    t.string "stripe_invoice_id"
+    t.string "hosted_invoice_url"
+    t.string "paid_via"
+    t.datetime "paid_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "payment_method"
+    t.string "public_token"
+    t.integer "amount_override"
+    t.string "override_reason"
+    t.datetime "boleto_enabled_at"
+    t.datetime "card_recurring_enabled_at"
+    t.string "inter_txid"
+    t.text "inter_pix_payload"
+    t.string "asaas_installment_id"
+    t.string "asaas_invoice_url"
+    t.string "stripe_checkout_session_id"
+    t.jsonb "reminders_sent", default: {}, null: false
+    t.bigint "sales_contract_id"
+    t.datetime "cancelled_at"
+    t.string "cancel_reason"
+    t.datetime "terms_accepted_at"
+    t.index ["account_id"], name: "index_license_renewals_on_account_id"
+    t.index ["asaas_installment_id"], name: "index_license_renewals_on_asaas_installment_id"
+    t.index ["inter_txid"], name: "index_license_renewals_on_inter_txid", unique: true, where: "(inter_txid IS NOT NULL)"
+    t.index ["public_token"], name: "index_license_renewals_on_public_token", unique: true
+    t.index ["sales_quote_id"], name: "index_license_renewals_on_sales_quote_id"
+    t.index ["status", "due_on"], name: "index_license_renewals_on_status_and_due_on"
+  end
+
   create_table "login_events", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "account_id"
@@ -2154,23 +2190,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_11_120100) do
     t.index ["account_id"], name: "index_pipelines_on_account_id"
   end
 
-  create_table "pix_renewals", force: :cascade do |t|
-    t.bigint "account_id", null: false
-    t.bigint "sales_quote_id", null: false
-    t.date "due_on", null: false
-    t.integer "amount", null: false
-    t.integer "status", default: 0, null: false
-    t.string "stripe_invoice_id"
-    t.string "hosted_invoice_url"
-    t.string "paid_via"
-    t.datetime "paid_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["account_id"], name: "index_pix_renewals_on_account_id"
-    t.index ["sales_quote_id"], name: "index_pix_renewals_on_sales_quote_id"
-    t.index ["status", "due_on"], name: "index_pix_renewals_on_status_and_due_on"
-  end
-
   create_table "platform_app_permissibles", force: :cascade do |t|
     t.bigint "platform_app_id", null: false
     t.string "permissible_type", null: false
@@ -2358,11 +2377,12 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_11_120100) do
     t.string "created_by_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "requires_resign_on_renewal", default: false, null: false
     t.index ["version"], name: "index_sales_contract_templates_on_version", unique: true
   end
 
   create_table "sales_contracts", force: :cascade do |t|
-    t.bigint "sales_quote_id", null: false
+    t.bigint "sales_quote_id"
     t.bigint "sales_contract_template_id", null: false
     t.integer "status", default: 0, null: false
     t.string "person_type", null: false
@@ -2379,7 +2399,11 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_11_120100) do
     t.datetime "deadline_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "account_id"
+    t.bigint "license_renewal_id"
+    t.index ["account_id"], name: "index_sales_contracts_on_account_id"
     t.index ["autentique_document_id"], name: "index_sales_contracts_on_autentique_document_id", unique: true
+    t.index ["license_renewal_id"], name: "index_sales_contracts_on_license_renewal_id"
     t.index ["sales_contract_template_id"], name: "index_sales_contracts_on_sales_contract_template_id"
     t.index ["sales_quote_id"], name: "index_sales_contracts_on_sales_quote_id"
   end
@@ -3087,6 +3111,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_11_120100) do
   add_foreign_key "internal_chat_polls", "internal_chat_messages"
   add_foreign_key "internal_chat_reactions", "internal_chat_messages"
   add_foreign_key "internal_chat_reactions", "users", on_delete: :cascade
+  add_foreign_key "license_renewals", "accounts"
+  add_foreign_key "license_renewals", "sales_quotes"
   add_foreign_key "login_events", "accounts"
   add_foreign_key "login_events", "users"
   add_foreign_key "marketing_ad_accounts", "accounts", on_delete: :cascade
@@ -3117,8 +3143,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_11_120100) do
   add_foreign_key "pipeline_entry_events", "users", on_delete: :nullify
   add_foreign_key "pipeline_stages", "pipelines", on_delete: :cascade
   add_foreign_key "pipelines", "accounts", on_delete: :cascade
-  add_foreign_key "pix_renewals", "accounts"
-  add_foreign_key "pix_renewals", "sales_quotes"
   add_foreign_key "price_adjustment_items", "accounts", on_delete: :cascade
   add_foreign_key "price_adjustment_items", "price_adjustments", on_delete: :cascade
   add_foreign_key "price_adjustments", "users", column: "created_by_id", on_delete: :nullify
@@ -3126,6 +3150,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_11_120100) do
   add_foreign_key "recurring_scheduled_messages", "conversations"
   add_foreign_key "recurring_scheduled_messages", "inboxes"
   add_foreign_key "sales_asaas_installment_payments", "sales_quotes"
+  add_foreign_key "sales_contracts", "accounts", on_delete: :nullify
+  add_foreign_key "sales_contracts", "license_renewals", on_delete: :nullify
   add_foreign_key "sales_contracts", "sales_contract_templates"
   add_foreign_key "sales_contracts", "sales_quotes", on_delete: :cascade
   add_foreign_key "sales_quote_events", "sales_quotes"

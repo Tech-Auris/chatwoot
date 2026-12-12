@@ -35,6 +35,9 @@ class Webhooks::Asaas::PaymentEventHandler
 
     upgrade = UpgradeOrder.find_by(asaas_installment_id: installment_id.presence || payment['id'])
     return register_upgrade(upgrade) if upgrade.present?
+
+    renewal = LicenseRenewal.find_by(asaas_installment_id: installment_id.presence || payment['id'])
+    return register_renewal(renewal) if renewal.present?
     return if installment_id.blank?
 
     quote = SalesQuote.find_by(asaas_installment_id: installment_id)
@@ -93,6 +96,13 @@ class Webhooks::Asaas::PaymentEventHandler
     return unless MONEY_IN_EVENTS.include?(event)
 
     Billing::RegisterUpgradeService.new(order: order, paid_via: 'asaas').perform
+  end
+
+  # A license renewal paid on the renewal page: the first parcel renews it.
+  def register_renewal(renewal)
+    return unless MONEY_IN_EVENTS.include?(event)
+
+    Billing::RegisterRenewalPaymentService.new(renewal: renewal, paid_via: 'asaas').perform
   end
 
   def token_invoice

@@ -40,6 +40,15 @@ RSpec.describe 'Profile API', type: :request do
         expect(response.parsed_body['accounts'].first).to include('suspension_on' => '2026-11-20',
                                                                   'billing_invoice_url' => 'https://invoice.stripe.com/i/abc')
       end
+
+      it 'gives the renewal page for "Renovar agora" when the license expired unpaid' do
+        renewal = create(:license_renewal, account: account, sales_quote: nil, due_on: 12.days.ago.to_date)
+        account.update!(status: :suspended, billing_overdue_since: 12.days.ago)
+
+        get '/api/v1/profile', headers: agent.create_new_auth_token, as: :json
+
+        expect(response.parsed_body['accounts'].first['renewal_url']).to eq(renewal.public_url)
+      end
     end
   end
 

@@ -172,4 +172,30 @@ RSpec.describe Webhooks::Asaas::PaymentEventHandler do
       expect(token_invoice.reload).to be_status_open
     end
   end
+
+  describe 'a license renewal paid on the renewal page' do
+    let(:account) { create(:account, stripe_customer_id: 'cus_renewal') }
+    let!(:renewal) do
+      create(:license_renewal, account: account, sales_quote: nil, asaas_installment_id: 'inst_renewal_1', payment_method: 'card')
+    end
+
+    it 'renews it on the first parcel' do
+      described_class.new(event: 'PAYMENT_CONFIRMED', payment: payment('installment' => 'inst_renewal_1', 'id' => 'pay_r1')).perform
+
+      expect(renewal.reload).to have_attributes(status: 'paid', paid_via: 'asaas')
+    end
+
+    it 'ignores an overdue parcel' do
+      described_class.new(event: 'PAYMENT_OVERDUE', payment: payment('installment' => 'inst_renewal_1', 'id' => 'pay_r1')).perform
+
+      expect(renewal.reload.status).to eq('pending')
+    end
+  end
+
+  it 'opens the license period of a semiannual sale paid on AsaaS' do
+    described_class.new(event: 'PAYMENT_RECEIVED', payment: payment).perform
+
+    period = LicenseRenewal.find_by(sales_quote: quote)
+    expect(period.due_on).to eq(Date.current + 6.months)
+  end
 end

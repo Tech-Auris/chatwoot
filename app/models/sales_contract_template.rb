@@ -1,15 +1,18 @@
 # The contract the hiring area generates for semiannual and annual plans, kept
 # as versions: saving the template creates a new one, and every contract keeps
 # the version it was generated from. The first version comes from
-# config/sales/contract_template.html.
+# config/sales/contract_template.html. A version published as "exige nova
+# assinatura na renovação" (`requires_resign_on_renewal`) makes whoever signed an
+# earlier one sign again when renewing (Billing::RenewalContractRequirement).
 # == Schema Information
 #
 # Table name: sales_contract_templates
 #
 #  id              :bigint           not null, primary key
 #  content         :text             not null
-#  created_by_name :string
-#  version         :integer          not null
+#  created_by_name            :string
+#  requires_resign_on_renewal :boolean          default(FALSE), not null
+#  version                    :integer          not null
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #
@@ -34,8 +37,9 @@ class SalesContractTemplate < ApplicationRecord
     latest_first.first || create!(version: 1, content: File.read(DEFAULT_PATH), created_by_name: 'Modelo inicial')
   end
 
-  def self.publish!(content:, created_by_name:)
-    create!(version: current.version + 1, content: content, created_by_name: created_by_name)
+  def self.publish!(content:, created_by_name:, requires_resign_on_renewal: false)
+    create!(version: current.version + 1, content: content, created_by_name: created_by_name,
+            requires_resign_on_renewal: requires_resign_on_renewal)
   end
 
   private

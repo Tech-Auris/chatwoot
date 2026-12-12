@@ -911,6 +911,29 @@ pt_BR:
     status_paid: "Recebemos o pagamento da assinatura da %{b}%{clinic}%{b_end} em %{paid_on}."
     paid_back: "A %{b}IA já voltou a responder%{b_end} os pacientes e o acesso à plataforma está normal. Não é preciso fazer mais nada."
     thanks: "Obrigado!"
+  billing_renewal_notice:
+    subject:
+      renewal_15: "Sua licença da Auris vence em %{due_on}"
+      renewal_5: "Faltam %{days} dias para a renovação da sua licença da Auris"
+      renewal_1: "Sua licença da Auris vence amanhã"
+      renewal_card_recurring: "Sua licença da Auris renova em %{due_on}"
+      renewal_paid: "Renovação da licença confirmada"
+    greeting: "Olá, %{name}!"
+    greeting_plain: "Olá!"
+    from: "Aqui é do financeiro da Auris."
+    email_greeting: "Olá, %{name},"
+    email_greeting_plain: "Olá,"
+    due: "A licença da %{b}%{clinic}%{b_end} vence em %{b}%{due_on}%{b_end} (faltam %{days} dias)."
+    due_tomorrow: "A licença da %{b}%{clinic}%{b_end} vence %{b}amanhã (%{due_on})%{b_end}."
+    amount: "O valor da renovação é %{b}%{amount}%{b_end}: %{pix_amount} no PIX à vista (%{pix_percent}% de desconto) ou %{installments}x de %{installment_amount} sem juros no cartão."
+    consultant: "Ficou com alguma dúvida? Fale com o consultor: %{consultant_url}"
+    renew_link: "Para renovar: %{url}"
+    renew_button: Renovar agora
+    card_recurring: "A licença da %{b}%{clinic}%{b_end} renova em %{b}%{due_on}%{b_end}, e a cobrança será feita automaticamente no cartão cadastrado."
+    card_recurring_nothing: "Não é preciso fazer nada. Ficou com alguma dúvida? Fale com o consultor: %{consultant_url}"
+    paid: "Recebemos o pagamento da renovação da licença da %{b}%{clinic}%{b_end}."
+    paid_next: "A próxima renovação é em %{b}%{next_due_on}%{b_end}."
+    thanks: "Obrigado por continuar com a Auris!"
   billing_token_notice:
     subject:
       token_issued: "Fatura de tokens da IA de %{month}: %{amount}"

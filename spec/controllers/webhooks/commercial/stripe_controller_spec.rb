@@ -57,6 +57,25 @@ RSpec.describe 'Commercial Stripe webhook', type: :request do
     end
   end
 
+  describe 'a license renewal paid by recurring card' do
+    it 'renews it and keeps the subscription that charges the card from now on' do
+      account = create(:account, stripe_customer_id: 'cus_renewal')
+      subscription = create(:account_subscription, account: account, payment_method: 'pix')
+      renewal = create(:license_renewal, account: account, sales_quote: nil, payment_method: 'card_recurring')
+      payload = Stripe::Event.construct_from(
+        type: 'checkout.session.completed',
+        data: { object: { id: 'cs_r', object: 'checkout.session', mode: 'subscription', subscription: 'sub_r',
+                          metadata: { license_renewal_id: renewal.id.to_s } } }
+      )
+
+      post_event(payload)
+
+      expect(renewal.reload).to have_attributes(status: 'paid', paid_via: 'stripe')
+      expect(subscription.reload).to have_attributes(payment_method: 'card_recurring', stripe_subscription_id: 'sub_r')
+      expect(LicenseRenewal.count).to eq(1)
+    end
+  end
+
   describe 'the subscriptions on the card' do
     let(:account) { create(:account) }
     let(:stripe) { instance_double(Integrations::Stripe::Client) }

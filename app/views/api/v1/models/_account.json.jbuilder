@@ -50,6 +50,11 @@ json.status @account.status
 json.billing_overdue_since @account.billing_overdue_since
 json.suspension_on Billing::DelinquencyLadder.new(@account).suspension_on
 json.billing_invoice_url @account.billing_invoice_url
+# The license renewal bar (LicenseRenewal#phase): from 15 days before the due
+# date until it is paid.
+license_renewal = LicenseRenewal.current_for(@account)
+renewal_phase = license_renewal&.phase
+json.license_renewal renewal_phase && { due_on: license_renewal.due_on, url: license_renewal.public_url, phase: renewal_phase }
 # The postpaid tokens, for the platform bar: the oldest token invoice past its
 # warning (Billing::TokenInvoiceLadder) and the deadline to register a payment
 # method (Billing::TokenPaymentRequirement).

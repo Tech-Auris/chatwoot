@@ -35,6 +35,15 @@ RSpec.describe 'Super Admin commercial contract', type: :request do
     expect(response.parsed_body['template']).to include('version' => 2, 'content' => '<p>{{cnpj}}</p>', 'created_by_name' => 'Fabio')
   end
 
+  it 'marks a version as requiring a new signature on the renewal' do
+    SalesContractTemplate.current
+
+    post "#{base}/templates", params: { content: '<p>v2</p>', requires_resign_on_renewal: true }, as: :json
+
+    expect(SalesContractTemplate.find_by(version: 2).requires_resign_on_renewal).to be(true)
+    expect(response.parsed_body['versions'].first).to include('version' => 2, 'requires_resign_on_renewal' => true)
+  end
+
   it 'returns a PDF preview of the editor content filled with sample data' do
     rendered = nil
     pdf = instance_double(Sales::ContractPdfService, to_pdf: '%PDF-preview')

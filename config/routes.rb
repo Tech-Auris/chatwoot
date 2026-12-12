@@ -57,6 +57,16 @@ Rails.application.routes.draw do
       post ':token/tokens', to: 'proposals#save_token_card', as: :proposal_save_token_card
       get ':token/acompanhamento', to: 'proposals#status', as: :proposal_status
     end
+    # Public renewal page of a license period: the token in the link is the
+    # access, so the front desk can share it with whoever pays.
+    scope :renovacao, module: :sales, as: :sales do
+      get ':token', to: 'renewals#show', as: :renewal
+      post ':token/aceite', to: 'renewals#accept', as: :renewal_accept
+      post ':token/contrato', to: 'renewals#generate_contract', as: :renewal_contract
+      post ':token/contrato/verificar', to: 'renewals#verify_contract', as: :renewal_verify_contract
+      post ':token/pagamento', to: 'renewals#pay', as: :renewal_pay
+      get ':token/obrigado', to: 'renewals#payment_return', as: :renewal_payment_return
+    end
     resource :slack_uploads, only: [:show]
   end
 
@@ -1198,6 +1208,8 @@ Rails.application.routes.draw do
             post :invoice
             post :pay
             post :cancel
+            post :enable_option
+            post :adjust_amount
           end
         end
 

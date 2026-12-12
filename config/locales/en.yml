@@ -936,6 +936,29 @@ en:
     status_paid: "We received the subscription payment of %{b}%{clinic}%{b_end} on %{paid_on}."
     paid_back: "The %{b}AI is answering patients again%{b_end} and access to the platform is normal. There is nothing else to do."
     thanks: "Thank you!"
+  billing_renewal_notice:
+    subject:
+      renewal_15: "Your Auris license renews on %{due_on}"
+      renewal_5: "%{days} days left to renew your Auris license"
+      renewal_1: "Your Auris license renews tomorrow"
+      renewal_card_recurring: "Your Auris license renews on %{due_on}"
+      renewal_paid: "License renewal confirmed"
+    greeting: "Hi, %{name}!"
+    greeting_plain: "Hi!"
+    from: "This is the Auris billing team."
+    email_greeting: "Hi %{name},"
+    email_greeting_plain: "Hi,"
+    due: "The license of %{b}%{clinic}%{b_end} renews on %{b}%{due_on}%{b_end} (%{days} days left)."
+    due_tomorrow: "The license of %{b}%{clinic}%{b_end} renews %{b}tomorrow (%{due_on})%{b_end}."
+    amount: "The renewal costs %{b}%{amount}%{b_end}: %{pix_amount} by PIX (%{pix_percent}% off) or %{installments} interest-free card instalments of %{installment_amount}."
+    consultant: "Any questions? Talk to your consultant: %{consultant_url}"
+    renew_link: "To renew: %{url}"
+    renew_button: Renew now
+    card_recurring: "The license of %{b}%{clinic}%{b_end} renews on %{b}%{due_on}%{b_end}, and the registered card will be charged automatically."
+    card_recurring_nothing: "There is nothing to do. Any questions? Talk to your consultant: %{consultant_url}"
+    paid: "We received the license renewal payment of %{b}%{clinic}%{b_end}."
+    paid_next: "The next renewal is on %{b}%{next_due_on}%{b_end}."
+    thanks: "Thank you for staying with Auris!"
   billing_token_notice:
     subject:
       token_issued: "AI token invoice for %{month}: %{amount}"

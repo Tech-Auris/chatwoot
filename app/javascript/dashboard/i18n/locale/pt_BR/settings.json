@@ -1085,6 +1085,14 @@
       "SUSPENSION_IN_DAYS": "A IA está desligada e o acesso será suspenso em {days} dias ({date}). Acompanhe as conversas manualmente até regularizar.",
       "SUSPENSION_TOMORROW": "A IA está desligada e o acesso será suspenso amanhã ({date}). Acompanhe as conversas manualmente até regularizar."
     },
+    "RENEWAL": {
+      "DUE_IN_DAYS": "Sua licença vence em {days} dias. Renove agora para não ficar sem acesso à Auris.",
+      "DUE_TOMORROW": "Sua licença vence amanhã. Renove agora para não ficar sem acesso à Auris.",
+      "EXPIRED": "Sua licença expirou e a IA foi desligada. O acesso será encerrado em {days} dias ({date}).",
+      "EXPIRED_TOMORROW": "Sua licença expirou e a IA foi desligada. O acesso será encerrado amanhã ({date}).",
+      "RENEW": "Renovar agora",
+      "SHARE_TEXT": "A licença da Auris da {clinic} vence em {date}. Renove aqui para não ficar sem acesso: {url}"
+    },
     "SUSPENDED": {
       "TITLE": "Conta suspensa por pagamento pendente",
       "MESSAGE": "O pagamento da assinatura não foi aprovado e não foi regularizado no prazo, por isso o acesso à plataforma e a IA estão suspensos. Assim que o pagamento for aprovado, tudo volta automaticamente."
