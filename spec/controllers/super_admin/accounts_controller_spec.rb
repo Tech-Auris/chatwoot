@@ -259,11 +259,32 @@ RSpec.describe 'Super Admin accounts API', type: :request do
       expect(account.reload.virtual_clinic_enabled).to be(true)
     end
 
-    it 'releases the Gestão menu for the account' do
+    it 'releases the Prontuário menu for the account' do
       put "/super_admin/accounts/#{account.id}",
           params: { account: { name: account.name }, auris_menus: { management_menu_enabled: '1' } }
 
       expect(account.reload.management_menu_enabled).to be(true)
+    end
+
+    it 'turns the WhatsApp voice calls feature on and off' do
+      put "/super_admin/accounts/#{account.id}",
+          params: { account: { name: account.name }, auris_menus: { feature_channel_voice: '1' } }
+
+      expect(account.reload.feature_enabled?('channel_voice')).to be(true)
+
+      put "/super_admin/accounts/#{account.id}",
+          params: { account: { name: account.name }, auris_menus: { feature_channel_voice: '0' } }
+
+      expect(account.reload.feature_enabled?('channel_voice')).to be(false)
+    end
+
+    it 'shows the voice calls checkbox on the edit page' do
+      account.enable_features!('channel_voice')
+
+      get "/super_admin/accounts/#{account.id}/edit"
+
+      expect(response.body).to include('Ligações de voz (WhatsApp)', 'Prontuário')
+      expect(response.body).to match(/checked="checked" name="auris_menus\[feature_channel_voice\]"/)
     end
 
     it 'hides the unassigned and all tabs from agents' do
