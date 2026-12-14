@@ -1,4 +1,16 @@
 ---
+- tag: v4.15.1-auris.1.98
+  published_at: '2026-12-14T20:30:00Z'
+  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.98
+  notes:
+    en: |-
+      ### ⚡ Improvements
+
+      - **Managers turn WhatsApp calls on and off.** In the "Ligações" tab of an official WhatsApp inbox, managers can now turn calls on and off and choose whether to receive incoming calls, with no need to ask an administrator.
+    pt_BR: |-
+      ### ⚡ Melhorias
+
+      - **Gestores ativam as ligações do WhatsApp.** Na aba "Ligações" da caixa do WhatsApp oficial, gestores agora também ativam e desativam as ligações e escolhem se recebem chamadas, sem precisar pedir a um administrador.
 - tag: v4.15.1-auris.1.97
   published_at: '2026-12-12T18:00:00Z'
   url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.97
@@ -401,17 +413,3 @@
 
       - **Cards de IA do Início voltam a carregar.** Em clínicas com muitos pacientes, "Tempo de primeira resposta", "Conversas que a IA atuou" e "Handoff IA → Humano" agora mostram os números em vez de erro.
       - **Reação com emoji não conta como esperando.** Se o paciente só reage com um emoji (❤️, 👏…) a uma resposta, a conversa não aparece mais em "Sem resposta há +10 min".
-- tag: v4.15.1-auris.1.78
-  published_at: '2026-11-13T20:00:00Z'
-  url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.78
-  notes:
-    en: |-
-      ### ⚡ Improvements
-
-      - **The Funnel opens with only what's in progress.** Board and List now hide finished and resolved conversations when you open them. Untick "Hide resolved conversations" or "Hide finished" to see them again, and "Clear filters" brings the hiding back.
-      - **Only your team in the agent lists.** When you assign a conversation or look at agent reports, you now see just your clinic's team and the AI assistant.
-    pt_BR: |-
-      ### ⚡ Melhorias
-
-      - **O Funil abre só com o que está em andamento.** O Quadro e a Lista agora escondem as conversas finalizadas e resolvidas ao abrir. Desmarque "Ocultar conversas resolvidas" ou "Ocultar finalizadas" para vê-las de novo, e "Limpar filtros" volta a esconder.
-      - **Só a sua equipe nas listas de atendentes.** Ao atribuir uma conversa ou olhar os relatórios de agentes, você agora vê apenas a equipe da clínica e a IA.
