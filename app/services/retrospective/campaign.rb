@@ -11,15 +11,21 @@ class Retrospective::Campaign
   ENDS_ON = Date.new(2027, 1, 31)
   OFFICIAL_CUTOFF = Date.new(2026, 12, 14)
   PREVIEW_CUTOFF = Date.new(2026, 12, 9)
+  # The whole-year message counts of the biggest accounts go past the app-wide
+  # 14s statement timeout; this runs once per account, off-peak, one at a time.
+  STATEMENT_TIMEOUT = '15min'.freeze
 
   def initialize(account)
     @account = account
   end
 
   def compute!(cutoff: OFFICIAL_CUTOFF)
-    summary = Retrospective::YearSummaryService.new(
-      account: @account, from: time_zone.local(YEAR, 1, 1), to: time_zone.local(cutoff.year, cutoff.month, cutoff.day).end_of_day
-    ).perform
+    summary = Account.transaction do
+      Account.connection.execute("SET LOCAL statement_timeout = '#{STATEMENT_TIMEOUT}'")
+      Retrospective::YearSummaryService.new(
+        account: @account, from: time_zone.local(YEAR, 1, 1), to: time_zone.local(cutoff.year, cutoff.month, cutoff.day).end_of_day
+      ).perform
+    end
     # Only this key changes; an old account failing a newer validation must still get its numbers.
     @account.update_column(:internal_attributes, # rubocop:disable Rails/SkipsModelValidations
                            @account.internal_attributes.merge(STORAGE_KEY => summary))

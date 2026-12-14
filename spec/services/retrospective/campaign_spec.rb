@@ -26,6 +26,20 @@ RSpec.describe Retrospective::Campaign do
         .with(account: account, from: tz.local(2026, 1, 1), to: tz.local(2026, 12, 9).end_of_day)
       expect(account.reload.internal_attributes[described_class::STORAGE_KEY]).to eq('slides' => slides)
     end
+
+    it 'gives the heavy year queries more than the app-wide statement timeout' do
+      timeout = nil
+      summary = instance_double(Retrospective::YearSummaryService)
+      allow(summary).to receive(:perform) do
+        timeout = ActiveRecord::Base.connection.select_value('SHOW statement_timeout')
+        { 'slides' => slides }
+      end
+      allow(Retrospective::YearSummaryService).to receive(:new).and_return(summary)
+
+      campaign.compute!
+
+      expect(timeout).to eq('15min')
+    end
   end
 
   describe '#visible?' do
