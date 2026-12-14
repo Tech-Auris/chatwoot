@@ -329,6 +329,23 @@ RSpec.describe 'Super Admin accounts API', type: :request do
       expect(account.webhook_data.dig(:settings, :allow_dynamic_special_scenario)).to be(true)
     end
 
+    it 'turns the dynamic special scenarios flag off when unchecked' do
+      put "/super_admin/accounts/#{account.id}", params: params.deep_merge(auris_settings: { allow_dynamic_special_scenario: '0' })
+
+      expect(account.reload.settings['allow_dynamic_special_scenario']).to be(false)
+    end
+
+    it 'opens the new account form with the dynamic special scenarios flag checked and the default follow-up' do
+      get '/super_admin/accounts/new'
+
+      expect(response).to have_http_status(:success)
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css('input[type=checkbox][name="auris_settings[allow_dynamic_special_scenario]"]')['checked']).to be_present
+      expect(page.css('input[name="follow_up[steps][]"]').map { |input| input['value'] }).to eq(['240', '480', '720', nil, nil])
+      expect(page.at_css('input[name="follow_up[end_flow][wait_minutes]"]')['value']).to eq('1440')
+      expect(page.at_css('textarea[name="follow_up[end_flow][summary_message]"]').text.strip).to eq('@resumo@')
+    end
+
     it 'turns the reopen handoff to the AI on and off' do
       put "/super_admin/accounts/#{account.id}", params: params.deep_merge(auris_settings: { reopen_hands_to_ai: '1' })
       expect(account.reload.reopen_hands_to_ai).to be(true)
@@ -552,7 +569,7 @@ RSpec.describe 'Super Admin accounts API', type: :request do
           params: { account: { name: account.name }, follow_up: follow_up_params.merge(steps: %w[1 2 3 4 5 6]) }
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(account.reload.follow_up).to be_nil
+      expect(account.reload.follow_up).to eq(Account::DEFAULT_FOLLOW_UP)
     end
 
     it 'leaves the follow-up untouched when the section was not posted' do

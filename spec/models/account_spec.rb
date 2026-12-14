@@ -74,6 +74,43 @@ RSpec.describe Account do
     end
   end
 
+  describe 'new account defaults' do
+    it 'starts with dynamic special scenarios on and the default follow-up' do
+      account = create(:account).reload
+
+      expect(account.allow_dynamic_special_scenario).to be(true)
+      expect(account.follow_up).to eq(
+        'steps' => [240, 480, 720],
+        'end_flow' => { 'enabled' => true, 'wait_minutes' => 1440, 'summary_message' => '@resumo@', 'escalation_message' => nil }
+      )
+    end
+
+    it 'shows the defaults on a new, unsaved account' do
+      expect(described_class.new.settings).to include('allow_dynamic_special_scenario' => true, 'follow_up' => Account::DEFAULT_FOLLOW_UP)
+    end
+
+    it 'keeps values given on create' do
+      account = create(:account, allow_dynamic_special_scenario: false, follow_up: { steps: [60], end_flow: { enabled: false } }).reload
+
+      expect(account.allow_dynamic_special_scenario).to be(false)
+      expect(account.follow_up).to eq('steps' => [60], 'end_flow' => { 'enabled' => false })
+    end
+
+    it 'keeps settings given as a hash on create' do
+      account = described_class.create!(name: 'Clinic', settings: { allow_dynamic_special_scenario: false }).reload
+
+      expect(account.allow_dynamic_special_scenario).to be(false)
+      expect(account.follow_up).to eq(Account::DEFAULT_FOLLOW_UP)
+    end
+
+    it 'leaves existing accounts untouched' do
+      account = create(:account)
+      account.update_columns(settings: {}) # rubocop:disable Rails/SkipsModelValidations
+
+      expect(described_class.find(account.id).settings).to eq({})
+    end
+  end
+
   describe 'simulator_inbox association' do
     it 'is optional' do
       account = create(:account, environment: :production)
@@ -625,10 +662,10 @@ RSpec.describe Account do
           ai_status_uses_attribute: true,
           multi_language_ai: false,
           whatsapp_groups_enabled: true,
-          allow_dynamic_special_scenario: false,
+          allow_dynamic_special_scenario: true,
           reopen_hands_to_ai: false
         },
-        follow_up: { 'end_flow' => { 'wait_minutes' => 60 } },
+        follow_up: Account::DEFAULT_FOLLOW_UP,
         status: nil,
         llm: nil,
         erp_source: nil
