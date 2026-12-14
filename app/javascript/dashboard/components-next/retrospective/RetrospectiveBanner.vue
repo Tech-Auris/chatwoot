@@ -1,5 +1,5 @@
 <script setup>
-import { computed, watch } from 'vue';
+import { watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMapGetter } from 'dashboard/composables/store';
 import Banner from 'dashboard/components/ui/Banner.vue';
@@ -9,17 +9,12 @@ import { useRetrospective, RETROSPECTIVE_YEAR } from './useRetrospective';
 const { t } = useI18n();
 const { isAvailable, isOpen, load, open } = useRetrospective();
 const accountId = useMapGetter('getCurrentAccountId');
-const role = useMapGetter('getCurrentRole');
 
-// Managers (and administrators, for the Auris team); agents never see it.
-const canSee = computed(() =>
-  ['administrator', 'manager'].includes(role.value)
-);
-
+// Every member of the account sees it: managers, administrators and agents.
 watch(
-  [accountId, canSee],
-  ([id, allowed]) => {
-    if (id && allowed) load(id);
+  accountId,
+  id => {
+    if (id) load(id);
   },
   { immediate: true }
 );

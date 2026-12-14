@@ -34,7 +34,7 @@ RSpec.describe 'Retrospective API', type: :request do
     end
   end
 
-  it 'is open to administrators and refused to agents' do
+  it 'is open to administrators and agents too' do
     admin = create(:user, account: account, role: :administrator)
     agent = create(:user, account: account, role: :agent)
 
@@ -43,7 +43,7 @@ RSpec.describe 'Retrospective API', type: :request do
       expect(response).to have_http_status(:ok)
 
       get url, headers: agent.create_new_auth_token, as: :json
-      expect(response).to have_http_status(:unauthorized)
+      expect(response).to have_http_status(:ok)
     end
   end
 end
