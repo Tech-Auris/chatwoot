@@ -81,6 +81,8 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   include AccountFollowUp
   include AccountAiConfig
   include AccountAgentAssigneeTabs
+  include FieldVersionable
+  field_versionable :follow_up, :ai_config
 
   DEFAULT_QUERY_SETTING = {
     flag_query_mode: :bit_operator,
@@ -422,6 +424,15 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
       update_column(:simulator_inbox_id, inbox.id)
       # rubocop:enable Rails/SkipsModelValidations
     end
+  end
+
+  # The versioned fields are keys of `settings` (see FieldVersionable).
+  def field_value_before_last_save(field)
+    attribute_before_last_save('settings')&.dig(field)
+  end
+
+  def field_versions_account_id
+    id
   end
 
   def enable_mcp!(user)

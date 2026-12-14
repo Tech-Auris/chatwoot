@@ -61,6 +61,17 @@ RSpec.describe 'Super admin account setup edits API', type: :request do
                                                   actor_label: 'Agente Engenharia', auditable_type: 'Account', action: 'update')
     end
 
+    it 'keeps the previous follow-up in the version history as the agent, only when not a dry run' do
+      patch follow_up_url, params: { follow_up: { steps: [15] } }, headers: headers, as: :json
+      expect(account.field_versions).to be_empty
+
+      patch follow_up_url, params: { follow_up: { steps: [15] }, dry_run: false }, headers: headers, as: :json
+
+      expect(account.field_versions.sole).to have_attributes(field: 'follow_up', source: 'api', actor_id: super_admin.id,
+                                                             actor_label: 'Agente Engenharia')
+      expect(account.field_versions.sole.value['steps']).to eq([30, 120])
+    end
+
     it 'stores what the Super Admin form stores for the same input' do
       form_account = create(:account)
       sign_in(super_admin, scope: :super_admin)

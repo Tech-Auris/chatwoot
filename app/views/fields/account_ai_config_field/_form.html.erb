@@ -46,4 +46,5 @@
       <%= text_area_tag 'ai_config[mensagem_de_escala_para_o_usuario]', field.value('mensagem_de_escala_para_o_usuario'), rows: 3 %>
     </label>
   </div>
+  <%= render 'super_admin/field_versions/link', record: f.object, field: field.attribute %>
 </div>

@@ -86,6 +86,21 @@ RSpec.describe 'Super admin account records edits API', type: :request do
     end
   end
 
+  describe 'version history' do
+    it 'keeps the previous prompt text as the agent, only when not a dry run' do
+      prompt = create(:account_prompt, account: account, ai_prompt_system_message: 'Texto antigo')
+
+      patch "#{base_url}/prompts/#{prompt.id}", params: { prompt: { ai_prompt_system_message: 'Texto novo' } }, headers: headers, as: :json
+      expect(prompt.field_versions).to be_empty
+
+      patch "#{base_url}/prompts/#{prompt.id}", params: { prompt: { ai_prompt_system_message: 'Texto novo' }, dry_run: false },
+                                                headers: headers, as: :json
+
+      expect(prompt.reload.ai_prompt_system_message).to eq('Texto novo')
+      expect(prompt.field_versions.sole).to have_attributes(value: 'Texto antigo', source: 'api', actor_id: super_admin.id)
+    end
+  end
+
   describe 'resources' do
     it 'edits a resource of the account only' do
       resource = create(:secretary_resource, account: account, caption: 'Antiga')

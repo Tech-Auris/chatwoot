@@ -4,3 +4,4 @@
     <span>Encerramento: <%= field.end_flow['wait_minutes'] %> min após o último FUP</span>
   <% end %>
 </div>
+<%= render 'super_admin/field_versions/link', record: field.resource, field: field.attribute %>

@@ -49,6 +49,8 @@ gem 'gmail_xoauth'
 gem 'net-smtp', '~> 0.3.4'
 # Prevent CSV injection
 gem 'csv-safe'
+# Word diff of the field versions in Super Admin (already locked as an RSpec dependency)
+gem 'diff-lcs'
 
 ##-- PDF rendering (conversation transcript download) --##
 # Grover spawns a Node.js + Chromium subprocess per call, so concurrent
