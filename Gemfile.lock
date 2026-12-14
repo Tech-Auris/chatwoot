@@ -1115,6 +1115,7 @@ DEPENDENCIES
   devise-secure_password!
   devise-two-factor (>= 5.0.0)
   devise_token_auth (>= 1.2.3)
+  diff-lcs
   doorkeeper
   dotenv-rails (>= 3.0.0)
   down

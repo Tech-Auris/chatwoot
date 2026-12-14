@@ -11,11 +11,13 @@ class SecretaryConfirmation < ApplicationRecord
   TEMPLATE_VARIABLE_PATTERN = /\{\{\s*([^}]*?)\s*\}\}/
 
   include Auditable
+  include FieldVersionable
 
   belongs_to :account
 
   # The clinic's change history shows that a reminder changed, not its text.
   auditable filtered: TEMPLATE_ATTRIBUTES, label: ->(confirmation) { "v#{confirmation.versao_workflow.presence || '2'}" }
+  field_versionable(*TEMPLATE_ATTRIBUTES)
 
   # Set by the Super Admin form: rows imported from Supabase skip these checks,
   # and a legacy value only has to be fixed when that field is edited.

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_11_180000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_13_120000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1305,6 +1305,21 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_11_180000) do
     t.jsonb "fields", default: [], null: false
     t.string "api_url"
     t.index ["name"], name: "index_erp_sources_on_name", unique: true
+  end
+
+  create_table "field_versions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "versionable_type", null: false
+    t.bigint "versionable_id", null: false
+    t.string "field", null: false
+    t.jsonb "value", null: false
+    t.string "actor_type", null: false
+    t.bigint "actor_id"
+    t.string "actor_label"
+    t.string "source", null: false
+    t.datetime "created_at", null: false
+    t.index ["account_id"], name: "index_field_versions_on_account_id"
+    t.index ["versionable_type", "versionable_id", "field", "created_at"], name: "index_field_versions_on_versionable_and_field"
   end
 
   create_table "flow_execution_events", force: :cascade do |t|
@@ -3084,6 +3099,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_11_180000) do
   add_foreign_key "conversion_event_dispatches", "conversion_events"
   add_foreign_key "conversion_event_dispatches", "marketing_pixels", on_delete: :nullify
   add_foreign_key "conversion_events", "accounts"
+  add_foreign_key "field_versions", "accounts", on_delete: :cascade
   add_foreign_key "funnel_stage_changes", "accounts", on_delete: :cascade
   add_foreign_key "funnel_stage_changes", "loss_reasons", on_delete: :nullify
   add_foreign_key "funnel_stage_changes", "users", on_delete: :nullify

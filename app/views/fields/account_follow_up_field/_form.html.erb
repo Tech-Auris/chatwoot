@@ -34,4 +34,5 @@
       <%= text_area_tag 'follow_up[end_flow][escalation_message]', field.end_flow['escalation_message'], rows: 3 %>
     </label>
   </div>
+  <%= render 'super_admin/field_versions/link', record: f.object, field: field.attribute %>
 </div>

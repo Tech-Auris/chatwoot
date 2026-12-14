@@ -15,4 +15,5 @@
   <% errors.each do |message| %>
     <p class="mt-1 text-sm text-n-ruby-11"><%= message %></p>
   <% end %>
+  <%= render 'super_admin/field_versions/link', record: f.object, field: field.attribute %>
 </div>

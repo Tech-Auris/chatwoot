@@ -1299,6 +1299,10 @@ Rails.application.routes.draw do
       end
       # What super admins changed through the API (the MCP Auris admin tools).
       resources :api_activity_logs, only: [:index]
+      # Previous values of the prompts, scenarios, reminders, follow-up and AI setup (FieldVersionable).
+      resources :field_versions, only: [:index] do
+        post :restore, on: :member
+      end
       resources :platform_banners
       resource :instance_status, only: [:show]
       namespace :reports do

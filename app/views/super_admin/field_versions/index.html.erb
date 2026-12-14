@@ -1,0 +1,56 @@
+<% content_for(:title) do %>
+  Histórico de versões · <%= field_label(@field) %>
+<% end %>
+<header class="main-content__header" role="banner">
+  <h1 class="main-content__page-title" id="page-title">
+    <%= content_for(:title) %>
+    <span class="block text-sm font-normal text-n-slate-11"><%= record_label(@record) %></span>
+  </h1>
+  <%= link_to 'Voltar para o cadastro', [:super_admin, @record], class: 'button button--alt' %>
+</header>
+<section class="main-content__body grid grid-cols-1 gap-6 lg:grid-cols-2">
+  <div class="flex flex-col gap-2">
+    <h2 class="text-base font-semibold text-n-slate-12">Texto atual</h2>
+    <div class="p-3 text-sm whitespace-pre-wrap break-words rounded-md bg-n-slate-2 border border-n-slate-6 text-n-slate-12"><%= @current.is_a?(Hash) ? JSON.pretty_generate(@current) : @current %></div>
+  </div>
+
+  <div class="flex flex-col gap-3">
+    <h2 class="flex items-center gap-2 text-base font-semibold text-n-slate-12">
+      Versões anteriores
+      <span class="px-2 py-0.5 text-xs rounded-full bg-n-slate-3 text-n-slate-11">últimas <%= FieldVersion::MAX_PER_FIELD %></span>
+    </h2>
+
+    <% if @versions.empty? %>
+      <p class="text-sm text-n-slate-11">Nenhuma versão anterior guardada. O histórico começa na primeira alteração deste campo.</p>
+    <% else %>
+      <% @versions.each_with_index do |version, index| %>
+        <% number = @versions.size - index %>
+        <%= link_to super_admin_field_versions_path(versionable_type: @record.class.name, versionable_id: @record.id, field: @field, version_id: version.id),
+                    class: "flex flex-wrap items-baseline gap-2 px-3 py-2 rounded-md border no-underline #{version == @selected ? 'border-n-blue-9 bg-n-blue-2' : 'border-n-slate-6'}" do %>
+          <strong class="text-n-slate-12">Versão <%= number %><%= ' (mais recente)' if index.zero? %></strong>
+          <span class="text-xs text-n-slate-11">
+            <%= version.created_at.in_time_zone('America/Sao_Paulo').strftime('%d/%m/%Y %H:%M') %>
+            · Operador: <%= version.actor_label.presence || 'Sistema' %> (<%= version.actor_kind %>)
+            · Origem: <%= version.source_label %>
+          </span>
+        <% end %>
+      <% end %>
+
+      <div class="flex flex-col gap-2 p-3 text-sm border rounded-md border-n-slate-6">
+        <span class="text-xs text-n-slate-11">O que mudou da versão <%= @versions.size - @versions.index(@selected) %> para o texto atual:</span>
+        <% if @segments.empty? %>
+          <span class="text-n-slate-11">Igual ao texto atual.</span>
+        <% end %>
+        <% @segments.each do |segment| %>
+          <div class="whitespace-pre-wrap break-words text-n-slate-12 [&_del]:bg-n-ruby-3 [&_del]:text-n-ruby-11 [&_ins]:no-underline [&_ins]:bg-n-teal-3 [&_ins]:text-n-teal-11"><% if segment.label %><strong><%= segment.label %>:</strong> <% end %><%= segment.html %></div>
+        <% end %>
+      </div>
+
+      <div>
+        <%= button_to 'Voltar para esta versão', restore_super_admin_field_version_path(@selected), method: :post, class: 'button',
+                                                                                                 data: { confirm: "O texto atual será trocado pela versão #{@versions.size - @versions.index(@selected)} e guardado no histórico. Continuar?" },
+                                                                                                 form: { class: 'inline' } %>
+      </div>
+    <% end %>
+  </div>
+</section>

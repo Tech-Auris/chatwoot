@@ -1,0 +1,6 @@
+<%# "Histórico de versões (n)" of a versioned field (FieldVersionable); nothing for other fields or a new record. %>
+<% if record&.persisted? && record.try(:versioned_fields)&.include?(field.to_s) %>
+  <%= link_to "Histórico de versões (#{record.field_versions.where(field: field.to_s).count})",
+              super_admin_field_versions_path(versionable_type: record.class.name, versionable_id: record.id, field: field),
+              class: 'inline-block mt-1 text-sm' %>
+<% end %>
