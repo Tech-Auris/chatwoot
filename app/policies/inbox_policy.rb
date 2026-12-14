@@ -107,14 +107,14 @@ class InboxPolicy < ApplicationPolicy
   end
 
   def enable_whatsapp_calling?
-    @account_user.administrator?
+    @account_user.administrator? || @account_user.manager?
   end
 
   def disable_whatsapp_calling?
-    @account_user.administrator?
+    @account_user.administrator? || @account_user.manager?
   end
 
   def set_inbound_calls?
-    @account_user.administrator?
+    @account_user.administrator? || @account_user.manager?
   end
 end
