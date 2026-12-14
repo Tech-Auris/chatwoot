@@ -1,6 +1,6 @@
 # The 2026 "Retrospectiva" campaign of one account: the numbers are worked
 # out once (Retrospective::YearSummaryService), stored on the account and only
-# read afterwards. Managers see it from STARTS_ON to ENDS_ON; an account with
+# read afterwards. Every member of the account sees it from STARTS_ON to ENDS_ON; an account with
 # the preview flag sees it earlier (account 1, so the team can check it).
 class Retrospective::Campaign
   YEAR = 2026
