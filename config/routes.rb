@@ -1200,6 +1200,11 @@ Rails.application.routes.draw do
           collection do
             get :data
             post :register_sale
+            # "Cadastrar assinatura".
+            post :registration, to: 'renewal_registrations#create'
+            get 'registration/options', to: 'renewal_registrations#options'
+            get 'registration/suggestion', to: 'renewal_registrations#suggestion'
+            post 'registration/preview', to: 'renewal_registrations#preview'
           end
           member do
             post :invoice
