@@ -9,6 +9,7 @@
 #  billing_ai_hold_reasons          :string           default([]), not null, is an Array
 #  billing_hold_status              :integer
 #  billing_invoice_url              :string
+#  billing_ladder_track             :string
 #  billing_overdue_since            :datetime
 #  billing_suspended_at             :datetime
 #  campaigns_live_chat_menu_enabled :boolean          default(FALSE), not null

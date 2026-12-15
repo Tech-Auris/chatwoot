@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe 'Super Admin Financial Subscriptions', type: :request do
+  include LegacyMonthlyStripeHelpers
+
   let(:super_admin) { create(:super_admin) }
   let(:client) { instance_double(Integrations::Stripe::Client, configured?: true) }
 
@@ -8,7 +10,7 @@ RSpec.describe 'Super Admin Financial Subscriptions', type: :request do
   # dynamically. Note the shape: `current_period_end` hangs off the item, not
   # off the subscription, which is where this API version moved it.
   def stripe_price(unit_amount: 19_990, product: 'prod_1', interval: 'month', nickname: nil)
-    recurring = interval ? Struct.new(:interval).new(interval) : nil
+    recurring = interval ? Struct.new(:interval, :interval_count).new(interval, 1) : nil
     Struct.new(:unit_amount, :currency, :product, :recurring, :nickname)
           .new(unit_amount, 'brl', product, recurring, nickname)
   end
@@ -20,8 +22,8 @@ RSpec.describe 'Super Admin Financial Subscriptions', type: :request do
 
   def stripe_subscription(id: 'sub_1', customer: 'cus_1', status: 'active', items: nil, cancel_at_period_end: false)
     item_list = Struct.new(:data).new(items || [stripe_item])
-    Struct.new(:id, :customer, :status, :collection_method, :cancel_at_period_end, :items)
-          .new(id, customer, status, 'send_invoice', cancel_at_period_end, item_list)
+    Struct.new(:id, :customer, :status, :collection_method, :cancel_at_period_end, :items, :metadata)
+          .new(id, customer, status, 'send_invoice', cancel_at_period_end, item_list, {})
   end
 
   def stripe_coupon(id: 'coupon_1', valid: true)
@@ -49,6 +51,7 @@ RSpec.describe 'Super Admin Financial Subscriptions', type: :request do
 
     allow(Integrations::Stripe::Client).to receive(:new).and_return(client)
     allow(client).to receive(:list_subscriptions).and_return([stripe_subscription])
+    allow(client).to receive(:open_invoices).and_return([])
     allow(client).to receive(:list_products).and_return(Struct.new(:data).new([stripe_product]))
     allow(client).to receive(:list_prices).and_return(Struct.new(:data).new([stripe_catalog_price]))
     allow(client).to receive(:list_coupons).and_return(Struct.new(:data).new([stripe_coupon]))
@@ -73,6 +76,38 @@ RSpec.describe 'Super Admin Financial Subscriptions', type: :request do
 
       expect(Rails.application.routes.recognize_path(URI.parse(props['create_url']).path, method: :post))
         .to include(controller: 'super_admin/financial/subscriptions', action: 'create')
+    end
+  end
+
+  describe 'the late accounts' do
+    let(:late) { Account.find_by(stripe_customer_id: 'cus_1') }
+
+    before { allow(client).to receive(:open_invoices).and_return([subscription_invoice]) }
+
+    def overdue_tab
+      get '/super_admin/financial/subscriptions/data', params: { scope: 'overdue' }
+      response.parsed_body
+    end
+
+    it 'lists who would enter the ladder while the key is off' do
+      expect(overdue_tab['meta']).to include('overdue_count' => 1, 'legacy_monthly_ladder_enabled' => false)
+      expect(overdue_tab['accounts'].sole['delinquency']).to include('stage' => 'outside', 'amount' => 59_900, 'collection_method' => 'send_invoice',
+                                                                     'invoice_url' => 'https://invoice.stripe.com/in_1')
+      expect(late).not_to be_billing_overdue
+    end
+
+    it 'tells the step of who is on the ladder, with the dates' do
+      Billing::DelinquencyLadder.new(late).start!(invoice: subscription_invoice, track: 'legacy_monthly')
+
+      today = Time.current.in_time_zone(Billing::DelinquencyLadder::TIME_ZONE).to_date
+      expect(overdue_tab['accounts'].sole['delinquency']).to include('stage' => 'warning', 'ai_off_on' => (today + 3).iso8601,
+                                                                     'suspension_on' => (today + 10).iso8601)
+    end
+
+    it 'leaves the column empty for who is up to date' do
+      get '/super_admin/financial/subscriptions/data'
+
+      expect(response.parsed_body['accounts'].find { |row| row['name'] == 'Sem Assinatura' }['delinquency']).to be_nil
     end
   end
 
