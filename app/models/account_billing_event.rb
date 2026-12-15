@@ -22,7 +22,8 @@ class AccountBillingEvent < ApplicationRecord
   RENEWAL_EVENTS = %w[renewal_paid renewal_option_enabled renewal_amount_adjusted renewal_cancelled].freeze
   EVENTS = (%w[payment_failed ai_disabled_by_billing account_suspended account_reactivated
                billing_manual_override suspended_messages_purged] + TOKEN_EVENTS + RENEWAL_EVENTS +
-            LEGACY_CARD_EVENTS + (NOTICE_KINDS + RENEWAL_NOTICE_KINDS).flat_map { |kind| ["billing_notice_#{kind}_sent", "billing_notice_#{kind}_failed"] }).freeze
+            LEGACY_CARD_EVENTS +
+            (NOTICE_KINDS + RENEWAL_NOTICE_KINDS).flat_map { |kind| ["billing_notice_#{kind}_sent", "billing_notice_#{kind}_failed"] }).freeze
 
   belongs_to :account
   belongs_to :sales_quote, optional: true
