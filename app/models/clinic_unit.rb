@@ -12,6 +12,8 @@ class ClinicUnit < ApplicationRecord
   auditable account: :account_id, label: ->(unit) { unit.name }
 
   POLICY_STATES = %w[rules none unset].freeze
+  # listed = only the insurers registered; all = any insurer; none = private only.
+  INSURANCE_ACCEPTANCES = %w[listed all none unset].freeze
   POLICY_STATE_FIELDS = %i[not_performed_state rescheduling_policy_state cancellation_policy_state no_show_policy_state].freeze
   REQUIRED_BOOKING_FIELDS = %w[full_name cpf birth_date zip_code email rg insurance_card address].freeze
   INFRASTRUCTURE_ITEMS = %w[free_parking paid_parking accessibility waiting_room wifi breakfast kids_area usb_chargers pet_friendly].freeze
@@ -25,6 +27,9 @@ class ClinicUnit < ApplicationRecord
   belongs_to :account
   has_many :differentials, -> { order(:position, :id) }, class_name: 'ClinicUnit::Differential', dependent: :destroy, inverse_of: :clinic_unit
   has_many :business_hours, -> { order(:weekday) }, class_name: 'ClinicUnit::BusinessHour', dependent: :destroy, inverse_of: :clinic_unit
+  has_many :insurers, -> { order(:name) }, class_name: 'ClinicInsurer', dependent: :destroy, inverse_of: :clinic_unit
+  has_many :private_payment_methods, class_name: 'ClinicPrivatePaymentMethod', dependent: :destroy, inverse_of: :clinic_unit
+  has_many :price_tables, -> { order(:name) }, class_name: 'ClinicPriceTable', dependent: :destroy, inverse_of: :clinic_unit
 
   scope :active, -> { where(active: true) }
 
@@ -34,6 +39,7 @@ class ClinicUnit < ApplicationRecord
   validates(*MINUTE_FIELDS, numericality: { only_integer: true, in: 0..60 }, allow_nil: true)
   validates :min_booking_notice_minutes, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
   validates(*POLICY_STATE_FIELDS, inclusion: { in: POLICY_STATES })
+  validates :insurance_acceptance, inclusion: { in: INSURANCE_ACCEPTANCES }
   validate :minutes_in_steps_of_five
   validate :list_limits
   validate :known_booking_fields

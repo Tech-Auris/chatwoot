@@ -19,7 +19,8 @@
       "HOURS": "Horários",
       "SCOPE": "Escopo e diferenciais",
       "POLICIES": "Políticas",
-      "ASSISTANT": "Assistente IA"
+      "ASSISTANT": "Assistente IA",
+      "INSURANCE": "Convênios e pagamento"
     },
     "LIST": {
       "COUNT": "{n}/{max}",
@@ -44,7 +45,8 @@
         "PHONES": "Telefones",
         "ADDRESS": "Endereço",
         "ARRIVAL_ADVANCE_MINUTES": "Chegar antes",
-        "MIN_BOOKING_NOTICE_MINUTES": "Antecedência mínima"
+        "MIN_BOOKING_NOTICE_MINUTES": "Antecedência mínima",
+        "INSURANCE_ACCEPTANCE": "Convênios"
       }
     },
     "INFO": {
@@ -155,6 +157,46 @@
         "RESTRICTIONS": "Regras",
         "LANGUAGES": "Idiomas"
       }
+    },
+    "CANCEL": "Cancelar",
+    "PAYMENT_METHODS": {
+      "PIX": "PIX",
+      "CARD": "Cartão",
+      "CARD_INSTALLMENTS": "Cartão parcelado",
+      "CASH": "Dinheiro"
+    },
+    "INSURANCE": {
+      "SAVE_UNIT_FIRST": "Salve a unidade primeiro.",
+      "PAYMENT_METHODS": "Particular: formas de pagamento",
+      "PAYMENT_NOTES": "Observação para a IA (ex.: até 6x sem juros)",
+      "INTEGRATION_CODE": "Dados de integração",
+      "PRICE_TABLES": "Tabelas de preço particulares",
+      "NO_PRICE_TABLES": "Nenhuma tabela de preço ainda.",
+      "ADD_PRICE_TABLE": "Adicionar tabela de preço",
+      "NOTES": "Observações",
+      "ACTIVE": "Ativo",
+      "TITLE": "Convênios",
+      "ACCEPTANCE": {
+        "LISTED": "Só os convênios listados",
+        "ALL": "Aceita todos os convênios",
+        "NONE": "Não atende convênio",
+        "UNSET": "Não preenchido"
+      },
+      "PLANS_SCOPE": {
+        "ALL": "Todos os planos",
+        "LISTED": "Só os planos listados"
+      },
+      "EXCEPT": "exceto {plans}",
+      "PLAN_COUNT": "{n} planos",
+      "ADD_INSURER": "Adicionar convênio",
+      "ANS_CODE": "Código ANS",
+      "PLANS": "Planos",
+      "PLAN_NAME": "Nome do plano",
+      "PLAN_CODE": "Código",
+      "PLAN_KIND": "Tipo (ex.: ambulatorial)",
+      "EXCLUDED": "Não aceito",
+      "EXCLUSION_REASON": "Motivo que a IA informa ao paciente",
+      "ADD_PLAN": "Adicionar plano"
     }
   }
 }

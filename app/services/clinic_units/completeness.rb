@@ -5,6 +5,7 @@ class ClinicUnits::Completeness
     business_hours: { weight: 3, critical: true, filled: ->(unit) { unit.business_hours.any?(&:active?) } },
     late_tolerance_minutes: { weight: 2, critical: true, filled: ->(unit) { !unit.late_tolerance_minutes.nil? } },
     cancellation_policy: { weight: 2, critical: true, filled: ->(unit) { unit.cancellation_policy_state != 'unset' } },
+    insurance_acceptance: { weight: 2, critical: true, filled: ->(unit) { unit.insurance_acceptance != 'unset' } },
     rescheduling_policy: { weight: 1, critical: false, filled: ->(unit) { unit.rescheduling_policy_state != 'unset' } },
     no_show_policy: { weight: 1, critical: false, filled: ->(unit) { unit.no_show_policy_state != 'unset' } },
     not_performed: { weight: 1, critical: false, filled: ->(unit) { unit.not_performed_state != 'unset' } },

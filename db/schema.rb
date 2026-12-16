@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_16_130000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_16_140000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1030,6 +1030,59 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_130000) do
     t.index ["provider_connection"], name: "index_channel_whatsapp_provider_connection", where: "((provider)::text = ANY (ARRAY[('baileys'::character varying)::text, ('zapi'::character varying)::text]))", using: :gin
   end
 
+  create_table "clinic_insurance_plans", force: :cascade do |t|
+    t.bigint "clinic_insurer_id", null: false
+    t.string "name", null: false
+    t.string "code"
+    t.string "kind"
+    t.string "integration_code"
+    t.text "notes"
+    t.boolean "excluded", default: false, null: false
+    t.string "exclusion_reason"
+    t.boolean "active", default: true, null: false
+    t.string "legacy_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clinic_insurer_id"], name: "index_clinic_insurance_plans_on_clinic_insurer_id"
+  end
+
+  create_table "clinic_insurers", force: :cascade do |t|
+    t.bigint "clinic_unit_id", null: false
+    t.string "name", null: false
+    t.string "ans_code"
+    t.string "integration_code"
+    t.text "notes"
+    t.string "plans_scope", default: "all", null: false
+    t.boolean "active", default: true, null: false
+    t.string "legacy_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clinic_unit_id"], name: "index_clinic_insurers_on_clinic_unit_id"
+  end
+
+  create_table "clinic_price_tables", force: :cascade do |t|
+    t.bigint "clinic_unit_id", null: false
+    t.string "name", null: false
+    t.string "notes"
+    t.boolean "active", default: true, null: false
+    t.string "legacy_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clinic_unit_id", "name"], name: "index_clinic_price_tables_on_clinic_unit_id_and_name", unique: true
+  end
+
+  create_table "clinic_private_payment_methods", force: :cascade do |t|
+    t.bigint "clinic_unit_id", null: false
+    t.string "payment_method", null: false
+    t.string "notes"
+    t.string "integration_code"
+    t.boolean "active", default: true, null: false
+    t.string "legacy_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clinic_unit_id", "payment_method"], name: "idx_on_clinic_unit_id_payment_method_084a38df66", unique: true
+  end
+
   create_table "clinic_unit_business_hours", force: :cascade do |t|
     t.bigint "clinic_unit_id", null: false
     t.integer "weekday", null: false
@@ -1094,6 +1147,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_130000) do
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "insurance_acceptance", default: "unset", null: false
     t.index ["account_id", "legacy_id"], name: "index_clinic_units_on_account_id_and_legacy_id", unique: true, where: "(legacy_id IS NOT NULL)"
     t.index ["account_id"], name: "index_clinic_units_on_account_id"
   end
@@ -3201,6 +3255,10 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_130000) do
   add_foreign_key "campaign_spends", "accounts"
   add_foreign_key "campaigns", "campaigns", column: "parent_campaign_id", on_delete: :cascade
   add_foreign_key "canned_responses", "inboxes"
+  add_foreign_key "clinic_insurance_plans", "clinic_insurers", on_delete: :cascade
+  add_foreign_key "clinic_insurers", "clinic_units", on_delete: :cascade
+  add_foreign_key "clinic_price_tables", "clinic_units", on_delete: :cascade
+  add_foreign_key "clinic_private_payment_methods", "clinic_units", on_delete: :cascade
   add_foreign_key "clinic_unit_business_hours", "clinic_units", on_delete: :cascade
   add_foreign_key "clinic_unit_differentials", "clinic_units", on_delete: :cascade
   add_foreign_key "clinic_units", "accounts", on_delete: :cascade

@@ -15,6 +15,7 @@ import HoursTab from './components/HoursTab.vue';
 import ScopeTab from './components/ScopeTab.vue';
 import PoliciesTab from './components/PoliciesTab.vue';
 import AssistantTab from './components/AssistantTab.vue';
+import InsuranceTab from './components/InsuranceTab.vue';
 import { toForm, toPayload } from './helpers';
 
 const { t } = useI18n();
@@ -25,6 +26,8 @@ const TABS = [
   { key: 'HOURS', component: HoursTab },
   { key: 'SCOPE', component: ScopeTab },
   { key: 'POLICIES', component: PoliciesTab },
+  // Saved section by section, apart from the unit form.
+  { key: 'INSURANCE', component: InsuranceTab, standalone: true },
   // Account-wide and read-only: it doesn't edit the unit form.
   { key: 'ASSISTANT', component: AssistantTab, standalone: true },
 ];
@@ -129,7 +132,7 @@ onMounted(async () => {
             {{ form.name }}
           </span>
           <Button
-            v-if="canEdit"
+            v-if="canEdit && !TABS[activeTab].standalone"
             :label="t('CLINIC_SETTINGS.SAVE')"
             :is-loading="isSaving"
             size="sm"
@@ -145,7 +148,18 @@ onMounted(async () => {
           :initial-active-tab="activeTab"
           @tab-changed="tab => (activeTab = tabs.indexOf(tab))"
         />
-        <AssistantTab v-if="TABS[activeTab].standalone" />
+        <AssistantTab v-if="TABS[activeTab].key === 'ASSISTANT'" />
+        <template v-else-if="TABS[activeTab].key === 'INSURANCE'">
+          <InsuranceTab
+            v-if="unit"
+            :unit="unit"
+            :disabled="!canEdit"
+            @updated="payload => (unit = payload)"
+          />
+          <p v-else class="text-sm text-n-slate-11">
+            {{ t('CLINIC_SETTINGS.INSURANCE.SAVE_UNIT_FIRST') }}
+          </p>
+        </template>
         <component
           :is="TABS[activeTab].component"
           v-else
