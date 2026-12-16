@@ -20,7 +20,8 @@
       "SCOPE": "Scope and differentials",
       "POLICIES": "Policies",
       "ASSISTANT": "AI assistant",
-      "INSURANCE": "Insurance and payment"
+      "INSURANCE": "Insurance and payment",
+      "PROCEDURES": "Procedures"
     },
     "LIST": {
       "COUNT": "{n}/{max}",
@@ -96,7 +97,8 @@
       "ADD_FACILITY": "Add facility",
       "DIFFERENTIALS": "Differentials",
       "DIFFERENTIALS_HINT": "Only what another clinic in the same city could not say. Up to 250 characters each.",
-      "ADD_DIFFERENTIAL": "Add differential"
+      "ADD_DIFFERENTIAL": "Add differential",
+      "AUTOMATIC": "From the procedure categories"
     },
     "INFRASTRUCTURE": {
       "FREE_PARKING": "Free parking",
@@ -197,6 +199,37 @@
       "EXCLUDED": "Not accepted",
       "EXCLUSION_REASON": "Reason the AI gives the patient",
       "ADD_PLAN": "Add plan"
+    },
+    "PROCEDURES": {
+      "TITLE": "Procedures",
+      "CATEGORIES": "Categories (they make up the unit scope)",
+      "ADD_CATEGORY": "Add category",
+      "CATEGORY_NAME": "Name (only for a custom category)",
+      "CATEGORY": "Category",
+      "NO_CATEGORY": "No category",
+      "ALL_CATEGORIES": "All categories",
+      "SEARCH": "Search procedure",
+      "ADD_PROCEDURE": "Add procedure",
+      "DURATION": "Duration (minutes)",
+      "NO_DURATION": "Without a duration the AI cannot book it.",
+      "NO_DURATION_SHORT": "No duration",
+      "WITHOUT_DURATION": "{n} active procedures without a duration: the AI cannot book these.",
+      "PRICE": "Private price",
+      "PRICE_STATE": {
+        "AMOUNT": "Value",
+        "ON_REQUEST": "On request",
+        "FREE": "Free",
+        "UNSET": "Not filled in"
+      },
+      "BASE_PRICE": "Base price (R$)",
+      "PRICE_NOTE": "Note for the patient",
+      "TUSS": "TUSS",
+      "DESCRIPTION": "Description (used by the AI)",
+      "PATIENT_GUIDANCE": "Patient guidance (reaches the AI)",
+      "NOTES": "Internal notes",
+      "AI_BOOKABLE": "The AI can book it",
+      "REQUIRES_SPECIFIC_PROFESSIONAL": "Requires a specific professional",
+      "ACTIVE": "Active"
     }
   }
 }

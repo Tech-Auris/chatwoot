@@ -1,4 +1,4 @@
-import { toForm, toPayload } from '../helpers';
+import { toForm, toPayload, toCents, fromCents } from '../helpers';
 
 describe('clinic unit helpers', () => {
   it('fills the seven weekdays and keeps blank minutes as "não informado"', () => {
@@ -32,5 +32,13 @@ describe('clinic unit helpers', () => {
     expect(payload.cancellation_rules).toEqual(['Avisar com 24h']);
     expect(payload.phones).toEqual([]);
     expect(payload.business_hours[0].opens_at).toBeNull();
+  });
+});
+
+describe('price helpers', () => {
+  it('converts reais typed in pt-BR to cents and back', () => {
+    expect(toCents('1.250,50')).toBe(125050);
+    expect(toCents('')).toBeNull();
+    expect(fromCents(35000)).toBe('350,00');
   });
 });

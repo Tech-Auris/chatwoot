@@ -3,6 +3,17 @@ export const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6];
 export const POLICY_STATES = ['rules', 'none', 'unset'];
 export const INSURANCE_ACCEPTANCES = ['listed', 'all', 'none', 'unset'];
 export const PAYMENT_METHODS = ['pix', 'card', 'card_installments', 'cash'];
+export const PRICE_STATES = ['amount', 'on_request', 'free', 'unset'];
+
+// "350,00" ⇄ 35000 cents.
+export const toCents = value => {
+  const number = Number(String(value).replace(/\./g, '').replace(',', '.'));
+  return Number.isFinite(number) && number > 0
+    ? Math.round(number * 100)
+    : null;
+};
+export const fromCents = cents =>
+  cents ? (cents / 100).toFixed(2).replace('.', ',') : '';
 export const BOOKING_FIELDS = [
   'full_name',
   'cpf',
@@ -100,6 +111,8 @@ export const toForm = (unit = {}) => ({
     text,
   })),
   business_hours: businessHoursFor(unit.business_hours),
+  // Read-only: comes from the procedure categories.
+  scope_categories: unit.scope_categories || [],
   ...Object.fromEntries(
     LIST_FIELDS.map(field => [field, [...(unit[field] || [])]])
   ),
@@ -108,7 +121,7 @@ export const toForm = (unit = {}) => ({
 
 const compact = list => list.map(item => item.trim()).filter(Boolean);
 
-export const toPayload = form => ({
+export const toPayload = ({ scope_categories: _scope, ...form }) => ({
   ...form,
   ...Object.fromEntries(
     LIST_FIELDS.map(field => [field, compact(form[field])])

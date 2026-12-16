@@ -30,6 +30,8 @@ class ClinicUnit < ApplicationRecord
   has_many :insurers, -> { order(:name) }, class_name: 'ClinicInsurer', dependent: :destroy, inverse_of: :clinic_unit
   has_many :private_payment_methods, class_name: 'ClinicPrivatePaymentMethod', dependent: :destroy, inverse_of: :clinic_unit
   has_many :price_tables, -> { order(:name) }, class_name: 'ClinicPriceTable', dependent: :destroy, inverse_of: :clinic_unit
+  has_many :procedure_categories, class_name: 'ClinicProcedureCategory', dependent: :destroy, inverse_of: :clinic_unit
+  has_many :procedures, -> { order(:name) }, class_name: 'ClinicProcedure', dependent: :destroy, inverse_of: :clinic_unit
 
   scope :active, -> { where(active: true) }
 
@@ -44,6 +46,11 @@ class ClinicUnit < ApplicationRecord
   validate :list_limits
   validate :known_booking_fields
   validate :known_infrastructure
+
+  # The automatic part of the unit's scope: categories with an active procedure.
+  def scope_categories
+    procedure_categories.active.joins(:procedures).merge(ClinicProcedure.active).distinct.includes(:kind).map(&:display_name).sort
+  end
 
   # Replaces the differentials with the given list, keeping its order.
   def replace_differentials!(items)

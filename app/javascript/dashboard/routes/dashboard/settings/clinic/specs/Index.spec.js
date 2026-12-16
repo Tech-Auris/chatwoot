@@ -9,12 +9,17 @@ import ScopeTab from '../components/ScopeTab.vue';
 import PoliciesTab from '../components/PoliciesTab.vue';
 import AssistantTab from '../components/AssistantTab.vue';
 import InsuranceTab from '../components/InsuranceTab.vue';
+import ProceduresTab from '../components/ProceduresTab.vue';
 import { toForm } from '../helpers';
 
 vi.mock('dashboard/api/clinicUnits');
 vi.mock('dashboard/api/clinicAiProfile');
 vi.mock('dashboard/api/clinicUnitRecords');
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
+vi.mock('dashboard/composables/store', async () => {
+  const { ref } = await import('vue');
+  return { useMapGetter: () => ref(() => ({ erp_enabled: false })) };
+});
 vi.mock('dashboard/composables/useAdmin', async () => {
   const { ref } = await import('vue');
   return { useAdmin: () => ({ isAdmin: ref(false), isManager: ref(false) }) };
@@ -145,6 +150,48 @@ describe('Clinic insurance tab', () => {
     expect(wrapper.text()).toContain('Unimed');
     expect(wrapper.text()).toContain(
       'CLINIC_SETTINGS.INSURANCE.PLANS_SCOPE.ALL'
+    );
+  });
+});
+
+describe('Clinic procedures tab', () => {
+  it('flags active procedures without a duration and shows the price state', async () => {
+    ClinicUnitRecordsAPI.list.mockImplementation((_unitId, kind) =>
+      Promise.resolve({
+        data:
+          kind === 'procedure_categories'
+            ? { payload: [], kinds: [{ id: 1, name: 'Consultas' }] }
+            : {
+                payload: [
+                  {
+                    id: 5,
+                    name: 'Ultrassom',
+                    duration_minutes: null,
+                    price_state: 'on_request',
+                    active: true,
+                  },
+                ],
+              },
+      })
+    );
+
+    const wrapper = mount(ProceduresTab, {
+      props: { unit: { id: 1 } },
+      global: {
+        plugins: [
+          createI18n({ legacy: false, locale: 'en', missingWarn: false }),
+        ],
+        stubs: { ProcedureEditor: true },
+      },
+    });
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('Ultrassom');
+    expect(wrapper.text()).toContain(
+      'CLINIC_SETTINGS.PROCEDURES.WITHOUT_DURATION'
+    );
+    expect(wrapper.text()).toContain(
+      'CLINIC_SETTINGS.PROCEDURES.PRICE_STATE.ON_REQUEST'
     );
   });
 });
