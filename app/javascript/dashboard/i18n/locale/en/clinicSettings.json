@@ -21,7 +21,8 @@
       "POLICIES": "Policies",
       "ASSISTANT": "AI assistant",
       "INSURANCE": "Insurance and payment",
-      "PROCEDURES": "Procedures"
+      "PROCEDURES": "Procedures",
+      "PROFESSIONALS": "Professionals"
     },
     "LIST": {
       "COUNT": "{n}/{max}",
@@ -230,6 +231,74 @@
       "AI_BOOKABLE": "The AI can book it",
       "REQUIRES_SPECIFIC_PROFESSIONAL": "Requires a specific professional",
       "ACTIVE": "Active"
+    },
+    "PROFESSIONALS": {
+      "ADD": "Add professional",
+      "LINK_EXISTING": "Add someone from another unit…",
+      "EMPTY": "No professional works in this unit yet.",
+      "NEW": "New professional",
+      "NAME": "Name",
+      "ADD_INTERVAL": "Add hours",
+      "UNIT_TAKES_NO_INSURANCE": "This unit does not take insurance, so its professionals only see private patients.",
+      "ACCESS_SOON": "Login for professionals comes in a later release.",
+      "SECTIONS": {
+        "PROFILE": "Profile",
+        "CARE": "Care",
+        "SCHEDULE": "Weekly schedule",
+        "INSURERS": "Insurance",
+        "PRICES": "Procedures and prices",
+        "ACCESS": "Access"
+      },
+      "PREFIX": {
+        "DR": "Dr.",
+        "DRA": "Dra.",
+        "PROF": "Prof."
+      },
+      "AGE_SCOPE": {
+        "ALL": "All ages",
+        "RANGE": "Age range",
+        "UNSET": "Ages not filled in"
+      },
+      "INSURERS_SCOPE": {
+        "ALL": "Every insurer the unit takes, except…",
+        "LISTED": "Only the insurers marked"
+      },
+      "FIELDS": {
+        "COUNCIL": "Council (CRM, CRO…)",
+        "COUNCIL_NUMBER": "Council number",
+        "COUNCIL_UF": "State",
+        "RQE": "RQE",
+        "SPECIALTIES": "Specialties",
+        "EDUCATION": "Education",
+        "DIFFERENTIALS": "Differentials",
+        "EXPERIENCES": "Experience",
+        "INSTAGRAM_URL": "Instagram",
+        "ACTIVE": "Active",
+        "MIN_AGE": "From age",
+        "MAX_AGE": "To age",
+        "AGE_NOTE": "Age note",
+        "SYMPTOMS": "Symptoms they treat",
+        "CONDITIONS": "Conditions they treat",
+        "WHEN_TO_SEEK": "When to see this professional",
+        "PRIVATE_PAYMENT_NOTE": "Private payment note",
+        "ABSENCE_REASON": "Away (reason)",
+        "ABSENCE_NOTE": "Away note"
+      },
+      "PRICES": {
+        "SAVE_FIRST": "Save the professional in this unit before adding prices.",
+        "HINT": "A procedure with no line here uses its base price for private patients. A line for an insurer covers all its plans unless a plan has its own line.",
+        "PRIVATE": "Private",
+        "ALL_PLANS": "All plans",
+        "ADD": "Add price line",
+        "STATE": {
+          "AMOUNT": "Value",
+          "ON_REQUEST": "On request",
+          "FREE": "Free",
+          "COVERED": "Covered",
+          "COPAY": "Copay",
+          "NOT_COVERED": "Not covered"
+        }
+      }
     }
   }
 }

@@ -21,7 +21,8 @@
       "POLICIES": "Políticas",
       "ASSISTANT": "Assistente IA",
       "INSURANCE": "Convênios e pagamento",
-      "PROCEDURES": "Procedimentos"
+      "PROCEDURES": "Procedimentos",
+      "PROFESSIONALS": "Profissionais"
     },
     "LIST": {
       "COUNT": "{n}/{max}",
@@ -230,6 +231,74 @@
       "AI_BOOKABLE": "A IA pode agendar",
       "REQUIRES_SPECIFIC_PROFESSIONAL": "Requer profissional específico",
       "ACTIVE": "Ativo"
+    },
+    "PROFESSIONALS": {
+      "ADD": "Adicionar profissional",
+      "LINK_EXISTING": "Adicionar alguém de outra unidade…",
+      "EMPTY": "Nenhum profissional atende nesta unidade ainda.",
+      "NEW": "Novo profissional",
+      "NAME": "Nome",
+      "ADD_INTERVAL": "Adicionar horário",
+      "UNIT_TAKES_NO_INSURANCE": "Esta unidade não atende convênios, então os profissionais dela só atendem particular.",
+      "ACCESS_SOON": "O login dos profissionais chega em uma próxima versão.",
+      "SECTIONS": {
+        "PROFILE": "Perfil",
+        "CARE": "Atendimento",
+        "SCHEDULE": "Agenda semanal",
+        "INSURERS": "Convênios",
+        "PRICES": "Procedimentos e preços",
+        "ACCESS": "Acesso"
+      },
+      "PREFIX": {
+        "DR": "Dr.",
+        "DRA": "Dra.",
+        "PROF": "Prof."
+      },
+      "AGE_SCOPE": {
+        "ALL": "Todas as idades",
+        "RANGE": "Faixa de idade",
+        "UNSET": "Idades não preenchidas"
+      },
+      "INSURERS_SCOPE": {
+        "ALL": "Todos os convênios da unidade, exceto…",
+        "LISTED": "Só os convênios marcados"
+      },
+      "FIELDS": {
+        "COUNCIL": "Conselho (CRM, CRO…)",
+        "COUNCIL_NUMBER": "Número do conselho",
+        "COUNCIL_UF": "UF",
+        "RQE": "RQE",
+        "SPECIALTIES": "Especialidades",
+        "EDUCATION": "Formação",
+        "DIFFERENTIALS": "Diferenciais",
+        "EXPERIENCES": "Experiências",
+        "INSTAGRAM_URL": "Instagram",
+        "ACTIVE": "Ativo",
+        "MIN_AGE": "Idade mínima",
+        "MAX_AGE": "Idade máxima",
+        "AGE_NOTE": "Observação sobre idade",
+        "SYMPTOMS": "Sintomas que atende",
+        "CONDITIONS": "Condições que trata",
+        "WHEN_TO_SEEK": "Quando procurar este profissional",
+        "PRIVATE_PAYMENT_NOTE": "Observação sobre particular",
+        "ABSENCE_REASON": "Ausente (motivo)",
+        "ABSENCE_NOTE": "Observação da ausência"
+      },
+      "PRICES": {
+        "SAVE_FIRST": "Salve o profissional nesta unidade antes de cadastrar preços.",
+        "HINT": "Procedimento sem linha aqui usa o preço base no particular. Uma linha de convênio vale para todos os planos, a não ser que o plano tenha linha própria.",
+        "PRIVATE": "Particular",
+        "ALL_PLANS": "Todos os planos",
+        "ADD": "Adicionar linha de preço",
+        "STATE": {
+          "AMOUNT": "Valor",
+          "ON_REQUEST": "Sob consulta",
+          "FREE": "Gratuito",
+          "COVERED": "Coberto",
+          "COPAY": "Coparticipação",
+          "NOT_COVERED": "Não coberto"
+        }
+      }
     }
   }
 }
