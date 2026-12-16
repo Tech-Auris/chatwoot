@@ -159,11 +159,17 @@ RSpec.describe 'Commercial Stripe webhook', type: :request do
       expect(quote.reload.token_payment_method_id).to eq('seti_1')
     end
 
-    # The last step of the closing checklist — the token card is what turns
-    # the deal into "negócio fechado" on the pipeline.
-    it 'enqueues the ClickUp status flip once the card is on file' do
+    # "Negócio fechado" takes the subscription paid and the token card on file.
+    it 'closes the deal when the subscription was already paid' do
+      quote.update!(status: :paid)
+
       expect { post_event(event(mode: 'setup')) }
         .to have_enqueued_job(Sales::ClickupCrmSyncJob).with(quote.id, 'closed')
+    end
+
+    it 'does not close the deal while the subscription is unpaid' do
+      expect { post_event(event(mode: 'setup')) }
+        .not_to have_enqueued_job(Sales::ClickupCrmSyncJob).with(quote.id, 'closed')
     end
   end
 

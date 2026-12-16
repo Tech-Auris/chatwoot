@@ -26,13 +26,12 @@ class Sales::ConvertQuoteService
   private
 
   # Once per account, after the transaction: the subscription record
-  # (Settings → Minha assinatura) and n8n, which sets up what lives outside
-  # AurisChat (Drive folders, Supabase client rows).
+  # (Settings → Minha assinatura). The n8n webhook that starts the
+  # implantation waits for the token card too (Sales::CompleteSaleService).
   def after_conversion(account)
     quote.events.create!(event: 'converted', metadata: { account_id: account.id })
     AccountSubscription.from_quote!(quote)
     adopt_token_payment_method(account)
-    Sales::AccountCreatedWebhookJob.perform_later(quote.id)
     Sales::MetaPurchaseJob.perform_later(quote.id, Time.current.to_i)
   end
 
