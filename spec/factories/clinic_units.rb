@@ -33,3 +33,15 @@ FactoryBot.define do
     sequence(:name) { |n| "Procedimento #{n}" }
   end
 end
+
+FactoryBot.define do
+  factory :professional do
+    account
+    sequence(:name) { |n| "Profissional #{n}" }
+  end
+
+  factory :professional_unit do
+    professional
+    clinic_unit { association :clinic_unit, account: professional.account }
+  end
+end
