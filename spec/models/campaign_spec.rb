@@ -223,6 +223,60 @@ RSpec.describe Campaign do
     end
   end
 
+  context 'when validating the WhatsApp template variables' do
+    let(:account) { create(:account) }
+    let(:channel) do
+      create(:channel_whatsapp, account: account, provider: 'whatsapp_cloud', validate_provider_config: false, sync_templates: false)
+    end
+
+    before do
+      channel.message_templates = [{ 'name' => 'consulta_liberada', 'language' => 'pt_BR', 'status' => 'APPROVED',
+                                     'parameter_format' => 'NAMED',
+                                     'components' => [{ 'type' => 'BODY', 'text' => 'Olá {{nome}}, tudo bem?' }] }]
+      channel.save!(validate: false)
+    end
+
+    def campaign_with(value)
+      build(:campaign, inbox: channel.inbox, account: account,
+                       template_params: { 'name' => 'consulta_liberada', 'language' => 'pt_BR',
+                                          'processed_params' => { 'body' => { 'nome' => value } } })
+    end
+
+    it 'accepts tokens that exist and plain text' do
+      expect(campaign_with('{{contact.name}}')).to be_valid
+      expect(campaign_with(' {{ contact.first_name }} ')).to be_valid
+      expect(campaign_with('{{contact.custom_attribute.cidade}}')).to be_valid
+      expect(campaign_with('Maria')).to be_valid
+    end
+
+    it 'refuses a token that does not exist, naming it' do
+      %w[{{contact_nome}} {{contactname}} {{contact.nome}} {{contact}}].each do |value|
+        campaign = campaign_with(value)
+
+        expect(campaign).not_to be_valid
+        expect(campaign.errors[:base]).to include(
+          I18n.t('errors.campaigns.template_variable_unknown', variable: 'nome', token: value.delete(' '))
+        )
+      end
+    end
+
+    it 'refuses an empty variable or one with only spaces' do
+      ['', ' ', nil].each do |value|
+        campaign = campaign_with(value)
+
+        expect(campaign).not_to be_valid
+        expect(campaign.errors[:base]).to include(I18n.t('errors.campaigns.template_variable_blank', variable: 'nome'))
+      end
+    end
+
+    it 'does not block other changes to a campaign saved before the check' do
+      campaign = campaign_with('{{contact_nome}}')
+      campaign.save!(validate: false)
+
+      expect(campaign.update(title: 'Novo título')).to be(true)
+    end
+  end
+
   describe 'with a saved audience' do
     let(:account) { create(:account) }
     let(:inbox) { create(:inbox, account: account) }

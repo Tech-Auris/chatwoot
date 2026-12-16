@@ -18,6 +18,7 @@ import LiquidVariableInput from 'dashboard/components-next/whatsapp/LiquidVariab
 import {
   buildTemplateParameters,
   allKeysRequired,
+  isBlankTemplateValue,
   composeTemplateContent,
   DEFAULT_LANGUAGE,
   DEFAULT_CATEGORY,
@@ -130,20 +131,22 @@ const isFormInvalid = computed(() => {
     const textEntries = Object.entries(processedParams.value.header).filter(
       ([key]) => !['media_url', 'media_type', 'media_name'].includes(key)
     );
-    const hasEmptyHeaderVariable = textEntries.some(([, value]) => !value);
+    const hasEmptyHeaderVariable = textEntries.some(([, value]) =>
+      isBlankTemplateValue(value)
+    );
     if (hasEmptyHeaderVariable) return true;
   }
 
   if (hasVariables.value && processedParams.value.body) {
     const hasEmptyBodyVariable = Object.values(processedParams.value.body).some(
-      value => !value
+      value => isBlankTemplateValue(value)
     );
     if (hasEmptyBodyVariable) return true;
   }
 
   if (processedParams.value.buttons) {
-    const hasEmptyButtonParameter = processedParams.value.buttons.some(
-      button => !button.parameter
+    const hasEmptyButtonParameter = processedParams.value.buttons.some(button =>
+      isBlankTemplateValue(button.parameter)
     );
     if (hasEmptyButtonParameter) return true;
   }
@@ -218,6 +221,7 @@ watch(
 
 defineExpose({
   processedParams,
+  isFormInvalid,
   hasVariables,
   hasMediaHeader,
   hasHeaderTextVariables,
