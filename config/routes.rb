@@ -67,6 +67,12 @@ Rails.application.routes.draw do
       post ':token/pagamento', to: 'renewals#pay', as: :renewal_pay
       get ':token/obrigado', to: 'renewals#payment_return', as: :renewal_payment_return
     end
+    # Public page of a commercial offer to an existing customer (CommercialOffer).
+    scope :oferta, module: :sales, as: :sales do
+      get ':token', to: 'offers#show', as: :offer
+      post ':token/aceite', to: 'offers#accept', as: :offer_accept
+      post ':token/pagamento', to: 'offers#pay', as: :offer_pay
+    end
     resource :slack_uploads, only: [:show]
   end
 
@@ -1143,6 +1149,18 @@ Rails.application.routes.draw do
         resources :discounts, only: [:index, :create, :update], controller: 'discounts' do
           collection do
             get :data
+          end
+        end
+
+        resources :offers, only: [:index, :create], controller: 'offers' do
+          collection do
+            get :data
+            get :accounts
+            get :customer
+            post :preview
+          end
+          member do
+            post :cancel
           end
         end
 
