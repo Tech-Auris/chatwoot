@@ -115,6 +115,11 @@ const isVirtualClinicEnabled = computed(
 const isAgendaEnabled = computed(
   () => accountGetter.value(accountId.value)?.agenda_enabled === true
 );
+// Configurações › Clínica opens once the clinic's data moved off the Dashboard.
+const isClinicSettingsEnabled = computed(
+  () =>
+    accountGetter.value(accountId.value)?.internal_onboarding_migrated === true
+);
 const isSettingsMacrosMenuEnabled = computed(
   () =>
     accountGetter.value(accountId.value)?.settings_macros_menu_enabled === true
@@ -929,6 +934,16 @@ const menuItems = computed(() => {
           icon: 'i-lucide-briefcase',
           to: accountScopedRoute('general_settings_index'),
         },
+        ...(isClinicSettingsEnabled.value
+          ? [
+              {
+                name: 'Settings Clinic',
+                label: t('CLINIC_SETTINGS.SIDEBAR'),
+                icon: 'i-lucide-hospital',
+                to: accountScopedRoute('clinic_settings_index'),
+              },
+            ]
+          : []),
         // {
         //   name: 'Settings Captain',
         //   label: t('SIDEBAR.CAPTAIN_AI'),

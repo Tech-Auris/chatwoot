@@ -1,0 +1,145 @@
+{
+  "CLINIC_SETTINGS": {
+    "SIDEBAR": "Clinic",
+    "LOADING": "Loading the clinic...",
+    "HEADER": {
+      "TITLE": "Clinic",
+      "DESCRIPTION": "What the AI secretary knows about each unit: contact, scope, policies and business hours."
+    },
+    "NEW_UNIT": "New unit",
+    "NEW_UNIT_NAME": "New unit",
+    "EMPTY": "No unit registered yet.",
+    "SAVE": "Save",
+    "SAVED": "Unit saved",
+    "SAVE_ERROR": "Could not save the unit",
+    "READ_ONLY": "Only administrators and managers can edit.",
+    "NOT_INFORMED": "Not informed",
+    "TABS": {
+      "INFO": "Details",
+      "HOURS": "Business hours",
+      "SCOPE": "Scope and differentials",
+      "POLICIES": "Policies"
+    },
+    "LIST": {
+      "COUNT": "{n}/{max}",
+      "ADD": "Add"
+    },
+    "POLICY_STATE": {
+      "RULES": "Has rules",
+      "NONE": "We don't have one",
+      "UNSET": "Not filled in"
+    },
+    "COMPLETENESS": {
+      "TITLE": "Unit completeness",
+      "CRITICAL_HINT": "Red items are critical: while they are blank, the AI says nothing about them and hands over to the team.",
+      "FIELDS": {
+        "BUSINESS_HOURS": "Business hours",
+        "LATE_TOLERANCE_MINUTES": "Late tolerance",
+        "CANCELLATION_POLICY": "Cancellation",
+        "RESCHEDULING_POLICY": "Rescheduling",
+        "NO_SHOW_POLICY": "No-show",
+        "NOT_PERFORMED": "Not performed",
+        "EMAIL": "E-mail",
+        "PHONES": "Phones",
+        "ADDRESS": "Address",
+        "ARRIVAL_ADVANCE_MINUTES": "Arrive early",
+        "MIN_BOOKING_NOTICE_MINUTES": "Minimum booking notice"
+      }
+    },
+    "INFO": {
+      "IDENTIFICATION": "Identification",
+      "ADDRESS": "Address",
+      "CONTACT": "Contact",
+      "PHONES": "Phones by department"
+    },
+    "FIELDS": {
+      "NAME": "Name",
+      "EMAIL": "E-mail",
+      "ZIP_CODE": "ZIP code",
+      "STREET": "Street",
+      "NUMBER": "Number",
+      "COMPLEMENT": "Complement",
+      "NEIGHBORHOOD": "Neighborhood",
+      "CITY": "City",
+      "STATE": "State (2 letters)",
+      "MAPS_URL": "Google Maps link",
+      "INSTAGRAM_URL": "Instagram",
+      "WEBSITE_URL": "Website",
+      "REFERENCES": "Nearby landmarks",
+      "PHONE_SECTOR": "Department",
+      "PHONE_NUMBER": "Number",
+      "PHONE_RESPONSIBLE": "Person in charge",
+      "TELEMEDICINE": "Offers telemedicine"
+    },
+    "WEEKDAYS": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    },
+    "HOURS": {
+      "NOTE": "Note (optional)",
+      "CLOSED": "Closed"
+    },
+    "SCOPE": {
+      "OTHER_ITEMS": "Other scope items",
+      "NOT_PERFORMED": "Not performed",
+      "INFRASTRUCTURE": "Infrastructure",
+      "FACILITY_NAME": "Other facility",
+      "FACILITY_DESCRIPTION": "Short description",
+      "ADD_FACILITY": "Add facility",
+      "DIFFERENTIALS": "Differentials",
+      "DIFFERENTIALS_HINT": "Only what another clinic in the same city could not say. Up to 250 characters each.",
+      "ADD_DIFFERENTIAL": "Add differential"
+    },
+    "INFRASTRUCTURE": {
+      "FREE_PARKING": "Free parking",
+      "PAID_PARKING": "Paid parking",
+      "ACCESSIBILITY": "Accessibility",
+      "WAITING_ROOM": "Waiting room",
+      "WIFI": "Wi-Fi",
+      "BREAKFAST": "Breakfast",
+      "KIDS_AREA": "Kids area",
+      "USB_CHARGERS": "USB chargers",
+      "PET_FRIENDLY": "Pet friendly"
+    },
+    "DIFFERENTIAL_CATEGORIES": {
+      "TRADITION": "Tradition",
+      "REFERENCE": "Reference",
+      "TEAM": "Team",
+      "CREDIBILITY": "Credibility",
+      "EXPERIENCE": "Experience",
+      "SPECIALIZATION": "Specialization",
+      "RESULT": "Result",
+      "OTHER": "Other"
+    },
+    "POLICIES": {
+      "MINUTES": "{n} min",
+      "ARRIVAL_ADVANCE": "Arrive early (patient guidance)",
+      "LATE_TOLERANCE": "Late tolerance",
+      "MIN_BOOKING_NOTICE": "Minimum booking notice (minutes)",
+      "REQUIRED_FIELDS": "Data the AI asks for when booking",
+      "REQUIRED_FIELDS_HINT": "The AI asks exactly for what is checked.",
+      "CUSTOM_FIELDS": "Other data",
+      "CRITICAL": "Critical rules",
+      "SPECIFIC": "Clinic-specific rules",
+      "RESCHEDULING": "Rescheduling",
+      "CANCELLATION": "Cancellation",
+      "NO_SHOW": "No-show",
+      "PATIENT_GUIDANCE": "Patient guidance"
+    },
+    "BOOKING_FIELDS": {
+      "FULL_NAME": "Full name",
+      "CPF": "CPF",
+      "BIRTH_DATE": "Birth date",
+      "ZIP_CODE": "ZIP code",
+      "EMAIL": "E-mail",
+      "RG": "ID (RG)",
+      "INSURANCE_CARD": "Insurance card",
+      "ADDRESS": "Address"
+    }
+  }
+}
