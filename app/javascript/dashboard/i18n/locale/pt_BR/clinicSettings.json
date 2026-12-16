@@ -18,7 +18,8 @@
       "INFO": "Dados",
       "HOURS": "Horários",
       "SCOPE": "Escopo e diferenciais",
-      "POLICIES": "Políticas"
+      "POLICIES": "Políticas",
+      "ASSISTANT": "Assistente IA"
     },
     "LIST": {
       "COUNT": "{n}/{max}",
@@ -140,6 +141,20 @@
       "RG": "RG",
       "INSURANCE_CARD": "Cartão do convênio",
       "ADDRESS": "Endereço"
+    },
+    "ASSISTANT": {
+      "READ_ONLY": "Quem ajusta o assistente é a equipe Auris. Fale com o seu atendimento para mudar algo.",
+      "EMPTY": "O assistente ainda não foi configurado.",
+      "TOOLS": "Ferramentas",
+      "FIELDS": {
+        "ASSISTANT_ROLE": "Função",
+        "OBJECTIVE": "Objetivo",
+        "SCOPE": "Escopo",
+        "WRITING_STYLE": "Como fala",
+        "HUMAN_ESCALATION": "Quando chama a equipe",
+        "RESTRICTIONS": "Regras",
+        "LANGUAGES": "Idiomas"
+      }
     }
   }
 }

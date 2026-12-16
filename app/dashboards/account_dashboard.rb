@@ -88,6 +88,7 @@ class AccountDashboard < Administrate::BaseDashboard
     settings_macros_menu_enabled: Field::Boolean,
     account_users: Field::HasMany,
     account_prompts: AccountPromptsField,
+    account_ai_assistant: AccountAiAssistantField,
     secretary_special_scenarios: SecretarySpecialScenariosField,
     account_integrations: AccountIntegrationsField,
     account_auris_configs: AccountAurisConfigsField,
@@ -146,6 +147,7 @@ class AccountDashboard < Administrate::BaseDashboard
     follow_up
     ai_config
     account_prompts
+    account_ai_assistant
     secretary_special_scenarios
     account_integrations
     account_auris_configs

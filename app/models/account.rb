@@ -167,6 +167,8 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :pipeline_entries, dependent: :delete_all
   has_many :patients, dependent: :delete_all
   has_many :clinic_units, dependent: :destroy
+  has_one :account_ai_profile, dependent: :destroy
+  has_many :account_ai_tools, dependent: :destroy
   has_many :appointments, dependent: :destroy_async
   has_many :follow_ups, dependent: :destroy_async
   has_many :labels, dependent: :destroy_async
@@ -366,6 +368,11 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
       help_center_menu_enabled: help_center_menu_enabled,
       virtual_clinic_enabled: virtual_clinic_enabled
     }
+  end
+
+  # Virtual reader for the Super Admin "AI assistant" block (AccountAiAssistantField reads the account).
+  def account_ai_assistant
+    account_ai_profile
   end
 
   def inbound_email_domain

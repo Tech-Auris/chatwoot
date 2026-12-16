@@ -1,13 +1,16 @@
 import { mount, flushPromises } from '@vue/test-utils';
 import { createI18n } from 'vue-i18n';
 import ClinicUnitsAPI from 'dashboard/api/clinicUnits';
+import ClinicAiProfileAPI from 'dashboard/api/clinicAiProfile';
 import Index from '../Index.vue';
 import HoursTab from '../components/HoursTab.vue';
 import ScopeTab from '../components/ScopeTab.vue';
 import PoliciesTab from '../components/PoliciesTab.vue';
+import AssistantTab from '../components/AssistantTab.vue';
 import { toForm } from '../helpers';
 
 vi.mock('dashboard/api/clinicUnits');
+vi.mock('dashboard/api/clinicAiProfile');
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
 vi.mock('dashboard/composables/useAdmin', async () => {
   const { ref } = await import('vue');
@@ -71,5 +74,35 @@ describe('Clinic unit tabs', () => {
     });
 
     expect(wrapper.text()).not.toBe('');
+  });
+});
+
+describe('Clinic AI assistant tab', () => {
+  it('shows the assistant read-only with its tools', async () => {
+    ClinicAiProfileAPI.get.mockResolvedValue({
+      data: {
+        payload: {
+          assistant_name: 'Clara',
+          objective: 'Agendar consultas',
+          restrictions: ['NUNCA dar diagnóstico'],
+          languages: ['pt-BR'],
+          tools: [{ name: 'Agenda', enabled: true }],
+        },
+      },
+    });
+
+    const wrapper = mount(AssistantTab, {
+      global: {
+        plugins: [
+          createI18n({ legacy: false, locale: 'en', missingWarn: false }),
+        ],
+      },
+    });
+    await flushPromises();
+
+    ['Clara', 'Agendar consultas', 'NUNCA dar diagnóstico', 'Agenda'].forEach(
+      text => expect(wrapper.text()).toContain(text)
+    );
+    expect(wrapper.find('input').exists()).toBe(false);
   });
 });
