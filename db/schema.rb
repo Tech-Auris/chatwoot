@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_13_120000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_16_120100) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -239,6 +239,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_13_120000) do
     t.string "token_payment_method_id"
     t.datetime "token_payment_missing_since"
     t.string "billing_ai_hold_reasons", default: [], null: false, array: true
+    t.boolean "internal_onboarding_migrated", default: false, null: false
+    t.boolean "erp_enabled", default: false, null: false
     t.index ["billing_overdue_since"], name: "index_accounts_on_billing_overdue_since", where: "(billing_overdue_since IS NOT NULL)"
     t.index ["erp_source_id"], name: "index_accounts_on_erp_source_id"
     t.index ["guid"], name: "index_accounts_on_guid", unique: true
@@ -989,6 +991,74 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_13_120000) do
     t.boolean "reconnection_enabled"
     t.index ["phone_number"], name: "index_channel_whatsapp_on_phone_number", unique: true
     t.index ["provider_connection"], name: "index_channel_whatsapp_provider_connection", where: "((provider)::text = ANY (ARRAY[('baileys'::character varying)::text, ('zapi'::character varying)::text]))", using: :gin
+  end
+
+  create_table "clinic_unit_business_hours", force: :cascade do |t|
+    t.bigint "clinic_unit_id", null: false
+    t.integer "weekday", null: false
+    t.boolean "active", default: false, null: false
+    t.time "opens_at"
+    t.time "closes_at"
+    t.string "note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clinic_unit_id", "weekday"], name: "index_clinic_unit_business_hours_on_clinic_unit_id_and_weekday", unique: true
+  end
+
+  create_table "clinic_unit_differentials", force: :cascade do |t|
+    t.bigint "clinic_unit_id", null: false
+    t.string "category", null: false
+    t.string "text", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clinic_unit_id"], name: "index_clinic_unit_differentials_on_clinic_unit_id"
+  end
+
+  create_table "clinic_units", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.string "email"
+    t.string "zip_code"
+    t.string "street"
+    t.string "number"
+    t.string "complement"
+    t.string "neighborhood"
+    t.string "city"
+    t.string "state"
+    t.string "maps_url"
+    t.string "references", default: [], null: false, array: true
+    t.string "instagram_url"
+    t.string "website_url"
+    t.jsonb "phones", default: [], null: false
+    t.boolean "telemedicine", default: false, null: false
+    t.string "other_scope_items", default: [], null: false, array: true
+    t.string "not_performed", default: [], null: false, array: true
+    t.string "not_performed_state", default: "unset", null: false
+    t.jsonb "infrastructure", default: {}, null: false
+    t.jsonb "other_facilities", default: [], null: false
+    t.integer "arrival_advance_minutes"
+    t.integer "min_booking_notice_minutes"
+    t.integer "late_tolerance_minutes"
+    t.string "required_booking_fields", default: [], null: false, array: true
+    t.string "custom_booking_fields", default: [], null: false, array: true
+    t.text "critical_rules", default: [], null: false, array: true
+    t.text "specific_rules", default: [], null: false, array: true
+    t.text "rescheduling_rules", default: [], null: false, array: true
+    t.string "rescheduling_policy_state", default: "unset", null: false
+    t.text "cancellation_rules", default: [], null: false, array: true
+    t.string "cancellation_policy_state", default: "unset", null: false
+    t.text "no_show_rules", default: [], null: false, array: true
+    t.string "no_show_policy_state", default: "unset", null: false
+    t.text "patient_guidance", default: [], null: false, array: true
+    t.string "timezone", default: "America/Sao_Paulo", null: false
+    t.string "integration_code"
+    t.string "legacy_id"
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "legacy_id"], name: "index_clinic_units_on_account_id_and_legacy_id", unique: true, where: "(legacy_id IS NOT NULL)"
+    t.index ["account_id"], name: "index_clinic_units_on_account_id"
   end
 
   create_table "companies", force: :cascade do |t|
@@ -3091,6 +3161,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_13_120000) do
   add_foreign_key "campaign_spends", "accounts"
   add_foreign_key "campaigns", "campaigns", column: "parent_campaign_id", on_delete: :cascade
   add_foreign_key "canned_responses", "inboxes"
+  add_foreign_key "clinic_unit_business_hours", "clinic_units", on_delete: :cascade
+  add_foreign_key "clinic_unit_differentials", "clinic_units", on_delete: :cascade
+  add_foreign_key "clinic_units", "accounts", on_delete: :cascade
   add_foreign_key "contacts", "languages"
   add_foreign_key "conversations", "funnel_stages", on_delete: :nullify
   add_foreign_key "conversations", "loss_reasons", on_delete: :nullify

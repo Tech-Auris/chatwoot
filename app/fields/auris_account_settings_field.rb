@@ -21,7 +21,9 @@ class AurisAccountSettingsField < Administrate::Field::Base
       { key: :whatsapp_groups_enabled, label: 'WhatsApp groups (QR Code)', checked: resource.whatsapp_groups_enabled },
       { key: :allow_dynamic_special_scenario, label: 'Dynamic special scenarios', checked: resource.allow_dynamic_special_scenario },
       { key: :delayed_automations, label: 'Delayed automations', checked: resource.feature_delayed_automations? },
-      { key: :flow_builder, label: 'Flow builder', checked: resource.feature_flow_builder? }
+      { key: :flow_builder, label: 'Flow builder', checked: resource.feature_flow_builder? },
+      { key: :internal_onboarding_migrated, label: 'Clinic data in Auris (Dashboard migrated)', checked: resource.internal_onboarding_migrated },
+      { key: :erp_enabled, label: 'Prontuário Auris (Padrão plan)', checked: resource.erp_enabled }
     ]
   end
 end

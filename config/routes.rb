@@ -407,6 +407,7 @@ Rails.application.routes.draw do
           end
           resources :groups, only: [:create]
           resources :patients, only: [:index, :show, :create, :update, :destroy]
+          resources :clinic_units, only: [:index, :show, :create, :update]
           resources :contacts, only: [:index, :show, :update, :create, :destroy] do
             collection do
               get :active

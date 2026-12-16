@@ -626,7 +626,9 @@ RSpec.describe Account do
           multi_language_ai: false,
           whatsapp_groups_enabled: true,
           allow_dynamic_special_scenario: false,
-          reopen_hands_to_ai: false
+          reopen_hands_to_ai: false,
+          internal_onboarding_migrated: false,
+          erp_enabled: false
         },
         follow_up: { 'end_flow' => { 'wait_minutes' => 60 } },
         status: nil,
