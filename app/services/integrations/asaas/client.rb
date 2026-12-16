@@ -17,8 +17,10 @@ class Integrations::Asaas::Client
   class Unauthorized < Error; end
   class ProviderUnavailable < Error; end
 
-  def initialize(api_key: nil)
+  # `timeout` is shortened by the read-only callers that cannot wait on it.
+  def initialize(api_key: nil, timeout: @timeout)
     @api_key = api_key.presence || GlobalConfig.get('ASAAS_API_KEY')['ASAAS_API_KEY']
+    @timeout = timeout
   end
 
   def configured?
@@ -105,6 +107,12 @@ class Integrations::Asaas::Client
     Array(body.is_a?(Hash) ? body['data'] : nil)
   end
 
+  # A single payment — what a charge paid at once leaves in place of an
+  # instalment book.
+  def payment(payment_id)
+    get_json("/payments/#{payment_id}")
+  end
+
   # An instalment charge of a sale that changed its mind is a book of boletos
   # with nowhere to land, so it is taken down rather than left open. AsaaS
   # cancels the parent and every child payment in one call.
@@ -115,7 +123,7 @@ class Integrations::Asaas::Client
   private
 
   def delete(path)
-    response = HTTParty.delete("#{base_url}#{path}", headers: default_headers, timeout: DEFAULT_TIMEOUT)
+    response = HTTParty.delete("#{base_url}#{path}", headers: default_headers, timeout: @timeout)
     parse(response)
   rescue HTTParty::Error, SocketError, Errno::ECONNREFUSED, Net::OpenTimeout, Net::ReadTimeout => e
     raise ProviderUnavailable, e.message
@@ -126,7 +134,7 @@ class Integrations::Asaas::Client
       "#{base_url}#{path}",
       headers: default_headers,
       query: query.compact,
-      timeout: DEFAULT_TIMEOUT
+      timeout: @timeout
     )
     parse(response)
   rescue HTTParty::Error, SocketError, Errno::ECONNREFUSED, Net::OpenTimeout, Net::ReadTimeout => e
@@ -138,7 +146,7 @@ class Integrations::Asaas::Client
       "#{base_url}#{path}",
       headers: default_headers,
       body: body.to_json,
-      timeout: DEFAULT_TIMEOUT
+      timeout: @timeout
     )
     parse(response)
   rescue HTTParty::Error, SocketError, Errno::ECONNREFUSED, Net::OpenTimeout, Net::ReadTimeout => e

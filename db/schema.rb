@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_13_120000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_16_120000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -989,6 +989,21 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_13_120000) do
     t.boolean "reconnection_enabled"
     t.index ["phone_number"], name: "index_channel_whatsapp_on_phone_number", unique: true
     t.index ["provider_connection"], name: "index_channel_whatsapp_provider_connection", where: "((provider)::text = ANY (ARRAY[('baileys'::character varying)::text, ('zapi'::character varying)::text]))", using: :gin
+  end
+
+  create_table "commercial_record_accesses", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "role"
+    t.string "action", null: false
+    t.bigint "account_id"
+    t.bigint "sales_quote_id"
+    t.string "record_type"
+    t.bigint "record_id"
+    t.string "ip_address"
+    t.datetime "created_at", null: false
+    t.index ["account_id", "created_at"], name: "index_commercial_record_accesses_on_account"
+    t.index ["sales_quote_id", "created_at"], name: "index_commercial_record_accesses_on_quote"
+    t.index ["user_id", "created_at"], name: "index_commercial_record_accesses_on_user"
   end
 
   create_table "companies", force: :cascade do |t|
