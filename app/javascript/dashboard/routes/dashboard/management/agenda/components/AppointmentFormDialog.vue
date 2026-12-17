@@ -10,6 +10,7 @@ import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
+import Select from 'dashboard/components-next/select/Select.vue';
 import { toZonedIso, zonedParts, DEFAULT_TIME_ZONE } from '../agendaTime';
 
 // Books, edits or reschedules an appointment of the native Agenda (Padrão plan).
@@ -65,6 +66,29 @@ const plans = computed(
       .find(item => String(item.id) === String(insurerId.value))
       ?.plans?.filter(plan => plan.active && !plan.excluded) || []
 );
+const toOptions = items =>
+  items.map(item => ({ value: String(item.id), label: item.name }));
+const unitOptions = computed(() => toOptions(props.units));
+const professionalOptions = computed(() => toOptions(unitProfessionals.value));
+const procedureOptions = computed(() => [
+  {
+    value: '',
+    label:
+      mode.value === 'edit'
+        ? t('AGENDA.FORM.KEEP_PROCEDURE')
+        : t('AGENDA.FORM.NO_PROCEDURE'),
+  },
+  ...toOptions(procedures.value),
+]);
+const payerOptions = computed(() => [
+  { value: 'particular', label: t('AGENDA.FORM.PARTICULAR') },
+  { value: 'insurance', label: t('AGENDA.FORM.INSURANCE') },
+]);
+const insurerOptions = computed(() => toOptions(insurers.value));
+const planOptions = computed(() => [
+  { value: '', label: t('AGENDA.FORM.ANY_PLAN') },
+  ...toOptions(plans.value),
+]);
 const showsPlace = computed(() => mode.value !== 'reschedule');
 const canSave = computed(
   () =>
@@ -224,8 +248,7 @@ const save = async () => {
 
 defineExpose({ open });
 
-const SELECT_CLASS =
-  '!mb-0 w-full h-10 px-3 text-sm rounded-lg bg-n-alpha-black2 outline outline-1 outline-n-weak text-n-slate-12 focus:outline-n-brand';
+const SELECT_CLASS = '!w-full [&>select]:w-full';
 const LABEL_CLASS = 'mb-1 text-sm font-medium text-n-slate-12';
 </script>
 
@@ -281,84 +304,55 @@ const LABEL_CLASS = 'mb-1 text-sm font-medium text-n-slate-12';
       <div v-if="showsPlace" class="grid grid-cols-2 gap-3">
         <label>
           <p :class="LABEL_CLASS">{{ t('AGENDA.FORM.UNIT') }}</p>
-          <select v-model="unitId" :class="SELECT_CLASS">
-            <option value="" disabled>{{ t('AGENDA.FORM.CHOOSE') }}</option>
-            <option
-              v-for="item in units"
-              :key="item.id"
-              :value="String(item.id)"
-            >
-              {{ item.name }}
-            </option>
-          </select>
+          <Select
+            v-model="unitId"
+            :options="unitOptions"
+            :placeholder="t('AGENDA.FORM.CHOOSE')"
+            :class="SELECT_CLASS"
+          />
         </label>
         <label>
           <p :class="LABEL_CLASS">{{ t('AGENDA.FORM.PROFESSIONAL') }}</p>
-          <select v-model="professionalId" :class="SELECT_CLASS">
-            <option value="" disabled>{{ t('AGENDA.FORM.CHOOSE') }}</option>
-            <option
-              v-for="item in unitProfessionals"
-              :key="item.id"
-              :value="String(item.id)"
-            >
-              {{ item.name }}
-            </option>
-          </select>
+          <Select
+            v-model="professionalId"
+            :options="professionalOptions"
+            :placeholder="t('AGENDA.FORM.CHOOSE')"
+            :class="SELECT_CLASS"
+          />
         </label>
         <label>
           <p :class="LABEL_CLASS">{{ t('AGENDA.FORM.PROCEDURE') }}</p>
-          <select v-model="procedureId" :class="SELECT_CLASS">
-            <option value="">
-              {{
-                mode === 'edit'
-                  ? t('AGENDA.FORM.KEEP_PROCEDURE')
-                  : t('AGENDA.FORM.NO_PROCEDURE')
-              }}
-            </option>
-            <option
-              v-for="item in procedures"
-              :key="item.id"
-              :value="String(item.id)"
-            >
-              {{ item.name }}
-            </option>
-          </select>
+          <Select
+            v-model="procedureId"
+            :options="procedureOptions"
+            :class="SELECT_CLASS"
+          />
         </label>
         <label>
           <p :class="LABEL_CLASS">{{ t('AGENDA.FORM.PAYER') }}</p>
-          <select v-model="payer" :class="SELECT_CLASS">
-            <option value="particular">
-              {{ t('AGENDA.FORM.PARTICULAR') }}
-            </option>
-            <option value="insurance">{{ t('AGENDA.FORM.INSURANCE') }}</option>
-          </select>
+          <Select
+            v-model="payer"
+            :options="payerOptions"
+            :class="SELECT_CLASS"
+          />
         </label>
         <template v-if="payer === 'insurance'">
           <label>
             <p :class="LABEL_CLASS">{{ t('AGENDA.FORM.INSURER') }}</p>
-            <select v-model="insurerId" :class="SELECT_CLASS">
-              <option value="" disabled>{{ t('AGENDA.FORM.CHOOSE') }}</option>
-              <option
-                v-for="item in insurers"
-                :key="item.id"
-                :value="String(item.id)"
-              >
-                {{ item.name }}
-              </option>
-            </select>
+            <Select
+              v-model="insurerId"
+              :options="insurerOptions"
+              :placeholder="t('AGENDA.FORM.CHOOSE')"
+              :class="SELECT_CLASS"
+            />
           </label>
           <label>
             <p :class="LABEL_CLASS">{{ t('AGENDA.FORM.PLAN') }}</p>
-            <select v-model="planId" :class="SELECT_CLASS">
-              <option value="">{{ t('AGENDA.FORM.ANY_PLAN') }}</option>
-              <option
-                v-for="item in plans"
-                :key="item.id"
-                :value="String(item.id)"
-              >
-                {{ item.name }}
-              </option>
-            </select>
+            <Select
+              v-model="planId"
+              :options="planOptions"
+              :class="SELECT_CLASS"
+            />
           </label>
         </template>
       </div>

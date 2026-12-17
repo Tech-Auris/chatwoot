@@ -23,7 +23,7 @@ import AppointmentDialog from './components/AppointmentDialog.vue';
 import AppointmentFormDialog from './components/AppointmentFormDialog.vue';
 import ScheduleBlockDialog from './components/ScheduleBlockDialog.vue';
 import UpgradeInviteDialog from 'dashboard/components-next/prontuario/UpgradeInviteDialog.vue';
-import { blockSpan } from './agendaLayout';
+import { blockSpan, bookedByAuris } from './agendaLayout';
 import { timeOfMinutes } from './agendaTime';
 
 // Prontuário → Agenda: the clinic's agenda read live from its ERP or calendar (or,
@@ -216,7 +216,7 @@ const columns = computed(() =>
 );
 // How many appointments of the period (and filter) the AI booked.
 const aurisCount = computed(
-  () => filteredAppointments.value.filter(a => a.auris_conversation_id).length
+  () => filteredAppointments.value.filter(bookedByAuris).length
 );
 
 const isEmpty = computed(
