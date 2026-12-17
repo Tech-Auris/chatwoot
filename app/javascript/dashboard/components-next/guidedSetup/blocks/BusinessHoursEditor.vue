@@ -75,7 +75,7 @@ const applyBulk = ({ days, opensAt, closesAt, note }) =>
     </div>
 
     <ul
-      class="flex flex-col border divide-y rounded-control border-n-weak divide-n-weak"
+      class="m-0 p-0 list-none flex flex-col border divide-y rounded-control border-n-weak divide-n-weak"
     >
       <li
         v-for="day in hours"
