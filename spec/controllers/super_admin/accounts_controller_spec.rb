@@ -399,6 +399,30 @@ RSpec.describe 'Super Admin accounts API', type: :request do
     end
   end
 
+  describe 'PUT /super_admin/accounts/{account_id} (Clinic plan limits section)' do
+    before { sign_in(super_admin, scope: :super_admin) }
+
+    it 'shows the limits on the edit page' do
+      account.update!(limits: { 'clinic_units' => 3 })
+
+      get "/super_admin/accounts/#{account.id}/edit"
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css('input[name="clinic_plan_limits[clinic_units]"]')['value']).to eq('3')
+      expect(page.at_css('input[name="clinic_plan_limits[professionals]"]')['value']).to be_nil
+    end
+
+    it 'saves the units and professionals limits, keeping the other limits, and drops a blank one' do
+      account.update!(limits: { 'inboxes' => 2, 'professionals' => 4 })
+
+      put "/super_admin/accounts/#{account.id}",
+          params: { account: { name: account.name }, clinic_plan_limits: { clinic_units: '3', professionals: '' } }
+
+      expect(response).to have_http_status(:redirect)
+      expect(account.reload.limits).to eq('inboxes' => 2, 'clinic_units' => 3)
+    end
+  end
+
   describe 'PUT /super_admin/accounts/{account_id} (reporting_timezone)' do
     before { sign_in(super_admin, scope: :super_admin) }
 

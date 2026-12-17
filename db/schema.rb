@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_16_160000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_17_120000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -267,6 +267,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_160000) do
     t.string "billing_ai_hold_reasons", default: [], null: false, array: true
     t.boolean "internal_onboarding_migrated", default: false, null: false
     t.boolean "erp_enabled", default: false, null: false
+    t.datetime "clinic_onboarding_completed_at"
+    t.bigint "clinic_onboarding_completed_by_id"
     t.index ["billing_overdue_since"], name: "index_accounts_on_billing_overdue_since", where: "(billing_overdue_since IS NOT NULL)"
     t.index ["erp_source_id"], name: "index_accounts_on_erp_source_id"
     t.index ["guid"], name: "index_accounts_on_guid", unique: true

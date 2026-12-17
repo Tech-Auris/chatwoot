@@ -15,6 +15,11 @@ class Clinic::Readiness
   MANAGER_ESSENTIALS = %w[unit business_hours procedure professional].freeze
   AGENDA_TOOL = 'agenda_agent'.freeze
 
+  # The plan's limit for `clinic_units` or `professionals` (Super Admin › Accounts › Clinic plan limits).
+  def self.plan_limit(account, key)
+    (account.limits || {}).stringify_keys[key].presence&.to_i || DEFAULT_PLAN_LIMIT
+  end
+
   def initialize(account)
     @account = account
   end
@@ -53,18 +58,10 @@ class Clinic::Readiness
 
   def plan_usage
     [
-      { key: 'units', used: units.size, limit: plan_limit('clinic_units') },
-      { key: 'professionals', used: professionals.size, limit: plan_limit('professionals') },
-      { key: 'channels', used: @account.inboxes.count, limit: limits['inboxes'].presence&.to_i }
+      { key: 'units', used: units.size, limit: self.class.plan_limit(@account, 'clinic_units') },
+      { key: 'professionals', used: professionals.size, limit: self.class.plan_limit(@account, 'professionals') },
+      { key: 'channels', used: @account.inboxes.count, limit: (@account.limits || {}).stringify_keys['inboxes'].presence&.to_i }
     ]
-  end
-
-  def plan_limit(key)
-    limits[key].presence&.to_i || DEFAULT_PLAN_LIMIT
-  end
-
-  def limits
-    (@account.limits || {}).stringify_keys
   end
 
   def agenda_tool?

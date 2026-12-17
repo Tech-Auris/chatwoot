@@ -70,6 +70,7 @@ class AccountDashboard < Administrate::BaseDashboard
     reporting_timezone: Field::Select.with_options(collection: reporting_timezone_collection, include_blank: false, searchable: false),
     auris_settings: AurisAccountSettingsField,
     auris_menus: AurisAccountMenusField,
+    clinic_plan_limits: ClinicPlanLimitsField,
     account_secretary: SecretaryField,
     # Lives in `settings.follow_up`, not a column: kept out of the search SQL.
     follow_up: AccountFollowUpField.with_options(searchable: false),
@@ -144,6 +145,7 @@ class AccountDashboard < Administrate::BaseDashboard
     reporting_timezone
     auris_settings
     auris_menus
+    clinic_plan_limits
     follow_up
     ai_config
     account_prompts
@@ -183,6 +185,7 @@ class AccountDashboard < Administrate::BaseDashboard
     reporting_timezone
     auris_settings
     auris_menus
+    clinic_plan_limits
     account_secretary
     follow_up
     ai_config

@@ -1,5 +1,6 @@
 json.payload do
   json.merge! @readiness
+  json.onboarding_completed Current.account.clinic_onboarding_completed_at.present?
   json.languages @profile&.languages || []
   json.tools @tools do |tool|
     json.key tool.ai_tool.key

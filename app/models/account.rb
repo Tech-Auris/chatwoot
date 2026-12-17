@@ -13,6 +13,8 @@
 #  billing_suspended_at             :datetime
 #  campaigns_live_chat_menu_enabled :boolean          default(FALSE), not null
 #  campaigns_sms_menu_enabled       :boolean          default(FALSE), not null
+#  clinic_onboarding_completed_at   :datetime
+#  clinic_onboarding_completed_by_id :bigint
 #  custom_attributes                :jsonb
 #  domain                           :string(100)
 #  email_contact                    :string
@@ -101,6 +103,9 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
                  attribute_resolver: ->(record) { record.settings }
   validate :validate_reporting_timezone
   validate :validate_support_email_format, if: :will_save_change_to_support_email?
+  # The clinic's contact e-mail, confirmed by the manager in the guided setup (Clínica block).
+  validates :email_contact, length: { maximum: 100 }, format: { with: /\A[^\s@]+@[^\s@]+\.[^\s@]{2,}\z/ },
+                            allow_blank: true, if: :will_save_change_to_email_contact?
 
   store_accessor :settings, :auto_resolve_after, :auto_resolve_message, :auto_resolve_ignore_waiting
 
@@ -370,6 +375,11 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
       help_center_menu_enabled: help_center_menu_enabled,
       virtual_clinic_enabled: virtual_clinic_enabled
     }
+  end
+
+  # Virtual reader for the Super Admin "Clinic plan limits" field (ClinicPlanLimitsField).
+  def clinic_plan_limits
+    (limits || {}).stringify_keys.slice('clinic_units', 'professionals')
   end
 
   # Virtual reader for the Super Admin "AI assistant" block (AccountAiAssistantField reads the account).
