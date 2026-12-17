@@ -307,6 +307,27 @@
           "NOT_COVERED": "Not covered"
         }
       }
+    },
+    "ERP_LINK": {
+      "LABEL": "Item in {erp}",
+      "SEARCH": "Search by name in {erp}",
+      "SEARCH_HINT": "Type at least 2 letters",
+      "SEARCHING": "Searching…",
+      "NO_RESULTS": "No item found",
+      "REFRESH": "Refresh list",
+      "UNLINK": "Unlink",
+      "NOT_LINKED": "Not linked",
+      "CODE": "code {code}",
+      "NOT_FOUND": "Code not found in {erp}",
+      "UNAVAILABLE": "Could not reach {erp} right now",
+      "MANUAL": "Manual code (Auris team)",
+      "TEAM_ONLY": "Only the Auris team links this item",
+      "SUMMARY": "Linked to {erp}: {linked} of {total}",
+      "SUMMARY_GROUPS": "Linked to {erp}: {groups}",
+      "SUMMARY_GROUP": "{label}: {linked} of {total}",
+      "UNLINKED_FILTER": "Not linked",
+      "INSURERS": "Insurers",
+      "PLANS": "Plans"
     }
   }
 }

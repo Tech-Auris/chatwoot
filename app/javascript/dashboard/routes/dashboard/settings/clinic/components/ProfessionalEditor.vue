@@ -10,6 +10,8 @@ import Select from 'dashboard/components-next/select/Select.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import TabBar from 'dashboard/components-next/tabbar/TabBar.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
+import ErpItemPicker from 'dashboard/components-next/clinic/ErpItemPicker.vue';
+import { useErpCatalog } from 'dashboard/composables/useErpCatalog';
 import ListEditor from './ListEditor.vue';
 import ProfessionalPrices from './ProfessionalPrices.vue';
 import {
@@ -37,6 +39,7 @@ const emit = defineEmits(['save', 'cancel']);
 const { t } = useI18n();
 const accountId = useMapGetter('getCurrentAccountId');
 const accountGetter = useMapGetter('accounts/getAccount');
+const { isConnected: erpConnected } = useErpCatalog();
 
 const draft = ref(props.professional);
 const link = computed(() =>
@@ -238,7 +241,9 @@ const canSave = computed(() => !props.disabled && draft.value.name.trim());
       />
       <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
         <div
-          v-for="field in ['instagram_url', 'integration_code']"
+          v-for="field in erpConnected
+            ? ['instagram_url']
+            : ['instagram_url', 'integration_code']"
           :key="field"
           class="flex flex-col min-w-0 gap-1"
         >
@@ -259,6 +264,13 @@ const canSave = computed(() => !props.disabled && draft.value.name.trim());
             :disabled="disabled"
           />
         </div>
+        <ErpItemPicker
+          v-if="erpConnected"
+          v-model:code="draft.integration_code"
+          v-model:name="draft.integration_name"
+          category="professionals"
+          :disabled="disabled"
+        />
       </div>
       <label class="flex items-center gap-2 text-sm text-n-slate-12">
         <Switch v-model="draft.active" :disabled="disabled" />

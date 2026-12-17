@@ -5,6 +5,8 @@ import Input from 'dashboard/components-next/input/Input.vue';
 import FieldHelp from 'dashboard/components-next/fieldHelp/FieldHelp.vue';
 import FieldHelpLabel from 'dashboard/components-next/fieldHelp/FieldHelpLabel.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
+import ErpItemPicker from 'dashboard/components-next/clinic/ErpItemPicker.vue';
+import { useErpCatalog } from 'dashboard/composables/useErpCatalog';
 import ListEditor from './ListEditor.vue';
 import { LIMITS } from '../helpers';
 
@@ -12,6 +14,7 @@ defineProps({ disabled: { type: Boolean, default: false } });
 
 const form = defineModel({ type: Object, required: true });
 const { t } = useI18n();
+const { isConnected: erpConnected } = useErpCatalog();
 
 const FIELDS = {
   IDENTIFICATION: ['name', 'email'],
@@ -74,6 +77,13 @@ const removePhone = index => {
             :disabled="disabled"
           />
         </template>
+        <ErpItemPicker
+          v-if="section === 'IDENTIFICATION' && erpConnected"
+          v-model:code="form.integration_code"
+          v-model:name="form.integration_name"
+          category="units"
+          :disabled="disabled"
+        />
       </div>
       <ListEditor
         v-if="section === 'ADDRESS'"

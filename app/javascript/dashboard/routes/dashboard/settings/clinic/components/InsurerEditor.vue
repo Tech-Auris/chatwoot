@@ -8,6 +8,8 @@ import FieldHelpLabel from 'dashboard/components-next/fieldHelp/FieldHelpLabel.v
 import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
+import ErpItemPicker from 'dashboard/components-next/clinic/ErpItemPicker.vue';
+import { useErpCatalog } from 'dashboard/composables/useErpCatalog';
 
 // One insurer with its plans. `plans_scope` = every plan except the excluded ones, or only the
 // plans listed. An excluded plan needs the reason the AI gives the patient.
@@ -19,6 +21,7 @@ const props = defineProps({
 
 const emit = defineEmits(['save', 'cancel']);
 const { t } = useI18n();
+const { isConnected: erpConnected } = useErpCatalog();
 
 const draft = ref({
   ...props.insurer,
@@ -42,6 +45,14 @@ const PLAN_COLUMNS = [
     help: 'INSURER.PLAN_INTEGRATION',
   },
 ];
+
+// With the ERP connected the plan's code is picked below the plan, by name.
+const planColumns = computed(() =>
+  erpConnected.value ? PLAN_COLUMNS.slice(0, 3) : PLAN_COLUMNS
+);
+const planGrid = computed(() =>
+  erpConnected.value ? 'md:grid-cols-3' : 'md:grid-cols-4'
+);
 
 const addPlan = () => {
   draft.value.plans.push({
@@ -92,7 +103,15 @@ const save = () => {
           :disabled="disabled"
         />
       </div>
+      <ErpItemPicker
+        v-if="erpConnected"
+        v-model:code="draft.integration_code"
+        v-model:name="draft.integration_name"
+        category="insurers"
+        :disabled="disabled"
+      />
       <Input
+        v-else
         v-model="draft.integration_code"
         :label="t('CLINIC_SETTINGS.INSURANCE.INTEGRATION_CODE')"
         :disabled="disabled"
@@ -132,9 +151,10 @@ const save = () => {
       </span>
       <div
         v-if="draft.plans.length"
-        class="hidden grid-cols-4 gap-2 text-xs font-medium md:grid text-n-slate-11"
+        class="hidden gap-2 text-xs font-medium md:grid text-n-slate-11"
+        :class="planGrid"
       >
-        <span v-for="column in PLAN_COLUMNS" :key="column.help">
+        <span v-for="column in planColumns" :key="column.help">
           {{ t(column.label) }}
           <FieldHelp :help-key="column.help" />
         </span>
@@ -144,7 +164,7 @@ const save = () => {
         :key="plan.id || `new-${index}`"
         class="flex flex-col gap-2 py-2 border-b border-n-weak"
       >
-        <div class="grid grid-cols-1 gap-2 md:grid-cols-4">
+        <div class="grid grid-cols-1 gap-2" :class="planGrid">
           <Input
             v-model="plan.name"
             :placeholder="t('CLINIC_SETTINGS.INSURANCE.PLAN_NAME')"
@@ -161,11 +181,21 @@ const save = () => {
             :disabled="disabled"
           />
           <Input
+            v-if="!erpConnected"
             v-model="plan.integration_code"
             :placeholder="t('CLINIC_SETTINGS.INSURANCE.INTEGRATION_CODE')"
             :disabled="disabled"
           />
         </div>
+        <ErpItemPicker
+          v-if="erpConnected && draft.integration_code"
+          :key="draft.integration_code"
+          v-model:code="plan.integration_code"
+          v-model:name="plan.integration_name"
+          category="plans"
+          :insurer-code="draft.integration_code"
+          :disabled="disabled"
+        />
         <div class="flex flex-wrap items-center gap-4">
           <label class="flex items-center gap-2 text-sm text-n-slate-12">
             <Checkbox v-model="plan.excluded" :disabled="disabled" />

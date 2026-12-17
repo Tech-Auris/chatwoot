@@ -307,6 +307,27 @@
           "NOT_COVERED": "Não coberto"
         }
       }
+    },
+    "ERP_LINK": {
+      "LABEL": "Item no {erp}",
+      "SEARCH": "Buscar pelo nome no {erp}",
+      "SEARCH_HINT": "Digite pelo menos 2 letras",
+      "SEARCHING": "Buscando…",
+      "NO_RESULTS": "Nenhum item encontrado",
+      "REFRESH": "Atualizar lista",
+      "UNLINK": "Desvincular",
+      "NOT_LINKED": "Sem vínculo",
+      "CODE": "código {code}",
+      "NOT_FOUND": "Código não encontrado no {erp}",
+      "UNAVAILABLE": "Não foi possível consultar o {erp} agora",
+      "MANUAL": "Código manual (time Auris)",
+      "TEAM_ONLY": "Só o time Auris vincula este item",
+      "SUMMARY": "Vinculados ao {erp}: {linked} de {total}",
+      "SUMMARY_GROUPS": "Vinculados ao {erp}: {groups}",
+      "SUMMARY_GROUP": "{label}: {linked} de {total}",
+      "UNLINKED_FILTER": "Sem vínculo",
+      "INSURERS": "Convênios",
+      "PLANS": "Planos"
     }
   }
 }
