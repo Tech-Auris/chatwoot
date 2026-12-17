@@ -153,6 +153,7 @@ onMounted(load);
       >
         <Select
           v-model="newCategory.procedure_category_kind_id"
+          class="!w-full [&>select]:w-full"
           :options="kindOptions"
         />
         <Input
@@ -186,7 +187,7 @@ onMounted(load);
         <h3 class="text-sm font-semibold text-n-slate-12">
           {{ t('CLINIC_SETTINGS.PROCEDURES.TITLE') }}
         </h3>
-        <div class="flex gap-2">
+        <div class="flex items-center gap-2">
           <Input
             v-model="search"
             :placeholder="t('CLINIC_SETTINGS.PROCEDURES.SEARCH')"
