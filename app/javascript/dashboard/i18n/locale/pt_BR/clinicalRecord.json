@@ -12,7 +12,7 @@
       "AUDIT_NOTE": "Só profissionais leem este prontuário, e cada abertura fica registrada.",
       "TEMPLATE": "Modelo",
       "NEW": "Novo registro",
-      "NO_TEMPLATES": "Ainda não há modelo ativo. Um administrador cria os modelos em Configurações › Clínica › Modelos do prontuário.",
+      "NO_TEMPLATES": "Ainda não há modelo ativo. Um administrador cria os modelos em Configurações › Clínica › Prontuário.",
       "EMPTY": "Nenhum registro ainda.",
       "ERROR": "Não foi possível carregar o prontuário. Tente de novo em alguns minutos."
     },
