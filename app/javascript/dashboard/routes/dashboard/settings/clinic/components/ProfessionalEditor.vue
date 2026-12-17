@@ -170,6 +170,7 @@ const canSave = computed(() => !props.disabled && draft.value.name.trim());
       <div class="grid grid-cols-1 gap-3 md:grid-cols-[8rem_1fr]">
         <Select
           v-model="draft.prefix"
+          class="self-end !w-full [&>select]:w-full"
           :options="prefixOptions"
           :disabled="disabled"
         />
@@ -244,6 +245,7 @@ const canSave = computed(() => !props.disabled && draft.value.name.trim());
       >
         <Select
           v-model="draft.age_scope"
+          class="!w-full [&>select]:w-full"
           :options="ageOptions"
           :disabled="disabled"
         />
