@@ -266,6 +266,13 @@ en:
     clinical_records:
       invalid_cid: 'Use a CID-10 code such as J45 or J45.9'
       empty: 'Fill in the entry before finalizing it'
+    clinic_invoices:
+      cancel_reason_required: 'Tell the reason'
+      has_payments: 'Refund the payments of this charge before cancelling it'
+      canceled: 'This charge is canceled'
+      amount_invalid: 'Enter an amount greater than zero'
+      amount_above_remaining: 'The amount is more than what is left on this installment'
+      payment_canceled: 'This payment was already refunded'
     quotes:
       invalid_transition: 'This proposal cannot change to that status'
       not_approvable: 'This proposal can no longer be approved'
@@ -1274,6 +1281,8 @@ en:
         body_html: Your account has been locked due to an excessive number of unsuccessful sign in attempts.
         action_prompt_html: "Click the link below to unlock your account:"
         unlock_account: Unlock my account
+  receivables:
+    discount: 'Discount'
   quotes:
     message: "Hi, %{name}! Here is your proposal %{number} from %{clinic}: %{url}\nTo open it, confirm the last 4 digits of your phone."
   virtual_clinic:

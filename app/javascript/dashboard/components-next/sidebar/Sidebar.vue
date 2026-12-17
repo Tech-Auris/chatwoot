@@ -148,20 +148,14 @@ const proposalsItem = computed(() => ({
   to: accountScopedRoute('management_proposals'),
   activeOn: ['management_proposals', 'management_proposal_show'],
 }));
-const lockedManagementItems = computed(() =>
-  isErpEnabled.value
-    ? []
-    : [
-        {
-          name: 'Management Financial',
-          label: t('SIDEBAR.MANAGEMENT_FINANCIAL'),
-          icon: 'i-lucide-wallet',
-          locked: true,
-          to: accountScopedRoute('management_financial'),
-          activeOn: ['management_financial'],
-        },
-      ]
-);
+const financialItem = computed(() => ({
+  name: 'Management Financial',
+  label: t('SIDEBAR.MANAGEMENT_FINANCIAL'),
+  icon: 'i-lucide-wallet',
+  locked: !isErpEnabled.value,
+  to: accountScopedRoute('management_financial'),
+  activeOn: ['management_financial'],
+}));
 const isSettingsMacrosMenuEnabled = computed(
   () =>
     accountGetter.value(accountId.value)?.settings_macros_menu_enabled === true
@@ -736,7 +730,7 @@ const menuItems = computed(() => {
           : []),
         medicalRecordItem.value,
         proposalsItem.value,
-        ...lockedManagementItems.value,
+        financialItem.value,
       ],
     },
     ...(isFunnelEnabled.value

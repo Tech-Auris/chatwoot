@@ -9,7 +9,8 @@ import Switch from 'dashboard/components-next/switch/Switch.vue';
 
 // One insurer with its plans. `plans_scope` = every plan except the excluded ones, or only the
 // plans listed. An excluded plan needs the reason the AI gives the patient. The card rule (digits,
-// validity required) is checked on the patients' insurance cards.
+// validity required) is checked on the patients' insurance cards. The payment term (days after the
+// month of the appointments) sets when the insurer's monthly charge is due in Financeiro.
 const props = defineProps({
   insurer: { type: Object, required: true },
   disabled: { type: Boolean, default: false },
@@ -77,7 +78,7 @@ const save = () => {
       :label="t('CLINIC_SETTINGS.INSURANCE.NOTES')"
       :disabled="disabled"
     />
-    <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+    <div class="grid grid-cols-1 gap-3 md:grid-cols-4">
       <Input
         v-model="draft.card_min_digits"
         type="number"
@@ -94,6 +95,12 @@ const save = () => {
         <Switch v-model="draft.card_validity_required" :disabled="disabled" />
         {{ t('CLINIC_SETTINGS.INSURANCE.CARD_VALIDITY_REQUIRED') }}
       </label>
+      <Input
+        v-model="draft.payment_term_days"
+        type="number"
+        :label="t('CLINIC_SETTINGS.INSURANCE.PAYMENT_TERM_DAYS')"
+        :disabled="disabled"
+      />
     </div>
     <div class="flex flex-wrap items-center gap-4">
       <Select

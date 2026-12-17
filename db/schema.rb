@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_17_180000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_17_200000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1051,6 +1051,19 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_17_180000) do
     t.index ["provider_connection"], name: "index_channel_whatsapp_provider_connection", where: "((provider)::text = ANY (ARRAY[('baileys'::character varying)::text, ('zapi'::character varying)::text]))", using: :gin
   end
 
+  create_table "clinic_installments", force: :cascade do |t|
+    t.bigint "clinic_invoice_id", null: false
+    t.integer "number", default: 1, null: false
+    t.date "due_on", null: false
+    t.integer "amount_cents", default: 0, null: false
+    t.integer "paid_cents", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clinic_invoice_id"], name: "index_clinic_installments_on_clinic_invoice_id"
+    t.index ["due_on"], name: "index_clinic_installments_on_due_on"
+  end
+
   create_table "clinic_insurance_plans", force: :cascade do |t|
     t.bigint "clinic_insurer_id", null: false
     t.string "name", null: false
@@ -1081,7 +1094,62 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_17_180000) do
     t.integer "card_min_digits"
     t.integer "card_max_digits"
     t.boolean "card_validity_required", default: false, null: false
+    t.integer "payment_term_days"
     t.index ["clinic_unit_id"], name: "index_clinic_insurers_on_clinic_unit_id"
+  end
+
+  create_table "clinic_invoice_items", force: :cascade do |t|
+    t.bigint "clinic_invoice_id", null: false
+    t.bigint "appointment_procedure_id"
+    t.string "description", null: false
+    t.integer "amount_cents", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["appointment_procedure_id"], name: "index_clinic_invoice_items_on_appointment_procedure_id"
+    t.index ["clinic_invoice_id"], name: "index_clinic_invoice_items_on_clinic_invoice_id"
+  end
+
+  create_table "clinic_invoices", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "clinic_unit_id", null: false
+    t.integer "payer_kind", default: 0, null: false
+    t.bigint "patient_id"
+    t.bigint "clinic_insurer_id"
+    t.string "source_type"
+    t.bigint "source_id"
+    t.date "competence_month"
+    t.string "description"
+    t.integer "total_cents", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.bigint "created_by_id"
+    t.datetime "canceled_at"
+    t.bigint "canceled_by_id"
+    t.text "cancel_reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_clinic_invoices_on_account_id"
+    t.index ["clinic_insurer_id", "competence_month"], name: "index_clinic_invoices_on_insurer_month", unique: true, where: "(status <> 3)"
+    t.index ["clinic_unit_id"], name: "index_clinic_invoices_on_clinic_unit_id"
+    t.index ["patient_id"], name: "index_clinic_invoices_on_patient_id"
+    t.index ["source_type", "source_id"], name: "index_clinic_invoices_on_source"
+  end
+
+  create_table "clinic_payments", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "clinic_installment_id", null: false
+    t.integer "amount_cents", null: false
+    t.string "payment_method", null: false
+    t.string "card_brand"
+    t.date "paid_on", null: false
+    t.bigint "received_by_id"
+    t.text "notes"
+    t.datetime "canceled_at"
+    t.bigint "canceled_by_id"
+    t.text "cancel_reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_clinic_payments_on_account_id"
+    t.index ["clinic_installment_id"], name: "index_clinic_payments_on_clinic_installment_id"
   end
 
   create_table "clinic_price_tables", force: :cascade do |t|

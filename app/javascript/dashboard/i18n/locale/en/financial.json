@@ -1,0 +1,114 @@
+{
+  "FINANCIAL": {
+    "BREADCRUMB": "Financial",
+    "TITLE": "Accounts receivable",
+    "NEW": "New charge",
+    "ALL_UNITS": "Unit: all",
+    "ALL_PAYERS": "All payers",
+    "ALL_STATUSES": "All statuses",
+    "ERROR": "Could not load the receivables",
+    "EMPTY": "No installment due in this month",
+    "CARDS": {
+      "TO_RECEIVE": "To receive in the month",
+      "RECEIVED": "Received",
+      "OPEN": "Open",
+      "OVERDUE": "Overdue"
+    },
+    "COLUMNS": {
+      "DUE": "Due",
+      "PAYER": "Patient / payer",
+      "SOURCE": "Source",
+      "INSTALLMENT": "Installment",
+      "AMOUNT": "Amount",
+      "STATUS": "Status"
+    },
+    "PAYER_KIND": {
+      "patient": "Patient",
+      "insurer": "Insurer"
+    },
+    "STATUS": {
+      "open": "Open",
+      "partially_paid": "Partial",
+      "paid": "Paid",
+      "overdue": "Overdue",
+      "canceled": "Canceled"
+    },
+    "SOURCE": {
+      "Appointment": "Appointment {label}",
+      "Quote": "Proposal {label}",
+      "INSURER_BATCH": "Insurer batch · {count} appointments",
+      "MANUAL": "Manual"
+    },
+    "METHODS": {
+      "pix": "Pix",
+      "card": "Credit or debit card",
+      "card_installments": "Card in installments",
+      "cash": "Cash",
+      "transfer": "Bank transfer",
+      "insurance": "Insurer",
+      "boleto": "Bank slip"
+    },
+    "BRANDS": {
+      "visa": "Visa",
+      "mastercard": "Mastercard",
+      "elo": "Elo",
+      "amex": "American Express",
+      "hipercard": "Hipercard",
+      "other": "Other"
+    },
+    "DRAWER": {
+      "TITLE": "Charge",
+      "INSTALLMENT": "installment {number}/{count}",
+      "LEFT": "Left to pay: {amount}",
+      "ITEMS": "Items",
+      "INSTALLMENTS": "Installments",
+      "PAYMENTS": "Payments",
+      "NO_PAYMENTS": "No payment yet",
+      "REFUND": "Refund",
+      "REFUNDED": "Refunded: {reason}",
+      "CANCEL_INVOICE": "Cancel charge",
+      "CANCELED": "Canceled: {reason}",
+      "CLOSE": "Close"
+    },
+    "PAYMENT": {
+      "TITLE": "Register payment",
+      "AMOUNT": "Amount received",
+      "METHOD": "Payment method",
+      "DATE": "Date",
+      "BRAND": "Card brand",
+      "NOTES": "Notes",
+      "CONFIRM": "Confirm receipt",
+      "SAVED": "Payment registered",
+      "ERROR": "Could not register the payment"
+    },
+    "REASON": {
+      "REFUND_TITLE": "Refund payment",
+      "CANCEL_TITLE": "Cancel charge",
+      "DESCRIPTION": "The record is kept in the history with the reason.",
+      "LABEL": "Reason",
+      "CONFIRM": "Confirm",
+      "DONE": "Done",
+      "ERROR": "Could not complete it"
+    },
+    "FORM": {
+      "TITLE": "New charge",
+      "UNIT": "Unit",
+      "PAYER_KIND": "Who pays",
+      "PATIENT": "Patient",
+      "PATIENT_SEARCH": "Search the patient by name",
+      "INSURER": "Insurer",
+      "DESCRIPTION": "Description",
+      "TOTAL": "Total amount (R$)",
+      "INSTALLMENTS": "Installments",
+      "FIRST_DUE": "First due date",
+      "SAVE": "Create charge",
+      "SAVED": "Charge created",
+      "ERROR": "Could not create the charge"
+    },
+    "PATIENT": {
+      "TITLE": "Financial",
+      "EMPTY": "No charges for this patient",
+      "LOCKED": "Charges and payments of the patient"
+    }
+  }
+}

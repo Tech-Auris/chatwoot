@@ -24,11 +24,12 @@ import PatientForm from 'dashboard/components-next/Contacts/ContactPatients/Pati
 import PatientRecordForm from 'dashboard/components-next/Contacts/ContactPatients/PatientRecordForm.vue';
 import PatientInsurances from 'dashboard/components-next/Contacts/ContactPatients/PatientInsurances.vue';
 import UpgradeInviteDialog from 'dashboard/components-next/prontuario/UpgradeInviteDialog.vue';
+import PatientReceivables from 'dashboard/components-next/financial/PatientReceivables.vue';
 
 // Prontuário → Pacientes → a patient: the data, the contact it is linked to and that
 // contact's conversations (the attendance side). Also creates a patient (no :patientId).
 // On the Prontuário Auris (Padrão plan) it adds the medical record, the insurance cards and the
-// alerts banner, and a CPF already held by another patient offers to open or merge it; on the
+// alerts banner, the patient's charges (Financeiro), and a CPF already held by another patient offers to open or merge it; on the
 // Free plan those sections carry a padlock that opens the upgrade invite.
 const { t } = useI18n();
 const route = useRoute();
@@ -36,6 +37,7 @@ const router = useRouter();
 const store = useStore();
 const { checkFeatureAccess } = usePolicy();
 const canViewPii = checkFeatureAccess('contacts.view_pii');
+const canViewFinancial = checkFeatureAccess('module.financial');
 const { isPadrao, isFree } = useErpPlan();
 const upgradeInvite = ref(null);
 const insuranceCount = ref(0);
@@ -309,6 +311,15 @@ const contactRoute = computed(() => ({
               :readonly="!canViewPii"
               @change="count => (insuranceCount = count)"
             />
+          </section>
+          <section
+            v-if="!isNew && canViewFinancial"
+            class="flex flex-col gap-3"
+          >
+            <h2 class="m-0 text-base font-medium text-n-slate-12">
+              {{ t('FINANCIAL.PATIENT.TITLE') }}
+            </h2>
+            <PatientReceivables :patient-id="patientId" />
           </section>
         </template>
         <template v-else-if="isFree">

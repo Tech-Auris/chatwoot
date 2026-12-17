@@ -44,6 +44,7 @@ import prontuarioUpgrade from './prontuarioUpgrade.json';
 import professionalPortal from './professionalPortal.json';
 import clinicalRecord from './clinicalRecord.json';
 import proposals from './proposals.json';
+import financial from './financial.json';
 import patients from './patients.json';
 import virtualClinic from './virtualClinic.json';
 import kanban from './kanban.json';
@@ -120,6 +121,7 @@ export default {
   ...professionalPortal,
   ...clinicalRecord,
   ...proposals,
+  ...financial,
   ...patients,
   ...virtualClinic,
   ...kanban,

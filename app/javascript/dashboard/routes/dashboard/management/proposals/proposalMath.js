@@ -29,10 +29,7 @@ export const calculateProposal = ({
   return { subtotal, discount, total, installments };
 };
 
-export const formatCents = cents =>
-  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
-    (cents || 0) / 100
-  );
+export { formatCents } from 'shared/helpers/currencyHelper';
 
 export const STATUS_CLASSES = {
   draft: 'bg-n-slate-3 text-n-slate-11',

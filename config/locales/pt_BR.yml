@@ -241,6 +241,13 @@ pt_BR:
     clinical_records:
       invalid_cid: 'Use um código CID-10, como J45 ou J45.9'
       empty: 'Preencha o registro antes de finalizar'
+    clinic_invoices:
+      cancel_reason_required: 'Informe o motivo'
+      has_payments: 'Estorne os pagamentos desta cobrança antes de cancelá-la'
+      canceled: 'Esta cobrança está cancelada'
+      amount_invalid: 'Informe um valor maior que zero'
+      amount_above_remaining: 'O valor é maior do que falta pagar nesta parcela'
+      payment_canceled: 'Este pagamento já foi estornado'
     quotes:
       invalid_transition: 'Esta proposta não pode mudar para esse status'
       not_approvable: 'Esta proposta não pode mais ser aprovada'
@@ -1249,6 +1256,8 @@ pt_BR:
         body_html: Sua conta foi bloqueada devido a um número excessivo de tentativas de login malsucedidas.
         action_prompt_html: "Clique no link abaixo para desbloquear sua conta:"
         unlock_account: Desbloquear minha conta
+  receivables:
+    discount: 'Desconto'
   quotes:
     message: "Olá, %{name}! Aqui está a sua proposta %{number} da %{clinic}: %{url}\nPara abrir, confirme os 4 últimos dígitos do seu telefone."
   virtual_clinic:

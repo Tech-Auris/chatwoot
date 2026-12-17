@@ -203,7 +203,8 @@
       "ADD_PLAN": "Add plan",
       "CARD_MIN_DIGITS": "Card: minimum digits",
       "CARD_MAX_DIGITS": "Card: maximum digits",
-      "CARD_VALIDITY_REQUIRED": "Card validity required"
+      "CARD_VALIDITY_REQUIRED": "Card validity required",
+      "PAYMENT_TERM_DAYS": "Payment term (days)"
     },
     "PROCEDURES": {
       "TITLE": "Procedures",

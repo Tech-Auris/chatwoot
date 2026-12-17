@@ -203,7 +203,8 @@
       "ADD_PLAN": "Adicionar plano",
       "CARD_MIN_DIGITS": "Carteirinha: mínimo de dígitos",
       "CARD_MAX_DIGITS": "Carteirinha: máximo de dígitos",
-      "CARD_VALIDITY_REQUIRED": "Validade da carteirinha obrigatória"
+      "CARD_VALIDITY_REQUIRED": "Validade da carteirinha obrigatória",
+      "PAYMENT_TERM_DAYS": "Prazo de recebimento (dias)"
     },
     "PROCEDURES": {
       "TITLE": "Procedimentos",
