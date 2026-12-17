@@ -135,7 +135,7 @@ onMounted(() => {
       />
     </template>
     <template #body>
-      <div v-if="captainEnabled" class="flex flex-col gap-1">
+      <div v-if="captainEnabled" class="flex flex-col">
         <!-- Model Configuration Section -->
         <SectionLayout
           :title="t('CAPTAIN_SETTINGS.MODEL_CONFIG.TITLE')"

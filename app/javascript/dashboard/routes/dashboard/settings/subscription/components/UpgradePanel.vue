@@ -187,8 +187,10 @@ onBeforeUnmount(stopPolling);
 </script>
 
 <template>
-  <section class="grid gap-4 p-6 border rounded-xl border-n-weak bg-n-solid-1">
-    <h3 class="text-base font-medium text-n-slate-12">
+  <section
+    class="grid gap-4 p-6 border rounded-card border-n-weak bg-n-solid-1 shadow-card"
+  >
+    <h3 class="mb-0 font-display text-base font-bold text-n-slate-12">
       {{ t('SUBSCRIPTION_SETTINGS.UPGRADE.TITLE') }}
     </h3>
 
