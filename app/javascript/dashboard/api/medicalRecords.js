@@ -8,7 +8,7 @@ class MedicalRecordsAPI extends ApiClient {
     super('medical_records', { accountScoped: true });
   }
 
-  // q, page
+  // q, page, patient_id
   list(params) {
     return axios.get(this.url, { params });
   }

@@ -142,6 +142,14 @@ RSpec.describe 'Electronic medical record API', type: :request do
       expect(response.body).not_to include('Dor de cabeça')
     end
 
+    it 'keeps only the entries of one patient with patient_id' do
+      [patient, stranger].each { |owner| create(:clinical_record, account: account, patient: owner, professional: professional).finalize! }
+
+      get "#{base}/medical_records", params: { patient_id: patient.id }, headers: agent.create_new_auth_token
+
+      expect(response.parsed_body['payload'].map { |item| item['patient']['id'] }).to eq([patient.id])
+    end
+
     it 'is closed to the professional login' do
       get "#{base}/medical_records", headers: headers
 

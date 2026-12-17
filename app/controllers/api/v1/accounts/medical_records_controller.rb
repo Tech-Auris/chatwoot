@@ -1,7 +1,8 @@
 # Prontuário eletrônico for the reception, managers and administrators (Padrão plan): which patients
 # have finalized entries, by whom and when, never the clinical content (only professionals read it,
-# see ClinicalRecordsController). `q` filters by the patient's name. Patient names follow the PII
-# masking of restricted members (the patient objects carry `type: 'patient'`).
+# see ClinicalRecordsController). `q` filters by the patient's name and `patient_id` keeps one patient
+# (the patient page). Patient names follow the PII masking of restricted members (the patient
+# objects carry `type: 'patient'`).
 class Api::V1::Accounts::MedicalRecordsController < Api::V1::Accounts::BaseController
   include RequiresCapability
 
@@ -24,6 +25,7 @@ class Api::V1::Accounts::MedicalRecordsController < Api::V1::Accounts::BaseContr
 
   def filtered_records
     records = Current.account.clinical_records.finalized.joins(:patient)
+    records = records.where(patient_id: params[:patient_id]) if params[:patient_id].present?
     return records if params[:q].blank?
 
     records.where('patients.full_name ILIKE ?', "%#{ActiveRecord::Base.sanitize_sql_like(params[:q].to_s.strip)}%")

@@ -50,6 +50,12 @@
       "RECORD_NUMBER": "Record {number}",
       "ROW": "{professional} · {date}"
     },
+    "PATIENT_DIALOG": {
+      "TITLE_NUMBER": "Electronic medical record · Record no. {number}",
+      "DESCRIPTION": "This patient's finalized entries, by whom and when. Only the professionals read the clinical content.",
+      "EMPTY": "No finalized entries for this patient yet.",
+      "CLOSE": "Close"
+    },
     "TEMPLATES": {
       "DESCRIPTION": "The templates the professionals use to write the medical record. Editing a template doesn't change the entries already written.",
       "LOCKED": "Medical record templates are part of the Prontuário Auris.",

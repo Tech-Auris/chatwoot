@@ -22,6 +22,7 @@ import ConversationCard from 'dashboard/components-next/Conversation/Conversatio
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import PatientForm from 'dashboard/components-next/Contacts/ContactPatients/PatientForm.vue';
 import PatientRecordForm from 'dashboard/components-next/Contacts/ContactPatients/PatientRecordForm.vue';
+import PatientMedicalRecordDialog from 'dashboard/components-next/prontuario/PatientMedicalRecordDialog.vue';
 import PatientInsurances from 'dashboard/components-next/Contacts/ContactPatients/PatientInsurances.vue';
 import UpgradeInviteDialog from 'dashboard/components-next/prontuario/UpgradeInviteDialog.vue';
 
@@ -38,6 +39,7 @@ const { checkFeatureAccess } = usePolicy();
 const canViewPii = checkFeatureAccess('contacts.view_pii');
 const { isPadrao, isFree, hasExternalErp } = useErpPlan();
 const upgradeInvite = ref(null);
+const medicalRecordDialog = ref(null);
 const insuranceCount = ref(0);
 const conflictDialog = ref(null);
 const conflict = ref(null);
@@ -294,7 +296,10 @@ const contactRoute = computed(() => ({
             <h2 class="m-0 text-base font-medium text-n-slate-12">
               {{ t('PATIENT_PAGE.RECORD.TITLE') }}
             </h2>
-            <PatientRecordForm v-model="form" />
+            <PatientRecordForm
+              v-model="form"
+              @open-medical-record="medicalRecordDialog.open()"
+            />
           </section>
           <section class="flex flex-col gap-3">
             <h2 class="m-0 text-base font-medium text-n-slate-12">
@@ -485,6 +490,12 @@ const contactRoute = computed(() => ({
       </section>
     </div>
     <UpgradeInviteDialog ref="upgradeInvite" />
+    <PatientMedicalRecordDialog
+      v-if="isPadrao && !isNew"
+      ref="medicalRecordDialog"
+      :patient-id="patientId"
+      :record-number="form.recordNumber"
+    />
     <Dialog
       ref="conflictDialog"
       type="alert"
