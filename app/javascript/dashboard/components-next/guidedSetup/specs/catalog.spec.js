@@ -35,7 +35,14 @@ const payload = {
       all_plans: false,
       plans: ['Premium'],
     },
-    { name: 'Amil', notes: '', unit_ids: [2], all_plans: true, plans: [] },
+    {
+      name: 'Amil',
+      notes: '',
+      unit_ids: [2],
+      all_plans: true,
+      all_procedures: true,
+      plans: [],
+    },
   ],
   category_kinds: [{ id: 3, key: 'consultations', name: 'Consultas' }],
   procedures: [
@@ -101,6 +108,10 @@ describe('guided setup catalog', () => {
         plans: [`${unimed.key}::Premium`],
       },
     ]);
+
+    expect(
+      insurersPayload(catalog).insurers.map(item => item.all_procedures)
+    ).toEqual([false, true]);
 
     social.name = 'Tabela social';
     expect(insurersPayload(catalog).price_tables).toEqual([

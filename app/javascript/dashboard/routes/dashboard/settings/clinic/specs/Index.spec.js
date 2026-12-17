@@ -9,6 +9,7 @@ import ScopeTab from '../components/ScopeTab.vue';
 import PoliciesTab from '../components/PoliciesTab.vue';
 import AssistantTab from '../components/AssistantTab.vue';
 import InsuranceTab from '../components/InsuranceTab.vue';
+import InsurerEditor from '../components/InsurerEditor.vue';
 import ProceduresTab from '../components/ProceduresTab.vue';
 import { toForm } from '../helpers';
 
@@ -217,6 +218,58 @@ describe('Clinic insurance tab', () => {
     expect(wrapper.text()).toContain(
       'CLINIC_SETTINGS.INSURANCE.PLANS_SCOPE.ALL'
     );
+  });
+});
+
+describe('Clinic insurer editor', () => {
+  it('covers every procedure of the unit and adds and removes the exceptions', async () => {
+    const wrapper = mount(InsurerEditor, {
+      props: {
+        insurer: {
+          id: 3,
+          name: 'Unimed',
+          plans_scope: 'all',
+          procedures_scope: 'all',
+          active: true,
+          plans: [],
+          procedure_exclusions: [
+            { id: 11, clinic_procedure_id: 5, procedure_name: 'RM do pé' },
+          ],
+        },
+        procedures: [
+          { id: 5, name: 'RM do pé', active: true },
+          { id: 6, name: 'Ultrassom', active: true },
+          { id: 7, name: 'Raio-X', active: false },
+        ],
+      },
+      global: {
+        plugins: [
+          createI18n({ legacy: false, locale: 'en', missingWarn: false }),
+        ],
+      },
+    });
+
+    expect(wrapper.text()).toContain('RM do pé');
+    const picker = wrapper.findAll('select').at(-1);
+    expect(
+      picker.findAll('option:not([disabled])').map(option => option.text())
+    ).toEqual(['Ultrassom']);
+
+    await picker.setValue('6');
+    await wrapper
+      .find('[aria-label="CLINIC_SETTINGS.INSURANCE.REMOVE_EXCLUSION"]')
+      .trigger('click');
+    const save = wrapper
+      .findAll('button')
+      .find(button => button.text() === 'CLINIC_SETTINGS.SAVE');
+    await save.trigger('click');
+
+    const [payload] = wrapper.emitted('save')[0];
+    expect(payload.procedures_scope).toBe('all');
+    expect(payload.procedure_exclusions).toEqual([
+      { clinic_procedure_id: 6, notes: '' },
+      { id: 11, _destroy: true },
+    ]);
   });
 });
 

@@ -201,6 +201,15 @@
       "PLAN_KIND": "Type (e.g. outpatient)",
       "EXCLUDED": "Not accepted",
       "EXCLUSION_REASON": "Reason the AI gives the patient",
+      "ALL_PROCEDURES": "Covers every procedure of the unit",
+      "ALL_PROCEDURES_ON": "The AI confirms this insurer for any procedure of the unit, new ones included, as covered with nothing for the patient to pay. A specific price line still wins.",
+      "ALL_PROCEDURES_OFF": "Off: the insurer only covers the procedures with a specific price line.",
+      "ALL_PROCEDURES_SUMMARY": "Every procedure ({n} not covered)",
+      "NOT_COVERED": "Procedures not covered",
+      "NO_EXCLUSIONS": "No exception: it covers every procedure of the unit.",
+      "EXCLUSION_NOTES": "Note (e.g. needs authorization)",
+      "ADD_EXCLUSION": "Add a procedure not covered",
+      "REMOVE_EXCLUSION": "Remove",
       "ADD_PLAN": "Add plan"
     },
     "PROCEDURES": {

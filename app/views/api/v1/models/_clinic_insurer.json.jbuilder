@@ -1,2 +1,6 @@
-json.extract! resource, :id, :name, :ans_code, :integration_code, :notes, :plans_scope, :active
+json.extract! resource, :id, :name, :ans_code, :integration_code, :notes, :plans_scope, :procedures_scope, :active
 json.plans resource.plans, :id, :name, :code, :kind, :integration_code, :notes, :excluded, :exclusion_reason, :active
+json.procedure_exclusions resource.procedure_exclusions do |exclusion|
+  json.extract! exclusion, :id, :clinic_procedure_id, :notes
+  json.procedure_name exclusion.clinic_procedure.name
+end

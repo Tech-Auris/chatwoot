@@ -2,7 +2,9 @@
 # Agenda, Proposals and Billing read the same way:
 #   1. the professional's exact line (the plan's line first, then the insurer's line);
 #   2. private without a line: the procedure's own price state and base price;
-#   3. insurer without a line, or one the professional does not take: `not_covered`.
+#   3. insurer without a line that covers every procedure of the unit (minus its exclusions):
+#      `covered`, nothing for the patient;
+#   4. any other insurer without a line, or one the professional does not take: `not_covered`.
 # Returns { state:, amount_cents:, notes: }.
 class Pricing::ResolveService
   attr_reader :professional_unit, :procedure, :insurer, :plan
@@ -19,7 +21,9 @@ class Pricing::ResolveService
     return not_covered unless professional_unit.accepts?(insurer) && plan_taken?
 
     line = insurer_line
-    line ? from_line(line) : not_covered
+    return from_line(line) if line
+
+    insurer.covers_by_unit_rule?(procedure) ? covered : not_covered
   end
 
   private
@@ -49,6 +53,10 @@ class Pricing::ResolveService
 
   def from_line(line)
     { state: line.price_state, amount_cents: line.amount_cents, notes: line.notes }
+  end
+
+  def covered
+    { state: 'covered', amount_cents: nil, notes: nil }
   end
 
   def not_covered
