@@ -1,6 +1,6 @@
 # The agenda of ERP 2 (`erp_sources` id 2), read from its REST API with the
 # account's `access_token` (header `x-access-token`). The base URL is the ERP's
-# `api_url`, filled in on the ERP in Super Admin.
+# `api_url`, filled in on the ERP in Super Admin (Erp2::Client).
 #
 # - professionals: `professional/list?ativo=1`
 # - appointments: `appoints/search` for the period, every professional at once.
@@ -20,7 +20,6 @@ class Agenda::Sources::Erp2 < Agenda::Source
   }.freeze
   APPOINTMENT_KEYS = %w[agendamento_id data horario duracao paciente_id profissional_id procedimento_id status_id].freeze
   TIME_ZONE = 'America/Sao_Paulo'.freeze
-  HTTP_TIMEOUT = 15
   NAME_THREADS = 8
   NAME_BUDGET = 6.seconds
   LIST_TTL = 1.hour
@@ -119,28 +118,10 @@ class Agenda::Sources::Erp2 < Agenda::Source
   end
 
   def get(path, query = {})
-    response = HTTParty.get("#{base_url}/#{path}", query: query, headers: { 'x-access-token' => integration.config['access_token'].to_s },
-                                                   timeout: HTTP_TIMEOUT)
-    check!(response)
-    response.parsed_response['content']
-  rescue HTTParty::Error, Net::OpenTimeout, Net::ReadTimeout, SocketError, SystemCallError
-    raise Agenda::Source::Error, I18n.t('agenda.errors.unreachable')
-  end
-
-  def check!(response)
-    raise NotFound if response.code == 409
-    raise Agenda::Source::Error, I18n.t('agenda.errors.unauthorized') if [401, 403].include?(response.code)
-
-    body = response.parsed_response
-    return if response.success? && body.is_a?(Hash) && body['success']
-
-    raise Agenda::Source::Error, I18n.t('agenda.errors.erp_status', status: response.code)
-  end
-
-  def base_url
-    url = integration.erp_source.api_url.presence
-    raise Agenda::Source::Error, I18n.t('agenda.errors.api_url_missing') unless url
-
-    url.chomp('/')
+    Erp2::Client.new(integration).get(path, query)
+  rescue Erp2::Client::NotFound
+    raise NotFound
+  rescue Erp2::Client::Error => e
+    raise Agenda::Source::Error, I18n.t("agenda.errors.#{e.reason}", status: e.status)
   end
 end

@@ -38,7 +38,7 @@ class Api::V1::Accounts::ClinicUnitsController < Api::V1::Accounts::BaseControll
 
   def unit_params
     params.permit(
-      :name, :email, :zip_code, :street, :number, :complement, :neighborhood, :city, :state, :maps_url, :instagram_url,
+      :name, :integration_code, :email, :zip_code, :street, :number, :complement, :neighborhood, :city, :state, :maps_url, :instagram_url,
       :website_url, :telemedicine, :not_performed_state, :arrival_advance_minutes, :min_booking_notice_minutes,
       :late_tolerance_minutes, :rescheduling_policy_state, :cancellation_policy_state, :no_show_policy_state, :insurance_acceptance, :active,
       references: [], other_scope_items: [], not_performed: [], required_booking_fields: [], custom_booking_fields: [],

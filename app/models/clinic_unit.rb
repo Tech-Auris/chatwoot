@@ -8,8 +8,10 @@
 # list has a state (`rules`, `none` = "the clinic has no such policy", `unset` = not filled in).
 class ClinicUnit < ApplicationRecord
   include Auditable
+  include ErpLinkable
 
   auditable account: :account_id, label: ->(unit) { unit.name }
+  erp_link 'units', account: :account.to_proc
 
   POLICY_STATES = %w[rules none unset].freeze
   # listed = only the insurers registered; all = any insurer; none = private only.

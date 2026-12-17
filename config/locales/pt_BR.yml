@@ -492,6 +492,16 @@ pt_BR:
       google_not_connected: "a conta Google da Auris não está conectada (Super Admin → Configurações → Google)"
       google_expired: "a conexão com a conta Google expirou ou foi revogada; conecte de novo em Super Admin → Configurações → Google"
       google_no_refresh_token: "o Google não devolveu um token de acesso permanente; remova o acesso da Auris na conta Google e conecte de novo"
+  erp_catalog:
+    errors:
+      unauthorized: "o sistema da clínica recusou o token da integração (inválido ou inativo)"
+      erp_status: "o sistema da clínica respondeu com erro %{status}"
+      unreachable: "o sistema da clínica não respondeu"
+      api_url_missing: "o endereço da API do sistema da clínica não está cadastrado (Super Admin → ERPs, campo Api url)"
+      not_found: "o sistema da clínica não encontrou a lista"
+      item_not_found: "%{code} não é um item do sistema da clínica; escolha um da lista"
+      unavailable: "Não foi possível conferir o item no sistema da clínica agora (%{error}); tente de novo mais tarde"
+      not_listable: "Este item só pode ser vinculado pelo time Auris"
   funnel:
     appointments:
       external_id_required: "Este lead tem mais de um agendamento aberto: envie o external_id do agendamento"

@@ -1,4 +1,4 @@
-json.extract! resource, :id, :prefix, :name, :integration_code, :council, :council_number, :council_uf, :rqe, :age_scope, :min_age,
+json.extract! resource, :id, :prefix, :name, :integration_code, :integration_name, :council, :council_number, :council_uf, :rqe, :age_scope, :min_age,
               :max_age, :age_note, :education, :differentials, :experiences, :symptoms, :conditions, :when_to_seek, :instagram_url,
               :private_payment_note, :absence_reason, :absence_note, :color, :active
 json.specialties resource.specialties.map(&:name).sort

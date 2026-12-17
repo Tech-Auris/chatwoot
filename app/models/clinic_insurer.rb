@@ -5,10 +5,12 @@
 # it in the history and takes it out of the AI and the pickers.
 class ClinicInsurer < ApplicationRecord
   include Auditable
+  include ErpLinkable
 
   PLANS_SCOPES = %w[all listed].freeze
 
   auditable account: ->(insurer) { insurer.clinic_unit.account_id }, label: ->(insurer) { insurer.name }
+  erp_link 'insurers', account: ->(insurer) { insurer.clinic_unit.account }
 
   belongs_to :clinic_unit
   has_many :plans, -> { order(:name) }, class_name: 'ClinicInsurancePlan', dependent: :destroy, inverse_of: :clinic_insurer

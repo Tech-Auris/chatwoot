@@ -416,6 +416,9 @@ Rails.application.routes.draw do
               resources :procedures, only: [:index, :create, :update]
             end
           end
+          # The items of the clinic's ERP, to link the clinic records to them.
+          get 'erp_catalog/:category', to: 'erp_catalog#index', as: :erp_catalog
+          get 'erp_catalog/:category/resolve', to: 'erp_catalog#resolve', as: :erp_catalog_resolve
           resource :clinic_ai_profile, only: [:show, :update]
           resource :clinic_readiness, only: [:show], controller: 'clinic_readiness'
           resource :clinic_setup, only: [:show, :update] do

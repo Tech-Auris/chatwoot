@@ -4,10 +4,12 @@
 # cannot be booked by the AI, so the screen shows it in red. `patient_guidance` reaches the AI.
 class ClinicProcedure < ApplicationRecord
   include Auditable
+  include ErpLinkable
 
   PRICE_STATES = %w[amount on_request free unset].freeze
 
   auditable account: ->(procedure) { procedure.clinic_unit.account_id }, label: ->(procedure) { procedure.name }
+  erp_link 'procedures', account: ->(procedure) { procedure.clinic_unit.account }
 
   belongs_to :clinic_unit
   belongs_to :category, class_name: 'ClinicProcedureCategory', foreign_key: :clinic_procedure_category_id, optional: true,

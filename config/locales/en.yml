@@ -517,6 +517,16 @@ en:
       google_not_connected: "the Auris Google account is not connected (Super Admin → Settings → Google)"
       google_expired: "the connection with the Google account expired or was revoked; connect again in Super Admin → Settings → Google"
       google_no_refresh_token: "Google did not return a permanent access token; remove Auris access in the Google account and connect again"
+  erp_catalog:
+    errors:
+      unauthorized: "the clinic system refused the integration token (invalid or inactive)"
+      erp_status: "the clinic system answered with error %{status}"
+      unreachable: "the clinic system did not answer"
+      api_url_missing: "the clinic system API address is not filled in (Super Admin → ERPs, Api url field)"
+      not_found: "the clinic system did not find the list"
+      item_not_found: "%{code} is not an item of the clinic system; pick one from the list"
+      unavailable: "Could not check the item in the clinic system now (%{error}); try again later"
+      not_listable: "This item can only be linked by the Auris team"
   funnel:
     appointments:
       external_id_required: "This lead has more than one open appointment: send the appointment's external_id"

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_18_000000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_18_210000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1045,6 +1045,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_000000) do
     t.string "legacy_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "integration_name"
     t.index ["clinic_insurer_id"], name: "index_clinic_insurance_plans_on_clinic_insurer_id"
   end
 
@@ -1059,6 +1060,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_000000) do
     t.string "legacy_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "integration_name"
     t.index ["clinic_unit_id"], name: "index_clinic_insurers_on_clinic_unit_id"
   end
 
@@ -1143,6 +1145,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_000000) do
     t.string "legacy_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "integration_name"
     t.index ["clinic_procedure_category_id"], name: "index_clinic_procedures_on_clinic_procedure_category_id"
     t.index ["clinic_unit_id"], name: "index_clinic_procedures_on_clinic_unit_id"
   end
@@ -1212,6 +1215,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_000000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "insurance_acceptance", default: "unset", null: false
+    t.string "integration_name"
     t.index ["account_id", "legacy_id"], name: "index_clinic_units_on_account_id_and_legacy_id", unique: true, where: "(legacy_id IS NOT NULL)"
     t.index ["account_id"], name: "index_clinic_units_on_account_id"
   end
@@ -2623,6 +2627,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_000000) do
     t.string "legacy_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "integration_name"
     t.index ["account_id"], name: "index_professionals_on_account_id"
     t.index ["user_id"], name: "index_professionals_on_user_id"
   end
