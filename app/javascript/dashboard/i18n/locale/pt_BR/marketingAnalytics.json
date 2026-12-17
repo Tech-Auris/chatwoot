@@ -7,6 +7,12 @@
     "EMPTY": "Sem dados de campanha no período selecionado.",
     "LOAD_ERROR": "Não foi possível carregar o relatório.",
     "TOTAL": "Total",
+    "REVENUE_NOTICE": {
+      "ERP": "Receita real: valores pagos registrados no Financeiro do Auris, pela data do pagamento. Atendimentos sem pagamento registrado entram pelo valor previsto ou pelo ticket médio e aparecem marcados com ≈.",
+      "EXTERNAL": "Receita real: valores pagos enviados pelo seu ERP. Atendimentos sem valor pago entram pelo valor previsto ou pelo ticket médio e aparecem marcados com ≈."
+    },
+    "ESTIMATED_BADGE": "≈ {count}",
+    "ESTIMATED_TOOLTIP": "{count} atendimento(s) sem pagamento registrado, estimado(s) pelo valor previsto ou pelo ticket médio",
     "PRESETS": {
       "LAST_7_DAYS": "Últimos 7 dias",
       "LAST_30_DAYS": "Últimos 30 dias",
