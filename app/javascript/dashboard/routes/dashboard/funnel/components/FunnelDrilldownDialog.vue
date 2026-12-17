@@ -96,7 +96,7 @@ const fetchPage = async page => {
 // `next` is { stageKey, name, count } for a chart stage,
 // { kind: 'loss', lossReasonId?, name?, count } for the losses, or
 // { kind: 'ad' | 'internal_campaign', sourceId, name, count } for the leads
-// of one ad or one AurisChat campaign — plus
+// of one ad or one Auris campaign — plus
 // `metric` / `metricLabel` for one column of Marketing → Analytics.
 const open = next => {
   target.value = next;

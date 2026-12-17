@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Accounts::ClienteImport do
-  let(:account) { create(:account, name: 'Clínica no AurisChat') }
+  let(:account) { create(:account, name: 'Clínica na Auris') }
   let!(:internal_account) { Account.find_by(id: 151) || create(:account, id: 151) }
   let(:csv_path) { Rails.root.join('tmp', "cliente_import_#{SecureRandom.hex(4)}.csv") }
 
@@ -59,7 +59,7 @@ RSpec.describe Accounts::ClienteImport do
     results = described_class.new(csv_path: csv_path, apply: true).perform
 
     account.reload
-    expect(account).to have_attributes(name: 'Clínica no AurisChat', name_owner: 'Dra. Ana', phone_contact: '+5511988887777', email_contact: nil,
+    expect(account).to have_attributes(name: 'Clínica na Auris', name_owner: 'Dra. Ana', phone_contact: '+5511988887777', email_contact: nil,
                                        guid: 'b3f1c2d4-guid')
     expect(account.ai_config).to include('prompt_identity' => 'Você é Lia', 'bounce_seconds' => 35, 'mensagens_fixas' => ['Vim pelo anúncio'])
     expect(results.first.differences).to eq([])

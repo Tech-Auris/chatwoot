@@ -27,7 +27,7 @@ module Sales::CardRecurringPricing
   # only. The renewal price is planned by Sales::CardRecurringScheduleService
   # once the subscription exists.
   def line_items(quote)
-    name = "AurisChat — #{quote.prospect_name}"
+    name = "#{BrandName.current} — #{quote.prospect_name}"
     lines = [line(quote, name, charge_for(quote), recurring: true)]
     residue = residue_for(quote)
     lines << line(quote, "#{name} (ajuste de centavos)", residue, recurring: false) if residue.positive?

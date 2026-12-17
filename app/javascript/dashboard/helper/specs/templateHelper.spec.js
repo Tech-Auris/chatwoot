@@ -294,7 +294,7 @@ describe('templateHelper', () => {
   });
 
   describe('composeTemplateContent', () => {
-    // Bug fix: the AurisChat panel used to render only the body for
+    // Bug fix: the Auris panel used to render only the body for
     // outgoing template messages, hiding the header + footer from the
     // operator even though the recipient saw everything on WhatsApp.
     // These tests lock in the "match what the customer sees" behavior.

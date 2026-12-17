@@ -254,7 +254,7 @@ class Sales::CheckoutService # rubocop:disable Metrics/ClassLength
     return single_line_items unless quote.billing_cycle_monthly?
     # A proposal with no lines of its own still has a total, and on a monthly
     # plan that total is what recurs.
-    return [checkout_line(name: "AurisChat — #{quote.prospect_name}", recurring: true, amount: quote.total_amount)] if quote.items.empty?
+    return [checkout_line(name: "#{BrandName.current} — #{quote.prospect_name}", recurring: true, amount: quote.total_amount)] if quote.items.empty?
 
     discounted_lines.map { |line| checkout_line(**line) }
   end
@@ -265,7 +265,7 @@ class Sales::CheckoutService # rubocop:disable Metrics/ClassLength
       price_data: {
         currency: quote.currency,
         unit_amount: quote.total_amount,
-        product_data: { name: "AurisChat — #{quote.prospect_name}", description: quote.discount_summary.presence }.compact
+        product_data: { name: "#{BrandName.current} — #{quote.prospect_name}", description: quote.discount_summary.presence }.compact
       }
     }]
   end

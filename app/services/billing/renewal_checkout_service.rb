@@ -110,7 +110,7 @@ class Billing::RenewalCheckoutService
     session = Integrations::Stripe::Client.new.create_checkout_session(
       customer_id: renewal.account.stripe_customer_id, urls: urls, max_installments: 1,
       line_items: [{ quantity: 1, price_data: { currency: 'brl', unit_amount: pricing.installment_amount,
-                                                product_data: { name: "AurisChat — renovação #{renewal.customer_name}" },
+                                                product_data: { name: "#{BrandName.current} — renovação #{renewal.customer_name}" },
                                                 recurring: { interval: 'month' } } }],
       mode: 'subscription', metadata: { license_renewal_id: renewal.id },
       subscription_data: { metadata: { license_renewal_id: renewal.id } }

@@ -60,7 +60,7 @@ class Billing::RegisterRenewalPaymentService
 
     invoice = client.create_invoice(
       customer_id: account.stripe_customer_id,
-      items: [{ description: "AurisChat — renovação #{renewal.due_on.strftime('%m/%Y')}", unit_amount: charge_amount, quantity: 1 }],
+      items: [{ description: "#{BrandName.current} — renovação #{renewal.due_on.strftime('%m/%Y')}", unit_amount: charge_amount, quantity: 1 }],
       days_until_due: 1,
       description: Sales::ContractClickupComment::PAYMENT_LABELS[renewal.payment_method],
       metadata: { license_renewal_id: renewal.id }

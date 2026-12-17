@@ -123,7 +123,7 @@ class Billing::LicenseRenewalService
   end
 
   def description
-    "AurisChat — renovação #{renewal.due_on.strftime('%m/%Y')}"
+    "#{BrandName.current} — renovação #{renewal.due_on.strftime('%m/%Y')}"
   end
 
   # The invoice falls due on the day the period does. A period already past due

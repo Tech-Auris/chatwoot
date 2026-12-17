@@ -5,7 +5,7 @@
 # conversation appointments endpoint to fix data without moving the stage.
 #
 # The appointment is found by `source_id` + `external_id`, so resending the
-# same call updates it; the dashboard edits one by its AurisChat `id`. Without `external_id` it falls back to the lead's only
+# same call updates it; the dashboard edits one by its Auris `id`. Without `external_id` it falls back to the lead's only
 # open appointment, and refuses when there is more than one. Keys left out
 # keep their value; keys sent as null clear it.
 #

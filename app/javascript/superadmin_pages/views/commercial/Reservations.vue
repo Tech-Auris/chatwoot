@@ -643,7 +643,7 @@ const submitRenew = async () => {
               <!-- A sale that never had its money confirmed on the webhook
                  (PIX, AsaaS card or AsaaS boleto) needs somebody to click
                  here. One click creates the Stripe customer + invoice and
-                 the AurisChat account. PIX opens a small modal first to
+                 the Auris account. PIX opens a small modal first to
                  pick where the transfer came in. The wrapping <div> keeps
                  the button on its own line under the situation pill; the
                  `reset-base` opts out of the admin's default filled-blue

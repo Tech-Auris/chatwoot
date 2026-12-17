@@ -2,7 +2,7 @@
 # `cliente.status_secretaria` into `accounts.status`, from a CSV export of that
 # table (the `chatwoot_account_id` and `status_secretaria` columns; any other is
 # ignored). A blank status leaves the account as it is, and a suspended account
-# stays suspended: blocking the whole account is decided in AurisChat only.
+# stays suspended: blocking the whole account is decided in Auris only.
 # An overdue account stays too: billing wins (Billing::DelinquencyLadder).
 #
 # Dry run unless `apply: true`.

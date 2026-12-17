@@ -27,7 +27,7 @@ describe Whatsapp::CloudContactsSyncService do
     expect(contact.reload.name).to eq('Maria Souza')
   end
 
-  it 'keeps a name already given in AurisChat' do
+  it 'keeps a name already given in Auris' do
     contact = create(:contact, account: inbox.account, name: 'Maria (paciente VIP)', phone_number: '+5511988887777')
 
     sync(contact_item('5511988887777', 'Maria Souza'))

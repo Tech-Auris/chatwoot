@@ -387,7 +387,7 @@ class V2::Reports::FunnelConversionBuilder
     end
   end
 
-  # Campaigns sent from AurisChat (Marketing → Campanhas), one row each next to
+  # Campaigns sent from Auris (Marketing → Campanhas), one row each next to
   # the Meta ads. A conversation counts for a campaign when the contact replied
   # to it, and only its stage changes within the attribution window after the
   # send. Whatever origin the conversation has, it counts for the campaign.
@@ -446,7 +446,7 @@ class V2::Reports::FunnelConversionBuilder
     "interval '#{INTERNAL_CAMPAIGN_WINDOW.in_days.to_i} days'"
   end
 
-  # No media spend sits behind a campaign sent from AurisChat, so the cost
+  # No media spend sits behind a campaign sent from Auris, so the cost
   # columns stay empty.
   def internal_campaign_row_from(entry, campaign)
     leads = entry[:lead_ids].size

@@ -144,11 +144,11 @@
         "CUSTOM_EMAIL_DOMAIN_ENABLED": "Você pode receber e-mails em seu domínio personalizado agora."
       }
     },
-    "UPDATE_CHATWOOT": "Uma atualização {latestChatwootVersion} para o AurisChat está disponível. Por favor, atualize sua instância.",
+    "UPDATE_CHATWOOT": "Uma atualização {latestChatwootVersion} para a Auris está disponível. Por favor, atualize sua instância.",
     "LEARN_MORE": "Saiba mais",
-    "PAYMENT_PENDING": "Seu pagamento está pendente. Por favor, atualize suas informações de pagamento para continuar usando o AurisChat",
-    "UPGRADE": "Atualize para continuar usando o AurisChat",
-    "LIMITS_UPGRADE": "Sua conta excedeu os limites de uso. Por favor, faça um upgrade do seu plano para continuar usando o AurisChat",
+    "PAYMENT_PENDING": "Seu pagamento está pendente. Por favor, atualize suas informações de pagamento para continuar usando a Auris",
+    "UPGRADE": "Atualize para continuar usando a Auris",
+    "LIMITS_UPGRADE": "Sua conta excedeu os limites de uso. Por favor, faça um upgrade do seu plano para continuar usando a Auris",
     "OPEN_BILLING": "Abrir faturamento"
   },
   "FORMS": {

@@ -1,5 +1,5 @@
 # A release of the AI secretary (n8n router). Registered in Super Admin and
-# picked per account; AurisChat posts every `message_created` of the enabled
+# picked per account; Auris posts every `message_created` of the enabled
 # inboxes to `webhook_url`, so the customer never sees the webhook itself.
 #
 # `testing` versions can only run on the Simulador inbox; `retired` ones keep

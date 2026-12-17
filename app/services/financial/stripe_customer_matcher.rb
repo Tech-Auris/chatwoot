@@ -1,4 +1,4 @@
-# Suggests which Stripe customer an AurisChat account probably belongs to.
+# Suggests which Stripe customer an Auris account probably belongs to.
 #
 # Deliberately advisory: the reconciliation screen shows the candidates and the
 # reason behind each one, and a human confirms. Auto-linking is the wrong

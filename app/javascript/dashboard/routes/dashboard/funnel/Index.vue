@@ -261,7 +261,7 @@ const callMove = async ({
 };
 
 // The value typed in the AmountDialog goes on the card's appointment (the
-// next open one, by its ERP id); without one the AurisChat creates it.
+// next open one, by its ERP id); without one the Auris creates it.
 const amountDialogRef = ref(null);
 const pendingAmountMove = ref(null);
 const amountDialogKind = computed(() =>

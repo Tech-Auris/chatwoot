@@ -38,7 +38,7 @@ class Whatsapp::TemplateRejectedClickupJob < ApplicationJob
       "Número: #{channel.inbox.name} (#{channel.phone_number})",
       "Template: #{template['name']}",
       "Motivo: #{reason.presence || template['rejected_reason'].presence || 'não informado'}",
-      "Abrir no AurisChat: #{ENV.fetch('FRONTEND_URL', '')}/app/accounts/#{account.id}/settings/meta-templates"
+      "Abrir na Auris: #{ENV.fetch('FRONTEND_URL', '')}/app/accounts/#{account.id}/settings/meta-templates"
     ].join("\n")
   end
 end

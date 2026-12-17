@@ -42,7 +42,7 @@ RSpec.describe Contacts::PatientSupabaseImport do
     create(:contact, account: account, phone_number: '+5511999998888')
     write_csv(row)
 
-    expect(import(apply: false)).to contain_exactly("conta #{account.id}, paciente 501: falta no AurisChat",
+    expect(import(apply: false)).to contain_exactly("conta #{account.id}, paciente 501: falta na Auris",
                                                     /contato \d+: idioma diferente/)
     expect(Patient.count).to eq(0)
   end
@@ -54,7 +54,7 @@ RSpec.describe Contacts::PatientSupabaseImport do
               row('id' => '502', 'phone_number' => '', 'identifier' => 'abc@lid', 'full_name' => 'João', 'e-mail' => ''),
               row('id' => '503', 'phone_number' => '5521988887777', 'identifier' => '', 'full_name' => 'Ana', 'e-mail' => ''))
 
-    expect(import).to eq(["conta #{account.id}, paciente 503: sem contato no AurisChat, importado sem vínculo"])
+    expect(import).to eq(["conta #{account.id}, paciente 503: sem contato na Auris, importado sem vínculo"])
     expect(Patient.where(id: [501, 502, 503]).order(:id).pluck(:contact_id)).to eq([by_phone.id, by_identifier.id, nil])
   end
 

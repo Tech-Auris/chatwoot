@@ -1,4 +1,4 @@
-# Turns a paid proposal into an AurisChat account.
+# Turns a paid proposal into an Auris account.
 #
 # Runs from the payment confirmation, which can arrive more than once — Stripe
 # retries webhooks — so it is idempotent: a proposal that already has an account
@@ -27,7 +27,7 @@ class Sales::ConvertQuoteService
 
   # Once per account, after the transaction: the subscription record
   # (Settings → Minha assinatura) and n8n, which sets up what lives outside
-  # AurisChat (Drive folders, Supabase client rows).
+  # Auris (Drive folders, Supabase client rows).
   def after_conversion(account)
     quote.events.create!(event: 'converted', metadata: { account_id: account.id })
     AccountSubscription.from_quote!(quote)

@@ -217,7 +217,7 @@ const customerLabel = customer => {
     <div class="mb-6">
       <h1 class="text-xl font-medium text-slate-900">Vínculos com o Stripe</h1>
       <p class="text-sm text-slate-500 mt-1">
-        Relaciona cada conta do AurisChat ao cliente correspondente no Stripe. O
+        Relaciona cada conta da Auris ao cliente correspondente no Stripe. O
         vínculo é gravado dos dois lados, então também aparece no painel do
         Stripe.
       </p>

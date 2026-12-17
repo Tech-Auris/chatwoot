@@ -45,7 +45,7 @@ RSpec.describe Integrations::Inter::Client do
                    headers: { 'Content-Type' => 'application/json' })
 
       client.create_cob(txid: 'auris_test_txid_00000000000001', value_cents: 89_700,
-                        pix_key: 'contato@auris.ia.br', description: 'AurisChat — Clínica Cinco')
+                        pix_key: 'contato@auris.ia.br', description: 'Auris — Clínica Cinco')
 
       expect(request).to have_been_requested
     end

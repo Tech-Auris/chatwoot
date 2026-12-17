@@ -15,7 +15,7 @@
 
 # ------- Branding Related Config ------- #
 - name: INSTALLATION_NAME
-  value: 'Chatwoot'
+  value: 'Auris'
   display_title: 'Installation Name'
   description: 'The installation wide name that would be used in the dashboard, title etc.'
 - name: LOGO_THUMBNAIL
@@ -39,7 +39,7 @@
   display_title: 'Widget Brand URL'
   description: 'The URL that would be used in the widget under the section “Powered By”'
 - name: BRAND_NAME
-  value: 'Chatwoot'
+  value: 'Auris'
   display_title: 'Brand Name'
   description: 'The name that would be used in emails and the widget'
 - name: BRAND_COLOR
@@ -629,7 +629,7 @@
   type: secret
 - name: AUTENTIQUE_WEBHOOK_SECRET
   display_title: 'Autentique — código do webhook'
-  description: 'Uma sequência aleatória longa, criada por você (ex.: gerada num gerenciador de senhas). Ela vai no fim da URL do webhook, mostrada abaixo: só quem tem a URL completa consegue avisar o AurisChat.'
+  description: 'Uma sequência aleatória longa, criada por você (ex.: gerada num gerenciador de senhas). Ela vai no fim da URL do webhook, mostrada abaixo: só quem tem a URL completa consegue avisar a Auris.'
   value: ''
   locked: false
   type: secret
@@ -772,7 +772,7 @@
   locked: false
 - name: COMMERCIAL_ACCOUNT_WEBHOOK_SECRET
   display_title: 'Segredo do webhook de cadastro final'
-  description: 'Assina cada chamada no cabeçalho X-Auris-Signature (sha256=HMAC-SHA256 do corpo), para o fluxo conferir que veio do AurisChat.'
+  description: 'Assina cada chamada no cabeçalho X-Auris-Signature (sha256=HMAC-SHA256 do corpo), para o fluxo conferir que veio da Auris.'
   value: ''
   type: secret
   locked: false
@@ -815,7 +815,7 @@
   locked: false
 - name: CLICKUP_WEBHOOK_ID
   display_title: 'ClickUp Webhook ID'
-  description: 'Populated automatically the first time an API key is saved — the app registers a webhook with the ClickUp team so ticket status and “Resposta para o Cliente” changes flow back into AurisChat. Do not edit manually.'
+  description: 'Populated automatically the first time an API key is saved — the app registers a webhook with the ClickUp team so ticket status and “Resposta para o Cliente” changes flow back into Auris. Do not edit manually.'
   value: ''
   locked: false
 - name: CLICKUP_WEBHOOK_SECRET

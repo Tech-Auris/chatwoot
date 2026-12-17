@@ -458,7 +458,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   end
 
   # The secretary (n8n) acts through the AI user ("IA | Auris"); without it in
-  # the account every AurisChat call answers 401 and the replies never land.
+  # the account every Auris call answers 401 and the replies never land.
   def add_ai_user
     ai_user = User.find_by(id: Conversation.ai_user_id)
     return Rails.logger.warn("[Account##{id}] AI user not found (SECRETARY_AI_USER_ID), not added") if ai_user.nil?

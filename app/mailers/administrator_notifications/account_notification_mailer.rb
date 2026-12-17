@@ -61,7 +61,7 @@ class AdministratorNotifications::AccountNotificationMailer < AdministratorNotif
   private
 
   def brand_name
-    GlobalConfig.get('BRAND_NAME')['BRAND_NAME'].presence || 'Chatwoot'
+    GlobalConfig.get('BRAND_NAME')['BRAND_NAME'].presence || BrandName::DEFAULT
   end
 
   def format_deletion_date(deletion_date_str)

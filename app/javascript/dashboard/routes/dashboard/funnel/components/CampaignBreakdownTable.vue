@@ -5,7 +5,7 @@ import Icon from 'dashboard/components-next/icon/Icon.vue';
 
 // Table sitting below the funnel chart. Each row is one Meta ad (grouped by
 // the Cloud referral's `source_id`, `kind: 'ad'`) or one campaign sent from
-// AurisChat (`kind: 'internal_campaign'`) or one trackable WhatsApp link
+// Auris (`kind: 'internal_campaign'`) or one trackable WhatsApp link
 // (`trackedLink: true`, no spend), with the same funnel buckets the
 // KPI strip above uses so a value in the grid always reconciles with the
 // aggregate. The bucket "Em qualificação" is the first funnel stage past the

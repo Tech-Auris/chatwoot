@@ -59,7 +59,7 @@ class Billing::RegisterUpgradeService
 
     invoice = client.create_invoice(
       customer_id: customer_id,
-      items: [{ description: "AurisChat — upgrade: #{order.summary}", unit_amount: order.charge_amount, quantity: 1 }],
+      items: [{ description: "#{BrandName.current} — upgrade: #{order.summary}", unit_amount: order.charge_amount, quantity: 1 }],
       days_until_due: 1,
       description: order.payment_label,
       metadata: { upgrade_order_id: order.id }

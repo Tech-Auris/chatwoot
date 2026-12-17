@@ -527,7 +527,7 @@ RSpec.describe V2::Reports::FunnelConversionBuilder do
       end
     end
 
-    context 'with campaigns sent from AurisChat' do
+    context 'with campaigns sent from Auris' do
       let!(:qualifying) { create(:funnel_stage, name: 'Em Qualificação', position: 10) }
       let!(:agendado) { create(:funnel_stage, name: 'Agendado', position: 20, chart_group: 'Agendamento') }
       let!(:comparecimento) { create(:funnel_stage, name: 'Comparecimento (ganho)', position: 40, closed: true) }
