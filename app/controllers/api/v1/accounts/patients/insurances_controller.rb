@@ -1,6 +1,7 @@
 # A patient's insurance cards (Prontuário Auris, Padrão plan only). The insurer and plan come from
 # the clinic's registry; a member without access to the patient data can only list them.
 class Api::V1::Accounts::Patients::InsurancesController < Api::V1::Accounts::BaseController
+  requires_capability 'module.patients'
   before_action :ensure_padrao_plan
   before_action :fetch_patient
   before_action :ensure_pii_access, except: :index
