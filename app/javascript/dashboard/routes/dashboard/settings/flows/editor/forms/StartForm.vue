@@ -195,11 +195,16 @@ onMounted(() => {
 
 <template>
   <div class="flex flex-col gap-5">
-    <FlowEventTrigger
-      v-if="form.type === 'event'"
-      v-model="form.event"
-      :wait="waitKey(form)"
-    />
+    <template v-if="form.type === 'event'">
+      <FlowEventTrigger v-model="form.event" :wait="waitKey(form)" />
+      <p
+        v-if="waitKey(form) && flow?.status && flow.status !== 'draft'"
+        class="mb-0 text-xs text-n-amber-11"
+        data-test="wait-published-hint"
+      >
+        {{ t('FLOW_BLOCKS.START.WAIT_PUBLISHED_HINT') }}
+      </p>
+    </template>
 
     <FormField
       v-else-if="form.type === 'pipeline_stage'"

@@ -276,6 +276,39 @@ describe('FlowEditor', () => {
     wrapper.unmount();
   });
 
+  it('deletes the gatilho keeping the blocks, until a new one is picked', async () => {
+    const wrapper = await mountEditor();
+    const { setupState } = wrapper.vm.$;
+    setupState.removeTrigger();
+    await flushPromises();
+
+    expect(setupState.flow.trigger.type).toBeNull();
+    expect(wrapper.find('.vue-flow__node-start').exists()).toBe(false);
+    expect(wrapper.find('[data-test="first-step"]').exists()).toBe(true);
+    expect(setupState.nodes.map(node => node.id)).toEqual(
+      expect.arrayContaining(['n_s', 'n_m'])
+    );
+    expect(setupState.edges.map(edge => edge.id)).toContain('e_1');
+    wrapper.unmount();
+  });
+
+  it('opens the "+" on the gatilhos only for "Change trigger"', async () => {
+    const wrapper = await mountEditor();
+    wrapper.vm.$.setupState.changeTrigger();
+    await flushPromises();
+
+    const palette = wrapper.findComponent({ name: 'BlockPalette' });
+    expect(palette.props('triggersOnly')).toBe(true);
+
+    palette.vm.$emit('close');
+    await flushPromises();
+    await wrapper.find('button[title="Add block"]').trigger('click');
+    expect(
+      wrapper.findComponent({ name: 'BlockPalette' }).props('triggersOnly')
+    ).toBe(false);
+    wrapper.unmount();
+  });
+
   it('opens on the Executions tab when the URL asks for it', async () => {
     route.query = { tab: 'executions' };
     const wrapper = await mountEditor();

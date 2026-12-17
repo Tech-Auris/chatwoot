@@ -296,10 +296,22 @@ const onApply = payload => {
   else editor.updateFlow(payload);
 };
 
-// "Trocar gatilho" in the Início: the "+" opens on the gatilhos.
+// "Trocar gatilho" in the Início: the "+" opens on the gatilhos only.
+const pickingTrigger = ref(false);
 const changeTrigger = () => {
   closePanel();
+  pickingTrigger.value = true;
   paletteOpen.value = true;
+};
+watch(paletteOpen, open => {
+  if (!open) pickingTrigger.value = false;
+});
+
+// "Excluir gatilho": the flow keeps its blocks and the gatilho's settings, without a type, so the
+// "+" asks for a new one and publishing refuses it (`invalid_trigger`) until then.
+const removeTrigger = () => {
+  editor.updateFlow({ trigger: { ...flow.value.trigger, type: null } });
+  closePanel();
 };
 
 const onDuplicate = id => {
@@ -1071,7 +1083,7 @@ onBeforeUnmount(() => {
           v-if="paletteOpen && !conflict"
           class="absolute inset-y-0 z-10 shadow-lg end-0"
           :runs-once="runsOnce(flow.trigger)"
-          :triggers-only="!hasTrigger"
+          :triggers-only="!hasTrigger || pickingTrigger"
           @add="addBlock"
           @trigger="setTrigger"
           @close="paletteOpen = false"
@@ -1095,6 +1107,7 @@ onBeforeUnmount(() => {
       :flow="panelFlow"
       @apply="onApply"
       @change-trigger="changeTrigger"
+      @remove-trigger="removeTrigger"
       @duplicate="onDuplicate"
       @delete="onDelete"
       @close="closePanel"
