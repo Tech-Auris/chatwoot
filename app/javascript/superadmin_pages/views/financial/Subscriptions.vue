@@ -208,9 +208,11 @@ const itemLabel = item => {
 </script>
 
 <template>
-  <div class="p-6">
+  <div class="px-8 pt-7 pb-8">
     <div class="mb-6">
-      <h1 class="text-xl font-medium text-slate-900">Assinaturas</h1>
+      <h1 class="font-display text-2xl font-semibold text-n-slate-12">
+        Assinaturas
+      </h1>
       <p class="text-sm text-slate-500 mt-1">
         Assinaturas no Stripe das contas já conciliadas. Aqui você inicia uma
         assinatura; alterar e cancelar continua sendo feito no painel do Stripe.
@@ -245,7 +247,7 @@ const itemLabel = item => {
           class="px-1 py-2 text-sm -mb-px border-b-2"
           :class="
             activeTab === tab.id
-              ? 'border-woot-500 text-woot-500'
+              ? 'border-n-brand text-n-brand'
               : 'border-transparent text-slate-600'
           "
           @click="changeTab(tab.id)"
@@ -267,11 +269,8 @@ const itemLabel = item => {
           placeholder="Buscar conta pelo nome"
           class="border border-slate-100 rounded-md p-2 text-sm w-72"
         />
-        <button type="submit" class="text-sm text-woot-500">Buscar</button>
-        <a
-          :href="componentData.links_url"
-          class="ml-auto text-xs text-woot-500"
-        >
+        <button type="submit" class="text-sm text-n-brand">Buscar</button>
+        <a :href="componentData.links_url" class="ml-auto text-xs text-n-brand">
           Contas ainda não conciliadas
         </a>
       </form>
@@ -380,7 +379,7 @@ const itemLabel = item => {
               <button
                 v-if="!account.subscriptions.length"
                 type="button"
-                class="px-2.5 py-1 rounded bg-woot-500 text-white text-xs disabled:opacity-40"
+                class="px-2.5 py-1 rounded bg-n-brand text-n-primary-fg text-xs disabled:opacity-40"
                 :disabled="!prices.length"
                 :title="
                   prices.length
@@ -403,7 +402,7 @@ const itemLabel = item => {
       >
         <button
           type="button"
-          class="text-woot-500 disabled:opacity-40"
+          class="text-n-brand disabled:opacity-40"
           :disabled="page <= 1"
           @click="page -= 1"
         >
@@ -414,7 +413,7 @@ const itemLabel = item => {
         </span>
         <button
           type="button"
-          class="text-woot-500 disabled:opacity-40"
+          class="text-n-brand disabled:opacity-40"
           :disabled="page >= meta.total_pages"
           @click="page += 1"
         >
@@ -504,7 +503,7 @@ const itemLabel = item => {
           </button>
           <button
             type="button"
-            class="px-3 py-1.5 rounded bg-woot-500 text-white text-sm disabled:opacity-40"
+            class="px-3 py-1.5 rounded bg-n-brand text-n-primary-fg text-sm disabled:opacity-40"
             :disabled="creating || !form.price_id"
             @click="submitCreate"
           >

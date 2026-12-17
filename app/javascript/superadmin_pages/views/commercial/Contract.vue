@@ -205,10 +205,12 @@ onMounted(load);
 </script>
 
 <template>
-  <div class="w-full px-6 py-6 bg-n-background">
+  <div class="w-full px-8 pt-7 pb-8">
     <div class="max-w-6xl mx-auto flex flex-col gap-5">
       <div class="flex flex-col gap-1">
-        <h1 class="text-xl font-semibold text-n-slate-12">Contrato</h1>
+        <h1 class="font-display text-2xl font-semibold text-n-slate-12">
+          Contrato
+        </h1>
         <p class="text-sm text-n-slate-11">
           Contrato gerado e enviado para assinatura nas contratações semestrais
           e anuais.

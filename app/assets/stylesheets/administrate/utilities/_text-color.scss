@@ -1,3 +1,7 @@
 .text-color-red {
-  color: $alert-color;
+  color: $ds-destructive;
+}
+
+.text-color-green {
+  color: $ds-success;
 }

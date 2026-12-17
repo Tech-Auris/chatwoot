@@ -58,10 +58,10 @@ const startNew = () => {
 </script>
 
 <template>
-  <div class="p-6">
+  <div class="px-8 pt-7 pb-8">
     <div class="flex items-start justify-between mb-6">
       <div>
-        <h1 class="text-xl font-medium text-slate-900">
+        <h1 class="font-display text-2xl font-semibold text-n-slate-12">
           Campanhas de termos de uso
         </h1>
         <p class="text-sm text-slate-500 mt-1">
@@ -71,7 +71,7 @@ const startNew = () => {
       </div>
       <button
         type="button"
-        class="px-3 py-1.5 rounded bg-woot-500 text-white text-sm"
+        class="px-3 py-1.5 rounded bg-n-brand text-n-primary-fg text-sm"
         @click="startNew"
       >
         Nova campanha
@@ -125,7 +125,7 @@ const startNew = () => {
           <td class="py-3 text-slate-700">
             {{ formatDateTime(request.created_at) }}
           </td>
-          <td class="py-3 text-right text-woot-500 text-xs">Ver →</td>
+          <td class="py-3 text-right text-n-brand text-xs">Ver →</td>
         </tr>
         <tr v-if="!requests.length">
           <td colspan="9" class="py-6 text-center text-slate-400">
