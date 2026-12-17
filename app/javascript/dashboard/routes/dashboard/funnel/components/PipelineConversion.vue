@@ -8,6 +8,7 @@ import WootDatePicker from 'dashboard/components/ui/DatePicker/DatePicker.vue';
 import { DATE_RANGE_TYPES } from 'dashboard/components/ui/DatePicker/helpers/DatePickerHelper';
 import { getUnixStartOfDay, getUnixEndOfDay } from 'helpers/DateHelper';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import StatTiles from 'dashboard/components-next/stat-tiles/StatTiles.vue';
 import FunnelChart from './FunnelChart.vue';
 import LossReasonsDonut from './LossReasonsDonut.vue';
 import ReportLoadError from './ReportLoadError.vue';
@@ -52,30 +53,34 @@ const formatRate = value =>
 
 const kpiCards = computed(() => [
   {
-    key: 'won',
+    id: 'won',
+    icon: 'i-lucide-trophy',
+    tone: 'success',
     label: t('PIPELINES.CONVERSION.WON_RATE'),
     value: formatRate(kpis.value.wonRate),
-    detail: t('PIPELINES.CONVERSION.OF_TOTAL', {
+    hint: t('PIPELINES.CONVERSION.OF_TOTAL', {
       count: kpis.value.wonCount ?? 0,
       total: kpis.value.total ?? 0,
     }),
   },
   {
-    key: 'lost',
+    id: 'lost',
+    icon: 'i-lucide-circle-x',
+    tone: 'destructive',
     label: t('PIPELINES.CONVERSION.LOST_RATE'),
     value: formatRate(kpis.value.lostRate),
-    detail: t('PIPELINES.CONVERSION.OF_TOTAL', {
+    hint: t('PIPELINES.CONVERSION.OF_TOTAL', {
       count: kpis.value.lostCount ?? 0,
       total: kpis.value.total ?? 0,
     }),
   },
   {
-    key: 'time',
+    id: 'time',
+    icon: 'i-lucide-timer',
     label: t('PIPELINES.CONVERSION.AVG_TIME_TO_WON'),
     value: kpis.value.avgTimeToWon
       ? formatTimeLocalized(kpis.value.avgTimeToWon, t)
       : '--',
-    detail: '',
   },
 ]);
 
@@ -113,7 +118,7 @@ onMounted(fetchReport);
 <template>
   <div class="flex flex-col flex-1 gap-3 px-6 py-5 overflow-auto">
     <section class="flex flex-col gap-2 pb-2">
-      <span class="text-heading-1 text-n-slate-12">
+      <span class="font-display text-xl font-bold text-n-slate-12">
         {{ t('FUNNEL_CONVERSION_REPORTS.HEADER') }}
       </span>
       <p class="text-n-slate-11 mb-0 text-body-main">
@@ -132,7 +137,7 @@ onMounted(fetchReport);
       />
       <select
         :value="labelName"
-        class="h-10 text-sm rounded-md border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-1 focus:ring-n-blue-9 w-[10.5rem]"
+        class="h-10 text-sm rounded-control border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-2 focus:ring-n-ring w-[10.5rem]"
         @change="onLabelChange"
       >
         <option value="">
@@ -148,34 +153,18 @@ onMounted(fetchReport);
       </select>
     </div>
 
-    <div class="grid grid-cols-1 gap-3 mt-2 sm:grid-cols-3">
-      <div
-        v-for="card in kpiCards"
-        :key="card.key"
-        class="px-5 py-4 shadow outline-1 outline outline-n-container rounded-xl bg-n-solid-2"
-      >
-        <div class="text-sm text-n-slate-11 whitespace-nowrap">
-          {{ card.label }}
-        </div>
-        <div class="mt-2 text-3xl font-semibold text-n-slate-12">
-          {{ card.value }}
-        </div>
-        <div v-if="card.detail" class="mt-1 text-xs text-n-slate-11">
-          {{ card.detail }}
-        </div>
-      </div>
-    </div>
+    <StatTiles :tiles="kpiCards" :cols="3" class="mt-2" />
 
     <div class="relative mt-2 grid grid-cols-1 gap-3 md:grid-cols-3">
       <div
         v-if="loadError"
-        class="md:col-span-3 px-6 py-5 shadow outline-1 outline outline-n-container rounded-xl bg-n-solid-2"
+        class="md:col-span-3 px-6 py-5 rounded-card border border-n-weak bg-n-card/40 shadow-card"
       >
         <ReportLoadError :message="loadError" @retry="fetchReport" />
       </div>
       <template v-else>
         <div
-          class="md:col-span-2 px-6 py-5 shadow outline-1 outline outline-n-container rounded-xl bg-n-solid-2"
+          class="md:col-span-2 px-6 py-5 rounded-card border border-n-weak bg-n-card/40 shadow-card"
         >
           <div
             v-if="!isLoading && !kpis.total"
@@ -186,9 +175,9 @@ onMounted(fetchReport);
           <FunnelChart v-else :stages="stages" :split-by-ai="false" />
         </div>
         <div
-          class="md:col-span-1 px-6 py-5 shadow outline-1 outline outline-n-container rounded-xl bg-n-solid-2"
+          class="md:col-span-1 px-6 py-5 rounded-card border border-n-weak bg-n-card/40 shadow-card"
         >
-          <div class="text-sm font-medium text-n-slate-12 mb-4">
+          <div class="font-display text-base font-bold text-n-slate-12 mb-4">
             {{ t('FUNNEL_CONVERSION_REPORTS.LOSS_REASONS.HEADER') }}
           </div>
           <div
@@ -202,7 +191,7 @@ onMounted(fetchReport);
       </template>
       <div
         v-if="isLoading"
-        class="absolute inset-0 flex justify-center pt-[6rem] bg-n-solid-1/70 rounded-xl pointer-events-none"
+        class="absolute inset-0 flex justify-center pt-[6rem] bg-n-solid-1/70 rounded-card pointer-events-none"
       >
         <Spinner :size="32" class="text-n-brand" />
       </div>
