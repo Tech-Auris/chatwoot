@@ -32,7 +32,7 @@ const isReady = slot => !!slot && isUnitComplete(slot);
         {{ t('GUIDED_SETUP.UNITS_LIST.NOTE') }}
       </p>
     </div>
-    <ul class="flex flex-col gap-2">
+    <ul class="flex flex-col gap-2 p-0 m-0 list-none">
       <li v-for="(slot, index) in state.slots" :key="index">
         <button
           type="button"
