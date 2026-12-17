@@ -50,6 +50,17 @@ RSpec.describe 'Virtual clinic layout API', type: :request do
     expect(VirtualClinic::Persona.find!('manager', account: account.reload).name).to eq('Marta')
   end
 
+  it "saves the secretary's name on the clinic AI assistant, where Configurações › Clínica reads it" do
+    create(:account_ai_profile, account: account, assistant_name: 'Clara')
+
+    put_layout(manager, team: { secretary: { name: 'Joana', sheet: '8_pessoas/pessoa_01.png', x: 304, y: 87 } })
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body['layout'].dig('team', 'secretary', 'name')).to eq('Joana')
+    expect(account.reload.account_ai_profile.assistant_name).to eq('Joana')
+    expect(account.virtual_clinic_layout.layout.dig('team', 'secretary')).not_to have_key('name')
+  end
+
   it 'lets a manager turn Luciano off and back on, but never Clara' do
     put_layout(manager, team: { marketing: { sheet: '8_pessoas/pessoa_01.png', x: 708, y: 90, enabled: false } })
     expect(response).to have_http_status(:ok)

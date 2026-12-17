@@ -20,10 +20,10 @@
       "SCOPE": "Scope and differentials",
       "POLICIES": "Policies",
       "ASSISTANT": "AI assistant",
-      "INSURANCE": "Insurance and payment",
+      "INSURANCE": "Insurance",
       "PROCEDURES": "Procedures",
       "PROFESSIONALS": "Professionals",
-      "RECORD_TEMPLATES": "Medical record templates"
+      "RECORD_TEMPLATES": "Records"
     },
     "LIST": {
       "COUNT": "{n}/{max}",
@@ -149,7 +149,9 @@
       "ADDRESS": "Address"
     },
     "ASSISTANT": {
-      "READ_ONLY": "The Auris team sets up the assistant. Talk to your support contact to change anything.",
+      "NAME": "Secretary's name",
+      "NAME_HINT": "The same name the secretary has in the Clínica virtual.",
+      "READ_ONLY": "The rest is set up by the Auris team. Talk to your support contact to change anything.",
       "EMPTY": "The assistant has not been set up yet.",
       "TOOLS": "Tools",
       "FIELDS": {
