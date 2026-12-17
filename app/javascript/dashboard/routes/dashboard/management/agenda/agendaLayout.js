@@ -57,6 +57,11 @@ export const displayStatus = appointment =>
     ? 'arrived'
     : appointment.status;
 
+// Booked by Auris (the AI): with the conversation it came from, or created by the AI in the
+// Agenda (`created_via`), which may have none. Shows the blue "Auris" badge.
+export const bookedByAuris = appointment =>
+  !!appointment.auris_conversation_id || appointment.created_via === 'ai';
+
 export const statusKey = appointment =>
   displayStatus(appointment).toUpperCase();
 
