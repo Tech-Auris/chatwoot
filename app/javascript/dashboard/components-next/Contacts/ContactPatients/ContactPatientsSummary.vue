@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { usePolicy } from 'dashboard/composables/usePolicy';
+import { useErpPlan } from 'dashboard/composables/useErpPlan';
 import { useEmitter } from 'dashboard/composables/emitter';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import PatientsAPI from 'dashboard/api/patients';
@@ -15,6 +16,7 @@ const props = defineProps({
 const { t } = useI18n();
 const { checkFeatureAccess } = usePolicy();
 const canViewPii = checkFeatureAccess('contacts.view_pii');
+const { hasExternalErp } = useErpPlan();
 
 const patients = ref([]);
 
@@ -37,10 +39,11 @@ const details = patient =>
       label: t('CONTACT_PANEL.PATIENTS.HEALTH_INSURANCE'),
       value: patient.health_insurance,
     },
-    patient.patient_id_ERP && {
-      label: t('CONTACT_PANEL.PATIENTS.ERP_PATIENT_ID'),
-      value: patient.patient_id_ERP,
-    },
+    hasExternalErp.value &&
+      patient.patient_id_ERP && {
+        label: t('CONTACT_PANEL.PATIENTS.ERP_PATIENT_ID'),
+        value: patient.patient_id_ERP,
+      },
   ].filter(Boolean);
 
 const load = async () => {

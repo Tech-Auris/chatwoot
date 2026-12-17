@@ -3,6 +3,7 @@ import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import { usePolicy } from 'dashboard/composables/usePolicy';
+import { useErpPlan } from 'dashboard/composables/useErpPlan';
 import { useEmitter } from 'dashboard/composables/emitter';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import PatientsAPI from 'dashboard/api/patients';
@@ -23,6 +24,7 @@ const { t } = useI18n();
 const { checkFeatureAccess } = usePolicy();
 // Without access to the patient data the name, CPF, birth date and notes arrive masked.
 const canViewPii = checkFeatureAccess('contacts.view_pii');
+const { hasExternalErp } = useErpPlan();
 
 const patients = ref([]);
 const savingKey = ref(null);
@@ -153,7 +155,7 @@ const remove = async patient => {
             })
           }}
         </span>
-        <span v-if="patient.erpPatientId">
+        <span v-if="hasExternalErp && patient.erpPatientId">
           {{
             t('CONTACT_PANEL.PATIENTS.ITEM', {
               label: t('CONTACTS_LAYOUT.PATIENTS.FORM.ERP_PATIENT_ID'),
