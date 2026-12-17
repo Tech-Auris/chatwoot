@@ -1,6 +1,7 @@
 # A patient's insurance card (carteirinha) on the Prontuário Auris: the insurer and plan come from
-# the clinic's registry (Configurações › Clínica), the number follows the insurer's card rule
-# (digits and whether the validity is required). An expired card is only flagged (`expired?`),
+# the clinic's registry (Configurações › Clínica), plus the card number, validity and holder name
+# (blank when the patient is the holder). Only the number is required; the insurer's optional card
+# rule adds the digit range and a required validity. An expired card is only flagged (`expired?`),
 # never refused. Only one card of the patient is the primary one.
 class PatientInsurance < ApplicationRecord
   include Auditable
@@ -13,6 +14,7 @@ class PatientInsurance < ApplicationRecord
   belongs_to :insurance_plan, class_name: 'ClinicInsurancePlan', optional: true
 
   before_validation :normalize_card_number
+  normalizes :holder_name, with: ->(name) { name.squish.presence }
   validates :card_number, presence: true, uniqueness: { scope: %i[patient_id insurer_id] }
   validate :insurer_in_account
   validate :plan_of_insurer
