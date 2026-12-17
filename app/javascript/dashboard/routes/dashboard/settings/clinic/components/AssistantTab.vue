@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import ClinicAiProfileAPI from 'dashboard/api/clinicAiProfile';
 import Button from 'dashboard/components-next/button/Button.vue';
+import FieldHelp from 'dashboard/components-next/fieldHelp/FieldHelp.vue';
+import FieldHelpLabel from 'dashboard/components-next/fieldHelp/FieldHelpLabel.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 
 // Read-only: the Auris team edits the assistant in Super Admin. Only the name
@@ -24,6 +26,14 @@ const TEXT_FIELDS = [
   'human_escalation',
 ];
 
+const HELP = {
+  assistant_role: 'ASSISTANT.ROLE',
+  objective: 'ASSISTANT.OBJECTIVE',
+  scope: 'ASSISTANT.SCOPE',
+  writing_style: 'ASSISTANT.WRITING_STYLE',
+  human_escalation: 'ASSISTANT.ESCALATION',
+};
+
 const show = payload => {
   profile.value = payload;
   name.value = payload.assistant_name || '';
@@ -33,7 +43,8 @@ const show = payload => {
 const isSetUp = computed(() => TEXT_FIELDS.some(field => profile.value[field]));
 
 const canSaveName = computed(
-  () => !!name.value.trim() && name.value.trim() !== profile.value.assistant_name
+  () =>
+    !!name.value.trim() && name.value.trim() !== profile.value.assistant_name
 );
 
 const saveName = async () => {
@@ -59,13 +70,19 @@ onMounted(async () => {
   <div v-if="profile" class="flex flex-col gap-5">
     <div class="flex flex-col gap-1">
       <div class="flex items-end gap-2">
-        <Input
-          v-model="name"
-          class="w-full max-w-xs"
-          maxlength="40"
-          :label="t('CLINIC_SETTINGS.ASSISTANT.NAME')"
-          :disabled="disabled"
-        />
+        <div class="flex flex-col w-full max-w-xs gap-1">
+          <FieldHelpLabel
+            :label="t('CLINIC_SETTINGS.ASSISTANT.NAME')"
+            help-key="ASSISTANT.NAME"
+            for="clinic-assistant-name"
+          />
+          <Input
+            id="clinic-assistant-name"
+            v-model="name"
+            maxlength="40"
+            :disabled="disabled"
+          />
+        </div>
         <Button
           v-if="!disabled"
           :label="t('CLINIC_SETTINGS.SAVE')"
@@ -94,6 +111,7 @@ onMounted(async () => {
       >
         <span class="text-sm font-medium text-n-slate-12">
           {{ t(`CLINIC_SETTINGS.ASSISTANT.FIELDS.${field.toUpperCase()}`) }}
+          <FieldHelp :help-key="HELP[field]" />
         </span>
         <p class="text-sm whitespace-pre-line text-n-slate-11">
           {{ profile[field] }}
@@ -102,6 +120,7 @@ onMounted(async () => {
       <div v-if="profile.restrictions.length" class="flex flex-col gap-1">
         <span class="text-sm font-medium text-n-slate-12">
           {{ t('CLINIC_SETTINGS.ASSISTANT.FIELDS.RESTRICTIONS') }}
+          <FieldHelp help-key="ASSISTANT.RESTRICTIONS" />
         </span>
         <ul class="text-sm list-disc ltr:pl-5 rtl:pr-5 text-n-slate-11">
           <li v-for="rule in profile.restrictions" :key="rule">{{ rule }}</li>
@@ -110,11 +129,13 @@ onMounted(async () => {
       <span class="text-sm text-n-slate-11">
         {{ t('CLINIC_SETTINGS.ASSISTANT.FIELDS.LANGUAGES') }}:
         {{ profile.languages.join(', ') }}
+        <FieldHelp help-key="ASSISTANT.LANGUAGES" />
       </span>
     </template>
     <div v-if="profile.tools.length" class="flex flex-col gap-2">
       <span class="text-sm font-medium text-n-slate-12">
         {{ t('CLINIC_SETTINGS.ASSISTANT.TOOLS') }}
+        <FieldHelp help-key="ASSISTANT.TOOLS" />
       </span>
       <div class="flex flex-wrap gap-2">
         <span

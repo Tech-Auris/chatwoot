@@ -2,6 +2,8 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
+import FieldHelp from 'dashboard/components-next/fieldHelp/FieldHelp.vue';
+import FieldHelpLabel from 'dashboard/components-next/fieldHelp/FieldHelpLabel.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
@@ -24,7 +26,8 @@ const draft = ref({
   ...props.procedure,
   price: fromCents(props.procedure.base_price_cents),
   duration_minutes: props.procedure.duration_minutes ?? '',
-  clinic_procedure_category_id: props.procedure.clinic_procedure_category_id ?? '',
+  clinic_procedure_category_id:
+    props.procedure.clinic_procedure_category_id ?? '',
 });
 
 const categoryOptions = computed(() => [
@@ -42,6 +45,14 @@ const priceOptions = computed(() =>
 );
 
 const TEXT_FIELDS = ['description', 'patient_guidance', 'notes'];
+// What the AI reads goes with the price (patient guidance); internal notes have no help.
+const HELP = {
+  description: 'PROCEDURE.DESCRIPTION',
+  patient_guidance: 'PROCEDURE.NOTES',
+  ai_bookable: 'PROCEDURE.AI_BOOKABLE',
+  requires_specific_professional: 'PROCEDURE.REQUIRES_PROFESSIONAL',
+  active: 'PROCEDURE.ACTIVE',
+};
 
 const save = () => {
   const { price, ...rest } = draft.value;
@@ -56,15 +67,27 @@ const save = () => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-4 p-4 rounded-xl outline outline-1 outline-n-weak">
+  <div
+    class="flex flex-col gap-4 p-4 rounded-xl outline outline-1 outline-n-weak"
+  >
     <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
-      <Input
-        v-model="draft.name"
-        :label="t('CLINIC_SETTINGS.FIELDS.NAME')"
-        :disabled="disabled"
-      />
+      <div class="flex flex-col min-w-0 gap-1">
+        <FieldHelpLabel
+          :label="t('CLINIC_SETTINGS.FIELDS.NAME')"
+          help-key="PROCEDURE.NAME"
+          for="clinic-procedure-name"
+        />
+        <Input
+          id="clinic-procedure-name"
+          v-model="draft.name"
+          :disabled="disabled"
+        />
+      </div>
       <label class="flex flex-col gap-1 text-sm text-n-slate-12">
-        {{ t('CLINIC_SETTINGS.PROCEDURES.CATEGORY') }}
+        <span>
+          {{ t('CLINIC_SETTINGS.PROCEDURES.CATEGORY') }}
+          <FieldHelp help-key="PROCEDURE.CATEGORY" />
+        </span>
         <Select
           v-model="draft.clinic_procedure_category_id"
           class="!w-full [&>select]:w-full"
@@ -72,23 +95,33 @@ const save = () => {
           :disabled="disabled"
         />
       </label>
-      <Input
-        v-model="draft.duration_minutes"
-        type="number"
-        min="1"
-        :label="t('CLINIC_SETTINGS.PROCEDURES.DURATION')"
-        :message="
-          draft.duration_minutes === ''
-            ? t('CLINIC_SETTINGS.PROCEDURES.NO_DURATION')
-            : ''
-        "
-        :message-type="draft.duration_minutes === '' ? 'error' : 'info'"
-        :disabled="disabled"
-      />
+      <div class="flex flex-col min-w-0 gap-1">
+        <FieldHelpLabel
+          :label="t('CLINIC_SETTINGS.PROCEDURES.DURATION')"
+          help-key="PROCEDURE.DURATION"
+          for="clinic-procedure-duration"
+        />
+        <Input
+          id="clinic-procedure-duration"
+          v-model="draft.duration_minutes"
+          type="number"
+          min="1"
+          :message="
+            draft.duration_minutes === ''
+              ? t('CLINIC_SETTINGS.PROCEDURES.NO_DURATION')
+              : ''
+          "
+          :message-type="draft.duration_minutes === '' ? 'error' : 'info'"
+          :disabled="disabled"
+        />
+      </div>
     </div>
     <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
       <label class="flex flex-col gap-1 text-sm text-n-slate-12">
-        {{ t('CLINIC_SETTINGS.PROCEDURES.PRICE') }}
+        <span>
+          {{ t('CLINIC_SETTINGS.PROCEDURES.PRICE') }}
+          <FieldHelp help-key="SETUP.PRICE" />
+        </span>
         <Select
           v-model="draft.price_state"
           class="!w-full [&>select]:w-full"
@@ -96,13 +129,22 @@ const save = () => {
           :disabled="disabled"
         />
       </label>
-      <Input
+      <div
         v-if="draft.price_state === 'amount'"
-        v-model="draft.price"
-        :label="t('CLINIC_SETTINGS.PROCEDURES.BASE_PRICE')"
-        placeholder="350,00"
-        :disabled="disabled"
-      />
+        class="flex flex-col min-w-0 gap-1"
+      >
+        <FieldHelpLabel
+          :label="t('CLINIC_SETTINGS.PROCEDURES.BASE_PRICE')"
+          help-key="PROCEDURE.BASE_PRICE"
+          for="clinic-procedure-base-price"
+        />
+        <Input
+          id="clinic-procedure-base-price"
+          v-model="draft.price"
+          placeholder="350,00"
+          :disabled="disabled"
+        />
+      </div>
       <Input
         v-model="draft.price_note"
         :label="t('CLINIC_SETTINGS.PROCEDURES.PRICE_NOTE')"
@@ -110,34 +152,55 @@ const save = () => {
       />
     </div>
     <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
-      <Input
-        v-model="draft.integration_code"
-        :label="t('CLINIC_SETTINGS.INSURANCE.INTEGRATION_CODE')"
-        :disabled="disabled"
-      />
-      <Input
-        v-if="showTuss"
-        v-model="draft.tuss_code"
-        :label="t('CLINIC_SETTINGS.PROCEDURES.TUSS')"
-        :disabled="disabled"
-      />
+      <div class="flex flex-col min-w-0 gap-1">
+        <FieldHelpLabel
+          :label="t('CLINIC_SETTINGS.INSURANCE.INTEGRATION_CODE')"
+          help-key="PROCEDURE.INTEGRATION"
+          for="clinic-procedure-integration"
+        />
+        <Input
+          id="clinic-procedure-integration"
+          v-model="draft.integration_code"
+          :disabled="disabled"
+        />
+      </div>
+      <div v-if="showTuss" class="flex flex-col min-w-0 gap-1">
+        <FieldHelpLabel
+          :label="t('CLINIC_SETTINGS.PROCEDURES.TUSS')"
+          help-key="PROCEDURE.TUSS_CODE"
+          for="clinic-procedure-tuss"
+        />
+        <Input
+          id="clinic-procedure-tuss"
+          v-model="draft.tuss_code"
+          :disabled="disabled"
+        />
+      </div>
     </div>
     <label
       v-for="field in TEXT_FIELDS"
       :key="field"
       class="flex flex-col gap-1 text-sm text-n-slate-12"
     >
-      {{ t(`CLINIC_SETTINGS.PROCEDURES.${field.toUpperCase()}`) }}
+      <span>
+        {{ t(`CLINIC_SETTINGS.PROCEDURES.${field.toUpperCase()}`) }}
+        <FieldHelp v-if="HELP[field]" :help-key="HELP[field]" />
+      </span>
       <TextArea v-model="draft[field]" :disabled="disabled" />
     </label>
     <div class="flex flex-wrap gap-6">
       <label
-        v-for="flag in ['ai_bookable', 'requires_specific_professional', 'active']"
+        v-for="flag in [
+          'ai_bookable',
+          'requires_specific_professional',
+          'active',
+        ]"
         :key="flag"
         class="flex items-center gap-2 text-sm text-n-slate-12"
       >
         <Switch v-model="draft[flag]" :disabled="disabled" />
         {{ t(`CLINIC_SETTINGS.PROCEDURES.${flag.toUpperCase()}`) }}
+        <FieldHelp :help-key="HELP[flag]" />
       </label>
     </div>
     <div v-if="!disabled" class="flex justify-end gap-2">

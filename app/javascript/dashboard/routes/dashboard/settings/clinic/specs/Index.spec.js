@@ -139,7 +139,10 @@ describe('Clinic AI assistant tab', () => {
     });
     await flushPromises();
     await wrapper.find('input').setValue(' Joana ');
-    await wrapper.find('button').trigger('click');
+    await wrapper
+      .findAll('button')
+      .find(button => button.text() === 'CLINIC_SETTINGS.SAVE')
+      .trigger('click');
     await flushPromises();
 
     expect(ClinicAiProfileAPI.updateName).toHaveBeenCalledWith('Joana');

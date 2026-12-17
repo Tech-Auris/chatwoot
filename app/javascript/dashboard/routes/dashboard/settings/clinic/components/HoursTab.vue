@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
+import FieldHelp from 'dashboard/components-next/fieldHelp/FieldHelp.vue';
 
 defineProps({ disabled: { type: Boolean, default: false } });
 
@@ -11,6 +12,18 @@ const { t } = useI18n();
 
 <template>
   <div class="flex flex-col divide-y divide-n-weak">
+    <div
+      class="grid grid-cols-1 gap-3 pb-3 text-sm font-medium md:grid-cols-[10rem_7rem_7rem_1fr] text-n-slate-12"
+    >
+      <span class="md:col-span-3">
+        {{ t('CLINIC_FIELD_HELP.UNIT.BUSINESS_HOURS.TITLE') }}
+        <FieldHelp help-key="UNIT.BUSINESS_HOURS" />
+      </span>
+      <span>
+        {{ t('CLINIC_FIELD_HELP.SETUP.HOURS_NOTE.TITLE') }}
+        <FieldHelp help-key="SETUP.HOURS_NOTE" />
+      </span>
+    </div>
     <div
       v-for="hour in form.business_hours"
       :key="hour.weekday"
