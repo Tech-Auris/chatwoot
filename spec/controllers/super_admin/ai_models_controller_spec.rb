@@ -6,14 +6,14 @@ RSpec.describe 'Super Admin AI providers and models', type: :request do
 
   before { sign_in(super_admin, scope: :super_admin) }
 
-  it 'groups the secretary pages, AI Configs, Providers and LLMs under the AI menu' do
+  it 'groups the secretary pages, AI Configs, AI Tools, Providers and LLMs under the AI menu' do
     get '/super_admin/ai_models'
 
     menu = Nokogiri::HTML(response.body).css('#super-admin-sidebar details').find { |d| d.at('summary').text.strip == 'AI' }
     expect(menu).to be_present
     expect(menu['open']).not_to be_nil
     expect(menu.css('ul a').map { |a| a.text.strip }).to eq(['Secretary Versions', 'Special Scenarios', 'Resources', 'Confirmations',
-                                                             'Base Prompt', 'Prompts', 'AI Configs', 'Providers', 'LLMs'])
+                                                             'Base Prompt', 'Prompts', 'AI Configs', 'AI Tools', 'Providers', 'LLMs'])
   end
 
   it 'lists the providers with their models' do
