@@ -1,0 +1,201 @@
+{
+  "CLINIC_OVERVIEW": {
+    "SIDEBAR": "Visão geral da clínica",
+    "LOADING": "Carregando a visão geral...",
+    "TITLE": "Visão geral da clínica",
+    "DESCRIPTION": "Visão geral da clínica. Clique nos cards para ir direto a cada seção.",
+    "PENDING_COUNT": "{count} pendência | {count} pendências",
+    "ALL_DONE": "Tudo em dia",
+    "READINESS": {
+      "TITLE": "Prontidão da Auris nesta clínica",
+      "LOCKED_TITLE": "Falta o essencial para a Auris atender",
+      "LOCKED_TEXT": "Enquanto isto faltar, o restante do cadastro não entra na conta. Com o essencial resolvido, esta clínica já iria para {score}%."
+    },
+    "ESSENTIALS": {
+      "IDENTITY": "Identidade da assistente preenchida",
+      "UNIT": "Uma unidade com endereço e contato",
+      "BUSINESS_HOURS": "Horário de funcionamento definido",
+      "PROCEDURE": "Um procedimento com preço definido",
+      "PROFESSIONAL": "Um profissional com especialidade, convênio e procedimento"
+    },
+    "ESSENTIAL_CARD": {
+      "TITLE": "Falta pouco para a sua assistente começar",
+      "TEXT": "São as informações sem as quais a assistente não tem como atender os seus pacientes. Você pode navegar pelo painel à vontade, e o atalho no topo da tela traz você de volta para cá.",
+      "IDENTITY_NOTE": "A configuração da assistente fica com a equipe Auris e não depende de você.",
+      "CONTINUE": "Continuar cadastro"
+    },
+    "PLAN_USAGE": {
+      "TITLE": "Uso do plano",
+      "UNITS": "Unidades",
+      "PROFESSIONALS": "Profissionais",
+      "CHANNELS": "Canais",
+      "OF": "de {limit}"
+    },
+    "PENDING": {
+      "TITLE": "Pendências do cadastro",
+      "SOME": "Itens que ainda faltam para a Auris ficar completa.",
+      "NONE": "O cadastro está completo.",
+      "SHOW": "Ver pendências"
+    },
+    "TOOLS": {
+      "TITLE": "O que a Auris faz nesta clínica",
+      "COUNT": "{count} ferramenta ativa | {count} ferramentas ativas",
+      "HELP": "Ferramenta é o que a assistente consegue fazer além de conversar: consultar a agenda, buscar na base de conhecimento, enviar arquivo, transferir para a equipe. Quem liga e desliga é o time Auris, porque cada uma depende de configuração no atendimento. Se faltar alguma aqui, peça pelo suporte.",
+      "UNKNOWN": "Esta ferramenta ainda não tem descrição no catálogo. Fale com o time Auris antes de ligar ou desligar.",
+      "CATALOG": {
+        "AGENDA_AGENT": {
+          "LABEL": "Agenda",
+          "DETAIL": "Permite que a Auris consulte a agenda real da clínica, ofereça horários livres e crie, remarque ou cancele o agendamento direto no sistema (ERP da clínica ou Google Calendar). Desligada: a Auris não enxerga a agenda. Ela conduz a conversa até o interesse e entrega o paciente para a equipe marcar à mão."
+        },
+        "RAG_AGENT": {
+          "LABEL": "Base de conhecimento",
+          "DETAIL": "Permite que a Auris consulte a base da clínica antes de responder: procedimentos, convênios aceitos, valores, preparo, endereço e políticas. Desligada: a Auris responde só com o que estiver escrito no próprio prompt. Pergunta de preço, convênio ou preparo passa a cair na equipe."
+        },
+        "RESOURCE": {
+          "LABEL": "Envio de mídia",
+          "DETAIL": "Permite que a Auris envie ao paciente os arquivos cadastrados em Resource, como foto da fachada, mapa de localização, tabela de valores, orientação de preparo e prova social. Desligada: as chaves continuam cadastradas, mas a Auris não envia arquivo nenhum. Ela descreve por texto."
+        },
+        "ESCALAR_HUMANO": {
+          "LABEL": "Transferir para a equipe",
+          "DETAIL": "Permite que a Auris encerre a própria atuação e transfira a conversa para a equipe da clínica quando o assunto sai do escopo dela, como reclamação, urgência, caso clínico ou negociação. Desligada: a Auris não transfere. Ela tenta responder tudo sozinha, inclusive o que deveria ir para um humano."
+        },
+        "SPECIAL_SCENARIO_INSTRUCTIONS": {
+          "LABEL": "Cenários especiais",
+          "DETAIL": "Permite que a Auris busque, no meio da conversa, a instrução escrita para uma situação específica cadastrada pela clínica, como paciente de outra cidade, procedimento que a clínica não faz, convênio que saiu ou promoção vigente. Desligada: a Auris responde pelo comportamento padrão e ignora o roteiro que a clínica escreveu para aquela situação."
+        }
+      }
+    },
+    "LANGUAGES": {
+      "TITLE": "Idiomas",
+      "PT": "Português",
+      "ES": "Espanhol",
+      "EN": "Inglês"
+    },
+    "CHECKLIST": {
+      "TITLE": "O que falta para a Auris ficar completa",
+      "COLLAPSE": "Recolher",
+      "EXPAND": "Expandir",
+      "HINT": "Cada item abre a tela do assunto em Configurações › Clínica.",
+      "COMPLETE": "Cadastro completo. Mantenha os dados em dia.",
+      "DONE": "{count} item concluído | {count} itens concluídos",
+      "SHOW": "ver",
+      "HIDE": "ocultar"
+    },
+    "LAYERS": {
+      "ESSENTIAL": {
+        "TITLE": "Essencial",
+        "DESCRIPTION": "sem isto a Auris não atende"
+      },
+      "OPERATIONAL": {
+        "TITLE": "Para resolver",
+        "DESCRIPTION": "com isto ela agenda e informa preço"
+      },
+      "ENRICHMENT": {
+        "TITLE": "Para responder melhor",
+        "DESCRIPTION": "recomendado, não bloqueia"
+      },
+      "PENDING": "{count} pendente | {count} pendentes"
+    },
+    "ITEMS": {
+      "IDENTITY": {
+        "LABEL": "Identidade da assistente",
+        "PENDING": "{count} problema(s) na identidade da assistente: {problem}"
+      },
+      "UNITS": {
+        "LABEL": "Unidades cadastradas",
+        "PENDING": "Nenhuma unidade cadastrada"
+      },
+      "CONTACT": {
+        "LABEL": "Endereço e contato das unidades",
+        "PENDING": "Alguma unidade sem endereço completo ou sem contato"
+      },
+      "BUSINESS_HOURS": {
+        "LABEL": "Horários de funcionamento",
+        "PENDING": "Alguma unidade sem horário definido"
+      },
+      "PRIVATE_CARE": {
+        "LABEL": "Atendimento particular definido",
+        "PENDING": "Alguma unidade sem condição particular cadastrada"
+      },
+      "PROCEDURES": {
+        "LABEL": "Procedimentos completos",
+        "NONE": "Nenhum procedimento cadastrado",
+        "PENDING": "{count} procedimento(s) sem preço",
+        "PENDING_DURATION": "{count} procedimento(s) sem duração ou preço"
+      },
+      "PROFESSIONALS": {
+        "LABEL": "Profissionais completos",
+        "NONE": "Nenhum profissional cadastrado",
+        "PENDING": "{count} profissional(is) incompleto(s)"
+      },
+      "SCHEDULES": {
+        "LABEL": "Dias e horários de atendimento",
+        "PENDING": "{count} profissional(is) sem dias de atendimento: a Auris não sabe responder quando atendem"
+      },
+      "LINKS": {
+        "LABEL": "Procedimentos e convênios com profissional vinculado",
+        "PROCEDURES": "{count} procedimento(s) sem profissional",
+        "INSURERS": "{count} convênio(s) sem profissional"
+      },
+      "ZIP_CODE": {
+        "LABEL": "CEP das unidades",
+        "PENDING": "Recomendado: com o CEP, o resto do endereço se preenche sozinho no cadastro"
+      },
+      "SPECIFIC_RULES": {
+        "LABEL": "Regras específicas da unidade",
+        "PENDING": "Recomendado: descreva regras próprias da unidade"
+      }
+    },
+    "IDENTITY_PROBLEMS": {
+      "BLANK_ASSISTANT_NAME": "Sem nome: a apresentação sai como \"Você é , ... da clínica\".",
+      "BLANK_ASSISTANT_ROLE": "Sem função: a apresentação sai incompleta.",
+      "BLANK_OBJECTIVE": "Sem objetivo: a frase \"Seu objetivo é...\" sai vazia.",
+      "BLANK_SCOPE": "Sem áreas de atuação: a frase \"A clínica atua nas áreas de...\" sai vazia.",
+      "BLANK_RESTRICTIONS": "Sem regras: a assistente fica sem nenhuma trava de conduta. É aqui que entram \"não ofertar horário\", \"não afirmar convênio de memória\" e \"não informar preço de memória\".",
+      "LONG_ROLE": "A função deve ser um cargo curto, como \"secretária virtual\". Este texto tem {length} caracteres e entra inteiro na apresentação ao paciente.",
+      "GOAL_SCOPE": "Isto parece o objetivo da Auris, não a área de atuação da clínica. O objetivo tem campo próprio logo acima; aqui entram as especialidades."
+    },
+    "CHANGES": {
+      "TITLE": "O que mudou por aqui",
+      "PERIOD": "Últimos 30 dias",
+      "HELP": "Toda alteração de cadastro fica registrada: quem mexeu, no quê e quando. Serve para entender uma mudança de comportamento da assistente antes de abrir chamado: quase sempre a resposta mudou porque o cadastro mudou.",
+      "AURIS_TEAM": "Time Auris",
+      "ACTIONS": {
+        "CREATE": "cadastrou",
+        "UPDATE": "alterou",
+        "DESTROY": "removeu",
+        "OTHER": "mexeu em"
+      },
+      "RECORDS": {
+        "ACCOUNTAIPROFILE": "Configuração da assistente",
+        "ACCOUNTAITOOL": "Ferramentas da Auris",
+        "CLINICUNIT": "Unidade",
+        "CLINICUNIT_BUSINESSHOUR": "Horário de funcionamento",
+        "CLINICUNIT_DIFFERENTIAL": "Diferencial da unidade",
+        "CLINICINSURER": "Convênio",
+        "CLINICINSURANCEPLAN": "Plano de convênio",
+        "CLINICPRICETABLE": "Tabela de preço",
+        "CLINICPRIVATEPAYMENTMETHOD": "Forma de pagamento",
+        "CLINICPROCEDURECATEGORY": "Categoria de procedimento",
+        "CLINICPROCEDURE": "Procedimento",
+        "PROFESSIONAL": "Profissional",
+        "PROFESSIONALUNIT": "Unidade do profissional",
+        "PROFESSIONALSCHEDULE": "Dias de atendimento",
+        "PROFESSIONALPRICE": "Preço"
+      }
+    },
+    "TIME_AGO": {
+      "NOW": "agora há pouco",
+      "MINUTES": "há {count} min",
+      "HOURS": "há {count} h",
+      "YESTERDAY": "ontem",
+      "DAYS": "há {count} dias"
+    },
+    "PILL": {
+      "LABEL": "Cadastro essencial",
+      "COUNT": "{done} de {total}",
+      "CONTINUE": "Continuar",
+      "NEXT_STEP": "Próximo passo: {step}"
+    }
+  }
+}

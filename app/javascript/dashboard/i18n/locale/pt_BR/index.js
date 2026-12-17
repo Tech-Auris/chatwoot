@@ -6,6 +6,7 @@ import accessProfiles from './accessProfiles.json';
 import attributesMgmt from './attributesMgmt.json';
 import activityLogs from './activityLogs.json';
 import clinicSettings from './clinicSettings.json';
+import clinicOverview from './clinicOverview.json';
 import subscription from './subscription.json';
 import auditLogs from './auditLogs.json';
 import automation from './automation.json';
@@ -78,6 +79,7 @@ export default {
   ...attributesMgmt,
   ...activityLogs,
   ...clinicSettings,
+  ...clinicOverview,
   ...subscription,
   ...auditLogs,
   ...automation,

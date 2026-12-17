@@ -16,6 +16,11 @@ vi.mock('dashboard/api/clinicUnits');
 vi.mock('dashboard/api/clinicAiProfile');
 vi.mock('dashboard/api/clinicUnitRecords');
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
+const routeQuery = vi.hoisted(() => ({}));
+vi.mock('vue-router', async importOriginal => ({
+  ...(await importOriginal()),
+  useRoute: () => ({ query: routeQuery }),
+}));
 vi.mock('dashboard/composables/store', async () => {
   const { ref } = await import('vue');
   return { useMapGetter: () => ref(() => ({ erp_enabled: false })) };
@@ -67,6 +72,32 @@ describe('Clinic settings', () => {
       'CLINIC_SETTINGS.COMPLETENESS.FIELDS.LATE_TOLERANCE_MINUTES'
     );
     expect(wrapper.text()).not.toContain('CLINIC_SETTINGS.SAVE');
+  });
+
+  it('opens the unit and tab asked for by the clinic overview', async () => {
+    const other = { ...unit, id: 2, name: 'Anexo' };
+    ClinicUnitsAPI.get.mockResolvedValue({ data: { payload: [unit, other] } });
+    ClinicUnitsAPI.show.mockResolvedValue({ data: { payload: other } });
+    Object.assign(routeQuery, { tab: 'HOURS', unit: '2' });
+
+    const wrapper = mount(Index, {
+      global: {
+        plugins: [
+          createI18n({ legacy: false, locale: 'en', missingWarn: false }),
+        ],
+        stubs: {
+          SettingsLayout: {
+            template: '<div><slot name="header" /><slot name="body" /></div>',
+          },
+          BaseSettingsHeader: { template: '<div />' },
+        },
+      },
+    });
+    await flushPromises();
+
+    expect(ClinicUnitsAPI.show).toHaveBeenCalledWith(2);
+    expect(wrapper.findComponent(HoursTab).exists()).toBe(true);
+    Object.keys(routeQuery).forEach(key => delete routeQuery[key]);
   });
 });
 
