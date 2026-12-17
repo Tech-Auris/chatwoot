@@ -20,8 +20,6 @@ const props = defineProps({
   sortOptions: { type: Array, default: () => [] },
   activeSort: { type: String, default: '' },
   collapsible: { type: Boolean, default: false },
-  showTreeLine: { type: Boolean, default: false },
-  endTreeLine: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['update-sort']);
@@ -71,13 +69,6 @@ const isScrollable = computed(() => {
 });
 
 const scrollEnd = ref(false);
-
-const CHILDREN_TRUNK =
-  "before:content-[''] before:absolute before:top-0 before:bottom-0 before:w-0.5 before:bg-n-slate-4 before:start-[-0.5rem]";
-
-const hideLeafTreeLine = computed(
-  () => props.showTreeLine && !props.isExpanded
-);
 
 const toggleSubGroup = () => {
   if (!props.collapsible) return;
@@ -133,21 +124,15 @@ watch([hasActiveChild, storageKey], expandSubGroupOnActiveChild, {
         :icon
         :collapsible
         :is-expanded="isSubGroupExpanded"
-        :show-tree-line="showTreeLine"
-        :end-tree-line="endTreeLine"
         :sort-options="sortOptions"
         :active-sort="activeSort"
-        class="my-1"
+        class="mt-2 mb-0.5"
         @toggle="toggleSubGroup"
         @update-sort="sortBy => emit('update-sort', sortBy)"
       />
       <ul
         v-if="children.length"
         class="m-0 list-none reset-base relative group min-w-0"
-        :class="[
-          { 'ms-5': collapsible },
-          showTreeLine && !endTreeLine && CHILDREN_TRUNK,
-        ]"
       >
         <div
           ref="scrollableContainer"
@@ -162,7 +147,6 @@ watch([hasActiveChild, storageKey], expandSubGroupOnActiveChild, {
             v-bind="child"
             :key="child.name"
             :active="activeChild?.name === child.name"
-            :hide-tree-line="hideLeafTreeLine"
             thin-tree-line
           />
         </div>

@@ -1,40 +1,31 @@
 <script setup>
 import { computed } from 'vue';
-import { useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useMapGetter } from 'dashboard/composables/store';
 
-const emit = defineEmits(['openNotificationPanel']);
-
+const { t } = useI18n();
 const notificationMetadata = useMapGetter('notifications/getMeta');
-const route = useRoute();
+
 const unreadCount = computed(() => {
-  if (!notificationMetadata.value.unreadCount) {
-    return '';
-  }
-
-  return notificationMetadata.value.unreadCount < 100
-    ? `${notificationMetadata.value.unreadCount}`
-    : '99+';
+  const count = notificationMetadata.value?.unreadCount;
+  if (!count) return '';
+  return count < 100 ? `${count}` : '99+';
 });
-
-function openNotificationPanel() {
-  if (route.name !== 'notifications_index') {
-    emit('openNotificationPanel');
-  }
-}
 </script>
 
 <template>
-  <button
-    class="size-8 rounded-lg hover:bg-n-alpha-1 flex-shrink-0 grid place-content-center relative"
-    @click="openNotificationPanel"
+  <router-link
+    :to="{ name: 'notifications_index' }"
+    class="relative grid size-9 flex-shrink-0 place-content-center rounded-full text-n-slate-11 transition-colors hover:bg-n-alpha-2 hover:text-n-slate-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-n-ring"
+    :title="t('SIDEBAR.NOTIFICATIONS')"
+    :aria-label="t('SIDEBAR.NOTIFICATIONS')"
   >
-    <span class="i-lucide-bell size-4" />
+    <span class="i-lucide-bell size-5" />
     <span
       v-if="unreadCount"
-      class="min-h-2 min-w-2 p-0.5 px-1 bg-n-ruby-9 rounded-lg absolute -top-1 -right-1.5 grid place-items-center text-[9px] leading-none text-n-ruby-3"
+      class="absolute -top-0.5 ltr:-right-0.5 rtl:-left-0.5 grid min-w-4 place-items-center rounded-full bg-n-ruby-9 px-1 py-0.5 text-xxs leading-none text-white"
     >
       {{ unreadCount }}
     </span>
-  </button>
+  </router-link>
 </template>
