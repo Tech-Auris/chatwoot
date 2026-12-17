@@ -11,6 +11,13 @@ h6 {
   @apply font-medium text-n-slate-12;
 }
 
+h1,
+h2,
+h3,
+h4 {
+  @apply font-display tracking-[-0.01em];
+}
+
 p {
   text-rendering: optimizeLegibility;
   @apply mb-2 leading-[1.65] text-sm;
