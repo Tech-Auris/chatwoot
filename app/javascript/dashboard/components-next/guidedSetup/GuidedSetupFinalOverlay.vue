@@ -99,7 +99,7 @@ onBeforeUnmount(() => clearInterval(timer));
             : t('GUIDED_SETUP.FINAL.ORGANIZING')
         }}
       </h2>
-      <ul class="flex flex-col gap-3 mt-6">
+      <ul class="m-0 p-0 list-none flex flex-col gap-3 mt-6">
         <li
           v-for="(step, index) in steps"
           :key="step.phrase"

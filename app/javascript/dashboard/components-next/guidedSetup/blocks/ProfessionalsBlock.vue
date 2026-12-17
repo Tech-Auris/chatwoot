@@ -280,7 +280,7 @@ const linkNow = () => {
       "
       :description="t('GUIDED_SETUP.PROFESSIONALS_STEP.UNLINKED_TEXT')"
     >
-      <ul class="flex flex-col gap-1.5 text-sm">
+      <ul class="m-0 p-0 list-none flex flex-col gap-1.5 text-sm">
         <li
           v-for="item in unlinked"
           :key="item.professional.key"

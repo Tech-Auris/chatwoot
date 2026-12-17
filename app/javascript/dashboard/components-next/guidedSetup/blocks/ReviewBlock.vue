@@ -71,7 +71,7 @@ const cards = computed(() => {
         </p>
       </div>
     </section>
-    <ul class="grid gap-2 sm:grid-cols-2">
+    <ul class="m-0 p-0 list-none grid gap-2 sm:grid-cols-2">
       <li
         v-for="card in cards"
         :key="card.icon"

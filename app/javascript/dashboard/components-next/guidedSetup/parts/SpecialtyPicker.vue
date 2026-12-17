@@ -99,7 +99,7 @@ const remove = name => {
     />
     <ul
       v-if="suggestions.length || canCreate"
-      class="flex flex-col p-1 border rounded-control border-n-weak bg-n-solid-2"
+      class="m-0 p-0 list-none flex flex-col p-1 border rounded-control border-n-weak bg-n-solid-2"
     >
       <li v-for="option in suggestions" :key="option.name">
         <button
