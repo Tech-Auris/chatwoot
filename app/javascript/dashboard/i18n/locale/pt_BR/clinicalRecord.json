@@ -50,6 +50,12 @@
       "RECORD_NUMBER": "Prontuário {number}",
       "ROW": "{professional} · {date}"
     },
+    "PATIENT_DIALOG": {
+      "TITLE_NUMBER": "Prontuário eletrônico · Prontuário nº {number}",
+      "DESCRIPTION": "Registros finalizados deste paciente, por quem e quando. Só os profissionais leem o conteúdo clínico.",
+      "EMPTY": "Nenhum registro finalizado para este paciente ainda.",
+      "CLOSE": "Fechar"
+    },
     "TEMPLATES": {
       "DESCRIPTION": "Os modelos com que os profissionais escrevem o prontuário. Editar um modelo não muda os registros já escritos.",
       "LOCKED": "Os modelos do prontuário fazem parte do Prontuário Auris.",

@@ -4,6 +4,7 @@ import {
   spanOf,
   displayStatus,
   blockSpan,
+  bookedByAuris,
 } from './agendaLayout';
 
 const at = (time, end) => ({
@@ -91,5 +92,13 @@ describe('blockSpan', () => {
         day
       )
     ).toBeNull();
+  });
+});
+
+describe('bookedByAuris', () => {
+  it('is true with the conversation the AI booked from or when the AI created it', () => {
+    expect(bookedByAuris({ auris_conversation_id: 42 })).toBe(true);
+    expect(bookedByAuris({ created_via: 'ai' })).toBe(true);
+    expect(bookedByAuris({ created_via: 'reception' })).toBe(false);
   });
 });

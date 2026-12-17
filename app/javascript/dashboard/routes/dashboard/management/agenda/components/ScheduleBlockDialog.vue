@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import NativeAgendaAPI from 'dashboard/api/nativeAgenda';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
+import Select from 'dashboard/components-next/select/Select.vue';
 import { toZonedIso, DEFAULT_TIME_ZONE } from '../agendaTime';
 
 // Blocks a period of the native Agenda (Padrão plan): a professional's
@@ -36,6 +37,16 @@ const unitProfessionals = computed(() =>
     (item.clinic_unit_ids || []).some(id => String(id) === String(unitId.value))
   )
 );
+const unitOptions = computed(() =>
+  props.units.map(item => ({ value: String(item.id), label: item.name }))
+);
+const professionalOptions = computed(() => [
+  { value: '', label: t('AGENDA.BLOCK.WHOLE_UNIT') },
+  ...unitProfessionals.value.map(item => ({
+    value: String(item.id),
+    label: item.name,
+  })),
+]);
 const canSave = computed(
   () =>
     unitId.value &&
@@ -81,8 +92,7 @@ const save = async () => {
 
 defineExpose({ open });
 
-const SELECT_CLASS =
-  '!mb-0 w-full h-10 px-3 text-sm rounded-lg bg-n-alpha-black2 outline outline-1 outline-n-weak text-n-slate-12 focus:outline-n-brand';
+const SELECT_CLASS = '!w-full [&>select]:w-full';
 const LABEL_CLASS = 'mb-1 text-sm font-medium text-n-slate-12';
 </script>
 
@@ -99,25 +109,20 @@ const LABEL_CLASS = 'mb-1 text-sm font-medium text-n-slate-12';
     <div class="flex flex-col gap-4">
       <label>
         <p :class="LABEL_CLASS">{{ t('AGENDA.FORM.UNIT') }}</p>
-        <select v-model="unitId" :class="SELECT_CLASS">
-          <option value="" disabled>{{ t('AGENDA.FORM.CHOOSE') }}</option>
-          <option v-for="item in units" :key="item.id" :value="String(item.id)">
-            {{ item.name }}
-          </option>
-        </select>
+        <Select
+          v-model="unitId"
+          :options="unitOptions"
+          :placeholder="t('AGENDA.FORM.CHOOSE')"
+          :class="SELECT_CLASS"
+        />
       </label>
       <label v-if="!ownTime">
         <p :class="LABEL_CLASS">{{ t('AGENDA.FORM.PROFESSIONAL') }}</p>
-        <select v-model="professionalId" :class="SELECT_CLASS">
-          <option value="">{{ t('AGENDA.BLOCK.WHOLE_UNIT') }}</option>
-          <option
-            v-for="item in unitProfessionals"
-            :key="item.id"
-            :value="String(item.id)"
-          >
-            {{ item.name }}
-          </option>
-        </select>
+        <Select
+          v-model="professionalId"
+          :options="professionalOptions"
+          :class="SELECT_CLASS"
+        />
       </label>
       <div class="grid grid-cols-2 gap-3">
         <Input

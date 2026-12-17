@@ -2,7 +2,12 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
-import { layoutColumn, hourRange, displayStatus } from '../agendaLayout';
+import {
+  layoutColumn,
+  hourRange,
+  displayStatus,
+  bookedByAuris,
+} from '../agendaLayout';
 
 // A time grid with one column per professional (day view) or per day (week
 // view). Each column brings its own appointments, already filtered, its blocked
@@ -191,11 +196,6 @@ const cardTitle = appointment =>
           @keydown.enter="emit('select', item.appointment)"
         >
           <div class="flex items-center gap-1 font-semibold">
-            <span
-              v-if="item.appointment.created_via === 'ai'"
-              class="i-lucide-bot size-3 shrink-0"
-              :title="t('AGENDA.AI_BOOKED')"
-            />
             <span class="truncate">
               {{ formatTime(item.appointment.starts_at) }}
               {{ item.appointment.patient_name }}
@@ -209,6 +209,13 @@ const cardTitle = appointment =>
             >
               {{ t('AGENDA.AURIS.BADGE') }}
             </router-link>
+            <span
+              v-else-if="bookedByAuris(item.appointment)"
+              :title="t('AGENDA.AURIS.BOOKED')"
+              class="px-1 ml-auto font-semibold rounded shrink-0 text-[10px] leading-4 bg-n-brand text-white"
+            >
+              {{ t('AGENDA.AURIS.BADGE') }}
+            </span>
           </div>
           <div v-if="item.appointment.procedure_name" class="truncate">
             {{ item.appointment.procedure_name }}
