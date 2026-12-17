@@ -6,6 +6,8 @@
 class Api::V1::Accounts::AgendaSlotsController < Api::V1::Accounts::BaseController
   include NativeAgenda
 
+  requires_capability 'module.erp_agenda'
+
   before_action -> { authorize_native(Appointment, :create?) }
 
   def index
