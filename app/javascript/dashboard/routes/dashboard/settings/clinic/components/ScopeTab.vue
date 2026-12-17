@@ -142,6 +142,7 @@ const addDifferential = () => {
       >
         <Select
           v-model="item.category"
+          class="self-start !w-full [&>select]:w-full"
           :options="categoryOptions"
           :disabled="disabled"
         />

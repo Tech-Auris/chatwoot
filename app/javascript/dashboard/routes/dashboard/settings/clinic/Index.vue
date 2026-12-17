@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import { useAdmin } from 'dashboard/composables/useAdmin';
@@ -32,7 +32,7 @@ const TABS = [
   { key: 'INSURANCE', component: InsuranceTab, standalone: true },
   { key: 'PROCEDURES', component: ProceduresTab, standalone: true },
   { key: 'PROFESSIONALS', component: ProfessionalsTab, standalone: true },
-  // Account-wide and read-only: it doesn't edit the unit form.
+  // Account-wide and read-only but for the name: it doesn't edit the unit form.
   { key: 'ASSISTANT', component: AssistantTab, standalone: true },
 ];
 
@@ -40,6 +40,7 @@ const units = ref([]);
 const unit = ref(null);
 const form = ref(null);
 const activeTab = ref(0);
+const tabBar = ref(null);
 const isLoading = ref(true);
 const isSaving = ref(false);
 
@@ -74,6 +75,15 @@ const selectedUnitId = computed({
   get: () => unit.value?.id ?? '',
   set: id => openUnit(id),
 });
+
+// The tabs scroll sideways on a narrow page: bring the picked one into view.
+const selectTab = async tab => {
+  activeTab.value = tabs.value.indexOf(tab);
+  await nextTick();
+  tabBar.value
+    ?.querySelectorAll('button')
+    [activeTab.value]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+};
 
 const loadUnits = async () => {
   const { data } = await ClinicUnitsAPI.get();
@@ -157,12 +167,21 @@ onMounted(async () => {
           {{ t('CLINIC_SETTINGS.READ_ONLY') }}
         </p>
         <CompletenessCard v-if="unit" :completeness="unit.completeness" />
-        <TabBar
-          :tabs="tabs"
-          :initial-active-tab="activeTab"
-          @tab-changed="tab => (activeTab = tabs.indexOf(tab))"
+        <div
+          ref="tabBar"
+          class="max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          <TabBar
+            class="!w-max"
+            :tabs="tabs"
+            :initial-active-tab="activeTab"
+            @tab-changed="selectTab"
+          />
+        </div>
+        <AssistantTab
+          v-if="TABS[activeTab].key === 'ASSISTANT'"
+          :disabled="!canEdit"
         />
-        <AssistantTab v-if="TABS[activeTab].key === 'ASSISTANT'" />
         <template v-else-if="TABS[activeTab].standalone">
           <component
             :is="TABS[activeTab].component"
