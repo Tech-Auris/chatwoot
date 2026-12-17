@@ -67,6 +67,7 @@ const save = () => {
         {{ t('CLINIC_SETTINGS.PROCEDURES.CATEGORY') }}
         <Select
           v-model="draft.clinic_procedure_category_id"
+          class="!w-full [&>select]:w-full"
           :options="categoryOptions"
           :disabled="disabled"
         />
@@ -90,6 +91,7 @@ const save = () => {
         {{ t('CLINIC_SETTINGS.PROCEDURES.PRICE') }}
         <Select
           v-model="draft.price_state"
+          class="!w-full [&>select]:w-full"
           :options="priceOptions"
           :disabled="disabled"
         />

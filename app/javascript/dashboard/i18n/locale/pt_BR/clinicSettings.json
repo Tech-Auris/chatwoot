@@ -20,7 +20,7 @@
       "SCOPE": "Escopo e diferenciais",
       "POLICIES": "Políticas",
       "ASSISTANT": "Assistente IA",
-      "INSURANCE": "Convênios e pagamento",
+      "INSURANCE": "Convênios",
       "PROCEDURES": "Procedimentos",
       "PROFESSIONALS": "Profissionais"
     },
@@ -148,7 +148,9 @@
       "ADDRESS": "Endereço"
     },
     "ASSISTANT": {
-      "READ_ONLY": "Quem ajusta o assistente é a equipe Auris. Fale com o seu atendimento para mudar algo.",
+      "NAME": "Nome da secretária",
+      "NAME_HINT": "É o mesmo nome da secretária na Clínica virtual.",
+      "READ_ONLY": "O restante quem ajusta é a equipe Auris. Fale com o seu atendimento para mudar algo.",
       "EMPTY": "O assistente ainda não foi configurado.",
       "TOOLS": "Ferramentas",
       "FIELDS": {
