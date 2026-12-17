@@ -355,7 +355,7 @@ onBeforeUnmount(stopPolling);
           <select
             v-if="paymentMethod === 'card' && preview.max_installments > 1"
             v-model="installments"
-            class="!w-auto !mb-0 bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg pl-3 pr-9 h-10 text-sm text-n-slate-12"
+            class="!w-auto !mb-0 bg-n-surface-1 outline outline-1 outline-n-strong rounded-control pl-3 pr-9 h-10 text-sm text-n-slate-12"
           >
             <option
               v-for="count in installmentOptions"

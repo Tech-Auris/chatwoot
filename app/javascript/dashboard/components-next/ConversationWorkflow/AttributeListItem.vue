@@ -35,7 +35,9 @@ const attributeIcon = computed(() => {
 </script>
 
 <template>
-  <div class="flex flex-col py-4 min-w-0">
+  <div
+    class="flex flex-col p-4 min-w-0 transition-colors hover:bg-n-blue-3/50 first:rounded-t-card last:rounded-b-card"
+  >
     <div class="flex justify-between flex-row items-center gap-4 min-w-0">
       <div class="flex items-center gap-4 min-w-0">
         <div
