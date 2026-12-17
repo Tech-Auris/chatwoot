@@ -36,8 +36,16 @@ vi.mock('dashboard/composables/useUISettings', () => ({
 }));
 vi.mock('vue-router', async importOriginal => ({
   ...(await importOriginal()),
-  useRouter: () => ({ push: vi.fn() }),
-  useRoute: () => ({ name: 'home', params: { accountId: '1' } }),
+  useRouter: () => ({
+    push: vi.fn(),
+    resolve: to => ({ path: `/${to.name}` }),
+  }),
+  useRoute: () => ({
+    name: 'home',
+    path: '/home',
+    params: { accountId: '1' },
+    meta: {},
+  }),
 }));
 vi.mock('vuex', async importOriginal => ({
   ...(await importOriginal()),
@@ -61,6 +69,11 @@ const mountSidebar = () =>
     global: {
       stubs: {
         SidebarGroup: { props: ['children'], template: '<div />' },
+        SidebarPanel: {
+          props: ['name', 'label', 'children'],
+          template:
+            '<section data-test-id="sidebar-panel">{{ label }}</section>',
+        },
         RouterLink: { template: '<a><slot /></a>' },
       },
     },
@@ -86,5 +99,20 @@ describe('Sidebar', () => {
 
     expect(settingsItemNames(wrapper)).not.toContain('Settings Automation');
     expect(settingsItemNames(wrapper)).toContain('Settings Flows');
+  });
+
+  it('opens the panel with the items of the theme of the current route', () => {
+    const wrapper = mountSidebar();
+
+    expect(wrapper.vm.$.setupState.activeGroup.name).toBe('Conversation');
+    expect(wrapper.find('[data-test-id="sidebar-panel"]').exists()).toBe(true);
+  });
+
+  it('keeps Settings at the foot of the rail', () => {
+    const wrapper = mountSidebar();
+    const { railItems, footerItems } = wrapper.vm.$.setupState;
+
+    expect(footerItems.map(item => item.name)).toEqual(['Settings']);
+    expect(railItems.map(item => item.name)).not.toContain('Settings');
   });
 });
