@@ -41,7 +41,7 @@ class Api::V1::Accounts::Patients::InsurancesController < Api::V1::Accounts::Bas
   end
 
   def insurance_params
-    params.permit(:insurer_id, :insurance_plan_id, :card_number, :card_valid_until, :primary)
+    params.permit(:insurer_id, :insurance_plan_id, :card_number, :card_valid_until, :holder_name, :primary)
   end
 
   def ensure_padrao_plan

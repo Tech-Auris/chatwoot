@@ -29,4 +29,12 @@ RSpec.describe PatientInsurance do
     expect(first.expired?).to be(true)
     expect([first.reload.primary, second.primary]).to eq([false, true])
   end
+
+  it 'keeps the holder name optional and blank when the patient is the holder' do
+    insurance = described_class.create!(patient: patient, insurer: insurer, card_number: '1234', holder_name: '  Ana   Souza ')
+    expect(insurance.holder_name).to eq('Ana Souza')
+
+    insurance.update!(holder_name: ' ')
+    expect(insurance.holder_name).to be_nil
+  end
 end
