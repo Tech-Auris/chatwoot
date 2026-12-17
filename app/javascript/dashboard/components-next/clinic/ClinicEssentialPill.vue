@@ -7,7 +7,7 @@ import { useClinicReadiness } from 'dashboard/composables/useClinicReadiness';
 
 // "Cadastro essencial X de 4 · Continuar": on top of every screen while the manager's essentials
 // are missing (administrators and managers of migrated accounts). It opens the clinic overview on
-// the next missing item (`?abrirBloco=<item>`), where the guided setup will take over.
+// the next missing item (`?abrirBloco=<item>`), which opens the guided setup on its block.
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();

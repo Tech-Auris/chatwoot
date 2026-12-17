@@ -7,10 +7,8 @@ import ReadinessBar from './ReadinessBar.vue';
 import { groupItems, pendingText } from '../../readiness';
 
 // "O que falta para a Auris ficar completa": pending items by layer, the done ones collapsed.
-// `highlight` is the item asked for in `?abrirBloco=` (the guided setup will open on it).
 const props = defineProps({
   items: { type: Array, required: true },
-  highlight: { type: String, default: '' },
 });
 
 const emit = defineEmits(['open']);
@@ -88,9 +86,6 @@ defineExpose({ expand });
           :key="item.key"
           type="button"
           class="flex items-center gap-3 px-2 py-2 text-left rounded-lg hover:bg-n-alpha-1"
-          :class="{
-            'bg-n-alpha-2 ring-1 ring-n-brand': highlight === item.key,
-          }"
           @click="emit('open', { item: item.key })"
         >
           <span class="i-lucide-circle size-5 shrink-0 text-n-slate-9" />

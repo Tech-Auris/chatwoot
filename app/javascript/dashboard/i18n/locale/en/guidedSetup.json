@@ -1,0 +1,211 @@
+{
+  "GUIDED_SETUP": {
+    "TITLE": "Guided setup",
+    "OPEN_BUTTON": "Guided setup",
+    "INTRO": {
+      "TITLE": "Ready to prepare your Auris?",
+      "BODY_1": "To make your onboarding easier, we built a guided setup that walks you through each step, showing exactly what needs to be filled in.",
+      "BODY_2": "It is simple, quick and organized, so you can prepare your Auris and start transforming your clinic's service as soon as possible!",
+      "LATER": "Not now",
+      "START": "Start guided setup"
+    },
+    "LOAD_ERROR": "Could not open the guided setup",
+    "HERO": {
+      "EYEBROW": "Initial setup",
+      "TITLE": "Let's prepare your Auris",
+      "PROGRESS": "Overall progress",
+      "PROGRESS_LABEL": "Overall setup progress"
+    },
+    "BLOCK_LIST_LABEL": "Setup blocks",
+    "CONTINUE_LATER": "Continue later",
+    "THEME": {
+      "LIGHT": "Switch to light mode",
+      "DARK": "Switch to dark mode"
+    },
+    "EYEBROW": {
+      "BLOCK": "Block {index} of {total}",
+      "UNIT": "Unit {index} of {total}",
+      "REVIEW": "Review"
+    },
+    "SCROLL_HINT": "Scroll for more",
+    "FOOTER": {
+      "BACK": "Back",
+      "BACK_TO_UNITS": "Back to units",
+      "NEXT": "Next",
+      "SAVE_UNIT": "Save unit",
+      "FINISH": "Finish and open the dashboard",
+      "SAVING": "Saving...",
+      "SAVED_ON_ADVANCE": "Each block is saved when you move on",
+      "BACKGROUND": "Saving in the background. You can move on.",
+      "RETRY": "Try again"
+    },
+    "SAVE_ERROR": "Could not {action}",
+    "ACTIONS": {
+      "CLINIC": "save the clinic",
+      "UNIT": "save the unit",
+      "FINISH": "finish"
+    },
+    "PENDING_SAVE": "A save is still pending. Use \"Try again\" in the footer.",
+    "COMPLETED": "Initial setup completed",
+    "SAVING_OVERLAY": {
+      "EYEBROW": "Organizing your clinic",
+      "DEFAULT": "Preparing the setup",
+      "TEXT": "We are saving what you filled in. This may take a few moments, do not close this screen.",
+      "PROGRESS_LABEL": "Save progress",
+      "UNIT": "Organizing the {name} unit",
+      "HOURS": "Setting the business hours"
+    },
+    "BLOCKS": {
+      "CLINIC": {
+        "TITLE": "Clinic",
+        "DESCRIPTION": "Check the clinic's data. The Auris team uses it to talk to you.",
+        "CONFIRMED": "Confirmed",
+        "TO_CONFIRM": "Confirm data",
+        "MISSING": "Check name, e-mail, responsible and WhatsApp"
+      },
+      "UNITS": {
+        "TITLE": "Units",
+        "DESCRIPTION": "Register where the clinic sees patients, how to get there and when. The assistant tells this to the patient.",
+        "SUMMARY": "{done} of {total} units",
+        "MISSING": "{count} unit left to register | {count} units left to register"
+      },
+      "INSURERS": {
+        "TITLE": "Insurers",
+        "DESCRIPTION": "Register the insurers the clinic accepts. The assistant checks the patient's plan against this list.",
+        "PRIVATE_ONLY": "Private only",
+        "PRIVATE_INCLUDED": "Private already included",
+        "COUNT": "{count} insurer | {count} insurers",
+        "TABLES": "{count} table | {count} tables",
+        "WITH_TABLES": "{insurers} and {tables}"
+      },
+      "PROCEDURES": {
+        "TITLE": "Procedures",
+        "DESCRIPTION": "Register what the clinic offers, with category and price. The assistant only informs and books what is here.",
+        "COUNT": "{count} procedure | {count} procedures",
+        "NONE": "None yet"
+      },
+      "PROFESSIONALS": {
+        "TITLE": "Professionals",
+        "DESCRIPTION": "Register who sees patients and in which units. The assistant offers each professional to whoever looks for their specialty.",
+        "COUNT": "{count} professional | {count} professionals",
+        "NONE": "None yet"
+      },
+      "REVIEW": {
+        "TITLE": "All set to start",
+        "DESCRIPTION": "Check what was registered. You can still edit everything later, inside the dashboard.",
+        "DONE_TITLE": "The essential setup is complete",
+        "DONE_TEXT": "When you finish, the full dashboard is unlocked and the Auris team reviews what you registered. The knowledge base and the assistant's behavior are on us."
+      }
+    },
+    "PENDING_BLOCK": {
+      "TEXT": "This block cannot be filled in here yet. For now, register it in Settings › Clinic and move on.",
+      "OPEN_SETTINGS": "Open in Settings › Clinic"
+    },
+    "CLINIC_FORM": {
+      "NAME": "Clinic name",
+      "NAME_HELP": "This is how the assistant refers to the clinic with the patient. Prefer the trade name, not the legal name.",
+      "EMAIL": "Clinic contact e-mail",
+      "EMAIL_PLACEHOLDER": "contact{'@'}clinic.com",
+      "EMAIL_HELP": "Where the Auris team writes about the setup and account notices.",
+      "RESPONSIBLE": "Responsible",
+      "RESPONSIBLE_HELP": "Who the Auris team looks for when a decision is needed.",
+      "WHATSAPP": "Responsible's WhatsApp",
+      "WHATSAPP_PLACEHOLDER": "(11) 98877-6655"
+    },
+    "UNITS_LIST": {
+      "OF": "of",
+      "REGISTERED": "units registered",
+      "NOTE": "This is what your plan includes",
+      "SLOT": "Unit {index}",
+      "NOT_REGISTERED": "Not registered yet",
+      "REVIEW": "Review",
+      "REGISTER": "Register"
+    },
+    "UNIT_FORM": {
+      "TITLE_FALLBACK": "Unit {index}",
+      "DESCRIPTION": "Register the address, the contact and the hours. The assistant tells this to the patient.",
+      "IDENTIFICATION": "Identification",
+      "NAME": "Unit name",
+      "NAME_PLACEHOLDER": "E.g.: Downtown unit",
+      "NAME_HELP": "This is how the assistant will refer to this unit with the patient.",
+      "ADDRESS": "Address",
+      "ADDRESS_DESCRIPTION": "Type the ZIP code: the rest of the address comes along.",
+      "ZIP": "ZIP code",
+      "ZIP_SEARCH": "Look up the address by ZIP code",
+      "ZIP_NOT_FOUND": "ZIP code not found",
+      "ZIP_ERROR": "Could not look up the ZIP code",
+      "NUMBER": "Number",
+      "NUMBER_PLACEHOLDER": "E.g.: 1200, suite 42",
+      "FOUND": "Address found",
+      "COMPLETE_ADDRESS": "We could not find the street for this ZIP code. Complete the address below.",
+      "STREET": "Street",
+      "NEIGHBORHOOD": "Neighborhood",
+      "CITY": "City",
+      "STATE": "State",
+      "REFERENCE": "Landmark",
+      "REFERENCE_PLACEHOLDER": "E.g.: Across from the park, blue glass building",
+      "CONTACT": "Contact",
+      "CONTACT_DESCRIPTION": "One channel is enough, but the more, the better the assistant can direct patients.",
+      "PHONE": "Phone",
+      "PHONE_PLACEHOLDER": "(11) 3456-7890",
+      "SITE": "Website",
+      "SITE_PLACEHOLDER": "www.clinic.com",
+      "INSTAGRAM": "Instagram",
+      "INSTAGRAM_PLACEHOLDER": "username",
+      "SERVICE": "Service",
+      "HOURS": "Business hours",
+      "QUICK_FILL": "Quick fill:",
+      "MON_TO_FRI": "Mon to Fri, 8am to 6pm",
+      "MON_TO_SAT": "Mon to Sat",
+      "BULK": "Customize hours in bulk",
+      "NOTE_HINT": "Each time slot has its own note (optional)",
+      "DAY_OPEN": "{day} open",
+      "TO": "to",
+      "CLOSED": "Closed",
+      "NOTE_PLACEHOLDER": "Note: e.g. exams only",
+      "INVALID_RANGE": "The end must be after the start",
+      "TELEMEDICINE": "Offers telemedicine",
+      "TELEMEDICINE_HELP": "When on, the assistant offers online consultations to patients who are far away.",
+      "MISSING": "Missing {items}",
+      "MISSING_ITEMS": {
+        "NAME": "the name",
+        "ADDRESS": "the full address",
+        "CONTACT": "a contact",
+        "HOURS": "the hours"
+      }
+    },
+    "BULK_HOURS": {
+      "LABEL": "Bulk hours",
+      "DAYS": "1. Which days does this time apply to?",
+      "MON_TO_FRI": "Mon to Fri",
+      "ALL": "All",
+      "TIME": "2. What time?",
+      "OPENS": "Opens",
+      "CLOSES": "Closes",
+      "NOTE_PLACEHOLDER": "Note (optional)",
+      "CLOSE": "Close",
+      "PICK_DAYS": "Pick the days",
+      "APPLY": "Apply to {count} day | Apply to {count} days"
+    },
+    "WEEKDAYS": {
+      "LONG": {
+        "0": "Sunday",
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday"
+      },
+      "SHORT": {
+        "0": "Sun",
+        "1": "Mon",
+        "2": "Tue",
+        "3": "Wed",
+        "4": "Thu",
+        "5": "Fri",
+        "6": "Sat"
+      }
+    }
+  }
+}

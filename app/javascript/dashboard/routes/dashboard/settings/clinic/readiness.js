@@ -25,7 +25,8 @@ export const BAND_CLASSES = {
 // resolver") and enrichment ("Para responder melhor").
 export const LAYERS = ['essential', 'operational', 'enrichment'];
 
-// Until the guided setup exists, each item opens the Configurações › Clínica tab of the subject.
+// Items without a guided setup block (identity, zip_code) and the per-unit rows open the
+// Configurações › Clínica tab of the subject.
 export const ITEM_TABS = {
   identity: 'ASSISTANT',
   units: 'INFO',
@@ -48,6 +49,15 @@ export const settingsRouteFor = (accountId, itemKey, unitId) => ({
     ...(unitId ? { unit: unitId } : {}),
   },
 });
+
+// The guided setup block an item opens (`block` from Clinic::Readiness::Scope; null = none).
+export const blockFor = (items, itemKey) =>
+  items.find(item => item.key === itemKey)?.block || null;
+
+// The overview's "Cadastro guiado" button: while the readiness is under 100 and the manager has
+// not finished the guided setup. The checklist items keep opening it afterwards.
+export const showGuidedSetupButton = readiness =>
+  !!readiness && readiness.score < 100 && !readiness.onboarding_completed;
 
 export const groupItems = items =>
   LAYERS.map(layer => ({

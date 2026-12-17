@@ -1,9 +1,12 @@
 <script setup>
-import { computed, nextTick, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useMapGetter } from 'dashboard/composables/store';
 import { useClinicReadiness } from 'dashboard/composables/useClinicReadiness';
+import Button from 'dashboard/components-next/button/Button.vue';
+import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
+import GuidedSetup from 'dashboard/components-next/guidedSetup/GuidedSetup.vue';
 import BaseSettingsHeader from '../../components/BaseSettingsHeader.vue';
 import SettingsLayout from '../../SettingsLayout.vue';
 import EssentialSetupCard from './components/EssentialSetupCard.vue';
@@ -12,9 +15,16 @@ import ReadinessCard from './components/ReadinessCard.vue';
 import AssistantToolsCard from './components/AssistantToolsCard.vue';
 import ReadinessChecklist from './components/ReadinessChecklist.vue';
 import RecentChangesCard from './components/RecentChangesCard.vue';
-import { settingsRouteFor } from '../readiness';
+import {
+  blockFor,
+  settingsRouteFor,
+  showGuidedSetupButton,
+} from '../readiness';
 
 // Configurações › Visão geral da clínica: how ready the clinic is for the AI and what is missing.
+// The guided setup ("Cadastro guiado") opens over it: from the header button (after the intro
+// dialog), from a checklist item on the item's block, from `?abrirBloco=<item>` (the "Cadastro
+// essencial" pill) and from `?guided=1` (the welcome tour's last slide).
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
@@ -25,6 +35,9 @@ const { readiness, load } = useClinicReadiness();
 const isLoading = ref(true);
 const checklist = ref(null);
 const checklistSection = ref(null);
+const introDialog = ref(null);
+// null = closed; '' = opens on Clínica; else the block id.
+const setupBlock = ref(null);
 
 const clinicName = computed(() => accountGetter.value(accountId.value)?.name);
 const essentialsPending = computed(
@@ -32,12 +45,29 @@ const essentialsPending = computed(
     readiness.value.essential_progress.done <
     readiness.value.essential_progress.total
 );
-// The checklist item asked for by the "Cadastro essencial" pill (`?abrirBloco=contact`). The
-// guided setup (next story) opens on its block (`item.block`); for now the item is highlighted.
-const requestedItem = computed(() => route.query.abrirBloco || '');
+const canShowSetupButton = computed(() =>
+  showGuidedSetupButton(readiness.value)
+);
 
-const open = ({ item, unitId }) =>
-  router.push(settingsRouteFor(accountId.value, item, unitId));
+const openSetup = (block = '') => {
+  setupBlock.value = block;
+};
+const closeSetup = () => {
+  setupBlock.value = null;
+  load().catch(() => {});
+};
+const startFromIntro = () => {
+  introDialog.value?.close();
+  openSetup();
+};
+
+// A checklist item opens its block of the guided setup; the ones without a block (and the
+// per-unit rows) open the Configurações › Clínica tab.
+const open = ({ item, unitId }) => {
+  const block = item && blockFor(readiness.value.items, item);
+  if (block && !unitId) openSetup(block);
+  else router.push(settingsRouteFor(accountId.value, item, unitId));
+};
 
 const showChecklist = async () => {
   checklist.value?.expand();
@@ -48,10 +78,25 @@ const showChecklist = async () => {
   });
 };
 
+const handleQuery = () => {
+  const { abrirBloco, guided, ...rest } = route.query;
+  if (!abrirBloco && !guided) return;
+  router.replace({ query: rest });
+  if (guided) openSetup();
+  else open({ item: abrirBloco });
+};
+
+watch(
+  () => route.query,
+  () => {
+    if (!isLoading.value && readiness.value) handleQuery();
+  }
+);
+
 onMounted(async () => {
   await load();
   isLoading.value = false;
-  if (requestedItem.value) showChecklist();
+  if (readiness.value) handleQuery();
 });
 </script>
 
@@ -64,7 +109,16 @@ onMounted(async () => {
       <BaseSettingsHeader
         :title="clinicName || t('CLINIC_OVERVIEW.TITLE')"
         :description="t('CLINIC_OVERVIEW.DESCRIPTION')"
-      />
+      >
+        <template v-if="canShowSetupButton" #actions>
+          <Button
+            data-tour="validar-tudo"
+            icon="i-lucide-rocket"
+            :label="t('GUIDED_SETUP.OPEN_BUTTON')"
+            @click="introDialog.open()"
+          />
+        </template>
+      </BaseSettingsHeader>
     </template>
     <template #body>
       <div v-if="readiness" class="flex flex-col gap-4 pb-8">
@@ -88,7 +142,6 @@ onMounted(async () => {
           <ReadinessChecklist
             ref="checklist"
             :items="readiness.items"
-            :highlight="requestedItem"
             @open="open"
           />
         </div>
@@ -97,6 +150,30 @@ onMounted(async () => {
           :changes="readiness.recent_changes"
         />
       </div>
+      <Dialog
+        ref="introDialog"
+        :title="t('GUIDED_SETUP.INTRO.TITLE')"
+        :cancel-button-label="t('GUIDED_SETUP.INTRO.LATER')"
+        :confirm-button-label="t('GUIDED_SETUP.INTRO.START')"
+        @confirm="startFromIntro"
+      >
+        <div class="flex gap-4">
+          <span
+            class="flex items-center justify-center size-10 shrink-0 rounded-control bg-glow-brand text-glow-core"
+          >
+            <span class="i-lucide-rocket size-5" />
+          </span>
+          <div class="flex flex-col gap-2 text-sm text-n-slate-11">
+            <p class="mb-0">{{ t('GUIDED_SETUP.INTRO.BODY_1') }}</p>
+            <p class="mb-0">{{ t('GUIDED_SETUP.INTRO.BODY_2') }}</p>
+          </div>
+        </div>
+      </Dialog>
+      <GuidedSetup
+        v-if="setupBlock !== null"
+        :initial-block="setupBlock"
+        @close="closeSetup"
+      />
     </template>
   </SettingsLayout>
 </template>
