@@ -20,6 +20,7 @@ const card = {
   insurance_plan_name: 'Nacional',
   card_number: '123456',
   card_valid_until: '2020-01-31',
+  holder_name: 'Ana Souza',
   primary: true,
   expired: true,
 };
@@ -53,6 +54,7 @@ describe('PatientInsurances', () => {
 
     expect(wrapper.text()).toContain('Unimed');
     expect(wrapper.text()).toContain('PATIENT_PAGE.INSURANCE.EXPIRED');
+    expect(wrapper.text()).toContain('PATIENT_PAGE.INSURANCE.HOLDER_DETAIL');
     expect(wrapper.text()).toContain('PATIENT_PAGE.INSURANCE.PRIMARY');
     expect(wrapper.emitted('change')).toEqual([[1]]);
   });
@@ -63,5 +65,23 @@ describe('PatientInsurances', () => {
 
     expect(wrapper.text()).not.toContain('PATIENT_PAGE.INSURANCE.ADD');
     expect(wrapper.findAll('button')).toHaveLength(0);
+  });
+
+  it('sends the holder name with the card', async () => {
+    const wrapper = mountList();
+    await flushPromises();
+    const buttons = wrapper.findAll('button');
+    await buttons[0].trigger('click');
+    await flushPromises();
+    const save = wrapper
+      .findAll('button')
+      .find(button => button.text() === 'PATIENT_PAGE.INSURANCE.SAVE');
+    await save.trigger('click');
+    await flushPromises();
+
+    expect(PatientsAPI.saveInsurance).toHaveBeenCalledWith(
+      9,
+      expect.objectContaining({ id: 5, holder_name: 'Ana Souza' })
+    );
   });
 });
