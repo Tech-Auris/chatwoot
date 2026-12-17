@@ -15,7 +15,8 @@ class Api::V2::Accounts::VirtualClinic::LayoutsController < Api::V1::Accounts::B
     authorize :virtual_clinic, :update_layout?
     record = Current.account.virtual_clinic_layout || Current.account.build_virtual_clinic_layout
     record.assign_attributes(layout: layout_params, updated_by: Current.user)
-    if record.save
+    if record.valid?
+      record.update!(layout: secretary_name.take_from_layout!(record.layout))
       broadcast_change
       render json: payload(record)
     else
@@ -41,8 +42,12 @@ class Api::V2::Accounts::VirtualClinic::LayoutsController < Api::V1::Accounts::B
     ).to_h
   end
 
+  def secretary_name
+    @secretary_name ||= ::Clinic::SecretaryName.new(Current.account)
+  end
+
   def payload(record)
-    { layout: record&.layout, updated_at: record&.updated_at, updated_by: record&.updated_by&.available_name }
+    { layout: secretary_name.fill_layout(record&.layout), updated_at: record&.updated_at, updated_by: record&.updated_by&.available_name }
   end
 
   def broadcast_change

@@ -100,6 +100,7 @@ describe('Clinic AI assistant tab', () => {
     });
 
     const wrapper = mount(AssistantTab, {
+      props: { disabled: true },
       global: {
         plugins: [
           createI18n({ legacy: false, locale: 'en', missingWarn: false }),
@@ -108,10 +109,41 @@ describe('Clinic AI assistant tab', () => {
     });
     await flushPromises();
 
-    ['Clara', 'Agendar consultas', 'NUNCA dar diagnóstico', 'Agenda'].forEach(
-      text => expect(wrapper.text()).toContain(text)
+    ['Agendar consultas', 'NUNCA dar diagnóstico', 'Agenda'].forEach(text =>
+      expect(wrapper.text()).toContain(text)
     );
-    expect(wrapper.find('input').exists()).toBe(false);
+    expect(wrapper.find('input').element.value).toBe('Clara');
+    expect(wrapper.find('input').attributes('disabled')).toBeDefined();
+    expect(wrapper.find('textarea').exists()).toBe(false);
+  });
+
+  it('lets an administrator rename the secretary', async () => {
+    const payload = {
+      assistant_name: 'Clara',
+      assistant_role: 'secretária',
+      restrictions: [],
+      languages: ['pt-BR'],
+      tools: [],
+    };
+    ClinicAiProfileAPI.get.mockResolvedValue({ data: { payload } });
+    ClinicAiProfileAPI.updateName.mockResolvedValue({
+      data: { payload: { ...payload, assistant_name: 'Joana' } },
+    });
+
+    const wrapper = mount(AssistantTab, {
+      global: {
+        plugins: [
+          createI18n({ legacy: false, locale: 'en', missingWarn: false }),
+        ],
+      },
+    });
+    await flushPromises();
+    await wrapper.find('input').setValue(' Joana ');
+    await wrapper.find('button').trigger('click');
+    await flushPromises();
+
+    expect(ClinicAiProfileAPI.updateName).toHaveBeenCalledWith('Joana');
+    expect(wrapper.find('input').element.value).toBe('Joana');
   });
 });
 

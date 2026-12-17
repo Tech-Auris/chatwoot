@@ -157,7 +157,12 @@ const canSave = computed(() => !props.disabled && draft.value.name.trim());
 
     <div v-if="current === 'PROFILE'" class="flex flex-col gap-4">
       <div class="grid grid-cols-1 gap-3 md:grid-cols-[8rem_1fr]">
-        <Select v-model="draft.prefix" :options="prefixOptions" :disabled="disabled" />
+        <Select
+          v-model="draft.prefix"
+          class="self-end !w-full [&>select]:w-full"
+          :options="prefixOptions"
+          :disabled="disabled"
+        />
         <Input
           v-model="draft.name"
           :label="t('CLINIC_SETTINGS.PROFESSIONALS.NAME')"
@@ -218,7 +223,12 @@ const canSave = computed(() => !props.disabled && draft.value.name.trim());
 
     <div v-else-if="current === 'CARE'" class="flex flex-col gap-4">
       <div class="grid items-end grid-cols-1 gap-3 md:grid-cols-[12rem_6rem_6rem_1fr]">
-        <Select v-model="draft.age_scope" :options="ageOptions" :disabled="disabled" />
+        <Select
+          v-model="draft.age_scope"
+          class="!w-full [&>select]:w-full"
+          :options="ageOptions"
+          :disabled="disabled"
+        />
         <template v-if="draft.age_scope === 'range'">
           <Input
             v-model="draft.min_age"
