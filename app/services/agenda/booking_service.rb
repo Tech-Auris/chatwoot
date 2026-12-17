@@ -9,46 +9,72 @@
 #     refused, unless it is booked as a walk-in (`walk_in`, "encaixe");
 #   - the text fields read by the n8n reminders and the reports are filled from the records.
 # Booking and rescheduling move the linked conversation in the funnel (Agenda::FunnelSync).
+#
+# Booked by the AI (`ai`: the account's AI user, or `created_via` "ai") it is never a walk-in, it
+# follows Agenda::AiBookingRules too and its conflicts answer 409 with up to 5 free alternatives.
+# `contact_id` or `patient_id` win over the conversation's contact: booking for someone else.
 class Agenda::BookingService
   class Refused < StandardError
-    attr_reader :code
+    attr_reader :code, :status, :details
 
-    def initialize(code)
+    # `details` go into the answer next to the code: the alternatives of a conflict, or the
+    # patient's appointment that is already booked.
+    def initialize(code, status: :unprocessable_entity, details: {})
       @code = code
+      @status = status
+      @details = details
       super(I18n.t("agenda.errors.#{code}"))
     end
   end
 
   PROCEDURE_DURATION = 30
   CREATED_VIA = %w[ai reception professional].freeze
+  CLOSED_STATUSES = %w[attended no_show canceled].freeze
+  PROCEDURE_KEYS = %w[clinic_procedure_id clinic_insurer_id clinic_insurance_plan_id clinic_private_payment_method_id payer].freeze
 
-  pattr_initialize [:account!, :params!, { appointment: nil, user: nil, reschedule: false }]
+  pattr_initialize [:account!, :params!, { appointment: nil, user: nil, reschedule: false, ai: false }]
 
   def perform
+    raise Refused, :appointment_closed if reschedule && appointment&.status.in?(CLOSED_STATUSES)
+
     @appointment = appointment || account.appointments.new(status: :scheduled, created_via: created_via)
-    Appointment.transaction do
-      assign_place
-      Professional.lock.find(@appointment.professional_id) if @appointment.professional_id
-      assign_patient
-      assign_details
-      assign_times
-      check_availability!
-      @appointment.status = :rescheduled if reschedule
-      move = @appointment.new_record? || reschedule
-      @appointment.save!
-      replace_procedures if procedure_items
-      Agenda::FunnelSync.move(@appointment, user: user) if move
-    end
+    Appointment.transaction { book! }
     @appointment
   end
 
   private
 
+  def book!
+    assign_place
+    Professional.lock.find(@appointment.professional_id) if @appointment.professional_id
+    assign_patient
+    assign_details
+    assign_times
+    ai_rules.check! if ai?
+    check_availability!
+    @appointment.status = :rescheduled if reschedule
+    move = @appointment.new_record? || reschedule
+    save_appointment!
+    replace_procedures if procedure_items
+    Agenda::FunnelSync.move(@appointment, user: user) if move
+  end
+
+  def ai_rules
+    @ai_rules ||= Agenda::AiBookingRules.new(appointment: @appointment, zone: unit_zone, items: procedure_items,
+                                             allow_duplicate: ActiveModel::Type::Boolean.new.cast(attributes[:allow_duplicate]))
+  end
+
   def attributes
     @attributes ||= params.to_h.with_indifferent_access
   end
 
+  def ai?
+    ai || attributes[:created_via] == 'ai'
+  end
+
   def created_via
+    return 'ai' if ai?
+
     CREATED_VIA.include?(attributes[:created_via]) ? attributes[:created_via] : 'reception'
   end
 
@@ -75,16 +101,15 @@ class Agenda::BookingService
     if attributes[:conversation_display_id].present?
       @appointment.conversation = account.conversations.find_by!(display_id: attributes[:conversation_display_id])
       @appointment.contact = @appointment.conversation.contact
-    elsif (contact = given_contact)
-      @appointment.contact = contact
     end
+    contact = given_contact
+    @appointment.contact = contact if contact
     raise Refused, :patient_required unless @appointment.contact
   end
 
   def given_contact
+    return contact_of(account.patients.find(attributes[:patient_id])) if attributes[:patient_id].present?
     return account.contacts.find(attributes[:contact_id]) if attributes[:contact_id].present?
-
-    contact_of(account.patients.find(attributes[:patient_id])) if attributes[:patient_id].present?
   end
 
   def contact_of(patient)
@@ -98,7 +123,7 @@ class Agenda::BookingService
   end
 
   def assign_details
-    @appointment.walk_in = ActiveModel::Type::Boolean.new.cast(attributes[:walk_in]) if attributes.key?(:walk_in)
+    @appointment.walk_in = ActiveModel::Type::Boolean.new.cast(attributes[:walk_in]) if attributes.key?(:walk_in) && !ai?
     @appointment.return_visit = ActiveModel::Type::Boolean.new.cast(attributes[:return_visit]) if attributes.key?(:return_visit)
     @appointment.notes = attributes[:notes] if attributes.key?(:notes)
   end
@@ -123,25 +148,50 @@ class Agenda::BookingService
     return unless @appointment.new_record? || @appointment.changed.intersect?(%w[scheduled_for ends_at professional_id clinic_unit_id])
 
     problem = Agenda::Availability.new(professional_unit).problem(@appointment.scheduled_for, @appointment.ends_at, except_id: @appointment.id)
-    raise Refused, problem if problem
+    return unless problem
+    raise Refused, problem unless ai?
+
+    raise Refused.new(problem, status: :conflict, details: { alternatives: ai_rules.alternatives })
   end
 
-  # The procedures sent, resolved against the unit's records; nil when the list wasn't sent.
+  # A write that skipped the professional's lock still can't overlap: the exclusion constraint
+  # (appointments_no_professional_overlap) answers it as a conflict.
+  def save_appointment!
+    @appointment.save!
+  rescue ActiveRecord::StatementInvalid => e
+    raise unless e.cause.is_a?(PG::ExclusionViolation)
+
+    raise Refused.new(:conflict, status: ai? ? :conflict : :unprocessable_entity, details: ai? ? { alternatives: [] } : {})
+  end
+
+  def unit_zone
+    Agenda::Availability.new(professional_unit).zone
+  end
+
+  # The procedures sent, resolved against the unit's records and priced; nil when the list wasn't
+  # sent. A single procedure may come flat (`clinic_procedure_id`, `clinic_insurer_id`, …).
   def procedure_items
     return @procedure_items if defined?(@procedure_items)
 
-    @procedure_items = attributes.key?(:procedures) ? Array(attributes[:procedures]).map { |item| procedure_item(item) } : nil
+    @procedure_items = given_procedures&.map { |item| procedure_item(item.to_h.with_indifferent_access) }
+  end
+
+  def given_procedures
+    return Array(attributes[:procedures]) if attributes.key?(:procedures)
+
+    [attributes.slice(*PROCEDURE_KEYS)] if attributes[:clinic_procedure_id].present?
   end
 
   def procedure_item(item)
     unit = @appointment.clinic_unit
     insurer = find_given(unit.insurers, item[:clinic_insurer_id])
+    procedure = unit.procedures.find(item[:clinic_procedure_id])
+    plan = insurer && find_given(insurer.plans, item[:clinic_insurance_plan_id])
     {
-      procedure: unit.procedures.find(item[:clinic_procedure_id]),
-      payer_kind: insurer ? 'insurance' : 'particular',
-      insurer: insurer,
-      plan: insurer && find_given(insurer.plans, item[:clinic_insurance_plan_id]),
-      payment_method: find_given(unit.private_payment_methods, item[:clinic_private_payment_method_id])
+      procedure: procedure, payer_kind: insurer ? 'insurance' : 'particular', payer: item[:payer] || attributes[:payer],
+      insurer: insurer, plan: plan,
+      payment_method: find_given(unit.private_payment_methods, item[:clinic_private_payment_method_id]),
+      price: Pricing::ResolveService.new(professional_unit: professional_unit, procedure: procedure, insurer: insurer, plan: plan).perform
     }
   end
 
@@ -161,8 +211,7 @@ class Agenda::BookingService
   end
 
   def procedure_row(item)
-    price = Pricing::ResolveService.new(professional_unit: professional_unit, procedure: item[:procedure],
-                                        insurer: item[:insurer], plan: item[:plan]).perform
+    price = item[:price]
     {
       account: account, clinic_procedure: item[:procedure], procedure_external_id: item[:procedure].id.to_s,
       procedure_name: item[:procedure].name, payer_kind: item[:payer_kind], clinic_insurer: item[:insurer],

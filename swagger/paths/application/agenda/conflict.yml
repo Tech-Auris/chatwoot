@@ -1,0 +1,15 @@
+description: >-
+  Only for the AI (the account's AI user, or `created_via: ai`). `conflict`, `blocked`, `outside_schedule`: the time
+  can't be booked, `alternatives` has up to 5 free slots of the same professional and unit (the asked day's nearest
+  first, then the next days'). `patient_already_booked`: the patient already has an open appointment that day with the
+  professional, or at that time (`appointment`; send `allow_duplicate: true` to book anyway).
+  `request_in_progress`: the same Idempotency-Key is still running; retry in a few seconds.
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        error: { type: string }
+        code: { type: string, enum: [conflict, blocked, outside_schedule, patient_already_booked, request_in_progress] }
+        alternatives: { type: array, items: { $ref: ./slot_schema.yml } }
+        appointment: { $ref: ./appointment_schema.yml }

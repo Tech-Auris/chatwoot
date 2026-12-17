@@ -26,7 +26,7 @@ RSpec.describe 'Native Agenda appointments API', type: :request do
       body = response.parsed_body['payload']
       expect(body).to include('status' => 'scheduled', 'starts_at' => '2026-12-21T09:00:00-03:00', 'ends_at' => '2026-12-21T09:30:00-03:00',
                               'conversation_id' => nil, 'created_via' => 'reception', 'mirrored' => false)
-      expect(body['contact']).to eq('id' => contact.id, 'name' => contact.name)
+      expect(body['contact']).to eq('id' => contact.id, 'name' => contact.name, 'patient_id' => nil)
     end
 
     it 'books for a conversation by its display id' do

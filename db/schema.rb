@@ -10,8 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_18_220000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_18_240001) do
   # These extensions should be enabled to support this database
+  enable_extension "btree_gist"
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
   enable_extension "pgcrypto"
@@ -479,6 +480,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_220000) do
     t.index ["conversation_id"], name: "index_appointments_on_conversation_id"
     t.index ["erp_source_id"], name: "index_appointments_on_erp_source_id"
     t.index ["professional_id", "scheduled_for"], name: "index_appointments_on_professional_id_and_scheduled_for"
+    t.exclusion_constraint "professional_id WITH =, tsrange(scheduled_for, ends_at) WITH &&", where: "(status = ANY (ARRAY[0, 1, 2])) AND (walk_in = false) AND (erp_source_id IS NULL) AND (professional_id IS NOT NULL) AND (scheduled_for IS NOT NULL) AND (ends_at IS NOT NULL)", using: :gist, name: "appointments_no_professional_overlap"
   end
 
   create_table "article_embeddings", force: :cascade do |t|

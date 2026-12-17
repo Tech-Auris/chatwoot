@@ -671,6 +671,11 @@
     - $ref: '#/components/parameters/account_id'
   get:
     $ref: ./application/agenda/slots.yml
+/api/v1/accounts/{account_id}/agenda/catalog:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+  get:
+    $ref: ./application/agenda/catalog.yml
 /api/v1/accounts/{account_id}/appointments:
   parameters:
     - $ref: '#/components/parameters/account_id'

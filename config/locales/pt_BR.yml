@@ -520,11 +520,20 @@ pt_BR:
       invalid_slots_period: "Escolha um período de até %{days} dias"
       padrao_only: "A Agenda agenda e bloqueia horários no Prontuário Auris"
       mirrored_read_only: "Este agendamento vem do sistema da clínica e aqui é somente leitura"
+      procedure_not_ai_bookable: "Este procedimento não é agendado pela IA; transfira a conversa para a equipe"
+      insurer_not_accepted: "O profissional não atende este convênio ou plano neste procedimento"
+      insurer_required: "Envie o convênio (clinic_insurer_id) quando o pagamento é pelo convênio"
+      too_soon: "Este horário já passou ou está dentro da antecedência mínima da unidade"
+      patient_already_booked: "O paciente já tem um agendamento aberto com este profissional neste dia, ou neste horário"
+      request_in_progress: "Uma requisição com esta Idempotency-Key ainda está em andamento; tente de novo em alguns segundos"
+      appointment_closed: "Este agendamento já foi encerrado (atendido, faltou ou cancelado)"
+    ai_cancel_reason: "Cancelado pelo paciente pela conversa"
   funnel:
     appointments:
       external_id_required: "Este lead tem mais de um agendamento aberto: envie o external_id do agendamento"
       invalid_source: "source_id %{source_id} não é um ERP cadastrado"
       block_required: "Envie um bloco appointment ou attendance"
+      native_agenda: "Esta conta agenda na agenda Auris: agende, remarque, confirme e cancele pela API da Agenda (/appointments); aqui envie só a etapa"
   pipelines:
     stages:
       won: Ganho

@@ -112,6 +112,8 @@ Rails.application.routes.draw do
           get 'agenda', to: 'agenda#show', defaults: { format: :json }
           # Prontuário Auris (Padrão plan): the native Agenda's free slots, appointments and blocks.
           get 'agenda/slots', to: 'agenda_slots#index', defaults: { format: :json }
+          # The registry in one answer, for the Agenda Agent's prompt.
+          get 'agenda/catalog', to: 'agenda_catalog#show', defaults: { format: :json }
           namespace :captain do
             resource :preferences, only: [:show, :update]
             resources :assistants do

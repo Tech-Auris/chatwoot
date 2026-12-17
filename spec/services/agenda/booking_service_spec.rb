@@ -125,4 +125,12 @@ RSpec.describe Agenda::BookingService do
 
     expect(appointment.reload.notes).to eq('Trazer exames')
   end
+
+  it 'answers an overlap caught only by the database as a conflict' do
+    book
+    allow_any_instance_of(Agenda::Availability).to receive(:problem).and_return(nil) # rubocop:disable RSpec/AnyInstance
+
+    expect { book(params.merge(starts_at: '2026-12-21T09:20:00-03:00')) }
+      .to raise_error(described_class::Refused) { |error| expect(error.code).to eq(:conflict) }
+  end
 end

@@ -18,6 +18,10 @@
 # the account calculates revenue); `attendance.realized_amount` is the
 # "Valor realizado" typed by the team. Without it, the realized value is the
 # sum of the procedures' prices, recalculated whenever they change.
+#
+# An account on the native Agenda ("ERP Auris") books through the Agenda API,
+# which already records the appointment and moves the funnel: a block here is
+# refused (422), so n8n never writes a second, mirrored copy.
 class Funnel::AppointmentUpsertService
   # Stage name → status the appointment takes when the lead moves there.
   STAGE_STATUSES = {
@@ -31,6 +35,8 @@ class Funnel::AppointmentUpsertService
   pattr_initialize [:conversation!, :payload!, { attendance: false, stage_name: nil }]
 
   def perform
+    raise ArgumentError, I18n.t('funnel.appointments.native_agenda') if account.erp_source&.native?
+
     appointment.assign_attributes(conversation: conversation, contact_id: conversation.contact_id)
     attendance ? apply_attendance : apply_booking
     appointment.save!
