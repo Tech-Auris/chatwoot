@@ -502,6 +502,16 @@ en:
         origin_date: 'Origin date'
         assignee: 'Assigned agent'
         conversation_id: 'Conversation number'
+  plan_upgrade:
+    errors:
+      already_padrao: "This account is already on the Prontuário Auris"
+    screens:
+      agenda_new: "Agenda › New appointment"
+      agenda_edit: "Agenda › Edit appointment"
+      agenda_block: "Agenda › Block time"
+      medical_record: "Electronic medical record"
+      proposals: "Proposals"
+      financial: "Financial"
   agenda:
     errors:
       not_configured: "This account has no ERP or calendar with an agenda configured"

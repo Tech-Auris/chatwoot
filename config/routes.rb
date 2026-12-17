@@ -420,6 +420,7 @@ Rails.application.routes.draw do
           resources :professionals, only: [:index, :show, :create, :update] do
             resources :prices, only: [:index, :create, :update], module: :professionals
           end
+          resources :plan_upgrade_events, only: [:create]
           resources :contacts, only: [:index, :show, :update, :create, :destroy] do
             collection do
               get :active

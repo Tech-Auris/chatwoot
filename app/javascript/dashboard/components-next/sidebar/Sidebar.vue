@@ -110,8 +110,8 @@ const isCampaignsSmsMenuEnabled = computed(
 const isVirtualClinicEnabled = computed(
   () => accountGetter.value(accountId.value)?.virtual_clinic_enabled === true
 );
-// Prontuário → Agenda shows while the account's ERP or calendar has an agenda
-// source and an integration.
+// Prontuário → Agenda shows for every account with the Prontuário menu (read from
+// its ERP or calendar, or else the AI's bookings).
 const isAgendaEnabled = computed(
   () => accountGetter.value(accountId.value)?.agenda_enabled === true
 );
@@ -119,6 +119,42 @@ const isAgendaEnabled = computed(
 const isClinicSettingsEnabled = computed(
   () =>
     accountGetter.value(accountId.value)?.internal_onboarding_migrated === true
+);
+// Free accounts (no Prontuário Auris, `erp_enabled` off) see its other screens
+// with a padlock; on the Padrão plan they show once each screen is ready.
+const isErpEnabled = computed(
+  () => accountGetter.value(accountId.value)?.erp_enabled === true
+);
+const lockedManagementItems = computed(() =>
+  isErpEnabled.value
+    ? []
+    : [
+        [
+          'Management Medical Record',
+          t('SIDEBAR.MANAGEMENT_MEDICAL_RECORD'),
+          'i-lucide-file-heart',
+          'management_medical_record',
+        ],
+        [
+          'Management Proposals',
+          t('SIDEBAR.MANAGEMENT_PROPOSALS'),
+          'i-lucide-file-text',
+          'management_proposals',
+        ],
+        [
+          'Management Financial',
+          t('SIDEBAR.MANAGEMENT_FINANCIAL'),
+          'i-lucide-wallet',
+          'management_financial',
+        ],
+      ].map(([name, label, icon, route]) => ({
+        name,
+        label,
+        icon,
+        locked: true,
+        to: accountScopedRoute(route),
+        activeOn: [route],
+      }))
 );
 const isSettingsMacrosMenuEnabled = computed(
   () =>
@@ -667,6 +703,7 @@ const menuItems = computed(() => {
               },
             ]
           : []),
+        ...lockedManagementItems.value,
       ],
     },
     ...(isFunnelEnabled.value

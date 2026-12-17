@@ -3,14 +3,35 @@ import { frontendURL } from 'dashboard/helper/URLHelper';
 import AgendaIndex from './agenda/Index.vue';
 import PatientsIndex from './patients/Index.vue';
 import PatientShow from './patients/Show.vue';
+import LockedFeaturePreview from 'dashboard/components-next/prontuario/LockedFeaturePreview.vue';
 
 const patientMeta = {
   permissions: ['administrator', 'manager', 'agent'],
   featureAccess: 'module.patients',
 };
 
-// The Prontuário menu. Pacientes is open to every account; the Agenda opens for any
-// account whose ERP or calendar has an agenda source (`agenda_enabled`), even without the ERP itself.
+// The screens of the Prontuário Auris (Padrão plan) that a Free account sees as a
+// sample with the upgrade invite. On the Padrão plan they are not ready yet, so home.
+const lockedRoute = (path, name, screen) => ({
+  path: frontendURL(`accounts/:accountId/management/${path}`),
+  name,
+  component: LockedFeaturePreview,
+  props: { screen },
+  meta: { permissions: ['administrator', 'manager', 'agent'] },
+  beforeEnter: (to, from, next) => {
+    const accountId = Number(to.params.accountId);
+    const account = store.getters['accounts/getAccount'](accountId);
+    if (account?.erp_enabled === true) {
+      next({ name: 'home', params: { accountId } });
+      return;
+    }
+    next();
+  },
+});
+
+// The Prontuário menu. Pacientes is open to every account; the Agenda opens for every
+// account with the menu (`agenda_enabled`): read from its ERP or calendar, or else
+// the appointments the AI booked.
 export default {
   routes: [
     {
@@ -49,5 +70,12 @@ export default {
         next();
       },
     },
+    lockedRoute(
+      'medical-record',
+      'management_medical_record',
+      'medical_record'
+    ),
+    lockedRoute('proposals', 'management_proposals', 'proposals'),
+    lockedRoute('financial', 'management_financial', 'financial'),
   ],
 };
