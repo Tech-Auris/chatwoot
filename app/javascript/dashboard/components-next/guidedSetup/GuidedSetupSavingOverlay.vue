@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useMapGetter } from 'dashboard/composables/store';
 
 // The blocking save screen ("Organizando a sua clínica"), over the whole app on the brand's dark
 // glow stage. Shown by useBlockingSave only when the save takes longer than OVERLAY_DELAY_MS.
@@ -10,6 +11,7 @@ const props = defineProps({
 });
 
 const { t } = useI18n();
+const globalConfig = useMapGetter('globalConfig/get');
 
 const phrase = computed(
   () => `${props.progress?.phrase || t('GUIDED_SETUP.SAVING_OVERLAY.DEFAULT')}…`
@@ -35,7 +37,7 @@ const percent = computed(() =>
       class="absolute -z-10 -right-1/4 -top-1/3 -bottom-1/3 w-3/5 opacity-70 blur-3xl bg-glow-stage"
     />
     <div class="w-full max-w-md">
-      <img src="/brand-assets/logo_dark.svg" alt="" class="w-auto h-10 mb-8" />
+      <img :src="globalConfig.logoDark" alt="" class="w-auto h-10 mb-8" />
       <p class="font-mono uppercase text-2xs tracking-widest opacity-70">
         {{ t('GUIDED_SETUP.SAVING_OVERLAY.EYEBROW') }}
       </p>

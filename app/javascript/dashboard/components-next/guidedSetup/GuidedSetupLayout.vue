@@ -1,6 +1,7 @@
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useMapGetter } from 'dashboard/composables/store';
 import { LocalStorage } from 'shared/helpers/localStorage';
 import { LOCAL_STORAGE_KEYS } from 'dashboard/constants/localStorage';
 import { setColorTheme } from 'dashboard/helper/themeHelper';
@@ -25,6 +26,7 @@ const props = defineProps({
 
 const emit = defineEmits(['select', 'exit']);
 const { t } = useI18n();
+const globalConfig = useMapGetter('globalConfig/get');
 
 const body = ref(null);
 const hasMore = ref(false);
@@ -80,7 +82,7 @@ const toggleTheme = () => {
           aria-hidden="true"
           class="absolute -z-10 -right-1/4 -top-1/3 -bottom-1/3 w-3/5 opacity-70 blur-2xl bg-glow-stage"
         />
-        <img src="/brand-assets/logo_dark.svg" alt="" class="w-auto h-8" />
+        <img :src="globalConfig.logoDark" alt="" class="w-auto h-8" />
         <p
           class="mt-5 font-mono uppercase text-2xs tracking-widest opacity-70 compacta:mt-3"
         >
