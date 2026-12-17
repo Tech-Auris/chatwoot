@@ -6,10 +6,13 @@ import { useAccount } from 'dashboard/composables/useAccount';
 import { formatCpf, describeBirthDate } from 'shared/helpers/patientHelper';
 import ProfessionalPortalAPI from 'dashboard/api/professionalPortal';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import ClinicalRecordsPanel from 'dashboard/components-next/prontuario/ClinicalRecordsPanel.vue';
 import { zonedParts } from '../agenda/agendaTime';
 
-// One patient of the professional login, read only: the registration data and
-// the appointments with this professional.
+// One patient of the professional login: the registration data and alerts
+// (read only), the appointments with this professional and the electronic
+// medical record. Opened from Minha agenda, `?appointment_id=` ties the new
+// entries to that appointment.
 const { t } = useI18n();
 const route = useRoute();
 const { accountScopedRoute } = useAccount();
@@ -66,6 +69,13 @@ const whenOf = iso => {
       <h1 class="m-0 text-2xl font-semibold text-n-slate-12">
         {{ patient?.full_name }}
       </h1>
+      <p
+        v-if="patient?.alerts"
+        class="flex items-center gap-2 px-3 py-2 mt-2 mb-0 text-sm rounded-lg bg-n-ruby-3 text-n-ruby-11"
+      >
+        <span class="i-lucide-triangle-alert size-4 shrink-0" />
+        {{ patient.alerts }}
+      </p>
     </div>
     <p v-if="error" class="px-6 py-4 text-sm text-n-ruby-11">
       {{ t('PROFESSIONAL_PORTAL.PATIENTS.ERROR') }}
@@ -117,6 +127,11 @@ const whenOf = iso => {
           </span>
         </div>
       </section>
+      <ClinicalRecordsPanel
+        class="md:col-span-2"
+        :patient-id="patient.id"
+        :appointment-id="route.query.appointment_id"
+      />
     </div>
   </div>
 </template>

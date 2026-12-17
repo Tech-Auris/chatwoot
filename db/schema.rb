@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_17_140000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_17_160000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1211,6 +1211,51 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_17_140000) do
     t.string "insurance_acceptance", default: "unset", null: false
     t.index ["account_id", "legacy_id"], name: "index_clinic_units_on_account_id_and_legacy_id", unique: true, where: "(legacy_id IS NOT NULL)"
     t.index ["account_id"], name: "index_clinic_units_on_account_id"
+  end
+
+  create_table "clinical_form_templates", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.string "kind", null: false
+    t.jsonb "fields", default: [], null: false
+    t.text "body"
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_clinical_form_templates_on_account_id"
+  end
+
+  create_table "clinical_record_addenda", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "clinical_record_id", null: false
+    t.bigint "professional_id", null: false
+    t.text "content", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_clinical_record_addenda_on_account_id"
+    t.index ["clinical_record_id"], name: "index_clinical_record_addenda_on_clinical_record_id"
+    t.index ["professional_id"], name: "index_clinical_record_addenda_on_professional_id"
+  end
+
+  create_table "clinical_records", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "patient_id", null: false
+    t.bigint "professional_id", null: false
+    t.bigint "appointment_id"
+    t.bigint "clinical_form_template_id"
+    t.string "kind", null: false
+    t.string "title", null: false
+    t.jsonb "fields", default: [], null: false
+    t.text "content"
+    t.integer "status", default: 0, null: false
+    t.datetime "finalized_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_clinical_records_on_account_id"
+    t.index ["appointment_id"], name: "index_clinical_records_on_appointment_id"
+    t.index ["clinical_form_template_id"], name: "index_clinical_records_on_clinical_form_template_id"
+    t.index ["patient_id"], name: "index_clinical_records_on_patient_id"
+    t.index ["professional_id"], name: "index_clinical_records_on_professional_id"
   end
 
   create_table "companies", force: :cascade do |t|
@@ -2654,6 +2699,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_17_140000) do
     t.string "legacy_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "sees_all_medical_records", default: false, null: false
     t.index ["account_id", "user_id"], name: "index_professionals_on_account_id_and_user_id", unique: true, where: "(user_id IS NOT NULL)"
     t.index ["account_id"], name: "index_professionals_on_account_id"
   end

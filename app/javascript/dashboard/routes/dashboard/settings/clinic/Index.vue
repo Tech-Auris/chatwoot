@@ -18,6 +18,7 @@ import AssistantTab from './components/AssistantTab.vue';
 import InsuranceTab from './components/InsuranceTab.vue';
 import ProceduresTab from './components/ProceduresTab.vue';
 import ProfessionalsTab from './components/ProfessionalsTab.vue';
+import ClinicalTemplatesTab from './components/ClinicalTemplatesTab.vue';
 import { toForm, toPayload } from './helpers';
 
 const { t } = useI18n();
@@ -32,8 +33,13 @@ const TABS = [
   { key: 'INSURANCE', component: InsuranceTab, standalone: true },
   { key: 'PROCEDURES', component: ProceduresTab, standalone: true },
   { key: 'PROFESSIONALS', component: ProfessionalsTab, standalone: true },
-  // Account-wide and read-only: it doesn't edit the unit form.
+  // Account-wide: they don't edit the unit form.
   { key: 'ASSISTANT', component: AssistantTab, standalone: true },
+  {
+    key: 'RECORD_TEMPLATES',
+    component: ClinicalTemplatesTab,
+    standalone: true,
+  },
 ];
 
 const units = ref([]);
@@ -163,6 +169,10 @@ onMounted(async () => {
           @tab-changed="tab => (activeTab = tabs.indexOf(tab))"
         />
         <AssistantTab v-if="TABS[activeTab].key === 'ASSISTANT'" />
+        <ClinicalTemplatesTab
+          v-else-if="TABS[activeTab].key === 'RECORD_TEMPLATES'"
+          :disabled="!canEdit"
+        />
         <template v-else-if="TABS[activeTab].standalone">
           <component
             :is="TABS[activeTab].component"

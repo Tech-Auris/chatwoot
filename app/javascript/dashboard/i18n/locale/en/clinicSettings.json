@@ -22,7 +22,8 @@
       "ASSISTANT": "AI assistant",
       "INSURANCE": "Insurance and payment",
       "PROCEDURES": "Procedures",
-      "PROFESSIONALS": "Professionals"
+      "PROFESSIONALS": "Professionals",
+      "RECORD_TEMPLATES": "Medical record templates"
     },
     "LIST": {
       "COUNT": "{n}/{max}",

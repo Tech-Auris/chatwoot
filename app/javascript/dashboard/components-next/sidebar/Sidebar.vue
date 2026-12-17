@@ -132,16 +132,18 @@ const isClinicSettingsEnabled = computed(
 const isErpEnabled = computed(
   () => accountGetter.value(accountId.value)?.erp_enabled === true
 );
+const medicalRecordItem = computed(() => ({
+  name: 'Management Medical Record',
+  label: t('SIDEBAR.MANAGEMENT_MEDICAL_RECORD'),
+  icon: 'i-lucide-file-heart',
+  locked: !isErpEnabled.value,
+  to: accountScopedRoute('management_medical_record'),
+  activeOn: ['management_medical_record'],
+}));
 const lockedManagementItems = computed(() =>
   isErpEnabled.value
     ? []
     : [
-        [
-          'Management Medical Record',
-          t('SIDEBAR.MANAGEMENT_MEDICAL_RECORD'),
-          'i-lucide-file-heart',
-          'management_medical_record',
-        ],
         [
           'Management Proposals',
           t('SIDEBAR.MANAGEMENT_PROPOSALS'),
@@ -735,6 +737,7 @@ const menuItems = computed(() => {
               },
             ]
           : []),
+        medicalRecordItem.value,
         ...lockedManagementItems.value,
       ],
     },

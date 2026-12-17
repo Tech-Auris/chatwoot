@@ -1,6 +1,7 @@
-# Meus pacientes of the professional login: the patients with at least one appointment with them,
-# read only. `show` brings the registration data and the history of appointments with this
-# professional only. The patient data go unmasked: they are the professional's own patients.
+# Meus pacientes of the professional login: the patients whose medical record they read
+# (Professional#medical_record_patients: the ones with an appointment with them by default), read
+# only. `show` brings the registration data and the history of appointments with this professional
+# only. The patient data go unmasked: they are the professional's own patients.
 class Api::V1::Accounts::MyPatientsController < Api::V1::Accounts::BaseController
   include ProfessionalOnly
 
@@ -39,12 +40,13 @@ class Api::V1::Accounts::MyPatientsController < Api::V1::Accounts::BaseControlle
     Current.account.appointments.where(professional_id: current_professional.id)
   end
 
+  # The ones they saw, or every patient when the clinic lets them read every medical record.
   def own_patients
-    Current.account.patients.where(contact_id: own_appointments.select(:contact_id))
+    current_professional.medical_record_patients
   end
 
   def patient_json(patient)
-    patient.slice(:id, :full_name, :social_name, :cpf, :phone_number, :email, :health_insurance, :sex)
+    patient.slice(:id, :full_name, :social_name, :cpf, :phone_number, :email, :health_insurance, :sex, :alerts)
            .merge(birth_date: patient.birth_date&.iso8601)
   end
 

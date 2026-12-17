@@ -8,11 +8,12 @@ import ProfessionalsAPI from 'dashboard/api/professionals';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
+import Switch from 'dashboard/components-next/switch/Switch.vue';
 import UpgradeInviteDialog from 'dashboard/components-next/prontuario/UpgradeInviteDialog.vue';
 
 // The professional's Acesso tab: an administrator gives the professional a login
 // to their own agenda and patients (an invite by e-mail) or removes it, keeping
-// the record. On the Free plan it carries a padlock and opens the upgrade invite.
+// the record, and sets whether they read every patient's medical record. On the Free plan it carries a padlock and opens the upgrade invite.
 const props = defineProps({
   professional: { type: Object, required: true },
 });
@@ -60,6 +61,16 @@ const grant = async () => {
   );
   if (done) email.value = '';
 };
+
+const seesAll = computed({
+  get: () => props.professional.access?.sees_all_medical_records === true,
+  set: value =>
+    run(
+      () =>
+        ProfessionalsAPI.setMedicalRecordScope(props.professional.id, value),
+      t('CLINICAL_RECORD.ACCESS.SAVED')
+    ),
+});
 
 const revoke = async () => {
   await run(
@@ -120,15 +131,27 @@ const revoke = async () => {
           @click="grant"
         />
       </div>
-      <Button
-        v-else
-        class="self-start"
-        :label="t('PROFESSIONAL_PORTAL.ACCESS.REVOKE')"
-        variant="outline"
-        color="ruby"
-        size="sm"
-        @click="revokeDialog.open()"
-      />
+      <template v-else>
+        <div class="flex items-start gap-3">
+          <Switch v-model="seesAll" :disabled="saving" />
+          <span class="flex flex-col">
+            <span class="text-sm text-n-slate-12">
+              {{ t('CLINICAL_RECORD.ACCESS.SEES_ALL') }}
+            </span>
+            <span class="text-xs text-n-slate-11">
+              {{ t('CLINICAL_RECORD.ACCESS.SEES_ALL_HINT') }}
+            </span>
+          </span>
+        </div>
+        <Button
+          class="self-start"
+          :label="t('PROFESSIONAL_PORTAL.ACCESS.REVOKE')"
+          variant="outline"
+          color="ruby"
+          size="sm"
+          @click="revokeDialog.open()"
+        />
+      </template>
     </template>
 
     <Dialog

@@ -193,9 +193,11 @@ const CONTROL_CLASS =
             <router-link
               v-if="appointment.patient_id"
               :to="
-                accountScopedRoute('professional_my_patient_show', {
-                  patientId: appointment.patient_id,
-                })
+                accountScopedRoute(
+                  'professional_my_patient_show',
+                  { patientId: appointment.patient_id },
+                  { appointment_id: appointment.id }
+                )
               "
               class="text-sm text-n-slate-12 hover:underline"
             >

@@ -26,6 +26,7 @@
       "update": "Alterou",
       "destroy": "Excluiu",
       "merge": "Mesclou",
+      "view": "Abriu o prontuário",
       "sign_in": "Entrou",
       "sign_out": "Saiu"
     },
@@ -63,6 +64,9 @@
       "CannedResponse": "Resposta pronta",
       "Contact": "Contato",
       "Patient": "Paciente",
+      "ClinicalRecord": "Registro do prontuário",
+      "ClinicalRecordAddendum": "Adendo do prontuário",
+      "ClinicalFormTemplate": "Modelo do prontuário",
       "Conversation": "Conversa",
       "CustomAttributeDefinition": "Atributo personalizado",
       "Inbox": "Caixa de entrada",

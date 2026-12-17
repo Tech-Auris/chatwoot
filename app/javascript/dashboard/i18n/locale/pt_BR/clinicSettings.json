@@ -22,7 +22,8 @@
       "ASSISTANT": "Assistente IA",
       "INSURANCE": "Convênios e pagamento",
       "PROCEDURES": "Procedimentos",
-      "PROFESSIONALS": "Profissionais"
+      "PROFESSIONALS": "Profissionais",
+      "RECORD_TEMPLATES": "Modelos do prontuário"
     },
     "LIST": {
       "COUNT": "{n}/{max}",

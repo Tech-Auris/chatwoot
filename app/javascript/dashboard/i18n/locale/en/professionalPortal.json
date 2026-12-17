@@ -24,7 +24,7 @@
     },
     "PATIENTS": {
       "TITLE": "My patients",
-      "SUBTITLE": "Patients with at least one appointment with you.",
+      "SUBTITLE": "Patients with at least one appointment with you, or every patient when the clinic lets you read every medical record.",
       "SEARCH": "Search by name",
       "EMPTY": "No patients yet.",
       "ERROR": "Could not load your patients. Try again in a few minutes.",
