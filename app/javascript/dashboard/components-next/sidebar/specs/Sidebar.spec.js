@@ -66,6 +66,10 @@ const mountSidebar = () =>
     },
   });
 
+const managementItems = wrapper =>
+  wrapper.vm.$.setupState.menuItems.find(item => item.name === 'Management')
+    .children;
+
 const settingsItemNames = wrapper =>
   wrapper.vm.$.setupState.menuItems
     .find(item => item.name === 'Settings')
@@ -86,5 +90,24 @@ describe('Sidebar', () => {
 
     expect(settingsItemNames(wrapper)).not.toContain('Settings Automation');
     expect(settingsItemNames(wrapper)).toContain('Settings Flows');
+  });
+
+  it('shows the Prontuário Auris screens with a padlock on the Free plan', () => {
+    account.erp_enabled = false;
+    const locked = managementItems(mountSidebar()).filter(item => item.locked);
+
+    expect(locked.map(item => item.name)).toEqual([
+      'Management Medical Record',
+      'Management Proposals',
+      'Management Financial',
+    ]);
+  });
+
+  it('hides them on the Padrão plan until each screen is ready', () => {
+    account.erp_enabled = true;
+    const names = managementItems(mountSidebar()).map(item => item.name);
+
+    expect(names).not.toContain('Management Medical Record');
+    expect(names).toContain('Management Patients');
   });
 });

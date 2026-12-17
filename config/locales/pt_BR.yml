@@ -477,6 +477,16 @@ pt_BR:
         origin_date: 'Data de origem'
         assignee: 'Agente atribuído'
         conversation_id: 'Número da conversa'
+  plan_upgrade:
+    errors:
+      already_padrao: "Esta conta já tem o Prontuário Auris"
+    screens:
+      agenda_new: "Agenda › Novo agendamento"
+      agenda_edit: "Agenda › Editar agendamento"
+      agenda_block: "Agenda › Bloquear horário"
+      medical_record: "Prontuário eletrônico"
+      proposals: "Propostas"
+      financial: "Financeiro"
   agenda:
     errors:
       not_configured: "Esta conta não tem um ERP ou agenda configurado"

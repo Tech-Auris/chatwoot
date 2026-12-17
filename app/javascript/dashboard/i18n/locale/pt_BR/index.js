@@ -39,6 +39,7 @@ import pipelines from './pipelines.json';
 import home from './home.json';
 import internalChat from './internalChat.json';
 import agenda from './agenda.json';
+import prontuarioUpgrade from './prontuarioUpgrade.json';
 import patients from './patients.json';
 import virtualClinic from './virtualClinic.json';
 import kanban from './kanban.json';
@@ -110,6 +111,7 @@ export default {
   ...home,
   ...internalChat,
   ...agenda,
+  ...prontuarioUpgrade,
   ...patients,
   ...virtualClinic,
   ...kanban,

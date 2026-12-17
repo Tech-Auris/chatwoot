@@ -797,6 +797,11 @@
   description: 'Lista do Comercial onde cada adicional contratado em Configurações → Minha assinatura abre uma tarefa, com cliente, itens, valor e forma de pagamento. Em branco, nenhuma tarefa é criada.'
   value: ''
   locked: false
+- name: COMMERCIAL_UPGRADE_NOTIFY_PHONE
+  display_title: 'Telefone que recebe o interesse no Prontuário Auris'
+  description: 'Cada clique em "Contratar o Prontuário Auris" manda uma mensagem para este WhatsApp, pela caixa do comercial acima, com a clínica, quem clicou, a tela e a hora. Em branco, nada é enviado.'
+  value: ''
+  locked: false
 - name: COMMERCIAL_RESERVATION_REMINDER_TIME
   display_title: 'Horário do lembrete de último dia'
   description: 'Horário de Brasília. No último dia da reserva, quem ainda não contratou recebe o lembrete a partir desse horário.'

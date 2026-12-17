@@ -399,6 +399,34 @@ RSpec.describe 'Super Admin accounts API', type: :request do
     end
   end
 
+  describe 'Prontuário Auris (Padrão plan) in Super Admin' do
+    before { sign_in(super_admin, scope: :super_admin) }
+
+    it 'warns about duplicate CPFs next to the toggle, without blocking it' do
+      create_list(:patient, 2, account: account, cpf: '529.982.247-25')
+      create(:patient, account: account, cpf: '111.444.777-35')
+      create(:patient, account: account, cpf: '')
+      create(:patient, account: account, cpf: '')
+
+      get "/super_admin/accounts/#{account.id}/edit"
+
+      expect(response.body).to include('1 CPFs duplicados', '52998224725 · 2 pacientes')
+      expect(response.body).not_to include('11144477735')
+
+      put "/super_admin/accounts/#{account.id}", params: { account: { name: account.name }, auris_settings: { erp_enabled: '1' } }
+      expect(account.reload.erp_enabled).to be(true)
+    end
+
+    it 'lists the latest interest clicks of the account' do
+      user = create(:user, account: account, name: 'Ana Recepção')
+      PlanUpgradeEvent.create!(account: account, user: user, kind: :contract_click, screen: 'financial')
+
+      get "/super_admin/accounts/#{account.id}"
+
+      expect(response.body).to include('Interesse no Prontuário Auris', 'Ana Recepção', 'Contratar', 'Financeiro')
+    end
+  end
+
   describe 'PUT /super_admin/accounts/{account_id} (reporting_timezone)' do
     before { sign_in(super_admin, scope: :super_admin) }
 

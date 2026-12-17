@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_16_120100) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_16_200000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -2275,6 +2275,16 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_120100) do
     t.index ["account_id"], name: "index_pipelines_on_account_id"
   end
 
+  create_table "plan_upgrade_events", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id", null: false
+    t.integer "kind", null: false
+    t.string "screen", null: false
+    t.datetime "created_at", null: false
+    t.index ["account_id", "created_at"], name: "index_plan_upgrade_events_on_account_id_and_created_at"
+    t.index ["user_id"], name: "index_plan_upgrade_events_on_user_id"
+  end
+
   create_table "platform_app_permissibles", force: :cascade do |t|
     t.bigint "platform_app_id", null: false
     t.string "permissible_type", null: false
@@ -3232,6 +3242,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_120100) do
   add_foreign_key "pipeline_entry_events", "users", on_delete: :nullify
   add_foreign_key "pipeline_stages", "pipelines", on_delete: :cascade
   add_foreign_key "pipelines", "accounts", on_delete: :cascade
+  add_foreign_key "plan_upgrade_events", "accounts", on_delete: :cascade
+  add_foreign_key "plan_upgrade_events", "users", on_delete: :cascade
   add_foreign_key "price_adjustment_items", "accounts", on_delete: :cascade
   add_foreign_key "price_adjustment_items", "price_adjustments", on_delete: :cascade
   add_foreign_key "price_adjustments", "users", column: "created_by_id", on_delete: :nullify

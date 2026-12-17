@@ -6,10 +6,13 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 
 // The basic data of one appointment, the same for every ERP (the shape of
-// Agenda::Source). Read only.
+// Agenda::Source). Read only. On the Free plan (`locked`) an "Editar" with a padlock
+// asks the parent for the upgrade invite.
 const props = defineProps({
   locale: { type: String, default: 'en' },
+  locked: { type: Boolean, default: false },
 });
+const emit = defineEmits(['locked']);
 
 const { t } = useI18n();
 const route = useRoute();
@@ -56,6 +59,11 @@ const conversationRoute = computed(() => ({
     conversation_id: appointment.value?.auris_conversation_id,
   },
 }));
+
+const editLocked = () => {
+  dialogRef.value.close();
+  emit('locked');
+};
 
 const open = item => {
   appointment.value = item;
@@ -104,6 +112,16 @@ defineExpose({ open });
           size="sm"
         />
       </router-link>
+    </div>
+    <div v-if="locked" class="flex justify-end mt-4">
+      <Button
+        :label="t('AGENDA.APPOINTMENT.EDIT')"
+        icon="i-lucide-lock"
+        variant="outline"
+        color="slate"
+        size="sm"
+        @click="editLocked"
+      />
     </div>
   </Dialog>
 </template>

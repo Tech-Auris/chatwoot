@@ -1,7 +1,10 @@
 {
   "AGENDA": {
     "TITLE": "Agenda",
-    "SUBTITLE": "A agenda da clínica, lida na hora do ERP ou do calendário.",
+    "SUBTITLE": "A agenda da clínica, lida na hora do sistema ou do calendário da clínica, ou os agendamentos que a Auris marcou.",
+    "READ_ONLY": "Somente leitura · disponível no Prontuário Auris",
+    "NEW_APPOINTMENT": "Novo agendamento",
+    "BLOCK_TIME": "Bloquear horário",
     "VIEW": {
       "DAY": "Dia",
       "WEEK": "Semana"
@@ -35,7 +38,8 @@
       "STARTS_AT": "Início",
       "ENDS_AT": "Fim",
       "PROCEDURE": "Procedimento",
-      "STATUS": "Status"
+      "STATUS": "Status",
+      "EDIT": "Editar"
     },
     "AURIS": {
       "BADGE": "Auris",
