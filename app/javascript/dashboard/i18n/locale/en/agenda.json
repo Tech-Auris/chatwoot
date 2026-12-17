@@ -27,7 +27,8 @@
       "IN_PROGRESS": "In progress",
       "ATTENDED": "Attended",
       "NO_SHOW": "No-show",
-      "CANCELED": "Canceled"
+      "CANCELED": "Canceled",
+      "ARRIVED": "Arrived"
     },
     "APPOINTMENT": {
       "TITLE": "Appointment",
@@ -39,13 +40,75 @@
       "ENDS_AT": "Ends at",
       "PROCEDURE": "Procedure",
       "STATUS": "Status",
-      "EDIT": "Edit"
+      "EDIT": "Edit",
+      "UNIT": "Unit",
+      "NOTES": "Notes",
+      "CANCEL_REASON": "Cancellation reason",
+      "MIRRORED": "Comes from the clinic's system: read only here."
     },
     "AURIS": {
       "BADGE": "Auris",
       "BOOKED": "Booked by Auris",
       "OPEN_CONVERSATION": "Open conversation",
       "COUNT": "{count} of {total} appointments booked by Auris"
+    },
+    "UNIT": "Unit",
+    "ALL_UNITS": "All units",
+    "BLOCKED": "Blocked",
+    "AI_BOOKED": "Booked by the AI",
+    "ACTIONS": {
+      "CONFIRM": "Confirm",
+      "ARRIVE": "Arrived",
+      "ATTEND": "Attended",
+      "NO_SHOW": "No-show",
+      "RESCHEDULE": "Reschedule",
+      "CANCEL": "Cancel",
+      "CANCEL_REASON": "Cancellation reason",
+      "CONFIRM_CANCEL": "Cancel appointment"
+    },
+    "FORM": {
+      "TITLE": {
+        "NEW": "New appointment",
+        "EDIT": "Edit appointment",
+        "RESCHEDULE": "Reschedule appointment"
+      },
+      "SAVE": "Save",
+      "PATIENT": "Patient",
+      "PATIENT_SEARCH": "Search by name, phone or CPF",
+      "CHANGE": "Change",
+      "UNIT": "Unit",
+      "PROFESSIONAL": "Professional",
+      "PROCEDURE": "Procedure",
+      "NO_PROCEDURE": "No procedure",
+      "KEEP_PROCEDURE": "Keep the procedure",
+      "PAYER": "Payment",
+      "PARTICULAR": "Private",
+      "INSURANCE": "Health insurance",
+      "INSURER": "Insurer",
+      "PLAN": "Plan",
+      "ANY_PLAN": "Any plan",
+      "DATE": "Date",
+      "TIME": "Time",
+      "FREE_SLOTS": "Free times",
+      "NO_FREE_SLOTS": "No free time on this day for this professional.",
+      "NOTES": "Notes",
+      "RETURN_VISIT": "Return visit",
+      "WALK_IN": "Book as a walk-in anyway",
+      "CHOOSE": "Choose",
+      "ERROR": "Could not save. Try again."
+    },
+    "BLOCK": {
+      "TITLE": "Block time",
+      "SAVE": "Block",
+      "WHOLE_UNIT": "Whole unit (holiday)",
+      "FROM": "From",
+      "TO": "To",
+      "REASON": "Reason",
+      "REASON_PLACEHOLDER": "Vacation, meeting, holiday…"
+    },
+    "UNBLOCK": {
+      "TITLE": "Unblock this time?",
+      "CONFIRM": "Unblock"
     }
   }
 }

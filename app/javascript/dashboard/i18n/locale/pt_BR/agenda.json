@@ -27,7 +27,8 @@
       "IN_PROGRESS": "Em atendimento",
       "ATTENDED": "Atendido",
       "NO_SHOW": "Faltou",
-      "CANCELED": "Cancelado"
+      "CANCELED": "Cancelado",
+      "ARRIVED": "Chegou"
     },
     "APPOINTMENT": {
       "TITLE": "Agendamento",
@@ -39,13 +40,75 @@
       "ENDS_AT": "Fim",
       "PROCEDURE": "Procedimento",
       "STATUS": "Status",
-      "EDIT": "Editar"
+      "EDIT": "Editar",
+      "UNIT": "Unidade",
+      "NOTES": "Observações",
+      "CANCEL_REASON": "Motivo do cancelamento",
+      "MIRRORED": "Vem do sistema da clínica: aqui é somente leitura."
     },
     "AURIS": {
       "BADGE": "Auris",
       "BOOKED": "Marcado pela Auris",
       "OPEN_CONVERSATION": "Abrir conversa",
       "COUNT": "{count} de {total} agendamentos marcados pela Auris"
+    },
+    "UNIT": "Unidade",
+    "ALL_UNITS": "Todas as unidades",
+    "BLOCKED": "Bloqueado",
+    "AI_BOOKED": "Agendado pela IA",
+    "ACTIONS": {
+      "CONFIRM": "Confirmar",
+      "ARRIVE": "Chegou",
+      "ATTEND": "Atendido",
+      "NO_SHOW": "Faltou",
+      "RESCHEDULE": "Remarcar",
+      "CANCEL": "Cancelar",
+      "CANCEL_REASON": "Motivo do cancelamento",
+      "CONFIRM_CANCEL": "Cancelar agendamento"
+    },
+    "FORM": {
+      "TITLE": {
+        "NEW": "Novo agendamento",
+        "EDIT": "Editar agendamento",
+        "RESCHEDULE": "Remarcar agendamento"
+      },
+      "SAVE": "Salvar",
+      "PATIENT": "Paciente",
+      "PATIENT_SEARCH": "Buscar por nome, telefone ou CPF",
+      "CHANGE": "Trocar",
+      "UNIT": "Unidade",
+      "PROFESSIONAL": "Profissional",
+      "PROCEDURE": "Procedimento",
+      "NO_PROCEDURE": "Sem procedimento",
+      "KEEP_PROCEDURE": "Manter o procedimento",
+      "PAYER": "Pagamento",
+      "PARTICULAR": "Particular",
+      "INSURANCE": "Convênio",
+      "INSURER": "Convênio",
+      "PLAN": "Plano",
+      "ANY_PLAN": "Qualquer plano",
+      "DATE": "Data",
+      "TIME": "Horário",
+      "FREE_SLOTS": "Horários livres",
+      "NO_FREE_SLOTS": "Nenhum horário livre neste dia para este profissional.",
+      "NOTES": "Observações",
+      "RETURN_VISIT": "Retorno",
+      "WALK_IN": "Marcar como encaixe mesmo assim",
+      "CHOOSE": "Escolha",
+      "ERROR": "Não foi possível salvar. Tente de novo."
+    },
+    "BLOCK": {
+      "TITLE": "Bloquear horário",
+      "SAVE": "Bloquear",
+      "WHOLE_UNIT": "Unidade inteira (feriado)",
+      "FROM": "De",
+      "TO": "Até",
+      "REASON": "Motivo",
+      "REASON_PLACEHOLDER": "Férias, reunião, feriado…"
+    },
+    "UNBLOCK": {
+      "TITLE": "Desbloquear este horário?",
+      "CONFIRM": "Desbloquear"
     }
   }
 }

@@ -14,19 +14,27 @@ import {
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useErpPlan } from 'dashboard/composables/useErpPlan';
 import AgendaAPI from 'dashboard/api/agenda';
+import NativeAgendaAPI from 'dashboard/api/nativeAgenda';
 import Button from 'dashboard/components-next/button/Button.vue';
+import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import AgendaGrid from './components/AgendaGrid.vue';
 import AppointmentDialog from './components/AppointmentDialog.vue';
+import AppointmentFormDialog from './components/AppointmentFormDialog.vue';
+import ScheduleBlockDialog from './components/ScheduleBlockDialog.vue';
 import UpgradeInviteDialog from 'dashboard/components-next/prontuario/UpgradeInviteDialog.vue';
+import { blockSpan } from './agendaLayout';
+import { timeOfMinutes } from './agendaTime';
 
 // Prontuário → Agenda: the clinic's agenda read live from its ERP or calendar (or,
 // without one, the appointments the AI booked), by day (a column per professional)
-// or by week (a column per day). Read only; on the Free plan the buttons to change
-// it carry a padlock and open the invite to the Prontuário Auris.
+// or by week (a column per day). On the Free plan it is read only: the buttons to
+// change it carry a padlock and open the invite to the Prontuário Auris. On the
+// Padrão plan the Agenda books (button or click on a free spot), blocks times,
+// filters by unit and runs the actions of its own appointments.
 const { t } = useI18n();
 const { currentAccount } = useAccount();
-const { isFree } = useErpPlan();
+const { isFree, isPadrao } = useErpPlan();
 const upgradeInvite = ref(null);
 const openInvite = screen => upgradeInvite.value.open(screen);
 
@@ -35,9 +43,12 @@ const toInputDate = date => format(date, 'yyyy-MM-dd');
 const view = ref('day');
 const date = ref(toInputDate(new Date()));
 const professionalId = ref('');
+const unitId = ref('');
 
 const professionals = ref([]);
 const appointments = ref([]);
+const units = ref([]);
+const blocks = ref([]);
 const loading = ref(false);
 const error = ref(null);
 
@@ -76,6 +87,8 @@ const fetchAgenda = async () => {
       if (current !== requestId) return;
       professionals.value = data.professionals;
       appointments.value = data.appointments;
+      units.value = data.units || [];
+      blocks.value = data.blocks || [];
       if (data.complete !== false) break;
     }
   } catch (e) {
@@ -116,11 +129,42 @@ const professionalOptions = computed(() => {
     .sort((a, b) => a.name.localeCompare(b.name, locale.value));
 });
 
+const inUnit = (unitIds = []) =>
+  !unitId.value || unitIds.some(id => String(id) === unitId.value);
+
 const filteredAppointments = computed(() =>
-  professionalId.value
-    ? appointments.value.filter(a => keyOf(a) === professionalId.value)
-    : appointments.value
+  appointments.value.filter(
+    a =>
+      (!professionalId.value || keyOf(a) === professionalId.value) &&
+      (!unitId.value || String(a.clinic_unit_id) === unitId.value)
+  )
 );
+
+// Padrão: every professional of the unit has a column, even on an empty day.
+const unitProfessionalIds = computed(() =>
+  isPadrao.value
+    ? professionals.value
+        .filter(p => p.clinic_unit_ids && inUnit(p.clinic_unit_ids))
+        .map(p => String(p.id))
+    : []
+);
+const unitIdsOf = key =>
+  professionals.value.find(p => String(p.id) === key)?.clinic_unit_ids || [];
+
+// The blocks of a column: the professional's own, plus the whole-unit ones of
+// the units they work in (or of the unit filtered on, without a professional).
+const columnBlocks = (day, key) =>
+  blocks.value
+    .filter(block =>
+      block.professional_id
+        ? key && block.professional_id === key
+        : inUnit([block.clinic_unit_id]) &&
+          (!key ||
+            unitIdsOf(key).some(id => id === block.clinic_unit_id) ||
+            !unitIdsOf(key).length)
+    )
+    .map(block => ({ ...block, ...blockSpan(block, day) }))
+    .filter(block => block.end);
 
 const nameOf = id =>
   professionalOptions.value.find(p => p.id === id)?.name || id;
@@ -130,13 +174,19 @@ const isPast = day => isBefore(day, startOfToday());
 const dayColumns = computed(() => {
   const ids = professionalId.value
     ? [professionalId.value]
-    : [...new Set(filteredAppointments.value.map(keyOf))];
+    : [
+        ...new Set([
+          ...unitProfessionalIds.value,
+          ...filteredAppointments.value.map(keyOf),
+        ]),
+      ];
   return ids
     .map(id => ({
       key: id,
       label: nameOf(id),
       past: isPast(selectedDate.value),
       appointments: filteredAppointments.value.filter(a => keyOf(a) === id),
+      blocks: columnBlocks(selectedDate.value, id),
     }))
     .sort((a, b) => a.label.localeCompare(b.label, locale.value));
 });
@@ -157,6 +207,7 @@ const weekColumns = computed(() =>
     appointments: filteredAppointments.value.filter(a =>
       isSameDay(parseISO(a.starts_at), day)
     ),
+    blocks: columnBlocks(day, professionalId.value),
   }))
 );
 
@@ -169,7 +220,11 @@ const aurisCount = computed(
 );
 
 const isEmpty = computed(
-  () => !loading.value && !error.value && !filteredAppointments.value.length
+  () =>
+    !loading.value &&
+    !error.value &&
+    !filteredAppointments.value.length &&
+    !(view.value === 'day' && dayColumns.value.length)
 );
 
 const shiftDate = direction => {
@@ -192,6 +247,48 @@ const periodTitle = computed(() => {
 });
 
 const appointmentDialog = ref(null);
+const formDialog = ref(null);
+const blockDialog = ref(null);
+const unblockDialog = ref(null);
+const selectedBlock = ref(null);
+
+const isProfessional = key =>
+  professionals.value.some(p => String(p.id) === key && p.clinic_unit_ids);
+
+const newAppointment = (preset = {}) =>
+  formDialog.value.open({
+    preset: { unitId: unitId.value, date: date.value, ...preset },
+  });
+
+// A click on a free spot: the day view knows the professional (its column),
+// the week view knows the day.
+const bookAt = ({ column, minutes }) => {
+  const time = timeOfMinutes(minutes);
+  if (view.value === 'day') {
+    newAppointment({
+      professionalId: isProfessional(column.key) ? column.key : '',
+      time,
+    });
+  } else {
+    newAppointment({
+      professionalId: professionalId.value,
+      date: column.key,
+      time,
+    });
+  }
+};
+
+const openUnblock = block => {
+  if (!isPadrao.value) return;
+  selectedBlock.value = block;
+  unblockDialog.value.open();
+};
+
+const unblock = async () => {
+  await NativeAgendaAPI.deleteBlock(selectedBlock.value.id);
+  unblockDialog.value.close();
+  fetchAgenda();
+};
 
 // `!w-auto !h-8`: the global input/select styles take the whole line.
 const CONTROL_CLASS =
@@ -218,6 +315,22 @@ const CONTROL_CLASS =
           <p class="mt-1 mb-4 text-sm text-n-slate-11">
             {{ t('AGENDA.SUBTITLE') }}
           </p>
+        </div>
+        <div v-if="isPadrao" class="flex items-center gap-2">
+          <Button
+            :label="t('AGENDA.BLOCK_TIME')"
+            icon="i-lucide-ban"
+            variant="outline"
+            color="slate"
+            size="sm"
+            @click="blockDialog.open({ date })"
+          />
+          <Button
+            :label="t('AGENDA.NEW_APPOINTMENT')"
+            icon="i-lucide-plus"
+            size="sm"
+            @click="newAppointment()"
+          />
         </div>
         <div v-if="isFree" class="flex items-center gap-2">
           <Button
@@ -286,6 +399,18 @@ const CONTROL_CLASS =
           :class="CONTROL_CLASS"
         />
         <select
+          v-if="units.length > 1"
+          v-model="unitId"
+          :aria-label="t('AGENDA.UNIT')"
+          :class="CONTROL_CLASS"
+          class="pr-9"
+        >
+          <option value="">{{ t('AGENDA.ALL_UNITS') }}</option>
+          <option v-for="unit in units" :key="unit.id" :value="String(unit.id)">
+            {{ unit.name }}
+          </option>
+        </select>
+        <select
           v-model="professionalId"
           :aria-label="t('AGENDA.PROFESSIONAL')"
           :class="CONTROL_CLASS"
@@ -343,7 +468,10 @@ const CONTROL_CLASS =
         :columns="columns"
         :show-professional="view === 'week' && !professionalId"
         :locale="locale"
+        :bookable="isPadrao"
         @select="appointmentDialog.open($event)"
+        @slot="bookAt"
+        @select-block="openUnblock"
       />
     </div>
     <AppointmentDialog
@@ -351,7 +479,32 @@ const CONTROL_CLASS =
       :locale="locale"
       :locked="isFree"
       @locked="openInvite('agenda_edit')"
+      @edit="formDialog.open({ mode: 'edit', appointment: $event })"
+      @reschedule="formDialog.open({ mode: 'reschedule', appointment: $event })"
+      @changed="fetchAgenda"
     />
+    <template v-if="isPadrao">
+      <AppointmentFormDialog
+        ref="formDialog"
+        :units="units"
+        :professionals="professionals"
+        @saved="fetchAgenda"
+      />
+      <ScheduleBlockDialog
+        ref="blockDialog"
+        :units="units"
+        :professionals="professionals"
+        @saved="fetchAgenda"
+      />
+      <Dialog
+        ref="unblockDialog"
+        type="alert"
+        :title="t('AGENDA.UNBLOCK.TITLE')"
+        :description="selectedBlock?.reason || t('AGENDA.BLOCKED')"
+        :confirm-button-label="t('AGENDA.UNBLOCK.CONFIRM')"
+        @confirm="unblock"
+      />
+    </template>
     <UpgradeInviteDialog ref="upgradeInvite" />
   </div>
 </template>
