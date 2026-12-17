@@ -16,6 +16,7 @@ import ProfessionalsAPI from 'dashboard/api/professionals';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
+import Select from 'dashboard/components-next/select/Select.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import LockedFeaturePreview from 'dashboard/components-next/prontuario/LockedFeaturePreview.vue';
 import { calculateProposal, formatCents, STATUS_CLASSES } from './proposalMath';
@@ -301,8 +302,33 @@ const actions = computed(() => {
 
 const when = iso => format(parseISO(iso), 'dd/MM/yyyy HH:mm');
 
-const SELECT_CLASS =
-  '!mb-0 w-full h-10 px-3 text-sm rounded-lg bg-n-alpha-black2 outline outline-1 outline-n-weak text-n-slate-12 focus:outline-n-brand disabled:opacity-60';
+const toOptions = items =>
+  items.map(item => ({ value: String(item.id), label: item.name }));
+const unitOptions = computed(() => toOptions(units.value));
+const professionalOptions = computed(() => [
+  { value: '', label: t('PROPOSALS.FORM.NO_PROFESSIONAL') },
+  ...toOptions(professionals.value),
+]);
+const procedureOptions = computed(() => toOptions(procedures.value));
+const discountOptions = computed(() => [
+  { value: 'amount', label: t('PROPOSALS.FORM.DISCOUNT_AMOUNT') },
+  { value: 'percent', label: t('PROPOSALS.FORM.DISCOUNT_PERCENT') },
+]);
+const installmentOptions = computed(() =>
+  Array.from({ length: 12 }, (_, index) => ({
+    value: index + 1,
+    label: t('PROPOSALS.FORM.INSTALLMENTS_OPTION', { count: index + 1 }),
+  }))
+);
+const methodOptions = computed(() => [
+  { value: '', label: t('PROPOSALS.FORM.NO_METHOD') },
+  ...METHODS.map(method => ({
+    value: method,
+    label: t(`PROPOSALS.METHOD.${method}`),
+  })),
+]);
+
+const SELECT_CLASS = '!w-full [&>select]:w-full';
 const LABEL_CLASS = 'mb-1 text-sm font-medium text-n-slate-12';
 </script>
 
@@ -376,39 +402,22 @@ const LABEL_CLASS = 'mb-1 text-sm font-medium text-n-slate-12';
         <div class="grid grid-cols-3 gap-3">
           <label>
             <p :class="LABEL_CLASS">{{ t('PROPOSALS.FORM.UNIT') }}</p>
-            <select
+            <Select
               v-model="form.clinic_unit_id"
+              :options="unitOptions"
+              :placeholder="t('PROPOSALS.FORM.CHOOSE')"
               :class="SELECT_CLASS"
               :disabled="!isNew"
-            >
-              <option value="" disabled>
-                {{ t('PROPOSALS.FORM.CHOOSE') }}
-              </option>
-              <option
-                v-for="item in units"
-                :key="item.id"
-                :value="String(item.id)"
-              >
-                {{ item.name }}
-              </option>
-            </select>
+            />
           </label>
           <label>
             <p :class="LABEL_CLASS">{{ t('PROPOSALS.FORM.PROFESSIONAL') }}</p>
-            <select
+            <Select
               v-model="form.professional_id"
+              :options="professionalOptions"
               :class="SELECT_CLASS"
               :disabled="!editable"
-            >
-              <option value="">{{ t('PROPOSALS.FORM.NO_PROFESSIONAL') }}</option>
-              <option
-                v-for="item in professionals"
-                :key="item.id"
-                :value="String(item.id)"
-              >
-                {{ item.name }}
-              </option>
-            </select>
+            />
           </label>
           <Input
             v-model="form.valid_until"
@@ -436,23 +445,15 @@ const LABEL_CLASS = 'mb-1 text-sm font-medium text-n-slate-12';
               :key="item.id || `new-${index}`"
               class="grid grid-cols-[1fr_4rem_8rem_7rem_2rem] items-center gap-2"
             >
-              <select
+              <Select
                 v-model="item.clinic_procedure_id"
+                :options="procedureOptions"
+                :placeholder="item.name || t('PROPOSALS.FORM.CHOOSE')"
                 :class="SELECT_CLASS"
+                class="min-w-0"
                 :disabled="!editable"
                 @change="applySuggestedPrice(item)"
-              >
-                <option value="" disabled>
-                  {{ item.name || t('PROPOSALS.FORM.CHOOSE') }}
-                </option>
-                <option
-                  v-for="procedure in procedures"
-                  :key="procedure.id"
-                  :value="String(procedure.id)"
-                >
-                  {{ procedure.name }}
-                </option>
-              </select>
+              />
               <Input
                 v-model="item.quantity"
                 type="number"
@@ -499,19 +500,12 @@ const LABEL_CLASS = 'mb-1 text-sm font-medium text-n-slate-12';
           <div>
             <p :class="LABEL_CLASS">{{ t('PROPOSALS.FORM.DISCOUNT') }}</p>
             <div class="flex gap-2">
-              <select
+              <Select
                 v-model="form.discount_kind"
-                :class="SELECT_CLASS"
-                class="!w-20"
+                :options="discountOptions"
+                class="shrink-0"
                 :disabled="!editable"
-              >
-                <option value="amount">
-                  {{ t('PROPOSALS.FORM.DISCOUNT_AMOUNT') }}
-                </option>
-                <option value="percent">
-                  {{ t('PROPOSALS.FORM.DISCOUNT_PERCENT') }}
-                </option>
-              </select>
+              />
               <Input
                 v-model="form.discount_value"
                 type="number"
@@ -522,28 +516,21 @@ const LABEL_CLASS = 'mb-1 text-sm font-medium text-n-slate-12';
           </div>
           <label>
             <p :class="LABEL_CLASS">{{ t('PROPOSALS.FORM.INSTALLMENTS') }}</p>
-            <select
+            <Select
               v-model="form.installments_count"
+              :options="installmentOptions"
               :class="SELECT_CLASS"
               :disabled="!editable"
-            >
-              <option v-for="count in 12" :key="count" :value="count">
-                {{ t('PROPOSALS.FORM.INSTALLMENTS_OPTION', { count }) }}
-              </option>
-            </select>
+            />
           </label>
           <label>
             <p :class="LABEL_CLASS">{{ t('PROPOSALS.FORM.METHOD') }}</p>
-            <select
+            <Select
               v-model="form.suggested_method"
+              :options="methodOptions"
               :class="SELECT_CLASS"
               :disabled="!editable"
-            >
-              <option value="">{{ t('PROPOSALS.FORM.NO_METHOD') }}</option>
-              <option v-for="method in METHODS" :key="method" :value="method">
-                {{ t(`PROPOSALS.METHOD.${method}`) }}
-              </option>
-            </select>
+            />
           </label>
         </div>
 
@@ -561,7 +548,10 @@ const LABEL_CLASS = 'mb-1 text-sm font-medium text-n-slate-12';
             <span>{{ t('PROPOSALS.FORM.SUBTOTAL') }}</span>
             <span>{{ formatCents(totals.subtotal) }}</span>
           </div>
-          <div v-if="totals.discount" class="flex justify-between text-n-slate-11">
+          <div
+            v-if="totals.discount"
+            class="flex justify-between text-n-slate-11"
+          >
             <span>{{ t('PROPOSALS.FORM.DISCOUNT') }}</span>
             <span>− {{ formatCents(totals.discount) }}</span>
           </div>

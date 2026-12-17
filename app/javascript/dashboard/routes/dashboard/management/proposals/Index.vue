@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { format, parseISO } from 'date-fns';
@@ -9,6 +9,7 @@ import { useErpPlan } from 'dashboard/composables/useErpPlan';
 import QuotesAPI from 'dashboard/api/quotes';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
+import Select from 'dashboard/components-next/select/Select.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import PaginationFooter from 'dashboard/components-next/pagination/PaginationFooter.vue';
 import LockedFeaturePreview from 'dashboard/components-next/prontuario/LockedFeaturePreview.vue';
@@ -62,8 +63,13 @@ watch(search, debounce(refetchFromStart, 300));
 const openQuote = id =>
   router.push(accountScopedRoute('management_proposal_show', { quoteId: id }));
 
-const SELECT_CLASS =
-  '!mb-0 h-10 px-3 text-sm rounded-lg bg-n-alpha-black2 outline outline-1 outline-n-weak text-n-slate-12 focus:outline-n-brand';
+const statusOptions = computed(() => [
+  { value: '', label: t('PROPOSALS.ALL_STATUSES') },
+  ...STATUSES.map(item => ({
+    value: item,
+    label: t(`PROPOSALS.STATUS.${item}`),
+  })),
+]);
 </script>
 
 <template>
@@ -92,12 +98,7 @@ const SELECT_CLASS =
           class="max-w-sm"
           :placeholder="t('PROPOSALS.SEARCH')"
         />
-        <select v-model="status" :class="SELECT_CLASS">
-          <option value="">{{ t('PROPOSALS.ALL_STATUSES') }}</option>
-          <option v-for="item in STATUSES" :key="item" :value="item">
-            {{ t(`PROPOSALS.STATUS.${item}`) }}
-          </option>
-        </select>
+        <Select v-model="status" :options="statusOptions" />
       </div>
     </div>
     <div class="flex flex-col gap-2 px-6 py-4">
