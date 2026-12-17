@@ -26,4 +26,9 @@ describe('useErpPlan', () => {
     withAccount({ erp_source_id: null });
     expect(useErpPlan().hasExternalErp.value).toBe(false);
   });
+
+  it('does not count Google Calendar (erp_source_id 1) as an external ERP', () => {
+    withAccount({ erp_source_id: 1 });
+    expect(useErpPlan().hasExternalErp.value).toBe(false);
+  });
 });

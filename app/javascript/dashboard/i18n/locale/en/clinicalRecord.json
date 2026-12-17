@@ -12,7 +12,7 @@
       "AUDIT_NOTE": "Only professionals read this record, and every opening is logged.",
       "TEMPLATE": "Template",
       "NEW": "New entry",
-      "NO_TEMPLATES": "No active template yet. An administrator creates them in Settings › Clinic › Medical record templates.",
+      "NO_TEMPLATES": "No active template yet. An administrator creates them in Settings › Clinic › Records.",
       "EMPTY": "No entries yet.",
       "ERROR": "Could not load the medical record. Try again in a few minutes."
     },

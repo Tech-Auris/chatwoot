@@ -439,7 +439,7 @@ Rails.application.routes.draw do
               resources :procedures, only: [:index, :create, :update]
             end
           end
-          resource :clinic_ai_profile, only: [:show]
+          resource :clinic_ai_profile, only: [:show, :update]
           resources :professionals, only: [:index, :show, :create, :update] do
             resources :prices, only: [:index, :create, :update], module: :professionals
             resource :access, only: [:create, :update, :destroy], module: :professionals

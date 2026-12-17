@@ -16,6 +16,26 @@ RSpec.describe 'Clinic AI profile API', type: :request do
     )
   end
 
+  it 'lets an administrator rename the secretary, which renames the Clínica virtual secretary too' do
+    admin = create(:user, account: account, role: :administrator)
+    create(:account_ai_profile, account: account, objective: 'Agendar consultas')
+
+    patch url, params: { assistant_name: 'Joana', objective: 'Outro' }, headers: admin.create_new_auth_token, as: :json
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body['payload']).to include('assistant_name' => 'Joana', 'objective' => 'Agendar consultas')
+    expect(VirtualClinic::Persona.find!('secretary', account: account.reload).name).to eq('Joana')
+  end
+
+  it 'does not let an agent rename the secretary' do
+    create(:account_ai_profile, account: account)
+
+    patch url, params: { assistant_name: 'Joana' }, headers: agent.create_new_auth_token, as: :json
+
+    expect(response).to have_http_status(:unauthorized)
+    expect(account.account_ai_profile.reload.assistant_name).to eq('Clara')
+  end
+
   it 'is closed to an account still on the Dashboard' do
     account.update!(internal_onboarding_migrated: false)
 
