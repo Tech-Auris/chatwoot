@@ -17,7 +17,7 @@ const props = defineProps({
 const { t } = useI18n();
 const { checkFeatureAccess } = usePolicy();
 const canViewPii = checkFeatureAccess('contacts.view_pii');
-const { isPadrao } = useErpPlan();
+const { isPadrao, hasExternalErp } = useErpPlan();
 
 const patients = ref([]);
 
@@ -45,10 +45,11 @@ const details = patient =>
       label: t('CONTACT_PANEL.PATIENTS.HEALTH_INSURANCE'),
       value: patient.health_insurance,
     },
-    patient.patient_id_ERP && {
-      label: t('CONTACT_PANEL.PATIENTS.ERP_PATIENT_ID'),
-      value: patient.patient_id_ERP,
-    },
+    hasExternalErp.value &&
+      patient.patient_id_ERP && {
+        label: t('CONTACT_PANEL.PATIENTS.ERP_PATIENT_ID'),
+        value: patient.patient_id_ERP,
+      },
   ].filter(Boolean);
 
 const load = async () => {

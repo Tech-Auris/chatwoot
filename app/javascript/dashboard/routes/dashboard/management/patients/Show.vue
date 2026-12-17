@@ -36,7 +36,7 @@ const router = useRouter();
 const store = useStore();
 const { checkFeatureAccess } = usePolicy();
 const canViewPii = checkFeatureAccess('contacts.view_pii');
-const { isPadrao, isFree } = useErpPlan();
+const { isPadrao, isFree, hasExternalErp } = useErpPlan();
 const upgradeInvite = ref(null);
 const insuranceCount = ref(0);
 const conflictDialog = ref(null);
@@ -285,7 +285,7 @@ const contactRoute = computed(() => ({
           <div v-else class="flex flex-col gap-1 text-sm text-n-slate-11">
             <span class="font-medium text-n-slate-12">{{ form.name }}</span>
             <span>{{ form.healthInsurance }}</span>
-            <span>{{ form.erpPatientId }}</span>
+            <span v-if="hasExternalErp">{{ form.erpPatientId }}</span>
           </div>
         </section>
 
