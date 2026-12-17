@@ -420,6 +420,9 @@ Rails.application.routes.draw do
           resources :professionals, only: [:index, :show, :create, :update] do
             resources :prices, only: [:index, :create, :update], module: :professionals
           end
+          namespace :clinic_context do
+            resource :search, only: [:create]
+          end
           resources :contacts, only: [:index, :show, :update, :create, :destroy] do
             collection do
               get :active

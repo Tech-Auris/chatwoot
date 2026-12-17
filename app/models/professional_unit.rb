@@ -3,6 +3,7 @@
 # `listed` (only the listed ones). This reaches the AI even without a price row.
 class ProfessionalUnit < ApplicationRecord
   include Auditable
+  include Clinic::SearchIndexable
 
   INSURERS_SCOPES = %w[all listed].freeze
 

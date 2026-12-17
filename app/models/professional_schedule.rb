@@ -2,6 +2,7 @@
 # may have several intervals (morning and afternoon), never overlapping.
 class ProfessionalSchedule < ApplicationRecord
   include Auditable
+  include Clinic::SearchIndexable
 
   auditable account: ->(schedule) { schedule.professional_unit.professional.account_id },
             label: ->(schedule) { schedule.professional_unit.professional.name }

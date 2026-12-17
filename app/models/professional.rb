@@ -4,6 +4,7 @@
 # `unset`; when unset the AI says nothing about age and hands over to the team.
 class Professional < ApplicationRecord
   include Auditable
+  include Clinic::SearchIndexable
 
   PREFIXES = %w[dr dra prof].freeze
   AGE_SCOPES = %w[all range unset].freeze

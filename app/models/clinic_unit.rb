@@ -8,6 +8,7 @@
 # list has a state (`rules`, `none` = "the clinic has no such policy", `unset` = not filled in).
 class ClinicUnit < ApplicationRecord
   include Auditable
+  include Clinic::SearchIndexable
 
   auditable account: :account_id, label: ->(unit) { unit.name }
 

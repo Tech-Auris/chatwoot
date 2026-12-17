@@ -3,6 +3,7 @@
 # with an active procedure make up the unit's automatic scope.
 class ClinicProcedureCategory < ApplicationRecord
   include Auditable
+  include Clinic::SearchIndexable
 
   auditable account: ->(category) { category.clinic_unit.account_id }, label: ->(category) { category.display_name }
 

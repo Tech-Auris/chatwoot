@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_16_160000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_17_120000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1118,6 +1118,30 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_160000) do
     t.datetime "updated_at", null: false
     t.index ["clinic_procedure_category_id"], name: "index_clinic_procedures_on_clinic_procedure_category_id"
     t.index ["clinic_unit_id"], name: "index_clinic_procedures_on_clinic_unit_id"
+  end
+
+  create_table "clinic_search_entries", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "entity_type", null: false
+    t.bigint "entity_id", null: false
+    t.bigint "clinic_unit_id"
+    t.string "titulo", null: false
+    t.text "texto", null: false
+    t.jsonb "refs", default: {}, null: false
+    t.virtual "fts", type: :tsvector, as: "to_tsvector('portuguese'::regconfig, f_unaccent((((titulo)::text || ' '::text) || texto)))", stored: true
+    t.vector "embedding", limit: 1536
+    t.string "content_digest", null: false
+    t.string "embedded_digest"
+    t.datetime "embedded_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "f_unaccent((titulo)::text) gin_trgm_ops", name: "index_clinic_search_entries_titulo_trgm", using: :gin
+    t.index "f_unaccent(texto) gin_trgm_ops", name: "index_clinic_search_entries_texto_trgm", using: :gin
+    t.index ["account_id", "entity_type", "entity_id", "clinic_unit_id"], name: "index_clinic_search_entries_unique", unique: true, nulls_not_distinct: true
+    t.index ["account_id", "entity_type"], name: "index_clinic_search_entries_on_account_id_and_entity_type"
+    t.index ["clinic_unit_id"], name: "index_clinic_search_entries_on_clinic_unit_id"
+    t.index ["embedding"], name: "index_clinic_search_entries_on_embedding", opclass: :vector_cosine_ops, using: :hnsw
+    t.index ["fts"], name: "index_clinic_search_entries_on_fts", using: :gin
   end
 
   create_table "clinic_unit_business_hours", force: :cascade do |t|
@@ -3409,6 +3433,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_160000) do
   add_foreign_key "clinic_procedure_categories", "procedure_category_kinds"
   add_foreign_key "clinic_procedures", "clinic_procedure_categories"
   add_foreign_key "clinic_procedures", "clinic_units", on_delete: :cascade
+  add_foreign_key "clinic_search_entries", "accounts", on_delete: :cascade
+  add_foreign_key "clinic_search_entries", "clinic_units", on_delete: :cascade
   add_foreign_key "clinic_unit_business_hours", "clinic_units", on_delete: :cascade
   add_foreign_key "clinic_unit_differentials", "clinic_units", on_delete: :cascade
   add_foreign_key "clinic_units", "accounts", on_delete: :cascade

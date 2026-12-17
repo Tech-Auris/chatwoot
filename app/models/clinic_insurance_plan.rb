@@ -2,6 +2,7 @@
 # structured "todos, exceto…": the AI answers "não" with the reason instead of reading free text.
 class ClinicInsurancePlan < ApplicationRecord
   include Auditable
+  include Clinic::SearchIndexable
 
   auditable account: ->(plan) { plan.clinic_insurer.clinic_unit.account_id }, label: ->(plan) { "#{plan.clinic_insurer.name} · #{plan.name}" }
 

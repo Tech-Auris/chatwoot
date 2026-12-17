@@ -5,6 +5,7 @@
 # it in the history and takes it out of the AI and the pickers.
 class ClinicInsurer < ApplicationRecord
   include Auditable
+  include Clinic::SearchIndexable
 
   PLANS_SCOPES = %w[all listed].freeze
 

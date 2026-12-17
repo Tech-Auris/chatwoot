@@ -4,6 +4,7 @@
 # cannot be booked by the AI, so the screen shows it in red. `patient_guidance` reaches the AI.
 class ClinicProcedure < ApplicationRecord
   include Auditable
+  include Clinic::SearchIndexable
 
   PRICE_STATES = %w[amount on_request free unset].freeze
 

@@ -4,6 +4,7 @@
 # pays) or `not_covered`. Only the unit's procedures and insurers the professional takes.
 class ProfessionalPrice < ApplicationRecord
   include Auditable
+  include Clinic::SearchIndexable
 
   PRICE_STATES = %w[amount on_request free covered copay not_covered].freeze
   INSURANCE_ONLY = %w[covered copay not_covered].freeze

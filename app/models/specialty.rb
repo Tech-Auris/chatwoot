@@ -5,4 +5,6 @@ class Specialty < ApplicationRecord
   has_many :professional_specialties, dependent: :destroy
 
   validates :name, presence: true
+
+  include Clinic::SearchIndexable
 end
