@@ -1206,6 +1206,47 @@ pt_BR:
         body_html: Sua conta foi bloqueada devido a um número excessivo de tentativas de login malsucedidas.
         action_prompt_html: "Clique no link abaixo para desbloquear sua conta:"
         unlock_account: Desbloquear minha conta
+  # Text of the clinic context the secretary AI reads (Clinic::ContextSerializer, always in pt-BR).
+  clinic_context:
+    hours_range: '%{opens} às %{closes}'
+    two_days: '%{first} e %{last}'
+    day_range: '%{first} a %{last}'
+    weekdays:
+      '0': 'Domingo'
+      '1': 'Segunda'
+      '2': 'Terça'
+      '3': 'Quarta'
+      '4': 'Quinta'
+      '5': 'Sexta'
+      '6': 'Sábado'
+    prefixes:
+      dr: 'Dr.'
+      dra: 'Dra.'
+      prof: 'Prof.'
+    infrastructure:
+      free_parking: 'Estacionamento gratuito'
+      paid_parking: 'Estacionamento pago'
+      accessibility: 'Acessibilidade'
+      waiting_room: 'Sala de espera'
+      wifi: 'Wi-Fi'
+      breakfast: 'Café da manhã'
+      kids_area: 'Área kids'
+      usb_chargers: 'Carregadores USB'
+      pet_friendly: 'Pet friendly'
+    payment_methods:
+      pix: 'PIX'
+      card: 'Cartão'
+      card_installments: 'Cartão parcelado'
+      cash: 'Dinheiro'
+    booking_fields:
+      full_name: 'Nome completo'
+      cpf: 'CPF'
+      birth_date: 'Data de nascimento'
+      zip_code: 'CEP'
+      email: 'E-mail'
+      rg: 'RG'
+      insurance_card: 'Cartão do convênio'
+      address: 'Endereço'
   virtual_clinic:
     layout:
       errors:

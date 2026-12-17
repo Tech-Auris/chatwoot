@@ -167,8 +167,9 @@ class SuperAdmin::AppConfigsController < SuperAdmin::ApplicationController
                          COMMERCIAL_UPGRADE_CLICKUP_LIST_ID BILLING_WHATSAPP_ACCOUNT_ID BILLING_WHATSAPP_INBOX_ID
                          TOKEN_PAYMENT_METHOD_REQUIRED],
       # The AI secretary's user ("IA | Auris"): assigning a conversation to it
-      # turns the AI status on, unassigning it turns it off.
-      'secretary' => %w[SECRETARY_AI_USER_ID],
+      # turns the AI status on, unassigning it turns it off. The clinic context
+      # webhook tells n8n to rewrite one clinic's cache (Clinic::ContextUpdatedJob).
+      'secretary' => %w[SECRETARY_AI_USER_ID CLINIC_CONTEXT_WEBHOOK_URL CLINIC_CONTEXT_WEBHOOK_SECRET],
       # E-signature of the semiannual/annual contracts in the hiring area. The
       # token's Autentique user is who signs for Auris, automatically.
       'autentique' => %w[AUTENTIQUE_API_TOKEN AUTENTIQUE_WEBHOOK_SECRET AUTENTIQUE_SANDBOX],
