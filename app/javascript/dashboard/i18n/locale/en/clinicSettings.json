@@ -23,7 +23,7 @@
       "INSURANCE": "Insurance",
       "PROCEDURES": "Procedures",
       "PROFESSIONALS": "Professionals",
-      "RECORD_TEMPLATES": "Records"
+      "RECORD_TEMPLATES": "Templates"
     },
     "LIST": {
       "COUNT": "{n}/{max}",
