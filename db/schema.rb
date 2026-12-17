@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_17_120000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_17_140000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -2654,8 +2654,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_17_120000) do
     t.string "legacy_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["account_id", "user_id"], name: "index_professionals_on_account_id_and_user_id", unique: true, where: "(user_id IS NOT NULL)"
     t.index ["account_id"], name: "index_professionals_on_account_id"
-    t.index ["user_id"], name: "index_professionals_on_user_id"
   end
 
   create_table "recurring_scheduled_messages", force: :cascade do |t|

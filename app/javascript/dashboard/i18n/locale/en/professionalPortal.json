@@ -1,0 +1,65 @@
+{
+  "PROFESSIONAL_PORTAL": {
+    "SIDEBAR": {
+      "MY_AGENDA": "My agenda",
+      "MY_PATIENTS": "My patients",
+      "MY_PROFILE": "My profile"
+    },
+    "AGENDA": {
+      "TITLE": "My agenda",
+      "SUBTITLE": "Your appointments of the day. The reception books, reschedules and cancels.",
+      "SUMMARY": {
+        "SCHEDULED": "Scheduled",
+        "CONFIRMED": "Confirmed",
+        "ATTENDED": "Attended",
+        "WAITING": "At the reception now"
+      },
+      "ARRIVED_AT": "Arrived {time}",
+      "EMPTY": "No appointments on this day.",
+      "ERROR": "Could not load your agenda. Try again in a few minutes.",
+      "ACTION_ERROR": "Could not change the appointment. Try again.",
+      "BLOCKS": "Blocked times",
+      "UNIT_BLOCK": "Whole unit",
+      "UNBLOCK": "Unblock"
+    },
+    "PATIENTS": {
+      "TITLE": "My patients",
+      "SUBTITLE": "Patients with at least one appointment with you.",
+      "SEARCH": "Search by name",
+      "EMPTY": "No patients yet.",
+      "ERROR": "Could not load your patients. Try again in a few minutes.",
+      "LAST_APPOINTMENT": "Last appointment: {date}",
+      "BACK": "My patients",
+      "DATA": "Registration data",
+      "HISTORY": "Appointments with you",
+      "NO_HISTORY": "No appointments with you.",
+      "FIELDS": {
+        "FULL_NAME": "Name",
+        "SOCIAL_NAME": "Social name",
+        "CPF": "CPF",
+        "BIRTH_DATE": "Birth date",
+        "AGE": "{age} years old",
+        "PHONE": "Phone",
+        "EMAIL": "E-mail",
+        "HEALTH_INSURANCE": "Health insurance"
+      }
+    },
+    "ACCESS": {
+      "DESCRIPTION": "Give the professional a login to see their own agenda and patients. They confirm, mark as attended or no-show and block their own time; they don't see conversations, reports or other professionals' agendas.",
+      "STATUS": {
+        "NONE": "No login",
+        "INVITED": "Invite sent",
+        "ACTIVE": "With login"
+      },
+      "EMAIL": "Professional's e-mail",
+      "GRANT": "Give access",
+      "REVOKE": "Remove access",
+      "REVOKE_CONFIRM": "Remove the login of {name}? The professional's record stays.",
+      "GRANTED": "Invite sent to {email}",
+      "REVOKED": "Access removed",
+      "ERROR": "Could not change the access. Try again.",
+      "ADMIN_ONLY": "Only administrators give or remove the professional's login.",
+      "LOCKED": "The professional's login is part of the Prontuário Auris."
+    }
+  }
+}

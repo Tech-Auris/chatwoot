@@ -157,6 +157,10 @@ pt_BR:
   errors:
     search:
       timeout: A busca demorou demais. Tente um termo mais longo ou mais específico.
+    professional:
+      forbidden: "O login do profissional só acessa a própria agenda e os próprios pacientes"
+      already_linked: "Este profissional já tem login"
+      already_member: "Este e-mail já é de um membro da conta"
     agents:
       password_not_editable: A senha deste usuário não pode ser alterada por aqui
     subscription:
@@ -492,6 +496,7 @@ pt_BR:
       financial: "Financeiro"
       patient_record: "Pacientes › Prontuário"
       patient_insurance: "Pacientes › Convênio"
+      professional_login: "Clínica › Login do profissional"
   agenda:
     errors:
       not_configured: "Esta conta não tem um ERP ou agenda configurado"
@@ -520,6 +525,7 @@ pt_BR:
       invalid_slots_period: "Escolha um período de até %{days} dias"
       padrao_only: "A Agenda agenda e bloqueia horários no Prontuário Auris"
       mirrored_read_only: "Este agendamento vem do sistema da clínica e aqui é somente leitura"
+      not_own: "Você só pode alterar a sua própria agenda"
   funnel:
     appointments:
       external_id_required: "Este lead tem mais de um agendamento aberto: envie o external_id do agendamento"

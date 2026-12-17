@@ -281,9 +281,10 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   # Administrators are the Auris team, so they stay out of assignment lists and
   # agent reports. The AI user ("IA | Auris") is an administrator too, but it
-  # must stay assignable and visible, so it is the one exception.
+  # must stay assignable and visible, so it is the one exception. Professional logins don't see
+  # conversations, so they are left out too.
   def non_internal_users
-    users.where.not(account_users: { role: :administrator }).or(users.where(id: Conversation.ai_user_id))
+    users.where.not(account_users: { role: %i[administrator professional] }).or(users.where(id: Conversation.ai_user_id))
   end
 
   def ai_user

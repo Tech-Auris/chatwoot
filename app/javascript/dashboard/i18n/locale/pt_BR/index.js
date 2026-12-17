@@ -41,6 +41,7 @@ import home from './home.json';
 import internalChat from './internalChat.json';
 import agenda from './agenda.json';
 import prontuarioUpgrade from './prontuarioUpgrade.json';
+import professionalPortal from './professionalPortal.json';
 import patients from './patients.json';
 import virtualClinic from './virtualClinic.json';
 import kanban from './kanban.json';
@@ -114,6 +115,7 @@ export default {
   ...internalChat,
   ...agenda,
   ...prontuarioUpgrade,
+  ...professionalPortal,
   ...patients,
   ...virtualClinic,
   ...kanban,

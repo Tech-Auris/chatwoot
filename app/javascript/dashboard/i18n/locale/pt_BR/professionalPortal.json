@@ -1,0 +1,65 @@
+{
+  "PROFESSIONAL_PORTAL": {
+    "SIDEBAR": {
+      "MY_AGENDA": "Minha agenda",
+      "MY_PATIENTS": "Meus pacientes",
+      "MY_PROFILE": "Meu perfil"
+    },
+    "AGENDA": {
+      "TITLE": "Minha agenda",
+      "SUBTITLE": "Os seus horários do dia. A recepção agenda, remarca e cancela.",
+      "SUMMARY": {
+        "SCHEDULED": "Agendados",
+        "CONFIRMED": "Confirmados",
+        "ATTENDED": "Atendidos",
+        "WAITING": "Na recepção agora"
+      },
+      "ARRIVED_AT": "Chegou {time}",
+      "EMPTY": "Nenhum agendamento neste dia.",
+      "ERROR": "Não foi possível carregar a sua agenda. Tente de novo em alguns minutos.",
+      "ACTION_ERROR": "Não foi possível alterar o agendamento. Tente de novo.",
+      "BLOCKS": "Horários bloqueados",
+      "UNIT_BLOCK": "Unidade inteira",
+      "UNBLOCK": "Desbloquear"
+    },
+    "PATIENTS": {
+      "TITLE": "Meus pacientes",
+      "SUBTITLE": "Pacientes com pelo menos um agendamento com você.",
+      "SEARCH": "Buscar pelo nome",
+      "EMPTY": "Nenhum paciente ainda.",
+      "ERROR": "Não foi possível carregar os seus pacientes. Tente de novo em alguns minutos.",
+      "LAST_APPOINTMENT": "Último agendamento: {date}",
+      "BACK": "Meus pacientes",
+      "DATA": "Dados cadastrais",
+      "HISTORY": "Agendamentos com você",
+      "NO_HISTORY": "Nenhum agendamento com você.",
+      "FIELDS": {
+        "FULL_NAME": "Nome",
+        "SOCIAL_NAME": "Nome social",
+        "CPF": "CPF",
+        "BIRTH_DATE": "Data de nascimento",
+        "AGE": "{age} anos",
+        "PHONE": "Telefone",
+        "EMAIL": "E-mail",
+        "HEALTH_INSURANCE": "Convênio"
+      }
+    },
+    "ACCESS": {
+      "DESCRIPTION": "Dê ao profissional um login para ver a própria agenda e os próprios pacientes. Ele confirma, marca atendido ou falta e bloqueia o próprio horário; não vê conversas, relatórios nem a agenda dos colegas.",
+      "STATUS": {
+        "NONE": "Sem login",
+        "INVITED": "Convite enviado",
+        "ACTIVE": "Com login"
+      },
+      "EMAIL": "E-mail do profissional",
+      "GRANT": "Dar acesso",
+      "REVOKE": "Remover acesso",
+      "REVOKE_CONFIRM": "Remover o login de {name}? O cadastro do profissional continua.",
+      "GRANTED": "Convite enviado para {email}",
+      "REVOKED": "Acesso removido",
+      "ERROR": "Não foi possível alterar o acesso. Tente de novo.",
+      "ADMIN_ONLY": "Só administradores dão ou removem o login do profissional.",
+      "LOCKED": "O login do profissional faz parte do Prontuário Auris."
+    }
+  }
+}

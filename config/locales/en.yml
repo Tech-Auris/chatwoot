@@ -180,6 +180,10 @@ en:
   errors:
     search:
       timeout: The search took too long. Try a longer or more specific term.
+    professional:
+      forbidden: "A professional login only reaches their own agenda and patients"
+      already_linked: "This professional already has a login"
+      already_member: "This e-mail already belongs to a member of the account"
     agents:
       password_not_editable: This user's password can't be changed here
     subscription:
@@ -517,6 +521,7 @@ en:
       financial: "Financial"
       patient_record: "Patients › Medical record"
       patient_insurance: "Patients › Health insurance"
+      professional_login: "Clinic › Professional login"
   agenda:
     errors:
       not_configured: "This account has no ERP or calendar with an agenda configured"
@@ -545,6 +550,7 @@ en:
       invalid_slots_period: "Choose a period of up to %{days} days"
       padrao_only: "The Agenda books and blocks times on the Prontuário Auris"
       mirrored_read_only: "This appointment comes from the clinic's system and is read only here"
+      not_own: "You can only change your own agenda"
   funnel:
     appointments:
       external_id_required: "This lead has more than one open appointment: send the appointment's external_id"

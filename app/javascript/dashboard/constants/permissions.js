@@ -9,6 +9,10 @@ export const AVAILABLE_CUSTOM_ROLE_PERMISSIONS = [
 
 export const ROLES = ['agent', 'administrator', 'manager'];
 
+// The professional login (Padrão plan) only reaches Minha agenda, Meus pacientes
+// and the profile, so it stays out of ROLES and every route that spreads it.
+export const PROFESSIONAL_ROLE = 'professional';
+
 export const CONVERSATION_PERMISSIONS = [
   'conversation_manage',
   'conversation_unassigned_manage',

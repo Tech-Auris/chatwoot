@@ -24,4 +24,24 @@ RSpec.describe NativeAppointmentPolicy do
     expect(described_class.new(context, native)).not_to be_update
     expect(described_class.new(context, ScheduleBlock)).to be_index
   end
+
+  context 'with a professional login' do
+    let(:professional) { create(:professional, account: account) }
+    let(:doctor) { create(:user, account: account, role: :professional) }
+    let(:context) { { user: doctor, account: account, account_user: doctor.account_users.first } }
+
+    before { professional.update!(user: doctor) }
+
+    it 'acts only on their own appointments and blocks, and never books' do
+      own = build(:appointment, account: account, professional: professional)
+      colleague = build(:appointment, account: account, professional: create(:professional, account: account))
+
+      expect(described_class.new(context, own)).to be_update
+      expect(described_class.new(context, colleague)).not_to be_update
+      expect(described_class.new(context, Appointment)).not_to be_create
+      expect(described_class.new(context, ScheduleBlock)).to be_create
+      expect(described_class.new(context, ScheduleBlock.new(professional: professional))).to be_destroy
+      expect(described_class.new(context, ScheduleBlock.new(professional: nil))).not_to be_destroy
+    end
+  end
 end
