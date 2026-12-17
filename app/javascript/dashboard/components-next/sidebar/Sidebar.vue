@@ -1094,7 +1094,7 @@ const onNavClick = event => {
     @click="closeMobileSidebar"
   />
   <aside
-    class="fixed inset-y-0 z-40 flex h-full text-sm ltr:left-0 rtl:right-0 md:relative md:z-auto md:translate-x-0 md:shadow-none transition-transform duration-200 ease-out"
+    class="fixed inset-y-0 z-40 flex h-full text-sm ltr:left-0 rtl:right-0 md:relative md:z-auto md:ltr:translate-x-0 md:rtl:translate-x-0 md:shadow-none transition-transform duration-200 ease-out"
     :class="
       isMobileSidebarOpen
         ? 'translate-x-0 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.35)]'
