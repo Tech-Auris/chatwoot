@@ -8,6 +8,7 @@ import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useLiveRefresh } from 'dashboard/composables/useLiveRefresh';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
+import StatTiles from 'dashboard/components-next/stat-tiles/StatTiles.vue';
 import { useI18n } from 'vue-i18n';
 const { t } = useI18n();
 
@@ -26,24 +27,31 @@ const teamMenuList = computed(() => {
   ];
 });
 
-const agentStatusMetrics = computed(() => {
-  let metric = {};
-  Object.keys(agentStatus.value).forEach(key => {
-    const metricName = t(
-      `OVERVIEW_REPORTS.AGENT_STATUS.${OVERVIEW_METRICS[key]}`
-    );
-    metric[metricName] = agentStatus.value[key];
-  });
-  return metric;
-});
-const conversationMetrics = computed(() => {
-  let metric = {};
-  Object.keys(accountConversationMetric.value).forEach(key => {
-    const metricName = t(`${accounti18nKey}.${OVERVIEW_METRICS[key]}`);
-    metric[metricName] = accountConversationMetric.value[key];
-  });
-  return metric;
-});
+const METRIC_TILE_STYLE = {
+  open: { icon: 'i-lucide-message-circle' },
+  unattended: { icon: 'i-lucide-message-circle-warning', tone: 'warning' },
+  unassigned: { icon: 'i-lucide-user-round-x', tone: 'warning' },
+  pending: { icon: 'i-lucide-clock' },
+  online: { icon: 'i-lucide-circle-check', tone: 'success' },
+  busy: { icon: 'i-lucide-circle-minus', tone: 'warning' },
+  offline: { icon: 'i-lucide-circle-dashed' },
+};
+
+const toTiles = (values, i18nPrefix) =>
+  Object.keys(values).map(key => ({
+    id: key,
+    label: t(`${i18nPrefix}.${OVERVIEW_METRICS[key]}`),
+    value: values[key],
+    icon: 'i-lucide-chart-no-axes-column',
+    ...METRIC_TILE_STYLE[key],
+  }));
+
+const agentStatusTiles = computed(() =>
+  toTiles(agentStatus.value, 'OVERVIEW_REPORTS.AGENT_STATUS')
+);
+const conversationTiles = computed(() =>
+  toTiles(accountConversationMetric.value, accounti18nKey)
+);
 
 const selectedTeam = ref(null);
 const selectedTeamLabel = computed(() => {
@@ -77,10 +85,8 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="flex flex-col items-center md:flex-row gap-4">
-    <div
-      class="flex-1 w-full max-w-full md:w-[65%] md:max-w-[65%] conversation-metric"
-    >
+  <div class="flex flex-col gap-4">
+    <div class="w-full conversation-metric">
       <MetricCard
         :header="t(`${accounti18nKey}.HEADER`)"
         :is-loading="uiFlags.isFetchingAccountConversationMetric"
@@ -96,7 +102,7 @@ onMounted(() => {
               slate
               faded
               :label="selectedTeamLabel"
-              class="capitalize rounded-md group-hover:bg-n-alpha-2"
+              class="capitalize group-hover:bg-n-alpha-2"
               @click="toggleDropdown()"
             />
             <DropdownMenu
@@ -108,34 +114,12 @@ onMounted(() => {
             />
           </div>
         </template>
-        <div
-          v-for="(metric, name, index) in conversationMetrics"
-          :key="index"
-          class="flex-1 min-w-0 pb-2"
-        >
-          <h3 class="text-base text-n-slate-11">
-            {{ name }}
-          </h3>
-          <p class="text-n-slate-12 text-3xl mb-0 mt-1">
-            {{ metric }}
-          </p>
-        </div>
+        <StatTiles :tiles="conversationTiles" class="w-full" />
       </MetricCard>
     </div>
-    <div class="flex-1 w-full max-w-full md:w-[35%] md:max-w-[35%]">
+    <div class="w-full">
       <MetricCard :header="$t('OVERVIEW_REPORTS.AGENT_STATUS.HEADER')">
-        <div
-          v-for="(metric, name, index) in agentStatusMetrics"
-          :key="index"
-          class="flex-1 min-w-0 pb-2"
-        >
-          <h3 class="text-base text-n-slate-11">
-            {{ name }}
-          </h3>
-          <p class="text-n-slate-12 text-3xl mb-0 mt-1">
-            {{ metric }}
-          </p>
-        </div>
+        <StatTiles :tiles="agentStatusTiles" :cols="3" class="w-full" />
       </MetricCard>
     </div>
   </div>
