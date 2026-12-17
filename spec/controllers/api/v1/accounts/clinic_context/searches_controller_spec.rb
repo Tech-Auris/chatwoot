@@ -24,13 +24,21 @@ RSpec.describe 'Clinic context search API', type: :request do
     expect(response.parsed_body.first['score']).to be_positive
   end
 
-  it 'is closed to an account still on the Dashboard and to anonymous callers' do
+  it 'answers 404 to an account still on the Dashboard' do
     account.update!(internal_onboarding_migrated: false)
+
     post url, params: { query: 'limpeza' }, headers: { api_access_token: agent.access_token.token }, as: :json
+
+    expect(response).to have_http_status(:not_found)
+    expect(response.parsed_body['error']).to eq('The clinic search is only available for accounts migrated off the Dashboard')
+  end
+
+  it 'is closed to anonymous callers and to users outside the account' do
+    post url, params: { query: 'limpeza' }, as: :json
     expect(response).to have_http_status(:unauthorized)
 
-    account.update!(internal_onboarding_migrated: true)
-    post url, params: { query: 'limpeza' }, as: :json
+    outsider = create(:user, account: create(:account), role: :agent)
+    post url, params: { query: 'limpeza' }, headers: { api_access_token: outsider.access_token.token }, as: :json
     expect(response).to have_http_status(:unauthorized)
   end
 end
