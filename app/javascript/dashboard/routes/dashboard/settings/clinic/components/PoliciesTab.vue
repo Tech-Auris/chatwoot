@@ -48,6 +48,7 @@ const toggleBookingField = (field, checked) => {
         {{ t('CLINIC_SETTINGS.POLICIES.ARRIVAL_ADVANCE') }}
         <Select
           v-model="form.arrival_advance_minutes"
+          class="!w-full [&>select]:w-full"
           :options="minuteOptions"
           :disabled="disabled"
         />
@@ -63,6 +64,7 @@ const toggleBookingField = (field, checked) => {
         {{ t('CLINIC_SETTINGS.POLICIES.LATE_TOLERANCE') }}
         <Select
           v-model="form.late_tolerance_minutes"
+          class="!w-full [&>select]:w-full"
           :options="minuteOptions"
           :disabled="disabled"
         />
