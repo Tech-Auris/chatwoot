@@ -1,11 +1,20 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useAlert } from 'dashboard/composables';
 import ClinicAiProfileAPI from 'dashboard/api/clinicAiProfile';
+import Button from 'dashboard/components-next/button/Button.vue';
+import Input from 'dashboard/components-next/input/Input.vue';
 
-// Read-only: the Auris team edits the assistant in Super Admin.
+// Read-only: the Auris team edits the assistant in Super Admin. Only the name
+// opens to administrators and managers, and it's also the secretary's in the
+// Clínica virtual.
+defineProps({ disabled: { type: Boolean, default: false } });
+
 const { t } = useI18n();
 const profile = ref(null);
+const name = ref('');
+const isSaving = ref(false);
 
 const TEXT_FIELDS = [
   'assistant_role',
@@ -15,24 +24,68 @@ const TEXT_FIELDS = [
   'human_escalation',
 ];
 
+const show = payload => {
+  profile.value = payload;
+  name.value = payload.assistant_name || '';
+};
+
+// Set up in Super Admin: anything beyond the name.
+const isSetUp = computed(() => TEXT_FIELDS.some(field => profile.value[field]));
+
+const canSaveName = computed(
+  () => !!name.value.trim() && name.value.trim() !== profile.value.assistant_name
+);
+
+const saveName = async () => {
+  isSaving.value = true;
+  try {
+    const { data } = await ClinicAiProfileAPI.updateName(name.value.trim());
+    show(data.payload);
+    useAlert(t('CLINIC_SETTINGS.SAVED'));
+  } catch (error) {
+    useAlert(t('CLINIC_SETTINGS.SAVE_ERROR'));
+  } finally {
+    isSaving.value = false;
+  }
+};
+
 onMounted(async () => {
   const { data } = await ClinicAiProfileAPI.get();
-  profile.value = data.payload;
+  show(data.payload);
 });
 </script>
 
 <template>
   <div v-if="profile" class="flex flex-col gap-5">
+    <div class="flex flex-col gap-1">
+      <div class="flex items-end gap-2">
+        <Input
+          v-model="name"
+          class="w-full max-w-xs"
+          maxlength="40"
+          :label="t('CLINIC_SETTINGS.ASSISTANT.NAME')"
+          :disabled="disabled"
+        />
+        <Button
+          v-if="!disabled"
+          :label="t('CLINIC_SETTINGS.SAVE')"
+          :is-loading="isSaving"
+          :disabled="!canSaveName"
+          size="sm"
+          @click="saveName"
+        />
+      </div>
+      <span class="text-xs text-n-slate-11">
+        {{ t('CLINIC_SETTINGS.ASSISTANT.NAME_HINT') }}
+      </span>
+    </div>
     <p class="text-xs text-n-slate-11">
       {{ t('CLINIC_SETTINGS.ASSISTANT.READ_ONLY') }}
     </p>
-    <p v-if="!profile.assistant_name" class="text-sm text-n-slate-11">
+    <p v-if="!isSetUp" class="text-sm text-n-slate-11">
       {{ t('CLINIC_SETTINGS.ASSISTANT.EMPTY') }}
     </p>
     <template v-else>
-      <h3 class="text-base font-semibold text-n-slate-12">
-        {{ profile.assistant_name }}
-      </h3>
       <div
         v-for="field in TEXT_FIELDS"
         v-show="profile[field]"
