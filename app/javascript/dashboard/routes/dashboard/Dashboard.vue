@@ -2,6 +2,7 @@
 import { defineAsyncComponent, ref, computed } from 'vue';
 
 import NextSidebar from 'next/sidebar/Sidebar.vue';
+import AppTopBar from 'next/sidebar/AppTopBar.vue';
 import WootKeyShortcutModal from 'dashboard/components/widgets/modal/WootKeyShortcutModal.vue';
 import AddAccountModal from 'dashboard/components/app/AddAccountModal.vue';
 import UpgradePage from 'dashboard/routes/dashboard/upgrade/UpgradePage.vue';
@@ -23,7 +24,6 @@ const FloatingCallWidget = defineAsyncComponent(
 import CopilotLauncher from 'dashboard/components-next/copilot/CopilotLauncher.vue';
 import CopilotContainer from 'dashboard/components/copilot/CopilotContainer.vue';
 
-import MobileSidebarLauncher from 'dashboard/components-next/sidebar/MobileSidebarLauncher.vue';
 import OperationsNotificationModal from 'dashboard/components-next/operations-notifications/OperationsNotificationModal.vue';
 import ReleaseAnnouncementModal from 'dashboard/components-next/release/ReleaseAnnouncementModal.vue';
 import SimulatorModal from 'dashboard/components-next/simulator/SimulatorModal.vue';
@@ -34,6 +34,7 @@ import { useCallsStore } from 'dashboard/stores/calls';
 export default {
   components: {
     NextSidebar,
+    AppTopBar,
     CommandBar,
     WootKeyShortcutModal,
     AddAccountModal,
@@ -41,7 +42,6 @@ export default {
     CopilotLauncher,
     CopilotContainer,
     FloatingCallWidget,
-    MobileSidebarLauncher,
     OperationsNotificationModal,
     ReleaseAnnouncementModal,
     SimulatorModal,
@@ -125,9 +125,6 @@ export default {
     closeCreateAccountModal() {
       this.showCreateAccountModal = false;
     },
-    toggleAccountModal() {
-      this.showAccountModal = !this.showAccountModal;
-    },
     toggleKeyShortcutModal() {
       this.showShortcutModal = true;
     },
@@ -139,60 +136,55 @@ export default {
 </script>
 
 <template>
-  <div class="flex flex-grow overflow-hidden text-n-slate-12">
+  <div class="flex flex-grow min-h-0 overflow-hidden bg-n-c1 text-n-slate-12">
     <NextSidebar
       :is-mobile-sidebar-open="isMobileSidebarOpen"
-      @toggle-account-modal="toggleAccountModal"
       @open-key-shortcut-modal="toggleKeyShortcutModal"
       @close-key-shortcut-modal="closeKeyShortcutModal"
-      @show-create-account-modal="openCreateAccountModal"
       @close-mobile-sidebar="closeMobileSidebar"
     />
-
-    <main
-      class="flex flex-1 h-full w-full min-h-0 px-0 overflow-hidden bg-n-surface-1"
-    >
-      <UpgradePage
-        v-show="showUpgradePage"
-        ref="upgradePageRef"
-        :bypass-upgrade-page="bypassUpgradePage"
+    <div class="flex flex-col flex-1 min-w-0 min-h-0 bg-n-c3">
+      <AppTopBar
+        @toggle-mobile-sidebar="toggleMobileSidebar"
+        @open-key-shortcut-modal="toggleKeyShortcutModal"
+        @show-create-account-modal="openCreateAccountModal"
+      />
+      <main
+        class="flex flex-1 w-full min-h-0 px-0 overflow-hidden bg-app-ambient bg-fixed dark:bg-app-ambient-dark"
       >
-        <MobileSidebarLauncher
-          :is-mobile-sidebar-open="isMobileSidebarOpen"
-          @toggle="toggleMobileSidebar"
+        <UpgradePage
+          v-show="showUpgradePage"
+          ref="upgradePageRef"
+          :bypass-upgrade-page="bypassUpgradePage"
         />
-      </UpgradePage>
-      <template v-if="!showUpgradePage">
-        <router-view />
-        <CommandBar />
-        <CopilotLauncher />
-        <MobileSidebarLauncher
-          :is-mobile-sidebar-open="isMobileSidebarOpen"
-          @toggle="toggleMobileSidebar"
+        <template v-if="!showUpgradePage">
+          <router-view />
+          <CommandBar />
+          <CopilotLauncher />
+          <CopilotContainer />
+          <FloatingCallWidget v-if="hasActiveCall || hasIncomingCall" />
+        </template>
+        <AddAccountModal
+          :show="showCreateAccountModal"
+          @close-account-create-modal="closeCreateAccountModal"
         />
-        <CopilotContainer />
-        <FloatingCallWidget v-if="hasActiveCall || hasIncomingCall" />
-      </template>
-      <AddAccountModal
-        :show="showCreateAccountModal"
-        @close-account-create-modal="closeCreateAccountModal"
-      />
-      <WootKeyShortcutModal
-        v-model:show="showShortcutModal"
-        @close="closeKeyShortcutModal"
-        @clickaway="closeKeyShortcutModal"
-      />
-      <!--
-        Operations Notifications must be acknowledged BEFORE the Release
-        Notes modal becomes visible. The dialog component used by both is
-        modal-blocking, but Vue mounts these as siblings, so we control
-        ordering by mounting ops first and ensuring its watcher fires
-        before the release modal's watcher.
-      -->
-      <OperationsNotificationModal />
-      <ReleaseAnnouncementModal />
-      <SimulatorModal />
-      <FeedbackTicketDialog />
-    </main>
+        <WootKeyShortcutModal
+          v-model:show="showShortcutModal"
+          @close="closeKeyShortcutModal"
+          @clickaway="closeKeyShortcutModal"
+        />
+        <!--
+          Operations Notifications must be acknowledged BEFORE the Release
+          Notes modal becomes visible. The dialog component used by both is
+          modal-blocking, but Vue mounts these as siblings, so we control
+          ordering by mounting ops first and ensuring its watcher fires
+          before the release modal's watcher.
+        -->
+        <OperationsNotificationModal />
+        <ReleaseAnnouncementModal />
+        <SimulatorModal />
+        <FeedbackTicketDialog />
+      </main>
+    </div>
   </div>
 </template>

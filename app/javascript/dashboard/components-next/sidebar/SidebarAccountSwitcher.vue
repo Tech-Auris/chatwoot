@@ -5,7 +5,6 @@ import { useMapGetter } from 'dashboard/composables/store';
 import { useI18n } from 'vue-i18n';
 import ButtonNext from 'next/button/Button.vue';
 import Icon from 'next/icon/Icon.vue';
-import Logo from 'next/icon/Logo.vue';
 
 import {
   DropdownContainer,
@@ -13,13 +12,6 @@ import {
   DropdownSection,
   DropdownItem,
 } from 'next/dropdown-menu/base';
-
-defineProps({
-  isCollapsed: {
-    type: Boolean,
-    default: false,
-  },
-});
 
 const emit = defineEmits(['showCreateAccountModal']);
 
@@ -66,34 +58,25 @@ const emitNewAccount = () => {
 <template>
   <DropdownContainer @close="searchQuery = ''">
     <template #trigger="{ toggle, isOpen }">
-      <!-- Collapsed view: Logo trigger -->
+      <!-- The account is the clinic context, on the left of the top bar -->
       <button
-        v-if="isCollapsed"
-        class="grid flex-shrink-0 place-content-center p-2 rounded-lg cursor-pointer hover:bg-n-alpha-1"
-        :class="{ 'bg-n-alpha-1': isOpen }"
-        :title="currentAccount.name"
-        @click="toggle"
-      >
-        <Logo class="size-7" />
-      </button>
-      <!-- Expanded view: Account name trigger -->
-      <button
-        v-else
         id="sidebar-account-switcher"
+        type="button"
         :data-account-id="accountId"
         aria-haspopup="listbox"
         aria-controls="account-options"
-        class="flex items-center gap-2 justify-between w-full rounded-lg px-2"
+        :title="currentAccount.name"
+        class="flex h-9 w-[150px] sm:w-[220px] items-center justify-between gap-1 rounded-lg border border-n-weak bg-n-alpha-1 px-3 text-sm transition-colors"
         :class="[
-          isOpen && 'bg-n-alpha-1',
+          isOpen && 'bg-n-alpha-2',
           showAccountSwitcher
-            ? 'hover:bg-n-alpha-1 cursor-pointer'
+            ? 'hover:bg-n-alpha-2 cursor-pointer'
             : 'cursor-default',
         ]"
         @click="() => showAccountSwitcher && toggle()"
       >
         <span
-          class="text-sm font-medium leading-5 text-n-slate-12 truncate"
+          class="text-sm leading-5 text-n-slate-12 truncate"
           aria-live="polite"
         >
           {{ currentAccount.name }}
@@ -102,12 +85,12 @@ const emitNewAccount = () => {
         <span
           v-if="showAccountSwitcher"
           aria-hidden="true"
-          class="i-lucide-chevron-down size-4 text-n-slate-10 flex-shrink-0"
+          class="i-lucide-chevrons-up-down size-4 text-n-slate-10 flex-shrink-0"
         />
       </button>
     </template>
     <DropdownBody
-      v-if="showAccountSwitcher || isCollapsed"
+      v-if="showAccountSwitcher"
       class="min-w-80 z-50 max-h-[80vh] overflow-y-auto"
     >
       <div class="px-2 pt-2 pb-1">

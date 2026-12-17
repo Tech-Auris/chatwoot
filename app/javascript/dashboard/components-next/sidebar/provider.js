@@ -1,80 +1,107 @@
 import { inject, provide, ref, computed, watch } from 'vue';
 import { usePolicy } from 'dashboard/composables/usePolicy';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 
 const SidebarControl = Symbol('SidebarControl');
-
-const DEFAULT_WIDTH = 200;
-const MIN_WIDTH = 56;
-const COLLAPSED_THRESHOLD = 160;
-const MAX_WIDTH = 320;
 
 // Shared state for active popover (only one can be open at a time)
 const activePopover = ref(null);
 let globalCloseTimeout = null;
 
-export function useSidebarResize() {
+// Dual menu like the Dashboard: an icon rail (labels optional) and an item
+// panel for the selected group. Both choices persist in the UI settings.
+export function useSidebarLayout() {
   const { uiSettings, updateUISettings } = useUISettings();
 
-  // First-time users start collapsed so the conversation area gets the
-  // full width by default. Anyone who has already sized their sidebar
-  // (uiSettings.sidebar_width persisted) keeps that width.
-  const sidebarWidth = ref(uiSettings.value.sidebar_width ?? MIN_WIDTH);
-  const isCollapsed = computed(() => sidebarWidth.value < COLLAPSED_THRESHOLD);
+  const isPanelOpen = ref(uiSettings.value.sidebar_panel_open ?? true);
+  const isRailExpanded = ref(uiSettings.value.sidebar_rail_expanded ?? false);
 
-  const setSidebarWidth = width => {
-    sidebarWidth.value = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, width));
+  const setPanelOpen = open => {
+    isPanelOpen.value = open;
+    updateUISettings({ sidebar_panel_open: open });
   };
 
-  const saveWidth = () => {
-    updateUISettings({ sidebar_width: sidebarWidth.value });
-  };
+  const togglePanel = () => setPanelOpen(!isPanelOpen.value);
 
-  const snapToCollapsed = () => {
-    sidebarWidth.value = MIN_WIDTH;
-    updateUISettings({ sidebar_width: MIN_WIDTH });
-  };
-
-  const snapToExpanded = () => {
-    sidebarWidth.value = DEFAULT_WIDTH;
-    updateUISettings({ sidebar_width: DEFAULT_WIDTH });
+  const toggleRail = () => {
+    isRailExpanded.value = !isRailExpanded.value;
+    updateUISettings({ sidebar_rail_expanded: isRailExpanded.value });
   };
 
   return {
-    sidebarWidth,
-    isCollapsed,
-    setSidebarWidth,
-    saveWidth,
-    snapToCollapsed,
-    snapToExpanded,
-    MIN_WIDTH,
-    MAX_WIDTH,
-    COLLAPSED_THRESHOLD,
-    DEFAULT_WIDTH,
+    isPanelOpen,
+    isRailExpanded,
+    setPanelOpen,
+    togglePanel,
+    toggleRail,
   };
 }
 
-// Wide screens (routes with `meta.collapseSidebar`) collapse the sidebar on
-// entry without touching the saved preference, and give the previous width
-// back on exit — unless the user resized it meanwhile, which then sticks.
-export function useRouteSidebarCollapse({ route, sidebarWidth, isMobile }) {
-  let widthBefore = null;
+// Wide screens (routes with `meta.collapseSidebar`) close the item panel on
+// entry without touching the saved preference, and open it again on exit —
+// unless the user toggled it meanwhile, which then sticks.
+export function useRouteSidebarCollapse({ route, isPanelOpen, isMobile }) {
+  let openBefore = null;
   watch(
     () => !!route.meta?.collapseSidebar,
     collapse => {
       if (isMobile.value) return;
       if (collapse) {
-        widthBefore = sidebarWidth.value;
-        sidebarWidth.value = MIN_WIDTH;
+        openBefore = isPanelOpen.value;
+        isPanelOpen.value = false;
         return;
       }
-      if (widthBefore !== null && sidebarWidth.value === MIN_WIDTH) {
-        sidebarWidth.value = widthBefore;
+      if (openBefore !== null && !isPanelOpen.value) {
+        isPanelOpen.value = openBefore;
       }
-      widthBefore = null;
+      openBefore = null;
     },
     { immediate: true }
+  );
+}
+
+// The child the current route points at. Our routes are not always nested
+// correctly, so the active state is resolved here instead of RouterLink.
+export function findActiveChild(children, route, resolvePath) {
+  const navigable = children?.flatMap(child => child.children || child) || [];
+
+  const pathSame = navigable.find(
+    child => child.to && route.path === resolvePath(child.to)
+  );
+  if (pathSame) return pathSame;
+
+  // activeOn ranks above a path prefix; among several, the one whose params
+  // match the route wins (e.g. contact segments share the route name).
+  const activeOnPages = navigable.filter(child =>
+    child.activeOn?.includes(route.name)
+  );
+  if (activeOnPages.length > 0) {
+    const rankedPage = activeOnPages.find(child =>
+      Object.keys(child.to.params || {}).every(
+        key => String(child.to.params[key]) === String(route.params[key])
+      )
+    );
+    return rankedPage ?? activeOnPages[0];
+  }
+
+  return navigable.find(child => {
+    if (!child.to) return false;
+    const childPath = resolvePath(child.to);
+    return route.path === childPath || route.path.startsWith(`${childPath}/`);
+  });
+}
+
+// A top-level menu item is active when the route is its own link or one of
+// its children.
+export function isMenuItemActive(item, route, resolvePath) {
+  if (item.children) {
+    return !!findActiveChild(item.children, route, resolvePath);
+  }
+  if (!item.to) return false;
+  return (
+    route.path === resolvePath(item.to) ||
+    (item.activeOn || []).includes(route.name)
   );
 }
 
@@ -198,4 +225,32 @@ export function useSidebarContext() {
 
 export function provideSidebarContext(context) {
   provide(SidebarControl, context);
+}
+
+// Children of a menu group the user may open, the first one to land on and
+// the one the route points at. Shared by the rail item and the item panel.
+export function useSidebarGroupChildren(getChildren) {
+  const route = useRoute();
+  const { isAllowed, resolvePath } = useSidebarContext();
+
+  const visibleChildren = computed(() =>
+    (getChildren() || []).filter(child => {
+      if (child.children) {
+        return child.children.some(sub => sub.to && isAllowed(sub.to));
+      }
+      return child.to && isAllowed(child.to);
+    })
+  );
+
+  const accessibleItems = computed(() =>
+    visibleChildren.value
+      .flatMap(child => child.children || child)
+      .filter(child => child.to && isAllowed(child.to))
+  );
+
+  const activeChild = computed(() =>
+    findActiveChild(getChildren(), route, resolvePath)
+  );
+
+  return { visibleChildren, accessibleItems, activeChild };
 }
