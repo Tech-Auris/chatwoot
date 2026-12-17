@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import ClinicUnitRecordsAPI from 'dashboard/api/clinicUnitRecords';
 import Button from 'dashboard/components-next/button/Button.vue';
+import FieldHelp from 'dashboard/components-next/fieldHelp/FieldHelp.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 
@@ -18,7 +19,10 @@ const tables = ref([]);
 const isSaving = ref(false);
 
 const load = async () => {
-  const { data } = await ClinicUnitRecordsAPI.list(props.unitId, 'price_tables');
+  const { data } = await ClinicUnitRecordsAPI.list(
+    props.unitId,
+    'price_tables'
+  );
   tables.value = data.payload;
 };
 
@@ -53,6 +57,7 @@ onMounted(load);
     <div class="flex items-center justify-between">
       <h3 class="text-sm font-semibold text-n-slate-12">
         {{ t('CLINIC_SETTINGS.INSURANCE.PRICE_TABLES') }}
+        <FieldHelp help-key="SETUP.PRICE_TABLE" />
       </h3>
       <Button
         v-if="!disabled"

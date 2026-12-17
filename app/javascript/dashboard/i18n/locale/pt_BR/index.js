@@ -5,6 +5,7 @@ import agentMgmt from './agentMgmt.json';
 import accessProfiles from './accessProfiles.json';
 import attributesMgmt from './attributesMgmt.json';
 import activityLogs from './activityLogs.json';
+import clinicFieldHelp from './clinicFieldHelp.json';
 import clinicSettings from './clinicSettings.json';
 import clinicOverview from './clinicOverview.json';
 import subscription from './subscription.json';
@@ -78,6 +79,7 @@ export default {
   ...accessProfiles,
   ...attributesMgmt,
   ...activityLogs,
+  ...clinicFieldHelp,
   ...clinicSettings,
   ...clinicOverview,
   ...subscription,

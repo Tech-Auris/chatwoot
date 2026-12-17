@@ -1,0 +1,792 @@
+{
+  "CLINIC_FIELD_HELP": {
+    "UI": {
+      "WHAT_TAB": "What to fill in",
+      "HOW_TAB": "How Auris uses it",
+      "WHAT_ARIA": "What to fill in for {title}",
+      "HOW_ARIA": "How Auris uses {title}",
+      "EXAMPLES": "Examples",
+      "CONVERSATION": "In the conversation",
+      "PATIENT": "Patient",
+      "AURIS": "Auris",
+      "CLOSE": "Close",
+      "CLINIC_FALLBACK": "your clinic"
+    },
+    "SETUP": {
+      "UNIT_NAME": {
+        "TITLE": "Unit name",
+        "WHAT": "The name the patient recognizes. Use the neighborhood or the name the front desk already uses on the phone.",
+        "EXAMPLES": [
+          "Downtown Unit",
+          "Barra Unit",
+          "Savassi Headquarters"
+        ],
+        "HOW": "With more than one unit, the assistant **asks which one the patient prefers** using these names. Similar names make the choice confusing.",
+        "PATIENT": "I'd like to book an appointment.",
+        "AURIS": "Sure! Would you rather be seen at the Downtown Unit or the Barra Unit?"
+      },
+      "REFERENCE": {
+        "TITLE": "Landmark",
+        "WHAT": "What helps people get there: a well-known landmark nearby, the floor, the room or the entrance.",
+        "EXAMPLES": [
+          "Across from Shopping Center Norte",
+          "Banco do Brasil building, 3rd floor, room 302",
+          "Entrance on the side street"
+        ],
+        "HOW": "The assistant sends the landmark along with the address when the patient **asks where it is or says they can't find it**.",
+        "PATIENT": "I'm on the street, but I can't find the clinic.",
+        "AURIS": "It's in the Banco do Brasil building, 3rd floor, room 302. The entrance is through the ground-floor lobby."
+      },
+      "BUSINESS_HOURS": {
+        "TITLE": "Business hours",
+        "WHAT": "The days and time range when the unit is open. Leave the day it is closed turned off.",
+        "EXAMPLES": [
+          "Monday to Friday, 08:00 to 18:00",
+          "Saturday, 08:00 to 12:00"
+        ],
+        "HOW": "The assistant answers **whether the clinic is open and until what time**. Without the hours, she says she will check with the team.",
+        "PATIENT": "Are you open on Saturday?",
+        "AURIS": "Yes, we are, on Saturday from 8 am to 12 pm. Would you like me to look for a time for you?"
+      },
+      "HOURS_NOTE": {
+        "TITLE": "Hours note",
+        "WHAT": "Only when the day has a restriction: a shift for just one type of appointment or one group of patients. If the day applies to everything, leave it blank.",
+        "EXAMPLES": [
+          "Mornings exams only",
+          "Private only",
+          "Afternoons follow-ups only"
+        ],
+        "HOW": "The assistant reads the note along with the hours and, when the patient asks for something the shift doesn't cover, **explains the restriction** instead of offering the wrong time.",
+        "PATIENT": "Can I get an appointment through my insurer on Saturday?",
+        "AURIS": "On Saturday we only see private patients. Through your insurer, I have times Monday to Friday. Would you like me to check?"
+      },
+      "TELEMEDICINE": {
+        "TITLE": "Offers telemedicine",
+        "WHAT": "Turn on if this unit offers online video appointments.",
+        "HOW": "When on, the assistant **offers the online appointment** to people who live far away or can't come to the unit.",
+        "PATIENT": "I live in another city, is there a way to have an appointment?",
+        "AURIS": "Yes, there is! We do the appointment by video. Would you like me to look for an online time for you?"
+      },
+      "PRICE_TABLE": {
+        "TITLE": "Price table",
+        "WHAT": "The name of a price that is neither an insurer nor the standard private price. Only the name goes here; the amount for each procedure in this table goes in the Procedures section.",
+        "EXAMPLES": [
+          "Social rate table",
+          "Cartão de TODOS",
+          "PIX payment",
+          "Public servant discount"
+        ],
+        "HOW": "When the patient **mentions the table or asks about a discount**, the assistant gives its price instead of the private one.",
+        "PATIENT": "I have Cartão de TODOS, is there a discount on the appointment?",
+        "AURIS": "Yes, there is! With Cartão de TODOS, the appointment costs R$ 90.00. Private, it's R$ 150.00."
+      },
+      "PLANS": {
+        "TITLE": "Accepted plans",
+        "WHAT": "The plans from this insurer that the clinic accepts. If it accepts any plan, check \"Accepts all plans\". Otherwise, type each one as it appears on the insurance card and press Enter.",
+        "EXAMPLES": [
+          "Nacional Flex",
+          "Top Nacional",
+          "Enfermaria"
+        ],
+        "HOW": "When the patient states their plan, the assistant **checks whether it's on the list** before moving on to the booking.",
+        "PATIENT": "My plan is Unimed Enfermaria, do you accept it?",
+        "AURIS": "Yes, we accept Unimed Enfermaria! Which procedure would you like to have?"
+      },
+      "INSURER_NOTE": {
+        "TITLE": "Insurer note",
+        "WHAT": "The rule of this insurer that the patient needs to know before coming and that no other field stores: referral form, authorization, waiting period, what it doesn't cover. One short sentence.",
+        "EXAMPLES": [
+          "Requires an authorized referral form before the appointment",
+          "Bring the insurance card and a photo ID",
+          "Exams only with a doctor's request",
+          "Does not cover aesthetic procedures"
+        ],
+        "HOW": "When the patient **asks whether the insurer is accepted or is going to book through it**, the assistant mentions the rule along with the answer.",
+        "PATIENT": "Do you accept Bradesco Saúde?",
+        "AURIS": "Yes, we do! Just one detail: the appointment needs a referral form authorized by Bradesco beforehand. Would you like me to look for a time?"
+      },
+      "CATEGORY": {
+        "TITLE": "Category",
+        "WHAT": "The procedure's group. Choose one from the catalog; create a new one only if none fits.",
+        "EXAMPLES": [
+          "Appointments",
+          "Imaging exams",
+          "Aesthetic procedures"
+        ],
+        "HOW": "When the patient asks **what the clinic does**, the assistant answers by group instead of dumping the entire list.",
+        "PATIENT": "What exams do you do?",
+        "AURIS": "For imaging exams, we do ultrasound, X-ray and mammography. Which one do you need?"
+      },
+      "PROCEDURE_NOTE": {
+        "TITLE": "Procedure note",
+        "WHAT": "What the patient needs to know before coming: preparation, age restriction, what to bring. One short sentence. The duration doesn't go here: it has its own field.",
+        "EXAMPLES": [
+          "8-hour fast",
+          "Ages 12 and up",
+          "Bring previous exams",
+          "Do not use cream on the day"
+        ],
+        "HOW": "The assistant **mentions the note when booking** or when the patient asks about the procedure.",
+        "PATIENT": "I'd like to book the blood test for early tomorrow.",
+        "AURIS": "Sounds good! Just a reminder: an 8-hour fast is required. I have 7:30, does that work?"
+      },
+      "AI_BOOKABLE": {
+        "TITLE": "Booked by Auris",
+        "WHAT": "Turn on if the assistant can book this procedure directly in the schedule. Turn off if the team needs to evaluate first.",
+        "HOW": "When on, the assistant **offers a time and books it**. When off, she explains the procedure and hands the conversation to the team to book.",
+        "PATIENT": "I'd like to book a cataract surgery.",
+        "AURIS": "This procedure is booked by our internal team. May I transfer you to them so they can give you an available time?"
+      },
+      "REQUIRES_PROFESSIONAL": {
+        "TITLE": "Requires a specific professional",
+        "WHAT": "Turn on when the procedure needs a specific professional (who performs it, you set in the Professionals section). Leave off when the patient doesn't choose who performs it, such as an ultrasound exam.",
+        "HOW": "When on, the assistant **only offers times from the professionals linked** to this procedure. When off, she offers the first free time in the schedule, without choosing a professional.",
+        "PATIENT": "I'd like to get botox.",
+        "AURIS": "Botox is done by Dr. Helena. I have a time with her on Thursday at 2 pm, does that work?"
+      },
+      "PRICE": {
+        "TITLE": "Price",
+        "WHAT": "The standard Private amount is required. Each table has its own amount, is on request or is inactive for this procedure. Without its own amount, the table follows the private price.",
+        "EXAMPLES": [
+          "Private R$ 150.00",
+          "Social rate table R$ 90.00",
+          "Cartão de TODOS: inactive for this procedure"
+        ],
+        "HOW": "The assistant gives **the price of the table that applies to the patient**. When on request, she doesn't state a number and hands it to the team to inform.",
+        "PATIENT": "How much is the appointment?",
+        "AURIS": "The private appointment is R$ 150.00. If you have Cartão de TODOS, it costs R$ 90.00."
+      },
+      "PROCEDURE_INSURERS": {
+        "TITLE": "Insurers accepted for the procedure",
+        "WHAT": "Check the plans that cover this procedure. This applies to procedures without a specific professional; with a professional, the insurer is set on each professional.",
+        "HOW": "When the patient asks **whether their plan covers it**, the assistant checks here. With none checked, she answers that the procedure is private only.",
+        "PATIENT": "Can the ultrasound be through Unimed?",
+        "AURIS": "Yes, the ultrasound is covered by Unimed. Would you like me to look for a time?"
+      },
+      "SPECIALTY": {
+        "TITLE": "Specialty",
+        "WHAT": "The professional's field of practice. You can choose more than one.",
+        "EXAMPLES": [
+          "Cardiology",
+          "Dermatology",
+          "Gynecology and obstetrics"
+        ],
+        "HOW": "When the patient says **what they're looking for without knowing the doctor's name**, the assistant finds the professional by specialty.",
+        "PATIENT": "I need a doctor to look at a spot on my skin.",
+        "AURIS": "For that, the best fit is the dermatologist, Dr. Helena Prado. Would you like me to look for a time with her?"
+      },
+      "PROFESSIONAL_UNITS": {
+        "TITLE": "Units where they work",
+        "WHAT": "Check all the units where the professional sees patients.",
+        "HOW": "The assistant **only offers the professional at the unit where they work**. A mistake here sends the patient to the wrong address.",
+        "PATIENT": "I'd like an appointment with Dr. Rafael at the Barra Unit.",
+        "AURIS": "He only works Downtown. At the Barra unit we have Dr. Miguel, does that work?"
+      },
+      "PROFESSIONAL_INSURERS": {
+        "TITLE": "Insurers they accept",
+        "WHAT": "The list of insurers (carriers) this professional accepts. You choose each one's plans per procedure.",
+        "HOW": "The assistant **only offers the professional to patients with an insurer they accept**, or to those who will pay privately.",
+        "PATIENT": "I'd like to book with Dr. Helena through Bradesco.",
+        "AURIS": "Dr. Helena doesn't accept Bradesco. Through Bradesco, I have Dr. Camila, also a dermatologist. Does that work?"
+      },
+      "PROFESSIONAL_PRICES": {
+        "TITLE": "Prices and plans for each procedure",
+        "WHAT": "In the Private column, the professional already comes with the private price and the tables that apply to the procedure; uncheck any table they don't accept. In the Insurers column, check the plans under which they perform this procedure.",
+        "HOW": "The assistant answers **whether the patient can have the procedure with this professional through their plan or table**, and at what price.",
+        "PATIENT": "Does Dr. Helena do appointments on the social rate table?",
+        "AURIS": "Yes, she does! On the social rate table, the appointment with Dr. Helena is R$ 90.00. Would you like a time?"
+      }
+    },
+    "ASSISTANT": {
+      "NAME": {
+        "TITLE": "Assistant name",
+        "WHAT": "The name Auris introduces herself with and is called throughout the conversation.\n\nPrefer a first name that is short and easy to read aloud.",
+        "EXAMPLES": [
+          "Bia",
+          "Helena",
+          "Sofia"
+        ],
+        "HOW": "It's the first word the patient reads. The introduction is built from this field and the role field:\n\n\"You are Bia, virtual secretary at {clinic}.\"\n\nThe name is also how she identifies herself when asked who the person is talking to.",
+        "PATIENT": "Who am I talking to?",
+        "AURIS": "I'm Bia, from {clinic}. How can I help?"
+      },
+      "ROLE": {
+        "TITLE": "Assistant role",
+        "WHAT": "Her job title, the way the patient will read it in the first message. Use a short title, two or three words.\n\nWrite: service assistant, secretary, clinic assistant, patient care consultant.\n\nDon't write a description of what she does: this field goes in the middle of the introduction sentence, and a long text here throws off the start of the conversation.\n\nAbout the word \"virtual\": with it, Auris introduces herself as the clinic's artificial intelligence. That can be good, for transparency, or not, if you prefer a more personal first contact. It's your choice. Either way, if the patient asks directly whether they are talking to a person, she tells the truth.",
+        "EXAMPLES": [
+          "virtual secretary",
+          "service assistant",
+          "patient care consultant"
+        ],
+        "HOW": "Completes the introduction, between her name and the clinic's name:\n\n\"You are Bia, virtual secretary at {clinic}.\"\n\nIt's the sentence that opens the conversation, so whatever is written here is read by every patient who gets in touch."
+      },
+      "OBJECTIVE": {
+        "TITLE": "Auris objective",
+        "WHAT": "It's what guides Auris when the patient does something no rule anticipated.\n\nWrite why people come to the clinic, what the conversation needs to produce to count as a success, and where Auris stops.\n\nIf the clinic sees different kinds of patients, describe them here. Someone who arrives in pain wants a quick solution; someone seeking therapy for the first time arrives unsure and needs reassurance before any number. This insight exists nowhere else in the setup.\n\nDon't write the step-by-step of the service, which is configured separately, or a generic sentence like \"provide great service\", which doesn't guide any decision.",
+        "EXAMPLES": [
+          "Welcome people who come with a skin complaint, understand what they want to solve and guide them to the evaluation appointment. Auris doesn't define treatment: that's for the doctor, at the appointment."
+        ],
+        "HOW": "It's the track she follows when the conversation goes off script, which happens often.\n\nIt also defines her stance. An objective that talks about guiding to the appointment produces an assistant that is more active in booking; an objective that talks about answering questions produces an assistant that informs and waits.\n\nWhatever is stated here guides her behavior, including on topics the default configuration would handle differently.",
+        "PATIENT": "I don't even know if it's something for a doctor, I just wanted to understand",
+        "AURIS": "I understand, and I can help with that. Tell me what you're feeling and I'll guide you on the best path."
+      },
+      "SCOPE": {
+        "TITLE": "Clinic scope",
+        "WHAT": "Completes the sentence \"The clinic works in the areas of ___\". It's the map that lets Auris route correctly when the patient describes the complaint in their own words, not by the name of the specialty.\n\nWrite it in two parts: first the clinic's areas or main lines of care; then, what brings a patient to each one.\n\nGrouping works better than listing. In a clinic with many specialties, four well-explained lines of care guide better than seventeen loose names, because the full list already comes from the setup.\n\nDon't write procedure by procedure, professional names, prices or appointment length: that's setup data and belongs on the other screens.",
+        "EXAMPLES": [
+          "Clinical, aesthetic and surgical dermatology. Anyone who mentions acne, hair loss, spots or itching goes to clinical dermatology. Anyone who talks about rejuvenation goes to aesthetics. Removal of a mole, cyst or lesion requires an evaluation first."
+        ],
+        "HOW": "It's what she checks before saying whether the clinic handles a given topic.\n\nA narrow scope makes her turn down services the clinic provides, simply because the topic wasn't stated here. A well-written scope makes her recognize the complaint and route it to the right area right in the first message.",
+        "PATIENT": "Do you treat hair loss?",
+        "AURIS": "Yes, we do: hair loss is evaluated by clinical dermatology. Would you like me to check for a time?"
+      },
+      "WRITING_STYLE": {
+        "TITLE": "Writing style",
+        "WHAT": "This is where this clinic's unique way of serving patients goes.\n\nAuris already speaks in a professional, welcoming and consultative tone, in natural WhatsApp language and without forced empathy.\n\nWrite whether you want her to use the first name; that an emoji is welcome in a positive moment; that she never uses a certain word.\n\nWrite it as a direct command, in the imperative: \"Call the patient by their first name\". Each line is an instruction, not a description.",
+        "EXAMPLES": [
+          "Call the patient by their first name when available.",
+          "Address the patient informally, never as sir or madam.",
+          "Call the doctors Dr., and never use the word specialist: talk about their field of practice."
+        ],
+        "HOW": "Sets the tone of every message the patient receives, from the first to the last.\n\nIt's what sets this clinic's assistant apart from any other's: the form of address she uses, the vocabulary she avoids and how close she gets to the patient.\n\nShe applies whatever is written here on top of the default behavior, so you only need to state what is specific to the clinic.",
+        "PATIENT": "Hi, how are you?",
+        "AURIS": "Hi, Marina! All great here. How can I help you today?"
+      },
+      "ESCALATION": {
+        "TITLE": "When to call the team",
+        "WHAT": "The situations in which Auris stops replying and transfers the conversation to a person on the team.\n\nDescribe the situation the way you would explain it to a newly hired secretary: severe pain or a complication after a procedure, a request to talk to a person, a complaint, a matter the front desk can't resolve alone.\n\nList the situations that should be transferred, not the ones that can stay with her. A list of exceptions always leaves out the case nobody imagined.",
+        "EXAMPLES": [
+          "Transfer to the team when the patient reports severe pain, bleeding or a complication after a procedure.",
+          "Transfer when the patient asks to talk to a person, complains about the service or chases an unanswered follow-up."
+        ],
+        "HOW": "It's the limit of her work. When she recognizes one of the situations described here, she ends her own involvement and hands the conversation to the team, instead of trying to resolve it alone.\n\nThe clearer the situations, the sooner the sensitive case reaches a person, which is when the transfer has value.",
+        "PATIENT": "I had the procedure yesterday and woke up in a lot of pain and the area is swollen",
+        "AURIS": "I'm so sorry you're feeling this way. I'll call someone from our team right now to give you careful guidance."
+      },
+      "RESTRICTIONS": {
+        "TITLE": "Rules and guardrails",
+        "WHAT": "The guardrails that protect the clinic's name: what Auris can never say or promise.\n\nThe criterion is simple: if she slips on this, does the clinic lose credibility with the patient? Then it goes here.\n\nDon't write what she already does by default, such as medical conduct, checking price and insurer before answering, not making up times and not stepping out of her role. The link beside it shows the full list.\n\nAlso don't repeat setup data: professionals, units, insurers and prices come from the other screens.",
+        "EXAMPLES": [
+          "Never promise a follow-up timeframe or a treatment result.",
+          "Never call the doctor a specialist: they don't have the registered title.",
+          "Never advise the patient to look for another clinic."
+        ],
+        "HOW": "Applies to every conversation, without exception, and takes precedence over the rest of the configuration.\n\nIt's the layer that keeps the assistant from promising what the clinic doesn't deliver, even when the patient insists or rephrases the question.\n\nEach extra rule splits attention across all of them, so write the guardrail, not the manual.",
+        "PATIENT": "How long until I see results?",
+        "AURIS": "That varies from person to person, and the one who can tell you reliably is the doctor at the evaluation. Would you like me to check for a time?"
+      },
+      "LANGUAGES": {
+        "TITLE": "Language",
+        "WHAT": "The languages Auris serves patients in.\n\nBrazilian Portuguese is always on: it's the default language and also the one she uses when the message arrives empty, with unintelligible audio or in a language the clinic doesn't support.\n\nCheck another language only when the clinic really receives foreign patients. This setting is made by the Auris team.",
+        "HOW": "With more than one language checked, Auris serves patients fluently in each of them and conducts the whole conversation in the language the patient wrote in, from the welcome to the booking confirmation.\n\nWith only Portuguese checked, she keeps the conversation in Portuguese even when the message arrives in another language.",
+        "PATIENT": "Hello, do you speak English? I need an appointment",
+        "AURIS": "Hello! Yes, I can help you in English. What kind of appointment do you need?"
+      },
+      "TOOLS": {
+        "TITLE": "Assistant tools",
+        "WHAT": "What Auris can do at this clinic: check the schedule, check the knowledge base, send files, transfer to the team and fetch the script for a scenario.\n\nActivation is done by the Auris team, together with the clinic.",
+        "HOW": "The list of active tools makes up her identity, and that's how she knows what she can offer the patient.\n\nThe Schedule tool is the one that fully enables booking. With it active, Auris checks times and books the appointment, applying the registered hours, policies and durations. Without it, Auris guides the conversation up to the point of interest and refers the patient to the team to complete the booking.\n\nA disabled tool is reported to her as unavailable at this clinic, so that it is never offered to the patient under any circumstances."
+      }
+    },
+    "UNIT": {
+      "NAME": {
+        "TITLE": "Unit name",
+        "WHAT": "The name patients know this unit by. In a clinic with more than one address, it's what tells them apart.\n\nUse the name the patient recognizes, not the legal company name or an internal code.",
+        "EXAMPLES": [
+          "Downtown Unit",
+          "{clinic} Barra",
+          "Headquarters"
+        ],
+        "HOW": "It's the name she says to the patient and what separates the units when offering times.\n\nWhen the clinic has more than one address, this is the name she uses to ask which unit the patient wants to be seen at, and it's what groups the professionals of each location.",
+        "PATIENT": "Do you have a location closer to downtown?",
+        "AURIS": "We do: the Downtown Unit is at Rua Exemplo, 100. Would you like me to check the times there?"
+      },
+      "ADDRESS": {
+        "TITLE": "Address",
+        "WHAT": "The full address of this unit: street, number, neighborhood, city, state, ZIP code and additional details when there are any.\n\nThe additional details are where the room, floor or block go. Fill it in even if it seems obvious: someone arriving at the building for the first time has no way of knowing.",
+        "EXAMPLES": [
+          "Rua Exemplo, 100, Centro, Curitiba/PR, ZIP 80000-000, room 302"
+        ],
+        "HOW": "It's the address she gives when asked where it is, and it's one of the pieces of information she always has available, without needing to check the setup.\n\nIt comes out on a single line, assembled in the order above. An incomplete address appears truncated in the message.",
+        "PATIENT": "What's your address?",
+        "AURIS": "We're at Rua Exemplo, 100, Centro, Curitiba/PR, room 302. Do you need a landmark?"
+      },
+      "REFERENCES": {
+        "TITLE": "Landmarks",
+        "WHAT": "What helps someone find the place: the well-known spot next door, the corner, the right entrance to the building.\n\nOne per line.",
+        "EXAMPLES": [
+          "Across from Shopping Exemplo",
+          "Side entrance, next to the pharmacy"
+        ],
+        "HOW": "She uses it with people who already have the address and are still lost, a common situation shortly before the booked time.\n\nWithout this information, all that's left is to repeat the address the patient already received."
+      },
+      "CONTACT": {
+        "TITLE": "Phones, email and website",
+        "WHAT": "This unit's contact channels. Phones accept more than one number, with a label.\n\nOnly list the channels the clinic actually answers: a number nobody answers causes more dissatisfaction than the absence of the information.",
+        "HOW": "She gives them when the patient asks for another channel, wants to call or needs to sort out something that can't be solved by message.\n\nInstagram is the only one of these she doesn't find on her own from a direct question: it only appears when the conversation has already reached this unit some other way."
+      },
+      "TELEMEDICINE": {
+        "TITLE": "Telemedicine",
+        "WHAT": "Check when this unit provides remote care.\n\nIt's a simple checkbox: the rules and prices for online care are in the procedures setup.",
+        "HOW": "Answers people who ask whether they need to come to the clinic, a frequent situation with patients from another city and for follow-up appointments.\n\nIf unchecked, the default answer is in person.",
+        "PATIENT": "I live in another city, can I get an online appointment?",
+        "AURIS": "Yes, you can, this unit offers telemedicine. Would you like me to check the times?"
+      },
+      "INTEGRATION": {
+        "TITLE": "Integration data",
+        "WHAT": "This unit's identifier in the clinic's system. The Auris team fills it in during onboarding.",
+        "HOW": "🔑 **It's what links the unit to booking.** Without this code, the entire unit is left out of the booking section: hours, policies, patient guidance and the list of professionals for this unit are no longer loaded.\n\nShe still knows the name and the address, and still finds everything in the knowledge base, but doesn't book anything here."
+      },
+      "PAYMENT_METHODS": {
+        "TITLE": "Unit payment methods",
+        "WHAT": "The payment methods accepted at this unit, with installments and restrictions.\n\nOnly list the conditions currently in practice. If the conditions vary by professional, use the payment methods field in that professional's Service tab, which is more specific.",
+        "HOW": "Answers people who ask how to pay at this unit, without having to transfer the conversation in the middle of the decision.\n\nWhatever is written here is repeated to the patient as the clinic's terms, so keep the text aligned with what the front desk practices."
+      },
+      "BUSINESS_HOURS": {
+        "TITLE": "Opening hours",
+        "WHAT": "The days and times this unit is open. The day note is for exceptions, such as closing for lunch or seeing patients by appointment only.\n\nThis isn't text for the patient to read: what matters is that it's exact.",
+        "EXAMPLES": [
+          "Monday to Friday, 08:00 to 18:00",
+          "Saturday, 08:00 to 12:00, with note: exams only"
+        ],
+        "HOW": "It's the schedule she uses to say when the clinic opens and to avoid offering times outside business hours.\n\nWrong hours here become an appointment offered on a closed day, and the patient only finds out on arrival.\n\nThe hours start being used in booking when the Schedule tool is active for the clinic.",
+        "PATIENT": "Are you open on Saturday?",
+        "AURIS": "We're open on Saturday from 08:00 to 12:00, but only for exams. During the week we're open from 08:00 to 18:00."
+      },
+      "SCOPE": {
+        "TITLE": "What the unit handles",
+        "WHAT": "This unit's lines of care, one per line.\n\nGrouping works better than listing: four well-written lines of care help more than seventeen loose items, because she already has the full list of specialties and procedures from the setup.",
+        "EXAMPLES": [
+          "Clinical and aesthetic dermatology",
+          "Minor skin surgeries",
+          "Imaging exams"
+        ],
+        "HOW": "It's what she checks to know whether the clinic solves what the patient is looking for, when the question comes by area and not by procedure name.\n\nA narrow scope makes her say the clinic doesn't handle something it does."
+      },
+      "NOT_PERFORMED": {
+        "TITLE": "What the unit doesn't do",
+        "WHAT": "The procedures patients often ask for at this clinic that this unit doesn't do. One item per line, with the name the patient uses, not the technical name.\n\nDon't list everything the clinic doesn't do. A cardiology clinic doesn't need to state that it doesn't handle dermatology or do blood tests: nobody asks that. Think of the common mistakes, the requests that come in every week, and leave out the cases that almost never come up.",
+        "EXAMPLES": [
+          "MRI",
+          "Blood tests",
+          "Emergency care"
+        ],
+        "HOW": "When the patient asks for something on this list, she declines clearly and refers them elsewhere, instead of being evasive or leaving the person thinking it might be possible.\n\nIt's what avoids promising what the unit doesn't provide and spares an unnecessary trip. Anything not listed here she checks in the setup and in what the clinic offers.",
+        "PATIENT": "Do you do MRIs?",
+        "AURIS": "We don't do MRIs here. I can help with an appointment and with the exams we do at the unit."
+      },
+      "INFRASTRUCTURE": {
+        "TITLE": "Facilities",
+        "WHAT": "The physical facilities that matter to someone traveling there: parking, accessibility, waiting room, kids' area, wi-fi.\n\nOne item per line, short.",
+        "EXAMPLES": [
+          "Free on-site parking",
+          "Wheelchair access via ramp and elevator",
+          "Kids' area in the waiting room"
+        ],
+        "HOW": "Answers the practical question that comes up after the patient has already decided: where do I park, can I get up there in a wheelchair, can I bring my child.\n\nIt's the question that, left unanswered, makes the person postpone the appointment instead of asking again.",
+        "PATIENT": "Is there parking? I'm coming with my mother who uses a wheelchair",
+        "AURIS": "We have free on-site parking, and access is fully adapted, with a ramp and an elevator. Would you like me to look for a time?"
+      },
+      "DIFFERENTIALS": {
+        "TITLE": "Unit differentiators",
+        "WHAT": "What sets this unit apart from the other options the patient is considering. One item per line.\n\nPrefer the specific to the generic: \"quality service\" doesn't set the unit apart from any other.",
+        "EXAMPLES": [
+          "Same-day exam results",
+          "State-of-the-art equipment for digital dermoscopy",
+          "No waiting line, by appointment"
+        ],
+        "HOW": "It's the argument she uses when the patient hesitates: thought it was expensive, wants to think about it, is comparing with another place.\n\nWith no differentiator set up, she can only repeat price and times, and the conversation ends with no next step.\n\n⚠️ She repeats what is written, word for word. Avoid promising results."
+      },
+      "REQUIRED_FIELDS": {
+        "TITLE": "Required fields for booking",
+        "WHAT": "The patient details the front desk needs in order to confirm a booking at this unit.\n\nCheck what the clinic actually requires, not everything that would be nice to have: each extra detail is one more question before closing the appointment.",
+        "HOW": "Defines the details she collects from the patient before confirming a booking at this unit.\n\nFull name and phone are always requested. Each additional item checked is one more question in the conversation, so check only what the front desk really requires to see the patient."
+      },
+      "SPECIFIC_RULES": {
+        "TITLE": "Rules specific to this unit",
+        "WHAT": "What's out of the ordinary and applies only here: a referral requirement, order of service, time restrictions for a certain type of appointment.\n\nOne rule per line, written as an instruction. Don't repeat what's already in the booking policies.",
+        "EXAMPLES": [
+          "Children's first appointment in the morning only",
+          "Imaging exams require a doctor's request shown at the front desk"
+        ],
+        "HOW": "These are the rules she needs to follow so as not to promise what the unit doesn't deliver.\n\nWithout them, she treats this unit like any other and books the standard way, and the exception only shows up when the patient is already at the front desk."
+      },
+      "PATIENT_GUIDANCE": {
+        "TITLE": "Patient guidance",
+        "WHAT": "What the patient needs to know before coming: arrive early, bring ID and insurance card, what to bring, general preparation.\n\nOne per line, written the way it can be said to the patient.",
+        "EXAMPLES": [
+          "Arrive 15 minutes early",
+          "Bring a photo ID and your insurance card",
+          "Bring previous exams, if any"
+        ],
+        "HOW": "It's what she sends right after confirming the booking, without the patient having to ask.\n\nIt's the field that most reduces no-shows and front desk rework, because it keeps people from arriving without their ID or without preparation.\n\n⚠️ Preparation specific to one exam doesn't go here: it goes in that procedure's note, otherwise she repeats it to everyone.",
+        "PATIENT": "Great, go ahead and book Thursday at 10 am",
+        "AURIS": "Booked! Arrive 15 minutes early and bring a photo ID, your insurance card and previous exams, if you have any."
+      },
+      "POLICIES": {
+        "TITLE": "Booking policies",
+        "WHAT": "The numbers and rules for booking, rescheduling and missing appointments: minimum notice, late arrival tolerance, rescheduling, cancellation and no-shows.\n\nWrite the rule the clinic actually applies, not the one it would like to apply.",
+        "EXAMPLES": [
+          "Minimum notice: 120 minutes",
+          "Late arrival tolerance: 15 minutes",
+          "Cancellations less than 24 hours in advance are charged"
+        ],
+        "HOW": "It's what she answers when the patient asks whether they can reschedule, what happens if they're late or whether they lose the payment if they miss it. These questions are asked at tense moments, when a vague answer tends to turn into a complaint.\n\nThe minimum notice is also what keeps her from booking for ten minutes from now.\n\nThe policies start being applied in booking when the Schedule tool is active for the clinic.",
+        "PATIENT": "I'm going to be about 10 minutes late, will I lose the appointment?",
+        "AURIS": "You won't: the tolerance here is 15 minutes. Come without worry."
+      }
+    },
+    "PROCEDURE": {
+      "NAME": {
+        "TITLE": "Procedure name",
+        "WHAT": "The name the patient knows this procedure by, not the clinic's internal code.\n\nIf there is a nickname, acronym or commercial name, write it in the description too: that is where Auris learns the other ways of calling the same thing.",
+        "EXAMPLES": [
+          "3D obstetric ultrasound",
+          "Dermatology consultation",
+          "Mole mapping"
+        ],
+        "HOW": "It is the main entry point: when the patient asks about a procedure, this is the name it uses to find it.\n\nIt is also the only name that travels with the price. If the patient asks about the price using a nickname that is only in the description, it may not find the price line."
+      },
+      "DESCRIPTION": {
+        "TITLE": "Description",
+        "WHAT": "Write it the way you would explain it to a patient at the counter: what it is, what it is for and what people usually call it.\n\nIf the clinic calls it one thing and the patient another, write both names.\n\nDo not put here: price, preparation, aftercare, risks and who can have it. Each of these has its own place, and putting everything together makes the explanation confusing.",
+        "EXAMPLES": [
+          "Obstetric ultrasound with 3D/4D technology, done during pregnancy to follow the baby's development. Also called the baby ultrasound by patients."
+        ],
+        "HOW": "It is what it answers when someone asks what the procedure is, and it is where it learns the other names for the same thing.\n\n⚠️ This explanation **does not go with the price**. When the patient already knows what they want and asks how much it costs, it answers with the price and the notes, not with the description. That is why what needs to be said together with the number lives in the notes.",
+        "PATIENT": "What is this 3D ultrasound?",
+        "AURIS": "It is an obstetric ultrasound with 3D/4D technology, done during pregnancy to follow the baby's development. Many patients call it the baby ultrasound. Would you like me to check for a time slot?"
+      },
+      "NOTES": {
+        "TITLE": "Procedure notes",
+        "WHAT": "Only what changes the answer goes here: what is and is not included in the price, restrictions (minimum age, location, what cannot be done together) and payment method. One sentence per topic.\n\nThe preparation the patient needs to follow (fasting, diet, medication) also goes here, at the end, starting with \"Prior instructions (preparation):\". That way it goes with the price.\n\nDo not put here: post-op care, risks, contraindications and frequently asked questions. This kind of guidance has its own place in the support material.\n\nThe test: if the sentence does not change what Auris answers, it is not a note.",
+        "EXAMPLES": [
+          "Done only as private pay. Not done with Doppler.",
+          "The consultation fee is not deducted from the procedure.",
+          "From age 16."
+        ],
+        "HOW": "🔑 **It is the only free text that goes with the price.** Whenever it talks about this procedure, including when giving a price, this is what comes with it.\n\nEverything that needs to be said in the same sentence as the number (what is included, what is charged separately, payment terms) only reaches the patient if it is here.\n\n⚠️ It repeats it word for word, so no internal messages.",
+        "PATIENT": "How much does the 3D ultrasound cost?",
+        "AURIS": "It is R$ 320, done only as private pay. Worth mentioning that it is not done with Doppler, and that the consultation fee is not deducted from the procedure."
+      },
+      "PRICE_NOTE": {
+        "TITLE": "Price note",
+        "WHAT": "It applies only to this combination: this insurer, this plan, this professional.\n\nWrite the exception: the price range when the price varies, the discount condition, the waiting period, what the insurer partly covers.\n\nIf the rule applies to the procedure with any insurer, write it in the Procedure notes. There it is used in every situation; here, only in this one.",
+        "EXAMPLES": [
+          "Price from R$ 195; varies according to the number of areas evaluated.",
+          "This plan has a R$ 40 copay charged at the front desk."
+        ],
+        "HOW": "It uses it when the patient asks about the price **with this insurer, with this professional**. It is the most specific information in the system.\n\n⚠️ Precisely because it is specific, it does not move up a level: a rule written here is invisible to anyone who asked without mentioning an insurer, and it needs to be repeated on every price line."
+      },
+      "CATEGORY": {
+        "TITLE": "Group",
+        "WHAT": "It serves to organize the procedures here in the registry. Every procedure belongs to a group, either an Auris default or a custom one.\n\nIt organizes your screen, it is not conversation content.",
+        "HOW": "The group only organizes the registry.\n\nWhat reaches the patient comes from the procedure's name, description and notes, so write in those fields everything that needs to be said in the conversation."
+      },
+      "REQUIRES_PROFESSIONAL": {
+        "TITLE": "Requires a specific professional",
+        "WHAT": "On: the price changes depending on who performs the procedure, and Auris works with the professional.\n\nOff: the same price applies to the whole clinic, and Auris neither asks about nor mentions the professional: it books with whoever has an available time slot. Recommended for exams and simple procedures.",
+        "HOW": "It decides where it gets the price from.\n\nWhen on, it only gives a price if there is a price registered for that professional. If no one is linked, it has nothing to answer and the price question goes to the team.\n\n⚠️ Turning this on **erases** the generic price answer that existed before, so check that the professionals already have a price registered."
+      },
+      "DURATION": {
+        "TITLE": "Duration",
+        "WHAT": "The time the procedure takes up in the schedule, in minutes.\n\nConsider the real time in the room, including preparation, not the ideal time.",
+        "HOW": "It is the size of the block it reserves in the schedule and what defines which time slots it offers.\n\nWithout the duration, it cannot build the schedule grid for this procedure. With a duration shorter than the real one, it starts offering time slots that overlap in practice."
+      },
+      "TUSS_CODE": {
+        "TITLE": "TUSS code",
+        "WHAT": "The table code used by insurers, for billing and verification.",
+        "HOW": "It does not tell the patient this code. It helps match the procedure with what is written on a medical order or an insurer authorization."
+      },
+      "INTEGRATION": {
+        "TITLE": "Integration data",
+        "WHAT": "The identifier of this procedure in the clinic's scheduling system. The Auris team fills it in.",
+        "HOW": "It is the bridge to the schedule. Without it, it keeps explaining the procedure and giving the price, but it cannot book a time slot for it."
+      },
+      "AI_BOOKABLE": {
+        "TITLE": "Bookable",
+        "WHAT": "Check it when this procedure can be booked directly, without an evaluation first.\n\nUncheck what requires a prior consultation or what the clinic prefers to book by hand.",
+        "HOW": "When unchecked, it keeps explaining the procedure and giving the price, but **does not offer a time slot** for it: it guides the patient to the evaluation or to the team.\n\nIt is the field that prevents it from directly booking a surgery that needs a consultation first."
+      },
+      "BASE_PRICE": {
+        "TITLE": "Standard private",
+        "WHAT": "The procedure's price in the Standard private table. A private table without its own price (Pix, card, corporate…) uses this price.\n\nThere are three ways to set it: a price, 0 for free, or \"no price to share\" when only the team gives the price.",
+        "HOW": "When there are no insurer, private or discount prices registered, this is the **only number it quotes**, the same for any patient, including those with insurance.\n\nFor it to answer accurately, also register the private prices, the discounts and the insurers.\n\nIf \"Requires a specific professional\" is on, this field is not used: the price comes from what is registered for each professional."
+      },
+      "ACTIVE": {
+        "TITLE": "Active procedure",
+        "WHAT": "Turning it off removes the procedure from conversations without deleting the record. It can be turned back on when it is offered again.",
+        "HOW": "When off, it stops talking about it, giving its price and offering time slots. For conversations, it is as if it did not exist.\n\nPrefer deactivating over deleting what the clinic no longer offers: the history and prices remain on record."
+      }
+    },
+    "INSURER": {
+      "NAME": {
+        "TITLE": "Insurer name",
+        "WHAT": "The name the patient calls the insurer, not the legal name.\n\nIf the provider is known by more than one name in your region, use the most common one and put the other in the legal name.",
+        "EXAMPLES": [
+          "Unimed",
+          "Bradesco Saúde",
+          "Amil"
+        ],
+        "HOW": "It is by this name that it recognizes the insurer when the patient says which plan they have, and it is this name that appears in the answer about coverage and price.\n\nA name different from what the patient uses makes the question not match, and it answers that it did not find the insurer.",
+        "PATIENT": "Do you accept Unimed?",
+        "AURIS": "Yes, we do. Which Unimed plan do you have?"
+      },
+      "CORPORATE_NAME": {
+        "TITLE": "Legal name",
+        "WHAT": "The provider's formal name, as it appears on the contract and the insurance card.\n\nIt also serves to store the name variation some people use.",
+        "HOW": "It helps it match the insurer when the patient writes the full name or a variation, instead of the common nickname.\n\nIt is one more entry point for the same question."
+      },
+      "ANS_CODE": {
+        "TITLE": "ANS code",
+        "WHAT": "The provider's registration with ANS, as shown on the patient's insurance card.",
+        "HOW": "It serves for verification and to match the insurer when the patient sends a photo or the number of the insurance card instead of the name.\n\nIt does not tell the patient this number."
+      },
+      "CONTACT": {
+        "TITLE": "Insurer phone and email",
+        "WHAT": "The provider's contacts, for the team's use in authorization and verification.\n\nIt is not the clinic's contact.",
+        "HOW": "It does not give these contacts to the patient on its own: they stay stored in the insurer's record for the team.\n\nIf the clinic wants it to tell the patient to call the provider, that needs to be written in the clinic's rules."
+      },
+      "NOTES": {
+        "TITLE": "Insurer notes",
+        "WHAT": "General notes about this insurer: prior authorization requirement, billing particularities, what the team needs to know.\n\n⚠️ If the rule needs to reach the patient when they ask about the price, also write it in the procedure note.",
+        "HOW": "⚠️ **This text is not found by a direct question.** It goes with the insurer's record, so it only shows up when the conversation has already reached this insurer another way, such as the patient mentioning its name.\n\nThat is why a rule the patient needs to hear together with the price, such as a waiting period or copay, has to be in the procedure note or the price note, which travel with the price."
+      },
+      "PLAN_NAME": {
+        "TITLE": "Plan name",
+        "WHAT": "What the patient calls this plan within the insurer, the way it appears on the insurance card.\n\nIt is what tells one plan apart from another when giving the price.",
+        "EXAMPLES": [
+          "Unimed Nacional",
+          "Bradesco Top Nacional",
+          "Amil 400"
+        ],
+        "HOW": "It is what lets it give the right price: the same procedure can have different prices in two plans from the same insurer.\n\nWithout the plan registered, it can only work with the insurer's general rule, and it may give a price that does not apply to that patient.",
+        "PATIENT": "I have Unimed Nacional, how much is the consultation?",
+        "AURIS": "With Unimed Nacional the consultation is covered, at no additional cost. Would you like me to check for a time slot?"
+      },
+      "PLAN_KIND": {
+        "TITLE": "Plan type",
+        "WHAT": "The plan category, such as ward, private room, outpatient or corporate.\n\nUse the insurer's vocabulary.",
+        "HOW": "It goes with the plan name when it gives the coverage, and helps tell apart two plans with similar names."
+      },
+      "PLAN_CODE": {
+        "TITLE": "Plan code",
+        "WHAT": "The plan's code in the insurer's table, for billing and verification.",
+        "HOW": "It does not tell the patient this code. It serves the team and helps match the plan with what is on the insurance card."
+      },
+      "PLAN_INTEGRATION": {
+        "TITLE": "Plan integration data",
+        "WHAT": "The identifier of this plan in the clinic's system. The Auris team fills it in.",
+        "HOW": "It is what lets the booking go out with the right plan in the system. Without it, it can give the coverage, but the booking may go into the system without the insurer linked."
+      },
+      "PLAN_NOTES": {
+        "TITLE": "Plan notes",
+        "WHAT": "What applies only to this plan: waiting period, partial coverage, session limit, prior authorization.\n\nOne sentence per topic.",
+        "EXAMPLES": [
+          "Requires prior authorization for imaging exams.",
+          "180-day waiting period for elective procedures."
+        ],
+        "HOW": "Unlike the insurer note, this one is found by a direct question about the plan.\n\nIt is where the condition that changes the coverage answer goes, and it can say this without needing the team to join the conversation."
+      },
+      "ACTIVE": {
+        "TITLE": "Active insurer",
+        "WHAT": "Turning it off removes the insurer from conversations without deleting the record or the price history.\n\nUse it when the clinic stops accepting the provider.",
+        "HOW": "When off, it stops offering this insurer and giving prices for it.\n\n⚠️ Turning off an insurer also takes down all prices registered with it. If the clinic left the provider, that is the right thing to do; if it was a mistake, the prices come back when it is turned back on."
+      }
+    },
+    "PROFESSIONAL": {
+      "NAME": {
+        "TITLE": "Identification",
+        "WHAT": "The name patients know this professional by, with the prefix chosen from the list beside it.\n\nUse the name they go by, not the full name on their documents nor an internal team abbreviation.",
+        "EXAMPLES": [
+          "Dr. Marina Alves",
+          "Dr. Paulo Menezes",
+          "PT Rafael Souza"
+        ],
+        "HOW": "This is how Auris refers to them throughout the conversation, from the first good morning to the appointment confirmation.\n\nWhatever is written here reaches the patient exactly as it is. Internal codes, team acronyms or names with numbering show up in the message.",
+        "PATIENT": "I'd like to book with the doctor who does vascular",
+        "AURIS": "Sure! Dr. Marina Alves handles vascular here at the unit. Shall I check her time slots?"
+      },
+      "INTEGRATION": {
+        "TITLE": "Integration data",
+        "WHAT": "This professional's code in the clinic's system. Usually the Auris team fills it in during onboarding.\n\nIf the clinic does not use an external system, the field stays empty and nothing is lost.",
+        "HOW": "It is what links this record to the real schedule in the system. With the code wrong or missing, Auris chats normally and gets stuck when booking, because it cannot find the professional on the other side.\n\nIf the other professionals in the unit have a code and this one does not, it is a sign of a half-finished record."
+      },
+      "SPECIALTIES": {
+        "TITLE": "Specialties",
+        "WHAT": "This professional's recognized specialties, up to five. It is the field of practice, not the procedure they perform.\n\nIf the specialty is not on the list, you can create it on the spot: it goes into review by the Auris team and is linked right away.",
+        "EXAMPLES": [
+          "Dermatology",
+          "Vascular Surgery",
+          "Orthopedics and Traumatology"
+        ],
+        "HOW": "It is the shortest path between the patient's request and this professional. When someone asks for a dermatologist, this is how Auris knows whom to offer.\n\nA professional without a specialty only shows up in the conversation if the patient says their name. They disappear from any question asked by field.",
+        "PATIENT": "Do you have a dermatologist?",
+        "AURIS": "Yes, we do. Dr. Marina Alves handles Dermatology. Would you like me to check her schedule?"
+      },
+      "EDUCATION": {
+        "TITLE": "Academic background",
+        "WHAT": "Degree, residency, specialization and titles, with the institution and year when it makes sense. Up to six items.\n\nWrite it the way it can be said to the patient, without acronyms only the team understands.",
+        "EXAMPLES": [
+          "Medical degree from the Federal University of Paraná (2010)",
+          "Residency in Dermatology at Hospital das Clínicas (2014)",
+          "Specialist title from the Brazilian Society of Dermatology"
+        ],
+        "HOW": "It is what Auris answers when someone asks who the professional is, and it is what reassures someone choosing between your clinic and another.\n\nWithout a background, the introduction is limited to the name and specialty, and Auris has no way to back up recommending someone the patient has never heard of.",
+        "PATIENT": "Who is this doctor? Is she really a specialist?",
+        "AURIS": "Dr. Marina holds a medical degree from UFPR, did her residency in Dermatology at Hospital das Clínicas and holds a specialist title from the Brazilian Society of Dermatology."
+      },
+      "INSTAGRAM": {
+        "TITLE": "Instagram",
+        "WHAT": "Only the profile name, without the link and without the at sign. The full address is built automatically.\n\nUse the professional profile, never the personal one.",
+        "EXAMPLES": [
+          "dra.marina.derma",
+          "clinicavascular.rj"
+        ],
+        "HOW": "When the patient asks to see results, before-and-after photos or simply wants to get to know the work before booking, Auris sends the profile instead of saying it does not have that information.\n\nIt is the kind of request that tends to come up in the middle of the decision, and answering with a link is worth more than describing."
+      },
+      "SYMPTOMS": {
+        "TITLE": "Symptoms treated",
+        "WHAT": "The complaints that bring a patient to this professional, written in the words the patient uses. Up to fifteen.\n\nNot technical terms and not diagnoses: it is what the person types on WhatsApp. It is worth repeating the same complaint in different ways, because each way is an entry point.",
+        "EXAMPLES": [
+          "Leg pain at the end of the day",
+          "Swollen and heavy legs",
+          "Skin spot that won't go away",
+          "Hair loss"
+        ],
+        "HOW": "The patient almost never says the specialty. They say what they are feeling, and this list is what lets Auris link the complaint to this professional.\n\nWithout it, someone who arrives describing a symptom gets a question back or is referred to the team. With it, the conversation goes straight to the right professional.",
+        "PATIENT": "My legs get very swollen and heavy at the end of the day, is that normal?",
+        "AURIS": "This kind of complaint is usually evaluated by Dr. Marina Alves, who handles Vascular Surgery here at the clinic. Would you like me to check for a time slot with her?"
+      },
+      "CONDITIONS": {
+        "TITLE": "Conditions treated",
+        "WHAT": "The names of the conditions this professional treats. Up to fifteen.\n\nThis is where the name of the disease goes, the way it appears in a medical report or the patient has already heard from a doctor. It complements the symptoms: a symptom is how the person feels, a disease is what it is called.",
+        "EXAMPLES": [
+          "Varicose veins",
+          "Psoriasis",
+          "Venous thrombosis",
+          "Chronic migraine"
+        ],
+        "HOW": "It serves those who already arrive with the diagnosis in hand and ask directly whether the clinic treats it.\n\nWithout this list, Auris has no way to confirm the condition is treated there and the answer is vague precisely for the most decided patient of all.",
+        "PATIENT": "I have psoriasis, do you treat it?",
+        "AURIS": "Yes, we do. Dr. Marina Alves treats psoriasis. Would you like me to check her schedule?"
+      },
+      "WHEN_TO_SEEK": {
+        "TITLE": "When to seek care",
+        "WHAT": "A short guideline on the situations in which it is worth seeing this professional. Up to 300 characters.\n\nIt is not a list of symptoms, which has its own field, nor clinical advice. It is the nudge for those unsure whether their case justifies a consultation.",
+        "EXAMPLES": [
+          "When leg swelling started showing up every day, or when spider veins and pain while walking appeared.",
+          "When noticing any spot that has changed color, size or shape in recent months."
+        ],
+        "HOW": "Auris uses it with the patient who describes something and concludes on their own that it is nothing. It is the text that turns doubt into a booked consultation, without Auris giving an opinion on the case.\n\nWithout it, someone who arrives unsure tends to end the conversation on their own.",
+        "PATIENT": "I have some small varicose veins but they don't hurt, I don't think I need a doctor, right?",
+        "AURIS": "An evaluation is worth it: even without pain, when spider veins or swelling at the end of the day show up, it is already recommended to have them checked. Would you like me to check for a time slot?"
+      },
+      "AGE_RANGE": {
+        "TITLE": "Age range served",
+        "WHAT": "The minimum and maximum age this professional sees. Filling in only one end is enough: minimum 12 and maximum empty means from age 12, with no limit.\n\nMinimum 0 means they see newborns.",
+        "EXAMPLES": [
+          "Pediatrician: 0 to 17",
+          "Adult: from 16, no maximum",
+          "Geriatrician: from 60"
+        ],
+        "HOW": "Auris stops offering this professional to those outside the range and refers them to another who sees that age.\n\nWith no range filled in, it assumes they see everyone. The result shows up at the front desk: a patient who traveled for the consultation and finds out on the spot that the professional does not see children.",
+        "PATIENT": "It's for my 6-year-old son",
+        "AURIS": "For that age, the one who sees patients is Dr. Paulo Menezes, who is a pediatrician. Would you like me to check his time slots?"
+      },
+      "AGE_NOTE": {
+        "TITLE": "Age range note",
+        "WHAT": "The exception the number cannot express. Write only what falls outside the rule, without repeating the range already filled in above.",
+        "EXAMPLES": [
+          "Under 16 only when accompanied by a guardian.",
+          "Sees elderly patients over 75 only with a referral from another specialist."
+        ],
+        "HOW": "It is what Auris warns about before closing the booking, when the case falls under the exception. It prevents the patient from arriving and being sent back for lack of a companion or a referral."
+      },
+      "PRIVATE_PAYMENT": {
+        "TITLE": "Private payment methods",
+        "WHAT": "The methods this professional accepts for private pay, with installments and restrictions. Up to 500 characters.\n\nIf the rule applies to the whole clinic and not only to them, agree with the team before repeating it for each professional.",
+        "EXAMPLES": [
+          "Pix, cash, debit and credit card. Credit in up to 6 interest-free installments above R$ 600. Does not accept checks."
+        ],
+        "HOW": "It directly answers whoever asks if they can pay in installments or if Pix is accepted, instead of handing the conversation to the team in the middle of the decision.\n\n⚠️ Whatever is written here becomes a promise: Auris repeats exactly this. Write only what the clinic delivers today.",
+        "PATIENT": "Can I pay in installments by card?",
+        "AURIS": "Yes: by credit card, in up to 6 interest-free installments for amounts above R$ 600."
+      },
+      "ABSENCE": {
+        "TITLE": "Professional absence",
+        "WHAT": "The reason for the absence and, in the note, what can be said to a patient who asks about them: period, expected return date or whom to see in the meantime.",
+        "EXAMPLES": [
+          "On leave for a master's degree abroad, expected to return in December 2026.",
+          "On vacation until October 15. Appointments are being handled by Dr. Marina."
+        ],
+        "HOW": "While the professional is inactive, Auris stops offering their schedule and recommending them.\n\nWhat is written here is what it answers to anyone who asks for them by name. Without it, the answer falls flat and a patient who is already theirs feels abandoned.",
+        "PATIENT": "I want to book with Dr. Paulo, he's been my doctor for years",
+        "AURIS": "Dr. Paulo is on vacation until October 15. In the meantime, appointments are being handled by Dr. Marina, or I can let you know when he is back."
+      },
+      "DIFFERENTIALS": {
+        "TITLE": "Differentiators",
+        "WHAT": "What sets this professional apart from others: approach, area of focus, certification, own equipment, appointment format. Up to ten items.\n\nPrefer the specific over the generic: \"50-minute consultation\" informs, \"excellent professional\" does not.",
+        "EXAMPLES": [
+          "50-minute consultation, with time for post-procedure guidance",
+          "The only one in the region certified in fractional laser",
+          "Care geared toward patients who are afraid of procedures",
+          "Speaks English and Spanish"
+        ],
+        "HOW": "This is where Auris gets its arguments when the patient hesitates.\n\nWhen they find the price high, when the clinic is far away, when they have never heard of the professional or when they are comparing with another place, this is the field that keeps the conversation going instead of letting it die on the price.\n\nWithout differentiators, Auris can only repeat the price and the time slot.\n\n⚠️ It repeats what is written, word for word. Avoid promises of results and unfounded superlatives.",
+        "PATIENT": "I found it expensive, I'll look somewhere else",
+        "AURIS": "I understand. It is worth considering that the consultation with Dr. Marina lasts 50 minutes, with time for complete guidance, and she is the only one in the region certified in fractional laser. Would you like me to hold a time slot while you decide?"
+      },
+      "EXPERIENCES": {
+        "TITLE": "Professional experience",
+        "WHAT": "Where this professional has worked: hospitals, clinics, residencies and positions, with the period. Up to five items.\n\nIt is their career path, not academic background, which has its own field in the Profile tab.",
+        "EXAMPLES": [
+          "Hospital Albert Einstein, vascular surgery team (2018 to 2022)",
+          "Coordinator of the wound care outpatient clinic at the Municipal Hospital"
+        ],
+        "HOW": "It comes in together with the differentiators when the patient asks who the professional is or is deciding whether the consultation is worth it.\n\nIt is what gives credibility for those wary of an unknown name, especially for an expensive or surgical procedure."
+      },
+      "SCHEDULE": {
+        "TITLE": "Working hours",
+        "WHAT": "The days of the week this professional sees patients, with start and end time. The location note is for when the same day has appointments in different places.\n\nThis is not text for the patient to read: it is the schedule grid. What matters is that it is exact, not well written.",
+        "EXAMPLES": [
+          "Monday and Wednesday, 08:00 to 12:00",
+          "Friday, 14:00 to 18:00, with note: appointments at the downtown unit"
+        ],
+        "HOW": "It is the grid Auris checks to offer time slots.\n\nExtra hours make it offer a time slot the clinic does not have, and the patient is only told about the mistake at confirmation. Missing hours make it say the professional does not see patients on a day they do, and the consultation does not get booked.\n\nIt is the field where accuracy matters more than any wording.",
+        "PATIENT": "Does she see patients on Thursday morning?",
+        "AURIS": "She does not see patients on Thursday. Her days are Monday and Wednesday, 08:00 to 12:00. Does either of those work for you?"
+      },
+      "INSURERS": {
+        "TITLE": "Professional's insurers",
+        "WHAT": "Links this professional to the insurers the unit already accepts. Checking them here unlocks the insurer so you can register the price in the Procedures tab.\n\nIt is a step along the way, not the end of it.",
+        "HOW": "⚠️ Checking the insurer here does not make Auris confirm it is accepted with this professional.\n\nWhat answers \"does Dr. So-and-so accept this insurer?\" is the price registered in the Procedures tab, which brings together procedure, professional, insurer and plan. Without that price, Auris has no way to confirm, even with the insurer checked here.\n\nAfter checking, go to the Procedures tab and register the prices. That is the step that completes the answer.",
+        "PATIENT": "Does Dr. Marina accept Unimed?",
+        "AURIS": "Yes, she does, for dermatology consultations through Unimed. Would you like me to check her time slots?"
+      },
+      "PRICES": {
+        "TITLE": "Procedures and prices",
+        "WHAT": "Each line links a procedure to an insurer and a plan, with the price charged by this professional.\n\nThe note on each line is for the exception of that specific combination, such as a condition that only applies with that insurer. A rule that applies to the whole procedure lives in the procedure record, not here.",
+        "EXAMPLES": [
+          "Dermatology consultation · Unimed · Nacional Plan · table price",
+          "Mole mapping · Private · R$ 450, with note: includes the 30-day follow-up"
+        ],
+        "HOW": "This is where the price answer comes from, and it is what lets Auris confirm that this professional performs that procedure and accepts that insurer.\n\nA procedure without a line here does not exist for it, even if it is registered in the unit: it does not offer it, does not give its price and does not confirm the insurer.",
+        "PATIENT": "How much is mole mapping with her?",
+        "AURIS": "With Dr. Marina, as private pay, mole mapping is R$ 450 and already includes the 30-day follow-up."
+      },
+      "PRICE_NOTE": {
+        "TITLE": "Price note",
+        "WHAT": "The exception for that specific combination of procedure, insurer, plan and professional. Up to 1,000 characters.\n\nOnly what changes when the patient chooses this insurer with this professional goes here. A rule that applies to the procedure with any insurer lives in the procedure note, in the unit tab, otherwise it is invisible to anyone who asked without mentioning an insurer.",
+        "EXAMPLES": [
+          "With this plan the 30-day follow-up is already included.",
+          "Promotional price valid until December 31.",
+          "Only with a medical order. R$ 40 copay charged at the front desk."
+        ],
+        "HOW": "It is the only text that travels with the price. When the patient asks about the price with this insurer and this professional, this is what Auris says in the same sentence as the number.\n\nEverything that needs to be said together with the price, such as what is included, what is charged separately and payment terms, only reaches the patient if it is here.",
+        "PATIENT": "How much is the consultation with him through my plan?",
+        "AURIS": "With your plan the consultation is covered, with a R$ 40 copay charged at the front desk. The 30-day follow-up is already included."
+      }
+    }
+  }
+}
