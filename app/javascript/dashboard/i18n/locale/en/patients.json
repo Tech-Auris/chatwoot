@@ -58,6 +58,59 @@
       "EMPTY": "No conversations with this contact.",
       "NO_CONTACT": "The conversations show up here once the patient has a linked contact.",
       "LOAD_MORE": "Load more"
+    },
+    "LOCKED_CTA": "Unlock",
+    "RECORD": {
+      "TITLE": "Medical record",
+      "LOCKED": "Record number, sex, social name, address and alerts, available on the Prontuário Auris.",
+      "NUMBER": "Record no. {number}",
+      "SEX": "Sex",
+      "SEX_PLACEHOLDER": "Select",
+      "SEX_OPTIONS": {
+        "FEMALE": "Female",
+        "MALE": "Male",
+        "OTHER": "Other",
+        "NOT_INFORMED": "Not informed"
+      },
+      "SOCIAL_NAME": "Social name",
+      "ZIP_CODE": "ZIP code",
+      "STREET": "Street",
+      "ADDRESS_NUMBER": "Number",
+      "COMPLEMENT": "Complement",
+      "NEIGHBORHOOD": "Neighborhood",
+      "CITY": "City",
+      "STATE": "State",
+      "ALERTS": "Alerts",
+      "ALERTS_PLACEHOLDER": "E.g. allergic to dipyrone, needs a companion"
+    },
+    "INSURANCE": {
+      "TITLE": "Health insurance",
+      "LOCKED": "Insurance cards with insurer, plan and validity, available on the Prontuário Auris.",
+      "EMPTY": "No insurance card.",
+      "SAVE_FIRST": "Save the patient to add insurance cards.",
+      "ADD": "Add card",
+      "INSURER": "Insurer",
+      "INSURER_PLACEHOLDER": "Select the insurer",
+      "PLAN": "Plan",
+      "PLAN_PLACEHOLDER": "Select the plan",
+      "CARD_NUMBER": "Card number",
+      "CARD_RULE": "From {min} to {max} digits",
+      "VALID_UNTIL": "Valid until",
+      "CARD_DETAIL": "{number} · valid until {date}",
+      "EXPIRED": "Expired card",
+      "PRIMARY": "Primary",
+      "SAVE": "Save card",
+      "CANCEL": "Cancel",
+      "NO_INSURERS": "No insurer registered. Add them in Settings › Clinic."
+    },
+    "CPF_CONFLICT": {
+      "TITLE": "This CPF already belongs to another patient",
+      "TEXT": "Open the existing patient, or merge the two into one (the oldest record is kept).",
+      "TEXT_NEW": "Open the existing patient instead of registering it again.",
+      "OPEN": "Open existing patient",
+      "MERGE": "Merge patients",
+      "CANCEL": "Cancel",
+      "MERGED": "Patients merged."
     }
   }
 }

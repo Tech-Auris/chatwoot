@@ -229,8 +229,11 @@ pt_BR:
     patients:
       cpf:
         invalid: 'inválido (confira os dígitos)'
+        taken: 'Este CPF já pertence a outro paciente'
       contact:
         taken: 'já tem um paciente'
+      has_appointments: 'Este paciente tem agendamentos e não pode ser excluído'
+      padrao_only: 'Disponível no Prontuário Auris'
     contacts:
       pii_protected: Seu perfil de acesso não mostra os dados do paciente, então eles não podem ser alterados nem enviados por aqui
       import:
@@ -487,6 +490,8 @@ pt_BR:
       medical_record: "Prontuário eletrônico"
       proposals: "Propostas"
       financial: "Financeiro"
+      patient_record: "Pacientes › Prontuário"
+      patient_insurance: "Pacientes › Convênio"
   agenda:
     errors:
       not_configured: "Esta conta não tem um ERP ou agenda configurado"

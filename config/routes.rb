@@ -406,7 +406,10 @@ Rails.application.routes.draw do
             end
           end
           resources :groups, only: [:create]
-          resources :patients, only: [:index, :show, :create, :update, :destroy]
+          resources :patients, only: [:index, :show, :create, :update, :destroy] do
+            post :merge, on: :member
+            resources :insurances, only: [:index, :create, :update, :destroy], module: :patients
+          end
           resources :clinic_units, only: [:index, :show, :create, :update] do
             scope module: :clinic_units do
               resources :insurers, only: [:index, :show, :create, :update]

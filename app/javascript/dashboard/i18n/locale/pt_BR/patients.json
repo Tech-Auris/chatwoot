@@ -58,6 +58,59 @@
       "EMPTY": "Nenhuma conversa com este contato.",
       "NO_CONTACT": "Os atendimentos aparecem aqui quando o paciente tem um contato vinculado.",
       "LOAD_MORE": "Carregar mais"
+    },
+    "LOCKED_CTA": "Desbloquear",
+    "RECORD": {
+      "TITLE": "Prontuário",
+      "LOCKED": "Nº de prontuário, sexo, nome social, endereço e alertas, disponíveis no Prontuário Auris.",
+      "NUMBER": "Prontuário nº {number}",
+      "SEX": "Sexo",
+      "SEX_PLACEHOLDER": "Selecione",
+      "SEX_OPTIONS": {
+        "FEMALE": "Feminino",
+        "MALE": "Masculino",
+        "OTHER": "Outro",
+        "NOT_INFORMED": "Não informado"
+      },
+      "SOCIAL_NAME": "Nome social",
+      "ZIP_CODE": "CEP",
+      "STREET": "Rua",
+      "ADDRESS_NUMBER": "Número",
+      "COMPLEMENT": "Complemento",
+      "NEIGHBORHOOD": "Bairro",
+      "CITY": "Cidade",
+      "STATE": "UF",
+      "ALERTS": "Alertas",
+      "ALERTS_PLACEHOLDER": "Ex.: alergia a dipirona, exige acompanhante"
+    },
+    "INSURANCE": {
+      "TITLE": "Convênio",
+      "LOCKED": "Carteirinhas com operadora, plano e validade, disponíveis no Prontuário Auris.",
+      "EMPTY": "Nenhuma carteirinha.",
+      "SAVE_FIRST": "Salve o paciente para adicionar carteirinhas.",
+      "ADD": "Adicionar carteirinha",
+      "INSURER": "Operadora",
+      "INSURER_PLACEHOLDER": "Selecione a operadora",
+      "PLAN": "Plano",
+      "PLAN_PLACEHOLDER": "Selecione o plano",
+      "CARD_NUMBER": "Número da carteirinha",
+      "CARD_RULE": "De {min} a {max} dígitos",
+      "VALID_UNTIL": "Validade",
+      "CARD_DETAIL": "{number} · validade {date}",
+      "EXPIRED": "Carteirinha vencida",
+      "PRIMARY": "Principal",
+      "SAVE": "Salvar carteirinha",
+      "CANCEL": "Cancelar",
+      "NO_INSURERS": "Nenhum convênio cadastrado. Cadastre em Configurações › Clínica."
+    },
+    "CPF_CONFLICT": {
+      "TITLE": "Este CPF já pertence a outro paciente",
+      "TEXT": "Abra o paciente existente ou mescle os dois num só (fica o prontuário mais antigo).",
+      "TEXT_NEW": "Abra o paciente existente em vez de cadastrá-lo de novo.",
+      "OPEN": "Abrir paciente existente",
+      "MERGE": "Mesclar pacientes",
+      "CANCEL": "Cancelar",
+      "MERGED": "Pacientes mesclados."
     }
   }
 }

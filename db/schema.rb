@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_16_200000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_17_100100) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1057,6 +1057,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_200000) do
     t.string "legacy_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "card_min_digits"
+    t.integer "card_max_digits"
+    t.boolean "card_validity_required", default: false, null: false
     t.index ["clinic_unit_id"], name: "index_clinic_insurers_on_clinic_unit_id"
   end
 
@@ -2320,6 +2323,20 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_200000) do
     t.index ["subject_type", "subject_id"], name: "index_operations_notifications_on_subject"
   end
 
+  create_table "patient_insurances", force: :cascade do |t|
+    t.bigint "patient_id", null: false
+    t.bigint "insurer_id", null: false
+    t.bigint "insurance_plan_id"
+    t.string "card_number", null: false
+    t.date "card_valid_until"
+    t.boolean "primary", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["insurance_plan_id"], name: "index_patient_insurances_on_insurance_plan_id"
+    t.index ["insurer_id"], name: "index_patient_insurances_on_insurer_id"
+    t.index ["patient_id", "insurer_id", "card_number"], name: "index_patient_insurances_on_card", unique: true
+  end
+
   create_table "patients", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "contact_id"
@@ -2333,8 +2350,20 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_200000) do
     t.text "info"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "record_number"
+    t.integer "sex"
+    t.string "social_name"
+    t.string "zip_code"
+    t.string "street"
+    t.string "address_number"
+    t.string "complement"
+    t.string "neighborhood"
+    t.string "city"
+    t.string "state"
+    t.text "alerts"
     t.index ["account_id", "cpf"], name: "index_patients_on_account_id_and_cpf"
     t.index ["account_id", "phone_number"], name: "index_patients_on_account_id_and_phone_number"
+    t.index ["account_id", "record_number"], name: "index_patients_on_account_id_and_record_number", unique: true, where: "(record_number IS NOT NULL)"
     t.index ["contact_id"], name: "index_patients_on_contact_id", unique: true
   end
 
@@ -3474,6 +3503,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_200000) do
   add_foreign_key "operations_notification_acks", "accounts"
   add_foreign_key "operations_notification_acks", "operations_notifications", on_delete: :cascade
   add_foreign_key "operations_notification_acks", "users"
+  add_foreign_key "patient_insurances", "clinic_insurance_plans", column: "insurance_plan_id", on_delete: :nullify
+  add_foreign_key "patient_insurances", "clinic_insurers", column: "insurer_id"
+  add_foreign_key "patient_insurances", "patients", on_delete: :cascade
   add_foreign_key "patients", "accounts", on_delete: :cascade
   add_foreign_key "patients", "contacts", on_delete: :nullify
   add_foreign_key "pipeline_entries", "accounts", on_delete: :cascade

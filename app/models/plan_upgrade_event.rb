@@ -3,7 +3,7 @@
 # upgrade invite (`contract_click`). Feeds the interest and friction metrics, listed
 # on the account in Super Admin; a `contract_click` also tells the sales team on WhatsApp.
 class PlanUpgradeEvent < ApplicationRecord
-  SCREENS = %w[agenda_new agenda_edit agenda_block medical_record proposals financial].freeze
+  SCREENS = %w[agenda_new agenda_edit agenda_block medical_record proposals financial patient_record patient_insurance].freeze
 
   belongs_to :account
   belongs_to :user

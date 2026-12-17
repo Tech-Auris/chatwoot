@@ -4,9 +4,10 @@ import Input from 'dashboard/components-next/input/Input.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import { formatCpf, isValidCpf } from 'shared/helpers/patientHelper';
 
+defineProps({ hideHealthInsurance: { type: Boolean, default: false } });
 // The patient's fields (toPatientForm), on the contact screen and in Prontuário → Pacientes.
+// `hideHealthInsurance`: the patient has insurance cards (Prontuário Auris), so the free text goes.
 const patient = defineModel({ type: Object, required: true });
-
 const { t } = useI18n();
 
 const cpfInvalid = () => !!patient.value.cpf && !isValidCpf(patient.value.cpf);
@@ -46,6 +47,7 @@ const cpfInvalid = () => !!patient.value.cpf && !isValidCpf(patient.value.cpf);
       class="w-full"
     />
     <Input
+      v-if="!hideHealthInsurance"
       v-model="patient.healthInsurance"
       :label="t('CONTACTS_LAYOUT.PATIENTS.FORM.HEALTH_INSURANCE')"
       class="w-full"
