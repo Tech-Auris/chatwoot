@@ -78,7 +78,7 @@ const unitSubtitle = unit => {
 
     <ul
       v-if="readiness.units.length"
-      class="flex flex-col border-t border-n-weak"
+      class="flex flex-col border-t border-n-weak m-0 p-0 list-none"
     >
       <li v-for="unit in readiness.units" :key="unit.id">
         <button

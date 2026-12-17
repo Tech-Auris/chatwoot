@@ -25,7 +25,7 @@ const PLAN_TABS = { units: 'units', professionals: 'professionals' };
         <span class="i-lucide-credit-card size-4" />
         {{ t('CLINIC_OVERVIEW.PLAN_USAGE.TITLE') }}
       </h2>
-      <ul class="flex flex-col gap-1.5">
+      <ul class="flex flex-col gap-1.5 m-0 p-0 list-none">
         <li v-for="line in planUsage" :key="line.key">
           <component
             :is="PLAN_TABS[line.key] ? 'button' : 'div'"

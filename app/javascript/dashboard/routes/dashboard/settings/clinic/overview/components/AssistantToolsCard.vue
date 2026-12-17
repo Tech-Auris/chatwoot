@@ -34,7 +34,7 @@ const languageNames = computed(() =>
     :description="t('CLINIC_OVERVIEW.TOOLS.COUNT', tools.length)"
     :help="t('CLINIC_OVERVIEW.TOOLS.HELP')"
   >
-    <ul v-if="tools.length" class="flex flex-wrap gap-2">
+    <ul v-if="tools.length" class="flex flex-wrap gap-2 m-0 p-0 list-none">
       <li
         v-for="tool in tools"
         :key="tool.key"
