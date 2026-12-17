@@ -253,6 +253,11 @@ describe('guided setup helpers', () => {
     );
 
     catalog.procedures.push(emptyProcedure());
+    expect(blockMissing('procedures', { catalog }, t)).toBe(
+      'GUIDED_SETUP.BLOCKS.PROCEDURES.MISSING_INCOMPLETE'
+    );
+    catalog.procedures[0].duration_minutes = 30;
+    catalog.procedures[0].price_cents = 15000;
     const professional = {
       ...emptyProfessional([1]),
       name: 'Helena',

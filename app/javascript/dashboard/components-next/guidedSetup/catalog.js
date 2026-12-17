@@ -84,6 +84,12 @@ export const emptyInsurer = (unitIds = []) => ({
 });
 
 // "Agendado pela Auris" and "Requer profissional específico" start on, like the Dashboard.
+// A procedure imported "sem valor" stays unset until someone types a price or marks it on request.
+const procedurePriceState = procedure => {
+  if (procedure.on_request) return 'on_request';
+  return procedure.price_cents > 0 ? 'amount' : 'unset';
+};
+
 export const emptyProcedure = (category = null, unitIds = []) => ({
   key: newKey('pr'),
   name: '',
@@ -248,8 +254,11 @@ export const proceduresPayload = ({ procedures, tables, insurers }) => ({
     duration_minutes: procedure.duration_minutes,
     ai_bookable: procedure.ai_bookable && !procedure.on_request,
     requires_specific_professional: procedure.requires_professional,
-    price_state: procedure.on_request ? 'on_request' : 'amount',
-    base_price_cents: procedure.on_request ? null : procedure.price_cents,
+    price_state: procedurePriceState(procedure),
+    base_price_cents:
+      procedurePriceState(procedure) === 'amount'
+        ? procedure.price_cents
+        : null,
     table_prices: Object.entries(procedure.table_prices)
       .filter(([key]) => byKey(tables, key))
       .map(([key, rule]) => ({
@@ -320,6 +329,10 @@ export const hasCategory = procedure =>
   !!procedure.category.kind_id || !!procedure.category.name.trim();
 
 // Duration is required here (the readiness asks for it; the Dashboard does not).
+export const isProcedureComplete = procedure =>
+  Number(procedure.duration_minutes) > 0 &&
+  (procedure.on_request || procedure.price_cents > 0);
+
 export const procedureMissing = (draft, procedures, t) => {
   const base = 'GUIDED_SETUP.PROCEDURES_STEP.MISSING';
   if (!draft.name.trim()) return t(`${base}.NAME`);

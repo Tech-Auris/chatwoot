@@ -1,4 +1,4 @@
-import { isProfessionalComplete } from './catalog';
+import { isProcedureComplete, isProfessionalComplete } from './catalog';
 
 // Pure rules of the guided setup ("Cadastro guiado"), ported from the Dashboard's CadastroInicial
 // (tipos.ts + CadastroInicial.tsx): the block order, progress, which blocks are unlocked, the
@@ -365,8 +365,12 @@ export const blockMissing = (id, { clinic, slots, catalog }, t) => {
     const missing = slots.length - readyUnits(slots);
     return missing ? t(`${base}.MISSING`, missing) : '';
   }
-  if (id === 'procedures')
-    return catalog.procedures.length ? '' : t(`${base}.MISSING`);
+  if (id === 'procedures') {
+    if (!catalog.procedures.length) return t(`${base}.MISSING`);
+    return catalog.procedures.every(isProcedureComplete)
+      ? ''
+      : t(`${base}.MISSING_INCOMPLETE`);
+  }
   if (id === 'professionals') {
     if (!catalog.professionals.length) return t(`${base}.MISSING`);
     return catalog.professionals.every(isProfessionalComplete)

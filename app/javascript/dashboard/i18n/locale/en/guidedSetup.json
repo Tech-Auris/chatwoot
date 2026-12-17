@@ -86,7 +86,8 @@
         "DESCRIPTION": "Register what the clinic offers, with category and price. The assistant only informs and books what is here.",
         "COUNT": "{count} procedure | {count} procedures",
         "NONE": "None yet",
-        "MISSING": "Register at least one procedure"
+        "MISSING": "Register at least one procedure",
+        "MISSING_INCOMPLETE": "A procedure is missing its duration or price"
       },
       "PROFESSIONALS": {
         "TITLE": "Professionals",

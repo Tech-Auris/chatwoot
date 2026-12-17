@@ -42,11 +42,12 @@ class Clinic::GuidedSetup::ProceduresSync
 
   def procedure_attributes(unit, item)
     on_request = item[:price_state] == 'on_request'
+    price_state = %w[on_request unset].include?(item[:price_state]) ? item[:price_state] : 'amount'
     {
       name: item[:name].strip, category: category(unit, item[:category] || {}), notes: item[:notes].to_s.strip.presence,
       duration_minutes: item[:duration_minutes].presence&.to_i, ai_bookable: !on_request && cast(item[:ai_bookable]),
       requires_specific_professional: cast(item[:requires_specific_professional]),
-      price_state: on_request ? 'on_request' : 'amount', base_price_cents: on_request ? nil : item[:base_price_cents].to_i, active: true
+      price_state: price_state, base_price_cents: price_state == 'amount' ? item[:base_price_cents].to_i : nil, active: true
     }
   end
 

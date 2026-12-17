@@ -12,6 +12,7 @@ import {
   clone,
   emptyProcedure,
   procedureMissing,
+  isProcedureComplete,
   procedurePriceLabel,
   unitNames,
   upsertByKey,
@@ -31,8 +32,7 @@ const procedures = computed(() => state.catalog.procedures);
 const isMultiUnit = computed(() => unitOptions.value.length > 1);
 const isExisting = computed(
   () =>
-    !!draft.value &&
-    procedures.value.some(item => item.key === draft.value.key)
+    !!draft.value && procedures.value.some(item => item.key === draft.value.key)
 );
 const missing = computed(() =>
   draft.value ? procedureMissing(draft.value, procedures.value, t) : ''
@@ -117,14 +117,14 @@ const rows = computed(() =>
   procedures.value.map(procedure => ({
     key: procedure.key,
     name: procedure.name,
+    incomplete: !isProcedureComplete(procedure),
     detail: [
       procedure.ai_bookable && !procedure.on_request
         ? t('GUIDED_SETUP.PROCEDURES_STEP.BOOKABLE')
         : t('GUIDED_SETUP.PROCEDURES_STEP.NOT_BOOKABLE'),
       procedure.requires_professional &&
         t('GUIDED_SETUP.PROCEDURES_STEP.WITH_PROFESSIONAL'),
-      isMultiUnit.value &&
-        unitNames(procedure.unit_ids, unitOptions.value, t),
+      isMultiUnit.value && unitNames(procedure.unit_ids, unitOptions.value, t),
     ]
       .filter(Boolean)
       .join(' · '),

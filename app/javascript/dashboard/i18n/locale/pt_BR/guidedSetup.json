@@ -86,7 +86,8 @@
         "DESCRIPTION": "Cadastre o que a clínica oferece, com categoria e valor. A assistente só informa e agenda o que está aqui.",
         "COUNT": "{count} procedimento | {count} procedimentos",
         "NONE": "Nenhum ainda",
-        "MISSING": "Falta cadastrar ao menos um procedimento"
+        "MISSING": "Falta cadastrar ao menos um procedimento",
+        "MISSING_INCOMPLETE": "Falta a duração ou o valor em algum procedimento"
       },
       "PROFESSIONALS": {
         "TITLE": "Profissionais",

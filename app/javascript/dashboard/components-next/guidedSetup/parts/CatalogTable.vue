@@ -40,12 +40,18 @@ const { t } = useI18n();
               :class="column.class"
             >
               <span class="flex items-center gap-1.5">
-                <span v-if="column.icon" class="size-3.5" :class="column.icon" />
+                <span
+                  v-if="column.icon"
+                  class="size-3.5"
+                  :class="column.icon"
+                />
                 {{ column.label }}
               </span>
             </th>
             <th class="w-12">
-              <span class="sr-only">{{ t('GUIDED_SETUP.CATALOG.ACTIONS') }}</span>
+              <span class="sr-only">{{
+                t('GUIDED_SETUP.CATALOG.ACTIONS')
+              }}</span>
             </th>
           </tr>
         </thead>
@@ -74,10 +80,19 @@ const { t } = useI18n();
                   :class="
                     row.fixed
                       ? 'bg-n-alpha-2 text-n-slate-11'
-                      : 'bg-n-success/10 text-n-success'
+                      : row.incomplete
+                        ? 'bg-n-warning/10 text-n-warning'
+                        : 'bg-n-success/10 text-n-success'
                   "
                 >
-                  <span class="i-lucide-check size-4" />
+                  <span
+                    class="size-4"
+                    :class="
+                      row.incomplete
+                        ? 'i-lucide-alert-triangle'
+                        : 'i-lucide-check'
+                    "
+                  />
                 </span>
                 <span class="min-w-0">
                   <span
@@ -117,7 +132,9 @@ const { t } = useI18n();
                 v-if="!row.fixed"
                 type="button"
                 class="inline-flex items-center justify-center rounded-md size-8 text-n-slate-11 hover:text-n-ruby-11 hover:bg-n-alpha-2"
-                :aria-label="t('GUIDED_SETUP.CATALOG.REMOVE', { name: row.name })"
+                :aria-label="
+                  t('GUIDED_SETUP.CATALOG.REMOVE', { name: row.name })
+                "
                 @click.stop="emit('remove', row.key)"
               >
                 <span class="i-lucide-trash-2 size-4" />

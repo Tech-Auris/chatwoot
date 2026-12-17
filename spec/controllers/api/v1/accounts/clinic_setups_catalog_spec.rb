@@ -98,6 +98,13 @@ RSpec.describe 'Clinic guided setup catalog API', type: :request do
       expect(peeling.coverages.first.clinic_insurance_plan.name).to eq('Premium')
     end
 
+    it 'keeps a procedure imported without a price unset instead of saving it as zero' do
+      save_procedures(procedure_item(price_state: 'unset', base_price_cents: nil))
+
+      expect(response).to have_http_status(:no_content)
+      expect(centro.procedures.find_by(name: 'Consulta')).to have_attributes(price_state: 'unset', base_price_cents: nil)
+    end
+
     it 'is idempotent by name, renames and deactivates what was removed or unmarked' do
       save_procedures(procedure_item(unit_ids: [centro.id, sul.id]), procedure_item(name: 'Retorno'))
       save_procedures(procedure_item(name: 'Consulta inicial', original_name: 'Consulta', unit_ids: [centro.id]))
