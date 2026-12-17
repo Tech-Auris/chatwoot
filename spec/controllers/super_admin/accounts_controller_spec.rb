@@ -148,6 +148,31 @@ RSpec.describe 'Super Admin accounts API', type: :request do
     end
   end
 
+  describe 'POST /super_admin/accounts/{account_id}/dashboard_migration' do
+    it 'starts a dry-run by default and an apply when asked' do
+      sign_in(super_admin, scope: :super_admin)
+
+      expect do
+        post "/super_admin/accounts/#{account.id}/dashboard_migration"
+        post "/super_admin/accounts/#{account.id}/dashboard_migration", params: { apply: 'true' }
+      end.to have_enqueued_job(DashboardMigration::RunJob).twice
+
+      expect(account.dashboard_migration_runs.order(:id).pluck(:apply, :super_admin_id)).to eq([[false, super_admin.id], [true, super_admin.id]])
+      expect(response).to have_http_status(:redirect)
+    end
+
+    it 'shows the runs on the account page' do
+      account.dashboard_migration_runs.create!(status: 'done', report: { 'counts' => { 'Unidade' => { 'criados' => 2 } }, 'review' => ['Cheque'] })
+      sign_in(super_admin, scope: :super_admin)
+
+      with_modified_env DASHBOARD_DB_URL: 'postgres://readonly@dashboard/db' do
+        get "/super_admin/accounts/#{account.id}"
+      end
+
+      expect(response.body).to include('Simulate / compare (dry-run)', 'Unidade: 2 criados', '2 to create or change', 'Cheque')
+    end
+  end
+
   describe 'POST /super_admin/accounts/{account_id}/provision_simulator_inbox' do
     # Prod accounts don't auto-provision a Simulador inbox (that's env_test's
     # after_commit). Super Admin gets a manual button for QA / demos.

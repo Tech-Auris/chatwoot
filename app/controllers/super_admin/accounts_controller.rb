@@ -81,6 +81,17 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
     # rubocop:enable Rails/I18nLocaleTexts
   end
 
+  # Dashboard → Rails import of this clinic: `apply=true` writes, anything else is a dry-run
+  # ("Simular / comparar"). Runs in the background; the report shows up on the account page.
+  def dashboard_migration
+    run = requested_resource.dashboard_migration_runs.create!(apply: params[:apply] == 'true', super_admin: current_super_admin)
+    DashboardMigration::RunJob.perform_later(run)
+    # rubocop:disable Rails/I18nLocaleTexts
+    redirect_back(fallback_location: [namespace, requested_resource],
+                  notice: 'Dashboard import started. Reload the page in a minute to see the report.')
+    # rubocop:enable Rails/I18nLocaleTexts
+  end
+
   # Prod accounts don't get the `env_test` auto-provisioning of the
   # Simulador inbox, but QA / demo runs on them still benefit from one.
   # `ensure_simulator_inbox!` is idempotent — a second click on an account

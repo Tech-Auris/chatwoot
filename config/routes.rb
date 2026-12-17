@@ -1270,6 +1270,7 @@ Rails.application.routes.draw do
         post :seed, on: :member
         post :reset_cache, on: :member
         post :provision_simulator_inbox, on: :member
+        post :dashboard_migration, on: :member
         resource :secretary, only: [:show], controller: 'account_secretaries'
       end
       resources :users, only: [:index, :new, :create, :show, :edit, :update, :destroy] do

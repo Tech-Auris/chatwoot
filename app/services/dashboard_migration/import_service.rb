@@ -221,13 +221,15 @@ class DashboardMigration::ImportService # rubocop:disable Metrics/ClassLength
   # Saves the record and counts it. A value that does not fit a Rails rule is dropped (lists are cut
   # to their limit) and reported; a record that still does not fit is skipped and reported.
   # Returns the record, or nil when skipped.
-  def persist(record, kind)
+  def persist(record, kind) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     result = if record.new_record? then 'criados'
              elsif record.changed? then 'atualizados'
              else
                'sem mudança'
              end
     return record.tap { report.count(kind, result) } if result == 'sem mudança'
+
+    report.change!("#{kind} \"#{label(record)}\": #{record.changed.join(', ')}") if result == 'atualizados'
     return record.tap { report.count(kind, result) } if record.save || (drop_invalid_values(record, kind) && record.save)
 
     report.review!("#{kind} \"#{label(record)}\" não importado: #{record.errors.full_messages.to_sentence}")
