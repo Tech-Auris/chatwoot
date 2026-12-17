@@ -7,6 +7,7 @@ import attributesMgmt from './attributesMgmt.json';
 import activityLogs from './activityLogs.json';
 import clinicSettings from './clinicSettings.json';
 import clinicOverview from './clinicOverview.json';
+import clinicWelcome from './clinicWelcome.json';
 import subscription from './subscription.json';
 import auditLogs from './auditLogs.json';
 import automation from './automation.json';
@@ -80,6 +81,7 @@ export default {
   ...activityLogs,
   ...clinicSettings,
   ...clinicOverview,
+  ...clinicWelcome,
   ...subscription,
   ...auditLogs,
   ...automation,

@@ -36,8 +36,9 @@ const languageNames = computed(() =>
   >
     <ul v-if="tools.length" class="flex flex-wrap gap-2">
       <li
-        v-for="tool in tools"
+        v-for="(tool, index) in tools"
         :key="tool.key"
+        :data-tour="index ? undefined : 'ferramenta-chip'"
         class="flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-full outline outline-1 outline-n-weak text-n-slate-12"
       >
         <span class="rounded-full size-1.5 bg-n-teal-9" />
