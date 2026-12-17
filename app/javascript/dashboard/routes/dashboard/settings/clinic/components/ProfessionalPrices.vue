@@ -132,22 +132,26 @@ onMounted(() => props.saved && load());
       class="grid items-center grid-cols-1 gap-2 md:grid-cols-[1fr_1fr_1fr_1fr_7rem_1fr_auto]"
     >
       <Select
+        class="min-w-0 !w-full [&>select]:w-full"
         v-model="line.clinic_procedure_id"
         :options="procedureOptions"
         :disabled="disabled"
       />
       <Select
+        class="min-w-0 !w-full [&>select]:w-full"
         :model-value="line.clinic_insurer_id"
         :options="insurerOptions"
         :disabled="disabled"
         @update:model-value="value => changeInsurer(line, value)"
       />
       <Select
+        class="min-w-0 !w-full [&>select]:w-full"
         v-model="line.clinic_insurance_plan_id"
         :options="planOptions(line)"
         :disabled="disabled || !line.clinic_insurer_id"
       />
       <Select
+        class="min-w-0 !w-full [&>select]:w-full"
         v-model="line.price_state"
         :options="stateOptions(line)"
         :disabled="disabled"
