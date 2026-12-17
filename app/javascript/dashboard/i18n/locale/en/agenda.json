@@ -55,7 +55,6 @@
     "UNIT": "Unit",
     "ALL_UNITS": "All units",
     "BLOCKED": "Blocked",
-    "AI_BOOKED": "Booked by the AI",
     "ACTIONS": {
       "CONFIRM": "Confirm",
       "ARRIVE": "Arrived",

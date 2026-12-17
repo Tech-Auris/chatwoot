@@ -5,7 +5,8 @@
     "NEW": "Novo paciente",
     "COUNT": "{count} paciente | {count} pacientes",
     "FILTERS": {
-      "SEARCH": "Buscar por nome, CPF, telefone, e-mail ou ID no ERP",
+      "SEARCH": "Buscar por nome, CPF, telefone ou e-mail",
+      "SEARCH_WITH_ERP": "Buscar por nome, CPF, telefone, e-mail ou ID no ERP",
       "ALL_HEALTH_INSURANCES": "Todos os convênios",
       "ALL_LINKS": "Com e sem contato",
       "LINKED": "Com contato",

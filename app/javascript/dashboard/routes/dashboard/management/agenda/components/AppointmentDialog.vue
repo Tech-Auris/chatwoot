@@ -6,7 +6,7 @@ import NativeAgendaAPI from 'dashboard/api/nativeAgenda';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
-import { statusKey } from '../agendaLayout';
+import { statusKey, bookedByAuris } from '../agendaLayout';
 
 // The basic data of one appointment, the same for every ERP (the shape of
 // Agenda::Source). On the Free plan (`locked`) an "Editar" with a padlock asks the
@@ -149,7 +149,7 @@ defineExpose({ open });
       </template>
     </dl>
     <div
-      v-if="appointment?.auris_conversation_id"
+      v-if="appointment && bookedByAuris(appointment)"
       class="flex items-center justify-between gap-3 p-3 mt-4 rounded-lg bg-n-alpha-1"
     >
       <span class="flex items-center gap-2 text-sm text-n-slate-12">
@@ -160,7 +160,10 @@ defineExpose({ open });
         </span>
         {{ t('AGENDA.AURIS.BOOKED') }}
       </span>
-      <router-link :to="conversationRoute">
+      <router-link
+        v-if="appointment.auris_conversation_id"
+        :to="conversationRoute"
+      >
         <Button
           :label="t('AGENDA.AURIS.OPEN_CONVERSATION')"
           icon="i-lucide-message-circle"
@@ -168,13 +171,6 @@ defineExpose({ open });
           size="sm"
         />
       </router-link>
-    </div>
-    <div
-      v-if="appointment?.created_via === 'ai'"
-      class="flex items-center gap-2 mt-3 text-sm text-n-slate-11"
-    >
-      <span class="i-lucide-bot size-4" />
-      {{ t('AGENDA.AI_BOOKED') }}
     </div>
     <p
       v-if="readOnlyNotice"
