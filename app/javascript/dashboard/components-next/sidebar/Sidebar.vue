@@ -140,30 +140,27 @@ const medicalRecordItem = computed(() => ({
   to: accountScopedRoute('management_medical_record'),
   activeOn: ['management_medical_record'],
 }));
+const proposalsItem = computed(() => ({
+  name: 'Management Proposals',
+  label: t('SIDEBAR.MANAGEMENT_PROPOSALS'),
+  icon: 'i-lucide-file-text',
+  locked: !isErpEnabled.value,
+  to: accountScopedRoute('management_proposals'),
+  activeOn: ['management_proposals', 'management_proposal_show'],
+}));
 const lockedManagementItems = computed(() =>
   isErpEnabled.value
     ? []
     : [
-        [
-          'Management Proposals',
-          t('SIDEBAR.MANAGEMENT_PROPOSALS'),
-          'i-lucide-file-text',
-          'management_proposals',
-        ],
-        [
-          'Management Financial',
-          t('SIDEBAR.MANAGEMENT_FINANCIAL'),
-          'i-lucide-wallet',
-          'management_financial',
-        ],
-      ].map(([name, label, icon, route]) => ({
-        name,
-        label,
-        icon,
-        locked: true,
-        to: accountScopedRoute(route),
-        activeOn: [route],
-      }))
+        {
+          name: 'Management Financial',
+          label: t('SIDEBAR.MANAGEMENT_FINANCIAL'),
+          icon: 'i-lucide-wallet',
+          locked: true,
+          to: accountScopedRoute('management_financial'),
+          activeOn: ['management_financial'],
+        },
+      ]
 );
 const isSettingsMacrosMenuEnabled = computed(
   () =>
@@ -738,6 +735,7 @@ const menuItems = computed(() => {
             ]
           : []),
         medicalRecordItem.value,
+        proposalsItem.value,
         ...lockedManagementItems.value,
       ],
     },

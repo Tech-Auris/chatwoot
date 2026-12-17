@@ -112,7 +112,10 @@ describe('Sidebar', () => {
     expect(
       items.find(item => item.name === 'Management Medical Record').locked
     ).toBe(false);
-    expect(names).not.toContain('Management Proposals');
+    expect(
+      items.find(item => item.name === 'Management Proposals').locked
+    ).toBe(false);
+    expect(names).not.toContain('Management Financial');
     expect(names).toContain('Management Patients');
   });
 

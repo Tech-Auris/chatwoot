@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_17_160000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_17_180000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -2702,6 +2702,65 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_17_160000) do
     t.boolean "sees_all_medical_records", default: false, null: false
     t.index ["account_id", "user_id"], name: "index_professionals_on_account_id_and_user_id", unique: true, where: "(user_id IS NOT NULL)"
     t.index ["account_id"], name: "index_professionals_on_account_id"
+  end
+
+  create_table "quote_events", force: :cascade do |t|
+    t.bigint "quote_id", null: false
+    t.string "event", null: false
+    t.string "actor_type"
+    t.bigint "actor_id"
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["quote_id"], name: "index_quote_events_on_quote_id"
+  end
+
+  create_table "quote_items", force: :cascade do |t|
+    t.bigint "quote_id", null: false
+    t.bigint "clinic_procedure_id"
+    t.string "name", null: false
+    t.integer "quantity", default: 1, null: false
+    t.integer "unit_amount_cents", default: 0, null: false
+    t.integer "total_cents", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clinic_procedure_id"], name: "index_quote_items_on_clinic_procedure_id"
+    t.index ["quote_id"], name: "index_quote_items_on_quote_id"
+  end
+
+  create_table "quotes", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "clinic_unit_id", null: false
+    t.bigint "patient_id", null: false
+    t.bigint "conversation_id"
+    t.bigint "professional_id"
+    t.integer "number", null: false
+    t.integer "status", default: 0, null: false
+    t.date "valid_until", null: false
+    t.integer "subtotal_cents", default: 0, null: false
+    t.string "discount_kind", default: "amount", null: false
+    t.decimal "discount_percent", precision: 5, scale: 2
+    t.integer "discount_cents", default: 0, null: false
+    t.integer "total_cents", default: 0, null: false
+    t.integer "installments_count", default: 1, null: false
+    t.string "suggested_method"
+    t.string "public_token", null: false
+    t.datetime "sent_at"
+    t.datetime "viewed_at"
+    t.datetime "approved_at"
+    t.integer "approved_via"
+    t.bigint "approved_by_id"
+    t.datetime "executed_at"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "number"], name: "index_quotes_on_account_id_and_number", unique: true
+    t.index ["clinic_unit_id"], name: "index_quotes_on_clinic_unit_id"
+    t.index ["conversation_id"], name: "index_quotes_on_conversation_id"
+    t.index ["patient_id"], name: "index_quotes_on_patient_id"
+    t.index ["professional_id"], name: "index_quotes_on_professional_id"
+    t.index ["public_token"], name: "index_quotes_on_public_token", unique: true
+    t.index ["status", "valid_until"], name: "index_quotes_on_status_and_valid_until"
   end
 
   create_table "recurring_scheduled_messages", force: :cascade do |t|

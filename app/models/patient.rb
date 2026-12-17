@@ -21,6 +21,8 @@ class Patient < ApplicationRecord
   belongs_to :contact, optional: true
   # The electronic medical record is kept for 20 years: a patient with entries can't be deleted.
   has_many :clinical_records, dependent: :restrict_with_error
+  # A patient with proposals can't be deleted either (merge them instead).
+  has_many :quotes, dependent: :restrict_with_error
   has_many :insurances, -> { order(primary: :desc, id: :asc) }, class_name: 'PatientInsurance', dependent: :destroy, inverse_of: :patient
 
   enum :sex, { female: 0, male: 1, other: 2, not_informed: 3 }, prefix: true, validate: { allow_nil: true }

@@ -8,6 +8,8 @@ import MyAgendaIndex from './myAgenda/Index.vue';
 import MyPatientsIndex from './myPatients/Index.vue';
 import MyPatientShow from './myPatients/Show.vue';
 import MedicalRecordIndex from './medicalRecord/Index.vue';
+import ProposalsIndex from './proposals/Index.vue';
+import ProposalShow from './proposals/Show.vue';
 
 // The professional login's screens, and only theirs (no other route lists `professional`).
 const professionalMeta = { permissions: ['professional'] };
@@ -19,7 +21,7 @@ const patientMeta = {
 
 // The screens of the Prontuário Auris (Padrão plan) that a Free account sees as a
 // sample with the upgrade invite. On the Padrão plan they are not ready yet, so home.
-// Prontuário eletrônico is ready: its screen shows the sample itself on Free.
+// Prontuário eletrônico and Propostas are ready: their screens show the sample on Free.
 const lockedRoute = (path, name, screen) => ({
   path: frontendURL(`accounts/:accountId/management/${path}`),
   name,
@@ -102,7 +104,18 @@ export default {
       component: MedicalRecordIndex,
       meta: patientMeta,
     },
-    lockedRoute('proposals', 'management_proposals', 'proposals'),
+    {
+      path: frontendURL('accounts/:accountId/management/proposals'),
+      name: 'management_proposals',
+      component: ProposalsIndex,
+      meta: patientMeta,
+    },
+    {
+      path: frontendURL('accounts/:accountId/management/proposals/:quoteId'),
+      name: 'management_proposal_show',
+      component: ProposalShow,
+      meta: patientMeta,
+    },
     lockedRoute('financial', 'management_financial', 'financial'),
   ],
 };

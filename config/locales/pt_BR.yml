@@ -241,6 +241,12 @@ pt_BR:
     clinical_records:
       invalid_cid: 'Use um código CID-10, como J45 ou J45.9'
       empty: 'Preencha o registro antes de finalizar'
+    quotes:
+      invalid_transition: 'Esta proposta não pode mudar para esse status'
+      not_approvable: 'Esta proposta não pode mais ser aprovada'
+      not_editable: 'Esta proposta não pode mais ser editada'
+      outside_window: 'A conversa está fora da janela de 24h: copie o link e envie de outra forma'
+      no_phone: 'O paciente precisa ter um telefone para abrir a proposta'
     contacts:
       pii_protected: Seu perfil de acesso não mostra os dados do paciente, então eles não podem ser alterados nem enviados por aqui
       import:
@@ -1243,6 +1249,8 @@ pt_BR:
         body_html: Sua conta foi bloqueada devido a um número excessivo de tentativas de login malsucedidas.
         action_prompt_html: "Clique no link abaixo para desbloquear sua conta:"
         unlock_account: Desbloquear minha conta
+  quotes:
+    message: "Olá, %{name}! Aqui está a sua proposta %{number} da %{clinic}: %{url}\nPara abrir, confirme os 4 últimos dígitos do seu telefone."
   virtual_clinic:
     layout:
       errors:

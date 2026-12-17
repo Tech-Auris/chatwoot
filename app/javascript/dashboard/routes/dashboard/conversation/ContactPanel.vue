@@ -18,6 +18,7 @@ import GroupContactInfo from './contact/GroupContactInfo.vue';
 import ContactNotes from './contact/ContactNotes.vue';
 import ContactAppointments from './contact/ContactAppointments.vue';
 import ContactPipelines from './contact/ContactPipelines.vue';
+import ContactProposals from 'dashboard/components-next/prontuario/ContactProposals.vue';
 import ScheduledMessages from './scheduledMessages/ScheduledMessages.vue';
 import ConversationInfo from './ConversationInfo.vue';
 import CustomAttributes from './customAttributes/CustomAttributes.vue';
@@ -65,6 +66,8 @@ const { isCloudFeatureEnabled, accountScopedRoute, currentAccount } =
 const isFunnelEnabled = computed(
   () => currentAccount.value?.funnel_enabled === true
 );
+// Propostas is on the Padrão plan only (`erp_enabled`).
+const isErpEnabled = computed(() => currentAccount.value?.erp_enabled === true);
 
 // Rota para o painel account-wide de mensagens agendadas — usada pelo
 // ícone no header da seção "Mensagens agendadas".
@@ -248,6 +251,22 @@ onMounted(() => {
               "
             >
               <ContactPipelines :contact-id="contact.id" />
+            </AccordionItem>
+          </div>
+          <div v-else-if="element.name === 'proposals'">
+            <AccordionItem
+              v-if="contact.id && isErpEnabled && !isGroupConversation"
+              :title="$t('CONVERSATION_SIDEBAR.ACCORDION.PROPOSALS')"
+              :is-open="isContactSidebarItemOpen('is_proposals_open')"
+              compact
+              @toggle="
+                value => toggleSidebarUIState('is_proposals_open', value)
+              "
+            >
+              <ContactProposals
+                :contact="contact"
+                :conversation-id="conversationId"
+              />
             </AccordionItem>
           </div>
           <div v-else-if="element.name === 'flow' && isFlowBuilderEnabled">
