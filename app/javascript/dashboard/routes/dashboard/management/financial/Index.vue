@@ -5,6 +5,8 @@ import { useErpPlan } from 'dashboard/composables/useErpPlan';
 import ReceivablesAPI from 'dashboard/api/receivables';
 import ClinicUnitsAPI from 'dashboard/api/clinicUnits';
 import Button from 'dashboard/components-next/button/Button.vue';
+import Input from 'dashboard/components-next/input/Input.vue';
+import Select from 'dashboard/components-next/select/Select.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import LockedFeaturePreview from 'dashboard/components-next/prontuario/LockedFeaturePreview.vue';
 import InvoiceDrawer from 'dashboard/components-next/financial/InvoiceDrawer.vue';
@@ -24,8 +26,6 @@ import {
 const { t } = useI18n();
 const { isFree } = useErpPlan();
 
-const SELECT_CLASS =
-  '!mb-0 h-10 px-3 text-sm rounded-lg bg-n-alpha-black2 outline outline-1 outline-n-weak text-n-slate-12 focus:outline-n-brand';
 const CARDS = [
   ['to_receive_cents', 'TO_RECEIVE', 'text-n-slate-12'],
   ['received_cents', 'RECEIVED', 'text-n-teal-11'],
@@ -73,6 +73,25 @@ onMounted(async () => {
 
 watch([month, unitId, payerKind, status], fetchRows, { immediate: true });
 
+const unitOptions = computed(() => [
+  { value: '', label: t('FINANCIAL.ALL_UNITS') },
+  ...units.value.map(unit => ({ value: unit.id, label: unit.name })),
+]);
+const payerOptions = computed(() => [
+  { value: '', label: t('FINANCIAL.ALL_PAYERS') },
+  ...['patient', 'insurer'].map(kind => ({
+    value: kind,
+    label: t(`FINANCIAL.PAYER_KIND.${kind}`),
+  })),
+]);
+const statusOptions = computed(() => [
+  { value: '', label: t('FINANCIAL.ALL_STATUSES') },
+  ...STATUSES.map(item => ({
+    value: item,
+    label: t(`FINANCIAL.STATUS.${item}`),
+  })),
+]);
+
 const selectedKey = computed(() =>
   selected.value ? `${selected.value.invoiceId}` : null
 );
@@ -85,45 +104,26 @@ const openRow = row => {
   <LockedFeaturePreview v-if="isFree" screen="financial" />
   <div v-else class="flex w-full h-full overflow-hidden bg-n-solid-1">
     <div class="flex flex-col flex-1 min-w-0 overflow-y-auto">
-      <div
-        class="flex flex-wrap items-center justify-between gap-3 px-6 pt-5 pb-4 border-b border-n-weak"
-      >
-        <h1 class="m-0 text-2xl font-semibold text-n-slate-12">
-          <span class="text-base font-normal text-n-slate-11">
-            {{ t('FINANCIAL.BREADCRUMB') }} /
-          </span>
-          {{ t('FINANCIAL.TITLE') }}
-        </h1>
-        <div class="flex flex-wrap items-center gap-2">
-          <input v-model="month" type="month" :class="SELECT_CLASS" />
-          <select v-model="unitId" :class="SELECT_CLASS">
-            <option value="">{{ t('FINANCIAL.ALL_UNITS') }}</option>
-            <option v-for="unit in units" :key="unit.id" :value="unit.id">
-              {{ unit.name }}
-            </option>
-          </select>
-          <select v-model="payerKind" :class="SELECT_CLASS">
-            <option value="">{{ t('FINANCIAL.ALL_PAYERS') }}</option>
-            <option
-              v-for="kind in ['patient', 'insurer']"
-              :key="kind"
-              :value="kind"
-            >
-              {{ t(`FINANCIAL.PAYER_KIND.${kind}`) }}
-            </option>
-          </select>
-          <select v-model="status" :class="SELECT_CLASS">
-            <option value="">{{ t('FINANCIAL.ALL_STATUSES') }}</option>
-            <option v-for="item in STATUSES" :key="item" :value="item">
-              {{ t(`FINANCIAL.STATUS.${item}`) }}
-            </option>
-          </select>
+      <div class="px-6 pt-5 pb-4 border-b border-n-weak">
+        <div class="flex items-start justify-between gap-4">
+          <h1 class="m-0 text-2xl font-semibold text-n-slate-12">
+            <span class="text-base font-normal text-n-slate-11">
+              {{ t('FINANCIAL.BREADCRUMB') }} /
+            </span>
+            {{ t('FINANCIAL.TITLE') }}
+          </h1>
           <Button
             :label="t('FINANCIAL.NEW')"
             icon="i-lucide-plus"
             size="sm"
             @click="newInvoice.open()"
           />
+        </div>
+        <div class="flex flex-wrap items-center gap-2 mt-4">
+          <Input v-model="month" type="month" class="w-full sm:w-48" />
+          <Select v-model="unitId" :options="unitOptions" />
+          <Select v-model="payerKind" :options="payerOptions" />
+          <Select v-model="status" :options="statusOptions" />
         </div>
       </div>
 

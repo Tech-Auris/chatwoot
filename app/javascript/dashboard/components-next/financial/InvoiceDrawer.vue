@@ -6,12 +6,10 @@ import ReceivablesAPI from 'dashboard/api/receivables';
 import ClinicUnitRecordsAPI from 'dashboard/api/clinicUnitRecords';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
+import Select from 'dashboard/components-next/select/Select.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import ReasonDialog from './ReasonDialog.vue';
-import {
-  formatCents,
-  parseReaisToCents,
-} from 'shared/helpers/currencyHelper';
+import { formatCents, parseReaisToCents } from 'shared/helpers/currencyHelper';
 import {
   STATUS_CLASSES,
   INTERNAL_METHODS,
@@ -32,8 +30,7 @@ const props = defineProps({
 const emit = defineEmits(['changed', 'close']);
 const { t } = useI18n();
 
-const SELECT_CLASS =
-  '!mb-0 h-10 px-3 text-sm rounded-lg bg-n-alpha-black2 outline outline-1 outline-n-weak text-n-slate-12 focus:outline-n-brand';
+const SELECT_CLASS = '!w-full [&>select]:w-full';
 
 const invoice = ref(null);
 const loading = ref(false);
@@ -55,12 +52,26 @@ const payable = computed(
     selected.value.remaining_cents > 0
 );
 const methods = computed(() => [...unitMethods.value, ...INTERNAL_METHODS]);
+const methodOptions = computed(() =>
+  methods.value.map(method => ({
+    value: method,
+    label: t(`FINANCIAL.METHODS.${method}`),
+  }))
+);
+const brandOptions = computed(() =>
+  CARD_BRANDS.map(brand => ({
+    value: brand,
+    label: t(`FINANCIAL.BRANDS.${brand}`),
+  }))
+);
 const isCard = computed(() => CARD_METHODS.includes(form.value.payment_method));
 const today = () => new Date().toISOString().slice(0, 10);
 
 const resetForm = () => {
   form.value = {
-    amount: selected.value ? (selected.value.remaining_cents / 100).toFixed(2) : '',
+    amount: selected.value
+      ? (selected.value.remaining_cents / 100).toFixed(2)
+      : '',
     payment_method:
       invoice.value?.payer_kind === 'insurer' ? 'insurance' : methods.value[0],
     card_brand: 'visa',
@@ -163,7 +174,11 @@ const hasActivePayments = computed(() =>
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0">
           <h2 class="m-0 text-lg font-semibold text-n-slate-12">
-            {{ payable ? t('FINANCIAL.PAYMENT.TITLE') : t('FINANCIAL.DRAWER.TITLE') }}
+            {{
+              payable
+                ? t('FINANCIAL.PAYMENT.TITLE')
+                : t('FINANCIAL.DRAWER.TITLE')
+            }}
           </h2>
           <p class="m-0 text-sm text-n-slate-11">
             {{ invoice.payer_name }} · {{ sourceText(t, invoice) }}
@@ -210,11 +225,11 @@ const hasActivePayments = computed(() =>
         <Input v-model="form.amount" :label="t('FINANCIAL.PAYMENT.AMOUNT')" />
         <label class="flex flex-col gap-1 text-sm text-n-slate-12">
           {{ t('FINANCIAL.PAYMENT.METHOD') }}
-          <select v-model="form.payment_method" :class="SELECT_CLASS">
-            <option v-for="method in methods" :key="method" :value="method">
-              {{ t(`FINANCIAL.METHODS.${method}`) }}
-            </option>
-          </select>
+          <Select
+            v-model="form.payment_method"
+            :options="methodOptions"
+            :class="SELECT_CLASS"
+          />
         </label>
         <div class="grid grid-cols-2 gap-3">
           <Input
@@ -227,11 +242,11 @@ const hasActivePayments = computed(() =>
             class="flex flex-col gap-1 text-sm text-n-slate-12"
           >
             {{ t('FINANCIAL.PAYMENT.BRAND') }}
-            <select v-model="form.card_brand" :class="SELECT_CLASS">
-              <option v-for="brand in CARD_BRANDS" :key="brand" :value="brand">
-                {{ t(`FINANCIAL.BRANDS.${brand}`) }}
-              </option>
-            </select>
+            <Select
+              v-model="form.card_brand"
+              :options="brandOptions"
+              :class="SELECT_CLASS"
+            />
           </label>
         </div>
         <Input v-model="form.notes" :label="t('FINANCIAL.PAYMENT.NOTES')" />

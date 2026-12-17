@@ -8,6 +8,7 @@ import PatientsAPI from 'dashboard/api/patients';
 import ClinicUnitRecordsAPI from 'dashboard/api/clinicUnitRecords';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
+import Select from 'dashboard/components-next/select/Select.vue';
 import { parseReaisToCents } from 'shared/helpers/currencyHelper';
 
 // "+ Nova cobrança": a charge typed by hand (a product sale, a one-off charge)
@@ -19,8 +20,7 @@ const props = defineProps({
 const emit = defineEmits(['created']);
 const { t } = useI18n();
 
-const SELECT_CLASS =
-  '!mb-0 h-10 px-3 text-sm rounded-lg bg-n-alpha-black2 outline outline-1 outline-n-weak text-n-slate-12 focus:outline-n-brand';
+const SELECT_CLASS = '!w-full [&>select]:w-full';
 
 const dialog = ref(null);
 const saving = ref(false);
@@ -46,6 +46,19 @@ const open = () => {
 };
 
 defineExpose({ open });
+
+const unitOptions = computed(() =>
+  props.units.map(unit => ({ value: unit.id, label: unit.name }))
+);
+const payerKindOptions = computed(() =>
+  ['patient', 'insurer'].map(kind => ({
+    value: kind,
+    label: t(`FINANCIAL.PAYER_KIND.${kind}`),
+  }))
+);
+const insurerOptions = computed(() =>
+  insurers.value.map(item => ({ value: item.id, label: item.name }))
+);
 
 watch(
   () => form.value.clinic_unit_id,
@@ -123,23 +136,19 @@ const save = async () => {
     <div class="flex flex-col gap-3">
       <label class="flex flex-col gap-1 text-sm text-n-slate-12">
         {{ t('FINANCIAL.FORM.UNIT') }}
-        <select v-model="form.clinic_unit_id" :class="SELECT_CLASS">
-          <option v-for="unit in units" :key="unit.id" :value="unit.id">
-            {{ unit.name }}
-          </option>
-        </select>
+        <Select
+          v-model="form.clinic_unit_id"
+          :options="unitOptions"
+          :class="SELECT_CLASS"
+        />
       </label>
       <label class="flex flex-col gap-1 text-sm text-n-slate-12">
         {{ t('FINANCIAL.FORM.PAYER_KIND') }}
-        <select v-model="form.payer_kind" :class="SELECT_CLASS">
-          <option
-            v-for="kind in ['patient', 'insurer']"
-            :key="kind"
-            :value="kind"
-          >
-            {{ t(`FINANCIAL.PAYER_KIND.${kind}`) }}
-          </option>
-        </select>
+        <Select
+          v-model="form.payer_kind"
+          :options="payerKindOptions"
+          :class="SELECT_CLASS"
+        />
       </label>
       <div
         v-if="form.payer_kind === 'patient'"
@@ -165,11 +174,11 @@ const save = async () => {
       </div>
       <label v-else class="flex flex-col gap-1 text-sm text-n-slate-12">
         {{ t('FINANCIAL.FORM.INSURER') }}
-        <select v-model="form.clinic_insurer_id" :class="SELECT_CLASS">
-          <option v-for="item in insurers" :key="item.id" :value="item.id">
-            {{ item.name }}
-          </option>
-        </select>
+        <Select
+          v-model="form.clinic_insurer_id"
+          :options="insurerOptions"
+          :class="SELECT_CLASS"
+        />
       </label>
       <Input
         v-model="form.description"
