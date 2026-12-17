@@ -185,10 +185,11 @@ RSpec.describe 'Patients API', type: :request do
       plan = create(:clinic_insurance_plan, clinic_insurer: insurer)
 
       post "#{base_url}/#{patient.id}/insurances", params: { insurer_id: insurer.id, insurance_plan_id: plan.id, card_number: '123456',
-                                                             card_valid_until: '2020-01-31', primary: true },
+                                                             card_valid_until: '2020-01-31', holder_name: 'Ana Souza', primary: true },
                                                    headers: admin.create_new_auth_token, as: :json
       card = response.parsed_body['payload']
-      expect(card).to include('insurer_name' => insurer.name, 'insurance_plan_name' => plan.name, 'expired' => true, 'primary' => true)
+      expect(card).to include('insurer_name' => insurer.name, 'insurance_plan_name' => plan.name, 'expired' => true, 'primary' => true,
+                              'holder_name' => 'Ana Souza')
 
       patch "#{base_url}/#{patient.id}/insurances/#{card['id']}", params: { card_number: '654321' }, headers: admin.create_new_auth_token, as: :json
       get "#{base_url}/#{patient.id}/insurances", headers: admin.create_new_auth_token, as: :json
@@ -198,6 +199,17 @@ RSpec.describe 'Patients API', type: :request do
 
       delete "#{base_url}/#{patient.id}/insurances/#{card['id']}", headers: admin.create_new_auth_token, as: :json
       expect(patient.insurances.reload).to be_empty
+    end
+
+    it 'shows the insurance card number unmasked to a member without access to the patient data' do
+      agent = create(:user, account: account, role: :agent)
+      allow(Contacts::PiiMasker).to receive(:restricted?).and_return(true)
+      patient = create(:patient, account: account)
+      insurer = create(:clinic_insurer, clinic_unit: create(:clinic_unit, account: account))
+      patient.insurances.create!(insurer: insurer, card_number: '123456', holder_name: 'Ana Souza')
+
+      get "#{base_url}/#{patient.id}/insurances", headers: agent.create_new_auth_token, as: :json
+      expect(response.parsed_body['payload']).to contain_exactly(include('card_number' => '123456', 'holder_name' => 'Ana Souza'))
     end
 
     it 'masks the new sensitive fields and keeps them from a member without access to the patient data' do
