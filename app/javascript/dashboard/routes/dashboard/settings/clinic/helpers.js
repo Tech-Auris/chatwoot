@@ -142,7 +142,18 @@ export const toPayload = ({ scope_categories: _scope, ...form }) => ({
   })),
 });
 
-export const PROFESSIONAL_PREFIXES = ['', 'dr', 'dra', 'prof'];
+export const PROFESSIONAL_PREFIXES = [
+  '',
+  'dr',
+  'dra',
+  'prof',
+  'enfa',
+  'enf',
+  'fisio',
+  'fono',
+  'nutr',
+  'psic',
+];
 export const AGE_SCOPES = ['all', 'range', 'unset'];
 export const PROFESSIONAL_PRICE_STATES = [
   'amount',

@@ -5,6 +5,7 @@ import ClinicSetupAPI from 'dashboard/api/clinicSetup';
 import ClinicUnitsAPI from 'dashboard/api/clinicUnits';
 import { useGuidedSetup } from '../useGuidedSetup';
 import { applyHours } from '../helpers';
+import { emptyProcedure, emptyProfessional } from '../catalog';
 
 vi.mock('dashboard/api/clinicSetup');
 vi.mock('dashboard/api/clinicUnits');
@@ -38,13 +39,6 @@ const payload = {
     whatsapp: '11988776655',
   },
   plan: { units: 1, professionals: 1 },
-  counts: {
-    insurers: 0,
-    price_tables: 0,
-    procedures: 0,
-    professionals: 0,
-    private_only: false,
-  },
   onboarding_completed_at: null,
   units: [],
 };
@@ -53,6 +47,7 @@ describe('useGuidedSetup', () => {
   beforeEach(() => {
     ClinicSetupAPI.show.mockResolvedValue({ data: { payload } });
     ClinicSetupAPI.update.mockResolvedValue({});
+    ClinicSetupAPI.catalog.mockResolvedValue({ data: { payload: {} } });
   });
 
   it('saves the clinic in the background, then a unit, and unlocks the next block', async () => {
@@ -129,5 +124,53 @@ describe('useGuidedSetup', () => {
     const wizard = setup();
     await wizard.load('procedures');
     expect(wizard.state.current).toBe('units');
+  });
+
+  it('saves blocks 3–5 in the background and finishes with the final screen', async () => {
+    ClinicSetupAPI.updateInsurers.mockResolvedValue({});
+    ClinicSetupAPI.updateProcedures.mockResolvedValue({});
+    ClinicSetupAPI.saveProfessional.mockResolvedValue({
+      data: { payload: { id: 11 } },
+    });
+    ClinicSetupAPI.complete.mockResolvedValue({});
+    const wizard = setup();
+    await wizard.load('');
+
+    wizard.goTo('insurers');
+    wizard.saveInsurers();
+    expect(wizard.state.catalog.privateOnly).toBe(true);
+
+    wizard.state.catalog.procedures.push({
+      ...emptyProcedure({ kind_id: 3, name: 'Consultas' }, [9]),
+      name: 'Consulta',
+      duration_minutes: 30,
+      price_cents: 30000,
+    });
+    wizard.saveProcedures();
+    const professional = {
+      ...emptyProfessional([9]),
+      name: 'Helena',
+      specialties: ['Dermatologia'],
+    };
+    wizard.saveProfessional(professional);
+    expect(wizard.state.catalog.professionals).toHaveLength(1);
+    await wizard.queue.drain();
+
+    expect(ClinicSetupAPI.updateInsurers).toHaveBeenCalledWith({
+      price_tables: [],
+      insurers: [],
+    });
+    expect(ClinicSetupAPI.updateProcedures).toHaveBeenCalledWith({
+      procedures: [expect.objectContaining({ name: 'Consulta' })],
+    });
+    expect(ClinicSetupAPI.saveProfessional).toHaveBeenCalledWith(
+      expect.objectContaining({ id: null, name: 'Helena', unit_ids: [9] })
+    );
+    expect(wizard.state.catalog.professionals[0].id).toBe(11);
+
+    wizard.goTo('review');
+    await wizard.advance();
+    expect(ClinicSetupAPI.complete).toHaveBeenCalled();
+    expect(wizard.state.final).toEqual({ ready: true });
   });
 });

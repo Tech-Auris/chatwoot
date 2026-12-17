@@ -18,6 +18,13 @@ import {
   unitMissing,
   unitSlots,
 } from '../helpers';
+import {
+  emptyCatalog,
+  emptyInsurer,
+  emptyProcedure,
+  emptyProfessional,
+  emptyTable,
+} from '../catalog';
 
 const t = (key, params) =>
   params === undefined ? key : `${key}:${JSON.stringify(params)}`;
@@ -186,21 +193,19 @@ describe('guided setup helpers', () => {
   });
 
   it('reads the completed blocks and the summaries from the saved data', () => {
-    const counts = {
-      insurers: 0,
-      price_tables: 0,
-      procedures: 3,
-      professionals: 0,
-      private_only: true,
+    const catalog = {
+      ...emptyCatalog(),
+      privateOnly: true,
+      procedures: [emptyProcedure(), emptyProcedure(), emptyProcedure()],
     };
     const completed = initiallyCompleted({
       clinic,
       slots: [readyUnit(), null],
-      counts,
+      catalog,
     });
     expect(completed).toEqual(['clinic', 'insurers', 'procedures']);
 
-    const data = { completed, slots: [readyUnit(), null], counts };
+    const data = { completed, slots: [readyUnit(), null], catalog };
     expect(blockSummary('clinic', data, t)).toBe(
       'GUIDED_SETUP.BLOCKS.CLINIC.CONFIRMED'
     );
@@ -219,5 +224,53 @@ describe('guided setup helpers', () => {
     expect(blockMissing('units', { slots: [readyUnit(), null] }, t)).toBe(
       'GUIDED_SETUP.BLOCKS.UNITS.MISSING:1'
     );
+  });
+
+  it('summarizes Convênios with the insurers and tables once the block is done', () => {
+    const catalog = {
+      ...emptyCatalog(),
+      insurers: [emptyInsurer()],
+      tables: [emptyTable(), emptyTable()],
+    };
+    expect(blockSummary('insurers', { completed: [], catalog }, t)).toBe(
+      'GUIDED_SETUP.BLOCKS.INSURERS.PRIVATE_INCLUDED'
+    );
+    expect(
+      blockSummary('insurers', { completed: ['insurers'], catalog }, t)
+    ).toBe(
+      'GUIDED_SETUP.BLOCKS.INSURERS.WITH_TABLES:{"insurers":"GUIDED_SETUP.BLOCKS.INSURERS.COUNT:1","tables":"GUIDED_SETUP.BLOCKS.INSURERS.TABLES:2"}'
+    );
+    expect(blockMissing('insurers', { catalog }, t)).toBe('');
+  });
+
+  it('needs a procedure and valid professionals to leave blocks 4 and 5', () => {
+    const catalog = emptyCatalog();
+    expect(blockMissing('procedures', { catalog }, t)).toBe(
+      'GUIDED_SETUP.BLOCKS.PROCEDURES.MISSING'
+    );
+    expect(blockMissing('professionals', { catalog }, t)).toBe(
+      'GUIDED_SETUP.BLOCKS.PROFESSIONALS.MISSING'
+    );
+
+    catalog.procedures.push(emptyProcedure());
+    const professional = {
+      ...emptyProfessional([1]),
+      name: 'Helena',
+      specialties: ['Dermatologia'],
+    };
+    catalog.professionals.push(professional, emptyProfessional());
+    expect(blockMissing('procedures', { catalog }, t)).toBe('');
+    expect(blockMissing('professionals', { catalog }, t)).toBe(
+      'GUIDED_SETUP.BLOCKS.PROFESSIONALS.MISSING_INCOMPLETE'
+    );
+    expect(
+      initiallyCompleted({ clinic, slots: [readyUnit()], catalog })
+    ).not.toContain('professionals');
+
+    catalog.professionals.pop();
+    expect(blockMissing('professionals', { catalog }, t)).toBe('');
+    expect(
+      initiallyCompleted({ clinic, slots: [readyUnit()], catalog })
+    ).toContain('professionals');
   });
 });

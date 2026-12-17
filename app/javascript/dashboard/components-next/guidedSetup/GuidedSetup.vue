@@ -6,6 +6,7 @@ import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import GuidedSetupLayout from './GuidedSetupLayout.vue';
 import GuidedSetupFooter from './GuidedSetupFooter.vue';
 import GuidedSetupSavingOverlay from './GuidedSetupSavingOverlay.vue';
+import GuidedSetupFinalOverlay from './GuidedSetupFinalOverlay.vue';
 import { BLOCK_COMPONENTS, BLOCK_ICONS } from './blocks';
 import { useGuidedSetup } from './useGuidedSetup';
 import { REVIEW } from './helpers';
@@ -13,7 +14,8 @@ import { REVIEW } from './helpers';
 // "Cadastro guiado": the clinic's guided setup as a full-screen overlay over the app (no route of
 // its own). It always reloads what is saved and opens on Clínica, or on `initialBlock` (a block
 // id of helpers.BLOCK_IDS, from a checklist item). `close` when the manager leaves ("Continuar
-// depois", nothing is lost: each block was saved on "Avançar") or finishes.
+// depois", nothing is lost: each block was saved on "Avançar") or, after "Concluir", on the final
+// screen's "Abrir o painel" (the overview below reloads and hides the "Cadastro guiado" button).
 const props = defineProps({
   initialBlock: { type: String, default: '' },
 });
@@ -113,13 +115,18 @@ onMounted(async () => {
             :failure="queue.firstFailure.value"
             :is-last="isLast"
             @back="back"
-            @next="advance({ onComplete: close })"
+            @next="advance"
           />
         </template>
       </GuidedSetupLayout>
       <GuidedSetupSavingOverlay
         v-if="blocking.isOverlayVisible.value"
         :progress="blocking.progress.value"
+      />
+      <GuidedSetupFinalOverlay
+        v-if="state.final"
+        :ready="state.final.ready"
+        @open-panel="close"
       />
     </div>
   </Teleport>

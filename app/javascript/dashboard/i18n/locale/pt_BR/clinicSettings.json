@@ -254,7 +254,13 @@
       "PREFIX": {
         "DR": "Dr.",
         "DRA": "Dra.",
-        "PROF": "Prof."
+        "PROF": "Prof.",
+        "ENFA": "Enfa.",
+        "ENF": "Enf.",
+        "FISIO": "Fisio.",
+        "FONO": "Fono.",
+        "NUTR": "Nutr.",
+        "PSIC": "Psic."
       },
       "AGE_SCOPE": {
         "ALL": "Todas as idades",

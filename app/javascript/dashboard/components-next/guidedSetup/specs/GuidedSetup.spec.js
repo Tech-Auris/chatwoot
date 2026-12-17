@@ -30,18 +30,12 @@ describe('GuidedSetup', () => {
         payload: {
           clinic: { name: 'Renove', email: '', responsible: '', whatsapp: '' },
           plan: { units: 2, professionals: 1 },
-          counts: {
-            insurers: 0,
-            price_tables: 0,
-            procedures: 0,
-            professionals: 0,
-            private_only: false,
-          },
           onboarding_completed_at: null,
           units: [],
         },
       },
     });
+    ClinicSetupAPI.catalog.mockResolvedValue({ data: { payload: {} } });
     const wrapper = mount(GuidedSetup, {
       attachTo: document.body,
       global: {
@@ -78,6 +72,32 @@ describe('GuidedSetup', () => {
     expect(text()).toContain('GUIDED_SETUP.UNIT_FORM.TITLE_FALLBACK');
     expect(text()).toContain('GUIDED_SETUP.FOOTER.SAVE_UNIT');
     expect(text()).toContain('GUIDED_SETUP.UNIT_FORM.QUICK_FILL');
+
+    wizard.goTo('insurers');
+    await flushPromises();
+    expect(text()).toContain('GUIDED_SETUP.PARTICULAR.QUESTION');
+    await wizard.advance();
+    await flushPromises();
+    expect(wizard.state.current).toBe('insurers');
+    expect(text()).toContain('GUIDED_SETUP.INSURERS_STEP.QUESTION');
+    wizard.back();
+    await flushPromises();
+    expect(text()).toContain('GUIDED_SETUP.PARTICULAR.QUESTION');
+
+    wizard.goTo('procedures');
+    await flushPromises();
+    expect(text()).toContain('GUIDED_SETUP.PROCEDURES_STEP.NONE');
+    expect(text()).toContain('GUIDED_SETUP.BLOCKS.PROCEDURES.MISSING');
+
+    wizard.goTo('professionals');
+    await flushPromises();
+    expect(text()).toContain('GUIDED_SETUP.PROFESSIONALS_STEP.NEW');
+    expect(text()).toContain('GUIDED_SETUP.PROFESSIONALS_STEP.REGISTER_FIRST');
+
+    wizard.goTo('review');
+    await flushPromises();
+    expect(text()).toContain('GUIDED_SETUP.REVIEW.PRIVATE_ONLY');
+    expect(text()).toContain('GUIDED_SETUP.FOOTER.FINISH');
     wrapper.unmount();
   });
 });
