@@ -567,6 +567,10 @@
       }
     },
     "DETAILS": {
+      "SECTIONS": {
+        "PROFILE": "Dados do contato",
+        "PREFERENCES": "Preferências"
+      },
       "CREATED_AT": "Criado {date}",
       "LAST_ACTIVITY": "Última atividade {date}",
       "DELETE_CONTACT_DESCRIPTION": "Excluir permanentemente este contato. Esta ação é irreversível",

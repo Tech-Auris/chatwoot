@@ -568,6 +568,10 @@
       }
     },
     "DETAILS": {
+      "SECTIONS": {
+        "PROFILE": "Contact details",
+        "PREFERENCES": "Preferences"
+      },
       "CREATED_AT": "Created {date}",
       "LAST_ACTIVITY": "Last active {date}",
       "DELETE_CONTACT_DESCRIPTION": "Permanently delete this contact. This action is irreversible",
