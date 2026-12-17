@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_17_230000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_18_000000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1097,6 +1097,31 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_17_230000) do
     t.datetime "updated_at", null: false
     t.index ["clinic_unit_id"], name: "index_clinic_procedure_categories_on_clinic_unit_id"
     t.index ["procedure_category_kind_id"], name: "idx_on_procedure_category_kind_id_817a067e6c"
+  end
+
+  create_table "clinic_procedure_coverages", force: :cascade do |t|
+    t.bigint "clinic_procedure_id", null: false
+    t.bigint "clinic_insurer_id", null: false
+    t.bigint "clinic_insurance_plan_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clinic_insurance_plan_id"], name: "index_clinic_procedure_coverages_on_clinic_insurance_plan_id"
+    t.index ["clinic_insurer_id"], name: "index_clinic_procedure_coverages_on_clinic_insurer_id"
+    t.index ["clinic_procedure_id", "clinic_insurer_id", "clinic_insurance_plan_id"], name: "index_clinic_procedure_coverages_unique", unique: true, nulls_not_distinct: true
+    t.index ["clinic_procedure_id"], name: "index_clinic_procedure_coverages_on_clinic_procedure_id"
+  end
+
+  create_table "clinic_procedure_prices", force: :cascade do |t|
+    t.bigint "clinic_procedure_id", null: false
+    t.bigint "clinic_price_table_id", null: false
+    t.string "price_state", null: false
+    t.integer "amount_cents"
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clinic_price_table_id"], name: "index_clinic_procedure_prices_on_clinic_price_table_id"
+    t.index ["clinic_procedure_id", "clinic_price_table_id"], name: "index_clinic_procedure_prices_unique", unique: true
+    t.index ["clinic_procedure_id"], name: "index_clinic_procedure_prices_on_clinic_procedure_id"
   end
 
   create_table "clinic_procedures", force: :cascade do |t|
@@ -2520,10 +2545,12 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_17_230000) do
     t.string "legacy_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "clinic_price_table_id"
     t.index ["clinic_insurance_plan_id"], name: "index_professional_prices_on_clinic_insurance_plan_id"
     t.index ["clinic_insurer_id"], name: "index_professional_prices_on_clinic_insurer_id"
+    t.index ["clinic_price_table_id"], name: "index_professional_prices_on_clinic_price_table_id"
     t.index ["clinic_procedure_id"], name: "index_professional_prices_on_clinic_procedure_id"
-    t.index ["professional_unit_id", "clinic_procedure_id", "clinic_insurer_id", "clinic_insurance_plan_id"], name: "index_professional_prices_unique", unique: true, nulls_not_distinct: true
+    t.index ["professional_unit_id", "clinic_procedure_id", "clinic_insurer_id", "clinic_insurance_plan_id", "clinic_price_table_id"], name: "index_professional_prices_unique", unique: true, nulls_not_distinct: true
   end
 
   create_table "professional_schedules", force: :cascade do |t|
@@ -2968,6 +2995,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_17_230000) do
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "pending_review", default: false, null: false
     t.index "account_id, lower((name)::text)", name: "index_specialties_on_account_and_lower_name", unique: true
   end
 
@@ -3409,6 +3437,11 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_17_230000) do
   add_foreign_key "clinic_private_payment_methods", "clinic_units", on_delete: :cascade
   add_foreign_key "clinic_procedure_categories", "clinic_units", on_delete: :cascade
   add_foreign_key "clinic_procedure_categories", "procedure_category_kinds"
+  add_foreign_key "clinic_procedure_coverages", "clinic_insurance_plans", on_delete: :cascade
+  add_foreign_key "clinic_procedure_coverages", "clinic_insurers", on_delete: :cascade
+  add_foreign_key "clinic_procedure_coverages", "clinic_procedures", on_delete: :cascade
+  add_foreign_key "clinic_procedure_prices", "clinic_price_tables", on_delete: :cascade
+  add_foreign_key "clinic_procedure_prices", "clinic_procedures", on_delete: :cascade
   add_foreign_key "clinic_procedures", "clinic_procedure_categories"
   add_foreign_key "clinic_procedures", "clinic_units", on_delete: :cascade
   add_foreign_key "clinic_unit_business_hours", "clinic_units", on_delete: :cascade
@@ -3487,6 +3520,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_17_230000) do
   add_foreign_key "price_adjustments", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "professional_prices", "clinic_insurance_plans", on_delete: :cascade
   add_foreign_key "professional_prices", "clinic_insurers", on_delete: :cascade
+  add_foreign_key "professional_prices", "clinic_price_tables", on_delete: :cascade
   add_foreign_key "professional_prices", "clinic_procedures", on_delete: :cascade
   add_foreign_key "professional_prices", "professional_units", on_delete: :cascade
   add_foreign_key "professional_schedules", "professional_units", on_delete: :cascade

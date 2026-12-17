@@ -12,6 +12,8 @@ class ClinicProcedure < ApplicationRecord
   belongs_to :clinic_unit
   belongs_to :category, class_name: 'ClinicProcedureCategory', foreign_key: :clinic_procedure_category_id, optional: true,
                         inverse_of: :procedures
+  has_many :table_prices, class_name: 'ClinicProcedurePrice', dependent: :destroy, inverse_of: :clinic_procedure
+  has_many :coverages, class_name: 'ClinicProcedureCoverage', dependent: :destroy, inverse_of: :clinic_procedure
 
   validates :name, presence: true
   validates :tuss_code, format: { with: /\A\d{8}\z/ }, allow_blank: true

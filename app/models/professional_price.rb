@@ -15,15 +15,18 @@ class ProfessionalPrice < ApplicationRecord
   belongs_to :clinic_procedure
   belongs_to :clinic_insurer, optional: true
   belongs_to :clinic_insurance_plan, optional: true
+  # A private line in one of the unit's extra price tables (nil = the standard private price).
+  belongs_to :clinic_price_table, optional: true
 
   validates :price_state, inclusion: { in: PRICE_STATES }
   validates :amount_cents, numericality: { only_integer: true, greater_than: 0 }, if: -> { price_state.in?(%w[amount copay]) }
   # One line per combination; also a unique index (NULLS NOT DISTINCT).
-  validates :clinic_procedure_id, uniqueness: { scope: %i[professional_unit_id clinic_insurer_id clinic_insurance_plan_id] }
+  validates :clinic_procedure_id, uniqueness: { scope: %i[professional_unit_id clinic_insurer_id clinic_insurance_plan_id clinic_price_table_id] }
   validate :procedure_of_the_unit
   validate :insurer_taken
   validate :plan_of_the_insurer
   validate :state_fits_the_payer
+  validate :table_of_the_unit
 
   before_save -> { self.amount_cents = nil unless price_state.in?(%w[amount copay]) }
 
@@ -43,6 +46,12 @@ class ProfessionalPrice < ApplicationRecord
     return if clinic_insurance_plan.nil?
 
     errors.add(:clinic_insurance_plan_id, :invalid) unless clinic_insurer && clinic_insurance_plan.clinic_insurer_id == clinic_insurer_id
+  end
+
+  def table_of_the_unit
+    return if clinic_price_table.nil?
+
+    errors.add(:clinic_price_table_id, :invalid) if clinic_insurer || clinic_price_table.clinic_unit_id != professional_unit.clinic_unit_id
   end
 
   def state_fits_the_payer
