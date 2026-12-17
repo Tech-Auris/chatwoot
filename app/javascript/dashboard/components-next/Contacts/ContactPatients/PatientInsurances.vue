@@ -9,7 +9,8 @@ import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 
 // The patient's insurance cards (Prontuário Auris, Padrão plan): insurer and plan from the
-// clinic's registry, number, validity and "primary". An expired card is only flagged.
+// clinic's registry, number, validity, holder (blank when the patient is the holder) and "primary".
+// An expired card is only flagged.
 const props = defineProps({
   patientId: { type: [Number, String], required: true },
   readonly: { type: Boolean, default: false },
@@ -75,6 +76,7 @@ const edit = (insurance = {}) => {
     insurance_plan_id: insurance.insurance_plan_id || null,
     card_number: insurance.card_number || '',
     card_valid_until: insurance.card_valid_until || '',
+    holder_name: insurance.holder_name || '',
     primary: insurance.primary ?? !insurances.value.length,
   };
 };
@@ -118,6 +120,13 @@ const remove = async insurance => {
         </span>
         <span class="text-xs text-n-slate-11">
           {{ cardDetail(insurance) }}
+        </span>
+        <span v-if="insurance.holder_name" class="text-xs text-n-slate-11">
+          {{
+            t('PATIENT_PAGE.INSURANCE.HOLDER_DETAIL', {
+              name: insurance.holder_name,
+            })
+          }}
         </span>
         <span v-if="insurance.expired" class="text-xs text-n-amber-11">
           {{ t('PATIENT_PAGE.INSURANCE.EXPIRED') }}
@@ -184,6 +193,12 @@ const remove = async insurance => {
         type="date"
         :label="t('PATIENT_PAGE.INSURANCE.VALID_UNTIL')"
         class="w-full"
+      />
+      <Input
+        v-model="draft.holder_name"
+        :label="t('PATIENT_PAGE.INSURANCE.HOLDER')"
+        :placeholder="t('PATIENT_PAGE.INSURANCE.HOLDER_PLACEHOLDER')"
+        class="w-full sm:col-span-2"
       />
       <label class="flex items-center gap-2 text-sm text-n-slate-12">
         <Checkbox v-model="draft.primary" />
