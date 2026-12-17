@@ -19,7 +19,7 @@ const { t } = useI18n();
     class="relative flex-1 min-h-0 overflow-y-auto"
     :aria-label="t('GUIDED_SETUP.BLOCK_LIST_LABEL')"
   >
-    <ol class="flex flex-col gap-1">
+    <ol class="m-0 p-0 list-none flex flex-col gap-1">
       <li v-for="(block, index) in blocks" :key="block.id">
         <button
           type="button"
