@@ -107,9 +107,6 @@ const openRow = row => {
       <div class="px-6 pt-5 pb-4 border-b border-n-weak">
         <div class="flex items-start justify-between gap-4">
           <h1 class="m-0 text-2xl font-semibold text-n-slate-12">
-            <span class="text-base font-normal text-n-slate-11">
-              {{ t('FINANCIAL.BREADCRUMB') }} /
-            </span>
             {{ t('FINANCIAL.TITLE') }}
           </h1>
           <Button
