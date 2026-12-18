@@ -1,0 +1,75 @@
+import { mount, flushPromises } from '@vue/test-utils';
+import { createI18n } from 'vue-i18n';
+import ClinicUnitsAPI from 'dashboard/api/clinicUnits';
+import Index from '../Index.vue';
+import HoursTab from '../components/HoursTab.vue';
+import ScopeTab from '../components/ScopeTab.vue';
+import PoliciesTab from '../components/PoliciesTab.vue';
+import { toForm } from '../helpers';
+
+vi.mock('dashboard/api/clinicUnits');
+vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
+vi.mock('dashboard/composables/useAdmin', async () => {
+  const { ref } = await import('vue');
+  return { useAdmin: () => ({ isAdmin: ref(false), isManager: ref(false) }) };
+});
+
+const unit = {
+  id: 1,
+  name: 'Centro',
+  late_tolerance_minutes: null,
+  cancellation_policy_state: 'unset',
+  business_hours: [],
+  differentials: [],
+  completeness: {
+    score: 0,
+    missing: [{ field: 'late_tolerance_minutes', critical: true }],
+  },
+};
+
+describe('Clinic settings', () => {
+  it('shows the unit read-only to an agent, with what is missing', async () => {
+    ClinicUnitsAPI.get.mockResolvedValue({ data: { payload: [unit] } });
+    ClinicUnitsAPI.show.mockResolvedValue({ data: { payload: unit } });
+
+    const wrapper = mount(Index, {
+      global: {
+        plugins: [
+          createI18n({ legacy: false, locale: 'en', missingWarn: false }),
+        ],
+        stubs: {
+          SettingsLayout: {
+            template: '<div><slot name="header" /><slot name="body" /></div>',
+          },
+          BaseSettingsHeader: {
+            template: '<div><slot name="actions" /></div>',
+          },
+        },
+      },
+    });
+    await flushPromises();
+
+    expect(ClinicUnitsAPI.show).toHaveBeenCalledWith(1);
+    expect(wrapper.text()).toContain('Centro');
+    expect(wrapper.text()).toContain('CLINIC_SETTINGS.READ_ONLY');
+    expect(wrapper.text()).toContain(
+      'CLINIC_SETTINGS.COMPLETENESS.FIELDS.LATE_TOLERANCE_MINUTES'
+    );
+    expect(wrapper.text()).not.toContain('CLINIC_SETTINGS.SAVE');
+  });
+});
+
+describe('Clinic unit tabs', () => {
+  it.each([HoursTab, ScopeTab, PoliciesTab])('renders %#', tab => {
+    const wrapper = mount(tab, {
+      props: { modelValue: toForm(unit) },
+      global: {
+        plugins: [
+          createI18n({ legacy: false, locale: 'en', missingWarn: false }),
+        ],
+      },
+    });
+
+    expect(wrapper.text()).not.toBe('');
+  });
+});

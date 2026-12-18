@@ -1,0 +1,145 @@
+{
+  "CLINIC_SETTINGS": {
+    "SIDEBAR": "Clínica",
+    "LOADING": "Carregando a clínica...",
+    "HEADER": {
+      "TITLE": "Clínica",
+      "DESCRIPTION": "O que a secretária IA sabe de cada unidade: contato, escopo, políticas e horários."
+    },
+    "NEW_UNIT": "Nova unidade",
+    "NEW_UNIT_NAME": "Nova unidade",
+    "EMPTY": "Nenhuma unidade cadastrada ainda.",
+    "SAVE": "Salvar",
+    "SAVED": "Unidade salva",
+    "SAVE_ERROR": "Não foi possível salvar a unidade",
+    "READ_ONLY": "Só administradores e gerentes podem editar.",
+    "NOT_INFORMED": "Não informado",
+    "TABS": {
+      "INFO": "Dados",
+      "HOURS": "Horários",
+      "SCOPE": "Escopo e diferenciais",
+      "POLICIES": "Políticas"
+    },
+    "LIST": {
+      "COUNT": "{n}/{max}",
+      "ADD": "Adicionar"
+    },
+    "POLICY_STATE": {
+      "RULES": "Tem regras",
+      "NONE": "Não temos",
+      "UNSET": "Não preenchido"
+    },
+    "COMPLETENESS": {
+      "TITLE": "Completude da unidade",
+      "CRITICAL_HINT": "Os itens em vermelho são críticos: enquanto estiverem vazios, a IA não afirma nada sobre eles e passa para a equipe.",
+      "FIELDS": {
+        "BUSINESS_HOURS": "Horários",
+        "LATE_TOLERANCE_MINUTES": "Tolerância de atraso",
+        "CANCELLATION_POLICY": "Cancelamento",
+        "RESCHEDULING_POLICY": "Reagendamento",
+        "NO_SHOW_POLICY": "Falta",
+        "NOT_PERFORMED": "Não realiza",
+        "EMAIL": "E-mail",
+        "PHONES": "Telefones",
+        "ADDRESS": "Endereço",
+        "ARRIVAL_ADVANCE_MINUTES": "Chegar antes",
+        "MIN_BOOKING_NOTICE_MINUTES": "Antecedência mínima"
+      }
+    },
+    "INFO": {
+      "IDENTIFICATION": "Identificação",
+      "ADDRESS": "Endereço",
+      "CONTACT": "Contato",
+      "PHONES": "Telefones por setor"
+    },
+    "FIELDS": {
+      "NAME": "Nome",
+      "EMAIL": "E-mail",
+      "ZIP_CODE": "CEP",
+      "STREET": "Rua",
+      "NUMBER": "Número",
+      "COMPLEMENT": "Complemento",
+      "NEIGHBORHOOD": "Bairro",
+      "CITY": "Cidade",
+      "STATE": "UF",
+      "MAPS_URL": "Link do Google Maps",
+      "INSTAGRAM_URL": "Instagram",
+      "WEBSITE_URL": "Site",
+      "REFERENCES": "Pontos de referência",
+      "PHONE_SECTOR": "Setor",
+      "PHONE_NUMBER": "Número",
+      "PHONE_RESPONSIBLE": "Responsável",
+      "TELEMEDICINE": "Atende por telemedicina"
+    },
+    "WEEKDAYS": {
+      "0": "Domingo",
+      "1": "Segunda-feira",
+      "2": "Terça-feira",
+      "3": "Quarta-feira",
+      "4": "Quinta-feira",
+      "5": "Sexta-feira",
+      "6": "Sábado"
+    },
+    "HOURS": {
+      "NOTE": "Observação (opcional)",
+      "CLOSED": "Fechado"
+    },
+    "SCOPE": {
+      "OTHER_ITEMS": "Outros itens de escopo",
+      "NOT_PERFORMED": "Não realiza",
+      "INFRASTRUCTURE": "Infraestrutura",
+      "FACILITY_NAME": "Outra facilidade",
+      "FACILITY_DESCRIPTION": "Breve descrição",
+      "ADD_FACILITY": "Adicionar facilidade",
+      "DIFFERENTIALS": "Diferenciais",
+      "DIFFERENTIALS_HINT": "Só o que outra clínica da mesma cidade não conseguiria dizer. Até 250 caracteres cada.",
+      "ADD_DIFFERENTIAL": "Adicionar diferencial"
+    },
+    "INFRASTRUCTURE": {
+      "FREE_PARKING": "Estacionamento gratuito",
+      "PAID_PARKING": "Estacionamento pago",
+      "ACCESSIBILITY": "Acessibilidade",
+      "WAITING_ROOM": "Sala de espera",
+      "WIFI": "Wi-Fi",
+      "BREAKFAST": "Café da manhã",
+      "KIDS_AREA": "Área kids",
+      "USB_CHARGERS": "Carregadores USB",
+      "PET_FRIENDLY": "Pet friendly"
+    },
+    "DIFFERENTIAL_CATEGORIES": {
+      "TRADITION": "Tradição",
+      "REFERENCE": "Referência",
+      "TEAM": "Equipe",
+      "CREDIBILITY": "Credibilidade",
+      "EXPERIENCE": "Experiência",
+      "SPECIALIZATION": "Especialização",
+      "RESULT": "Resultado",
+      "OTHER": "Outro"
+    },
+    "POLICIES": {
+      "MINUTES": "{n} min",
+      "ARRIVAL_ADVANCE": "Chegar antes do horário (orientação)",
+      "LATE_TOLERANCE": "Tolerância de atraso",
+      "MIN_BOOKING_NOTICE": "Antecedência mínima para marcar (minutos)",
+      "REQUIRED_FIELDS": "Dados que a IA pede ao agendar",
+      "REQUIRED_FIELDS_HINT": "A IA pede exatamente o que estiver marcado.",
+      "CUSTOM_FIELDS": "Outros dados",
+      "CRITICAL": "Regras críticas",
+      "SPECIFIC": "Regras específicas da clínica",
+      "RESCHEDULING": "Reagendamento",
+      "CANCELLATION": "Cancelamento",
+      "NO_SHOW": "Falta",
+      "PATIENT_GUIDANCE": "Orientações ao paciente"
+    },
+    "BOOKING_FIELDS": {
+      "FULL_NAME": "Nome completo",
+      "CPF": "CPF",
+      "BIRTH_DATE": "Data de nascimento",
+      "ZIP_CODE": "CEP",
+      "EMAIL": "E-mail",
+      "RG": "RG",
+      "INSURANCE_CARD": "Cartão do convênio",
+      "ADDRESS": "Endereço"
+    }
+  }
+}
