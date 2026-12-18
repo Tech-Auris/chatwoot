@@ -355,12 +355,18 @@ RSpec.describe 'Super Admin Commercial Reservations', type: :request do
       expect(quote.events.pluck(:event)).to include('token_card_waived')
     end
 
-    # The waiver is the last step of the closing checklist when the customer
-    # has no card to leave — the CK task must flip to "negócio fechado" just
-    # as it does after the token card is saved.
-    it 'enqueues the ClickUp status flip after waiving' do
+    # The waiver settles the tokens (boleto) just as a saved card does: with
+    # the subscription paid, the deal is closed.
+    it 'enqueues the ClickUp status flip after waiving on a paid sale' do
       expect { post "/super_admin/commercial/reservations/#{quote.id}/waive_token_card" }
         .to have_enqueued_job(Sales::ClickupCrmSyncJob).with(quote.id, 'closed')
+    end
+
+    it 'keeps the deal open when the subscription is not paid yet' do
+      quote.update!(status: :signed)
+
+      expect { post "/super_admin/commercial/reservations/#{quote.id}/waive_token_card" }
+        .not_to have_enqueued_job(Sales::ClickupCrmSyncJob).with(quote.id, 'closed')
     end
   end
 

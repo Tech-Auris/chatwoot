@@ -267,6 +267,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_200000) do
     t.string "billing_ai_hold_reasons", default: [], null: false, array: true
     t.boolean "internal_onboarding_migrated", default: false, null: false
     t.boolean "erp_enabled", default: false, null: false
+    t.string "billing_ladder_track"
     t.index ["billing_overdue_since"], name: "index_accounts_on_billing_overdue_since", where: "(billing_overdue_since IS NOT NULL)"
     t.index ["erp_source_id"], name: "index_accounts_on_erp_source_id"
     t.index ["guid"], name: "index_accounts_on_guid", unique: true
@@ -706,6 +707,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_200000) do
     t.bigint "parent_campaign_id"
     t.string "skipped_reason"
     t.integer "skipped_recent_count", default: 0, null: false
+    t.integer "skipped_blank_variable_count", default: 0, null: false
     t.index ["account_id"], name: "index_campaigns_on_account_id"
     t.index ["audience_source_id"], name: "index_campaigns_on_audience_source_id"
     t.index ["campaign_status"], name: "index_campaigns_on_campaign_status"
@@ -1189,6 +1191,52 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_200000) do
     t.index ["account_id"], name: "index_clinic_units_on_account_id"
   end
 
+  create_table "commercial_offers", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "created_by_id"
+    t.string "public_token", null: false
+    t.string "status", default: "sent", null: false
+    t.datetime "expires_at", null: false
+    t.jsonb "items", default: [], null: false
+    t.jsonb "blocks", default: {}, null: false
+    t.integer "amount", default: 0, null: false
+    t.integer "pix_amount", default: 0, null: false
+    t.integer "max_installments", default: 1, null: false
+    t.string "payment_method"
+    t.integer "installments", default: 1, null: false
+    t.integer "charge_amount"
+    t.string "inter_txid"
+    t.text "inter_pix_payload"
+    t.string "asaas_installment_id"
+    t.string "asaas_invoice_url"
+    t.string "paid_via"
+    t.datetime "terms_accepted_at"
+    t.datetime "paid_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_commercial_offers_on_account_id"
+    t.index ["asaas_installment_id"], name: "index_commercial_offers_on_asaas_installment_id"
+    t.index ["created_by_id"], name: "index_commercial_offers_on_created_by_id"
+    t.index ["inter_txid"], name: "index_commercial_offers_on_inter_txid", unique: true, where: "(inter_txid IS NOT NULL)"
+    t.index ["public_token"], name: "index_commercial_offers_on_public_token", unique: true
+    t.index ["status", "expires_at"], name: "index_commercial_offers_on_status_and_expires_at"
+  end
+
+  create_table "commercial_record_accesses", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "role"
+    t.string "action", null: false
+    t.bigint "account_id"
+    t.bigint "sales_quote_id"
+    t.string "record_type"
+    t.bigint "record_id"
+    t.string "ip_address"
+    t.datetime "created_at", null: false
+    t.index ["account_id", "created_at"], name: "index_commercial_record_accesses_on_account"
+    t.index ["sales_quote_id", "created_at"], name: "index_commercial_record_accesses_on_quote"
+    t.index ["user_id", "created_at"], name: "index_commercial_record_accesses_on_user"
+  end
+
   create_table "companies", force: :cascade do |t|
     t.string "name", null: false
     t.string "domain"
@@ -1470,6 +1518,19 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_200000) do
     t.boolean "show_on_sidebar", default: false, null: false
     t.index ["account_id"], name: "index_dashboard_apps_on_account_id"
     t.index ["user_id"], name: "index_dashboard_apps_on_user_id"
+  end
+
+  create_table "dashboard_migration_runs", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "super_admin_id"
+    t.boolean "apply", default: false, null: false
+    t.string "status", default: "running", null: false
+    t.jsonb "report", default: {}, null: false
+    t.text "error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_dashboard_migration_runs_on_account_id"
+    t.index ["super_admin_id"], name: "index_dashboard_migration_runs_on_super_admin_id"
   end
 
   create_table "data_imports", force: :cascade do |t|
@@ -2036,6 +2097,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_200000) do
     t.datetime "cancelled_at"
     t.string "cancel_reason"
     t.datetime "terms_accepted_at"
+    t.string "billing_cycle"
     t.index ["account_id"], name: "index_license_renewals_on_account_id"
     t.index ["asaas_installment_id"], name: "index_license_renewals_on_asaas_installment_id"
     t.index ["inter_txid"], name: "index_license_renewals_on_inter_txid", unique: true, where: "(inter_txid IS NOT NULL)"
@@ -3207,8 +3269,10 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_200000) do
     t.datetime "paid_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "commercial_offer_id"
     t.index ["account_id"], name: "index_upgrade_orders_on_account_id"
     t.index ["asaas_installment_id"], name: "index_upgrade_orders_on_asaas_installment_id"
+    t.index ["commercial_offer_id"], name: "index_upgrade_orders_on_commercial_offer_id"
     t.index ["inter_txid"], name: "index_upgrade_orders_on_inter_txid", unique: true, where: "(inter_txid IS NOT NULL)"
     t.index ["status", "created_at"], name: "index_upgrade_orders_on_status_and_created_at"
     t.index ["user_id"], name: "index_upgrade_orders_on_user_id"
@@ -3422,6 +3486,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_200000) do
   add_foreign_key "clinic_unit_business_hours", "clinic_units", on_delete: :cascade
   add_foreign_key "clinic_unit_differentials", "clinic_units", on_delete: :cascade
   add_foreign_key "clinic_units", "accounts", on_delete: :cascade
+  add_foreign_key "commercial_offers", "accounts"
+  add_foreign_key "commercial_offers", "users", column: "created_by_id"
   add_foreign_key "contacts", "languages"
   add_foreign_key "conversations", "funnel_stages", on_delete: :nullify
   add_foreign_key "conversations", "loss_reasons", on_delete: :nullify
@@ -3430,6 +3496,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_200000) do
   add_foreign_key "conversion_event_dispatches", "conversion_events"
   add_foreign_key "conversion_event_dispatches", "marketing_pixels", on_delete: :nullify
   add_foreign_key "conversion_events", "accounts"
+  add_foreign_key "dashboard_migration_runs", "accounts", on_delete: :cascade
+  add_foreign_key "dashboard_migration_runs", "users", column: "super_admin_id", on_delete: :nullify
   add_foreign_key "field_versions", "accounts", on_delete: :cascade
   add_foreign_key "funnel_stage_changes", "accounts", on_delete: :cascade
   add_foreign_key "funnel_stage_changes", "loss_reasons", on_delete: :nullify
@@ -3547,6 +3615,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_200000) do
   add_foreign_key "tickets", "users", on_delete: :nullify
   add_foreign_key "token_invoices", "accounts"
   add_foreign_key "upgrade_orders", "accounts"
+  add_foreign_key "upgrade_orders", "commercial_offers"
   add_foreign_key "upgrade_orders", "users", on_delete: :nullify
   add_foreign_key "user_sessions", "users"
   add_foreign_key "virtual_clinic_alerts", "accounts"

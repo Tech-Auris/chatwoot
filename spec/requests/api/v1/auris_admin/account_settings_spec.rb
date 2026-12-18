@@ -3,7 +3,8 @@ require 'rails_helper'
 RSpec.describe 'Super admin account setup edits API', type: :request do
   let(:super_admin) { create(:super_admin, name: 'Agente Engenharia') }
   let(:headers) { { api_access_token: super_admin.access_token.token } }
-  let(:account) { create(:account) }
+  # An account from before the new-account defaults: no follow-up nor AI setup yet.
+  let(:account) { create(:account).tap { |account| account.update_columns(settings: {}) } } # rubocop:disable Rails/SkipsModelValidations
   let(:follow_up_url) { "/api/v1/super_admin/accounts/#{account.id}/follow_up" }
   let(:ai_config_url) { "/api/v1/super_admin/accounts/#{account.id}/ai_config" }
 

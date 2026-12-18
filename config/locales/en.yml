@@ -235,6 +235,8 @@ en:
       already_added: 'This ad account is already on the list.'
     campaigns:
       template_quality_blocked: 'Sending blocked: this template has Low quality or was paused or disabled by Meta. Pick another template.'
+      template_variable_blank: 'The template variable "%{variable}" is empty. Fill it in, for example with {{contact.name}}.'
+      template_variable_unknown: 'The template variable "%{variable}" uses %{token}, which does not exist. Use, for example, {{contact.name}} or {{contact.first_name}}.'
     automation:
       scheduled_message:
         delay_out_of_range: Delay must be between 1 minute and 999 days
@@ -284,6 +286,7 @@ en:
     whatsapp:
       outgoing:
         provider_error: 'WhatsApp could not send this message right now.'
+        template_variables_blank: 'Not sent: the template variable %{variables} is empty.'
         provider_unreachable: 'Could not reach the WhatsApp provider.'
         send_timed_out: 'The send timed out and may have reached WhatsApp. Check the conversation on WhatsApp before sending it again.'
         send_outcome_unknown: 'The send timed out and may have gone through. Check the conversation on WhatsApp before sending it again.'
@@ -925,6 +928,8 @@ en:
   billing_overdue_notice:
     subject:
       failed: "Payment declined: the AI of %{clinic} was turned off"
+      warning: "Payment pending: the AI of %{clinic} will be turned off on %{ai_off_on}"
+      ai_disabled: "Payment pending: the AI of %{clinic} was turned off"
       reminder: "Payment pending: %{days} days until the suspension"
       last_day: "Payment pending: access will be suspended tomorrow"
       suspended: "Access suspended due to pending payment"
@@ -935,6 +940,12 @@ en:
     email_greeting: "Hi, %{name},"
     email_greeting_plain: "Hi,"
     status_failed: "The subscription payment of %{b}%{clinic}%{b_end} was declined today (%{failed_on}). That is why the %{b}AI was turned off%{b_end} and patients are not getting automatic replies. Ask the front desk to follow the chat manually."
+    status_warning: "The subscription payment of %{b}%{clinic}%{b_end} (%{amount}) was not confirmed. If it is not settled, the %{b}AI will be turned off in %{ai_off_days} days%{b_end} (%{ai_off_on})."
+    warning_deadline: "Nothing changes for now: the AI keeps answering patients. Without the payment, access to the platform will also be suspended on %{suspension_on}."
+    warning_automatic: "If you have already paid, please ignore this notice. Everything stays as it is once the payment is confirmed."
+    status_ai_disabled: "The subscription payment of %{b}%{clinic}%{b_end} (%{amount}) is still pending. That is why the %{b}AI was turned off%{b_end} today and patients are not getting automatic replies. Ask the front desk to follow the chat manually."
+    card: "The %{b}card is the standard payment method%{b_end} of the subscription. If you pay by boleto, pay in advance: the deadline does not change while the payment clears. To avoid this, register a card: %{link}"
+    card_link: register a card
     status_overdue: "The subscription payment of %{b}%{clinic}%{b_end} was declined on %{failed_on}. That is why the %{b}AI is off%{b_end} and patients are not getting automatic replies. Ask the front desk to follow the chat manually."
     status_suspended: "The subscription payment of %{b}%{clinic}%{b_end} was declined on %{failed_on} and, as it was not settled within %{days_total} days, %{b}access to the platform was suspended%{b_end} today (%{suspension_on}). The %{b}AI is still off%{b_end} and patients are not getting automatic replies: ask the front desk to follow up with patients manually until the payment is settled."
     deadline_days: "%{b}%{days} days%{b_end} left until access is suspended (%{suspension_on})."

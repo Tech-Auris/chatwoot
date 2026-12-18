@@ -304,6 +304,7 @@
           "SUCCESS_RATE": "Success rate"
         },
         "SKIPPED_OPT_OUT": "Not sent (opt-out): {count} contact | Not sent (opt-out): {count} contacts",
+        "SKIPPED_BLANK_VARIABLE": "Not sent (template variable empty for the contact): {count} contact | Not sent (template variable empty for the contact): {count} contacts",
         "STATUS": {
           "SENT": "Sent",
           "DELIVERED": "Delivered",

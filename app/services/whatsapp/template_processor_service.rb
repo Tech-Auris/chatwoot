@@ -22,6 +22,19 @@ class Whatsapp::TemplateProcessorService
     process_template_with_params
   end
 
+  # Body/header variables the template declares and the params leave blank.
+  # Sent anyway, the template carries fewer parameters and Meta refuses it
+  # (#132000). Call it before #call, which replaces the params.
+  def blank_variables
+    return [] if template_params.blank?
+
+    template = find_template
+    return [] if template.blank?
+
+    normalized = Whatsapp::TemplateParameterConverterService.new(template_params, template).normalize_to_enhanced
+    Whatsapp::TemplateVariables.blank(template, normalized['processed_params'])
+  end
+
   private
 
   def process_template_with_params

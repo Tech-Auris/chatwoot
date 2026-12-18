@@ -440,6 +440,27 @@ RSpec.describe Integrations::Stripe::Client do
     end
   end
 
+  describe '#open_invoices' do
+    it 'walks every page of the open invoices of a subscription' do
+      page = instance_double(Stripe::ListObject, auto_paging_each: %w[in_1 in_2].each)
+      allow(Stripe::Invoice).to receive(:list).with({ status: 'open', subscription: 'sub_1', limit: 100 }, { api_key: 'sk_test_explicit' })
+                                              .and_return(page)
+
+      expect(described_class.new(api_key: 'sk_test_explicit').open_invoices(subscription_id: 'sub_1')).to eq(%w[in_1 in_2])
+    end
+  end
+
+  describe '#charge_subscription_on_card' do
+    it 'keeps the card on the subscription, leaving the customer alone' do
+      allow(Stripe::Subscription).to receive(:update)
+
+      described_class.new(api_key: 'sk_test_explicit').charge_subscription_on_card('sub_1', payment_method_id: 'pm_1')
+
+      expect(Stripe::Subscription).to have_received(:update)
+        .with('sub_1', { collection_method: 'charge_automatically', default_payment_method: 'pm_1' }, { api_key: 'sk_test_explicit' })
+    end
+  end
+
   describe '#list_invoices' do
     subject(:client) { described_class.new(api_key: 'sk_test_explicit') }
 
