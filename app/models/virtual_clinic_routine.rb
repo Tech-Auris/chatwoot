@@ -46,8 +46,11 @@ class VirtualClinicRoutine < ApplicationRecord
     { id: id, agent_key: agent_key, prompt: prompt, trigger_type: trigger_type, schedule: schedule, event_key: event_key,
       next_run_at: next_run_at&.to_i, last_run_at: last_run_at&.to_i, status: status, silent: silent,
       consecutive_failures: consecutive_failures, owner_id: owner_id, owner_name: owner&.available_name,
-      description: VirtualClinic::Schedule.new(schedule, time_zone).describe(event_key: on_event? ? event_key : nil),
-      cost_usd: runs.sum(:cost_usd).to_f.round(4), runs_count: runs.count }
+      description: description, cost_usd: runs.sum(:cost_usd).to_f.round(4), runs_count: runs.count }
+  end
+
+  def description
+    VirtualClinic::Schedule.new(schedule, time_zone).describe(event_key: on_event? ? event_key : nil)
   end
 
   private

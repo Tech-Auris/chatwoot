@@ -18,6 +18,6 @@ class VirtualClinic::RoutineSchedulerJob < ApplicationJob
     following = routine.following_run(now)
     changes = { next_run_at: following, last_run_at: now, updated_at: now }
     changes[:status] = VirtualClinicRoutine.statuses[:finished] if following.nil?
-    VirtualClinicRoutine.where(id: routine.id, next_run_at: routine.next_run_at, status: :active).update_all(changes) == 1
+    VirtualClinicRoutine.where(id: routine.id, next_run_at: routine.next_run_at, status: :active).update_all(changes) == 1 # rubocop:disable Rails/SkipsModelValidations
   end
 end

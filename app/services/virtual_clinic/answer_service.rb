@@ -105,11 +105,15 @@ class VirtualClinic::AnswerService
     client = VirtualClinic::McpClient.new(@thread.user.access_token.token)
     budget = VirtualClinic::ToolBudget.new(@budget)
     policy = VirtualClinic::ToolPolicy.new(account: @thread.account, user: @thread.user, agent_key: @persona.key)
-    allowed = policy.permit(@persona.tools)
-    data_tools = client.tools.select { |tool| allowed.include?(tool['name']) }.map do |definition|
+    data_tools = allowed_definitions(client, policy).map do |definition|
       VirtualClinic::McpTool.new(client: client, account_id: @thread.account_id, definition: definition, budget: budget, policy: policy)
     end
     data_tools + teammate_tools + chart_tools + memory_tools + routine_tools
+  end
+
+  def allowed_definitions(client, policy)
+    allowed = policy.permit(@persona.tools)
+    client.tools.select { |tool| allowed.include?(tool['name']) }
   end
 
   # Proposing a routine (Padrão), only in a conversation: a routine doesn't create routines.

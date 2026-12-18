@@ -53,8 +53,12 @@ class VirtualClinic::ProposeRoutineTool < RubyLLM::Tool
     VirtualClinicRoutine.new(
       account: @thread.account, owner: @thread.user, agent_key: @persona.key, prompt: prompt.to_s.strip,
       trigger_type: event ? :event : :schedule, event_key: event, silent: options['silenciosa'] == true,
-      schedule: event ? {} : { 'kind' => KINDS[options['tipo']], 'time' => options['horario'], 'weekdays' => options['dias_semana'],
-                               'day' => options['dia_mes'], 'date' => options['data'] }.compact
+      schedule: if event
+                  {}
+                else
+                  { 'kind' => KINDS[options['tipo']], 'time' => options['horario'], 'weekdays' => options['dias_semana'],
+                    'day' => options['dia_mes'], 'date' => options['data'] }.compact
+                end
     )
   end
 

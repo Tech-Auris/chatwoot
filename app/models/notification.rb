@@ -107,7 +107,7 @@ class Notification < ApplicationRecord # rubocop:disable Metrics/ClassLength
     }
   end
 
-  # rubocop:disable Metrics/MethodLength
+  # rubocop:disable Metrics/MethodLength, Metrics/AbcSize
   def push_message_title
     notification_title_map = {
       'conversation_creation' => 'notifications.notification_title.conversation_creation',
@@ -140,7 +140,7 @@ class Notification < ApplicationRecord # rubocop:disable Metrics/ClassLength
       I18n.t(i18n_key, display_id: primary_actor.display_id)
     end
   end
-  # rubocop:enable Metrics/MethodLength
+  # rubocop:enable Metrics/MethodLength, Metrics/AbcSize
 
   def push_message_body
     case notification_type

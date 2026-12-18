@@ -18,10 +18,8 @@ class VirtualClinic::Schedule
   def problem
     return I18n.t('virtual_clinic.routines.errors.kind') unless KINDS.include?(kind)
     return I18n.t('virtual_clinic.routines.errors.time') unless @schedule['time'].to_s.match?(TIME)
-    return I18n.t('virtual_clinic.routines.errors.weekdays') if kind == 'weekly' && weekdays.empty?
-    return I18n.t('virtual_clinic.routines.errors.day') if kind == 'monthly' && !day.between?(1, 31)
 
-    I18n.t('virtual_clinic.routines.errors.date') if kind == 'once' && date.nil?
+    I18n.t("virtual_clinic.routines.errors.#{kind_problem}") if kind_problem
   end
 
   # The first run strictly after `time`, or nil (a past "once", or a broken schedule).
@@ -41,10 +39,18 @@ class VirtualClinic::Schedule
     return '' if problem
 
     I18n.t("virtual_clinic.routines.describe.#{kind}", time: @schedule['time'], date: date&.strftime('%d/%m/%Y'), day: day,
-                                                        weekdays: weekdays.map { |wday| I18n.t('date.abbr_day_names')[wday % 7] }.join(', '))
+                                                       weekdays: weekdays.map { |wday| I18n.t('date.abbr_day_names')[wday % 7] }.join(', '))
   end
 
   private
+
+  def kind_problem
+    case kind
+    when 'weekly' then 'weekdays' if weekdays.empty?
+    when 'monthly' then 'day' unless day.between?(1, 31)
+    when 'once' then 'date' if date.nil?
+    end
+  end
 
   def kind
     @schedule['kind'].to_s

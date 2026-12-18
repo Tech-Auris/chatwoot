@@ -35,6 +35,6 @@ class VirtualClinicMessage < ApplicationRecord
   # `account_id` is required: the dashboard drops cable events of other accounts.
   def push_event_data
     as_json(only: %i[id role status content tool_calls attachments created_at run_id]).merge('persona' => thread.agent_key,
-                                                                                      'account_id' => thread.account_id)
+                                                                                             'account_id' => thread.account_id)
   end
 end
