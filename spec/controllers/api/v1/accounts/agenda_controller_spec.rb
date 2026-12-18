@@ -123,6 +123,48 @@ RSpec.describe 'Agenda API', type: :request do
     end
   end
 
+  context 'when the account is on the Padrão plan' do
+    let(:unit) { create(:clinic_unit, account: account, name: 'Centro') }
+    let(:professional) { create(:professional, account: account, name: 'Dra. Bia') }
+    let!(:native) do
+      create(:professional_unit, professional: professional, clinic_unit: unit)
+      create(:appointment, account: account, conversation: nil, contact: create(:contact, account: account), professional: professional,
+                           professional_name: 'Dra. Bia', clinic_unit: unit, created_via: :reception,
+                           scheduled_for: Time.zone.parse('2026-11-24T13:00:00Z'), ends_at: Time.zone.parse('2026-11-24T13:40:00Z'))
+    end
+
+    before do
+      account.update!(erp_enabled: true)
+      ScheduleBlock.create!(account: account, clinic_unit: unit, starts_at: Time.zone.parse('2026-11-24T15:00:00Z'),
+                            ends_at: Time.zone.parse('2026-11-24T16:00:00Z'), reason: 'Reunião')
+    end
+
+    it 'adds the units, the professionals, the blocks and what the Agenda can edit to the agenda of our table' do
+      mirrored = create(:appointment, account: account, erp_source: erp, external_id: '10', scheduled_for: Time.zone.parse('2026-11-24T12:00:00Z'))
+
+      get url, params: { from: '2026-11-24', to: '2026-11-24' }, headers: agent.create_new_auth_token, as: :json
+
+      body = response.parsed_body
+      expect(body['units']).to eq([{ 'id' => unit.id, 'name' => 'Centro', 'timezone' => 'America/Sao_Paulo' }])
+      expect(body['professionals']).to include({ 'id' => professional.id.to_s, 'name' => 'Dra. Bia', 'clinic_unit_ids' => [unit.id] })
+      expect(body['blocks'].sole).to include('reason' => 'Reunião', 'clinic_unit_id' => unit.id, 'professional_id' => nil)
+      expect(body['appointments'].map { |item| item.values_at('id', 'editable', 'professional_id') })
+        .to eq([[mirrored.id.to_s, false, nil], [native.id.to_s, true, professional.id.to_s]])
+      expect(body['appointments'].last).to include('ends_at' => '2026-11-24T13:40:00Z', 'auris_conversation_id' => nil,
+                                                   'created_via' => 'reception', 'clinic_unit_id' => unit.id)
+    end
+
+    it "adds the Agenda's own appointments to the agenda read from the clinic's ERP" do
+      create(:account_integration, account: account, erp_source: erp)
+      allow_any_instance_of(FakeAgendaSource).to receive(:appointments).and_return([appointment]) # rubocop:disable RSpec/AnyInstance
+
+      get url, params: { from: '2026-11-24', to: '2026-11-24' }, headers: agent.create_new_auth_token, as: :json
+
+      expect(response.parsed_body['appointments'].map { |item| item.values_at('id', 'editable') })
+        .to eq([['10', false], [native.id.to_s, true]])
+    end
+  end
+
   it 'requires a user of the account' do
     get url, params: { from: '2026-11-24', to: '2026-11-24' }, as: :json
 

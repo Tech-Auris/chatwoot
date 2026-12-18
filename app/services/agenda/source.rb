@@ -48,9 +48,12 @@ class Agenda::Source
     @integration = integration
   end
 
+  # On the Padrão plan the Agenda's own bookings, blocks and units join in (Agenda::NativeLayer).
   def agenda(from, to)
     appointments = with_auris(appointments(from, to))
-    { professionals: professionals, appointments: appointments, complete: complete? }
+    result = { professionals: professionals, appointments: appointments, complete: complete? }
+    account = integration.account
+    account.erp_enabled? ? Agenda::NativeLayer.new(account).apply(result, from, to, external: true) : result
   end
 
   def professionals

@@ -49,3 +49,33 @@ export const hourRange = (appointments, { first = 8, last = 18 } = {}) => {
   const end = Math.max(last, ...spans.map(s => Math.ceil(s.end / 60)));
   return { start, end: Math.min(end, 24) };
 };
+
+// "Chegou" is not a status: an open appointment with `arrived_at` shows as arrived.
+const OPEN_STATUSES = ['scheduled', 'rescheduled', 'confirmed'];
+export const displayStatus = appointment =>
+  appointment.arrived_at && OPEN_STATUSES.includes(appointment.status)
+    ? 'arrived'
+    : appointment.status;
+
+// Booked by Auris (the AI): with the conversation it came from, or created by the AI in the
+// Agenda (`created_via`), which may have none. Shows the blue "Auris" badge.
+export const bookedByAuris = appointment =>
+  !!appointment.auris_conversation_id || appointment.created_via === 'ai';
+
+export const statusKey = appointment =>
+  displayStatus(appointment).toUpperCase();
+
+// A blocked period on one day, as minutes from midnight (cut to the day).
+export const blockSpan = (block, day) => {
+  const dayStart = new Date(day);
+  dayStart.setHours(0, 0, 0, 0);
+  const dayEnd = new Date(dayStart);
+  dayEnd.setDate(dayEnd.getDate() + 1);
+  const start = Math.max(new Date(block.starts_at), dayStart);
+  const end = Math.min(new Date(block.ends_at), dayEnd);
+  if (end <= start) return null;
+  return {
+    start: (start - dayStart) / 60000,
+    end: (end - dayStart) / 60000,
+  };
+};

@@ -122,6 +122,8 @@ Rails.application.routes.draw do
           delete 'scheduled_messages/:id', to: 'scheduled_messages#destroy', defaults: { format: :json }
           # Gestão → Agenda: the clinic's agenda read live from its ERP or calendar.
           get 'agenda', to: 'agenda#show', defaults: { format: :json }
+          # Prontuário Auris (Padrão plan): the native Agenda's free slots, appointments and blocks.
+          get 'agenda/slots', to: 'agenda_slots#index', defaults: { format: :json }
           namespace :captain do
             resource :preferences, only: [:show, :update]
             resources :assistants do
@@ -259,6 +261,17 @@ Rails.application.routes.draw do
               get :pending_confirmation
             end
           end
+          resources :appointments, only: [:index, :create, :update], controller: 'native_appointments' do
+            member do
+              post :reschedule
+              post :confirm
+              post :arrive
+              post :attend
+              post :no_show
+              post :cancel
+            end
+          end
+          resources :schedule_blocks, only: [:index, :create, :destroy]
           resources :loss_reasons, only: [:index, :show]
           resources :secretary_resources, only: [] do
             get :lookup, on: :collection
