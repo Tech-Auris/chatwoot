@@ -1082,6 +1082,9 @@
     },
     "BANNER": {
       "TITLE": "O pagamento da assinatura não foi aprovado.",
+      "WARNING_TITLE": "O pagamento da assinatura não foi confirmado.",
+      "AI_OFF_IN_DAYS": "A IA será desligada em {days} dias ({date}). Regularize para ela continuar ligada.",
+      "AI_OFF_TOMORROW": "A IA será desligada amanhã ({date}). Regularize para ela continuar ligada.",
       "SUSPENSION_IN_DAYS": "A IA está desligada e o acesso será suspenso em {days} dias ({date}). Acompanhe as conversas manualmente até regularizar.",
       "SUSPENSION_TOMORROW": "A IA está desligada e o acesso será suspenso amanhã ({date}). Acompanhe as conversas manualmente até regularizar."
     },

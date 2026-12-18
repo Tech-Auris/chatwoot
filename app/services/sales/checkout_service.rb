@@ -145,22 +145,28 @@ class Sales::CheckoutService # rubocop:disable Metrics/ClassLength
   # annual). The customer is registered as an AsaaS customer up-front so the
   # instalment book hangs off a real identity — that is what lets AsaaS
   # notify the finance team and reconcile per instalment down the line.
+  #
+  # The book is opened through `/payments` so AsaaS brings the customer back to
+  # the payment page once the card is approved (`urls[:success]`). The answer
+  # is the first parcel — the one the customer opens now.
   def start_asaas_checkout(billing_type:) # rubocop:disable Metrics/AbcSize
     customer_id = ensure_asaas_customer_id
-    installment = asaas_client.create_installment(
+    first_payment = asaas_client.create_installment_payment(
       customer_id: customer_id,
       billing_type: billing_type,
       total_value_cents: quote.total_amount,
       installment_count: self.class.installments_for(quote.billing_cycle),
       due_date: Time.zone.today + FIRST_DUE_DATE_DAYS,
+      success_url: urls[:success],
       description: asaas_description
     )
 
-    invoice_url = first_invoice_url_for(installment['id'])
+    installment_id = first_payment['installment']
+    invoice_url = first_payment['invoiceUrl']
     quote.update!(status: :signed, asaas_customer_id: customer_id,
-                  asaas_installment_id: installment['id'], asaas_invoice_url: invoice_url)
+                  asaas_installment_id: installment_id, asaas_invoice_url: invoice_url)
     quote.events.create!(event: 'asaas_installment_created',
-                         metadata: { installment_id: installment['id'], invoice_url: invoice_url,
+                         metadata: { installment_id: installment_id, invoice_url: invoice_url,
                                      billing_type: billing_type,
                                      installment_count: self.class.installments_for(quote.billing_cycle) })
 
@@ -187,16 +193,6 @@ class Sales::CheckoutService # rubocop:disable Metrics/ClassLength
   # against the person otherwise.
   def asaas_billing_name
     quote.billing_name.presence || quote.company_name.presence || quote.prospect_name
-  end
-
-  # AsaaS hosts the payment page for the first boleto (or the card checkout
-  # for the full card auth). The URL is per-payment, so we grab it from the
-  # first payment under the instalment right after creation — that is the one
-  # the customer opens now.
-  def first_invoice_url_for(installment_id)
-    payments = asaas_client.list_installment_payments(installment_id)
-    first = payments.min_by { |payment| payment['dueDate'].to_s }
-    first && first['invoiceUrl']
   end
 
   # AsaaS shows this on the payment page and on the boleto description. The

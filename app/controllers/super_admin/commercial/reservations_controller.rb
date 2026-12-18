@@ -17,7 +17,7 @@ class SuperAdmin::Commercial::ReservationsController < SuperAdmin::ApplicationCo
     quote.update!(token_card_waived_at: Time.current)
     quote.events.create!(event: 'token_card_waived', metadata: { super_admin_id: current_super_admin.id })
     Billing::TokenPaymentMethod.new(quote.account).adopt_from_quote!(quote) if quote.account
-    Sales::ClickupCrmSyncJob.perform_later(quote.id, 'closed')
+    Sales::CompleteSaleService.new(quote: quote).perform
 
     render json: { reservation: serialize(quote) }
   end

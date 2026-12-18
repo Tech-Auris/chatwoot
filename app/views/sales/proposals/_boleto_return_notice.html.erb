@@ -1,0 +1,8 @@
+<%# The boleto page does not bring the customer back here on its own, unlike
+    the card. With the token card still missing, they are told before leaving. %>
+<% unless @proposal.token_card_settled? %>
+  <p class="mt-2 rounded bg-yellow-50 px-3 py-2 text-xs text-yellow-800">
+    No boleto, você não volta para esta página automaticamente. Depois de abrir
+    o boleto, volte aqui para cadastrar o cartão dos tokens.
+  </p>
+<% end %>

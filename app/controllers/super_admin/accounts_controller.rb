@@ -4,10 +4,27 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
   # the funnel on the form still creates the account without it.
   NEW_ACCOUNT_DEFAULTS = { funnel_enabled: true, reporting_timezone: 'America/Sao_Paulo' }.freeze
 
+  # The form also shows a fresh integration GUID (one per opening, never in the
+  # constant) and the default escalation message in the AI setup.
   def new
-    resource = new_resource(NEW_ACCOUNT_DEFAULTS)
+    resource = new_resource(NEW_ACCOUNT_DEFAULTS.merge(guid: SecureRandom.uuid,
+                                                       ai_config: { mensagem_de_escala_para_o_usuario: Account::DEFAULT_ESCALATION_MESSAGE }))
     authorize_resource(resource)
     render locals: { page: Administrate::Page::Form.new(dashboard, resource) }
+  end
+
+  # Administrate's create, saving in the :super_admin_create context too, so the
+  # owner and contact typed on the form are required (see Account).
+  def create
+    resource = new_resource(resource_params)
+    authorize_resource(resource)
+
+    if resource.save(context: %i[create super_admin_create])
+      yield(resource) if block_given?
+      redirect_to(after_resource_created_path(resource), notice: translate_with_resource('create.success'))
+    else
+      render :new, locals: { page: Administrate::Page::Form.new(dashboard, resource) }, status: :unprocessable_entity
+    end
   end
 
   # Overwrite any of the RESTful controller actions to implement custom behavior

@@ -25,6 +25,7 @@ import LoginEventsIndex from '../superadmin_pages/views/operations/LoginEvents.v
 import AccountSecretary from '../superadmin_pages/views/accounts/AccountSecretary.vue';
 import CommercialContract from '../superadmin_pages/views/commercial/Contract.vue';
 import CommercialDiscounts from '../superadmin_pages/views/commercial/Discounts.vue';
+import CommercialOffers from '../superadmin_pages/views/commercial/Offers.vue';
 
 const ComponentMapping = {
   PlaygroundIndex: PlaygroundIndex,
@@ -50,6 +51,7 @@ const ComponentMapping = {
   AccountSecretary: AccountSecretary,
   CommercialContract: CommercialContract,
   CommercialDiscounts: CommercialDiscounts,
+  CommercialOffers: CommercialOffers,
 };
 
 const renderComponent = (componentName, props) => {

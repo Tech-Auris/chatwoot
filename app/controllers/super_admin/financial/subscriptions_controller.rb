@@ -4,7 +4,7 @@
 # Only accounts already paired on Financeiro → Vínculos can appear here: with
 # no Stripe customer there is nothing to look up. Accounts that are paired but
 # have no subscription are listed on purpose — that is the list of who should
-# be billed and isn't.
+# be billed and isn't. "Em atraso" lists who is late (Billing::DelinquencyOverview).
 class SuperAdmin::Financial::SubscriptionsController < SuperAdmin::ApplicationController
   PER_PAGE = 25
 
@@ -96,6 +96,7 @@ class SuperAdmin::Financial::SubscriptionsController < SuperAdmin::ApplicationCo
       scope = Account.where.not(stripe_customer_id: nil).order(:name)
       scope = scope.where('accounts.name ILIKE ?', "%#{params[:search]}%") if params[:search].present?
       scope = scope.where(id: account_ids_without_subscription) if params[:scope] == 'without_subscription'
+      scope = scope.where(id: delinquency.account_ids) if params[:scope] == 'overdue'
       scope.page(params[:page] || 1).per(PER_PAGE)
     end
   end
@@ -104,6 +105,12 @@ class SuperAdmin::Financial::SubscriptionsController < SuperAdmin::ApplicationCo
     Account.where.not(stripe_customer_id: nil)
            .reject { |account| subscriptions_by_customer.key?(account.stripe_customer_id) }
            .map(&:id)
+  end
+
+  def delinquency
+    @delinquency ||= Billing::DelinquencyOverview.new(
+      scan: Billing::LegacyMonthlyOverdueScan.new(client: client, subscriptions: subscriptions_by_customer.values.flatten)
+    )
   end
 
   # One list call for the whole account, indexed by customer, so rendering a
@@ -125,6 +132,7 @@ class SuperAdmin::Financial::SubscriptionsController < SuperAdmin::ApplicationCo
       id: account.id,
       name: account.name,
       stripe_customer_id: account.stripe_customer_id,
+      delinquency: delinquency.for(account),
       subscriptions: subscriptions.map { |subscription| serialize_subscription(subscription) }
     }
   end
@@ -174,7 +182,9 @@ class SuperAdmin::Financial::SubscriptionsController < SuperAdmin::ApplicationCo
       total_pages: paginated_accounts.total_pages,
       total_count: paginated_accounts.total_count,
       linked_count: linked.count,
-      without_subscription_count: account_ids_without_subscription.size
+      without_subscription_count: account_ids_without_subscription.size,
+      overdue_count: delinquency.account_ids.size,
+      legacy_monthly_ladder_enabled: Billing::LegacyMonthlyOverdueScan.enabled?
     }
   end
 end
