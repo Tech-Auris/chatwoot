@@ -97,20 +97,12 @@ const goToMap = selected => {
 const pickTab = selected =>
   updateUISettings({ auris_agents_list_tab: selected.key });
 
-const openAgent = member => {
-  router.push(
-    member.chat_enabled
-      ? {
-          name: 'internal_chat_ai',
-          params: { accountId: accountId.value, persona: member.persona },
-        }
-      : {
-          name: 'virtual_clinic_index',
-          params: { accountId: accountId.value },
-          query: { member: member.persona },
-        }
-  );
-};
+// The chat opens beside the list even when it is off: there it says why.
+const openAgent = member =>
+  router.push({
+    name: 'internal_chat_ai',
+    params: { accountId: accountId.value, persona: member.persona },
+  });
 
 const openChannel = channel =>
   router.push({

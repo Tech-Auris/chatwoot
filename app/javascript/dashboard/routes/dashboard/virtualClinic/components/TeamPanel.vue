@@ -10,6 +10,7 @@ import {
   faceLines,
   formatReais,
   isFaded,
+  missingActionFor,
   roleText,
 } from '../teamStatus';
 
@@ -40,26 +41,9 @@ const members = computed(() => props.aiTeam?.members || []);
 const chatWith = persona => canChat(persona, props.aiTeam);
 
 // Where the administrator goes to be able to talk to the AI team.
-const missingAction = computed(() => {
-  if (props.aiTeam?.chat_missing === 'mcp') {
-    return {
-      label: t('VIRTUAL_CLINIC.AI_TEAM.ENABLE_MCP'),
-      hint: t('VIRTUAL_CLINIC.AI_TEAM.MISSING_MCP'),
-      to: { name: 'settings_integrations_mcp' },
-    };
-  }
-  if (props.aiTeam?.chat_missing === 'openai_key') {
-    return {
-      label: t('VIRTUAL_CLINIC.AI_TEAM.CONFIGURE_OPENAI'),
-      hint: t('VIRTUAL_CLINIC.AI_TEAM.MISSING_OPENAI'),
-      to: {
-        name: 'settings_applications_integration',
-        params: { integration_id: 'openai' },
-      },
-    };
-  }
-  return null;
-});
+const missingAction = computed(() =>
+  missingActionFor(props.aiTeam?.chat_missing, t)
+);
 
 // The month numbers of the manager and the marketing teammate, from the live
 // status (agents don't get the manager's). What Clara does is in her

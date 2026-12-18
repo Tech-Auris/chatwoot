@@ -33,6 +33,7 @@ const SIZES = {
   32: 'size-8',
   36: 'size-9',
   40: 'size-10',
+  64: 'size-16',
 };
 const sizeClass = computed(() => SIZES[props.size] || SIZES[32]);
 </script>

@@ -151,6 +151,20 @@ describe('TeamSidebar', () => {
     ]);
   });
 
+  it('opens the chat beside the list even when it is off', async () => {
+    aiTeam.members[0].chat_enabled = false;
+    const wrapper = mountSidebar();
+    await wrapper
+      .find('[data-test="team-item-agent-secretary"]')
+      .trigger('click');
+    aiTeam.members[0].chat_enabled = true;
+
+    expect(push).toHaveBeenCalledWith({
+      name: 'internal_chat_ai',
+      params: { accountId: '1', persona: 'secretary' },
+    });
+  });
+
   it('opens the chat of an agent, and creates the direct message of a person', async () => {
     const wrapper = mountSidebar();
     await wrapper
