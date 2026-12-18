@@ -56,8 +56,6 @@ class Api::V1::Accounts::AudiencesController < Api::V1::Accounts::BaseController
     render json: { contacts_count: resolver.count, ignored_conditions: resolver.ignored_conditions }
   end
 
-  # Each member with its latest conversation's stage, labels and inbox, for
-  # the table of an open audience.
   # Before a campaign is sent to the audience: who it reaches and who stays
   # out (no phone, marketing opt-out, already got this campaign).
   def campaign_preview
@@ -85,9 +83,18 @@ class Api::V1::Accounts::AudiencesController < Api::V1::Accounts::BaseController
     send_data csv, filename: service.filename, type: 'text/csv', disposition: 'attachment'
   end
 
+  # Each member with the conversation that brought it into the audience (the
+  # latest one when that is unknown, as in a static audience): its stage,
+  # labels, inbox, loss reason and origin, and whether the member may open it.
+  # Inbox, labels and loss reason stay out of conversations the member cannot see.
   def contacts
     @contacts = @audience.contacts.order(:name).page(params[:page] || 1).per(CONTACTS_PER_PAGE)
-    @latest_conversations = latest_conversations(@contacts.map(&:id))
+    contact_ids = @contacts.map(&:id)
+    segment = @audience.matching_conversations
+    @segment_conversations = segment ? latest_conversations(segment, contact_ids) : {}
+    @conversations = latest_conversations(Current.account.conversations, contact_ids - @segment_conversations.keys)
+                     .merge(@segment_conversations)
+    @accessible_conversation_ids = accessible_conversation_ids(@conversations.values.map(&:id))
   end
 
   # "Congelar como público fixo": a static copy of the members right now.
@@ -127,11 +134,20 @@ class Api::V1::Accounts::AudiencesController < Api::V1::Accounts::BaseController
     contacts.where(id: reached).where(marketing_opt_out: false).where.not(phone_number: [nil, '']).count
   end
 
-  def latest_conversations(contact_ids)
-    Current.account.conversations.where(contact_id: contact_ids)
-           .select('DISTINCT ON (conversations.contact_id) conversations.*')
-           .reorder(Arel.sql('conversations.contact_id, conversations.created_at DESC'))
-           .includes(:inbox, :funnel_stage).index_by(&:contact_id)
+  def latest_conversations(conversations, contact_ids)
+    return {} if contact_ids.empty?
+
+    conversations.where(contact_id: contact_ids)
+                 .select('DISTINCT ON (conversations.contact_id) conversations.*')
+                 .reorder(Arel.sql('conversations.contact_id, conversations.created_at DESC'))
+                 .includes(:inbox, :funnel_stage, :loss_reason).index_by(&:contact_id)
+  end
+
+  def accessible_conversation_ids(ids)
+    return Set.new if ids.empty?
+
+    Conversations::PermissionFilterService.new(Current.account.conversations.where(id: ids), Current.user, Current.account)
+                                          .perform.pluck(:id).to_set
   end
 
   def fetch_audience

@@ -153,4 +153,25 @@ RSpec.describe Audiences::Resolver do
       end
     end
   end
+
+  describe '#matching_conversations' do
+    def resolver(rule: [], window: { 'type' => 'all' })
+      described_class.new(account: account, rule: rule, window: window)
+    end
+
+    it 'takes the conversations that meet the rule inside the window' do
+      contact = create(:contact, account: account)
+      lost = conversation_for(contact, loss_reason_id: price.id)
+      conversation_for(contact)
+      conversation_for(contact, loss_reason_id: price.id, created_at: 60.days.ago)
+
+      rule = [condition('loss_reason_id', [price.id])]
+      expect(resolver(rule: rule, window: { 'type' => 'last_days', 'days' => 30 }).matching_conversations).to contain_exactly(lost)
+    end
+
+    it 'is nil when any conversation of the contact would do' do
+      expect(resolver.matching_conversations).to be_nil
+      expect(resolver(rule: [condition('patient_birthday', ['today'])]).matching_conversations).to be_nil
+    end
+  end
 end

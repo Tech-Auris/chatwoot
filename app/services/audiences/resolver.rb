@@ -42,6 +42,16 @@ class Audiences::Resolver
     contacts.count
   end
 
+  # The conversations that bring a contact in (the rule inside the window),
+  # or nil when any conversation of the contact would do (no conversation
+  # condition and no window).
+  def matching_conversations
+    _contact_rule, conversation_rule = split(@rule)
+    return if conversation_rule.empty? && @window[:type].in?([nil, 'all'])
+
+    within_window(conversations_for(conversation_rule))
+  end
+
   private
 
   def excluded(scope)
