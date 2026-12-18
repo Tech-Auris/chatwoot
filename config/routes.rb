@@ -478,6 +478,15 @@ Rails.application.routes.draw do
               post :execute
             end
           end
+          # Financeiro › Contas a receber (Padrão plan): installments, manual invoices and payments.
+          resources :receivables, only: [:index, :create] do
+            collection do
+              get 'invoices/:invoice_id', action: :show_invoice
+              post 'invoices/:invoice_id/cancel', action: :cancel_invoice
+              post 'installments/:installment_id/payments', action: :register_payment
+              post 'payments/:payment_id/cancel', action: :cancel_payment
+            end
+          end
           resources :clinical_form_templates, only: [:index, :create, :update]
           resources :plan_upgrade_events, only: [:create]
           resources :contacts, only: [:index, :show, :update, :create, :destroy] do

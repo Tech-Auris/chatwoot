@@ -42,4 +42,16 @@ RSpec.describe Patients::MergeService do
     expect(record.reload.patient_id).to eq(older.id)
     expect(Patient.exists?(newer.id)).to be(false)
   end
+
+  it 'moves the receivables to the kept patient, and a patient with receivables cannot be deleted' do
+    older = create(:patient, account: account)
+    newer = create(:patient, account: account)
+    invoice = Receivables::CreateManualService.new(account: account, params: { clinic_unit_id: insurer.clinic_unit_id, payer_kind: 'patient',
+                                                                               patient_id: newer.id, total_cents: 1_000 }).perform
+
+    expect(newer.destroy).to be(false)
+    described_class.new(older, newer).perform
+
+    expect(invoice.reload.patient_id).to eq(older.id)
+  end
 end

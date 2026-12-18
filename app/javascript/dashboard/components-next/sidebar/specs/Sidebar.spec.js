@@ -104,7 +104,7 @@ describe('Sidebar', () => {
     ]);
   });
 
-  it('opens the ready screens on the Padrão plan and hides the others', () => {
+  it('opens the Prontuário Auris screens on the Padrão plan', () => {
     account.erp_enabled = true;
     const items = managementItems(mountSidebar());
     const names = items.map(item => item.name);
@@ -115,7 +115,9 @@ describe('Sidebar', () => {
     expect(
       items.find(item => item.name === 'Management Proposals').locked
     ).toBe(false);
-    expect(names).not.toContain('Management Financial');
+    expect(
+      items.find(item => item.name === 'Management Financial').locked
+    ).toBe(false);
     expect(names).toContain('Management Patients');
   });
 
