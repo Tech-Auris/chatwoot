@@ -1,0 +1,792 @@
+{
+  "CLINIC_FIELD_HELP": {
+    "UI": {
+      "WHAT_TAB": "O que preencher",
+      "HOW_TAB": "Como a Auris usa",
+      "WHAT_ARIA": "O que preencher em {title}",
+      "HOW_ARIA": "Como a Auris usa {title}",
+      "EXAMPLES": "Exemplos",
+      "CONVERSATION": "Na conversa",
+      "PATIENT": "Paciente",
+      "AURIS": "Auris",
+      "CLOSE": "Fechar",
+      "CLINIC_FALLBACK": "sua clínica"
+    },
+    "SETUP": {
+      "UNIT_NAME": {
+        "TITLE": "Nome da unidade",
+        "WHAT": "O nome que o paciente reconhece. Use o bairro ou o nome que a recepção já fala ao telefone.",
+        "EXAMPLES": [
+          "Unidade Centro",
+          "Unidade Barra",
+          "Matriz Savassi"
+        ],
+        "HOW": "Com mais de uma unidade, a assistente **pergunta em qual o paciente prefere** usando estes nomes. Nomes parecidos confundem a escolha.",
+        "PATIENT": "Quero marcar uma consulta.",
+        "AURIS": "Claro! Você prefere ser atendido na Unidade Centro ou na Unidade Barra?"
+      },
+      "REFERENCE": {
+        "TITLE": "Ponto de referência",
+        "WHAT": "O que ajuda a chegar: um marco conhecido perto, o andar, a sala ou a entrada.",
+        "EXAMPLES": [
+          "Em frente ao Shopping Center Norte",
+          "Prédio do Banco do Brasil, 3º andar, sala 302",
+          "Entrada pela rua lateral"
+        ],
+        "HOW": "A assistente manda a referência junto do endereço quando o paciente **pergunta onde fica ou diz que não está achando**.",
+        "PATIENT": "Cheguei na rua, mas não estou achando a clínica.",
+        "AURIS": "Fica no prédio do Banco do Brasil, 3º andar, sala 302. A entrada é pela recepção do térreo."
+      },
+      "BUSINESS_HOURS": {
+        "TITLE": "Horário de atendimento",
+        "WHAT": "Os dias e a faixa de horário em que a unidade abre. Deixe desligado o dia em que fecha.",
+        "EXAMPLES": [
+          "Segunda a sexta, 08:00 às 18:00",
+          "Sábado, 08:00 às 12:00"
+        ],
+        "HOW": "A assistente responde **se a clínica está aberta e até que horas**. Sem o horário, ela diz que vai confirmar com a equipe.",
+        "PATIENT": "Vocês abrem no sábado?",
+        "AURIS": "Abrimos sim, no sábado das 8h às 12h. Quer que eu veja um horário para você?"
+      },
+      "HOURS_NOTE": {
+        "TITLE": "Observação do horário",
+        "WHAT": "Só quando o dia tem uma restrição: um turno só para um tipo de atendimento ou um público. Se o dia vale para tudo, deixe em branco.",
+        "EXAMPLES": [
+          "Manhã só exames",
+          "Só particular",
+          "Tarde só retorno"
+        ],
+        "HOW": "A assistente lê a observação junto do horário e, quando o paciente pede algo que o turno não atende, **explica a restrição** em vez de oferecer o horário errado.",
+        "PATIENT": "Consigo uma consulta pelo convênio no sábado?",
+        "AURIS": "No sábado atendemos só particular. Pelo convênio, tenho horários de segunda a sexta. Quer que eu veja?"
+      },
+      "TELEMEDICINE": {
+        "TITLE": "Atende por telemedicina",
+        "WHAT": "Ligue se esta unidade faz consulta on-line, por vídeo.",
+        "HOW": "Ligado, a assistente **oferece a consulta on-line** a quem mora longe ou não pode ir até a unidade.",
+        "PATIENT": "Moro em outra cidade, tem como consultar?",
+        "AURIS": "Tem sim! Fazemos a consulta por vídeo. Quer que eu veja um horário on-line para você?"
+      },
+      "PRICE_TABLE": {
+        "TITLE": "Tabela de preço",
+        "WHAT": "O nome de um preço que não é convênio nem o particular comum. Aqui vai só o nome; o valor de cada procedimento nesta tabela entra no bloco Procedimentos.",
+        "EXAMPLES": [
+          "Tabela social",
+          "Cartão de TODOS",
+          "Pagamento no PIX",
+          "Desconto para servidor público"
+        ],
+        "HOW": "Quando o paciente **cita a tabela ou pergunta por desconto**, a assistente informa o preço dela no lugar do particular.",
+        "PATIENT": "Tenho o Cartão de TODOS, tem desconto na consulta?",
+        "AURIS": "Tem sim! Pelo Cartão de TODOS, a consulta sai por R$ 90,00. No particular, é R$ 150,00."
+      },
+      "PLANS": {
+        "TITLE": "Planos aceitos",
+        "WHAT": "Os planos desta operadora que a clínica atende. Se atende qualquer plano, marque \"Aceita todos os planos\". Senão, digite cada um como aparece na carteirinha e pressione Enter.",
+        "EXAMPLES": [
+          "Nacional Flex",
+          "Top Nacional",
+          "Enfermaria"
+        ],
+        "HOW": "Quando o paciente diz o plano, a assistente **confere se ele está na lista** antes de seguir para o agendamento.",
+        "PATIENT": "Meu plano é Unimed Enfermaria, vocês atendem?",
+        "AURIS": "Atendemos sim o Unimed Enfermaria! Qual procedimento você quer fazer?"
+      },
+      "INSURER_NOTE": {
+        "TITLE": "Observação da operadora",
+        "WHAT": "A regra deste convênio que o paciente precisa saber antes de vir e que nenhum outro campo guarda: guia, autorização, carência, o que não cobre. Uma frase curta.",
+        "EXAMPLES": [
+          "Precisa de guia autorizada antes da consulta",
+          "Levar carteirinha e documento com foto",
+          "Exames só com pedido médico",
+          "Não cobre procedimentos estéticos"
+        ],
+        "HOW": "Quando o paciente **pergunta se o convênio é aceito ou vai agendar por ele**, a assistente avisa a regra junto da resposta.",
+        "PATIENT": "Vocês atendem Bradesco Saúde?",
+        "AURIS": "Atendemos sim! Só um detalhe: a consulta precisa de guia autorizada pelo Bradesco antes. Quer que eu veja um horário?"
+      },
+      "CATEGORY": {
+        "TITLE": "Categoria",
+        "WHAT": "O grupo do procedimento. Escolha uma do catálogo; crie uma nova só se nenhuma servir.",
+        "EXAMPLES": [
+          "Consultas",
+          "Exames de imagem",
+          "Procedimentos estéticos"
+        ],
+        "HOW": "Quando o paciente pergunta **o que a clínica faz**, a assistente responde pelo grupo, em vez de despejar a lista inteira.",
+        "PATIENT": "Que exames vocês fazem?",
+        "AURIS": "Nos exames de imagem, fazemos ultrassom, raio-X e mamografia. Qual você precisa?"
+      },
+      "PROCEDURE_NOTE": {
+        "TITLE": "Observação do procedimento",
+        "WHAT": "O que o paciente precisa saber antes de vir: preparo, restrição de idade, o que levar. Uma frase curta. A duração não entra aqui: ela tem campo próprio.",
+        "EXAMPLES": [
+          "Jejum de 8 horas",
+          "A partir de 12 anos",
+          "Trazer exames anteriores",
+          "Não usar creme no dia"
+        ],
+        "HOW": "A assistente **avisa a observação ao agendar** ou quando o paciente pergunta sobre o procedimento.",
+        "PATIENT": "Quero marcar o exame de sangue para amanhã cedo.",
+        "AURIS": "Combinado! Só lembrando: é preciso jejum de 8 horas. Tenho às 7h30, pode ser?"
+      },
+      "AI_BOOKABLE": {
+        "TITLE": "Agendado pela Auris",
+        "WHAT": "Ligue se a assistente pode marcar este procedimento direto na agenda. Desligue se a equipe precisa avaliar antes.",
+        "HOW": "Ligado, a assistente **oferece horário e agenda**. Desligado, ela explica o procedimento e passa a conversa para a equipe marcar.",
+        "PATIENT": "Quero marcar uma cirurgia de catarata.",
+        "AURIS": "Esse procedimento é agendado pela equipe interna. Posso te transferir para eles te passarem um horário disponível?"
+      },
+      "REQUIRES_PROFESSIONAL": {
+        "TITLE": "Requer profissional específico",
+        "WHAT": "Ligue quando o procedimento necessita de um profissional específico (quem faz, você marca no bloco Profissionais). Deixe desligado quando o paciente não escolhe quem faz, como um exame de ultrassom.",
+        "HOW": "Ligado, a assistente **só oferece horário dos profissionais vinculados** a este procedimento. Desligado, ela oferece o primeiro horário livre da agenda, sem escolher profissional.",
+        "PATIENT": "Quero fazer botox.",
+        "AURIS": "O botox é feito pela Dra. Helena. Tenho horário com ela na quinta às 14h, pode ser?"
+      },
+      "PRICE": {
+        "TITLE": "Preço",
+        "WHAT": "O valor padrão Particular é obrigatório. Cada tabela tem o seu valor, fica sob consulta ou fica inativa neste procedimento. Sem valor próprio, a tabela segue o particular.",
+        "EXAMPLES": [
+          "Particular R$ 150,00",
+          "Tabela social R$ 90,00",
+          "Cartão de TODOS: inativa neste procedimento"
+        ],
+        "HOW": "A assistente informa **o preço da tabela que vale para o paciente**. Sob consulta, ela não fala número e passa para a equipe informar.",
+        "PATIENT": "Quanto custa a consulta?",
+        "AURIS": "A consulta particular é R$ 150,00. Se você tiver o Cartão de TODOS, sai por R$ 90,00."
+      },
+      "PROCEDURE_INSURERS": {
+        "TITLE": "Convênios aceitos no procedimento",
+        "WHAT": "Marque os planos que cobrem este procedimento. Vale para procedimento sem profissional específico; com profissional, o convênio é marcado em cada profissional.",
+        "HOW": "Quando o paciente pergunta **se o plano cobre**, a assistente confere aqui. Sem nenhum marcado, responde que o procedimento é só particular.",
+        "PATIENT": "O ultrassom pode ser pela Unimed?",
+        "AURIS": "Pode sim, o ultrassom é coberto pela Unimed. Quer que eu veja um horário?"
+      },
+      "SPECIALTY": {
+        "TITLE": "Especialidade",
+        "WHAT": "A área de atuação do profissional. Dá para escolher mais de uma.",
+        "EXAMPLES": [
+          "Cardiologia",
+          "Dermatologia",
+          "Ginecologia e obstetrícia"
+        ],
+        "HOW": "Quando o paciente diz **o que procura sem saber o nome do médico**, a assistente encontra o profissional pela especialidade.",
+        "PATIENT": "Preciso de um médico para ver uma mancha na pele.",
+        "AURIS": "Para isso, o ideal é a dermatologista, Dra. Helena Prado. Quer que eu veja um horário com ela?"
+      },
+      "PROFESSIONAL_UNITS": {
+        "TITLE": "Unidades em que atende",
+        "WHAT": "Marque todas as unidades em que o profissional atende.",
+        "HOW": "A assistente **só oferece o profissional na unidade em que ele atende**. Errar aqui manda o paciente para o endereço errado.",
+        "PATIENT": "Quero consultar com o Dr. Rafael na Unidade Barra.",
+        "AURIS": "Ele atende só no Centro. Na unidade da Barra temos o Dr. Miguel, pode ser?"
+      },
+      "PROFESSIONAL_INSURERS": {
+        "TITLE": "Convênios que atende",
+        "WHAT": "A lista de convênios (operadoras) que este profissional atende. Os planos de cada um você escolhe por procedimento.",
+        "HOW": "A assistente **só oferece o profissional a quem tem um convênio que ele atende**, ou a quem vai pagar particular.",
+        "PATIENT": "Quero marcar com a Dra. Helena pelo Bradesco.",
+        "AURIS": "A Dra. Helena não atende pelo Bradesco. Pelo Bradesco, tenho a Dra. Camila, também dermatologista. Pode ser?"
+      },
+      "PROFESSIONAL_PRICES": {
+        "TITLE": "Preços e planos de cada procedimento",
+        "WHAT": "Na coluna Particular, o profissional já vem com o preço particular e com as tabelas que valem no procedimento; desmarque a tabela que ele não aceita. Na coluna Convênios, marque os planos em que ele faz este procedimento.",
+        "HOW": "A assistente responde **se o paciente pode fazer o procedimento com este profissional pelo plano ou pela tabela dele**, e a qual preço.",
+        "PATIENT": "A Dra. Helena faz consulta pela tabela social?",
+        "AURIS": "Faz sim! Pela tabela social, a consulta com a Dra. Helena é R$ 90,00. Quer um horário?"
+      }
+    },
+    "ASSISTANT": {
+      "NAME": {
+        "TITLE": "Nome da assistente",
+        "WHAT": "Nome pelo qual a Auris se apresenta e é chamada durante toda a conversa.\n\nPrefira um nome próprio, curto e fácil de ler em voz alta.",
+        "EXAMPLES": [
+          "Bia",
+          "Helena",
+          "Sofia"
+        ],
+        "HOW": "É a primeira palavra que o paciente lê. A apresentação é montada com este campo e o de função:\n\n\"Você é Bia, secretária virtual da {clinic}.\"\n\nO nome também é como ela se identifica quando perguntam com quem a pessoa está falando.",
+        "PATIENT": "Com quem eu falo?",
+        "AURIS": "Sou a Bia, da {clinic}. Como posso ajudar?"
+      },
+      "ROLE": {
+        "TITLE": "Função da assistente",
+        "WHAT": "O cargo dela, do jeito que o paciente vai ler na primeira mensagem. Use um cargo curto, de duas ou três palavras.\n\nEscreva: assistente de atendimento, secretária, auxiliar da clínica, consultora de atendimento.\n\nNão escreva uma descrição do que ela faz: este campo entra no meio da frase de apresentação, e um texto longo aqui desloca o começo da conversa.\n\nSobre a palavra \"virtual\": com ela, a Auris se apresenta como inteligência artificial da clínica. Pode ser bom, por transparência, ou não, se você prefere um primeiro contato mais pessoal. É uma escolha sua. Em qualquer caso, se o paciente perguntar direto se está falando com uma pessoa, ela responde a verdade.",
+        "EXAMPLES": [
+          "secretária virtual",
+          "assistente de atendimento",
+          "consultora de atendimento"
+        ],
+        "HOW": "Completa a apresentação, entre o nome dela e o nome da clínica:\n\n\"Você é Bia, secretária virtual da {clinic}.\"\n\nÉ a frase que abre o atendimento, então o que estiver escrito aqui é lido por todo paciente que entra em contato."
+      },
+      "OBJECTIVE": {
+        "TITLE": "Objetivo da Auris",
+        "WHAT": "É o que orienta a Auris quando o paciente faz algo que nenhuma regra previu.\n\nEscreva por que a pessoa procura a clínica, o que a conversa precisa produzir para ter dado certo e onde a Auris para.\n\nSe a clínica recebe perfis diferentes de paciente, descreva aqui. Quem chega com dor quer resolver rápido; quem procura terapia pela primeira vez chega insegura e precisa de acolhimento antes de qualquer número. Essa leitura não existe em nenhum outro lugar do cadastro.\n\nNão escreva o passo a passo do atendimento, que é configurado à parte, nem frase genérica como \"prestar um ótimo atendimento\", que não orienta nenhuma decisão.",
+        "EXAMPLES": [
+          "Acolher quem chega com queixa de pele, entender o que a pessoa quer resolver e conduzir até a consulta de avaliação. A Auris não define tratamento: isso é do médico, na consulta."
+        ],
+        "HOW": "É o trilho que ela segue quando a conversa sai do previsto, o que acontece com frequência.\n\nTambém define a postura dela. Objetivo que fala em conduzir até a consulta produz uma assistente mais ativa em marcar; objetivo que fala em esclarecer dúvidas produz uma assistente que informa e aguarda.\n\nO que estiver declarado aqui orienta o comportamento dela, inclusive em assuntos que a configuração padrão trataria de outro jeito.",
+        "PATIENT": "Não sei nem se é caso para médico, só queria entender",
+        "AURIS": "Entendo, e posso ajudar com isso. Me conte o que você está sentindo que eu te oriento sobre o melhor caminho."
+      },
+      "SCOPE": {
+        "TITLE": "Escopo da clínica",
+        "WHAT": "Completa a frase \"A clínica atua nas áreas de ___\". É o mapa que permite à Auris encaminhar corretamente quando o paciente descreve a queixa com as palavras dele, e não pelo nome da especialidade.\n\nEscreva em duas partes: primeiro as áreas ou grandes frentes da clínica; depois, o que leva um paciente a cada uma.\n\nAgrupar funciona melhor do que listar. Numa clínica com muitas especialidades, quatro frentes bem explicadas orientam mais do que dezessete nomes soltos, porque a lista completa já vem do cadastro.\n\nNão escreva procedimento por procedimento, nome de profissional, preço ou duração de consulta: isso é cadastro e fica nas outras telas.",
+        "EXAMPLES": [
+          "Dermatologia clínica, estética e cirúrgica. Quem chega falando de acne, queda de cabelo, mancha ou coceira vai para a dermatologia clínica. Quem fala em rejuvenescer vai para a estética. Retirada de sinal, cisto ou lesão passa por avaliação antes."
+        ],
+        "HOW": "É o que ela consulta antes de dizer se a clínica atende determinado assunto.\n\nUm escopo restrito faz com que ela negue atendimentos que a clínica realiza, simplesmente porque o assunto não foi declarado aqui. Um escopo bem escrito faz ela reconhecer a queixa e encaminhar para a área certa já na primeira mensagem.",
+        "PATIENT": "Vocês fazem tratamento para queda de cabelo?",
+        "AURIS": "Fazemos sim: queda de cabelo é avaliada pela dermatologia clínica. Quer que eu verifique um horário?"
+      },
+      "WRITING_STYLE": {
+        "TITLE": "Estilo de escrita",
+        "WHAT": "Aqui vai o jeito único de atendimento desta clínica.\n\nA Auris já fala em tom profissional, acolhedor e consultivo, em linguagem natural de WhatsApp e sem empatia forçada.\n\nEscreva se quer que ela chame pelo primeiro nome; que um emoji é bem-vindo num momento positivo; que ela nunca usa determinada palavra.\n\nEscreva como ordem direta, no imperativo: \"Chamar o paciente pelo primeiro nome\". Cada linha é uma instrução, não uma descrição.",
+        "EXAMPLES": [
+          "Chamar o paciente pelo primeiro nome quando estiver disponível.",
+          "Tratar por você, nunca por senhor ou senhora.",
+          "Chamar os médicos de Dr. e Dra., e nunca usar a palavra especialista: falar da área de atuação dele."
+        ],
+        "HOW": "Define o tom de todas as mensagens que o paciente recebe, da primeira à última.\n\nÉ o que diferencia a assistente desta clínica da assistente de qualquer outra: o tratamento que ela usa, o vocabulário que evita e o quanto ela se aproxima do paciente.\n\nEla aplica o que estiver escrito aqui em cima do comportamento padrão, então basta declarar o que é próprio da clínica.",
+        "PATIENT": "Oi, tudo bem?",
+        "AURIS": "Oi, Marina! Tudo ótimo por aqui. Como posso te ajudar hoje?"
+      },
+      "ESCALATION": {
+        "TITLE": "Quando chamar a equipe",
+        "WHAT": "As situações em que a Auris para de responder e transfere a conversa para uma pessoa da equipe.\n\nDescreva a situação como você explicaria para uma secretária recém-contratada: dor forte ou complicação depois de um procedimento, pedido para falar com uma pessoa, reclamação, assunto que a recepção não resolve sozinha.\n\nListe as situações que devem ser transferidas, e não as que podem continuar com ela. Uma lista de exceções sempre deixa de fora o caso que ninguém imaginou.",
+        "EXAMPLES": [
+          "Transferir para a equipe quando o paciente relatar dor forte, sangramento ou complicação depois de um procedimento.",
+          "Transferir quando o paciente pedir para falar com uma pessoa, reclamar do atendimento ou cobrar um retorno não respondido."
+        ],
+        "HOW": "É o limite do trabalho dela. Ao reconhecer uma das situações descritas aqui, ela encerra a própria atuação e passa a conversa para a equipe, em vez de tentar resolver sozinha.\n\nQuanto mais claras as situações, mais cedo o caso delicado chega a uma pessoa, que é o momento em que a transferência tem valor.",
+        "PATIENT": "Fiz o procedimento ontem e acordei com muita dor e o local inchado",
+        "AURIS": "Sinto muito que esteja assim. Vou chamar alguém da nossa equipe agora para te orientar com atenção."
+      },
+      "RESTRICTIONS": {
+        "TITLE": "Regras e travas",
+        "WHAT": "As travas que protegem o nome da clínica: o que a Auris nunca pode dizer ou prometer.\n\nO critério é simples: se ela escorregar nisso, a clínica perde credibilidade com o paciente? Então é aqui.\n\nNão escreva o que ela já faz por padrão, como conduta médica, conferir preço e convênio antes de responder, não inventar horário e não sair do papel. O link ao lado mostra a lista completa.\n\nTambém não repita cadastro: profissionais, unidades, convênios e preços vêm das outras telas.",
+        "EXAMPLES": [
+          "Nunca prometer prazo de retorno nem resultado de tratamento.",
+          "Nunca chamar o médico de especialista: ele não tem o título registrado.",
+          "Nunca orientar o paciente a procurar outra clínica."
+        ],
+        "HOW": "Vale em toda conversa, sem exceção, e tem precedência sobre o restante da configuração.\n\nÉ a camada que impede a assistente de prometer o que a clínica não cumpre, mesmo quando o paciente insiste ou reformula a pergunta.\n\nCada regra a mais divide a atenção entre todas, então escreva a trava, não o manual.",
+        "PATIENT": "Em quanto tempo eu vejo resultado?",
+        "AURIS": "Isso varia de pessoa para pessoa, e quem pode te dizer com segurança é o médico na avaliação. Quer que eu verifique um horário?"
+      },
+      "LANGUAGES": {
+        "TITLE": "Idioma",
+        "WHAT": "As línguas em que a Auris atende.\n\nPortuguês do Brasil está sempre ligado: é a língua padrão e também a que ela usa quando a mensagem chega vazia, com áudio incompreensível ou num idioma que a clínica não atende.\n\nMarque outra língua apenas quando a clínica realmente recebe paciente estrangeiro. Este ajuste é feito pela equipe Auris.",
+        "HOW": "Com mais de uma língua marcada, a Auris atende como fluente em cada uma delas e conduz a conversa inteira no idioma em que o paciente escreveu, do acolhimento à confirmação do agendamento.\n\nCom apenas o português marcado, ela mantém o atendimento em português mesmo quando a mensagem chega em outra língua.",
+        "PATIENT": "Hello, do you speak English? I need an appointment",
+        "AURIS": "Hello! Yes, I can help you in English. What kind of appointment do you need?"
+      },
+      "TOOLS": {
+        "TITLE": "Ferramentas da assistente",
+        "WHAT": "O que a Auris pode fazer nesta clínica: consultar a agenda, consultar a base de conhecimento, enviar arquivos, transferir para a equipe e buscar o roteiro de um cenário.\n\nA ativação é feita pelo time Auris, junto com a clínica.",
+        "HOW": "A lista de ferramentas ativas compõe a identidade dela, e é assim que ela sabe o que pode oferecer ao paciente.\n\nA ferramenta de Agenda é a que habilita o agendamento por completo. Com ela ativa, a Auris consulta horários e marca a consulta, aplicando os horários, as políticas e as durações cadastrados. Sem ela, a Auris conduz a conversa até o interesse e encaminha o paciente para a equipe concluir a marcação.\n\nFerramenta desativada é informada a ela como indisponível nesta clínica, para que não seja oferecida ao paciente em nenhuma hipótese."
+      }
+    },
+    "UNIT": {
+      "NAME": {
+        "TITLE": "Nome da unidade",
+        "WHAT": "O nome pelo qual esta unidade é conhecida pelos pacientes. Em clínica com mais de um endereço, é o que diferencia uma da outra.\n\nUse o nome que o paciente reconhece, não a razão social nem um código interno.",
+        "EXAMPLES": [
+          "Unidade Centro",
+          "{clinic} Barra",
+          "Matriz"
+        ],
+        "HOW": "É o nome que ela fala ao paciente e o que separa as unidades na hora de oferecer horário.\n\nQuando a clínica tem mais de um endereço, é por este nome que ela pergunta em qual unidade o paciente quer ser atendido, e é ele que agrupa os profissionais de cada lugar.",
+        "PATIENT": "Vocês têm atendimento mais perto do centro?",
+        "AURIS": "Temos: a Unidade Centro fica na Rua Exemplo, 100. Quer que eu veja os horários de lá?"
+      },
+      "ADDRESS": {
+        "TITLE": "Endereço",
+        "WHAT": "O endereço completo desta unidade: rua, número, bairro, cidade, estado, CEP e complemento quando houver.\n\nO complemento é onde entra sala, andar ou bloco. Preencha mesmo que pareça óbvio: quem chega ao prédio pela primeira vez não tem como saber.",
+        "EXAMPLES": [
+          "Rua Exemplo, 100, Centro, Curitiba/PR, CEP 80000-000, sala 302"
+        ],
+        "HOW": "É o endereço que ela passa quando perguntam onde fica, e é uma das informações que ela tem sempre disponível, sem precisar consultar o cadastro.\n\nSai numa linha só, montado na ordem acima. Endereço incompleto aparece truncado na mensagem.",
+        "PATIENT": "Qual o endereço de vocês?",
+        "AURIS": "Ficamos na Rua Exemplo, 100, Centro, Curitiba/PR, sala 302. Precisa de alguma referência?"
+      },
+      "REFERENCES": {
+        "TITLE": "Pontos de referência",
+        "WHAT": "O que ajuda alguém a achar o lugar: o ponto conhecido ao lado, a esquina, a entrada certa do prédio.\n\nUm por linha.",
+        "EXAMPLES": [
+          "Em frente ao Shopping Exemplo",
+          "Entrada pela lateral, ao lado da farmácia"
+        ],
+        "HOW": "Ela usa com quem já tem o endereço e continua perdido, situação comum pouco antes do horário marcado.\n\nSem esta informação, resta repetir o endereço que o paciente já recebeu."
+      },
+      "CONTACT": {
+        "TITLE": "Telefones, e-mail e site",
+        "WHAT": "Os canais de contato desta unidade. Telefones aceitam mais de um número, com rótulo.\n\nInforme apenas os canais que a clínica realmente atende: um número sem atendimento gera mais insatisfação do que a ausência da informação.",
+        "HOW": "Ela passa quando o paciente pede outro canal, quer ligar ou precisa resolver algo que não se resolve por mensagem.\n\nO Instagram é o único destes que ela não encontra sozinha por uma pergunta direta: ele só aparece quando a conversa já chegou nesta unidade por outro caminho."
+      },
+      "TELEMEDICINE": {
+        "TITLE": "Telemedicina",
+        "WHAT": "Marque quando esta unidade faz atendimento a distância.\n\nÉ uma marcação simples: as regras e os valores do atendimento online ficam no cadastro de procedimentos.",
+        "HOW": "Responde quem pergunta se precisa ir até a clínica, situação frequente em paciente de outra cidade e em consultas de retorno.\n\nSem marcar, a resposta padrão é presencial.",
+        "PATIENT": "Moro em outra cidade, consigo consulta online?",
+        "AURIS": "Conseguimos sim, esta unidade atende por telemedicina. Quer que eu veja os horários?"
+      },
+      "INTEGRATION": {
+        "TITLE": "Dados de integração",
+        "WHAT": "O identificador desta unidade no sistema da clínica. Quem preenche é o time Auris na implantação.",
+        "HOW": "🔑 **É o que liga a unidade ao agendamento.** Sem este código, a unidade inteira fica de fora do bloco de agendamento: horários, políticas, orientação ao paciente e a lista de profissionais desta unidade deixam de ser carregados.\n\nEla continua sabendo o nome e o endereço, e continua encontrando tudo que está na base, mas não marca nada aqui."
+      },
+      "PAYMENT_METHODS": {
+        "TITLE": "Formas de pagamento da unidade",
+        "WHAT": "As formas de pagamento aceitas nesta unidade, com parcelamento e restrições.\n\nInforme apenas as condições praticadas hoje. Se a condição varia conforme o profissional, use o campo de formas de pagamento na aba Atendimento dele, que é mais específico.",
+        "HOW": "Responde quem pergunta como pagar nesta unidade, sem precisar transferir a conversa no meio da decisão.\n\nO que estiver escrito aqui é repetido ao paciente como condição da clínica, portanto mantenha o texto alinhado ao que a recepção pratica."
+      },
+      "BUSINESS_HOURS": {
+        "TITLE": "Horários de funcionamento",
+        "WHAT": "Os dias e horários em que esta unidade abre. A observação do dia serve para a exceção, como fechar para o almoço ou atender só com hora marcada.\n\nAqui não é texto para o paciente ler: o que importa é estar exato.",
+        "EXAMPLES": [
+          "Segunda a sexta, 08:00 às 18:00",
+          "Sábado, 08:00 às 12:00, com observação: somente exames"
+        ],
+        "HOW": "É a grade que ela usa para dizer quando a clínica abre e para não oferecer horário fora do expediente.\n\nHorário errado aqui vira consulta oferecida em dia fechado, e o paciente é informado apenas ao chegar.\n\nOs horários passam a ser usados no agendamento quando a ferramenta de Agenda está ativa para a clínica.",
+        "PATIENT": "Vocês abrem sábado?",
+        "AURIS": "Abrimos sábado das 08:00 às 12:00, mas somente para exames. Durante a semana atendemos das 08:00 às 18:00."
+      },
+      "SCOPE": {
+        "TITLE": "O que a unidade atende",
+        "WHAT": "As frentes de atendimento desta unidade, uma por linha.\n\nAgrupar funciona melhor que listar: quatro frentes bem escritas ajudam mais que dezessete itens soltos, porque a lista completa de especialidades e procedimentos ela já tem pelo cadastro.",
+        "EXAMPLES": [
+          "Dermatologia clínica e estética",
+          "Pequenas cirurgias de pele",
+          "Exames de imagem"
+        ],
+        "HOW": "É o que ela consulta para saber se a clínica resolve o que o paciente procura, quando a pergunta vem pela área e não pelo nome do procedimento.\n\nEscopo estreito faz ela dizer que a clínica não atende algo que atende."
+      },
+      "NOT_PERFORMED": {
+        "TITLE": "O que a unidade não faz",
+        "WHAT": "Os procedimentos que os pacientes costumam pedir nesta clínica e que esta unidade não faz. Um item por linha, com o nome que o paciente usa, não o nome técnico.\n\nNão liste tudo o que a clínica não faz. Uma clínica de cardiologia não precisa declarar que não atende dermatologia nem faz exame de sangue: ninguém pergunta isso. Pense nos erros comuns, os pedidos que chegam toda semana, e deixe de fora os casos que quase nunca aparecem.",
+        "EXAMPLES": [
+          "Ressonância magnética",
+          "Exames de sangue",
+          "Atendimento de urgência"
+        ],
+        "HOW": "Quando o paciente pede algo desta lista, ela nega com clareza e encaminha, em vez de ficar evasiva ou deixar a pessoa achando que talvez seja possível.\n\nÉ o que evita prometer o que a unidade não atende e poupa o deslocamento desnecessário. O que não estiver aqui ela confere no cadastro e no que a clínica oferece.",
+        "PATIENT": "Vocês fazem ressonância?",
+        "AURIS": "Aqui não realizamos ressonância magnética. Posso ajudar com consulta e com os exames que fazemos na unidade."
+      },
+      "INFRASTRUCTURE": {
+        "TITLE": "Infraestrutura",
+        "WHAT": "A estrutura física que interessa a quem vai se deslocar: estacionamento, acessibilidade, sala de espera, espaço para criança, wi-fi.\n\nUm item por linha, curto.",
+        "EXAMPLES": [
+          "Estacionamento próprio e gratuito",
+          "Acesso para cadeirante por rampa e elevador",
+          "Espaço infantil na sala de espera"
+        ],
+        "HOW": "Responde a pergunta prática que aparece depois que o paciente já decidiu: onde estaciono, dá para subir de cadeira de rodas, posso levar meu filho.\n\nÉ a dúvida que, sem resposta, faz a pessoa adiar a consulta em vez de perguntar de novo.",
+        "PATIENT": "Tem estacionamento? Vou com minha mãe que anda de cadeira de rodas",
+        "AURIS": "Temos estacionamento próprio e gratuito, e o acesso é todo adaptado, com rampa e elevador. Quer que eu veja um horário?"
+      },
+      "DIFFERENTIALS": {
+        "TITLE": "Diferenciais da unidade",
+        "WHAT": "O que esta unidade tem de diferente das outras opções que o paciente está considerando. Um item por linha.\n\nPrefira o específico ao genérico: \"atendimento de qualidade\" não diferencia a unidade de nenhuma outra.",
+        "EXAMPLES": [
+          "Resultado de exame no mesmo dia",
+          "Equipamento de última geração para dermatoscopia digital",
+          "Atendimento sem fila, com hora marcada"
+        ],
+        "HOW": "É o argumento que ela usa quando o paciente hesita: achou caro, ficou de pensar, está comparando com outro lugar.\n\nSem diferencial cadastrado, ela só sabe repetir preço e horário, e a conversa se encerra sem encaminhamento.\n\n⚠️ Ela repete o que está escrito, palavra por palavra. Evite promessa de resultado."
+      },
+      "REQUIRED_FIELDS": {
+        "TITLE": "Campos obrigatórios no agendamento",
+        "WHAT": "Os dados que a recepção precisa ter do paciente para confirmar um agendamento nesta unidade.\n\nMarque o que a clínica realmente exige, não tudo que seria bom ter: cada dado a mais é uma pergunta a mais antes de fechar a consulta.",
+        "HOW": "Define os dados que ela coleta do paciente antes de confirmar um agendamento nesta unidade.\n\nNome completo e telefone são sempre solicitados. Cada item adicional marcado é uma pergunta a mais na conversa, então marque apenas o que a recepção realmente exige para atender."
+      },
+      "SPECIFIC_RULES": {
+        "TITLE": "Regras específicas desta unidade",
+        "WHAT": "O que foge do comum e vale só aqui: exigência de encaminhamento, ordem de atendimento, restrição de horário para certo tipo de consulta.\n\nUma regra por linha, escrita como instrução. Não repita o que já está nas políticas de agendamento.",
+        "EXAMPLES": [
+          "Primeira consulta de criança somente no período da manhã",
+          "Exame de imagem exige pedido médico apresentado na recepção"
+        ],
+        "HOW": "São as regras que ela precisa respeitar para não prometer o que a unidade não cumpre.\n\nSem elas, ela trata esta unidade como qualquer outra e marca do jeito padrão, e a exceção só aparece quando o paciente já está na recepção."
+      },
+      "PATIENT_GUIDANCE": {
+        "TITLE": "Orientações ao paciente",
+        "WHAT": "O que o paciente precisa saber antes de vir: chegar com antecedência, trazer documento e carteirinha, o que levar, preparo geral.\n\nUma por linha, escrita do jeito que pode ser dita ao paciente.",
+        "EXAMPLES": [
+          "Chegar com 15 minutos de antecedência",
+          "Trazer documento com foto e carteirinha do convênio",
+          "Trazer exames anteriores, se houver"
+        ],
+        "HOW": "É o que ela manda logo depois de confirmar o agendamento, sem o paciente precisar perguntar.\n\nÉ o campo que mais reduz falta e retrabalho de recepção, porque evita a pessoa chegar sem o documento ou sem o preparo.\n\n⚠️ Preparo específico de um exame não vai aqui: vai na observação daquele procedimento, senão ela repete para todo mundo.",
+        "PATIENT": "Fechado, pode marcar quinta às 10h",
+        "AURIS": "Agendado! Chegue com 15 minutos de antecedência e traga documento com foto, carteirinha do convênio e exames anteriores, se tiver."
+      },
+      "POLICIES": {
+        "TITLE": "Políticas de agendamento",
+        "WHAT": "Os números e regras de marcar, remarcar e faltar: antecedência mínima, tolerância de atraso, reagendamento, cancelamento e falta.\n\nEscreva a regra que a clínica realmente aplica, não a que gostaria de aplicar.",
+        "EXAMPLES": [
+          "Antecedência mínima: 120 minutos",
+          "Tolerância de atraso: 15 minutos",
+          "Cancelamento com menos de 24 horas é cobrado"
+        ],
+        "HOW": "É o que ela responde quando o paciente pergunta se pode remarcar, o que acontece se atrasar ou se perde o valor ao faltar. São perguntas feitas em momento de tensão, em que uma resposta vaga costuma virar reclamação.\n\nA antecedência mínima também é o que impede ela de marcar para daqui a dez minutos.\n\nAs políticas passam a ser aplicadas no agendamento quando a ferramenta de Agenda está ativa para a clínica.",
+        "PATIENT": "Vou me atrasar uns 10 minutos, perco a consulta?",
+        "AURIS": "Não perde: a tolerância aqui é de 15 minutos. Pode vir com tranquilidade."
+      }
+    },
+    "PROCEDURE": {
+      "NAME": {
+        "TITLE": "Nome do procedimento",
+        "WHAT": "O nome pelo qual o paciente conhece este procedimento, não o código interno da clínica.\n\nSe existe apelido, sigla ou nome comercial, escreva também na descrição: é lá que a Auris aprende as outras formas de chamar a mesma coisa.",
+        "EXAMPLES": [
+          "Ultrassonografia obstétrica 3D",
+          "Consulta dermatológica",
+          "Mapeamento de pintas"
+        ],
+        "HOW": "É a principal porta de entrada: quando o paciente pergunta por um procedimento, é por este nome que ela encontra.\n\nÉ também o único nome que viaja junto do preço. Se o paciente pergunta o valor usando um apelido que só está na descrição, ela pode não achar a linha de preço."
+      },
+      "DESCRIPTION": {
+        "TITLE": "Descrição",
+        "WHAT": "Escreva como você explicaria para um paciente no balcão: o que é, para que serve e como as pessoas costumam chamar.\n\nSe a clínica chama de um jeito e o paciente de outro, escreva os dois nomes.\n\nNão coloque aqui: preço, preparo, cuidados depois, riscos e quem pode fazer. Cada um tem o seu lugar, e tudo junto deixa a explicação confusa.",
+        "EXAMPLES": [
+          "Ultrassonografia obstétrica com tecnologia 3D/4D, feita durante a gestação para acompanhar o desenvolvimento do bebê. Também chamada de ultrassom do bebê pelas pacientes."
+        ],
+        "HOW": "É o que ela responde quando perguntam o que é o procedimento, e é onde ela aprende os outros nomes da mesma coisa.\n\n⚠️ Esta explicação **não acompanha o preço**. Quando o paciente já sabe o que quer e pergunta quanto custa, ela responde com o valor e com as observações, não com a descrição. Por isso o que precisa ser dito junto do número mora nas observações.",
+        "PATIENT": "O que é esse ultrassom 3D?",
+        "AURIS": "É a ultrassonografia obstétrica com tecnologia 3D/4D, feita durante a gestação para acompanhar o desenvolvimento do bebê. Muitas pacientes chamam de ultrassom do bebê. Quer que eu veja um horário?"
+      },
+      "NOTES": {
+        "TITLE": "Observações do procedimento",
+        "WHAT": "Aqui vai só o que muda a resposta: o que está e o que não está incluído no valor, restrições (idade mínima, local, o que não se faz junto) e forma de pagamento. Uma frase por assunto.\n\nO preparo que o paciente precisa seguir (jejum, dieta, medicação) também vai aqui, no fim, começando por \"Orientações prévias (preparo):\". Assim ele acompanha o valor.\n\nNão coloque aqui: pós-operatório, riscos, contraindicação e dúvidas frequentes. Esse tipo de orientação tem lugar próprio no material de apoio.\n\nO teste: se a frase não muda o que a Auris responde, ela não é uma observação.",
+        "EXAMPLES": [
+          "Realizado somente no particular. Não é feito com doppler.",
+          "O valor da consulta não é abatido do procedimento.",
+          "A partir de 16 anos."
+        ],
+        "HOW": "🔑 **É o único texto livre que acompanha o preço.** Sempre que ela fala deste procedimento, inclusive ao informar um valor, é isto que vem junto.\n\nTudo que precisa ser dito na mesma frase do número (o que está incluso, o que é cobrado à parte, condição de pagamento) só chega ao paciente se estiver aqui.\n\n⚠️ Ela repete palavra por palavra, então nada de recado interno.",
+        "PATIENT": "Quanto custa o ultrassom 3D?",
+        "AURIS": "Fica R$ 320, realizado somente no particular. Vale dizer que não é feito com doppler, e que o valor da consulta não é abatido do procedimento."
+      },
+      "PRICE_NOTE": {
+        "TITLE": "Observação do valor",
+        "WHAT": "Vale só para esta combinação: este convênio, este plano, este profissional.\n\nEscreva a exceção: a faixa de valor quando o preço varia, a condição do desconto, a carência, o que o convênio cobre em parte.\n\nSe a regra vale para o procedimento em qualquer convênio, escreva nas Observações do procedimento. Lá ela é usada em todas as situações; aqui, só nesta.",
+        "EXAMPLES": [
+          "Valor a partir de R$ 195; varia conforme o número de regiões avaliadas.",
+          "Neste plano há coparticipação de R$ 40 cobrada na recepção."
+        ],
+        "HOW": "Ela usa quando o paciente pergunta o preço **neste convênio, com este profissional**. É a informação mais específica do sistema.\n\n⚠️ Justamente por ser específica, ela não sobe de nível: regra escrita aqui fica invisível para quem perguntou sem citar convênio, e precisa ser repetida em cada linha de preço."
+      },
+      "CATEGORY": {
+        "TITLE": "Grupo",
+        "WHAT": "Serve para organizar os procedimentos aqui no cadastro. Todo procedimento pertence a um grupo, padrão da Auris ou personalizado.\n\nÉ organização da sua tela, não conteúdo de atendimento.",
+        "HOW": "O grupo só organiza o cadastro.\n\nO que chega ao paciente vem do nome, da descrição e das observações do procedimento, então escreva nesses campos tudo que precisa ser dito na conversa."
+      },
+      "REQUIRES_PROFESSIONAL": {
+        "TITLE": "Requer profissional específico",
+        "WHAT": "Ligado: o valor muda conforme quem faz o procedimento, e a Auris trabalha com o profissional.\n\nDesligado: vale o mesmo preço para a clínica toda, e a Auris não pergunta nem informa o profissional: agenda com quem tiver horário disponível. Indicado para exames e procedimentos simples.",
+        "HOW": "Decide de onde ela tira o preço.\n\nLigado, ela só informa valor se existir preço cadastrado para aquele profissional. Se ninguém estiver vinculado, ela não tem o que responder e a pergunta de preço vai para a equipe.\n\n⚠️ Ligar isto **apaga** a resposta de preço genérica que existia antes, então confira se os profissionais já têm valor cadastrado."
+      },
+      "DURATION": {
+        "TITLE": "Duração",
+        "WHAT": "O tempo que o procedimento ocupa na agenda, em minutos.\n\nConsidere o tempo real de sala, incluindo o preparo, e não o tempo ideal.",
+        "HOW": "É o tamanho do bloco que ela reserva na agenda e o que define quais horários ela oferece.\n\nSem a duração, ela não consegue montar a grade deste procedimento. Com duração menor que a real, ela passa a oferecer horários que se sobrepõem na prática."
+      },
+      "TUSS_CODE": {
+        "TITLE": "Código TUSS",
+        "WHAT": "O código de tabela usado pelos convênios, para faturamento e conferência.",
+        "HOW": "Ela não fala este código com o paciente. Ele ajuda a casar o procedimento com o que vem escrito num pedido médico ou numa autorização do convênio."
+      },
+      "INTEGRATION": {
+        "TITLE": "Dados de integração",
+        "WHAT": "O identificador deste procedimento dentro do sistema de agenda da clínica. Quem preenche é o time Auris.",
+        "HOW": "É a ponte com a agenda. Sem ele, ela continua explicando o procedimento e informando o preço, mas não consegue marcar horário para ele."
+      },
+      "AI_BOOKABLE": {
+        "TITLE": "Agendável",
+        "WHAT": "Marque quando este procedimento pode ser marcado direto, sem passar por avaliação antes.\n\nDesmarque o que exige consulta prévia ou o que a clínica prefere agendar à mão.",
+        "HOW": "Desmarcado, ela continua explicando o procedimento e informando o valor, mas **não oferece horário** para ele: conduz o paciente até a avaliação ou até a equipe.\n\nÉ o campo que evita ela marcar direto uma cirurgia que precisa de consulta antes."
+      },
+      "BASE_PRICE": {
+        "TITLE": "Particular padrão",
+        "WHAT": "O preço do procedimento na tabela Particular padrão. Tabela particular sem valor próprio (PIX, cartão, empresarial…) usa este preço.\n\nHá três formas de declarar: um valor, 0 para gratuito, ou \"sem preço a informar\" quando só a equipe passa o valor.",
+        "HOW": "Quando não há valores por convênio, particular ou desconto cadastrados, este é o **único número que ela cita**, o mesmo para qualquer paciente, inclusive quem tem convênio.\n\nPara ela responder com precisão, cadastre também os valores particulares, os descontos e os convênios.\n\nSe \"Requer profissional específico\" estiver ligado, este campo não é usado: o preço vem do que estiver cadastrado em cada profissional."
+      },
+      "ACTIVE": {
+        "TITLE": "Procedimento ativo",
+        "WHAT": "Desligar tira o procedimento do atendimento sem apagar o cadastro. Pode ser religado quando voltar a ser oferecido.",
+        "HOW": "Desligado, ela para de falar dele, de informar o preço e de oferecer horário. Para o atendimento, é como se ele não existisse.\n\nPrefira desativar em vez de excluir o que a clínica deixou de oferecer: o histórico e os valores permanecem registrados."
+      }
+    },
+    "INSURER": {
+      "NAME": {
+        "TITLE": "Nome do convênio",
+        "WHAT": "O nome pelo qual o paciente chama o convênio, não a razão social.\n\nSe a operadora é conhecida por mais de um nome na sua região, use o mais comum e coloque o outro na razão social.",
+        "EXAMPLES": [
+          "Unimed",
+          "Bradesco Saúde",
+          "Amil"
+        ],
+        "HOW": "É por este nome que ela reconhece o convênio quando o paciente diz qual plano tem, e é ele que aparece na resposta sobre atendimento e preço.\n\nNome diferente do que o paciente usa faz a pergunta não casar, e ela responde que não encontrou o convênio.",
+        "PATIENT": "Vocês atendem Unimed?",
+        "AURIS": "Atendemos sim. Qual é o seu plano dentro da Unimed?"
+      },
+      "CORPORATE_NAME": {
+        "TITLE": "Razão social",
+        "WHAT": "O nome formal da operadora, como aparece no contrato e na carteirinha.\n\nTambém serve para guardar a variação do nome que algumas pessoas usam.",
+        "HOW": "Ajuda ela a casar o convênio quando o paciente escreve o nome completo ou uma variação, em vez do apelido comum.\n\nÉ uma porta de entrada a mais para a mesma pergunta."
+      },
+      "ANS_CODE": {
+        "TITLE": "Código ANS",
+        "WHAT": "O registro da operadora na ANS, como consta na carteirinha do paciente.",
+        "HOW": "Serve para conferência e para casar o convênio quando o paciente manda a foto ou o número da carteirinha em vez do nome.\n\nEla não fala este número com o paciente."
+      },
+      "CONTACT": {
+        "TITLE": "Telefone e e-mail do convênio",
+        "WHAT": "Os contatos da operadora, para uso da equipe em autorização e conferência.\n\nNão é o contato da clínica.",
+        "HOW": "Ela não passa estes contatos ao paciente por conta própria: eles ficam guardados na ficha do convênio para a equipe.\n\nSe a clínica quiser que ela oriente o paciente a ligar para a operadora, isso precisa estar escrito nas regras da clínica."
+      },
+      "NOTES": {
+        "TITLE": "Observações do convênio",
+        "WHAT": "Notas gerais sobre este convênio: exigência de autorização prévia, particularidade de faturamento, o que a equipe precisa saber.\n\n⚠️ Se a regra precisa chegar ao paciente na hora em que ele pergunta o preço, escreva também na observação do procedimento.",
+        "HOW": "⚠️ **Este texto não é encontrado por uma pergunta direta.** Ele acompanha a ficha do convênio, então só aparece quando a conversa já chegou neste convênio por outro caminho, como o paciente citar o nome dele.\n\nPor isso regra que o paciente precisa ouvir junto do valor, como carência ou coparticipação, tem que estar na observação do procedimento ou na observação do valor, que viajam com o preço."
+      },
+      "PLAN_NAME": {
+        "TITLE": "Nome do plano",
+        "WHAT": "Como o paciente chama este plano dentro do convênio, do jeito que está na carteirinha.\n\nÉ o que separa um plano do outro na hora de informar o preço.",
+        "EXAMPLES": [
+          "Unimed Nacional",
+          "Bradesco Top Nacional",
+          "Amil 400"
+        ],
+        "HOW": "É o que permite ela responder o valor certo: o mesmo procedimento pode ter preços diferentes em dois planos do mesmo convênio.\n\nSem o plano cadastrado, ela só consegue trabalhar com a regra geral do convênio, e pode informar um valor que não vale para aquele paciente.",
+        "PATIENT": "Tenho Unimed Nacional, quanto fica a consulta?",
+        "AURIS": "Pela Unimed Nacional a consulta é coberta, sem custo adicional. Quer que eu veja um horário?"
+      },
+      "PLAN_KIND": {
+        "TITLE": "Tipo do plano",
+        "WHAT": "A categoria do plano, como enfermaria, apartamento, ambulatorial ou empresarial.\n\nUse o vocabulário do convênio.",
+        "HOW": "Acompanha o nome do plano quando ela informa a cobertura, e ajuda a distinguir dois planos com nome parecido."
+      },
+      "PLAN_CODE": {
+        "TITLE": "Código do plano",
+        "WHAT": "O código do plano na tabela do convênio, para faturamento e conferência.",
+        "HOW": "Ela não fala este código com o paciente. Serve para a equipe e para casar o plano com o que vem na carteirinha."
+      },
+      "PLAN_INTEGRATION": {
+        "TITLE": "Dados de integração do plano",
+        "WHAT": "O identificador deste plano no sistema da clínica. Quem preenche é o time Auris.",
+        "HOW": "É o que permite o agendamento sair com o plano certo no sistema. Sem ele, ela consegue informar a cobertura, mas o agendamento pode ir para o sistema sem o convênio vinculado."
+      },
+      "PLAN_NOTES": {
+        "TITLE": "Observações do plano",
+        "WHAT": "O que vale só para este plano: carência, cobertura parcial, limite de sessões, autorização prévia.\n\nUma frase por assunto.",
+        "EXAMPLES": [
+          "Exige autorização prévia para exames de imagem.",
+          "Carência de 180 dias para procedimentos eletivos."
+        ],
+        "HOW": "Ao contrário da observação do convênio, esta é encontrada por pergunta direta sobre o plano.\n\nÉ onde entra a condição que muda a resposta de cobertura, e ela pode dizer isso sem precisar que a equipe entre na conversa."
+      },
+      "ACTIVE": {
+        "TITLE": "Convênio ativo",
+        "WHAT": "Desligar retira o convênio do atendimento sem apagar o cadastro nem o histórico de preços.\n\nUse quando a clínica deixar de aceitar a operadora.",
+        "HOW": "Desligado, ela para de oferecer este convênio e de informar valores por ele.\n\n⚠️ Desligar um convênio derruba junto todos os preços cadastrados com ele. Se a clínica saiu da operadora, é o certo a fazer; se foi engano, os valores voltam ao religar."
+      }
+    },
+    "PROFESSIONAL": {
+      "NAME": {
+        "TITLE": "Identificação",
+        "WHAT": "O nome pelo qual os pacientes conhecem este profissional, com o prefixo escolhido na lista ao lado.\n\nUse o nome de tratamento, não o nome completo do documento nem abreviação interna da equipe.",
+        "EXAMPLES": [
+          "Dra. Marina Alves",
+          "Dr. Paulo Menezes",
+          "Fisio. Rafael Souza"
+        ],
+        "HOW": "É assim que a Auris se refere a ele durante toda a conversa, do primeiro bom dia até a confirmação do horário.\n\nO que estiver escrito aqui chega ao paciente exatamente como está. Código interno, sigla da equipe ou nome com numeração aparecem na mensagem.",
+        "PATIENT": "Queria marcar com a doutora que faz vascular",
+        "AURIS": "Claro! A Dra. Marina Alves atende vascular aqui na unidade. Posso ver os horários dela?"
+      },
+      "INTEGRATION": {
+        "TITLE": "Dados de integração",
+        "WHAT": "O código deste profissional no sistema da clínica. Normalmente quem preenche é o time Auris na implantação.\n\nSe a clínica não usa sistema externo, o campo fica vazio e nada se perde.",
+        "HOW": "É o que liga este cadastro à agenda real do sistema. Com o código errado ou faltando, a Auris conversa normalmente e trava na hora de marcar, porque não encontra o profissional do outro lado.\n\nSe os outros profissionais da unidade têm código e este está sem, é sinal de cadastro pela metade."
+      },
+      "SPECIALTIES": {
+        "TITLE": "Especialidades",
+        "WHAT": "As especialidades reconhecidas deste profissional, no máximo cinco. É a área de atuação, não o procedimento que ele realiza.\n\nSe a especialidade não estiver na lista, dá para criar na hora: ela entra em revisão do time Auris e já fica vinculada.",
+        "EXAMPLES": [
+          "Dermatologia",
+          "Cirurgia Vascular",
+          "Ortopedia e Traumatologia"
+        ],
+        "HOW": "É o caminho mais curto entre o pedido do paciente e este profissional. Quando alguém pede um dermatologista, é por aqui que a Auris sabe quem oferecer.\n\nProfissional sem especialidade só aparece na conversa se o paciente disser o nome dele. Ele some de qualquer pergunta feita por área.",
+        "PATIENT": "Vocês têm dermatologista?",
+        "AURIS": "Temos sim. A Dra. Marina Alves atende Dermatologia. Quer que eu veja a agenda dela?"
+      },
+      "EDUCATION": {
+        "TITLE": "Formação acadêmica",
+        "WHAT": "Graduação, residência, especialização e títulos, com a instituição e o ano quando fizer sentido. Até seis itens.\n\nEscreva do jeito que pode ser dito ao paciente, sem sigla que só a equipe entende.",
+        "EXAMPLES": [
+          "Medicina pela Universidade Federal do Paraná (2010)",
+          "Residência em Dermatologia no Hospital das Clínicas (2014)",
+          "Título de especialista pela Sociedade Brasileira de Dermatologia"
+        ],
+        "HOW": "É o que a Auris responde quando perguntam quem é o profissional, e é o que dá segurança a quem está escolhendo entre a sua clínica e outra.\n\nSem formação, a apresentação fica só no nome e na especialidade, e a Auris não tem como sustentar a indicação de quem o paciente nunca ouviu falar.",
+        "PATIENT": "Quem é essa médica? Ela é especialista mesmo?",
+        "AURIS": "A Dra. Marina é formada em Medicina pela UFPR, com residência em Dermatologia no Hospital das Clínicas e título de especialista pela Sociedade Brasileira de Dermatologia."
+      },
+      "INSTAGRAM": {
+        "TITLE": "Instagram",
+        "WHAT": "Só o nome do perfil, sem o link e sem o arroba. O endereço completo é montado sozinho.\n\nUse o perfil profissional, nunca o pessoal.",
+        "EXAMPLES": [
+          "dra.marina.derma",
+          "clinicavascular.rj"
+        ],
+        "HOW": "Quando o paciente pede para ver resultados, fotos de antes e depois ou simplesmente quer conhecer o trabalho antes de marcar, a Auris manda o perfil em vez de dizer que não tem essa informação.\n\nÉ o tipo de pedido que costuma aparecer no meio da decisão, e responder com um link vale mais do que descrever."
+      },
+      "SYMPTOMS": {
+        "TITLE": "Sintomas atendidos",
+        "WHAT": "As queixas que levam um paciente a este profissional, escritas com as palavras que o paciente usa. Até quinze.\n\nNão é termo técnico e não é diagnóstico: é o que a pessoa digita no WhatsApp. Vale repetir a mesma queixa de formas diferentes, porque cada forma é uma porta de entrada.",
+        "EXAMPLES": [
+          "Dor nas pernas no fim do dia",
+          "Pernas inchadas e pesadas",
+          "Mancha na pele que não sai",
+          "Queda de cabelo"
+        ],
+        "HOW": "O paciente quase nunca diz a especialidade. Ele diz o que está sentindo, e essa lista é o que permite a Auris ligar a queixa a este profissional.\n\nSem ela, quem chega descrevendo um sintoma recebe uma pergunta de volta ou é encaminhado para a equipe. Com ela, a conversa vai direto para o profissional certo.",
+        "PATIENT": "Minhas pernas ficam muito inchadas e pesadas no fim do dia, é normal?",
+        "AURIS": "Esse tipo de queixa costuma ser avaliado pela Dra. Marina Alves, que atende Cirurgia Vascular aqui na clínica. Quer que eu veja um horário com ela?"
+      },
+      "CONDITIONS": {
+        "TITLE": "Doenças tratadas",
+        "WHAT": "Os nomes das condições que este profissional trata. Até quinze.\n\nAqui entra o nome da doença, do jeito que aparece num laudo ou que o paciente já ouviu do médico. É o complemento dos sintomas: sintoma é como a pessoa sente, doença é como se chama.",
+        "EXAMPLES": [
+          "Varizes",
+          "Psoríase",
+          "Trombose venosa",
+          "Enxaqueca crônica"
+        ],
+        "HOW": "Atende quem já chega com o diagnóstico na mão e pergunta direto se a clínica trata aquilo.\n\nSem essa lista, a Auris não tem como confirmar que a condição é tratada ali e a resposta fica vaga justamente para o paciente mais decidido de todos.",
+        "PATIENT": "Tenho psoríase, vocês tratam?",
+        "AURIS": "Tratamos sim. A Dra. Marina Alves atende psoríase. Quer que eu verifique a agenda dela?"
+      },
+      "WHEN_TO_SEEK": {
+        "TITLE": "Quando procurar",
+        "WHAT": "Uma orientação curta sobre em que situações vale procurar este profissional. Até 300 caracteres.\n\nNão é lista de sintomas, que tem campo próprio, nem conselho clínico. É o empurrão para quem está na dúvida se o caso dele justifica uma consulta.",
+        "EXAMPLES": [
+          "Quando o inchaço nas pernas passou a aparecer todos os dias, ou quando surgiram vasinhos e dor ao caminhar.",
+          "Ao notar qualquer mancha que mudou de cor, tamanho ou formato nos últimos meses."
+        ],
+        "HOW": "A Auris usa com o paciente que descreve algo e conclui sozinho que não é nada. É o texto que transforma a dúvida em consulta marcada, sem a Auris opinar sobre o caso.\n\nSem ele, quem chega inseguro tende a encerrar a conversa por conta própria.",
+        "PATIENT": "Tenho umas varizes pequenas mas não doem, acho que não precisa médico né?",
+        "AURIS": "Vale a avaliação sim: mesmo sem dor, quando aparecem vasinhos ou inchaço no fim do dia já é recomendado olhar. Quer que eu veja um horário?"
+      },
+      "AGE_RANGE": {
+        "TITLE": "Faixa etária de atendimento",
+        "WHAT": "A idade mínima e a idade máxima que este profissional atende. Preencher só uma das pontas já vale: mínima 12 e máxima vazia significa a partir de 12 anos, sem limite.\n\nMínima 0 significa que ele atende recém-nascidos.",
+        "EXAMPLES": [
+          "Pediatra: de 0 a 17",
+          "Adulto: a partir de 16, sem máxima",
+          "Geriatra: a partir de 60"
+        ],
+        "HOW": "A Auris deixa de oferecer este profissional para quem está fora da faixa e encaminha para outro que atenda aquela idade.\n\nSem faixa preenchida, ela assume que ele atende todo mundo. O resultado aparece na recepção: paciente que viajou para a consulta e descobre na hora que o profissional não atende crianças.",
+        "PATIENT": "É para o meu filho de 6 anos",
+        "AURIS": "Para essa idade quem atende é o Dr. Paulo Menezes, que é pediatra. Quer que eu veja os horários dele?"
+      },
+      "AGE_NOTE": {
+        "TITLE": "Observação da faixa etária",
+        "WHAT": "A exceção que o número não consegue dizer. Escreva só o que foge da regra, sem repetir a faixa já preenchida acima.",
+        "EXAMPLES": [
+          "Menores de 16 anos apenas acompanhados do responsável.",
+          "Atende idosos acima de 75 anos somente com encaminhamento de outro especialista."
+        ],
+        "HOW": "É o que a Auris avisa antes de fechar o agendamento, quando o caso cai na exceção. Evita o paciente chegar e ser mandado de volta por falta de acompanhante ou de encaminhamento."
+      },
+      "PRIVATE_PAYMENT": {
+        "TITLE": "Formas de pagamento no particular",
+        "WHAT": "As formas aceitas por este profissional no particular, com parcelamento e restrições. Até 500 caracteres.\n\nSe a regra vale para a clínica inteira e não só para ele, combine com a equipe antes de repetir em cada profissional.",
+        "EXAMPLES": [
+          "Pix, dinheiro, cartão de débito e crédito. Crédito em até 6x sem juros acima de R$ 600. Não aceita cheque."
+        ],
+        "HOW": "Responde direto quem pergunta se pode parcelar ou se aceita Pix, em vez de passar a conversa para a equipe no meio da decisão.\n\n⚠️ O que estiver escrito aqui vira promessa: a Auris repete exatamente isso. Escreva só o que a clínica cumpre hoje.",
+        "PATIENT": "Dá para parcelar no cartão?",
+        "AURIS": "Dá sim: no crédito, em até 6x sem juros para valores acima de R$ 600."
+      },
+      "ABSENCE": {
+        "TITLE": "Ausência do profissional",
+        "WHAT": "O motivo da ausência e, na observação, o que pode ser dito ao paciente que perguntar por ele: período, previsão de retorno ou para quem procurar enquanto isso.",
+        "EXAMPLES": [
+          "Afastado para mestrado no exterior, com retorno previsto para dezembro de 2026.",
+          "Férias até 15 de outubro. Os atendimentos estão sendo feitos pela Dra. Marina."
+        ],
+        "HOW": "Enquanto o profissional está inativo, a Auris para de oferecer a agenda dele e de indicá-lo.\n\nO que estiver aqui é o que ela responde para quem perguntar por ele pelo nome. Sem isso, a resposta fica no vazio e o paciente que já é dele acha que foi abandonado.",
+        "PATIENT": "Quero marcar com o Dr. Paulo, é meu médico há anos",
+        "AURIS": "O Dr. Paulo está de férias até 15 de outubro. Enquanto isso os atendimentos estão sendo feitos pela Dra. Marina, ou posso avisar quando ele voltar."
+      },
+      "DIFFERENTIALS": {
+        "TITLE": "Diferenciais",
+        "WHAT": "O que distingue este profissional dos outros: abordagem, foco de atuação, certificação, equipamento próprio, formato do atendimento. Até dez itens.\n\nPrefira o específico ao genérico: \"consulta de 50 minutos\" informa, \"excelente profissional\" não.",
+        "EXAMPLES": [
+          "Consulta de 50 minutos, com tempo para orientação pós-procedimento",
+          "Único da região com certificação em laser fracionado",
+          "Atendimento voltado para pacientes com medo de procedimento",
+          "Fala inglês e espanhol"
+        ],
+        "HOW": "É daqui que a Auris tira argumento quando o paciente hesita.\n\nQuando ele acha o valor alto, quando a clínica fica longe, quando ele nunca ouviu falar do profissional ou quando está comparando com outro lugar, é este campo que sustenta a conversa em vez de deixá-la morrer no preço.\n\nSem diferencial, a Auris só sabe repetir o valor e o horário.\n\n⚠️ Ela repete o que está escrito, palavra por palavra. Evite promessa de resultado e superlativo sem base.",
+        "PATIENT": "Achei caro, vou pesquisar em outro lugar",
+        "AURIS": "Entendo. Vale considerar que a consulta com a Dra. Marina é de 50 minutos, com tempo para orientação completa, e ela é a única da região com certificação em laser fracionado. Quer que eu segure um horário enquanto você decide?"
+      },
+      "EXPERIENCES": {
+        "TITLE": "Experiência profissional",
+        "WHAT": "Onde este profissional já atuou: hospitais, clínicas, residências e cargos, com o período. Até cinco itens.\n\nÉ trajetória, não formação acadêmica, que tem campo próprio na aba Perfil.",
+        "EXAMPLES": [
+          "Hospital Albert Einstein, equipe de cirurgia vascular (2018 a 2022)",
+          "Coordenadora do ambulatório de feridas do Hospital Municipal"
+        ],
+        "HOW": "Entra junto dos diferenciais quando o paciente pergunta quem é o profissional ou está decidindo se vale a consulta.\n\nÉ o que dá lastro para quem desconfia de nome desconhecido, principalmente em procedimento caro ou cirúrgico."
+      },
+      "SCHEDULE": {
+        "TITLE": "Horários de atendimento",
+        "WHAT": "Os dias da semana em que este profissional atende, com hora de início e de fim. A observação de local serve para quando o mesmo dia tem atendimento em lugares diferentes.\n\nAqui não é texto para o paciente ler: é a grade. O que importa é estar exato, não bem escrito.",
+        "EXAMPLES": [
+          "Segunda e quarta, das 08:00 às 12:00",
+          "Sexta, das 14:00 às 18:00, com observação: atendimento na unidade do centro"
+        ],
+        "HOW": "É a grade que a Auris consulta para oferecer horário.\n\nHorário a mais faz ela oferecer um horário que a clínica não tem, e o paciente é informado do erro apenas na confirmação. Horário a menos faz ela dizer que o profissional não atende num dia em que ele atende, e a consulta deixa de ser marcada.\n\nÉ o campo em que exatidão vale mais do que qualquer redação.",
+        "PATIENT": "Ela atende na quinta de manhã?",
+        "AURIS": "Na quinta ela não atende. Os dias dela são segunda e quarta, das 08:00 às 12:00. Algum desses funciona para você?"
+      },
+      "INSURERS": {
+        "TITLE": "Convênios do profissional",
+        "WHAT": "Liga este profissional aos convênios que a unidade já aceita. Marcar aqui libera o convênio para você cadastrar o valor na aba Procedimentos.\n\nÉ um passo do caminho, não o fim dele.",
+        "HOW": "⚠️ Marcar o convênio aqui não faz a Auris confirmar que ele é aceito com este profissional.\n\nQuem responde \"o Dr. fulano atende esse convênio?\" é o valor cadastrado na aba Procedimentos, que junta procedimento, profissional, convênio e plano. Sem esse valor, a Auris não tem como confirmar, mesmo com o convênio marcado aqui.\n\nDepois de marcar, vá à aba Procedimentos e cadastre os valores. Esse é o passo que fecha a resposta.",
+        "PATIENT": "A Dra. Marina atende Unimed?",
+        "AURIS": "Atende sim, para consulta em dermatologia pela Unimed. Quer que eu veja os horários dela?"
+      },
+      "PRICES": {
+        "TITLE": "Procedimentos e valores",
+        "WHAT": "Cada linha liga um procedimento a um convênio e a um plano, com o valor praticado por este profissional.\n\nA observação de cada linha é para a exceção daquela combinação específica, como uma condição que só vale naquele convênio. Regra que vale para o procedimento inteiro mora no cadastro do procedimento, não aqui.",
+        "EXAMPLES": [
+          "Consulta dermatológica · Unimed · Plano Nacional · valor da tabela",
+          "Mapeamento de pintas · Particular · R$ 450, com observação: inclui o retorno em 30 dias"
+        ],
+        "HOW": "É daqui que sai a resposta de preço e é isto que permite a Auris confirmar que este profissional faz aquele procedimento e atende aquele convênio.\n\nProcedimento sem linha aqui não existe para ela, mesmo estando cadastrado na unidade: ela não oferece, não informa valor e não confirma o convênio.",
+        "PATIENT": "Quanto custa o mapeamento de pintas com ela?",
+        "AURIS": "Com a Dra. Marina, no particular, o mapeamento de pintas fica R$ 450 e já inclui o retorno em 30 dias."
+      },
+      "PRICE_NOTE": {
+        "TITLE": "Observação do valor",
+        "WHAT": "A exceção daquela combinação específica de procedimento, convênio, plano e profissional. Até 1.000 caracteres.\n\nSó entra aqui o que muda quando o paciente escolhe este convênio com este profissional. Regra que vale para o procedimento em qualquer convênio mora na observação do procedimento, na aba da unidade, senão ela fica invisível para quem perguntou sem citar convênio.",
+        "EXAMPLES": [
+          "Neste plano o retorno em 30 dias já está incluso.",
+          "Valor promocional válido até 31 de dezembro.",
+          "Somente com pedido médico. Coparticipação de R$ 40 cobrada na recepção."
+        ],
+        "HOW": "É o único texto que viaja junto do valor. Quando o paciente pergunta o preço neste convênio com este profissional, é isto que a Auris diz na mesma frase do número.\n\nTudo que precisa ser dito junto do valor, como o que está incluso, o que é cobrado à parte e condição de pagamento, só chega ao paciente se estiver aqui.",
+        "PATIENT": "Quanto fica a consulta com ele pelo meu plano?",
+        "AURIS": "Pelo seu plano a consulta é coberta, com coparticipação de R$ 40 cobrada na recepção. O retorno em 30 dias já está incluso."
+      }
+    }
+  }
+}

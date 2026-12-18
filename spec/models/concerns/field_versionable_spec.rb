@@ -59,6 +59,9 @@ RSpec.describe FieldVersionable do
   end
 
   describe 'the follow-up and AI setup of the account' do
+    # An account from before the new-account defaults: no follow-up nor AI setup yet.
+    before { account.update_columns(settings: {}) } # rubocop:disable Rails/SkipsModelValidations
+
     it 'keeps the whole previous object, as an agent when it comes from the MCP' do
       account.update!(follow_up: { steps: [30] })
       as_super_admin(source: 'api') { account.update!(follow_up: { steps: [30, 60] }) }

@@ -17,6 +17,8 @@ const props = defineProps({
   // menu items still shipping under a soft launch. Prefer the numeric
   // badgeCount for anything that changes at runtime.
   tag: { type: String, default: null },
+  // A padlock after the label: a screen of a plan the account doesn't have.
+  locked: { type: Boolean, default: false },
   hideTreeLine: { type: Boolean, default: false },
   thinTreeLine: { type: Boolean, default: false },
 });
@@ -77,6 +79,11 @@ const TREE_CONNECTOR =
         >
           {{ tag }}
         </span>
+        <Icon
+          v-if="locked"
+          icon="i-lucide-lock"
+          class="size-3.5 shrink-0 text-n-slate-10"
+        />
         <SidebarUnreadBadge :count="badgeCount" :variant="badgeVariant" />
       </template>
     </component>

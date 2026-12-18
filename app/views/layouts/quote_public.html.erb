@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="robots" content="noindex" />
+    <title>Proposta — <%= @quote.account.name %></title>
+    <%= csrf_meta_tags %>
+    <%= vite_client_tag %>
+    <%= vite_javascript_tag 'quote_public' %>
+  </head>
+  <body class="bg-slate-50">
+    <main class="max-w-xl mx-auto px-4 py-10">
+      <p class="mb-6 text-center text-xl font-semibold text-slate-900"><%= @quote.account.name %></p>
+      <%= yield %>
+    </main>
+  </body>
+</html>

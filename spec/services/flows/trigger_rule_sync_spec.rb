@@ -42,6 +42,41 @@ RSpec.describe Flows::TriggerRuleSync do
     expect(conversation.reload.label_list).to eq(['novo'])
   end
 
+  context 'with a wait ("Cliente não respondeu") whose time changes' do
+    let(:event) do
+      { event_name: 'message_created', execution_delay: 720, execution_delay_trigger: nil,
+        conditions: [{ attribute_key: 'message_type', filter_operator: 'equal_to', values: ['outgoing'], query_operator: 'and' },
+                     { attribute_key: 'private_note', filter_operator: 'equal_to', values: [false], query_operator: nil }] }
+    end
+
+    before { account.enable_features!('delayed_automations') }
+
+    it 'uses the new time for new waits once published and keeps the ones already armed' do
+      rule = flow.reload.trigger_rule
+      waiting = create(:message, account: account, conversation: conversation, message_type: :outgoing)
+      armed = AutomationRulePendingExecution.schedule(rule: rule, conversation: conversation, message: waiting)
+      due_at = armed.due_at
+
+      flow.update!(trigger: flow.trigger.merge('wait' => 'customer_unresponsive',
+                                               'event' => flow.trigger['event'].merge('execution_delay' => 480)))
+      expect(rule.reload.execution_delay).to eq(720)
+
+      expect(Flows::PublishService.new(flow.reload).perform).to be_success
+      expect(flow.reload.trigger_rule.id).to eq(rule.id)
+      expect(rule.reload.execution_delay).to eq(480)
+
+      # The conversation already waiting keeps its deadline, and seeing its message again doesn't arm it twice.
+      expect(rule.pending_executions.where(conversation: conversation).pluck(:due_at)).to eq([due_at])
+      AutomationRulePendingExecution.schedule(rule: rule, conversation: conversation, message: waiting)
+      expect(rule.pending_executions.where(conversation: conversation).pluck(:due_at)).to eq([due_at])
+
+      other = create(:conversation, account: account)
+      reply = create(:message, account: account, conversation: other, message_type: :outgoing)
+      new_wait = AutomationRulePendingExecution.schedule(rule: rule, conversation: other, message: reply)
+      expect(new_wait.due_at).to be_within(1.second).of(reply.created_at + 480.minutes)
+    end
+  end
+
   it 'only starts a flow in test for contacts with the test label' do
     flow.update!(status: :testing)
     rule = flow.reload.trigger_rule

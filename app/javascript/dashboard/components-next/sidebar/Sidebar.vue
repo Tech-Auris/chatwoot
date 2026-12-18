@@ -64,6 +64,13 @@ const isFeatureEnabledonAccount = useMapGetter(
 );
 const accountGetter = useMapGetter('accounts/getAccount');
 
+// The professional login (role `professional`) has a lean menu of its own: Minha
+// agenda, Meus pacientes and Meu perfil, and none of the conversation data below.
+const currentRole = useMapGetter('getCurrentRole');
+const isProfessionalLogin = computed(
+  () => currentRole.value === 'professional'
+);
+
 const hasAdvancedAssignment = computed(() => {
   return isFeatureEnabledonAccount.value(
     accountId.value,
@@ -106,11 +113,45 @@ const isCampaignsSmsMenuEnabled = computed(
 const isVirtualClinicEnabled = computed(
   () => accountGetter.value(accountId.value)?.virtual_clinic_enabled === true
 );
-// Prontuário → Agenda shows while the account's ERP or calendar has an agenda
-// source and an integration.
+// Prontuário → Agenda shows for every account with the Prontuário menu (read from
+// its ERP or calendar, or else the AI's bookings).
 const isAgendaEnabled = computed(
   () => accountGetter.value(accountId.value)?.agenda_enabled === true
 );
+// Configurações › Clínica opens once the clinic's data moved off the Dashboard.
+const isClinicSettingsEnabled = computed(
+  () =>
+    accountGetter.value(accountId.value)?.internal_onboarding_migrated === true
+);
+// Free accounts (no Prontuário Auris, `erp_enabled` off) see its other screens
+// with a padlock; on the Padrão plan they show once each screen is ready.
+const isErpEnabled = computed(
+  () => accountGetter.value(accountId.value)?.erp_enabled === true
+);
+const medicalRecordItem = computed(() => ({
+  name: 'Management Medical Record',
+  label: t('SIDEBAR.MANAGEMENT_MEDICAL_RECORD'),
+  icon: 'i-lucide-file-heart',
+  locked: !isErpEnabled.value,
+  to: accountScopedRoute('management_medical_record'),
+  activeOn: ['management_medical_record'],
+}));
+const proposalsItem = computed(() => ({
+  name: 'Management Proposals',
+  label: t('SIDEBAR.MANAGEMENT_PROPOSALS'),
+  icon: 'i-lucide-file-text',
+  locked: !isErpEnabled.value,
+  to: accountScopedRoute('management_proposals'),
+  activeOn: ['management_proposals', 'management_proposal_show'],
+}));
+const financialItem = computed(() => ({
+  name: 'Management Financial',
+  label: t('SIDEBAR.MANAGEMENT_FINANCIAL'),
+  icon: 'i-lucide-wallet',
+  locked: !isErpEnabled.value,
+  to: accountScopedRoute('management_financial'),
+  activeOn: ['management_financial'],
+}));
 const isSettingsMacrosMenuEnabled = computed(
   () =>
     accountGetter.value(accountId.value)?.settings_macros_menu_enabled === true
@@ -131,7 +172,7 @@ const hasConversationUnreadCounts = computed(() => {
 });
 
 const fetchConversationUnreadCounts = ([currentAccountId, isEnabled]) => {
-  if (!currentAccountId) return;
+  if (!currentAccountId || isProfessionalLogin.value) return;
 
   if (!isEnabled) {
     store.dispatch('conversationUnreadCounts/clear');
@@ -142,7 +183,7 @@ const fetchConversationUnreadCounts = ([currentAccountId, isEnabled]) => {
 };
 
 const fetchSidebarSortPreferences = ([currentAccountId, userId]) => {
-  if (!currentAccountId || !userId) return;
+  if (!currentAccountId || !userId || isProfessionalLogin.value) return;
   store.dispatch('sidebarSortPreferences/initialize');
 };
 
@@ -211,6 +252,7 @@ const getSidebarSectionSort = useMapGetter(
 );
 
 onMounted(() => {
+  if (isProfessionalLogin.value) return;
   store.dispatch('labels/get');
   store.dispatch('inboxes/get');
   store.dispatch('notifications/unReadCount');
@@ -224,7 +266,6 @@ onMounted(() => {
 
 // The AI team alerts (Clínica virtual) for the menu badge: administrators
 // and managers only, like the alerts themselves.
-const currentRole = useMapGetter('getCurrentRole');
 watch(
   [accountId, isVirtualClinicEnabled, currentRole],
   () => {
@@ -350,7 +391,32 @@ const newReportRoutes = () => [
 
 const reportRoutes = computed(() => newReportRoutes());
 
+const professionalMenuItems = computed(() => [
+  {
+    name: 'My Agenda',
+    label: t('PROFESSIONAL_PORTAL.SIDEBAR.MY_AGENDA'),
+    icon: 'i-lucide-calendar-days',
+    to: accountScopedRoute('professional_my_agenda'),
+    activeOn: ['professional_my_agenda'],
+  },
+  {
+    name: 'My Patients',
+    label: t('PROFESSIONAL_PORTAL.SIDEBAR.MY_PATIENTS'),
+    icon: 'i-lucide-users',
+    to: accountScopedRoute('professional_my_patients'),
+    activeOn: ['professional_my_patients', 'professional_my_patient_show'],
+  },
+  {
+    name: 'My Profile',
+    label: t('PROFESSIONAL_PORTAL.SIDEBAR.MY_PROFILE'),
+    icon: 'i-lucide-circle-user',
+    to: accountScopedRoute('profile_settings_index'),
+    activeOn: ['profile_settings_index', 'profile_settings_mfa'],
+  },
+]);
+
 const menuItems = computed(() => {
+  if (isProfessionalLogin.value) return professionalMenuItems.value;
   const items = [
     {
       name: 'Home',
@@ -580,6 +646,9 @@ const menuItems = computed(() => {
               },
             ]
           : []),
+        medicalRecordItem.value,
+        proposalsItem.value,
+        financialItem.value,
       ],
     },
     ...(isFunnelEnabled.value
@@ -845,6 +914,23 @@ const menuItems = computed(() => {
           icon: 'i-lucide-briefcase',
           to: accountScopedRoute('general_settings_index'),
         },
+        ...(isClinicSettingsEnabled.value
+          ? [
+              {
+                name: 'Settings Clinic Overview',
+                label: t('CLINIC_OVERVIEW.SIDEBAR'),
+                icon: 'i-lucide-gauge',
+                activeOn: ['clinic_overview_index'],
+                to: accountScopedRoute('clinic_overview_index'),
+              },
+              {
+                name: 'Settings Clinic',
+                label: t('CLINIC_SETTINGS.SIDEBAR'),
+                icon: 'i-lucide-hospital',
+                to: accountScopedRoute('clinic_settings_index'),
+              },
+            ]
+          : []),
         // {
         //   name: 'Settings Captain',
         //   label: t('SIDEBAR.CAPTAIN_AI'),
@@ -1094,7 +1180,7 @@ const onNavClick = event => {
     @click="closeMobileSidebar"
   />
   <aside
-    class="fixed inset-y-0 z-40 flex h-full text-sm ltr:left-0 rtl:right-0 md:relative md:z-auto md:translate-x-0 md:shadow-none transition-transform duration-200 ease-out"
+    class="fixed inset-y-0 z-40 flex h-full text-sm ltr:left-0 rtl:right-0 md:relative md:z-auto md:ltr:translate-x-0 md:rtl:translate-x-0 md:shadow-none transition-transform duration-200 ease-out"
     :class="
       isMobileSidebarOpen
         ? 'translate-x-0 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.35)]'
@@ -1141,40 +1227,44 @@ const onNavClick = event => {
       <nav
         class="flex flex-col flex-1 min-h-0 gap-[3px] overflow-y-auto overflow-x-hidden no-scrollbar"
       >
-        <router-link
-          :to="{ name: 'search' }"
-          class="flex items-center gap-3 rounded-[14px] py-2.5 text-[14.5px] font-medium text-n-c1-icon w-[calc(100%-10px)] hover:bg-n-c1-hover focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-ring"
-          :class="showRailLabels ? 'px-3' : 'justify-center'"
-          :title="`${t('COMBOBOX.SEARCH_PLACEHOLDER')} · ${searchShortcut}`"
-          :aria-label="t('COMBOBOX.SEARCH_PLACEHOLDER')"
-        >
-          <span class="i-lucide-search size-[19px] flex-shrink-0 opacity-85" />
-          <span v-if="showRailLabels" class="truncate">
-            {{ t('COMBOBOX.SEARCH_PLACEHOLDER') }}
-          </span>
-        </router-link>
-        <ComposeConversation align="start">
-          <template #trigger="{ isOpen }">
-            <button
-              type="button"
-              class="flex items-center gap-3 rounded-[14px] py-2.5 text-[14.5px] font-medium text-n-c1-icon w-[calc(100%-10px)] hover:bg-n-c1-hover focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-ring"
-              :class="[
-                showRailLabels ? 'px-3' : 'justify-center',
-                { 'bg-n-c1-hover': isOpen },
-              ]"
-              :title="t('SIDEBAR.NEW_CONVERSATION')"
-              :aria-label="t('SIDEBAR.NEW_CONVERSATION')"
-            >
-              <span
-                class="i-lucide-pen-line size-[19px] flex-shrink-0 opacity-85"
-              />
-              <span v-if="showRailLabels" class="truncate">
-                {{ t('SIDEBAR.NEW_CONVERSATION') }}
-              </span>
-            </button>
-          </template>
-        </ComposeConversation>
-        <div class="h-px bg-n-weak mx-1.5 my-2 w-[calc(100%-22px)]" />
+        <template v-if="!isProfessionalLogin">
+          <router-link
+            :to="{ name: 'search' }"
+            class="flex items-center gap-3 rounded-[14px] py-2.5 text-[14.5px] font-medium text-n-c1-icon w-[calc(100%-10px)] hover:bg-n-c1-hover focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-ring"
+            :class="showRailLabels ? 'px-3' : 'justify-center'"
+            :title="`${t('COMBOBOX.SEARCH_PLACEHOLDER')} · ${searchShortcut}`"
+            :aria-label="t('COMBOBOX.SEARCH_PLACEHOLDER')"
+          >
+            <span
+              class="i-lucide-search size-[19px] flex-shrink-0 opacity-85"
+            />
+            <span v-if="showRailLabels" class="truncate">
+              {{ t('COMBOBOX.SEARCH_PLACEHOLDER') }}
+            </span>
+          </router-link>
+          <ComposeConversation align="start">
+            <template #trigger="{ isOpen }">
+              <button
+                type="button"
+                class="flex items-center gap-3 rounded-[14px] py-2.5 text-[14.5px] font-medium text-n-c1-icon w-[calc(100%-10px)] hover:bg-n-c1-hover focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-ring"
+                :class="[
+                  showRailLabels ? 'px-3' : 'justify-center',
+                  { 'bg-n-c1-hover': isOpen },
+                ]"
+                :title="t('SIDEBAR.NEW_CONVERSATION')"
+                :aria-label="t('SIDEBAR.NEW_CONVERSATION')"
+              >
+                <span
+                  class="i-lucide-pen-line size-[19px] flex-shrink-0 opacity-85"
+                />
+                <span v-if="showRailLabels" class="truncate">
+                  {{ t('SIDEBAR.NEW_CONVERSATION') }}
+                </span>
+              </button>
+            </template>
+          </ComposeConversation>
+          <div class="h-px bg-n-weak mx-1.5 my-2 w-[calc(100%-22px)]" />
+        </template>
         <ul class="flex flex-col gap-[3px] m-0 list-none min-w-0">
           <template v-for="(item, index) in railItems" :key="item.name">
             <li

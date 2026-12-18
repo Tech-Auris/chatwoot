@@ -20,7 +20,15 @@ const store = useStore();
 const agents = useMapGetter('agents/getAgents');
 
 const PERIODS = [7, 30, 90, 365];
-const ACTIONS = ['create', 'update', 'destroy', 'merge', 'sign_in', 'sign_out'];
+const ACTIONS = [
+  'create',
+  'update',
+  'destroy',
+  'merge',
+  'view',
+  'sign_in',
+  'sign_out',
+];
 const SOURCES = ['dashboard', 'api', 'job', 'super_admin', 'login'];
 
 const logs = ref([]);

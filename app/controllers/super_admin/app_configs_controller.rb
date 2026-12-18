@@ -21,7 +21,8 @@ class SuperAdmin::AppConfigsController < SuperAdmin::ApplicationController
     },
     'commercial' => {
       'WhatsApp de cobrança' => %w[BILLING_WHATSAPP_ACCOUNT_ID BILLING_WHATSAPP_INBOX_ID],
-      'Tokens da IA' => %w[TOKEN_PAYMENT_METHOD_REQUIRED]
+      'Tokens da IA' => %w[TOKEN_PAYMENT_METHOD_REQUIRED],
+      'Régua de inadimplência' => %w[BILLING_LADDER_LEGACY_MONTHLY_ENABLED]
     }
   }.freeze
 
@@ -159,16 +160,18 @@ class SuperAdmin::AppConfigsController < SuperAdmin::ApplicationController
       # Meta pixel the paid sale is reported to (Sales::MetaPurchaseService).
       # The billing WhatsApp (Billing::OverdueNoticeService) is a separate
       # number on purpose: billing never goes out from the seller's one.
-      # TOKEN_PAYMENT_METHOD_REQUIRED turns on Billing::TokenPaymentRequirement.
+      # TOKEN_PAYMENT_METHOD_REQUIRED turns on Billing::TokenPaymentRequirement and
+      # BILLING_LADDER_LEGACY_MONTHLY_ENABLED Billing::LegacyMonthlyOverdueScan.
       'commercial' => %w[SALES_PROPOSAL_LOGO SALES_PIX_PAYLOAD SALES_TERMS_URL
                          COMMERCIAL_WHATSAPP_ACCOUNT_ID COMMERCIAL_WHATSAPP_INBOX_ID COMMERCIAL_RESERVATION_REMINDER_TIME
                          COMMERCIAL_ACCOUNT_ADMIN_USER_ID COMMERCIAL_ACCOUNT_WEBHOOK_URL COMMERCIAL_ACCOUNT_WEBHOOK_SECRET
                          COMMERCIAL_META_PIXEL_ID COMMERCIAL_META_CAPI_TOKEN COMMERCIAL_META_TEST_EVENT_CODE
-                         COMMERCIAL_UPGRADE_CLICKUP_LIST_ID BILLING_WHATSAPP_ACCOUNT_ID BILLING_WHATSAPP_INBOX_ID
-                         TOKEN_PAYMENT_METHOD_REQUIRED],
+                         COMMERCIAL_UPGRADE_CLICKUP_LIST_ID COMMERCIAL_UPGRADE_NOTIFY_PHONE BILLING_WHATSAPP_ACCOUNT_ID BILLING_WHATSAPP_INBOX_ID
+                         TOKEN_PAYMENT_METHOD_REQUIRED BILLING_LADDER_LEGACY_MONTHLY_ENABLED],
       # The AI secretary's user ("IA | Auris"): assigning a conversation to it
-      # turns the AI status on, unassigning it turns it off.
-      'secretary' => %w[SECRETARY_AI_USER_ID],
+      # turns the AI status on, unassigning it turns it off. The clinic context
+      # webhook tells n8n to rewrite one clinic's cache (Clinic::ContextUpdatedJob).
+      'secretary' => %w[SECRETARY_AI_USER_ID CLINIC_CONTEXT_WEBHOOK_URL CLINIC_CONTEXT_WEBHOOK_SECRET],
       # E-signature of the semiannual/annual contracts in the hiring area. The
       # token's Autentique user is who signs for Auris, automatically.
       'autentique' => %w[AUTENTIQUE_API_TOKEN AUTENTIQUE_WEBHOOK_SECRET AUTENTIQUE_SANDBOX],

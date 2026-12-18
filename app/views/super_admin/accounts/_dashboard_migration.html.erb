@@ -1,0 +1,56 @@
+<% account = page.resource %>
+<% runs = account.dashboard_migration_runs.recent.limit(5) %>
+<section class="main-content__body">
+  <hr/>
+  <h2 class="pb-3">Dashboard → Auris migration</h2>
+  <div class="pb-3">
+    <p>
+      Copies this clinic's registration from the Dashboard into Auris. <strong>Simulate / compare</strong> saves nothing:
+      it lists what would be created or changed. On an account that was already imported, "nothing to create or change"
+      means Auris matches the Dashboard. <strong>Apply</strong> saves. Running it again never duplicates.
+    </p>
+    <p>
+      Switching the AI to Auris is the <em>Clinic data in Auris (Dashboard migrated)</em> option in Auris settings above.
+      Currently: <strong><%= account.internal_onboarding_migrated ? 'migrated (Auris)' : 'not migrated (Dashboard)' %></strong>.
+    </p>
+    <p>
+      Before switching: a clean "Simulate / compare" run, Dashboard logins of this clinic revoked, and the account id added to
+      the Dashboard write lock (<code>contas_migradas</code>). To roll back, turn the option off, remove the account id from the
+      lock and re-enable the logins.
+    </p>
+  </div>
+
+  <% if ENV['DASHBOARD_DB_URL'].blank? %>
+    <p class="text-color-red">DASHBOARD_DB_URL is not set: use <code>rake dashboard_migration:import ACCOUNT_ID=<%= account.id %> FILE=…</code> with an export.</p>
+  <% else %>
+    <div class="form-actions">
+      <%= button_to 'Simulate / compare (dry-run)', [:dashboard_migration, namespace, account], method: :post %>
+      <%= button_to 'Apply import', [:dashboard_migration, namespace, account], method: :post, params: { apply: 'true' },
+                    data: { confirm: 'Save the Dashboard data into this account?' } %>
+    </div>
+  <% end %>
+
+  <% runs.each do |run| %>
+    <details class="pb-3">
+      <summary>
+        <%= l(run.created_at.in_time_zone('America/Sao_Paulo'), format: :short) %> ·
+        <%= run.apply ? 'Apply' : 'Simulate / compare' %> ·
+        <strong><%= run.status %></strong>
+        <% if run.status == 'done' %>
+          · <%= run.apply ? 'saved' : "#{run.pending_changes} to create or change" %> ·
+          <%= run.report.fetch('review', []).size %> to review
+        <% end %>
+        <%= "· by #{run.super_admin.name}" if run.super_admin %>
+      </summary>
+      <% if run.error.present? %><pre><%= run.error %></pre><% end %>
+      <% run.report.fetch('counts', {}).each do |kind, result| %>
+        <div><%= kind %>: <%= result.map { |name, total| "#{total} #{name}" }.join(', ') %></div>
+      <% end %>
+      <% %w[changes review].each do |section| %>
+        <% next if run.report.fetch(section, []).empty? %>
+        <p class="pt-3"><strong><%= section == 'changes' ? 'Changes' : 'Review by hand' %></strong></p>
+        <ul><% run.report[section].each do |line| %><li><%= line %></li><% end %></ul>
+      <% end %>
+    </details>
+  <% end %>
+</section>
