@@ -76,7 +76,7 @@ const hasActiveFilters = computed(
     Boolean(props.label) ||
     Boolean(props.source) ||
     !props.hideClosed ||
-    (!props.contactMode && !props.hideResolved)
+    !props.hideResolved
 );
 
 const onInboxChange = event => emit('update:inboxId', event.target.value);
@@ -234,7 +234,7 @@ const onReset = () => emit('reset');
       </span>
     </label>
 
-    <label v-if="!contactMode" class="flex flex-col">
+    <label class="flex flex-col">
       <span class="inline-flex items-top gap-2 h-11 text-xs text-n-slate-12">
         <input
           type="checkbox"
