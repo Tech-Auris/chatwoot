@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRoute } from 'vue-router';
 import { useAlert } from 'dashboard/composables';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import ClinicUnitsAPI from 'dashboard/api/clinicUnits';
@@ -22,6 +23,7 @@ import ClinicalTemplatesTab from './components/ClinicalTemplatesTab.vue';
 import { toForm, toPayload } from './helpers';
 
 const { t } = useI18n();
+const route = useRoute();
 const { isAdmin, isManager } = useAdmin();
 
 const TABS = [
@@ -119,9 +121,17 @@ const save = async () => {
   }
 };
 
+// `?tab=HOURS&unit=3` (from the clinic overview) opens that tab of that unit.
 onMounted(async () => {
   await loadUnits();
-  if (units.value.length) await openUnit(units.value[0].id);
+  activeTab.value = Math.max(
+    0,
+    TABS.findIndex(tab => tab.key === route.query.tab)
+  );
+  const requested = units.value.find(
+    item => item.id === Number(route.query.unit)
+  );
+  if (units.value.length) await openUnit((requested || units.value[0]).id);
   else if (canEdit.value) newUnit();
   isLoading.value = false;
 });

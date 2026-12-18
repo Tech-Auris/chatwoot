@@ -1001,6 +1001,13 @@ const menuItems = computed(() => {
         ...(isClinicSettingsEnabled.value
           ? [
               {
+                name: 'Settings Clinic Overview',
+                label: t('CLINIC_OVERVIEW.SIDEBAR'),
+                icon: 'i-lucide-gauge',
+                activeOn: ['clinic_overview_index'],
+                to: accountScopedRoute('clinic_overview_index'),
+              },
+              {
                 name: 'Settings Clinic',
                 label: t('CLINIC_SETTINGS.SIDEBAR'),
                 icon: 'i-lucide-hospital',

@@ -453,6 +453,7 @@ Rails.application.routes.draw do
           end
           resource :clinic_ai_profile, only: [:show, :update]
           resource :clinic_context, only: [:show]
+          resource :clinic_readiness, only: [:show], controller: 'clinic_readiness'
           resources :professionals, only: [:index, :show, :create, :update] do
             resources :prices, only: [:index, :create, :update], module: :professionals
             resource :access, only: [:create, :update, :destroy], module: :professionals
