@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_18_220000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -269,6 +269,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
     t.boolean "erp_enabled", default: false, null: false
     t.datetime "clinic_onboarding_completed_at"
     t.bigint "clinic_onboarding_completed_by_id"
+    t.string "billing_ladder_track"
     t.index ["billing_overdue_since"], name: "index_accounts_on_billing_overdue_since", where: "(billing_overdue_since IS NOT NULL)"
     t.index ["erp_source_id"], name: "index_accounts_on_erp_source_id"
     t.index ["guid"], name: "index_accounts_on_guid", unique: true
@@ -433,13 +434,23 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
     t.integer "amount_paid_cents"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "clinic_procedure_id"
+    t.string "payer_kind"
+    t.bigint "clinic_insurer_id"
+    t.bigint "clinic_insurance_plan_id"
+    t.bigint "clinic_private_payment_method_id"
+    t.integer "amount_cents"
     t.index ["account_id"], name: "index_appointment_procedures_on_account_id"
     t.index ["appointment_id"], name: "index_appointment_procedures_on_appointment_id"
+    t.index ["clinic_insurance_plan_id"], name: "index_appointment_procedures_on_clinic_insurance_plan_id"
+    t.index ["clinic_insurer_id"], name: "index_appointment_procedures_on_clinic_insurer_id"
+    t.index ["clinic_private_payment_method_id"], name: "idx_on_clinic_private_payment_method_id_2a44b56a92"
+    t.index ["clinic_procedure_id"], name: "index_appointment_procedures_on_clinic_procedure_id"
   end
 
   create_table "appointments", force: :cascade do |t|
     t.bigint "account_id", null: false
-    t.bigint "conversation_id", null: false
+    t.bigint "conversation_id"
     t.bigint "contact_id", null: false
     t.bigint "erp_source_id"
     t.string "external_id"
@@ -455,11 +466,22 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
     t.integer "expected_amount_cents"
     t.integer "realized_amount_cents"
     t.boolean "realized_amount_manual", default: false, null: false
+    t.bigint "professional_id"
+    t.bigint "clinic_unit_id"
+    t.datetime "ends_at"
+    t.datetime "arrived_at"
+    t.boolean "walk_in", default: false, null: false
+    t.boolean "return_visit", default: false, null: false
+    t.text "notes"
+    t.integer "created_via"
+    t.string "cancel_reason"
     t.index ["account_id", "erp_source_id", "external_id"], name: "index_appointments_on_account_source_external", unique: true
     t.index ["account_id", "scheduled_for"], name: "index_appointments_on_account_id_and_scheduled_for"
+    t.index ["clinic_unit_id"], name: "index_appointments_on_clinic_unit_id"
     t.index ["contact_id"], name: "index_appointments_on_contact_id"
     t.index ["conversation_id"], name: "index_appointments_on_conversation_id"
     t.index ["erp_source_id"], name: "index_appointments_on_erp_source_id"
+    t.index ["professional_id", "scheduled_for"], name: "index_appointments_on_professional_id_and_scheduled_for"
   end
 
   create_table "article_embeddings", force: :cascade do |t|
@@ -708,6 +730,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
     t.bigint "parent_campaign_id"
     t.string "skipped_reason"
     t.integer "skipped_recent_count", default: 0, null: false
+    t.integer "skipped_blank_variable_count", default: 0, null: false
     t.index ["account_id"], name: "index_campaigns_on_account_id"
     t.index ["audience_source_id"], name: "index_campaigns_on_audience_source_id"
     t.index ["campaign_status"], name: "index_campaigns_on_campaign_status"
@@ -1032,6 +1055,19 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
     t.index ["provider_connection"], name: "index_channel_whatsapp_provider_connection", where: "((provider)::text = ANY (ARRAY[('baileys'::character varying)::text, ('zapi'::character varying)::text]))", using: :gin
   end
 
+  create_table "clinic_installments", force: :cascade do |t|
+    t.bigint "clinic_invoice_id", null: false
+    t.integer "number", default: 1, null: false
+    t.date "due_on", null: false
+    t.integer "amount_cents", default: 0, null: false
+    t.integer "paid_cents", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clinic_invoice_id"], name: "index_clinic_installments_on_clinic_invoice_id"
+    t.index ["due_on"], name: "index_clinic_installments_on_due_on"
+  end
+
   create_table "clinic_insurance_plans", force: :cascade do |t|
     t.bigint "clinic_insurer_id", null: false
     t.string "name", null: false
@@ -1070,8 +1106,66 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
     t.string "legacy_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "card_min_digits"
+    t.integer "card_max_digits"
+    t.boolean "card_validity_required", default: false, null: false
+    t.integer "payment_term_days"
     t.string "procedures_scope", default: "listed", null: false
     t.index ["clinic_unit_id"], name: "index_clinic_insurers_on_clinic_unit_id"
+  end
+
+  create_table "clinic_invoice_items", force: :cascade do |t|
+    t.bigint "clinic_invoice_id", null: false
+    t.bigint "appointment_procedure_id"
+    t.string "description", null: false
+    t.integer "amount_cents", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["appointment_procedure_id"], name: "index_clinic_invoice_items_on_appointment_procedure_id"
+    t.index ["clinic_invoice_id"], name: "index_clinic_invoice_items_on_clinic_invoice_id"
+  end
+
+  create_table "clinic_invoices", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "clinic_unit_id", null: false
+    t.integer "payer_kind", default: 0, null: false
+    t.bigint "patient_id"
+    t.bigint "clinic_insurer_id"
+    t.string "source_type"
+    t.bigint "source_id"
+    t.date "competence_month"
+    t.string "description"
+    t.integer "total_cents", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.bigint "created_by_id"
+    t.datetime "canceled_at"
+    t.bigint "canceled_by_id"
+    t.text "cancel_reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_clinic_invoices_on_account_id"
+    t.index ["clinic_insurer_id", "competence_month"], name: "index_clinic_invoices_on_insurer_month", unique: true, where: "(status <> 3)"
+    t.index ["clinic_unit_id"], name: "index_clinic_invoices_on_clinic_unit_id"
+    t.index ["patient_id"], name: "index_clinic_invoices_on_patient_id"
+    t.index ["source_type", "source_id"], name: "index_clinic_invoices_on_source"
+  end
+
+  create_table "clinic_payments", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "clinic_installment_id", null: false
+    t.integer "amount_cents", null: false
+    t.string "payment_method", null: false
+    t.string "card_brand"
+    t.date "paid_on", null: false
+    t.bigint "received_by_id"
+    t.text "notes"
+    t.datetime "canceled_at"
+    t.bigint "canceled_by_id"
+    t.text "cancel_reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_clinic_payments_on_account_id"
+    t.index ["clinic_installment_id"], name: "index_clinic_payments_on_clinic_installment_id"
   end
 
   create_table "clinic_price_tables", force: :cascade do |t|
@@ -1159,6 +1253,30 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
     t.index ["clinic_unit_id"], name: "index_clinic_procedures_on_clinic_unit_id"
   end
 
+  create_table "clinic_search_entries", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "entity_type", null: false
+    t.bigint "entity_id", null: false
+    t.bigint "clinic_unit_id"
+    t.string "titulo", null: false
+    t.text "texto", null: false
+    t.jsonb "refs", default: {}, null: false
+    t.virtual "fts", type: :tsvector, as: "to_tsvector('portuguese'::regconfig, f_unaccent((((titulo)::text || ' '::text) || texto)))", stored: true
+    t.vector "embedding", limit: 1536
+    t.string "content_digest", null: false
+    t.string "embedded_digest"
+    t.datetime "embedded_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "f_unaccent((titulo)::text) gin_trgm_ops", name: "index_clinic_search_entries_titulo_trgm", using: :gin
+    t.index "f_unaccent(texto) gin_trgm_ops", name: "index_clinic_search_entries_texto_trgm", using: :gin
+    t.index ["account_id", "entity_type", "entity_id", "clinic_unit_id"], name: "index_clinic_search_entries_unique", unique: true, nulls_not_distinct: true
+    t.index ["account_id", "entity_type"], name: "index_clinic_search_entries_on_account_id_and_entity_type"
+    t.index ["clinic_unit_id"], name: "index_clinic_search_entries_on_clinic_unit_id"
+    t.index ["embedding"], name: "index_clinic_search_entries_on_embedding", opclass: :vector_cosine_ops, using: :hnsw
+    t.index ["fts"], name: "index_clinic_search_entries_on_fts", using: :gin
+  end
+
   create_table "clinic_unit_business_hours", force: :cascade do |t|
     t.bigint "clinic_unit_id", null: false
     t.integer "weekday", null: false
@@ -1226,6 +1344,97 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
     t.string "insurance_acceptance", default: "unset", null: false
     t.index ["account_id", "legacy_id"], name: "index_clinic_units_on_account_id_and_legacy_id", unique: true, where: "(legacy_id IS NOT NULL)"
     t.index ["account_id"], name: "index_clinic_units_on_account_id"
+  end
+
+  create_table "clinical_form_templates", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.string "kind", null: false
+    t.jsonb "fields", default: [], null: false
+    t.text "body"
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_clinical_form_templates_on_account_id"
+  end
+
+  create_table "clinical_record_addenda", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "clinical_record_id", null: false
+    t.bigint "professional_id", null: false
+    t.text "content", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_clinical_record_addenda_on_account_id"
+    t.index ["clinical_record_id"], name: "index_clinical_record_addenda_on_clinical_record_id"
+    t.index ["professional_id"], name: "index_clinical_record_addenda_on_professional_id"
+  end
+
+  create_table "clinical_records", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "patient_id", null: false
+    t.bigint "professional_id", null: false
+    t.bigint "appointment_id"
+    t.bigint "clinical_form_template_id"
+    t.string "kind", null: false
+    t.string "title", null: false
+    t.jsonb "fields", default: [], null: false
+    t.text "content"
+    t.integer "status", default: 0, null: false
+    t.datetime "finalized_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_clinical_records_on_account_id"
+    t.index ["appointment_id"], name: "index_clinical_records_on_appointment_id"
+    t.index ["clinical_form_template_id"], name: "index_clinical_records_on_clinical_form_template_id"
+    t.index ["patient_id"], name: "index_clinical_records_on_patient_id"
+    t.index ["professional_id"], name: "index_clinical_records_on_professional_id"
+  end
+
+  create_table "commercial_offers", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "created_by_id"
+    t.string "public_token", null: false
+    t.string "status", default: "sent", null: false
+    t.datetime "expires_at", null: false
+    t.jsonb "items", default: [], null: false
+    t.jsonb "blocks", default: {}, null: false
+    t.integer "amount", default: 0, null: false
+    t.integer "pix_amount", default: 0, null: false
+    t.integer "max_installments", default: 1, null: false
+    t.string "payment_method"
+    t.integer "installments", default: 1, null: false
+    t.integer "charge_amount"
+    t.string "inter_txid"
+    t.text "inter_pix_payload"
+    t.string "asaas_installment_id"
+    t.string "asaas_invoice_url"
+    t.string "paid_via"
+    t.datetime "terms_accepted_at"
+    t.datetime "paid_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_commercial_offers_on_account_id"
+    t.index ["asaas_installment_id"], name: "index_commercial_offers_on_asaas_installment_id"
+    t.index ["created_by_id"], name: "index_commercial_offers_on_created_by_id"
+    t.index ["inter_txid"], name: "index_commercial_offers_on_inter_txid", unique: true, where: "(inter_txid IS NOT NULL)"
+    t.index ["public_token"], name: "index_commercial_offers_on_public_token", unique: true
+    t.index ["status", "expires_at"], name: "index_commercial_offers_on_status_and_expires_at"
+  end
+
+  create_table "commercial_record_accesses", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "role"
+    t.string "action", null: false
+    t.bigint "account_id"
+    t.bigint "sales_quote_id"
+    t.string "record_type"
+    t.bigint "record_id"
+    t.string "ip_address"
+    t.datetime "created_at", null: false
+    t.index ["account_id", "created_at"], name: "index_commercial_record_accesses_on_account"
+    t.index ["sales_quote_id", "created_at"], name: "index_commercial_record_accesses_on_quote"
+    t.index ["user_id", "created_at"], name: "index_commercial_record_accesses_on_user"
   end
 
   create_table "companies", force: :cascade do |t|
@@ -1509,6 +1718,19 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
     t.boolean "show_on_sidebar", default: false, null: false
     t.index ["account_id"], name: "index_dashboard_apps_on_account_id"
     t.index ["user_id"], name: "index_dashboard_apps_on_user_id"
+  end
+
+  create_table "dashboard_migration_runs", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "super_admin_id"
+    t.boolean "apply", default: false, null: false
+    t.string "status", default: "running", null: false
+    t.jsonb "report", default: {}, null: false
+    t.text "error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_dashboard_migration_runs_on_account_id"
+    t.index ["super_admin_id"], name: "index_dashboard_migration_runs_on_super_admin_id"
   end
 
   create_table "data_imports", force: :cascade do |t|
@@ -2075,6 +2297,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
     t.datetime "cancelled_at"
     t.string "cancel_reason"
     t.datetime "terms_accepted_at"
+    t.string "billing_cycle"
     t.index ["account_id"], name: "index_license_renewals_on_account_id"
     t.index ["asaas_installment_id"], name: "index_license_renewals_on_asaas_installment_id"
     t.index ["inter_txid"], name: "index_license_renewals_on_inter_txid", unique: true, where: "(inter_txid IS NOT NULL)"
@@ -2359,6 +2582,21 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
     t.index ["subject_type", "subject_id"], name: "index_operations_notifications_on_subject"
   end
 
+  create_table "patient_insurances", force: :cascade do |t|
+    t.bigint "patient_id", null: false
+    t.bigint "insurer_id", null: false
+    t.bigint "insurance_plan_id"
+    t.string "card_number", null: false
+    t.date "card_valid_until"
+    t.boolean "primary", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "holder_name"
+    t.index ["insurance_plan_id"], name: "index_patient_insurances_on_insurance_plan_id"
+    t.index ["insurer_id"], name: "index_patient_insurances_on_insurer_id"
+    t.index ["patient_id", "insurer_id", "card_number"], name: "index_patient_insurances_on_card", unique: true
+  end
+
   create_table "patients", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "contact_id"
@@ -2372,8 +2610,20 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
     t.text "info"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "record_number"
+    t.integer "sex"
+    t.string "social_name"
+    t.string "zip_code"
+    t.string "street"
+    t.string "address_number"
+    t.string "complement"
+    t.string "neighborhood"
+    t.string "city"
+    t.string "state"
+    t.text "alerts"
     t.index ["account_id", "cpf"], name: "index_patients_on_account_id_and_cpf"
     t.index ["account_id", "phone_number"], name: "index_patients_on_account_id_and_phone_number"
+    t.index ["account_id", "record_number"], name: "index_patients_on_account_id_and_record_number", unique: true, where: "(record_number IS NOT NULL)"
     t.index ["contact_id"], name: "index_patients_on_contact_id", unique: true
   end
 
@@ -2440,6 +2690,16 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
     t.boolean "restart_on_won", default: false, null: false
     t.index ["account_id", "name"], name: "index_pipelines_on_account_id_and_name", unique: true
     t.index ["account_id"], name: "index_pipelines_on_account_id"
+  end
+
+  create_table "plan_upgrade_events", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id", null: false
+    t.integer "kind", null: false
+    t.string "screen", null: false
+    t.datetime "created_at", null: false
+    t.index ["account_id", "created_at"], name: "index_plan_upgrade_events_on_account_id_and_created_at"
+    t.index ["user_id"], name: "index_plan_upgrade_events_on_user_id"
   end
 
   create_table "platform_app_permissibles", force: :cascade do |t|
@@ -2635,8 +2895,68 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
     t.string "legacy_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "sees_all_medical_records", default: false, null: false
+    t.index ["account_id", "user_id"], name: "index_professionals_on_account_id_and_user_id", unique: true, where: "(user_id IS NOT NULL)"
     t.index ["account_id"], name: "index_professionals_on_account_id"
-    t.index ["user_id"], name: "index_professionals_on_user_id"
+  end
+
+  create_table "quote_events", force: :cascade do |t|
+    t.bigint "quote_id", null: false
+    t.string "event", null: false
+    t.string "actor_type"
+    t.bigint "actor_id"
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["quote_id"], name: "index_quote_events_on_quote_id"
+  end
+
+  create_table "quote_items", force: :cascade do |t|
+    t.bigint "quote_id", null: false
+    t.bigint "clinic_procedure_id"
+    t.string "name", null: false
+    t.integer "quantity", default: 1, null: false
+    t.integer "unit_amount_cents", default: 0, null: false
+    t.integer "total_cents", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clinic_procedure_id"], name: "index_quote_items_on_clinic_procedure_id"
+    t.index ["quote_id"], name: "index_quote_items_on_quote_id"
+  end
+
+  create_table "quotes", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "clinic_unit_id", null: false
+    t.bigint "patient_id", null: false
+    t.bigint "conversation_id"
+    t.bigint "professional_id"
+    t.integer "number", null: false
+    t.integer "status", default: 0, null: false
+    t.date "valid_until", null: false
+    t.integer "subtotal_cents", default: 0, null: false
+    t.string "discount_kind", default: "amount", null: false
+    t.decimal "discount_percent", precision: 5, scale: 2
+    t.integer "discount_cents", default: 0, null: false
+    t.integer "total_cents", default: 0, null: false
+    t.integer "installments_count", default: 1, null: false
+    t.string "suggested_method"
+    t.string "public_token", null: false
+    t.datetime "sent_at"
+    t.datetime "viewed_at"
+    t.datetime "approved_at"
+    t.integer "approved_via"
+    t.bigint "approved_by_id"
+    t.datetime "executed_at"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "number"], name: "index_quotes_on_account_id_and_number", unique: true
+    t.index ["clinic_unit_id"], name: "index_quotes_on_clinic_unit_id"
+    t.index ["conversation_id"], name: "index_quotes_on_conversation_id"
+    t.index ["patient_id"], name: "index_quotes_on_patient_id"
+    t.index ["professional_id"], name: "index_quotes_on_professional_id"
+    t.index ["public_token"], name: "index_quotes_on_public_token", unique: true
+    t.index ["status", "valid_until"], name: "index_quotes_on_status_and_valid_until"
   end
 
   create_table "recurring_scheduled_messages", force: :cascade do |t|
@@ -2858,6 +3178,22 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
     t.index ["public_token"], name: "index_sales_quotes_on_public_token", unique: true
     t.index ["seller_id"], name: "index_sales_quotes_on_seller_id"
     t.index ["status"], name: "index_sales_quotes_on_status"
+  end
+
+  create_table "schedule_blocks", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "clinic_unit_id", null: false
+    t.bigint "professional_id"
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at", null: false
+    t.string "reason"
+    t.bigint "created_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "starts_at"], name: "index_schedule_blocks_on_account_id_and_starts_at"
+    t.index ["clinic_unit_id"], name: "index_schedule_blocks_on_clinic_unit_id"
+    t.index ["created_by_id"], name: "index_schedule_blocks_on_created_by_id"
+    t.index ["professional_id"], name: "index_schedule_blocks_on_professional_id"
   end
 
   create_table "scheduled_messages", force: :cascade do |t|
@@ -3239,8 +3575,10 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
     t.datetime "paid_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "commercial_offer_id"
     t.index ["account_id"], name: "index_upgrade_orders_on_account_id"
     t.index ["asaas_installment_id"], name: "index_upgrade_orders_on_asaas_installment_id"
+    t.index ["commercial_offer_id"], name: "index_upgrade_orders_on_commercial_offer_id"
     t.index ["inter_txid"], name: "index_upgrade_orders_on_inter_txid", unique: true, where: "(inter_txid IS NOT NULL)"
     t.index ["status", "created_at"], name: "index_upgrade_orders_on_status_and_created_at"
     t.index ["user_id"], name: "index_upgrade_orders_on_user_id"
@@ -3436,10 +3774,16 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
   add_foreign_key "ai_models", "ai_providers"
   add_foreign_key "appointment_procedures", "accounts", on_delete: :cascade
   add_foreign_key "appointment_procedures", "appointments", on_delete: :cascade
+  add_foreign_key "appointment_procedures", "clinic_insurance_plans", on_delete: :nullify
+  add_foreign_key "appointment_procedures", "clinic_insurers", on_delete: :nullify
+  add_foreign_key "appointment_procedures", "clinic_private_payment_methods", on_delete: :nullify
+  add_foreign_key "appointment_procedures", "clinic_procedures", on_delete: :nullify
   add_foreign_key "appointments", "accounts", on_delete: :cascade
+  add_foreign_key "appointments", "clinic_units", on_delete: :nullify
   add_foreign_key "appointments", "contacts", on_delete: :cascade
   add_foreign_key "appointments", "conversations", on_delete: :cascade
   add_foreign_key "appointments", "erp_sources"
+  add_foreign_key "appointments", "professionals", on_delete: :nullify
   add_foreign_key "campaign_spends", "accounts"
   add_foreign_key "campaigns", "campaigns", column: "parent_campaign_id", on_delete: :cascade
   add_foreign_key "canned_responses", "inboxes"
@@ -3458,9 +3802,13 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
   add_foreign_key "clinic_procedure_prices", "clinic_procedures", on_delete: :cascade
   add_foreign_key "clinic_procedures", "clinic_procedure_categories"
   add_foreign_key "clinic_procedures", "clinic_units", on_delete: :cascade
+  add_foreign_key "clinic_search_entries", "accounts", on_delete: :cascade
+  add_foreign_key "clinic_search_entries", "clinic_units", on_delete: :cascade
   add_foreign_key "clinic_unit_business_hours", "clinic_units", on_delete: :cascade
   add_foreign_key "clinic_unit_differentials", "clinic_units", on_delete: :cascade
   add_foreign_key "clinic_units", "accounts", on_delete: :cascade
+  add_foreign_key "commercial_offers", "accounts"
+  add_foreign_key "commercial_offers", "users", column: "created_by_id"
   add_foreign_key "contacts", "languages"
   add_foreign_key "conversations", "funnel_stages", on_delete: :nullify
   add_foreign_key "conversations", "loss_reasons", on_delete: :nullify
@@ -3469,6 +3817,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
   add_foreign_key "conversion_event_dispatches", "conversion_events"
   add_foreign_key "conversion_event_dispatches", "marketing_pixels", on_delete: :nullify
   add_foreign_key "conversion_events", "accounts"
+  add_foreign_key "dashboard_migration_runs", "accounts", on_delete: :cascade
+  add_foreign_key "dashboard_migration_runs", "users", column: "super_admin_id", on_delete: :nullify
   add_foreign_key "field_versions", "accounts", on_delete: :cascade
   add_foreign_key "funnel_stage_changes", "accounts", on_delete: :cascade
   add_foreign_key "funnel_stage_changes", "loss_reasons", on_delete: :nullify
@@ -3513,6 +3863,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
   add_foreign_key "operations_notification_acks", "accounts"
   add_foreign_key "operations_notification_acks", "operations_notifications", on_delete: :cascade
   add_foreign_key "operations_notification_acks", "users"
+  add_foreign_key "patient_insurances", "clinic_insurance_plans", column: "insurance_plan_id", on_delete: :nullify
+  add_foreign_key "patient_insurances", "clinic_insurers", column: "insurer_id"
+  add_foreign_key "patient_insurances", "patients", on_delete: :cascade
   add_foreign_key "patients", "accounts", on_delete: :cascade
   add_foreign_key "patients", "contacts", on_delete: :nullify
   add_foreign_key "pipeline_entries", "accounts", on_delete: :cascade
@@ -3529,6 +3882,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
   add_foreign_key "pipeline_entry_events", "users", on_delete: :nullify
   add_foreign_key "pipeline_stages", "pipelines", on_delete: :cascade
   add_foreign_key "pipelines", "accounts", on_delete: :cascade
+  add_foreign_key "plan_upgrade_events", "accounts", on_delete: :cascade
+  add_foreign_key "plan_upgrade_events", "users", on_delete: :cascade
   add_foreign_key "price_adjustment_items", "accounts", on_delete: :cascade
   add_foreign_key "price_adjustment_items", "price_adjustments", on_delete: :cascade
   add_foreign_key "price_adjustments", "users", column: "created_by_id", on_delete: :nullify
@@ -3559,6 +3914,10 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
   add_foreign_key "sales_quote_items", "sales_quotes"
   add_foreign_key "sales_quotes", "accounts"
   add_foreign_key "sales_quotes", "users", column: "seller_id"
+  add_foreign_key "schedule_blocks", "accounts", on_delete: :cascade
+  add_foreign_key "schedule_blocks", "clinic_units", on_delete: :cascade
+  add_foreign_key "schedule_blocks", "professionals", on_delete: :cascade
+  add_foreign_key "schedule_blocks", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "scheduled_messages", "accounts"
   add_foreign_key "scheduled_messages", "conversations"
   add_foreign_key "scheduled_messages", "inboxes"
@@ -3585,6 +3944,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
   add_foreign_key "tickets", "users", on_delete: :nullify
   add_foreign_key "token_invoices", "accounts"
   add_foreign_key "upgrade_orders", "accounts"
+  add_foreign_key "upgrade_orders", "commercial_offers"
   add_foreign_key "upgrade_orders", "users", on_delete: :nullify
   add_foreign_key "user_sessions", "users"
   add_foreign_key "virtual_clinic_alerts", "accounts"

@@ -22,7 +22,8 @@
       "ASSISTANT": "AI assistant",
       "INSURANCE": "Insurance",
       "PROCEDURES": "Procedures",
-      "PROFESSIONALS": "Professionals"
+      "PROFESSIONALS": "Professionals",
+      "RECORD_TEMPLATES": "Templates"
     },
     "LIST": {
       "COUNT": "{n}/{max}",
@@ -210,7 +211,11 @@
       "EXCLUSION_NOTES": "Note (e.g. needs authorization)",
       "ADD_EXCLUSION": "Add a procedure not covered",
       "REMOVE_EXCLUSION": "Remove",
-      "ADD_PLAN": "Add plan"
+      "ADD_PLAN": "Add plan",
+      "CARD_MIN_DIGITS": "Card: minimum digits",
+      "CARD_MAX_DIGITS": "Card: maximum digits",
+      "CARD_VALIDITY_REQUIRED": "Card validity required",
+      "PAYMENT_TERM_DAYS": "Payment term (days)"
     },
     "PROCEDURES": {
       "TITLE": "Procedures",
@@ -251,7 +256,6 @@
       "NAME": "Name",
       "ADD_INTERVAL": "Add hours",
       "UNIT_TAKES_NO_INSURANCE": "This unit does not take insurance, so its professionals only see private patients.",
-      "ACCESS_SOON": "Login for professionals comes in a later release.",
       "SECTIONS": {
         "PROFILE": "Profile",
         "CARE": "Care",

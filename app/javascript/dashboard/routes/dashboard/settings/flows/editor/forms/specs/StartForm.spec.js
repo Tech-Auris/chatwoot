@@ -13,10 +13,10 @@ vi.mock('vue-router', () => ({
 
 const FLOW = { id: 1, trigger: { type: 'manual' }, draft_graph: { nodes: [] } };
 
-const mountForm = (modelValue, flow = FLOW) =>
+const mountForm = (modelValue, flow = FLOW, storeOptions = {}) =>
   mount(StartForm, {
     props: { modelValue, node: { id: 'start', type: 'start' }, flow },
-    global: { plugins: [buildFlowStore()] },
+    global: { plugins: [buildFlowStore(storeOptions)] },
   });
 
 const errors = wrapper =>
@@ -170,6 +170,94 @@ describe('StartForm', () => {
       wrapper.findComponent(AutomationWaitCondition).props('lockedTrigger')
     ).toBe('customer_unresponsive');
     expect(wrapper.text()).not.toContain('When should this rule run?');
+  });
+
+  // A saved "Cliente não respondeu" with its inboxes: the inbox options are the store's own
+  // records, and the editor used to stay on the instant event (no time, no saving).
+  const savedUnresponsive = (executionDelay = 720) => ({
+    type: 'event',
+    wait: 'customer_unresponsive',
+    event: {
+      event_name: 'message_created',
+      conditions: [
+        {
+          attribute_key: 'message_type',
+          filter_operator: 'equal_to',
+          values: ['outgoing'],
+          query_operator: 'and',
+        },
+        {
+          attribute_key: 'private_note',
+          filter_operator: 'equal_to',
+          values: [false],
+          query_operator: 'and',
+        },
+        {
+          attribute_key: 'inbox_id',
+          filter_operator: 'equal_to',
+          values: [7],
+          query_operator: null,
+        },
+      ],
+      execution_delay: executionDelay,
+      execution_delay_trigger: null,
+    },
+  });
+
+  it('shows the saved time of a wait with inboxes and saves a new one', async () => {
+    const wrapper = mountForm(savedUnresponsive(720));
+    await flushPromises();
+    await nextTick();
+
+    const waitEditor = wrapper.findComponent(AutomationWaitCondition);
+    expect(waitEditor.exists()).toBe(true);
+    expect(wrapper.findComponent(AutomationInstantTrigger).exists()).toBe(
+      false
+    );
+    expect(waitEditor.props('delay')).toBe(720);
+    expect(waitEditor.props('unit')).toBe('hours');
+    // Opening it keeps the saved time.
+    expect(lastEmitted(wrapper)?.event.execution_delay ?? 720).toBe(720);
+
+    waitEditor.vm.$emit('update:delay', 480);
+    await nextTick();
+    await nextTick();
+
+    const event = lastEmitted(wrapper).event;
+    expect(event.execution_delay).toBe(480);
+    expect(event.conditions.map(item => item.values)).toEqual([
+      ['outgoing'],
+      [false],
+      [7],
+    ]);
+    expect(lastEmitted(wrapper).wait).toBe('customer_unresponsive');
+  });
+
+  it('tells that a new time only applies once published, outside a draft', async () => {
+    const hint = '[data-test="wait-published-hint"]';
+    const draft = mountForm(savedUnresponsive(), { ...FLOW, status: 'draft' });
+    const active = mountForm(savedUnresponsive(), {
+      ...FLOW,
+      status: 'active',
+    });
+    await flushPromises();
+
+    expect(draft.find(hint).exists()).toBe(false);
+    expect(active.find(hint).text()).toContain('after you publish');
+  });
+
+  it('keeps the saved time read-only when the account has the waits turned off', async () => {
+    const wrapper = mountForm(savedUnresponsive(720), FLOW, {
+      disabledFeatures: ['delayed_automations'],
+    });
+    await flushPromises();
+    await nextTick();
+
+    const waitEditor = wrapper.findComponent(AutomationWaitCondition);
+    expect(waitEditor.props('delay')).toBe(720);
+    expect(waitEditor.props('delayReadOnly')).toBe(true);
+    expect(wrapper.find('[data-test="wait-delay-locked"]').exists()).toBe(true);
+    expect(lastEmitted(wrapper)?.event.execution_delay ?? 720).toBe(720);
   });
 
   it('opens a new wait gatilho on the wait editor with its own wait', async () => {

@@ -7,6 +7,12 @@
     "EMPTY": "No campaign data in the selected range.",
     "LOAD_ERROR": "Could not load the report.",
     "TOTAL": "Total",
+    "REVENUE_NOTICE": {
+      "ERP": "Real revenue: payments registered in the Auris Financial module, by payment date. Attendances without a registered payment count at their expected value or the average ticket and are marked with ≈.",
+      "EXTERNAL": "Real revenue: amounts paid sent by your ERP. Attendances without a paid amount count at their expected value or the average ticket and are marked with ≈."
+    },
+    "ESTIMATED_BADGE": "≈ {count}",
+    "ESTIMATED_TOOLTIP": "{count} attendance(s) without a registered payment, estimated at the expected value or the average ticket",
     "PRESETS": {
       "LAST_7_DAYS": "Last 7 days",
       "LAST_30_DAYS": "Last 30 days",

@@ -143,6 +143,19 @@ describe('FlowEditor', () => {
     wrapper.unmount();
   });
 
+  it('fills the dashboard area instead of the viewport so top banners do not push it off screen', async () => {
+    const wrapper = await mountEditor();
+    const root = wrapper.element;
+
+    expect(root.classList).toContain('h-full');
+    expect(root.classList).toContain('min-h-0');
+    expect(root.classList).not.toContain('h-screen');
+    expect(wrapper.find('.vue-flow__minimap').classes()).toContain(
+      '!bg-n-solid-2'
+    );
+    wrapper.unmount();
+  });
+
   it('switches to the Executions tab through the URL and back', async () => {
     const wrapper = await mountEditor();
     const tabs = wrapper.findAll('[data-test="flow-editor-tabs"] button');
@@ -273,6 +286,39 @@ describe('FlowEditor', () => {
     await flushPromises();
 
     expect(start().text()).toContain('Conversation created');
+    wrapper.unmount();
+  });
+
+  it('deletes the gatilho keeping the blocks, until a new one is picked', async () => {
+    const wrapper = await mountEditor();
+    const { setupState } = wrapper.vm.$;
+    setupState.removeTrigger();
+    await flushPromises();
+
+    expect(setupState.flow.trigger.type).toBeNull();
+    expect(wrapper.find('.vue-flow__node-start').exists()).toBe(false);
+    expect(wrapper.find('[data-test="first-step"]').exists()).toBe(true);
+    expect(setupState.nodes.map(node => node.id)).toEqual(
+      expect.arrayContaining(['n_s', 'n_m'])
+    );
+    expect(setupState.edges.map(edge => edge.id)).toContain('e_1');
+    wrapper.unmount();
+  });
+
+  it('opens the "+" on the gatilhos only for "Change trigger"', async () => {
+    const wrapper = await mountEditor();
+    wrapper.vm.$.setupState.changeTrigger();
+    await flushPromises();
+
+    const palette = wrapper.findComponent({ name: 'BlockPalette' });
+    expect(palette.props('triggersOnly')).toBe(true);
+
+    palette.vm.$emit('close');
+    await flushPromises();
+    await wrapper.find('button[title="Add block"]').trigger('click');
+    expect(
+      wrapper.findComponent({ name: 'BlockPalette' }).props('triggersOnly')
+    ).toBe(false);
     wrapper.unmount();
   });
 

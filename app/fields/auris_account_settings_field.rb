@@ -26,4 +26,10 @@ class AurisAccountSettingsField < Administrate::Field::Base
       { key: :erp_enabled, label: 'Prontuário Auris (Padrão plan)', checked: resource.erp_enabled }
     ]
   end
+
+  # CPFs held by more than one patient of the account, with how many. Shown next to
+  # the Prontuário Auris toggle as a warning: the operator decides, nothing blocks.
+  def duplicate_cpfs
+    resource.patients.where.not(cpf: [nil, '']).group(:cpf).having('COUNT(*) > 1').order(:cpf).count
+  end
 end

@@ -328,10 +328,12 @@ const submitPay = async () => {
 </script>
 
 <template>
-  <div class="p-6">
+  <div class="px-8 pt-7 pb-8">
     <div class="mb-6 flex items-start justify-between gap-4">
       <div>
-        <h1 class="text-xl font-medium text-slate-900">Faturas</h1>
+        <h1 class="font-display text-2xl font-semibold text-n-slate-12">
+          Faturas
+        </h1>
         <p class="text-sm text-slate-500 mt-1">
           Faturas emitidas pelo Stripe. Quem paga por PIX no Inter ou pelo AsaaS
           é baixado aqui, registrando por onde o dinheiro entrou.
@@ -340,7 +342,7 @@ const submitPay = async () => {
       <button
         v-if="componentData.configured"
         type="button"
-        class="px-3 py-1.5 rounded bg-woot-500 text-white text-sm whitespace-nowrap disabled:opacity-40"
+        class="px-3 py-1.5 rounded bg-n-brand text-n-primary-fg text-sm whitespace-nowrap disabled:opacity-40"
         :disabled="!accounts.length"
         :title="
           accounts.length
@@ -391,7 +393,7 @@ const submitPay = async () => {
           class="pb-2 text-sm border-b-2"
           :class="
             activeTab === tab.id
-              ? 'border-woot-500 text-woot-500'
+              ? 'border-n-brand text-n-brand'
               : 'border-transparent text-slate-500'
           "
           @click="changeTab(tab.id)"
@@ -448,7 +450,7 @@ const submitPay = async () => {
                 :href="invoice.hosted_invoice_url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-woot-500 underline"
+                class="text-n-brand underline"
               >
                 {{ invoice.number || invoice.id }}
               </a>
@@ -496,7 +498,7 @@ const submitPay = async () => {
               <button
                 v-if="invoice.status === 'open'"
                 type="button"
-                class="px-2.5 py-1 rounded bg-woot-500 text-white text-xs"
+                class="px-2.5 py-1 rounded bg-n-brand text-n-primary-fg text-xs"
                 @click="openPay(invoice)"
               >
                 Pago por fora
@@ -518,7 +520,7 @@ const submitPay = async () => {
       >
         <button
           type="button"
-          class="text-woot-500 disabled:opacity-40"
+          class="text-n-brand disabled:opacity-40"
           :disabled="pageIndex === 0"
           @click="previousPage"
         >
@@ -527,7 +529,7 @@ const submitPay = async () => {
         <span class="text-slate-500">Página {{ pageIndex + 1 }}</span>
         <button
           type="button"
-          class="text-woot-500 disabled:opacity-40"
+          class="text-n-brand disabled:opacity-40"
           :disabled="!meta.has_more"
           @click="nextPage"
         >
@@ -579,11 +581,7 @@ const submitPay = async () => {
         <div class="mt-4">
           <div class="flex items-center justify-between">
             <span class="text-sm text-slate-600">Itens</span>
-            <button
-              type="button"
-              class="text-xs text-woot-500"
-              @click="addItem"
-            >
+            <button type="button" class="text-xs text-n-brand" @click="addItem">
               + Adicionar item
             </button>
           </div>
@@ -724,7 +722,7 @@ const submitPay = async () => {
           </button>
           <button
             type="button"
-            class="px-3 py-1.5 rounded bg-woot-500 text-white text-sm disabled:opacity-40"
+            class="px-3 py-1.5 rounded bg-n-brand text-n-primary-fg text-sm disabled:opacity-40"
             :disabled="
               creating || !newInvoice.account_id || !filledItems.length
             "
@@ -781,7 +779,7 @@ const submitPay = async () => {
           </button>
           <button
             type="button"
-            class="px-3 py-1.5 rounded bg-woot-500 text-white text-sm disabled:opacity-40"
+            class="px-3 py-1.5 rounded bg-n-brand text-n-primary-fg text-sm disabled:opacity-40"
             :disabled="paying"
             @click="submitPay"
           >

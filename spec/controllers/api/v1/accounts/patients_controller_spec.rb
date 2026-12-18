@@ -141,4 +141,103 @@ RSpec.describe 'Patients API', type: :request do
       expect(patient.reload).to have_attributes(health_insurance: 'Amil', cpf: '52998224725')
     end
   end
+
+  context 'with the Prontuário Auris (Padrão plan)' do
+    before { account.update!(erp_enabled: true) }
+
+    it 'takes the medical record fields and answers 409 with the patient that holds a repeated CPF' do
+      holder = create(:patient, account: account, contact: contact, cpf: '52998224725')
+
+      post base_url, params: { full_name: 'Ana', sex: 'female', city: 'Santos', alerts: 'Alergia a dipirona' },
+                     headers: admin.create_new_auth_token, as: :json
+      expect(response.parsed_body['payload']).to include('sex' => 'female', 'city' => 'Santos', 'alerts' => 'Alergia a dipirona',
+                                                         'record_number' => 2)
+
+      post base_url, params: { full_name: 'Outra', cpf: '529.982.247-25' }, headers: admin.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:conflict)
+      expect(response.parsed_body).to include('patient_id' => holder.id, 'contact_id' => contact.id)
+    end
+
+    it 'merges two patients into the one with the oldest record' do
+      older = create(:patient, account: account, full_name: 'Maria')
+      newer = create(:patient, account: account, full_name: 'Maria S', cpf: '52998224725')
+
+      post "#{base_url}/#{newer.id}/merge", params: { other_id: older.id }, headers: admin.create_new_auth_token, as: :json
+
+      expect(response.parsed_body['payload']).to include('id' => older.id, 'cpf' => '52998224725')
+      expect(Patient.exists?(newer.id)).to be(false)
+    end
+
+    it 'does not delete a patient with appointments' do
+      conversation = create(:conversation, account: account, contact: contact)
+      patient = create(:patient, account: account, contact: contact)
+      create(:appointment, account: account, conversation: conversation)
+
+      delete "#{base_url}/#{patient.id}", headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(Patient.exists?(patient.id)).to be(true)
+    end
+
+    it "manages the patient's insurance cards" do
+      patient = create(:patient, account: account)
+      insurer = create(:clinic_insurer, clinic_unit: create(:clinic_unit, account: account))
+      plan = create(:clinic_insurance_plan, clinic_insurer: insurer)
+
+      post "#{base_url}/#{patient.id}/insurances", params: { insurer_id: insurer.id, insurance_plan_id: plan.id, card_number: '123456',
+                                                             card_valid_until: '2020-01-31', holder_name: 'Ana Souza', primary: true },
+                                                   headers: admin.create_new_auth_token, as: :json
+      card = response.parsed_body['payload']
+      expect(card).to include('insurer_name' => insurer.name, 'insurance_plan_name' => plan.name, 'expired' => true, 'primary' => true,
+                              'holder_name' => 'Ana Souza')
+
+      patch "#{base_url}/#{patient.id}/insurances/#{card['id']}", params: { card_number: '654321' }, headers: admin.create_new_auth_token, as: :json
+      get "#{base_url}/#{patient.id}/insurances", headers: admin.create_new_auth_token, as: :json
+      expect(response.parsed_body['payload'].pluck('card_number')).to eq(['654321'])
+      plans = [{ 'id' => plan.id, 'name' => plan.name }]
+      expect(response.parsed_body['meta']['insurers']).to contain_exactly(include('id' => insurer.id, 'plans' => plans))
+
+      delete "#{base_url}/#{patient.id}/insurances/#{card['id']}", headers: admin.create_new_auth_token, as: :json
+      expect(patient.insurances.reload).to be_empty
+    end
+
+    it 'shows the insurance card number unmasked to a member without access to the patient data' do
+      agent = create(:user, account: account, role: :agent)
+      allow(Contacts::PiiMasker).to receive(:restricted?).and_return(true)
+      patient = create(:patient, account: account)
+      insurer = create(:clinic_insurer, clinic_unit: create(:clinic_unit, account: account))
+      patient.insurances.create!(insurer: insurer, card_number: '123456', holder_name: 'Ana Souza')
+
+      get "#{base_url}/#{patient.id}/insurances", headers: agent.create_new_auth_token, as: :json
+      expect(response.parsed_body['payload']).to contain_exactly(include('card_number' => '123456', 'holder_name' => 'Ana Souza'))
+    end
+
+    it 'masks the new sensitive fields and keeps them from a member without access to the patient data' do
+      agent = create(:user, account: account, role: :agent)
+      allow(Contacts::PiiMasker).to receive(:restricted?).and_return(true)
+      patient = create(:patient, account: account, social_name: 'Mari', street: 'Rua A', alerts: 'Alergia')
+
+      get "#{base_url}/#{patient.id}", headers: agent.create_new_auth_token, as: :json
+      expect(response.parsed_body['payload']).to include('social_name' => '•••••', 'street' => '•••••', 'alerts' => '•••••')
+
+      patch "#{base_url}/#{patient.id}", params: { alerts: '' }, headers: agent.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:forbidden)
+    end
+  end
+
+  context 'with the Free plan' do
+    it 'keeps the CPF repeatable, ignores the medical record fields and refuses merge and cards' do
+      create(:patient, account: account, cpf: '52998224725')
+
+      post base_url, params: { full_name: 'Ana', cpf: '52998224725', city: 'Santos' }, headers: admin.create_new_auth_token, as: :json
+      expect(response.parsed_body['payload']).to include('cpf' => '52998224725', 'city' => nil, 'record_number' => nil)
+
+      patient = Patient.last
+      post "#{base_url}/#{patient.id}/merge", params: { other_id: patient.id }, headers: admin.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:forbidden)
+
+      get "#{base_url}/#{patient.id}/insurances", headers: admin.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:forbidden)
+    end
+  end
 end

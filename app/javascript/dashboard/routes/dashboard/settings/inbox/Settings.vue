@@ -31,6 +31,8 @@ import SenderNameExamplePreview from './components/SenderNameExamplePreview.vue'
 import LockToSingleConversationPreview from './components/LockToSingleConversationPreview.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import SpinnerLoader from 'dashboard/components-next/spinner/Spinner.vue';
+import TabBar from 'dashboard/components-next/tabbar/TabBar.vue';
+import StickyFooter from 'dashboard/components-next/sticky-footer/StickyFooter.vue';
 import ConvertInboxModal from 'dashboard/components/widgets/modal/ConvertInboxModal.vue';
 import { INBOX_TYPES } from 'dashboard/helper/inbox';
 import { getInboxIconByType } from 'dashboard/helper/inbox';
@@ -69,6 +71,8 @@ export default {
     GoogleReauthorize,
     NextButton,
     SpinnerLoader,
+    TabBar,
+    StickyFooter,
     ConvertInboxModal,
     InstagramReauthorize,
     TiktokReauthorize,
@@ -190,6 +194,9 @@ export default {
         this.isConvertibleWhatsAppChannel &&
         this.currentRole === 'administrator'
       );
+    },
+    tabBarTabs() {
+      return this.tabs.map((tab, index) => ({ label: tab.name, index }));
     },
     tabs() {
       let visibleToAllChannelTabs = [
@@ -732,24 +739,16 @@ export default {
       :header-image="inbox.avatarUrl"
       :header-title="inboxName"
     >
-      <woot-tabs
-        class="[&_ul]:p-0 top-px relative"
-        :index="selectedTabIndex"
-        :border="false"
-        @change="onTabChange"
-      >
-        <woot-tabs-item
-          v-for="(tab, index) in tabs"
-          :key="tab.key"
-          :index="index"
-          :name="tab.name"
-          :show-badge="false"
-          is-compact
+      <div class="overflow-x-auto max-w-full">
+        <TabBar
+          :tabs="tabBarTabs"
+          :initial-active-tab="selectedTabIndex"
+          @tab-changed="tab => onTabChange(tab.index)"
         />
-      </woot-tabs>
+      </div>
     </SettingIntroBanner>
-    <section class="w-full overflow-auto py-8">
-      <div class="max-w-7xl mx-auto w-full">
+    <section class="w-full overflow-auto pt-6">
+      <div class="max-w-7xl mx-auto w-full pb-8">
         <MicrosoftReauthorize
           v-if="microsoftUnauthorized"
           :inbox="inbox"
@@ -1309,24 +1308,16 @@ export default {
               />
             </SettingsAccordion>
 
-            <div class="w-full flex justify-end items-center py-4 mt-2">
-              <NextButton
-                v-if="isAPIInbox"
-                type="submit"
-                :disabled="v$.webhookUrl.$invalid"
-                :label="$t('INBOX_MGMT.SETTINGS_POPUP.UPDATE')"
-                :is-loading="uiFlags.isUpdating"
-                @click="updateInbox"
-              />
-              <NextButton
-                v-else
-                type="submit"
-                :disabled="v$.$invalid"
-                :label="$t('INBOX_MGMT.SETTINGS_POPUP.UPDATE')"
-                :is-loading="uiFlags.isUpdating"
-                @click="updateInbox"
-              />
-            </div>
+            <!-- Save bar: enabled while the form is valid (no dirty tracking here). -->
+            <StickyFooter
+              class="mt-6 !px-0"
+              :always-enabled="
+                isAPIInbox ? !v$.webhookUrl.$invalid : !v$.$invalid
+              "
+              :is-saving="uiFlags.isUpdating"
+              :save-label="$t('INBOX_MGMT.SETTINGS_POPUP.UPDATE')"
+              @save="updateInbox"
+            />
           </div>
 
           <div

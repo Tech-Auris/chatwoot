@@ -17,8 +17,10 @@ class Integrations::Asaas::Client
   class Unauthorized < Error; end
   class ProviderUnavailable < Error; end
 
-  def initialize(api_key: nil)
+  # `timeout` is shortened by the read-only callers that cannot wait on it.
+  def initialize(api_key: nil, timeout: @timeout)
     @api_key = api_key.presence || GlobalConfig.get('ASAAS_API_KEY')['ASAAS_API_KEY']
+    @timeout = timeout
   end
 
   def configured?
@@ -77,6 +79,24 @@ class Integrations::Asaas::Client
     }.compact)
   end
 
+  # The same instalment book, opened through `/payments` because that is the
+  # route that takes a `callback`: once the card is approved AsaaS sends the
+  # customer back to `success_url` on its own. The answer is the first parcel,
+  # carrying the book's id in `installment` and its page in `invoiceUrl`.
+  # The URL has to be on the domain registered on the AsaaS account.
+  def create_installment_payment(customer_id:, billing_type:, total_value_cents:, installment_count:, due_date:, success_url:, # rubocop:disable Metrics/ParameterLists
+                                 description: nil)
+    post_json('/payments', {
+      customer: customer_id,
+      billingType: billing_type,
+      installmentCount: installment_count.to_i,
+      totalValue: (total_value_cents.to_i / 100.0).round(2),
+      dueDate: due_date.to_date.iso8601,
+      description: description.presence,
+      callback: { successUrl: success_url, autoRedirect: true }
+    }.compact)
+  end
+
   # A single charge — what a 1x card payment is, since an instalment book
   # needs at least two parcels — or a boleto.
   # `external_reference` ties the charge back to what it pays (the Stripe id
@@ -105,6 +125,12 @@ class Integrations::Asaas::Client
     Array(body.is_a?(Hash) ? body['data'] : nil)
   end
 
+  # A single payment — what a charge paid at once leaves in place of an
+  # instalment book.
+  def payment(payment_id)
+    get_json("/payments/#{payment_id}")
+  end
+
   # An instalment charge of a sale that changed its mind is a book of boletos
   # with nowhere to land, so it is taken down rather than left open. AsaaS
   # cancels the parent and every child payment in one call.
@@ -115,7 +141,7 @@ class Integrations::Asaas::Client
   private
 
   def delete(path)
-    response = HTTParty.delete("#{base_url}#{path}", headers: default_headers, timeout: DEFAULT_TIMEOUT)
+    response = HTTParty.delete("#{base_url}#{path}", headers: default_headers, timeout: @timeout)
     parse(response)
   rescue HTTParty::Error, SocketError, Errno::ECONNREFUSED, Net::OpenTimeout, Net::ReadTimeout => e
     raise ProviderUnavailable, e.message
@@ -126,7 +152,7 @@ class Integrations::Asaas::Client
       "#{base_url}#{path}",
       headers: default_headers,
       query: query.compact,
-      timeout: DEFAULT_TIMEOUT
+      timeout: @timeout
     )
     parse(response)
   rescue HTTParty::Error, SocketError, Errno::ECONNREFUSED, Net::OpenTimeout, Net::ReadTimeout => e
@@ -138,7 +164,7 @@ class Integrations::Asaas::Client
       "#{base_url}#{path}",
       headers: default_headers,
       body: body.to_json,
-      timeout: DEFAULT_TIMEOUT
+      timeout: @timeout
     )
     parse(response)
   rescue HTTParty::Error, SocketError, Errno::ECONNREFUSED, Net::OpenTimeout, Net::ReadTimeout => e

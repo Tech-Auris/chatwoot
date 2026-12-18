@@ -1,0 +1,27 @@
+tags:
+  - Agenda
+operationId: create-agenda-appointment
+summary: Book an appointment
+description: >-
+  Books in the native Agenda (Padrão plan). Pass the patient as `conversation_display_id`, `contact_id` or `patient_id`.
+  The end comes from the procedures' durations and the expected price from the professional's prices for the payer.
+  With a conversation, moves it to the "Agendado" funnel stage. Two bookings of the same professional at the same time
+  never both pass.
+security:
+  - userApiKey: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: ./booking_body.yml
+responses:
+  '200':
+    description: Booked
+    content:
+      application/json:
+        schema: { type: object, properties: { payload: { $ref: ./appointment_schema.yml } } }
+  '403':
+    $ref: ./forbidden.yml
+  '422':
+    $ref: ./refused.yml

@@ -30,6 +30,56 @@ RSpec.describe 'Public renewal page', type: :request do
     expect(response.body).to include('Renovação da licença', 'Clínica Cinco', 'R$ 9.000,00', 'Fale com o consultor')
   end
 
+  describe 'the "Como você pode pagar" preview' do
+    def preview
+      Nokogiri::HTML(response.body).at_css('[data-test-id="renewal-payment-preview"]')
+    end
+
+    it 'shows each payment option with what it charges before the terms' do
+      get path
+
+      expect(preview.text.squish).to include('Cartão de crédito sem juros', '12x de R$ 750,00', 'total R$ 9.000,00',
+                                             'PIX à vista', '10% de desconto', 'de R$ 9.000,00 por', 'R$ 8.100,00',
+                                             'Nada é cobrado antes disso')
+      expect(preview.text).not_to include('Boleto parcelado', 'Cartão de crédito recorrente')
+      expect(response.body).to include('R$ 9.000,00')
+    end
+
+    it 'adds the boleto and the recurring card once the consultant released them' do
+      renewal.update!(boleto_enabled_at: Time.current, card_recurring_enabled_at: Time.current)
+
+      get path
+
+      expect(preview.text).to include('Boleto parcelado', 'Cartão de crédito recorrente')
+    end
+
+    it 'uses the amount the consultant negotiated' do
+      renewal.update!(amount_override: 600_000)
+
+      get path
+
+      expect(preview.text.squish).to include('12x de R$ 500,00', 'total R$ 6.000,00', 'R$ 5.400,00')
+    end
+
+    it 'leaves the payment step alone once the terms are accepted' do
+      renewal.update!(terms_accepted_at: Time.current)
+
+      get path
+
+      expect(preview).to be_nil
+    end
+
+    it 'is not shown on a paid or a cancelled renewal' do
+      renewal.update!(status: :cancelled)
+      get path
+      expect(preview).to be_nil
+
+      renewal.update!(status: :paid, paid_at: Time.current)
+      get path
+      expect(preview).to be_nil
+    end
+  end
+
   it 'answers 404 for an unknown link' do
     get '/renovacao/nope'
 

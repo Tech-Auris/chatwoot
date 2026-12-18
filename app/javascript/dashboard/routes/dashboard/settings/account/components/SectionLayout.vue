@@ -1,10 +1,11 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
 
+// Settings form block in the Dashboard SectionCard look (glass card, display
+// title, actions on the right). Stacked sections keep 24px between them.
 defineProps({
   title: { type: String, required: true },
   description: { type: String, required: true },
-  withBorder: { type: Boolean, default: false },
   hideContent: { type: Boolean, default: false },
   beta: { type: Boolean, default: false },
 });
@@ -13,46 +14,50 @@ const { t } = useI18n();
 
 <template>
   <section
-    class="grid grid-cols-1 pt-8 gap-5 [interpolate-size:allow-keywords]"
-    :class="{
-      'border-t border-n-weak': withBorder,
-      'pb-8': !hideContent,
-    }"
+    class="flex flex-col gap-4 p-4 mb-6 rounded-card border bg-white/[.64] border-white/80 dark:bg-white/[.06] dark:border-white/[.13] backdrop-blur-[16px] backdrop-saturate-[1.15] shadow-glass dark:shadow-glass-dark [interpolate-size:allow-keywords]"
   >
-    <header class="grid grid-cols-4">
-      <div
-        v-if="
-          title || beta || $slots.title || description || $slots.description
-        "
-        class="col-span-3"
-      >
-        <h4
+    <header
+      v-if="
+        title ||
+        beta ||
+        $slots.title ||
+        description ||
+        $slots.description ||
+        $slots.headerActions
+      "
+      class="flex items-start justify-between gap-3"
+    >
+      <div class="min-w-0 flex-1">
+        <h2
           v-if="title || beta || $slots.title"
-          class="text-heading-2 text-n-slate-12 flex items-center gap-2"
+          class="mb-0 flex items-center gap-2 font-display text-base font-bold leading-tight text-n-slate-12"
         >
           <slot name="title">{{ title }}</slot>
-          <div
+          <span
             v-if="beta"
             v-tooltip.top="t('GENERAL.BETA_DESCRIPTION')"
-            class="text-xs uppercase text-n-iris-11 border border-1 border-n-iris-10 leading-none rounded-lg px-1 py-0.5"
+            class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold uppercase leading-none bg-n-iris-3 text-n-iris-11"
           >
             {{ t('GENERAL.BETA') }}
-          </div>
-        </h4>
+          </span>
+        </h2>
         <p
           v-if="description || $slots.description"
-          class="text-n-slate-11 text-body-main mt-2"
+          class="mt-1 mb-0 text-sm text-n-slate-11"
         >
           <slot name="description">{{ description }}</slot>
         </p>
       </div>
-      <div class="col-span-1">
+      <div v-if="$slots.headerActions" class="flex items-center gap-2 shrink-0">
         <slot name="headerActions" />
       </div>
     </header>
     <div
       class="transition-[height] duration-300 ease-in-out text-n-slate-12"
-      :class="{ 'overflow-hidden h-0': hideContent, 'h-auto': !hideContent }"
+      :class="{
+        'overflow-hidden h-0 -mt-4': hideContent,
+        'h-auto': !hideContent,
+      }"
     >
       <slot />
     </div>

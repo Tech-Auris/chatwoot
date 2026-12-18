@@ -36,7 +36,7 @@ const identityMissing = computed(() =>
         </p>
       </div>
     </div>
-    <ul class="flex flex-col gap-1.5 pl-8">
+    <ul class="flex flex-col gap-1.5 pl-8 m-0 list-none">
       <li
         v-for="item in managerMissing"
         :key="item.key"

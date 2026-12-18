@@ -1,4 +1,7 @@
 <script setup>
+import EmptyState from 'dashboard/components-next/empty-state/EmptyState.vue';
+import Skeleton from 'dashboard/components-next/skeleton/Skeleton.vue';
+
 defineProps({
   isLoading: {
     type: Boolean,
@@ -20,20 +23,28 @@ defineProps({
 </script>
 
 <template>
-  <div class="flex flex-col w-full h-full gap-4 font-inter">
+  <!-- Dashboard PageContainer: header, then blocks 24px apart. -->
+  <div class="flex flex-col w-full h-full gap-6 font-inter">
     <slot name="header" />
     <!-- Added to render any templates that should be rendered before body -->
     <main>
       <slot name="preBody" />
       <slot v-if="isLoading" name="loading">
-        <woot-loading-state :message="loadingMessage" />
+        <div
+          role="status"
+          class="flex flex-col gap-3 p-4 rounded-card border border-n-weak"
+        >
+          <span class="sr-only">{{ loadingMessage }}</span>
+          <Skeleton class="h-5 w-1/3" />
+          <Skeleton v-for="row in 4" :key="row" class="h-10 w-full" />
+        </div>
       </slot>
-      <p
+      <div
         v-else-if="noRecordsFound"
-        class="flex-1 py-20 text-n-slate-12 flex items-center justify-center text-base"
+        class="rounded-card border border-n-weak py-12"
       >
-        {{ noRecordsMessage }}
-      </p>
+        <EmptyState :title="noRecordsMessage" icon="i-lucide-inbox" />
+      </div>
       <slot v-else name="body" />
       <!-- Do not delete the slot below. It is required to render anything that is not defined in the above slots. -->
       <slot />

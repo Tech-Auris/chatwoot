@@ -1,11 +1,15 @@
 <script setup>
 import { useSlots } from 'vue';
+import { useRouter } from 'vue-router';
 import CustomBrandPolicyWrapper from 'dashboard/components/CustomBrandPolicyWrapper.vue';
 import { getHelpUrlForFeature } from '../../../../helper/featureHelper';
-import BackButton from '../../../../components/widgets/BackButton.vue';
+import Button from 'dashboard/components-next/button/Button.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 
+// Settings page heading in the Dashboard PageHeader look: optional back link,
+// display title + description on the left, actions on the right, then a
+// toolbar row (tabs, search, filters, count) above the list.
 const props = defineProps({
   title: {
     type: String,
@@ -39,6 +43,7 @@ const props = defineProps({
 });
 
 const slots = useSlots();
+const router = useRouter();
 
 const searchQuery = defineModel('searchQuery', { type: String, default: '' });
 
@@ -46,93 +51,83 @@ const helpURL = getHelpUrlForFeature(props.featureName);
 </script>
 
 <template>
-  <div class="flex flex-col items-start w-full">
-    <BackButton
-      v-if="backButtonLabel"
-      compact
-      :button-label="backButtonLabel"
-      class="my-1"
-    />
+  <div class="flex flex-col w-full gap-4">
+    <header class="flex flex-col gap-1 w-full">
+      <div v-if="backButtonLabel" class="ltr:-ml-2 rtl:-mr-2">
+        <Button
+          ghost
+          slate
+          sm
+          icon="i-lucide-arrow-left"
+          :label="backButtonLabel"
+          @click="router.back()"
+        />
+      </div>
+      <div class="flex items-start justify-between w-full gap-4">
+        <div class="min-w-0 flex-1">
+          <h1
+            v-if="title"
+            class="mb-0 text-2xl font-display font-semibold leading-tight tracking-[-0.01em] text-n-brand dark:text-n-slate-12 break-words"
+          >
+            {{ title }}
+          </h1>
+          <p
+            v-if="description || $slots.description"
+            class="mt-1 mb-0 max-w-3xl text-sm text-n-slate-11 line-clamp-5 sm:line-clamp-none"
+          >
+            <slot name="description">{{ description }}</slot>
+          </p>
+          <CustomBrandPolicyWrapper :show-on-custom-branded-instance="false">
+            <a
+              v-if="helpURL && linkText"
+              :href="helpURL"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="items-center hidden gap-1 mt-1 text-sm font-medium sm:inline-flex w-fit text-n-blue-11 hover:underline"
+            >
+              {{ linkText }}
+              <Icon
+                icon="i-lucide-chevron-right"
+                class="flex-shrink-0 text-n-blue-11 size-4"
+              />
+            </a>
+          </CustomBrandPolicyWrapper>
+        </div>
+        <div v-if="slots.actions" class="flex items-center gap-3 shrink-0">
+          <slot name="actions" />
+        </div>
+      </div>
+    </header>
     <div
-      v-if="title"
-      class="flex items-center justify-between w-full gap-4 min-h-8 mb-2"
-    >
-      <h1 class="text-heading-1 text-n-slate-12">
-        {{ title }}
-      </h1>
-    </div>
-    <div
-      v-if="description || $slots.description || linkText || helpURL"
-      class="flex flex-col w-full gap-1.5 text-n-slate-11"
-    >
-      <p
-        v-if="description || $slots.description"
-        class="mb-0 line-clamp-5 sm:line-clamp-none max-w-3xl text-body-main"
-      >
-        <slot name="description">{{ description }}</slot>
-      </p>
-      <CustomBrandPolicyWrapper :show-on-custom-branded-instance="false">
-        <a
-          v-if="helpURL && linkText"
-          :href="helpURL"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="items-center hidden gap-1 text-sm font-medium sm:inline-flex w-fit text-n-blue-11 hover:underline mb-2"
-        >
-          {{ linkText }}
-          <Icon
-            icon="i-lucide-chevron-right"
-            class="flex-shrink-0 text-n-blue-11 size-4"
-          />
-        </a>
-      </CustomBrandPolicyWrapper>
-    </div>
-  </div>
-  <div
-    v-if="searchPlaceholder || slots.actions || slots.tabs || slots.filters"
-    class="gap-3 flex justify-between sm:mt-4 min-w-0"
-  >
-    <div
-      v-if="slots.tabs || slots.filters || searchPlaceholder"
-      class="flex items-center gap-3"
-      :class="{
-        'hidden sm:flex': !slots.tabs && !slots.filters,
-      }"
+      v-if="searchPlaceholder || slots.tabs || slots.filters || slots.count"
+      class="flex flex-wrap items-center gap-2 min-w-0"
     >
       <slot name="tabs" />
       <Input
         v-if="searchPlaceholder"
         v-model="searchQuery"
         :placeholder="searchPlaceholder"
-        class="group min-w-0 hidden sm:flex [&>input]:ltr:!pl-8 [&>input]:rtl:!pr-8 [&>input]:!rounded-[0.625rem]"
-        :class="wideSearch ? 'w-80' : 'w-56'"
+        class="group min-w-0 hidden sm:flex flex-1"
+        :class="wideSearch ? 'max-w-md' : 'max-w-sm'"
+        custom-input-class="!ps-8"
         size="sm"
         type="search"
       >
         <template #prefix>
           <Icon
             icon="i-lucide-search"
-            class="absolute top-1/2 -translate-y-1/2 text-n-slate-11 group-focus-within:text-n-brand size-3.5 ltr:left-2.5 rtl:right-2.5"
+            class="absolute top-1/2 -translate-y-1/2 start-2.5 size-4 text-n-slate-11 group-focus-within:text-n-brand pointer-events-none"
           />
         </template>
       </Input>
       <!-- Filters that narrow the search, shown after it. -->
       <slot name="filters" />
-    </div>
-    <div
-      class="flex items-center gap-3 min-w-0"
-      :class="{
-        'flex-row-reverse sm:flex-row': !slots.tabs,
-        'ltr:ml-auto rtl:mr-auto':
-          !slots.tabs && !slots.filters && !searchPlaceholder,
-      }"
-    >
-      <slot name="count" />
       <div
         v-if="slots.count"
-        class="w-px h-3 rounded-lg bg-n-weak ltr:ml-1 ltr:mr-2 rtl:ml-2 rtl:mr-1 flex-shrink-0"
-      />
-      <slot name="actions" />
+        class="flex items-center ltr:ml-auto rtl:mr-auto text-sm text-n-slate-11"
+      >
+        <slot name="count" />
+      </div>
     </div>
   </div>
 </template>

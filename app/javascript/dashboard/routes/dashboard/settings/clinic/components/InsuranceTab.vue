@@ -59,6 +59,7 @@ const newInsurer = () => {
     plans_scope: 'all',
     procedures_scope: 'listed',
     active: true,
+    card_validity_required: false,
     plans: [],
     procedure_exclusions: [],
   };

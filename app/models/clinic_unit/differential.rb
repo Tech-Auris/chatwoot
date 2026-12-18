@@ -1,6 +1,8 @@
 # What sets the unit apart, told to patients (Dashboard limits: 20 per unit, 250 characters).
 class ClinicUnit::Differential < ApplicationRecord
+  include Clinic::ContextChangeNotifier
   include Auditable
+  include Clinic::SearchIndexable
 
   self.table_name = 'clinic_unit_differentials'
 

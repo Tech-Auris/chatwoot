@@ -1,6 +1,8 @@
 # An insurer the professional takes in the unit (scope `listed`) or, when `excluded`, one they do
 # not take, with the reason the AI gives ("o Dr. X não atende Unimed").
 class ProfessionalUnitInsurer < ApplicationRecord
+  include Clinic::SearchIndexable
+
   belongs_to :professional_unit
   belongs_to :clinic_insurer
 

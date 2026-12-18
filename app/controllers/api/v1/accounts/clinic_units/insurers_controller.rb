@@ -27,7 +27,8 @@ class Api::V1::Accounts::ClinicUnits::InsurersController < Api::V1::Accounts::Cl
   end
 
   def insurer_params
-    permitted = params.permit(:name, :ans_code, :integration_code, :notes, :plans_scope, :procedures_scope, :active,
+    permitted = params.permit(:name, :ans_code, :integration_code, :notes, :plans_scope, :procedures_scope, :active, :card_min_digits,
+                              :card_max_digits, :card_validity_required, :payment_term_days,
                               plans: %i[id name code kind integration_code notes excluded exclusion_reason active],
                               procedure_exclusions: %i[id clinic_procedure_id notes _destroy])
     permitted[:plans_attributes] = permitted.delete(:plans) if permitted.key?(:plans)

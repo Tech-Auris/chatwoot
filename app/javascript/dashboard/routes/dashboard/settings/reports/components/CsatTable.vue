@@ -142,7 +142,7 @@ const table = useVueTable({
 
 <template>
   <div
-    class="shadow outline-1 outline outline-n-container rounded-xl bg-n-solid-2 overflow-hidden"
+    class="overflow-hidden rounded-card border border-n-weak bg-n-card/40 shadow-card"
   >
     <CsatTableLoader v-if="isLoading" />
 

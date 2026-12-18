@@ -4,6 +4,7 @@ import {
   composeTemplateContent,
   processVariable,
   allKeysRequired,
+  isBlankTemplateValue,
 } from '../templateHelper';
 import { templates } from '../../store/modules/specs/inboxes/templateFixtures';
 
@@ -31,6 +32,19 @@ describe('templateHelper', () => {
 
     it('should return true for empty object', () => {
       expect(allKeysRequired({})).toBe(true);
+    });
+
+    it('should return false when a value has only spaces', () => {
+      expect(allKeysRequired({ name: '  ' })).toBe(false);
+    });
+  });
+
+  describe('isBlankTemplateValue', () => {
+    it('treats empty, spaces-only and missing values as blank', () => {
+      expect(isBlankTemplateValue('')).toBe(true);
+      expect(isBlankTemplateValue('   ')).toBe(true);
+      expect(isBlankTemplateValue(undefined)).toBe(true);
+      expect(isBlankTemplateValue('{{contact.name}}')).toBe(false);
     });
   });
 

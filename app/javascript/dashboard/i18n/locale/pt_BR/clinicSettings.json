@@ -22,7 +22,8 @@
       "ASSISTANT": "Assistente IA",
       "INSURANCE": "Convênios",
       "PROCEDURES": "Procedimentos",
-      "PROFESSIONALS": "Profissionais"
+      "PROFESSIONALS": "Profissionais",
+      "RECORD_TEMPLATES": "Modelos"
     },
     "LIST": {
       "COUNT": "{n}/{max}",
@@ -210,7 +211,11 @@
       "EXCLUSION_NOTES": "Observação (ex.: exige autorização)",
       "ADD_EXCLUSION": "Adicionar procedimento não coberto",
       "REMOVE_EXCLUSION": "Remover",
-      "ADD_PLAN": "Adicionar plano"
+      "ADD_PLAN": "Adicionar plano",
+      "CARD_MIN_DIGITS": "Carteirinha: mínimo de dígitos",
+      "CARD_MAX_DIGITS": "Carteirinha: máximo de dígitos",
+      "CARD_VALIDITY_REQUIRED": "Validade da carteirinha obrigatória",
+      "PAYMENT_TERM_DAYS": "Prazo de recebimento (dias)"
     },
     "PROCEDURES": {
       "TITLE": "Procedimentos",
@@ -251,7 +256,6 @@
       "NAME": "Nome",
       "ADD_INTERVAL": "Adicionar horário",
       "UNIT_TAKES_NO_INSURANCE": "Esta unidade não atende convênios, então os profissionais dela só atendem particular.",
-      "ACCESS_SOON": "O login dos profissionais chega em uma próxima versão.",
       "SECTIONS": {
         "PROFILE": "Perfil",
         "CARE": "Atendimento",

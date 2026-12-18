@@ -1,0 +1,19 @@
+tags:
+  - Agenda
+operationId: list-schedule-blocks
+summary: List blocked periods
+security:
+  - userApiKey: []
+parameters:
+  - { name: from, in: query, required: true, schema: { type: string, format: date-time } }
+  - { name: to, in: query, required: true, schema: { type: string, format: date-time } }
+  - { name: clinic_unit_id, in: query, schema: { type: integer } }
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            payload: { type: array, items: { $ref: ./schedule_block_schema.yml } }

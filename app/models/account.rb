@@ -9,6 +9,7 @@
 #  billing_ai_hold_reasons          :string           default([]), not null, is an Array
 #  billing_hold_status              :integer
 #  billing_invoice_url              :string
+#  billing_ladder_track             :string
 #  billing_overdue_since            :datetime
 #  billing_suspended_at             :datetime
 #  campaigns_live_chat_menu_enabled :boolean          default(FALSE), not null
@@ -92,6 +93,10 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   }.freeze
 
   validates :name, presence: true
+  # Who answers for the clinic is typed on the Super Admin "New account" form
+  # (SuperAdmin::AccountsController#create). Other ways in (signup, sale, API)
+  # and edits of older accounts don't require it.
+  validates :name_owner, :phone_contact, :email_contact, presence: true, on: :super_admin_create
   validates :guid, uniqueness: true, allow_nil: true
   normalizes :guid, with: ->(guid) { guid.strip.presence }
   # `domain` is the inbound email domain used to construct reply addresses
@@ -170,11 +175,19 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :funnel_stage_changes, dependent: :destroy_async
   has_many :pipelines, dependent: :destroy_async
   has_many :pipeline_entries, dependent: :delete_all
+  has_many :clinical_record_addenda, dependent: :delete_all
+  has_many :clinical_records, dependent: :delete_all
+  has_many :clinical_form_templates, dependent: :delete_all
   has_many :patients, dependent: :delete_all
+  has_many :quotes, dependent: :destroy_async
+  has_many :clinic_invoices, dependent: :destroy_async
+  has_many :plan_upgrade_events, dependent: :delete_all
+  has_many :schedule_blocks, dependent: :delete_all
   has_many :clinic_units, dependent: :destroy
   has_one :account_ai_profile, dependent: :destroy
   has_many :account_ai_tools, dependent: :destroy
   has_many :professionals, dependent: :destroy
+  has_many :dashboard_migration_runs, dependent: :delete_all
   has_many :specialties, dependent: :destroy_async
   has_many :appointments, dependent: :destroy_async
   has_many :follow_ups, dependent: :destroy_async
@@ -208,6 +221,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_one :account_subscription, dependent: :destroy
   has_many :upgrade_orders, dependent: :delete_all # the foreign key would block a deferred delete
   has_many :license_renewals, dependent: :delete_all
+  has_many :commercial_offers, dependent: :delete_all # after upgrade_orders, which point at them
   has_one :virtual_clinic_layout, dependent: :destroy
   has_many :virtual_clinic_alerts, dependent: :destroy_async
   has_many :virtual_clinic_summaries, dependent: :destroy_async
@@ -244,6 +258,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   scope :with_auto_resolve, -> { where("(settings ->> 'auto_resolve_after')::int IS NOT NULL") }
 
+  after_initialize :apply_new_account_defaults, if: :new_record?
   before_validation :validate_limit_keys
   # n8n links the clinic in the Dashboard to the account through this guid.
   before_create { self.guid ||= SecureRandom.uuid }
@@ -252,6 +267,8 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   after_create_commit :create_default_access_profiles
   after_create_commit :add_ai_user
   after_update :resume_delayed_automations, if: -> { saved_change_to_feature_delayed_automations? && feature_delayed_automations? }
+  # Turning on the Prontuário Auris numbers the patients already registered, in creation order.
+  after_update :number_patients, if: -> { saved_change_to_erp_enabled? && erp_enabled? }
   after_destroy :remove_account_sequences
   after_update_commit :clear_unread_conversation_counts_cache, if: :saved_change_to_feature_conversation_unread_counts?
   after_update_commit :push_whatsapp_groups_to_baileys, if: :saved_change_to_whatsapp_groups_enabled?
@@ -282,9 +299,10 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   # Administrators are the Auris team, so they stay out of assignment lists and
   # agent reports. The AI user ("IA | Auris") is an administrator too, but it
-  # must stay assignable and visible, so it is the one exception.
+  # must stay assignable and visible, so it is the one exception. Professional logins don't see
+  # conversations, so they are left out too.
   def non_internal_users
-    users.where.not(account_users: { role: :administrator }).or(users.where(id: Conversation.ai_user_id))
+    users.where.not(account_users: { role: %i[administrator professional] }).or(users.where(id: Conversation.ai_user_id))
   end
 
   def ai_user
@@ -467,6 +485,13 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   private
 
+  # Defaults of a new account; values given on creation (Super Admin form, import) win.
+  # Set on initialize so the Super Admin "new account" form already shows them.
+  def apply_new_account_defaults
+    defaults = { 'allow_dynamic_special_scenario' => true, 'follow_up' => DEFAULT_FOLLOW_UP.deep_dup }
+    self.settings = defaults.merge((settings || {}).stringify_keys)
+  end
+
   def notify_creation
     Rails.configuration.dispatcher.dispatch(ACCOUNT_CREATED, Time.zone.now, account: self)
   end
@@ -501,6 +526,10 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
     enable_features!('delayed_automations') unless feature_delayed_automations?
     Flows::MigrateAutomationsJob.perform_later(self)
+  end
+
+  def number_patients
+    Patient.assign_record_numbers!(self)
   end
 
   def push_whatsapp_groups_to_baileys

@@ -1,21 +1,21 @@
 <%# A collapsible sidebar section: a title with an icon and the pages under it. %>
-<li class="px-4 mb-1">
+<li class="pl-3 mb-0.5">
   <details class="group" <%= 'open' if open %>>
-    <summary class="-ml-1 flex items-center px-2 py-1.5 cursor-pointer rounded-lg <%= open ? 'text-woot-500 bg-slate-25' : 'text-slate-800 hover:text-woot-500 hover:bg-slate-25' %> list-none">
-      <span class="flex items-center flex-1" title="<%= title %>">
-        <svg width="16" height="16"><use xlink:href="#<%= icon %>" /></svg>
-        <span class="ml-2 text-sm super-admin-sidebar__label"><%= title %></span>
+    <summary class="mr-3 flex items-center gap-3 px-3 py-2 cursor-pointer rounded-nav text-sm text-n-slate-12 hover:bg-n-c1/60 list-none <%= 'font-semibold' if open %>">
+      <span class="flex items-center gap-3 flex-1" title="<%= title %>">
+        <svg width="16" height="16" class="<%= open ? 'text-n-brand' : 'opacity-70' %>"><use xlink:href="#<%= icon %>" /></svg>
+        <span class="super-admin-sidebar__label"><%= title %></span>
       </span>
-      <svg class="ml-auto w-4 h-4 transition-transform duration-200 group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor">
+      <svg class="ml-auto w-4 h-4 opacity-60 transition-transform duration-200 group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor">
         <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
       </svg>
     </summary>
-    <ul class="ml-4 mt-1">
+    <ul class="ml-5 mt-0.5 border-l border-n-weak">
       <% pages.each do |page| %>
-        <li class="px-4 mb-1">
-          <% text_class = current_page?(page[:url]) ? 'text-woot-500 bg-slate-25' : 'text-slate-800' %>
-          <%= link_to page[:url], class: text_class + ' -ml-1 flex items-center px-2 py-1.5 hover:text-woot-500 hover:bg-slate-25 rounded-lg' do %>
-            <span class="ml-2 text-sm"><%= page[:label] %></span>
+        <li class="pl-2 mb-0.5">
+          <% active = current_page?(page[:url]) %>
+          <%= link_to page[:url], class: "flex items-center px-3 py-1.5 text-sm text-n-slate-12 #{active ? 'bg-n-c3 font-semibold rounded-l-nav shadow-nav-active' : 'mr-3 rounded-nav text-n-slate-11 hover:text-n-slate-12 hover:bg-n-c1/60'}" do %>
+            <span><%= page[:label] %></span>
           <% end %>
         </li>
       <% end %>

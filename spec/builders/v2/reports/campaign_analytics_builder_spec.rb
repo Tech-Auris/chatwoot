@@ -53,6 +53,8 @@ RSpec.describe V2::Reports::CampaignAnalyticsBuilder do
           scheduled_count: 1,
           attendance_count: 1,
           revenue_cents: 50_000, # 1 attendance with no value × 500.00 average_ticket
+          estimated_attendance_count: 1,
+          revenue_source: 'estimated',
           spend_cents: 30_000
         )
         expect(row[:cpl_cents]).to eq(15_000) # 30_000 / 2 qualified
@@ -103,7 +105,35 @@ RSpec.describe V2::Reports::CampaignAnalyticsBuilder do
       it 'renders a spend-only row per Google campaign (no conversation-side data)' do
         row = builder.build.find { |r| r[:source_type] == 'google_ads_campaign' }
         expect(row).to include(source_id: 'GAD_1', spend_cents: 22_000, name: 'Google Setembro',
-                               conversations_count: 0, revenue_cents: 0, cpl_cents: nil)
+                               conversations_count: 0, revenue_cents: 0, revenue_source: nil, cpl_cents: nil)
+      end
+    end
+
+    context 'when the patients of the ad paid in the Financeiro (Padrão plan)' do
+      let(:unit) { create(:clinic_unit, account: account) }
+      let!(:paid_conv) { conversation_from_ad('AD_R') }
+      let!(:unpaid_conv) { conversation_from_ad('AD_R') }
+
+      before do
+        account.update!(erp_enabled: true)
+        [paid_conv, unpaid_conv].each { |conv| stage_change_for(conv, 'Comparecimento (ganho)') }
+        appointment = create(:appointment, account: account, conversation: paid_conv, contact: paid_conv.contact, clinic_unit: unit,
+                                           status: :attended, attended_at: 1.day.ago)
+        appointment.procedures.create!(account: account, procedure_name: 'Botox', amount_cents: 200_000, payer_kind: 'particular')
+        Receivables::CreateFromAppointmentService.new(appointment: appointment).perform
+        installment = account.clinic_invoices.sole.installments.first
+        Receivables::RegisterPaymentService.new(installment: installment, params: { amount_cents: 150_000, payment_method: 'pix' }).perform
+        create(:campaign_spend, account: account, provider: :meta, source_id: 'AD_R', source_type: 'meta_ad',
+                                period_start: Date.current, period_end: Date.current, amount_cents: 50_000, currency: 'BRL')
+      end
+
+      it 'uses what was paid plus the average ticket of the attendance without a payment, and the same in the funnel breakdown' do
+        row = builder.build.find { |r| r[:source_id] == 'AD_R' }
+        expect(row).to include(revenue_cents: 200_000, estimated_attendance_count: 1, revenue_source: 'mixed', roas: 4.0)
+
+        breakdown = V2::Reports::FunnelConversionBuilder.new(account: account, params: params).campaign_breakdown
+                                                        .find { |r| r[:source_id] == 'AD_R' }
+        expect(breakdown).to include(revenue_cents: 200_000, estimated_attendance_count: 1, revenue_source: 'mixed', roas: 4.0)
       end
     end
 

@@ -2,10 +2,10 @@
 <% connected = Agenda::GoogleConnection.connected? %>
 
 <section class="main-content__body">
-  <hr class="my-8" />
+  <div class="ds-card">
 
-  <h2 class="text-lg font-medium mb-2">Conta Google da Agenda</h2>
-  <p class="text-sm text-slate-500 mb-4">
+  <h2 class="font-display text-lg font-semibold text-n-slate-12 mb-1">Conta Google da Agenda</h2>
+  <p class="text-sm text-n-slate-11 mb-4">
     As clínicas que agendam no Google Calendar compartilham a agenda com uma conta Google da Auris. Conecte essa
     conta aqui, uma vez, para a tela <strong>Gestão → Agenda</strong> mostrar os eventos (só leitura). Qual agenda
     ler fica na integração Google Calendar de cada conta: <code>calendar_id</code> para uma agenda única, ou
@@ -13,16 +13,16 @@
     <code>[{"calendar_id": "...", "professional": "Dra. Ana"}]</code>.
   </p>
 
-  <div class="mb-4 p-3 rounded border border-slate-100 bg-slate-25">
+  <div class="mb-4 p-3 rounded-control border border-n-weak bg-n-c2">
     <p class="text-sm text-slate-600">
       <strong>Antes de conectar:</strong> no app OAuth do Google (as credenciais acima), cadastre a URI de redirecionamento
-      <code class="px-1 bg-slate-100 rounded break-all"><%= SuperAdmin::Integrations::AgendaGoogleController.callback_url(request) %></code>,
+      <code class="px-1 bg-n-slate-3 rounded break-all"><%= SuperAdmin::Integrations::AgendaGoogleController.callback_url(request) %></code>,
       ative a <strong>Google Calendar API</strong> e deixe o app com status de publicação <strong>Em produção</strong>
       (em "Teste" o Google derruba a conexão a cada 7 dias).
     </p>
   </div>
 
-  <div class="mb-4 p-3 rounded border border-slate-100 bg-slate-25">
+  <div class="mb-4 p-3 rounded-control border border-n-weak bg-n-c2">
     <p class="text-sm text-slate-600">
       <% if connected %>
         Conectada com <strong><%= email %></strong>.
@@ -41,4 +41,5 @@
                     form: { onsubmit: "return confirm('Desconectar a conta Google da Agenda?')" }, class: 'button button--clear' %>
     <% end %>
   </div>
+</div>
 </section>

@@ -491,22 +491,22 @@ const closeOnlineModal = () => {
   <div v-if="hasFetched" class="grid grid-cols-2 gap-3 mb-6 md:grid-cols-4">
     <div
       v-if="showLeadsCreated"
-      class="bg-n-solid-2 outline outline-1 outline-n-container rounded-xl shadow px-4 py-3"
+      class="px-4 py-3 rounded-card border border-n-weak bg-n-card/40 shadow-card"
     >
       <div class="text-xs text-n-slate-11">
         {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.KPI.LEADS_CREATED') }}
       </div>
-      <div class="text-2xl font-medium text-n-slate-12 mt-1">
+      <div class="text-2xl font-bold tabular-nums text-n-slate-12 mt-1">
         {{ totals.leads_created }}
       </div>
     </div>
     <div
-      class="bg-n-solid-2 outline outline-1 outline-n-container rounded-xl shadow px-4 py-3"
+      class="px-4 py-3 rounded-card border border-n-weak bg-n-card/40 shadow-card"
     >
       <div class="text-xs text-n-slate-11">
         {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.KPI.TOTAL') }}
       </div>
-      <div class="text-2xl font-medium text-n-slate-12 mt-1">
+      <div class="text-2xl font-bold tabular-nums text-n-slate-12 mt-1">
         {{ totals.total }}
         <span v-if="showLeadsCreated" class="text-xs text-n-slate-11 ml-1">{{
           transferRate
@@ -520,7 +520,7 @@ const closeOnlineModal = () => {
         card.hint && $t(`IA_HUMAN_DISTRIBUTION_REPORT.KPI.${card.hint}`)
       "
       type="button"
-      class="text-left outline rounded-xl shadow px-4 py-3"
+      class="text-left outline rounded-card shadow-card px-4 py-3"
       :class="cardClass(statusTag === card.tag)"
       :aria-pressed="statusTag === card.tag"
       @click="toggleStatusTag(card.tag)"
@@ -528,7 +528,7 @@ const closeOnlineModal = () => {
       <div class="text-xs text-n-slate-11">
         {{ $t(`IA_HUMAN_DISTRIBUTION_REPORT.KPI.${card.label}`) }}
       </div>
-      <div class="text-2xl font-medium mt-1" :class="card.color">
+      <div class="text-2xl font-bold tabular-nums mt-1" :class="card.color">
         {{ totals[card.tag] }}
         <span class="text-xs text-n-slate-11 ml-1">{{
           pct(totals[card.tag])
@@ -536,12 +536,12 @@ const closeOnlineModal = () => {
       </div>
     </button>
     <div
-      class="bg-n-solid-2 outline outline-1 outline-n-container rounded-xl shadow px-4 py-3"
+      class="px-4 py-3 rounded-card border border-n-weak bg-n-card/40 shadow-card"
     >
       <div class="text-xs text-n-slate-11">
         {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.KPI.AVG_FIRST_HUMAN_REPLY') }}
       </div>
-      <div class="text-2xl font-medium text-n-slate-12 mt-1">
+      <div class="text-2xl font-bold tabular-nums text-n-slate-12 mt-1">
         {{
           totals.avg_first_reply_seconds == null
             ? $t('IA_HUMAN_DISTRIBUTION_REPORT.DASH')
@@ -551,7 +551,7 @@ const closeOnlineModal = () => {
     </div>
     <button
       type="button"
-      class="text-left outline rounded-xl shadow px-4 py-3"
+      class="text-left outline rounded-card shadow-card px-4 py-3"
       :class="cardClass(unansweredActive)"
       :aria-pressed="unansweredActive"
       @click="toggleUnanswered"
@@ -559,7 +559,7 @@ const closeOnlineModal = () => {
       <div class="text-xs text-n-slate-11">
         {{ $t('IA_HUMAN_DISTRIBUTION_REPORT.KPI.WITHOUT_HUMAN_REPLY') }}
       </div>
-      <div class="text-2xl font-medium text-n-ruby-11 mt-1">
+      <div class="text-2xl font-bold tabular-nums text-n-ruby-11 mt-1">
         {{ totals.without_human_reply }}
         <span class="text-xs text-n-slate-11 ml-1">{{
           pct(totals.without_human_reply)
@@ -624,7 +624,7 @@ const closeOnlineModal = () => {
 
   <div
     v-if="hasFetched && activeTab === 'conversations'"
-    class="bg-n-solid-2 outline outline-1 outline-n-container rounded-xl shadow overflow-x-auto"
+    class="overflow-x-auto rounded-card border border-n-weak bg-n-card/40 shadow-card"
   >
     <table class="w-full text-sm">
       <thead class="bg-n-slate-1 text-n-slate-12">

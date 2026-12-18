@@ -314,6 +314,15 @@ RSpec.describe V2::Reports::HomeBuilder do
       expect(today[:new_leads]).to eq(1)
       expect(today[:waiting][:conversations].pluck(:id)).to eq([waiting.display_id])
     end
+
+    it "keeps counting the ERP appointments in tomorrow's card next to the Agenda's bookings without a conversation" do
+      create(:appointment, account: account, conversation: lead, erp_source: create(:erp_source), external_id: '1',
+                           scheduled_for: now + 1.day, status: :confirmed)
+      create(:appointment, account: account, conversation: nil, contact: create(:contact, account: account),
+                           scheduled_for: now + 1.day, status: :scheduled, created_via: :reception)
+
+      expect(build[:today][:tomorrow]).to eq(scheduled: 1, confirmed: 1)
+    end
   end
 
   describe '#drilldown' do

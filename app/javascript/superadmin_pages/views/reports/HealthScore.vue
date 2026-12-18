@@ -301,12 +301,14 @@ const arrow = column => {
 </script>
 
 <template>
-  <div class="overflow-auto bg-n-background w-full px-6">
+  <div class="overflow-auto w-full px-8">
     <div class="max-w-7xl mx-auto pb-12">
       <header class="flex flex-col gap-1 pt-6 pb-5">
         <div class="flex items-center justify-between gap-4 flex-wrap">
           <div>
-            <h1 class="text-heading-1 text-n-slate-12">Health Score</h1>
+            <h1 class="font-display text-2xl font-semibold text-n-slate-12">
+              Health Score
+            </h1>
             <p class="text-sm text-n-slate-11 mt-1">
               Snapshot diário · gerado em {{ computedAtLabel }} · atualizado em
               {{ lastFetchedLabel }}
