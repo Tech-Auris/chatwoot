@@ -64,6 +64,7 @@
       "CannedResponse": "Canned response",
       "Contact": "Contact",
       "Patient": "Patient",
+      "Quote": "Proposal",
       "ClinicalRecord": "Medical record entry",
       "ClinicalRecordAddendum": "Medical record addendum",
       "ClinicalFormTemplate": "Medical record template",

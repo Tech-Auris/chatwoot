@@ -57,6 +57,13 @@ Rails.application.routes.draw do
       post ':token/tokens', to: 'proposals#save_token_card', as: :proposal_save_token_card
       get ':token/acompanhamento', to: 'proposals#status', as: :proposal_status
     end
+    # A clinic's proposal for its patient: the token in the link plus the last 4 digits of the
+    # patient's phone open it (Quotes::PublicController).
+    scope :q, module: :quotes, as: :public_quote do
+      get ':token', to: 'public#show', as: ''
+      post ':token/unlock', to: 'public#unlock', as: :unlock
+      post ':token/approve', to: 'public#approve', as: :approve
+    end
     # Public renewal page of a license period: the token in the link is the
     # access, so the front desk can share it with whoever pays.
     scope :renovacao, module: :sales, as: :sales do
@@ -460,6 +467,17 @@ Rails.application.routes.draw do
             end
           end
           resources :medical_records, only: [:index]
+          # Propostas (Padrão plan): the clinic's proposals for its patients.
+          resources :quotes, only: [:index, :show, :create, :update, :destroy] do
+            get :suggested_price, on: :collection
+            member do
+              post :send, action: :deliver
+              post :approve
+              post :reject
+              post :mark_financing
+              post :execute
+            end
+          end
           resources :clinical_form_templates, only: [:index, :create, :update]
           resources :plan_upgrade_events, only: [:create]
           resources :contacts, only: [:index, :show, :update, :create, :destroy] do

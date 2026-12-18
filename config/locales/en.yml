@@ -268,6 +268,12 @@ en:
     clinical_records:
       invalid_cid: 'Use a CID-10 code such as J45 or J45.9'
       empty: 'Fill in the entry before finalizing it'
+    quotes:
+      invalid_transition: 'This proposal cannot change to that status'
+      not_approvable: 'This proposal can no longer be approved'
+      not_editable: 'This proposal can no longer be edited'
+      outside_window: 'The conversation is outside the 24h window: copy the link and send it another way'
+      no_phone: 'The patient needs a phone number to open the proposal'
     contacts:
       pii_protected: Your access profile does not show the patient's data, so it can't be changed or sent from here
       import:
@@ -1279,6 +1285,8 @@ en:
         body_html: Your account has been locked due to an excessive number of unsuccessful sign in attempts.
         action_prompt_html: "Click the link below to unlock your account:"
         unlock_account: Unlock my account
+  quotes:
+    message: "Hi, %{name}! Here is your proposal %{number} from %{clinic}: %{url}\nTo open it, confirm the last 4 digits of your phone."
   virtual_clinic:
     layout:
       errors:

@@ -246,3 +246,10 @@ retrospective_compute_all_job:
   cron: '0 6 15 12 *'
   class: 'Retrospective::ComputeAllJob'
   queue: scheduled_jobs
+
+# executed daily at 0310 UTC (00:10 in São Paulo)
+# clinic proposals past their validity and not approved become expired
+quotes_expire_job:
+  cron: '10 3 * * *'
+  class: 'Quotes::ExpireJob'
+  queue: scheduled_jobs
