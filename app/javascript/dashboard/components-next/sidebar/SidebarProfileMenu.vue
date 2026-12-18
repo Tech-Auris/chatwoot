@@ -5,7 +5,6 @@ import { useMapGetter } from 'dashboard/composables/store';
 import { useI18n } from 'vue-i18n';
 import Avatar from 'next/avatar/Avatar.vue';
 import SidebarProfileMenuStatus from './SidebarProfileMenuStatus.vue';
-import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import {
   useRetrospective,
   RETROSPECTIVE_YEAR,
@@ -19,11 +18,7 @@ import {
 } from 'next/dropdown-menu/base';
 import CustomBrandPolicyWrapper from '../../components/CustomBrandPolicyWrapper.vue';
 
-defineProps({
-  isCollapsed: { type: Boolean, default: false },
-});
-
-const emit = defineEmits(['close', 'openKeyShortcutModal']);
+const emit = defineEmits(['close']);
 
 defineOptions({
   inheritAttrs: false,
@@ -33,50 +28,20 @@ const { t } = useI18n();
 
 const currentUser = useMapGetter('getCurrentUser');
 const currentUserAvailability = useMapGetter('getCurrentUserAvailability');
-const accountId = useMapGetter('getCurrentAccountId');
-const globalConfig = useMapGetter('globalConfig/get');
-const isFeatureEnabledonAccount = useMapGetter(
-  'accounts/isFeatureEnabledonAccount'
-);
 
 const { isAvailable: isRetrospectiveAvailable, open: openRetrospective } =
   useRetrospective();
 
-const showChatSupport = computed(() => {
-  return (
-    isFeatureEnabledonAccount.value(
-      accountId.value,
-      FEATURE_FLAGS.CONTACT_CHATWOOT_SUPPORT_TEAM
-    ) && globalConfig.value.chatwootInboxToken
-  );
-});
-
+// Help items (support, docs, shortcuts, release notes) live in the help menu
+// of the top bar; this one is about the person.
 const menuItems = computed(() => {
   return [
-    {
-      show: showChatSupport.value,
-      showOnCustomBrandedInstance: false,
-      label: t('SIDEBAR_ITEMS.CONTACT_SUPPORT'),
-      icon: 'i-lucide-life-buoy',
-      click: () => {
-        window.$chatwoot.toggle();
-      },
-    },
     {
       show: isRetrospectiveAvailable.value,
       showOnCustomBrandedInstance: true,
       label: t('RETROSPECTIVE.MENU_ITEM', { year: RETROSPECTIVE_YEAR }),
       icon: 'i-lucide-sparkles',
       click: openRetrospective,
-    },
-    {
-      show: true,
-      showOnCustomBrandedInstance: true,
-      label: t('SIDEBAR_ITEMS.KEYBOARD_SHORTCUTS'),
-      icon: 'i-lucide-keyboard',
-      click: () => {
-        emit('openKeyShortcutModal');
-      },
     },
     {
       show: true,
@@ -94,29 +59,6 @@ const menuItems = computed(() => {
         const ninja = document.querySelector('ninja-keys');
         ninja.open({ parent: 'appearance_settings' });
       },
-    },
-    {
-      show: true,
-      showOnCustomBrandedInstance: false,
-      label: t('SIDEBAR_ITEMS.DOCS'),
-      icon: 'i-lucide-book',
-      link: 'https://www.chatwoot.com/hc/user-guide/en',
-      nativeLink: true,
-      target: '_blank',
-    },
-    {
-      show: true,
-      showOnCustomBrandedInstance: true,
-      label: t('SIDEBAR_ITEMS.OPERATIONS_NOTIFICATIONS'),
-      icon: 'i-lucide-bell',
-      link: { name: 'operations_notifications_index' },
-    },
-    {
-      show: true,
-      showOnCustomBrandedInstance: true,
-      label: t('SIDEBAR_ITEMS.RELEASE_NOTES'),
-      icon: 'i-lucide-scroll-text',
-      link: { name: 'release_notes_index' },
     },
     {
       show: currentUser.value.type === 'SuperAdmin',
@@ -143,21 +85,18 @@ const allowedMenuItems = computed(() => {
 </script>
 
 <template>
-  <DropdownContainer
-    class="relative min-w-0"
-    :class="isCollapsed ? 'w-auto' : 'w-full'"
-    @close="emit('close')"
-  >
+  <DropdownContainer class="relative min-w-0" @close="emit('close')">
     <template #trigger="{ toggle, isOpen }">
       <button
-        class="flex gap-2 items-center p-1 text-left rounded-lg cursor-pointer hover:bg-n-alpha-1"
-        :class="[
-          { 'bg-n-alpha-1': isOpen },
-          isCollapsed ? 'justify-center' : 'w-full',
-        ]"
-        :title="isCollapsed ? currentUser.available_name : undefined"
+        type="button"
+        class="flex items-center gap-3 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-n-ring"
+        :class="{ 'ring-2 ring-n-ring/40': isOpen }"
+        :title="currentUser.available_name"
         @click="toggle"
       >
+        <span class="hidden md:block text-sm truncate max-w-40 text-n-slate-11">
+          {{ currentUser.available_name }}
+        </span>
         <Avatar
           :size="32"
           :name="currentUser.available_name"
@@ -166,17 +105,18 @@ const allowedMenuItems = computed(() => {
           class="flex-shrink-0"
           rounded-full
         />
-        <div v-if="!isCollapsed" class="min-w-0">
-          <div class="text-sm font-medium leading-4 truncate text-n-slate-12">
-            {{ currentUser.available_name }}
-          </div>
-          <div class="text-xs truncate text-n-slate-11">
-            {{ currentUser.email }}
-          </div>
-        </div>
       </button>
     </template>
-    <DropdownBody class="bottom-12 z-50 mb-2 w-80 ltr:left-0 rtl:right-0">
+    <DropdownBody class="z-50 w-80">
+      <div class="px-2 pt-1 pb-2 min-w-0">
+        <div class="text-sm font-medium leading-4 truncate text-n-slate-12">
+          {{ currentUser.available_name }}
+        </div>
+        <div class="text-xs truncate text-n-slate-11">
+          {{ currentUser.email }}
+        </div>
+      </div>
+      <DropdownSeparator />
       <SidebarProfileMenuStatus />
       <DropdownSeparator />
       <template v-for="item in allowedMenuItems" :key="item.label">
