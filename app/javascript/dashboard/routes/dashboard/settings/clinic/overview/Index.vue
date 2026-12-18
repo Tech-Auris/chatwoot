@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useMapGetter } from 'dashboard/composables/store';
 import { useClinicReadiness } from 'dashboard/composables/useClinicReadiness';
+import { useScreenTour } from 'dashboard/composables/useScreenTour';
+import Button from 'dashboard/components-next/button/Button.vue';
 import BaseSettingsHeader from '../../components/BaseSettingsHeader.vue';
 import SettingsLayout from '../../SettingsLayout.vue';
 import EssentialSetupCard from './components/EssentialSetupCard.vue';
@@ -21,6 +23,7 @@ const router = useRouter();
 const accountId = useMapGetter('getCurrentAccountId');
 const accountGetter = useMapGetter('accounts/getAccount');
 const { readiness, load } = useClinicReadiness();
+const { open: openTour } = useScreenTour();
 
 const isLoading = ref(true);
 const checklist = ref(null);
@@ -64,7 +67,20 @@ onMounted(async () => {
       <BaseSettingsHeader
         :title="clinicName || t('CLINIC_OVERVIEW.TITLE')"
         :description="t('CLINIC_OVERVIEW.DESCRIPTION')"
-      />
+      >
+        <template #actions>
+          <Button
+            v-tooltip.bottom="t('CLINIC_TOUR.HELP_BUTTON')"
+            icon="i-lucide-circle-help"
+            variant="ghost"
+            color="slate"
+            size="sm"
+            data-tour="botao-ajuda"
+            :aria-label="t('CLINIC_TOUR.HELP_BUTTON')"
+            @click="openTour(route.name)"
+          />
+        </template>
+      </BaseSettingsHeader>
     </template>
     <template #body>
       <div v-if="readiness" class="flex flex-col gap-4 pb-8">
@@ -95,6 +111,7 @@ onMounted(async () => {
         <RecentChangesCard
           v-if="readiness.recent_changes.length"
           :changes="readiness.recent_changes"
+          data-tour="ultimas-alteracoes"
         />
       </div>
     </template>

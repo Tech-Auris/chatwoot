@@ -19,6 +19,7 @@ const PLAN_TABS = { units: 'units', professionals: 'professionals' };
 <template>
   <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
     <section
+      data-tour="tile-primeiro"
       class="flex flex-col gap-3 p-5 rounded-xl outline outline-1 outline-n-weak bg-n-solid-1"
     >
       <h2 class="flex items-center gap-2 text-xs font-semibold text-n-slate-11">

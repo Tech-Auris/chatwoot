@@ -69,7 +69,7 @@ defineExpose({ expand });
         {{ t('CLINIC_OVERVIEW.CHECKLIST.HINT') }}
       </p>
       <div
-        v-for="group in groups"
+        v-for="(group, groupIndex) in groups"
         :key="group.layer"
         class="flex flex-col gap-1"
       >
@@ -84,8 +84,9 @@ defineExpose({ expand });
           {{ t('CLINIC_OVERVIEW.LAYERS.PENDING', group.pending.length) }}
         </p>
         <button
-          v-for="item in group.pending"
+          v-for="(item, index) in group.pending"
           :key="item.key"
+          :data-tour="groupIndex || index ? undefined : 'checklist-item'"
           type="button"
           class="flex items-center gap-3 px-2 py-2 text-left rounded-lg hover:bg-n-alpha-1"
           :class="{

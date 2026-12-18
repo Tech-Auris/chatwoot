@@ -8,6 +8,7 @@ import activityLogs from './activityLogs.json';
 import clinicFieldHelp from './clinicFieldHelp.json';
 import clinicSettings from './clinicSettings.json';
 import clinicOverview from './clinicOverview.json';
+import clinicWelcome from './clinicWelcome.json';
 import subscription from './subscription.json';
 import auditLogs from './auditLogs.json';
 import automation from './automation.json';
@@ -87,6 +88,7 @@ export default {
   ...clinicFieldHelp,
   ...clinicSettings,
   ...clinicOverview,
+  ...clinicWelcome,
   ...subscription,
   ...auditLogs,
   ...automation,
