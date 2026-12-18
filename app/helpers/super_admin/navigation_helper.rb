@@ -53,7 +53,8 @@ module SuperAdmin::NavigationHelper
     params[:controller].in? %w[super_admin/reports/health_score super_admin/reports/inbox_status super_admin/reports/follow_up_audit
                                super_admin/terms_acceptances super_admin/terms_acceptance_requests
                                super_admin/login_events super_admin/api_activity_logs
-                               super_admin/account_statuses super_admin/funnel_stages super_admin/loss_reasons]
+                               super_admin/account_statuses super_admin/funnel_stages super_admin/loss_reasons
+                               super_admin/procedure_category_kinds]
   end
 
   def operations_pages
@@ -72,7 +73,8 @@ module SuperAdmin::NavigationHelper
       { label: 'Alterações via API', url: super_admin_api_activity_logs_url },
       { label: 'Account statuses', url: super_admin_account_statuses_url },
       { label: 'Funnel Stages', url: super_admin_funnel_stages_url },
-      { label: 'Loss Reasons', url: super_admin_loss_reasons_url }
+      { label: 'Loss Reasons', url: super_admin_loss_reasons_url },
+      { label: 'Procedure Category', url: super_admin_procedure_category_kinds_url }
     ]
   end
 

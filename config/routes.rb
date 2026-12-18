@@ -424,6 +424,8 @@ Rails.application.routes.draw do
               resources :insurers, only: [:index, :show, :create, :update]
               resources :private_payment_methods, only: [:index, :create, :update]
               resources :price_tables, only: [:index, :create, :update]
+              resources :procedure_categories, only: [:index, :create, :update]
+              resources :procedures, only: [:index, :create, :update]
             end
           end
           resource :clinic_ai_profile, only: [:show]
@@ -1325,6 +1327,7 @@ Rails.application.routes.draw do
       resources :secretary_prompts, only: [:index, :new, :create, :show, :edit, :update]
       resources :account_prompts, only: [:index, :new, :create, :show, :edit, :update, :destroy]
       resources :ai_tools, only: [:index, :new, :create, :show, :edit, :update]
+      resources :procedure_category_kinds, only: [:index, :new, :create, :show, :edit, :update]
       resources :account_ai_profiles, only: [:index, :new, :create, :show, :edit, :update]
       resources :account_ai_tools, only: [:index, :new, :create, :show, :edit, :update, :destroy]
       resources :account_integrations, only: [:index, :new, :create, :show, :edit, :update, :destroy] do

@@ -36,6 +36,26 @@ const addDifferential = () => {
 
 <template>
   <div class="flex flex-col gap-6">
+    <section class="flex flex-col gap-2">
+      <span class="text-sm font-medium text-n-slate-12">
+        {{ t('CLINIC_SETTINGS.SCOPE.AUTOMATIC') }}
+      </span>
+      <div class="flex flex-wrap gap-2">
+        <span
+          v-for="category in form.scope_categories"
+          :key="category"
+          class="px-2 py-0.5 text-xs rounded-md bg-n-slate-3 text-n-slate-12"
+        >
+          {{ category }}
+        </span>
+        <span
+          v-if="!form.scope_categories.length"
+          class="text-xs text-n-slate-11"
+        >
+          —
+        </span>
+      </div>
+    </section>
     <ListEditor
       v-model="form.other_scope_items"
       :label="t('CLINIC_SETTINGS.SCOPE.OTHER_ITEMS')"

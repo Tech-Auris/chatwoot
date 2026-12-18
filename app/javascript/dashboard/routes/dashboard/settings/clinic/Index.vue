@@ -16,6 +16,7 @@ import ScopeTab from './components/ScopeTab.vue';
 import PoliciesTab from './components/PoliciesTab.vue';
 import AssistantTab from './components/AssistantTab.vue';
 import InsuranceTab from './components/InsuranceTab.vue';
+import ProceduresTab from './components/ProceduresTab.vue';
 import { toForm, toPayload } from './helpers';
 
 const { t } = useI18n();
@@ -28,6 +29,7 @@ const TABS = [
   { key: 'POLICIES', component: PoliciesTab },
   // Saved section by section, apart from the unit form.
   { key: 'INSURANCE', component: InsuranceTab, standalone: true },
+  { key: 'PROCEDURES', component: ProceduresTab, standalone: true },
   // Account-wide and read-only: it doesn't edit the unit form.
   { key: 'ASSISTANT', component: AssistantTab, standalone: true },
 ];
@@ -47,6 +49,16 @@ const show = payload => {
 const openUnit = async id => {
   const { data } = await ClinicUnitsAPI.show(id);
   show(data.payload);
+};
+
+// After a tab saves something the unit shows (completeness, scope), without touching the form.
+const refreshUnit = async payload => {
+  if (payload) {
+    unit.value = payload;
+    return;
+  }
+  const { data } = await ClinicUnitsAPI.show(unit.value.id);
+  unit.value = data.payload;
 };
 
 const canEdit = computed(() => isAdmin.value || isManager.value);
@@ -149,12 +161,13 @@ onMounted(async () => {
           @tab-changed="tab => (activeTab = tabs.indexOf(tab))"
         />
         <AssistantTab v-if="TABS[activeTab].key === 'ASSISTANT'" />
-        <template v-else-if="TABS[activeTab].key === 'INSURANCE'">
-          <InsuranceTab
+        <template v-else-if="TABS[activeTab].standalone">
+          <component
+            :is="TABS[activeTab].component"
             v-if="unit"
             :unit="unit"
             :disabled="!canEdit"
-            @updated="payload => (unit = payload)"
+            @updated="payload => refreshUnit(payload)"
           />
           <p v-else class="text-sm text-n-slate-11">
             {{ t('CLINIC_SETTINGS.INSURANCE.SAVE_UNIT_FIRST') }}
