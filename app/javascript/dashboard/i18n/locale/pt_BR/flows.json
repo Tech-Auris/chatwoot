@@ -29,7 +29,9 @@
       "PAUSED": "Pausado",
       "TESTING": "Em teste",
       "DRAFT_HINT": "Publique o fluxo no editor para poder ativá-lo.",
-      "ARCHIVED": "Arquivado"
+      "ARCHIVED": "Arquivado",
+      "AUTO_PAUSED": "Pausado automaticamente: possível laço",
+      "AUTO_PAUSED_HINT": "Este fluxo iniciou vezes demais em poucos minutos, provavelmente porque outro fluxo desfaz o que ele faz. Revise os gatilhos e as ações antes de ativar de novo."
     },
     "TABLE_HEADER": {
       "NAME": "Nome",

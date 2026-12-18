@@ -91,6 +91,11 @@ class FlowExecution < ApplicationRecord
     flow_version.test?
   end
 
+  # Its place in a chain of flows triggering each other (Flows::Actor).
+  def chain_depth
+    context['chain_depth'] || 1
+  end
+
   def answers
     context['answers'] ||= {}
   end

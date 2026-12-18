@@ -25,7 +25,7 @@ class AutomationRuleListener < BaseListener
   def funnel_updated(event)
     conversation = event.data[:conversation]
     cancel_scheduled_messages_off_stage(conversation.scheduled_messages)
-    run_funnel_rules(conversation, at: event.timestamp) { |rule| watches_agendamento?(rule) } unless performed_by_automation?(event)
+    run_funnel_rules(conversation, at: event.timestamp, event: event) { |rule| watches_agendamento?(rule) } unless performed_by_automation?(event)
     # A move writes only funnel_stage_id and dispatches no conversation_updated, so it arms the inactivity waits here.
     arm_inactivity(event)
   end
@@ -38,7 +38,7 @@ class AutomationRuleListener < BaseListener
     conversation = entry.contact.conversations.order(last_activity_at: :desc, id: :desc).first
     return if conversation.nil?
 
-    run_funnel_rules(conversation, at: event.timestamp) { |rule| watches_pipeline?(rule, entry.pipeline_id) }
+    run_funnel_rules(conversation, at: event.timestamp, event: event) { |rule| watches_pipeline?(rule, entry.pipeline_id) }
   end
 
   def message_created(event)
@@ -70,7 +70,7 @@ class AutomationRuleListener < BaseListener
     rules.each do |rule|
       conditions_match = ::AutomationRules::ConditionsFilterService.new(rule, message.conversation,
                                                                         { message: message, changed_attributes: changed_attributes }).perform
-      execute_rule(rule, account, message.conversation, message: message) if conditions_match.present?
+      execute_rule(rule, message.conversation, message: message, event: event) if conditions_match.present?
     end
   end
 
@@ -89,7 +89,7 @@ class AutomationRuleListener < BaseListener
 
     rules.each do |rule|
       conditions_match = ::AutomationRules::ConditionsFilterService.new(rule, conversation, { changed_attributes: changed_attributes }).perform
-      execute_rule(rule, account, conversation, at: event.timestamp) if conditions_match.present?
+      execute_rule(rule, conversation, at: event.timestamp, event: event) if conditions_match.present?
     end
   end
 
@@ -107,20 +107,27 @@ class AutomationRuleListener < BaseListener
   # Delayed rules record a pending execution instead of acting; the sweep re-checks and
   # runs them at due time. Flag off means no arming and no immediate fallback — a delayed
   # message silently becoming instant is worse than skipping.
-  def execute_rule(rule, account, conversation, message: nil, at: nil)
+  def execute_rule(rule, conversation, message: nil, at: nil, event: nil)
+    previous_depth = Current.flow_chain_depth
+    return if event && own_flow_rule?(rule, event)
+
     if rule.execution_delay.present?
-      return unless account.feature_enabled?('delayed_automations')
+      return unless conversation.account.feature_enabled?('delayed_automations')
 
       AutomationRulePendingExecution.schedule(rule: rule, conversation: conversation, message: message, at: at)
     else
-      ::AutomationRules::ActionService.new(rule, account, conversation).perform
+      # The flows this rule starts come after the flow that caused the event (ActionService resets Current).
+      Current.flow_chain_depth = event&.data&.dig(:flow_chain_depth)
+      ::AutomationRules::ActionService.new(rule, conversation.account, conversation).perform
     end
+  ensure
+    Current.flow_chain_depth = previous_depth
   end
 
-  def run_funnel_rules(conversation, at:, &)
+  def run_funnel_rules(conversation, at:, event: nil, &)
     current_account_rules('funnel_updated', conversation.account).select(&).each do |rule|
       conditions_match = ::AutomationRules::ConditionsFilterService.new(rule, conversation).perform
-      execute_rule(rule, conversation.account, conversation, at: at) if conditions_match.present?
+      execute_rule(rule, conversation, at: at, event: event) if conditions_match.present?
     end
   end
 
@@ -177,6 +184,13 @@ class AutomationRuleListener < BaseListener
 
   def performed_by_automation?(event)
     event.data[:performed_by].present? && event.data[:performed_by].instance_of?(AutomationRule)
+  end
+
+  # A flow's change runs the rules, so a flow can start another one, but never its own trigger again;
+  # how far such a chain goes is Flows::StartService's call, from the depth the event carries.
+  def own_flow_rule?(rule, event)
+    performed_by = event.data[:performed_by]
+    performed_by.is_a?(Flow) && rule.flow_id == performed_by.id
   end
 
   def ignore_auto_reply_event?(event)

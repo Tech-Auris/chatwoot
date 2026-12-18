@@ -90,4 +90,11 @@ module Redis::RedisKeys
   ## job that hits baileys-api, which dominates the :low queue when a
   ## contact sends a burst.
   BAILEYS_AVATAR_ATTEMPT = 'BAILEYS::AVATAR_ATTEMPT::%<contact_id>d'.freeze
+
+  ## Flows
+  # Held while a trigger checks that the flow is not already running on the conversation and creates the run.
+  FLOW_START_LOCK = 'FLOW::%<flow_id>d::CONVERSATION::%<conversation_id>d::START_LOCK'.freeze
+  # Starts counted by Flows::CircuitBreaker in the current window.
+  FLOW_STARTS_CONVERSATION = 'FLOW::%<flow_id>d::CONVERSATION::%<conversation_id>d::STARTS'.freeze
+  FLOW_STARTS = 'FLOW::%<flow_id>d::STARTS'.freeze
 end

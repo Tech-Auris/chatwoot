@@ -15,6 +15,7 @@ class Dispatcher
   def dispatch(event_name, timestamp, data, _async = false)
     return if held_account?(data)
 
+    data = data.merge(flow_chain_depth: Current.flow_chain_depth) if Current.flow_chain_depth
     @sync_dispatcher.dispatch(event_name, timestamp, data)
     @async_dispatcher.dispatch(event_name, timestamp, data)
   end

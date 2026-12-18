@@ -45,7 +45,7 @@ class Flows::FinishService
     conversation = @execution.conversation
     return if conversation.nil?
 
-    Flows::Actor.as(@execution.flow) do
+    Flows::Actor.as(@execution.flow, depth: @execution.chain_depth) do
       apply_ai(conversation, reason, held)
       conversation.reload.resolved! if resolve && !conversation.resolved?
     end

@@ -53,7 +53,7 @@ class Flows::Runner
   def perform
     return unless claim
 
-    I18n.with_locale(locale) { Flows::Actor.as(flow) { run } }
+    I18n.with_locale(locale) { Flows::Actor.as(flow, depth: execution.chain_depth) { run } }
   rescue Aborted
     nil
   rescue AiTurnedOn

@@ -29,7 +29,9 @@
       "PAUSED": "Paused",
       "TESTING": "Testing",
       "DRAFT_HINT": "Publish the flow in the editor before activating it.",
-      "ARCHIVED": "Archived"
+      "ARCHIVED": "Archived",
+      "AUTO_PAUSED": "Paused automatically: possible loop",
+      "AUTO_PAUSED_HINT": "This flow started too many times in a few minutes, most likely because another flow undoes what it does. Review the triggers and actions before turning it back on."
     },
     "TABLE_HEADER": {
       "NAME": "Name",

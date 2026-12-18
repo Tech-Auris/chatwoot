@@ -22,6 +22,9 @@ module Current
   thread_mattr_accessor :audit_ip
   thread_mattr_accessor :audit_request_id
   thread_mattr_accessor :audit_actor
+  # How many flows in a row led to this change (Flows::Actor): an event a flow caused starts at most
+  # Flows::Actor::CHAIN_LIMIT flows in a row, so two flows undoing each other's change cannot loop.
+  thread_mattr_accessor :flow_chain_depth
 
   def self.reset
     Current.user = nil
@@ -35,5 +38,6 @@ module Current
     Current.audit_ip = nil
     Current.audit_request_id = nil
     Current.audit_actor = nil
+    Current.flow_chain_depth = nil
   end
 end
