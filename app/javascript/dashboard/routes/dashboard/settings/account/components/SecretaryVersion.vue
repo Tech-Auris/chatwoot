@@ -19,7 +19,6 @@ const versionName = computed(
   <SectionLayout
     :title="t('GENERAL_SETTINGS.FORM.SECRETARY.TITLE')"
     :description="t('GENERAL_SETTINGS.FORM.SECRETARY.NOTE')"
-    with-border
   >
     <span class="text-sm font-medium text-n-slate-12">{{ versionName }}</span>
   </SectionLayout>

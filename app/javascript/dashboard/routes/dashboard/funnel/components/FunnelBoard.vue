@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import Draggable from 'vuedraggable';
 
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import Badge from 'dashboard/components-next/badge/Badge.vue';
 import FunnelCard from './FunnelCard.vue';
 import { stageSummaryLabel } from '../funnelFormatters';
 
@@ -61,9 +62,9 @@ const requestMore = stage => emit('loadMore', stage);
       <section
         v-for="stage in orderedStages"
         :key="stage.id"
-        class="flex flex-col w-[17rem] flex-shrink-0 bg-n-alpha-2 rounded-lg overflow-hidden"
+        class="flex flex-col w-[17rem] flex-shrink-0 bg-n-card/40 border border-n-weak rounded-card overflow-hidden"
       >
-        <header class="flex flex-col gap-0.5 px-3 py-2 border-b border-n-weak">
+        <header class="flex flex-col gap-0.5 px-3 py-3 border-b border-n-weak">
           <div class="flex items-center gap-2 min-w-0">
             <span
               class="inline-block size-3 rounded-full flex-shrink-0"
@@ -71,11 +72,16 @@ const requestMore = stage => emit('loadMore', stage);
             />
             <span
               v-tooltip.top="stage.description"
-              class="text-sm font-medium text-n-slate-12 truncate"
+              class="font-display text-base font-bold text-n-slate-12 truncate"
               :class="{ 'cursor-help': stage.description }"
             >
               {{ stage.name }}
             </span>
+            <Badge
+              variant="secondary"
+              :label="stage.count || 0"
+              class="tabular-nums"
+            />
             <NextButton
               v-if="showSaveAsAudience"
               v-tooltip.top="t('AUDIENCES.SAVE_AS.BUTTON')"
@@ -125,7 +131,7 @@ const requestMore = stage => emit('loadMore', stage);
           <div v-if="stage.has_more" class="px-2 pb-3 pt-1">
             <button
               type="button"
-              class="w-full text-xs text-n-slate-11 hover:text-n-slate-12 border border-n-weak rounded-md py-1.5 disabled:opacity-50"
+              class="w-full text-xs font-semibold text-n-slate-11 hover:text-n-slate-12 hover:bg-n-alpha-2 border border-n-weak rounded-control py-1.5 disabled:opacity-50"
               :disabled="!canLoadMore(stage)"
               @click="requestMore(stage)"
             >

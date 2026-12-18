@@ -87,6 +87,8 @@ const businessHoursFor = (hours = []) =>
 
 export const toForm = (unit = {}) => ({
   name: unit.name || '',
+  integration_code: unit.integration_code || '',
+  integration_name: unit.integration_name || '',
   email: unit.email || '',
   zip_code: unit.zip_code || '',
   street: unit.street || '',
@@ -142,7 +144,18 @@ export const toPayload = ({ scope_categories: _scope, ...form }) => ({
   })),
 });
 
-export const PROFESSIONAL_PREFIXES = ['', 'dr', 'dra', 'prof'];
+export const PROFESSIONAL_PREFIXES = [
+  '',
+  'dr',
+  'dra',
+  'prof',
+  'enfa',
+  'enf',
+  'fisio',
+  'fono',
+  'nutr',
+  'psic',
+];
 export const AGE_SCOPES = ['all', 'range', 'unset'];
 export const PROFESSIONAL_PRICE_STATES = [
   'amount',
@@ -174,6 +187,7 @@ export const toProfessionalForm = (professional = {}) => ({
   prefix: professional.prefix || '',
   name: professional.name || '',
   integration_code: professional.integration_code || '',
+  integration_name: professional.integration_name || '',
   council: professional.council || '',
   council_number: professional.council_number || '',
   council_uf: professional.council_uf || '',
@@ -189,6 +203,8 @@ export const toProfessionalForm = (professional = {}) => ({
   absence_note: professional.absence_note || '',
   color: professional.color || '',
   active: professional.active ?? true,
+  // The login (Acesso tab) is changed on its own endpoint, never saved with the form.
+  access: professional.access || { status: 'none', email: null },
   units: (professional.units || []).map(unit => ({
     ...unit,
     schedules: unit.schedules.map(item => ({ ...item })),
@@ -202,7 +218,7 @@ export const toProfessionalForm = (professional = {}) => ({
 const ageOrNull = value => (value === '' ? null : Number(value));
 
 // Units other than the one edited go with their id only, so their schedule and insurers stay.
-export const toProfessionalPayload = (form, unitId) => ({
+export const toProfessionalPayload = ({ access, ...form }, unitId) => ({
   ...form,
   ...Object.fromEntries(
     PROFESSIONAL_LISTS.map(field => [field, compact(form[field])])

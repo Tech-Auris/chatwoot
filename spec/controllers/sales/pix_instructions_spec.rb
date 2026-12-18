@@ -28,7 +28,7 @@ RSpec.describe 'Sales proposal PIX instructions', type: :request do
     end
 
     it 'shows who is being paid, the amount to type and the code' do
-      get "/proposals/#{proposal.public_token}/obrigado"
+      get "/proposals/#{proposal.public_token}/pagamento"
 
       expect(response.body).to include('AURIS AI SERVIÇOS DE TECNOLOGIA LTDA', '61.818.867/0001-43')
       expect(response.body).to include('Confira o valor quando for pagar')
@@ -38,14 +38,15 @@ RSpec.describe 'Sales proposal PIX instructions', type: :request do
     end
 
     # The customer who closed the tab before paying comes back to this one.
-    it 'keeps the instructions on the tracking page while the payment is pending' do
-      get "/proposals/#{proposal.public_token}/acompanhamento"
+    it 'keeps the instructions on the page while the payment is pending' do
+      get "/proposals/#{proposal.public_token}"
+      follow_redirect!
 
       expect(response.body).to include('Confira o valor quando for pagar', '540812867.60')
     end
 
     it 'draws the qr code from the same payload' do
-      get "/proposals/#{proposal.public_token}/obrigado"
+      get "/proposals/#{proposal.public_token}/pagamento"
 
       expect(response.body).to include('data:image/svg+xml;base64,')
     end
@@ -64,11 +65,14 @@ RSpec.describe 'Sales proposal PIX instructions', type: :request do
                              company_name: 'Clínica Nefrário')
       end
 
+      # The contract step is a separate flow; the PIX block is what is under test.
+      before { Sales::ContractSettings.update!(enabled: false, auto_sign: true) }
+
       # "Total contratado" na parte inferior segue mostrando o valor de
       # contrato (`total_amount`); o teste foca no bloco PIX que carrega o
       # "Valor a pagar" e o QR/copia-e-cola.
       it 'shows the already-discounted amount and injects it into the PIX code' do
-        get "/proposals/#{proposal.public_token}/obrigado"
+        get "/proposals/#{proposal.public_token}/pagamento"
 
         expect(response.body).to include('R$ 11.580,84')
         expect(response.body).to include('540811580.84')
@@ -83,7 +87,7 @@ RSpec.describe 'Sales proposal PIX instructions', type: :request do
     end
 
     it 'falls back to telling the customer the team will send the code' do
-      get "/proposals/#{proposal.public_token}/obrigado"
+      get "/proposals/#{proposal.public_token}/pagamento"
 
       expect(response.body).to include('AURIS AI SERVIÇOS DE TECNOLOGIA LTDA')
       expect(response.body).to include('envia o código do PIX no seu WhatsApp')

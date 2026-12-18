@@ -53,7 +53,7 @@ RSpec.describe Whatsapp::HealthService do
 
   describe '#fetch_health_status' do
     # Real support case: operator saw "Conta desabilitada" in the Meta
-    # Business Manager but the AurisChat health page was silent. That
+    # Business Manager but the Auris health page was silent. That
     # signal lives on the WABA (`account_review_status`), not the phone
     # number, so we now hit a second endpoint and merge the WABA fields
     # into the same response payload.

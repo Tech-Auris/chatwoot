@@ -25,7 +25,7 @@ const formattedHelpText = computed(() => {
 
 <template>
   <div
-    class="flex-1 w-full px-6 py-5 outline outline-n-container outline-1 bg-n-card rounded-xl"
+    class="flex-1 w-full px-6 py-5 rounded-card border border-n-weak bg-n-card shadow-card"
   >
     <div class="prose-lg max-w-5xl">
       <h5 class="text-n-slate-12 text-heading-1 tracking-tight">

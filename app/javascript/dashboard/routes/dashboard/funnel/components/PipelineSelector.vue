@@ -84,7 +84,7 @@ const create = hide => {
   <Popover ref="popoverRef" align="start" @show="onShow">
     <button
       type="button"
-      class="inline-flex items-center gap-2 h-9 px-3 rounded-lg text-sm font-medium bg-n-alpha-2 text-n-slate-12 hover:bg-n-alpha-3"
+      class="inline-flex items-center gap-2 h-9 px-3 rounded-control text-sm font-semibold bg-n-alpha-2 text-n-slate-12 hover:bg-n-alpha-3"
     >
       <span v-if="!modelValue" class="i-lucide-lock size-3.5 text-n-slate-11" />
       <span class="max-w-60 truncate">{{ selectedName }}</span>

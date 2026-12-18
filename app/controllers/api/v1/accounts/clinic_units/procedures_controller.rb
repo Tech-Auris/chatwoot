@@ -2,7 +2,7 @@
 class Api::V1::Accounts::ClinicUnits::ProceduresController < Api::V1::Accounts::ClinicUnits::BaseController
   FIELDS = %i[
     id clinic_procedure_category_id name integration_code tuss_code duration_minutes price_state base_price_cents price_note
-    description notes patient_guidance requires_specific_professional ai_bookable active
+    description notes patient_guidance requires_specific_professional ai_bookable active integration_name
   ].freeze
 
   def index
@@ -24,6 +24,6 @@ class Api::V1::Accounts::ClinicUnits::ProceduresController < Api::V1::Accounts::
   private
 
   def procedure_params
-    params.permit(*(FIELDS - [:id]))
+    params.permit(*(FIELDS - %i[id integration_name]))
   end
 end

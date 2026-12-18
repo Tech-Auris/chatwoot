@@ -223,9 +223,11 @@ const dueOnLabel = computed(() => {
 </script>
 
 <template>
-  <div class="p-6">
+  <div class="px-8 pt-7 pb-8">
     <div class="mb-6">
-      <h1 class="text-xl font-medium text-slate-900">Cobrança de tokens</h1>
+      <h1 class="font-display text-2xl font-semibold text-n-slate-12">
+        Cobrança de tokens
+      </h1>
       <p class="text-sm text-slate-500 mt-1">
         Importe a planilha de consumo do mês, confira os totais e só então emita
         as faturas. A importação não cobra nada — nada vai para o Stripe antes
@@ -309,7 +311,7 @@ const dueOnLabel = computed(() => {
           <a
             :href="SAMPLE_CSV"
             download="token-usage-sample.csv"
-            class="text-woot-500 underline ml-1"
+            class="text-n-brand underline ml-1"
           >
             Baixar um exemplo de csv.
           </a>
@@ -334,7 +336,7 @@ const dueOnLabel = computed(() => {
         <div class="mt-4">
           <button
             type="button"
-            class="px-3 py-1.5 rounded bg-woot-500 text-white text-sm disabled:opacity-40"
+            class="px-3 py-1.5 rounded bg-n-brand text-n-primary-fg text-sm disabled:opacity-40"
             :disabled="!file || !allPricesChosen || !period || loading"
             @click="submitPreview"
           >
@@ -438,7 +440,7 @@ const dueOnLabel = computed(() => {
         <div class="flex items-center gap-3 mt-5">
           <button
             type="button"
-            class="px-3 py-1.5 rounded bg-woot-500 text-white text-sm disabled:opacity-40"
+            class="px-3 py-1.5 rounded bg-n-brand text-n-primary-fg text-sm disabled:opacity-40"
             :disabled="issuing || !preview.billable_count"
             @click="submitIssue"
           >
@@ -494,7 +496,7 @@ const dueOnLabel = computed(() => {
                   :href="row.invoice_url"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="text-woot-500 underline"
+                  class="text-n-brand underline"
                 >
                   {{ row.invoice_number || row.invoice_id }}
                 </a>

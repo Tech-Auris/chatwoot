@@ -46,12 +46,13 @@ const modelValue = defineModel({
     <select
       v-model="modelValue"
       :disabled="disabled"
-      class="appearance-none bg-none rounded-lg border-0 outline-1 outline -outline-offset-1 transition-all duration-200 bg-n-surface-1 !mb-0 py-2 px-3 pr-10 text-sm"
+      class="appearance-none bg-none h-10 rounded-control border-0 outline-1 outline -outline-offset-1 transition-all duration-200 bg-n-surface-1 ring-offset-n-surface-1 focus:ring-2 focus:ring-offset-2 !mb-0 py-2 px-3 pr-10 text-sm text-n-slate-12"
       :class="{
-        'outline-n-weak hover:outline-n-slate-6 focus:outline-n-blue-9':
+        'outline-n-strong hover:outline-n-slate-7 focus:outline-n-ring focus:ring-n-ring':
           !error && !disabled,
-        'outline-n-red-9 focus:outline-n-red-9': error && !disabled,
-        'outline-n-weak bg-n-slate-2 cursor-not-allowed opacity-60': disabled,
+        'outline-n-ruby-9 focus:outline-n-ruby-9 focus:ring-n-ruby-9':
+          error && !disabled,
+        'outline-n-strong bg-n-slate-2 cursor-not-allowed opacity-60': disabled,
       }"
     >
       <option v-if="placeholder" value="" disabled>

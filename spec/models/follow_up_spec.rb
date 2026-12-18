@@ -27,6 +27,7 @@ RSpec.describe FollowUp do
     end
 
     it 'falls back to the current step when the account has no FUP setup' do
+      account.update!(follow_up: nil)
       create(:follow_up, conversation: conversation, step: 2)
 
       expect(conversation.reload.follow_up_badge[:total]).to eq(2)

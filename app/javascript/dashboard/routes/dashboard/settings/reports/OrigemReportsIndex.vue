@@ -173,7 +173,7 @@ const table = useVueTable({
   />
 
   <div
-    class="relative flex-1 overflow-auto px-2 py-2 mt-5 shadow outline-1 outline outline-n-container rounded-xl bg-n-solid-2"
+    class="relative flex-1 overflow-auto px-2 py-2 mt-5 rounded-card border border-n-weak bg-n-card/40 shadow-card"
   >
     <Table :table="table" />
     <Transition

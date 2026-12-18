@@ -370,7 +370,7 @@
     "BOT": "Robôs",
     "WHATSAPP": "WhatsApp",
     "NATIVE_APP": "Aplicativo nativo",
-    "NATIVE_APP_ADVISORY": "Esta mensagem foi enviada a partir do aplicativo nativo. Responda pelo AurisChat para manter a janela de mensagens ativa.",
+    "NATIVE_APP_ADVISORY": "Esta mensagem foi enviada a partir do aplicativo nativo. Responda pela Auris para manter a janela de mensagens ativa.",
     "SEND_FAILED": "Não foi possível enviar a mensagem! Tente novamente",
     "TRY_AGAIN": "tentar novamente",
     "ASSIGNMENT": {
@@ -554,6 +554,7 @@
       "OPEN_SCHEDULED_HUB": "Ver todas as agendadas da conta",
       "APPOINTMENTS": "Agendamentos",
       "PIPELINES": "Funis",
+      "PROPOSALS": "Propostas",
       "CONVERSATION_ACTIONS": "Ações da conversa",
       "CONVERSATION_LABELS": "Etiquetas da conversa",
       "CONVERSATION_INFO": "Informação da conversa",

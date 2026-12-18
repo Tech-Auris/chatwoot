@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRoute } from 'vue-router';
 import { useAlert } from 'dashboard/composables';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import ClinicUnitsAPI from 'dashboard/api/clinicUnits';
@@ -9,6 +10,7 @@ import SettingsLayout from '../SettingsLayout.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import TabBar from 'dashboard/components-next/tabbar/TabBar.vue';
+import ErpLinkSummary from 'dashboard/components-next/clinic/ErpLinkSummary.vue';
 import CompletenessCard from './components/CompletenessCard.vue';
 import InfoTab from './components/InfoTab.vue';
 import HoursTab from './components/HoursTab.vue';
@@ -18,9 +20,11 @@ import AssistantTab from './components/AssistantTab.vue';
 import InsuranceTab from './components/InsuranceTab.vue';
 import ProceduresTab from './components/ProceduresTab.vue';
 import ProfessionalsTab from './components/ProfessionalsTab.vue';
+import ClinicalTemplatesTab from './components/ClinicalTemplatesTab.vue';
 import { toForm, toPayload } from './helpers';
 
 const { t } = useI18n();
+const route = useRoute();
 const { isAdmin, isManager } = useAdmin();
 
 const TABS = [
@@ -32,8 +36,13 @@ const TABS = [
   { key: 'INSURANCE', component: InsuranceTab, standalone: true },
   { key: 'PROCEDURES', component: ProceduresTab, standalone: true },
   { key: 'PROFESSIONALS', component: ProfessionalsTab, standalone: true },
-  // Account-wide and read-only but for the name: it doesn't edit the unit form.
+  // Account-wide: they don't edit the unit form (the assistant only takes its name).
   { key: 'ASSISTANT', component: AssistantTab, standalone: true },
+  {
+    key: 'RECORD_TEMPLATES',
+    component: ClinicalTemplatesTab,
+    standalone: true,
+  },
 ];
 
 const units = ref([]);
@@ -43,6 +52,7 @@ const activeTab = ref(0);
 const tabBar = ref(null);
 const isLoading = ref(true);
 const isSaving = ref(false);
+const unlinkedOnly = ref(false);
 
 const show = payload => {
   unit.value = payload;
@@ -69,7 +79,14 @@ const tabs = computed(() =>
   TABS.map(tab => ({ label: t(`CLINIC_SETTINGS.TABS.${tab.key}`) }))
 );
 const unitOptions = computed(() =>
-  units.value.map(item => ({ value: item.id, label: item.name }))
+  units.value
+    .filter(
+      item =>
+        !unlinkedOnly.value ||
+        !item.integration_code ||
+        item.id === unit.value?.id
+    )
+    .map(item => ({ value: item.id, label: item.name }))
 );
 const selectedUnitId = computed({
   get: () => unit.value?.id ?? '',
@@ -113,9 +130,17 @@ const save = async () => {
   }
 };
 
+// `?tab=HOURS&unit=3` (from the clinic overview) opens that tab of that unit.
 onMounted(async () => {
   await loadUnits();
-  if (units.value.length) await openUnit(units.value[0].id);
+  activeTab.value = Math.max(
+    0,
+    TABS.findIndex(tab => tab.key === route.query.tab)
+  );
+  const requested = units.value.find(
+    item => item.id === Number(route.query.unit)
+  );
+  if (units.value.length) await openUnit((requested || units.value[0]).id);
   else if (canEdit.value) newUnit();
   isLoading.value = false;
 });
@@ -163,6 +188,11 @@ onMounted(async () => {
             @click="save"
           />
         </div>
+        <ErpLinkSummary
+          v-if="units.length"
+          v-model="unlinkedOnly"
+          :groups="[{ records: units }]"
+        />
         <p v-if="!canEdit" class="text-xs text-n-slate-11">
           {{ t('CLINIC_SETTINGS.READ_ONLY') }}
         </p>
@@ -182,6 +212,10 @@ onMounted(async () => {
           v-if="TABS[activeTab].key === 'ASSISTANT'"
           :disabled="!canEdit"
         />
+        <ClinicalTemplatesTab
+          v-else-if="TABS[activeTab].key === 'RECORD_TEMPLATES'"
+          :disabled="!canEdit"
+        />
         <template v-else-if="TABS[activeTab].standalone">
           <component
             :is="TABS[activeTab].component"
@@ -197,6 +231,7 @@ onMounted(async () => {
         <component
           :is="TABS[activeTab].component"
           v-else
+          :key="unit?.id"
           v-model="form"
           :disabled="!canEdit"
         />

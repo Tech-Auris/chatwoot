@@ -201,9 +201,7 @@ const DATE_CLASS =
     {{ $t('APPOINTMENTS_REPORT.ERROR_LOAD', { error }) }}
   </div>
 
-  <div
-    class="shadow bg-n-solid-2 outline outline-1 outline-n-container rounded-xl"
-  >
+  <div class="rounded-card border border-n-weak bg-n-card/40 shadow-card">
     <h2 class="px-5 py-3 m-0 text-base font-medium text-n-slate-12">
       {{ $t('APPOINTMENTS_REPORT.TOTAL', { count: meta.total_count }) }}
     </h2>

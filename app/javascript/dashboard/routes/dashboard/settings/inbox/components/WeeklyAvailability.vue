@@ -151,22 +151,22 @@ export default {
       <div v-if="isBusinessHoursEnabled" class="mt-2">
         <div class="w-full">
           <table
-            class="min-w-full table-auto outline outline-1 -outline-offset-1 outline-n-weak rounded-xl"
+            class="min-w-full table-auto outline outline-1 -outline-offset-1 outline-n-weak rounded-card overflow-hidden"
           >
             <thead>
               <tr class="border-b border-n-weak">
                 <th
-                  class="py-3 ltr:pl-4 ltr:pr-3 rtl:pl-3 rtl:pr-4 text-start text-heading-3 text-n-slate-12"
+                  class="py-3 ltr:pl-4 ltr:pr-3 rtl:pl-3 rtl:pr-4 text-start align-middle text-xs font-semibold uppercase tracking-wide text-n-slate-11 bg-n-slate-2/70"
                 >
                   {{ $t('INBOX_MGMT.BUSINESS_HOURS.DAY.DAY') }}
                 </th>
                 <th
-                  class="py-3 ltr:pr-3 rtl:pl-3 text-start text-heading-3 text-n-slate-12"
+                  class="py-3 ltr:pr-3 rtl:pl-3 text-start align-middle text-xs font-semibold uppercase tracking-wide text-n-slate-11 bg-n-slate-2/70"
                 >
                   {{ $t('INBOX_MGMT.BUSINESS_HOURS.DAY.AVAILABILITY') }}
                 </th>
                 <th
-                  class="py-3 ltr:pr-3 rtl:pl-3 text-start text-heading-3 text-n-slate-12"
+                  class="py-3 ltr:pr-3 rtl:pl-3 text-start align-middle text-xs font-semibold uppercase tracking-wide text-n-slate-11 bg-n-slate-2/70"
                 >
                   {{ $t('INBOX_MGMT.BUSINESS_HOURS.DAY.HOURS') }}
                 </th>

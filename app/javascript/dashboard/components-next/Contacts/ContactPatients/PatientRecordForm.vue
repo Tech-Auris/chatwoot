@@ -5,10 +5,11 @@ import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 
+const emit = defineEmits(['openMedicalRecord']);
 // The medical record fields of the Prontuário Auris (Padrão plan): record number (read-only,
 // given by the server), sex, social name, address and alerts. Edits the same form as PatientForm.
+// The record number opens the patient's electronic medical record (`openMedicalRecord`).
 const patient = defineModel({ type: Object, required: true });
-
 const { t } = useI18n();
 
 const sexOptions = computed(() =>
@@ -31,12 +32,15 @@ const addressFields = [
 
 <template>
   <div class="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
-    <p
+    <button
       v-if="patient.recordNumber"
-      class="mb-0 text-sm text-n-slate-11 sm:col-span-2"
+      type="button"
+      class="flex items-center self-start gap-1 p-0 text-sm text-left text-n-blue-11 hover:underline sm:col-span-2 justify-self-start"
+      @click="emit('openMedicalRecord')"
     >
+      <span class="i-lucide-file-heart size-4 shrink-0" />
       {{ t('PATIENT_PAGE.RECORD.NUMBER', { number: patient.recordNumber }) }}
-    </p>
+    </button>
     <div class="flex flex-col gap-1">
       <span class="text-sm font-medium text-n-slate-12">
         {{ t('PATIENT_PAGE.RECORD.SEX') }}

@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
+import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import { getBlockType, isFixedNode } from './blockTypes';
 import { triggerEntry } from './triggerCatalog';
 
@@ -11,7 +12,7 @@ import { triggerEntry } from './triggerCatalog';
 // Each form gets `v-model` (a deep copy of node.data; flow.trigger for StartForm, flow.settings
 // for SettingsForm) plus the `node` and `flow` props, and emits `update:modelValue`.
 // The Início opens the settings of its gatilho only ("Atendimento → Conversa criada"); another
-// gatilho is picked in the "+" (`changeTrigger`).
+// gatilho is picked in the "+" (`changeTrigger`), or the gatilho is removed (`removeTrigger`).
 const props = defineProps({
   node: { type: Object, required: true },
   flow: { type: Object, required: true },
@@ -23,6 +24,7 @@ const emit = defineEmits([
   'delete',
   'close',
   'changeTrigger',
+  'removeTrigger',
 ]);
 
 const { t } = useI18n();
@@ -39,6 +41,7 @@ const formFor = name => {
 const clone = value => JSON.parse(JSON.stringify(value ?? {}));
 
 const panelRef = ref(null);
+const removeTriggerDialogRef = ref(null);
 const block = computed(() => getBlockType(props.node.type));
 const isFixed = computed(() => isFixedNode(props.node));
 
@@ -81,6 +84,13 @@ const apply = () => {
   panelRef.value.close();
 };
 
+// The blocks stay; the flow can't be published or activated until it has a gatilho again.
+const removeTrigger = () => {
+  removeTriggerDialogRef.value.close();
+  emit('removeTrigger');
+  panelRef.value.close();
+};
+
 onMounted(() => panelRef.value.open());
 </script>
 
@@ -116,6 +126,15 @@ onMounted(() => panelRef.value.open());
           icon="i-lucide-replace"
           :label="t('FLOW_EDITOR.TRIGGERS.CHANGE')"
           @click="emit('changeTrigger')"
+        />
+        <Button
+          faded
+          ruby
+          xs
+          icon="i-lucide-trash-2"
+          data-test="remove-trigger"
+          :label="t('FLOW_EDITOR.TRIGGERS.REMOVE')"
+          @click="removeTriggerDialogRef.open()"
         />
       </div>
       <component
@@ -177,6 +196,16 @@ onMounted(() => panelRef.value.open());
         {{ t('FLOW_EDITOR.PANEL.FORM_UNAVAILABLE') }}
       </p>
     </div>
+
+    <Dialog
+      ref="removeTriggerDialogRef"
+      type="alert"
+      :title="t('FLOW_EDITOR.TRIGGERS.REMOVE_CONFIRM.TITLE')"
+      :description="t('FLOW_EDITOR.TRIGGERS.REMOVE_CONFIRM.DESCRIPTION')"
+      :confirm-button-label="t('FLOW_EDITOR.TRIGGERS.REMOVE_CONFIRM.CONFIRM')"
+      :cancel-button-label="t('FLOW_EDITOR.TRIGGERS.REMOVE_CONFIRM.CANCEL')"
+      @confirm="removeTrigger"
+    />
 
     <template #footer>
       <div class="flex justify-end gap-2">

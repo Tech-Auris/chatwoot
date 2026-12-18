@@ -2,10 +2,12 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
+import { useErpPlan } from 'dashboard/composables/useErpPlan';
 import ProfessionalsAPI from 'dashboard/api/professionals';
 import ClinicUnitRecordsAPI from 'dashboard/api/clinicUnitRecords';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
+import ErpLinkSummary from 'dashboard/components-next/clinic/ErpLinkSummary.vue';
 import ProfessionalEditor from './ProfessionalEditor.vue';
 import { toProfessionalForm, toProfessionalPayload } from '../helpers';
 
@@ -17,6 +19,10 @@ const props = defineProps({
 
 const emit = defineEmits(['updated']);
 const { t } = useI18n();
+// The login status of each professional (Sem login / Convite enviado / Com login), Padrão plan.
+const { isPadrao } = useErpPlan();
+const loginStatus = professional =>
+  (professional.access?.status || 'none').toUpperCase();
 
 const professionals = ref([]);
 const specialties = ref([]);
@@ -25,6 +31,7 @@ const procedures = ref([]);
 const editing = ref(null);
 const linkId = ref('');
 const isSaving = ref(false);
+const unlinkedOnly = ref(false);
 
 const inUnit = professional =>
   professional.units.some(link => link.clinic_unit_id === props.unit.id);
@@ -33,11 +40,19 @@ const savedInUnit = computed(() => {
   return !!saved && inUnit(saved);
 });
 const unitProfessionals = computed(() => professionals.value.filter(inUnit));
+const visibleProfessionals = computed(() =>
+  unitProfessionals.value.filter(
+    professional => !unlinkedOnly.value || !professional.integration_code
+  )
+);
 const linkOptions = computed(() => [
   { value: '', label: t('CLINIC_SETTINGS.PROFESSIONALS.LINK_EXISTING') },
   ...professionals.value
     .filter(professional => !inUnit(professional))
-    .map(professional => ({ value: professional.id, label: professional.name })),
+    .map(professional => ({
+      value: professional.id,
+      label: professional.name,
+    })),
 ]);
 
 const load = async () => {
@@ -123,6 +138,7 @@ onMounted(load);
       :saved-in-unit="savedInUnit"
       @save="save"
       @cancel="editing = null"
+      @access-changed="load"
     />
     <template v-else>
       <div v-if="!disabled" class="flex flex-wrap items-center gap-3">
@@ -139,14 +155,15 @@ onMounted(load);
           @update:model-value="value => value && linkExisting()"
         />
       </div>
-      <p
-        v-if="!unitProfessionals.length"
-        class="text-sm text-n-slate-11"
-      >
+      <ErpLinkSummary
+        v-model="unlinkedOnly"
+        :groups="[{ records: unitProfessionals }]"
+      />
+      <p v-if="!unitProfessionals.length" class="text-sm text-n-slate-11">
         {{ t('CLINIC_SETTINGS.PROFESSIONALS.EMPTY') }}
       </p>
       <button
-        v-for="professional in unitProfessionals"
+        v-for="professional in visibleProfessionals"
         :key="professional.id"
         type="button"
         class="flex flex-col gap-1 px-3 py-2 text-left rounded-lg outline outline-1 outline-n-weak hover:bg-n-alpha-1"
@@ -160,6 +177,11 @@ onMounted(load);
         </span>
         <span class="text-xs text-n-slate-11">
           {{ subtitle(professional) }}
+        </span>
+        <span v-if="isPadrao" class="text-xs text-n-slate-11">
+          {{
+            t(`PROFESSIONAL_PORTAL.ACCESS.STATUS.${loginStatus(professional)}`)
+          }}
         </span>
       </button>
     </template>

@@ -32,7 +32,7 @@ as well as a link to its edit page.
   </header>
 
   <section class="main-content__body">
-    <div class="pr-16">
+    <div class="ds-card">
       <% page.attributes.each do |title, attributes| %>
         <% if title.present? && title == 'all_features' %>
           <% regular_features, premium_features =
@@ -100,3 +100,5 @@ as well as a link to its edit page.
   <%= render partial: "reset_cache", locals: { page: page } %>
 
   <%= render partial: "provision_simulator_inbox", locals: { page: page } %>
+
+  <%= render partial: "dashboard_migration", locals: { page: page } %>

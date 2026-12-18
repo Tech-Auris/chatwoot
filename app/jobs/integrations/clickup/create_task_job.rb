@@ -124,7 +124,7 @@ class Integrations::Clickup::CreateTaskJob < ApplicationJob
   end
 
   # Text of the message the agent picked when opening the feedback, so the
-  # ops team reads what the AI actually said without opening AurisChat.
+  # ops team reads what the AI actually said without opening Auris.
   # Blank for attachment-only messages, in which case the field is skipped.
   def context_message_content(ticket)
     ticket.context&.content.to_s.strip

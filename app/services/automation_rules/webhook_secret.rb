@@ -1,4 +1,4 @@
-# The secret AurisChat signs the "Enviar evento de webhook" calls of automations and macros with
+# The secret Auris signs the "Enviar evento de webhook" calls of automations and macros with
 # (X-Chatwoot-Timestamp + X-Chatwoot-Signature, see Webhooks::Trigger), so the n8n flow on the other
 # end can tell the call really came from here. One per installation: generated on first use, copied
 # and rotated in Super Admin → Settings → Automations. Kept in an InstallationConfig, encrypted when

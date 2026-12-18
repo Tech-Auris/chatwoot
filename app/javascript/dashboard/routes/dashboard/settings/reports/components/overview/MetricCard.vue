@@ -19,14 +19,14 @@ defineProps({
 
 <template>
   <div
-    class="flex flex-col m-0.5 px-6 py-5 rounded-xl flex-grow text-n-slate-12 shadow outline-1 outline outline-n-container bg-n-solid-2 min-h-[10rem]"
+    class="flex flex-col m-0.5 p-5 flex-grow text-n-slate-12 rounded-card border border-n-weak bg-n-card/40 shadow-card"
   >
     <div
-      class="card-header grid w-full mb-6 grid-cols-[repeat(auto-fit,minmax(max-content,50%))] gap-y-2"
+      class="card-header grid w-full mb-4 grid-cols-[repeat(auto-fit,minmax(max-content,50%))] gap-y-2"
     >
       <slot name="header">
         <div class="flex items-center gap-2 flex-row">
-          <h5 class="mb-0 text-n-slate-12 font-medium text-lg">
+          <h5 class="mb-0 font-display text-base font-bold text-n-slate-12">
             {{ header }}
           </h5>
           <span

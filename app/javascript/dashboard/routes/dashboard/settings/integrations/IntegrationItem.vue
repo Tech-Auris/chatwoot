@@ -50,7 +50,7 @@ const actionURL = computed(() =>
 
 <template>
   <div
-    class="flex flex-col flex-1 p-4 m-px outline outline-n-container outline-1 bg-n-card rounded-xl"
+    class="flex flex-col flex-1 p-4 m-px rounded-card border border-n-weak bg-n-card shadow-card"
   >
     <div class="flex items-start justify-between">
       <div class="flex h-12 w-12 mb-2">
@@ -73,7 +73,9 @@ const actionURL = computed(() =>
       <div
         class="font-medium mb-2 text-n-slate-12 flex justify-between items-center"
       >
-        <span class="text-heading-3 text-n-slate-12">{{ name }}</span>
+        <span class="font-display text-base font-bold text-n-slate-12">
+          {{ name }}
+        </span>
         <router-link :to="actionURL">
           <Button
             :label="$t('INTEGRATION_APPS.CONFIGURE')"

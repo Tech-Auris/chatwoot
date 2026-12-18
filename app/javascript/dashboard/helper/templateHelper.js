@@ -16,9 +16,13 @@ export const processVariable = str => {
   return str.replace(/{{|}}/g, '');
 };
 
+// A value with only spaces counts as empty: Meta refuses the template (#132000).
+export const isBlankTemplateValue = value =>
+  typeof value === 'string' ? value.trim() === '' : !value;
+
 export const allKeysRequired = value => {
   const keys = Object.keys(value);
-  return keys.every(key => value[key]);
+  return keys.every(key => !isBlankTemplateValue(value[key]));
 };
 
 // Substitute {{var}} placeholders in an arbitrary template string using

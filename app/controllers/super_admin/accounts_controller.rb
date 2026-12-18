@@ -4,10 +4,27 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
   # the funnel on the form still creates the account without it.
   NEW_ACCOUNT_DEFAULTS = { funnel_enabled: true, reporting_timezone: 'America/Sao_Paulo' }.freeze
 
+  # The form also shows a fresh integration GUID (one per opening, never in the
+  # constant) and the default escalation message in the AI setup.
   def new
-    resource = new_resource(NEW_ACCOUNT_DEFAULTS)
+    resource = new_resource(NEW_ACCOUNT_DEFAULTS.merge(guid: SecureRandom.uuid,
+                                                       ai_config: { mensagem_de_escala_para_o_usuario: Account::DEFAULT_ESCALATION_MESSAGE }))
     authorize_resource(resource)
     render locals: { page: Administrate::Page::Form.new(dashboard, resource) }
+  end
+
+  # Administrate's create, saving in the :super_admin_create context too, so the
+  # owner and contact typed on the form are required (see Account).
+  def create
+    resource = new_resource(resource_params)
+    authorize_resource(resource)
+
+    if resource.save(context: %i[create super_admin_create])
+      yield(resource) if block_given?
+      redirect_to(after_resource_created_path(resource), notice: translate_with_resource('create.success'))
+    else
+      render :new, locals: { page: Administrate::Page::Form.new(dashboard, resource) }, status: :unprocessable_entity
+    end
   end
 
   # Overwrite any of the RESTful controller actions to implement custom behavior
@@ -55,7 +72,8 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
   #
   def resource_params
     permitted_params = super
-    permitted_params[:limits] = permitted_params[:limits].to_h.compact
+    permitted_params[:limits] = permitted_params[:limits].to_h.compact if permitted_params.key?(:limits)
+    merge_clinic_plan_limits(permitted_params)
     permitted_params[:selected_feature_flags] = params[:enabled_features].keys.map(&:to_sym) if params[:enabled_features].present?
     merge_auris_settings(permitted_params)
     merge_auris_menus(permitted_params)
@@ -78,6 +96,17 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
     requested_resource.reset_cache_keys
     # rubocop:disable Rails/I18nLocaleTexts
     redirect_back(fallback_location: [namespace, requested_resource], notice: 'Cache keys cleared')
+    # rubocop:enable Rails/I18nLocaleTexts
+  end
+
+  # Dashboard → Rails import of this clinic: `apply=true` writes, anything else is a dry-run
+  # ("Simular / comparar"). Runs in the background; the report shows up on the account page.
+  def dashboard_migration
+    run = requested_resource.dashboard_migration_runs.create!(apply: params[:apply] == 'true', super_admin: current_super_admin)
+    DashboardMigration::RunJob.perform_later(run)
+    # rubocop:disable Rails/I18nLocaleTexts
+    redirect_back(fallback_location: [namespace, requested_resource],
+                  notice: 'Dashboard import started. Reload the page in a minute to see the report.')
     # rubocop:enable Rails/I18nLocaleTexts
   end
 
@@ -119,6 +148,20 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
 
     auris = params.require(:auris_settings).permit(*AURIS_SETTING_COLUMNS.keys)
     AURIS_SETTING_COLUMNS.each { |key, column| permitted_params[column] = auris[key] == '1' }
+  end
+
+  # The "Clinic plan limits" block (ClinicPlanLimitsField) into `limits`, keeping the other keys.
+  # A blank value drops the key (the clinic screens then count 1).
+  def merge_clinic_plan_limits(permitted_params)
+    return if params[:clinic_plan_limits].blank?
+
+    values = params.require(:clinic_plan_limits).permit(*ClinicPlanLimitsField::LIMITS.keys)
+    limits = (permitted_params[:limits] || (params[:id] && requested_resource.limits) || {}).to_h.stringify_keys
+    ClinicPlanLimitsField::LIMITS.each_key do |key|
+      value = values[key].to_i
+      value.positive? ? limits[key.to_s] = value : limits.delete(key.to_s)
+    end
+    permitted_params[:limits] = limits
   end
 
   # Saves the "Configuração da IA" block into `settings.ai_config` (see SuperAdmin::AccountSetup).

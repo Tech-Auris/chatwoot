@@ -8,7 +8,7 @@ properties:
       properties:
         account_id:
           type: integer
-          description: AurisChat account id. The account must be linked to a Stripe customer.
+          description: Auris account id. The account must be linked to a Stripe customer.
         text:
           type: integer
           description: Text messages billed in the period.

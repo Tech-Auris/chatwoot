@@ -9,11 +9,10 @@ vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: key => key }) }));
 
 const DialogStub = {
-  props: ['confirmButtonLabel', 'showCancelButton'],
   emits: ['confirm'],
   methods: { open: vi.fn(), close: vi.fn() },
   template:
-    '<div><slot /><button class="confirm" @click="$emit(\'confirm\')">{{ confirmButtonLabel }}</button></div>',
+    '<form @submit.prevent="$emit(\'confirm\')"><slot /><slot name="footer" /></form>',
 };
 
 const mountDialog = () =>
@@ -38,7 +37,10 @@ describe('UpgradeInviteDialog', () => {
     const wrapper = mountDialog();
     wrapper.vm.open('proposals');
 
-    await wrapper.find('.confirm').trigger('click');
+    expect(wrapper.find('button[type="submit"]').text()).toBe(
+      'PRONTUARIO_UPGRADE.CONTRACT'
+    );
+    await wrapper.find('form').trigger('submit');
     await flushPromises();
 
     expect(PlanUpgradeEventsAPI.create).toHaveBeenLastCalledWith({
@@ -46,6 +48,9 @@ describe('UpgradeInviteDialog', () => {
       screen: 'proposals',
     });
     expect(wrapper.text()).toContain('PRONTUARIO_UPGRADE.SENT');
-    expect(wrapper.find('.confirm').text()).toBe('PRONTUARIO_UPGRADE.CLOSE');
+    expect(wrapper.find('button[type="submit"]').text()).toBe(
+      'PRONTUARIO_UPGRADE.CLOSE'
+    );
+    expect(wrapper.text()).not.toContain('PRONTUARIO_UPGRADE.NOT_NOW');
   });
 });

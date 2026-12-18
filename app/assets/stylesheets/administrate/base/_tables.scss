@@ -1,6 +1,7 @@
+// Dashboard table: muted uppercase header, row hover, borders in border-weak.
 table {
   border-collapse: collapse;
-  font-size: $font-size-default;
+  font-size: $font-size-small;
   text-align: left;
   width: 100%;
 
@@ -14,7 +15,7 @@ tr {
   border-bottom: $base-border;
 
   th {
-    font-weight: $font-weight-medium;
+    font-weight: $font-weight-bold;
 
     &.cell-label--avatar-field {
       a {
@@ -24,9 +25,36 @@ tr {
   }
 }
 
+td,
+th {
+  padding: 0.75rem 1rem;
+  vertical-align: middle;
+}
+
+thead th {
+  background-color: $ds-muted-bg;
+  color: $ds-muted;
+  font-size: $font-size-mini;
+  height: 2.5rem;
+  letter-spacing: 0.025em;
+  padding-bottom: 0;
+  padding-top: 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 tbody tr {
+  transition: background-color 150ms $base-timing;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
   &:hover {
     background-color: $base-background-color;
+  }
+
+  &[role="link"] {
     cursor: pointer;
   }
 
@@ -50,22 +78,19 @@ tbody tr {
   }
 }
 
-td,
-th {
-  padding: $space-slab;
-  vertical-align: middle;
-}
-
-td:first-child,
-th:first-child {
-  padding-left: 0;
-}
-
-td:last-child,
-th:last-child {
-  padding-right: 0;
-}
-
 td img {
   max-height: 2rem;
+}
+
+// Table inside a rounded card (the Dashboard <Table> inside a <Card>)
+.ds-table-card {
+  background-color: $ds-c3;
+  border: 1px solid $ds-border;
+  border-radius: $radius-card;
+  box-shadow: $ds-shadow-card;
+  overflow-x: auto;
+
+  table {
+    margin: 0;
+  }
 }

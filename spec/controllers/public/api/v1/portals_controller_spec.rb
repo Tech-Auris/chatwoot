@@ -59,9 +59,9 @@ RSpec.describe Public::Api::V1::PortalsController, type: :request do
         expect(response.body).to include('window.tag = 1', '<noscript>tag</noscript>')
       end
 
-      # On the AurisChat domain it would share the dashboard's origin and
+      # On the Auris domain it would share the dashboard's origin and
       # session cookie.
-      it 'leaves it out on the AurisChat domain' do
+      it 'leaves it out on the Auris domain' do
         with_modified_env(FRONTEND_URL: 'http://www.example.com') do
           get "/hc/#{portal.slug}/en"
         end

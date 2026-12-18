@@ -21,6 +21,7 @@ class Appointment < ApplicationRecord
   belongs_to :professional, optional: true
   belongs_to :clinic_unit, optional: true
   has_many :procedures, class_name: 'AppointmentProcedure', dependent: :destroy
+  has_many :clinical_records, dependent: :nullify
 
   enum :status, { scheduled: 0, rescheduled: 1, confirmed: 2, attended: 3, no_show: 4, canceled: 5 }
   enum :created_via, { ai: 0, reception: 1, professional: 2, external: 3 }, prefix: :via

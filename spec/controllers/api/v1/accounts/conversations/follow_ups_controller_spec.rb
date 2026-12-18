@@ -90,7 +90,7 @@ RSpec.describe 'Follow-ups API', type: :request do
       expect(follow_up.reload.outcome).to eq('waiting')
     end
 
-    it 'keeps the reply recorded by the AurisChat when n8n reports no answer later' do
+    it 'keeps the reply recorded by the Auris when n8n reports no answer later' do
       follow_up.update!(outcome: :reengaged)
 
       patch follow_up_url('latest'), params: { outcome: 'no_response' }, headers: admin.create_new_auth_token, as: :json

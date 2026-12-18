@@ -11,6 +11,7 @@
   <% end %>
 </header>
 <section class="main-content__body">
+  <div class="ds-table-card">
   <table>
     <thead>
       <tr>
@@ -45,6 +46,7 @@
       <% end %>
     </tbody>
   </table>
+  </div>
   <div class="flex gap-4 mt-4">
     <%= link_to_prev_page @logs, '← Anteriores' %>
     <%= link_to_next_page @logs, 'Próximas →' %>

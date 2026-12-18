@@ -22,13 +22,15 @@ import ConversationCard from 'dashboard/components-next/Conversation/Conversatio
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import PatientForm from 'dashboard/components-next/Contacts/ContactPatients/PatientForm.vue';
 import PatientRecordForm from 'dashboard/components-next/Contacts/ContactPatients/PatientRecordForm.vue';
+import PatientMedicalRecordDialog from 'dashboard/components-next/prontuario/PatientMedicalRecordDialog.vue';
 import PatientInsurances from 'dashboard/components-next/Contacts/ContactPatients/PatientInsurances.vue';
 import UpgradeInviteDialog from 'dashboard/components-next/prontuario/UpgradeInviteDialog.vue';
+import PatientReceivables from 'dashboard/components-next/financial/PatientReceivables.vue';
 
 // Prontuário → Pacientes → a patient: the data, the contact it is linked to and that
 // contact's conversations (the attendance side). Also creates a patient (no :patientId).
 // On the Prontuário Auris (Padrão plan) it adds the medical record, the insurance cards and the
-// alerts banner, and a CPF already held by another patient offers to open or merge it; on the
+// alerts banner, the patient's charges (Financeiro), and a CPF already held by another patient offers to open or merge it; on the
 // Free plan those sections carry a padlock that opens the upgrade invite.
 const { t } = useI18n();
 const route = useRoute();
@@ -36,8 +38,10 @@ const router = useRouter();
 const store = useStore();
 const { checkFeatureAccess } = usePolicy();
 const canViewPii = checkFeatureAccess('contacts.view_pii');
+const canViewFinancial = checkFeatureAccess('module.financial');
 const { isPadrao, isFree, hasExternalErp } = useErpPlan();
 const upgradeInvite = ref(null);
+const medicalRecordDialog = ref(null);
 const insuranceCount = ref(0);
 const conflictDialog = ref(null);
 const conflict = ref(null);
@@ -294,7 +298,10 @@ const contactRoute = computed(() => ({
             <h2 class="m-0 text-base font-medium text-n-slate-12">
               {{ t('PATIENT_PAGE.RECORD.TITLE') }}
             </h2>
-            <PatientRecordForm v-model="form" />
+            <PatientRecordForm
+              v-model="form"
+              @open-medical-record="medicalRecordDialog.open()"
+            />
           </section>
           <section class="flex flex-col gap-3">
             <h2 class="m-0 text-base font-medium text-n-slate-12">
@@ -309,6 +316,15 @@ const contactRoute = computed(() => ({
               :readonly="!canViewPii"
               @change="count => (insuranceCount = count)"
             />
+          </section>
+          <section
+            v-if="!isNew && canViewFinancial"
+            class="flex flex-col gap-3"
+          >
+            <h2 class="m-0 text-base font-medium text-n-slate-12">
+              {{ t('FINANCIAL.PATIENT.TITLE') }}
+            </h2>
+            <PatientReceivables :patient-id="patientId" />
           </section>
         </template>
         <template v-else-if="isFree">
@@ -485,6 +501,12 @@ const contactRoute = computed(() => ({
       </section>
     </div>
     <UpgradeInviteDialog ref="upgradeInvite" />
+    <PatientMedicalRecordDialog
+      v-if="isPadrao && !isNew"
+      ref="medicalRecordDialog"
+      :patient-id="patientId"
+      :record-number="form.recordNumber"
+    />
     <Dialog
       ref="conflictDialog"
       type="alert"

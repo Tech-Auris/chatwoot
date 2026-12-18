@@ -94,11 +94,13 @@ const pendingFor = row => {
 </script>
 
 <template>
-  <div class="overflow-auto bg-n-background w-full px-6">
+  <div class="overflow-auto w-full px-8">
     <div class="max-w-7xl mx-auto pb-12">
       <header class="flex flex-wrap items-end justify-between gap-4 pt-6 pb-5">
         <div>
-          <h1 class="text-heading-1 text-n-slate-12">Auditoria de FUP</h1>
+          <h1 class="font-display text-2xl font-semibold text-n-slate-12">
+            Auditoria de FUP
+          </h1>
           <p class="text-sm text-n-slate-11 mt-1">
             Processamento dos follow-ups de todas as contas: quando começaram,
             quanto levaram e o que falhou.

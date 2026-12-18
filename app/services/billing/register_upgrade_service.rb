@@ -27,7 +27,8 @@ class Billing::RegisterUpgradeService
     order.with_lock do
       next if order.status_paid?
 
-      settle_in_stripe unless paid_via == 'stripe'
+      # A courtesy (a commercial offer) has no money to record.
+      settle_in_stripe unless paid_via == 'stripe' || order.charge_amount.zero?
       if order.kind_recurring?
         add_to_stripe_subscription
         release_items
@@ -59,7 +60,7 @@ class Billing::RegisterUpgradeService
 
     invoice = client.create_invoice(
       customer_id: customer_id,
-      items: [{ description: "AurisChat — upgrade: #{order.summary}", unit_amount: order.charge_amount, quantity: 1 }],
+      items: [{ description: "#{BrandName.current} — upgrade: #{order.summary}", unit_amount: order.charge_amount, quantity: 1 }],
       days_until_due: 1,
       description: order.payment_label,
       metadata: { upgrade_order_id: order.id }

@@ -3,14 +3,18 @@
 # are per unit (ProfessionalUnit). The age range is explicit: `all`, `range` (min_age..max_age) or
 # `unset`; when unset the AI says nothing about age and hands over to the team.
 class Professional < ApplicationRecord
+  include Clinic::ContextChangeNotifier
   include Auditable
+  include Clinic::SearchIndexable
+  include ErpLinkable
 
-  PREFIXES = %w[dr dra prof].freeze
+  PREFIXES = %w[dr dra prof enfa enf fisio fono nutr psic].freeze
   AGE_SCOPES = %w[all range unset].freeze
   LIST_LIMITS = { education: 6, differentials: 10, experiences: 5 }.freeze
   MAX_SPECIALTIES = 5
 
   auditable account: :account_id, label: ->(professional) { professional.name }
+  erp_link 'professionals', account: :account.to_proc
 
   belongs_to :account
   belongs_to :user, optional: true
@@ -34,6 +38,23 @@ class Professional < ApplicationRecord
     self.specialties = Array(names).map(&:strip).compact_blank.uniq(&:downcase).map do |name|
       account.specialties.where('lower(name) = ?', name.downcase).first || account.specialties.new(name: name)
     end
+  end
+
+  # The patients whose electronic medical record this professional reads: the ones they saw (an
+  # appointment with them) or wrote in, or every patient when the clinic allows it
+  # (`sees_all_medical_records`, set by an administrator on the Acesso tab).
+  def medical_record_patients
+    return account.patients if sees_all_medical_records?
+
+    account.patients.where(contact_id: account.appointments.where(professional_id: id).select(:contact_id))
+           .or(account.patients.where(id: account.clinical_records.where(professional_id: id).select(:patient_id)))
+  end
+
+  # The professional login: `none`, `invited` (the e-mail to create the password was not used yet) or `active`.
+  def login_status
+    return 'none' if user.nil?
+
+    user.confirmed? ? 'active' : 'invited'
   end
 
   private

@@ -29,7 +29,7 @@ RSpec.describe V2::Reports::OrigemSummaryBuilder do
       expect(report.find { |r| r[:name] == 'Google' }[:conversations_count]).to eq(0)
     end
 
-    it 'has a Disparo interno row for conversations reached by a campaign sent from AurisChat' do
+    it 'has a Disparo interno row for conversations reached by a campaign sent from Auris' do
       conversation_with_origem('Disparo interno')
 
       expect(builder.build.find { |r| r[:name] == 'Disparo interno' }[:conversations_count]).to eq(1)

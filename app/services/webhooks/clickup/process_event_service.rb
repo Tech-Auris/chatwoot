@@ -44,7 +44,7 @@ class Webhooks::Clickup::ProcessEventService
 
   # `after` for a status change: { status, type: 'open'|'custom'|'done'|..., color, orderindex }.
   # ClickUp does NOT send a status id in the history_items payload — the
-  # status is identified by name only. We dedup on the AurisChat canonical
+  # status is identified by name only. We dedup on the Auris canonical
   # mapped name so no-op broadcasts (e.g. "em andamento" → "aguardando
   # engenharia", both mapped to "em análise") don't wake the frontend.
   def apply_status_update(ticket, item)

@@ -5,22 +5,22 @@
 %>
 
 <section class="main-content__body">
-  <hr class="my-8" />
+  <div class="ds-card">
 
-  <h2 class="text-lg font-medium mb-2">Webhook do ClickUp</h2>
-  <p class="text-sm text-slate-500 mb-4">
+  <h2 class="font-display text-lg font-semibold text-n-slate-12 mb-1">Webhook do ClickUp</h2>
+  <p class="text-sm text-n-slate-11 mb-4">
     O webhook recebe as atualizações de tasks (status e Resposta para o Cliente) do ClickUp e
     reflete no ticket em Meus Tickets. Endpoint: <code><%= frontend_url %>/webhooks/clickup</code>
   </p>
 
   <% if api_key.blank? %>
-    <div class="mb-4 p-3 rounded border border-slate-100 bg-slate-25">
+    <div class="mb-4 p-3 rounded-control border border-n-weak bg-n-c2">
       <p class="text-sm text-slate-600">
         Salve a <strong>ClickUp API Key</strong> acima antes de registrar o webhook.
       </p>
     </div>
   <% elsif webhook_id.present? %>
-    <div class="mb-4 p-3 rounded border border-emerald-100 bg-emerald-25">
+    <div class="mb-4 p-3 rounded-control border border-emerald-100 bg-emerald-25">
       <p class="text-sm text-emerald-700">
         Webhook registrado. ID: <code><%= webhook_id %></code>
       </p>
@@ -34,7 +34,7 @@
       </div>
     <% end %>
   <% else %>
-    <div class="mb-4 p-3 rounded border border-amber-100 bg-amber-25">
+    <div class="mb-4 p-3 rounded-control border border-amber-100 bg-amber-25">
       <p class="text-sm text-amber-700">
         Webhook ainda não registrado no ClickUp. Salvar a API Key normalmente registra
         automaticamente — se não funcionou, use o botão abaixo.
@@ -48,4 +48,5 @@
       </div>
     <% end %>
   <% end %>
+</div>
 </section>

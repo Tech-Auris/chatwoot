@@ -8,10 +8,12 @@ import Select from 'dashboard/components-next/select/Select.vue';
 import { toZonedIso, DEFAULT_TIME_ZONE } from '../agendaTime';
 
 // Blocks a period of the native Agenda (Padrão plan): a professional's
-// (vacation, meeting) or, without one, the whole unit's (holiday).
+// (vacation, meeting) or, without one, the whole unit's (holiday). A professional
+// login (`ownTime`) only blocks their own time, so there is no professional to pick.
 const props = defineProps({
   units: { type: Array, default: () => [] },
   professionals: { type: Array, default: () => [] },
+  ownTime: { type: Boolean, default: false },
 });
 const emit = defineEmits(['saved']);
 
@@ -114,7 +116,7 @@ const LABEL_CLASS = 'mb-1 text-sm font-medium text-n-slate-12';
           :class="SELECT_CLASS"
         />
       </label>
-      <label>
+      <label v-if="!ownTime">
         <p :class="LABEL_CLASS">{{ t('AGENDA.FORM.PROFESSIONAL') }}</p>
         <Select
           v-model="professionalId"

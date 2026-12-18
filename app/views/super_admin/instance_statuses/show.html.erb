@@ -7,11 +7,14 @@
   </h1>
 </header>
 <section class="main-content__body">
+  <div class="ds-table-card">
   <table>
+  <thead>
   <tr>
     <th>Metric</th>
     <th>Value</th>
   </tr>
+  </thead>
   <% @metrics.each do |key,value| %>
    <tr>
    <td> <%= key %> </td>
@@ -19,5 +22,6 @@
   </tr>
   <% end %>
 </table>
+  </div>
 
 </section>

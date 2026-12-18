@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue';
+import RegisterSubscriptionModal from './RegisterSubscriptionModal.vue';
 
 const props = defineProps({
   componentData: {
@@ -23,6 +24,7 @@ const METHOD_LABELS = {
 };
 
 const HISTORY_LABELS = {
+  renewal_subscription_registered: 'Assinatura cadastrada',
   renewal_option_enabled: 'Opção liberada',
   renewal_amount_adjusted: 'Valor ajustado',
   renewal_cancelled: 'Renovação cancelada',
@@ -68,6 +70,7 @@ const paidVia = ref('inter');
 // The renewal being adjusted or cancelled, with the amount (in reais) and the
 // reason asked for.
 const editing = ref(null);
+const registering = ref(false);
 const editAmount = ref('');
 const editReason = ref('');
 
@@ -213,6 +216,11 @@ const confirmEdit = async () => {
   );
 };
 
+const subscriptionRegistered = () => {
+  registering.value = false;
+  fetchData();
+};
+
 const methodLabel = method => METHOD_LABELS[method] || '—';
 const historyLabel = entry => HISTORY_LABELS[entry.event] || entry.event;
 const historyDetail = entry => {
@@ -222,6 +230,8 @@ const historyDetail = entry => {
   if (entry.event === 'renewal_amount_adjusted')
     return `${formatAmount(metadata.to)} — ${metadata.reason}`;
   if (entry.event === 'renewal_cancelled') return metadata.reason;
+  if (entry.event === 'renewal_subscription_registered')
+    return metadata.user_name;
   return '';
 };
 
@@ -251,9 +261,11 @@ const alertMessage = computed(() => {
 </script>
 
 <template>
-  <div class="p-6">
+  <div class="px-8 pt-7 pb-8">
     <div class="mb-6">
-      <h1 class="text-xl font-medium text-slate-900">Renovações</h1>
+      <h1 class="font-display text-2xl font-semibold text-n-slate-12">
+        Renovações
+      </h1>
       <p class="text-sm text-slate-500 mt-1">
         Licenças semestrais e anuais pagas por PIX, cartão parcelado ou boleto.
         O cliente renova pela página de renovação; aqui você libera boleto e
@@ -327,7 +339,7 @@ const alertMessage = computed(() => {
               <td class="py-3 text-right">
                 <button
                   type="button"
-                  class="px-2 py-1 rounded bg-woot-500 text-white text-xs disabled:opacity-40"
+                  class="px-2 py-1 rounded bg-n-brand text-n-primary-fg text-xs disabled:opacity-40"
                   :disabled="busyId === `quote-${quote.id}`"
                   @click="askWhereMoneyCameIn('sale', quote)"
                 >
@@ -347,12 +359,19 @@ const alertMessage = computed(() => {
           class="pb-2 text-sm border-b-2"
           :class="
             activeTab === tab.id
-              ? 'border-woot-500 text-woot-500'
+              ? 'border-n-brand text-n-brand'
               : 'border-transparent text-slate-500'
           "
           @click="activeTab = tab.id"
         >
           {{ tab.label }}
+        </button>
+        <button
+          type="button"
+          class="px-3 py-1.5 mb-2 ml-auto rounded bg-woot-500 text-white text-sm"
+          @click="registering = true"
+        >
+          Cadastrar assinatura
         </button>
       </div>
 
@@ -382,7 +401,7 @@ const alertMessage = computed(() => {
                 :href="renewal.renewal_url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="block text-xs text-woot-500 underline mt-1"
+                class="block text-xs text-n-brand underline mt-1"
               >
                 Página de renovação
               </a>
@@ -430,7 +449,7 @@ const alertMessage = computed(() => {
                 :href="renewal.hosted_invoice_url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="block text-xs text-woot-500 underline mt-1"
+                class="block text-xs text-n-brand underline mt-1"
               >
                 Ver fatura
               </a>
@@ -460,7 +479,7 @@ const alertMessage = computed(() => {
                 <button
                   v-if="isOpen(renewal)"
                   type="button"
-                  class="px-2 py-1 rounded bg-woot-500 text-white text-xs disabled:opacity-40"
+                  class="px-2 py-1 rounded bg-n-brand text-n-primary-fg text-xs disabled:opacity-40"
                   :disabled="busyId === renewal.id"
                   @click="askWhereMoneyCameIn('renewal', renewal)"
                 >
@@ -515,6 +534,13 @@ const alertMessage = computed(() => {
       </table>
     </template>
 
+    <RegisterSubscriptionModal
+      v-if="registering"
+      :registration-url="componentData.registration_url"
+      @close="registering = false"
+      @registered="subscriptionRegistered"
+    />
+
     <div
       v-if="editing"
       class="fixed inset-0 bg-black/40 flex items-center justify-center p-6 z-50"
@@ -566,7 +592,7 @@ const alertMessage = computed(() => {
           </button>
           <button
             type="button"
-            class="px-3 py-1.5 rounded bg-woot-500 text-white text-sm disabled:opacity-40"
+            class="px-3 py-1.5 rounded bg-n-brand text-n-primary-fg text-sm disabled:opacity-40"
             :disabled="!editReason.trim()"
             @click="confirmEdit"
           >
@@ -621,7 +647,7 @@ const alertMessage = computed(() => {
           </button>
           <button
             type="button"
-            class="px-3 py-1.5 rounded bg-woot-500 text-white text-sm"
+            class="px-3 py-1.5 rounded bg-n-brand text-n-primary-fg text-sm"
             @click="confirmSettlement"
           >
             Confirmar pagamento

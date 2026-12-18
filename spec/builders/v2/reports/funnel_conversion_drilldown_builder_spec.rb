@@ -97,7 +97,7 @@ RSpec.describe V2::Reports::FunnelConversionDrilldownBuilder do
     end
   end
 
-  describe 'the leads of a campaign sent from AurisChat' do
+  describe 'the leads of a campaign sent from Auris' do
     let(:campaign) { create(:campaign, account: account, title: 'Black Friday') }
 
     def campaign_conversation(replied:)

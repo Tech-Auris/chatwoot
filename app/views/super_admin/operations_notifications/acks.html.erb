@@ -24,14 +24,15 @@
 </header>
 
 <section class="main-content__body main-content__body--flush">
-  <div class="main-content__page-summary">
+  <div class="main-content__page-summary mb-4">
     <strong><%= pluralize(@acks.size, 'acknowledgement') %></strong> recorded so far.
   </div>
 
   <% if @acks.empty? %>
     <p style="padding: 1rem; color: #64748b;">No one has acknowledged this notification yet.</p>
   <% else %>
-    <table class="main-content__page-table" style="width: 100%;">
+    <div class="ds-table-card">
+    <table class="main-content__page-table">
       <thead>
         <tr>
           <th scope="col">User</th>
@@ -65,5 +66,6 @@
         <% end %>
       </tbody>
     </table>
+    </div>
   <% end %>
 </section>

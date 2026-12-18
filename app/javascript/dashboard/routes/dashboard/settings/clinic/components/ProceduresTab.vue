@@ -8,6 +8,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
+import ErpLinkSummary from 'dashboard/components-next/clinic/ErpLinkSummary.vue';
 import ProcedureEditor from './ProcedureEditor.vue';
 import { fromCents } from '../helpers';
 
@@ -30,6 +31,7 @@ const newCategory = ref(null);
 const categoryFilter = ref('');
 const search = ref('');
 const isSaving = ref(false);
+const unlinkedOnly = ref(false);
 
 // TUSS is for insurance billing, which only exists with the Prontuário Auris plan.
 const showTuss = computed(
@@ -50,6 +52,7 @@ const visibleProcedures = computed(() =>
     procedure =>
       (!categoryFilter.value ||
         procedure.clinic_procedure_category_id === categoryFilter.value) &&
+      (!unlinkedOnly.value || !procedure.integration_code) &&
       procedure.name.toLowerCase().includes(search.value.toLowerCase())
   )
 );
@@ -195,6 +198,7 @@ onMounted(load);
           <Select v-model="categoryFilter" :options="filterOptions" />
         </div>
       </div>
+      <ErpLinkSummary v-model="unlinkedOnly" :groups="[{ records: procedures }]" />
       <p v-if="withoutDuration" class="text-xs text-n-ruby-11">
         {{
           t('CLINIC_SETTINGS.PROCEDURES.WITHOUT_DURATION', {

@@ -2,6 +2,7 @@
 # the time; the status stays open), attend, no_show or cancel (with the reason). Confirming,
 # attending and no-show move the linked conversation in the funnel (Agenda::FunnelSync);
 # cancelling doesn't, since a cancellation may still turn into a new date and the team decides.
+# Attending also creates the receivables of the appointment (Receivables::CreateFromAppointmentService).
 #
 # Confirming and cancelling are idempotent: an appointment already confirmed (or canceled) comes
 # back as it is, without moving the funnel again; one already closed (attended, no-show, canceled)
@@ -27,6 +28,7 @@ class Agenda::StatusChangeService
     Appointment.transaction do
       apply(change)
       appointment.save!
+      Receivables::CreateFromAppointmentService.new(appointment: appointment, user: user).perform if action == 'attend'
       Agenda::FunnelSync.move(appointment, user: user) if change[:status]
     end
     appointment

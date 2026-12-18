@@ -61,8 +61,10 @@ const registerCard = async () => {
 </script>
 
 <template>
-  <section class="grid gap-3 p-6 border rounded-xl border-n-weak bg-n-solid-1">
-    <h3 class="text-base font-medium text-n-slate-12">
+  <section
+    class="grid gap-3 p-6 border rounded-card border-n-weak bg-n-solid-1 shadow-card"
+  >
+    <h3 class="mb-0 font-display text-base font-bold text-n-slate-12">
       {{ t('SUBSCRIPTION_SETTINGS.TOKENS.TITLE') }}
     </h3>
 
@@ -140,13 +142,13 @@ const registerCard = async () => {
     <table v-if="current" class="w-full text-sm text-left">
       <thead class="text-n-slate-11">
         <tr class="border-b border-n-weak">
-          <th class="py-2 font-medium">
+          <th class="py-2 text-xs font-semibold uppercase tracking-wide">
             {{ t('SUBSCRIPTION_SETTINGS.TOKENS.CATEGORY') }}
           </th>
-          <th class="py-2 font-medium">
+          <th class="py-2 text-xs font-semibold uppercase tracking-wide">
             {{ t('SUBSCRIPTION_SETTINGS.TOKENS.QUANTITY') }}
           </th>
-          <th class="py-2 font-medium">
+          <th class="py-2 text-xs font-semibold uppercase tracking-wide">
             {{ t('SUBSCRIPTION_SETTINGS.TOKENS.AMOUNT') }}
           </th>
         </tr>
@@ -213,16 +215,16 @@ const registerCard = async () => {
       <table class="w-full text-sm text-left">
         <thead class="text-n-slate-11">
           <tr class="border-b border-n-weak">
-            <th class="py-2 font-medium">
+            <th class="py-2 text-xs font-semibold uppercase tracking-wide">
               {{ t('SUBSCRIPTION_SETTINGS.TOKENS.MONTH') }}
             </th>
-            <th class="py-2 font-medium">
+            <th class="py-2 text-xs font-semibold uppercase tracking-wide">
               {{ t('SUBSCRIPTION_SETTINGS.TOKENS.MESSAGES') }}
             </th>
-            <th class="py-2 font-medium">
+            <th class="py-2 text-xs font-semibold uppercase tracking-wide">
               {{ t('SUBSCRIPTION_SETTINGS.TOKENS.AMOUNT') }}
             </th>
-            <th class="py-2 font-medium">
+            <th class="py-2 text-xs font-semibold uppercase tracking-wide">
               {{ t('SUBSCRIPTION_SETTINGS.TOKENS.STATUS') }}
             </th>
           </tr>

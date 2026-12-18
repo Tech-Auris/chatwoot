@@ -26,13 +26,12 @@ class Sales::ConvertQuoteService
   private
 
   # Once per account, after the transaction: the subscription record
-  # (Settings → Minha assinatura) and n8n, which sets up what lives outside
-  # AurisChat (Drive folders, Supabase client rows).
+  # (Settings → Minha assinatura). The n8n webhook that starts the
+  # implantation waits for the token card too (Sales::CompleteSaleService).
   def after_conversion(account)
     quote.events.create!(event: 'converted', metadata: { account_id: account.id })
     AccountSubscription.from_quote!(quote)
     adopt_token_payment_method(account)
-    Sales::AccountCreatedWebhookJob.perform_later(quote.id)
     Sales::MetaPurchaseJob.perform_later(quote.id, Time.current.to_i)
   end
 
@@ -60,14 +59,16 @@ class Sales::ConvertQuoteService
   # Settings → Commercial) is its administrator. Auris sets the account up,
   # so the sign-up questionnaire (`onboarding_step`) is skipped. The customer
   # also answers for the clinic (owner and contact), as the `account.created`
-  # webhook tells n8n. The AI setup starts at its defaults (AccountAiConfig), so
-  # n8n reads it from here and not from the `cliente` row it creates.
+  # webhook tells n8n. The AI setup starts at its defaults (AccountAiConfig) and
+  # the default escalation message, so n8n reads it from here and not from the
+  # `cliente` row it creates.
   def build_account
     customer, account = AccountBuilder.new(**builder_attributes).perform
     account.update!(locale: ACCOUNT_LOCALE, reporting_timezone: REPORTING_TIMEZONE, funnel_enabled: true,
                     custom_attributes: account.custom_attributes.except('onboarding_step'),
                     name_owner: quote.prospect_name.presence || customer.name, phone_contact: quote.prospect_phone,
-                    email_contact: quote.prospect_email, ai_config: {}, **billing_contact)
+                    email_contact: quote.prospect_email, ai_config: { mensagem_de_escala_para_o_usuario: Account::DEFAULT_ESCALATION_MESSAGE },
+                    **billing_contact)
     account.update!(stripe_customer_id: quote.stripe_customer_id) if quote.stripe_customer_id.present?
     account.account_users.find_by!(user: customer).update!(role: :manager)
     add_auris_admin(account)

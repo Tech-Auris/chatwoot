@@ -1,7 +1,9 @@
 # Shared by the native Agenda endpoints (appointments, slots, blocks, catalog): the plan check of
-# NativeAppointmentPolicy answered with 403 (Free plan), and the booking refusals answered with their status (422, or 409 for the AI's
-# conflicts) and a `code` the screen and n8n read (`conflict`, `blocked`, `outside_schedule`, … see
-# Agenda::BookingService), plus their details (`alternatives`, the patient's `appointment`).
+# NativeAppointmentPolicy answered with 403 (Free plan, an appointment mirrored from the clinic's ERP,
+# or someone else's agenda for a professional login), and the booking refusals answered with their
+# status (422, or 409 for the AI's conflicts) and a `code` the screen and n8n read (`conflict`,
+# `blocked`, `outside_schedule`, … see Agenda::BookingService), plus their details (`alternatives`,
+# the patient's `appointment`).
 #
 # `ai_caller?`: the request comes from the account's AI user (the Agenda Agent in n8n), so the
 # AI rules apply even when n8n forgets to send `created_via`/`for`.
@@ -27,7 +29,18 @@ module NativeAgenda
     policy = NativeAppointmentPolicy.new(pundit_user, record)
     return if policy.public_send(query)
 
-    render json: { error: I18n.t('agenda.errors.padrao_only'), code: 'padrao_only' }, status: :forbidden
+    render_native_refusal(refusal_key(record))
+  end
+
+  def refusal_key(record)
+    return 'mirrored_read_only' if record.is_a?(Appointment) && record.mirrored?
+    return 'not_own' if Current.account.erp_enabled? && Current.account_user&.professional?
+
+    'padrao_only'
+  end
+
+  def render_native_refusal(key)
+    render json: { error: I18n.t("agenda.errors.#{key}"), code: key }, status: :forbidden
   end
 
   # The time zone dates are read in: the unit's asked for, else the only active unit's, else the

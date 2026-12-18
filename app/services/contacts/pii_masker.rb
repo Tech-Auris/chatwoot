@@ -24,12 +24,13 @@ class Contacts::PiiMasker
       account_user.present? && !FeatureAccess.new(account_user.account).allows?(account_user, PERMISSION)
     end
 
-    # Pubsub tokens of the account's restricted users. Only access profiles restrict anyone.
+    # Pubsub tokens of the account's restricted users. Only access profiles restrict anyone. A professional
+    # login gets no account events at all, not even masked.
     def restricted_tokens(account)
       return [] unless AccessProfile.in_effect?(account)
 
       feature_access = FeatureAccess.new(account)
-      account.account_users.where.not(role: :administrator).includes(:user, :access_profile)
+      account.account_users.where.not(role: %i[administrator professional]).includes(:user, :access_profile)
              .reject { |account_user| feature_access.allows?(account_user, PERMISSION) }.map { |account_user| account_user.user.pubsub_token }
     end
 

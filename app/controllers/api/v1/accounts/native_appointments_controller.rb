@@ -26,6 +26,8 @@ class Api::V1::Accounts::NativeAppointmentsController < Api::V1::Accounts::BaseC
                :clinic_procedure_id, :clinic_insurer_id, :clinic_insurance_plan_id, :clinic_private_payment_method_id,
                { procedures: %i[clinic_procedure_id clinic_insurer_id clinic_insurance_plan_id clinic_private_payment_method_id payer] }].freeze
 
+  # A professional login confirms, attends and marks no-shows on their own appointments only.
+  allow_professional :confirm, :attend, :no_show
   before_action :fetch_appointment, except: %i[index create]
   before_action -> { authorize_native(@appointment || Appointment, query) }
 

@@ -13,6 +13,7 @@ import ConfirmContactDeleteDialog from 'dashboard/components-next/Contacts/Conta
 import MarketingOptOutToggle from 'dashboard/components-next/Contacts/MarketingOptOutToggle.vue';
 import AiDisabledToggle from 'dashboard/components-next/Contacts/AiDisabledToggle.vue';
 import ContactPatients from 'dashboard/components-next/Contacts/ContactPatients/ContactPatients.vue';
+import SectionCard from 'dashboard/components-next/section-card/SectionCard.vue';
 import Policy from 'dashboard/components/policy.vue';
 import { usePolicy } from 'dashboard/composables/usePolicy';
 
@@ -127,107 +128,114 @@ const handleAvatarDelete = async () => {
 </script>
 
 <template>
-  <div class="flex flex-col items-start gap-8 pb-6">
-    <div class="flex flex-col items-start gap-3">
-      <Avatar
-        :src="avatarSrc || ''"
-        :name="selectedContact?.name || ''"
-        :size="72"
-        :allow-upload="canViewPii"
-        :class="{ 'blur-[2px]': !canViewPii }"
-        @upload="handleAvatarUpload"
-        @delete="handleAvatarDelete"
-      />
-      <div class="flex flex-col gap-1">
-        <h3 class="text-base font-medium text-n-slate-12">
-          {{ selectedContact?.name }}
-          <span
-            v-if="!canViewPii"
-            class="px-1.5 ml-1 text-xs font-normal rounded-md bg-n-alpha-2 text-n-slate-11"
-          >
-            {{ t('CONTACT_PANEL.PROTECTED') }}
-          </span>
-        </h3>
-        <p
-          v-if="!canViewPii"
-          class="flex items-center gap-1.5 mb-0 text-xs text-n-slate-11"
-        >
-          <span class="i-lucide-shield-check text-sm" />
-          {{ t('CONTACT_PANEL.PROTECTED_NOTICE') }}
-        </p>
-        <div class="flex flex-col gap-1.5">
-          <span
-            v-if="selectedContact?.identifier"
-            class="inline-flex items-center gap-1 text-sm text-n-slate-11"
-          >
-            <span class="i-ph-user-gear text-n-slate-10 size-4" />
-            {{ selectedContact?.identifier }}
-          </span>
-          <span class="inline-flex items-center gap-1 text-sm text-n-slate-11">
-            <span
-              v-if="selectedContact?.identifier"
-              class="i-ph-activity text-n-slate-10 size-4"
-            />
-            {{ $t('CONTACTS_LAYOUT.DETAILS.CREATED_AT', { date: createdAt }) }}
-            •
-            {{
-              $t('CONTACTS_LAYOUT.DETAILS.LAST_ACTIVITY', {
-                date: lastActivityAt,
-              })
-            }}
-          </span>
+  <div class="flex flex-col items-stretch gap-4 pb-6">
+    <SectionCard
+      :title="t('CONTACTS_LAYOUT.DETAILS.SECTIONS.PROFILE')"
+      icon="i-lucide-user-round"
+    >
+      <div class="flex flex-col items-start gap-6">
+        <div class="flex flex-col items-start gap-3">
+          <Avatar
+            :src="avatarSrc || ''"
+            :name="selectedContact?.name || ''"
+            :size="72"
+            :allow-upload="canViewPii"
+            :class="{ 'blur-[2px]': !canViewPii }"
+            @upload="handleAvatarUpload"
+            @delete="handleAvatarDelete"
+          />
+          <div class="flex flex-col gap-1">
+            <h3 class="text-base font-medium text-n-slate-12">
+              {{ selectedContact?.name }}
+              <span
+                v-if="!canViewPii"
+                class="px-1.5 ml-1 text-xs font-normal rounded-md bg-n-alpha-2 text-n-slate-11"
+              >
+                {{ t('CONTACT_PANEL.PROTECTED') }}
+              </span>
+            </h3>
+            <p
+              v-if="!canViewPii"
+              class="flex items-center gap-1.5 mb-0 text-xs text-n-slate-11"
+            >
+              <span class="i-lucide-shield-check text-sm" />
+              {{ t('CONTACT_PANEL.PROTECTED_NOTICE') }}
+            </p>
+            <div class="flex flex-col gap-1.5">
+              <span
+                v-if="selectedContact?.identifier"
+                class="inline-flex items-center gap-1 text-sm text-n-slate-11"
+              >
+                <span class="i-ph-user-gear text-n-slate-10 size-4" />
+                {{ selectedContact?.identifier }}
+              </span>
+              <span
+                class="inline-flex items-center gap-1 text-sm text-n-slate-11"
+              >
+                <span
+                  v-if="selectedContact?.identifier"
+                  class="i-ph-activity text-n-slate-10 size-4"
+                />
+                {{
+                  $t('CONTACTS_LAYOUT.DETAILS.CREATED_AT', { date: createdAt })
+                }}
+                •
+                {{
+                  $t('CONTACTS_LAYOUT.DETAILS.LAST_ACTIVITY', {
+                    date: lastActivityAt,
+                  })
+                }}
+              </span>
+            </div>
+          </div>
+          <ContactLabels :contact-id="selectedContact?.id" />
         </div>
+        <ContactsForm
+          ref="contactsFormRef"
+          :contact-data="contactData"
+          is-details-view
+          @update="handleFormUpdate"
+        />
+        <Button
+          :label="t('CONTACTS_LAYOUT.CARD.EDIT_DETAILS_FORM.UPDATE_BUTTON')"
+          size="sm"
+          :is-loading="isUpdating"
+          :disabled="isUpdating || isFormInvalid"
+          @click="updateContact"
+        />
       </div>
-      <ContactLabels :contact-id="selectedContact?.id" />
-    </div>
-    <div class="flex flex-col items-start gap-6">
-      <ContactsForm
-        ref="contactsFormRef"
-        :contact-data="contactData"
-        is-details-view
-        @update="handleFormUpdate"
-      />
-      <Button
-        :label="t('CONTACTS_LAYOUT.CARD.EDIT_DETAILS_FORM.UPDATE_BUTTON')"
-        size="sm"
-        :is-loading="isUpdating"
-        :disabled="isUpdating || isFormInvalid"
-        @click="updateContact"
-      />
-    </div>
+    </SectionCard>
     <ContactPatients
       v-if="selectedContact?.id"
       :contact-id="selectedContact.id"
     />
-    <MarketingOptOutToggle
+    <SectionCard
       v-if="selectedContact?.id"
-      :contact-id="selectedContact.id"
-    />
-    <AiDisabledToggle
-      v-if="selectedContact?.id"
-      :contact-id="selectedContact.id"
-    />
+      :title="t('CONTACTS_LAYOUT.DETAILS.SECTIONS.PREFERENCES')"
+      icon="i-lucide-sliders-horizontal"
+    >
+      <div class="flex flex-col gap-3">
+        <MarketingOptOutToggle :contact-id="selectedContact.id" />
+        <AiDisabledToggle :contact-id="selectedContact.id" />
+      </div>
+    </SectionCard>
     <Policy
       :permissions="['administrator', 'agent']"
       feature-access="contacts.delete"
     >
-      <div
-        class="flex flex-col items-start w-full gap-4 pt-6 border-t border-n-strong"
+      <SectionCard
+        :title="t('CONTACTS_LAYOUT.DETAILS.DELETE_CONTACT')"
+        :description="t('CONTACTS_LAYOUT.DETAILS.DELETE_CONTACT_DESCRIPTION')"
+        icon="i-lucide-trash-2"
+        tone="destructive"
       >
-        <div class="flex flex-col gap-2">
-          <h6 class="text-base font-medium text-n-slate-12">
-            {{ t('CONTACTS_LAYOUT.DETAILS.DELETE_CONTACT') }}
-          </h6>
-          <span class="text-sm text-n-slate-11">
-            {{ t('CONTACTS_LAYOUT.DETAILS.DELETE_CONTACT_DESCRIPTION') }}
-          </span>
-        </div>
         <Button
           :label="t('CONTACTS_LAYOUT.DETAILS.DELETE_CONTACT')"
           color="ruby"
+          size="sm"
           @click="openConfirmDeleteContactDialog"
         />
-      </div>
+      </SectionCard>
       <ConfirmContactDeleteDialog
         ref="confirmDeleteContactDialogRef"
         :selected-contact="selectedContact"

@@ -1,5 +1,5 @@
 # Registers (or re-registers) the ClickUp webhook that pushes status and
-# custom-field updates back into AurisChat. Triggered from
+# custom-field updates back into Auris. Triggered from
 # `Integrations::Clickup::ConfigService` whenever the API key is saved.
 #
 # We keep the reference (webhook id + secret) in InstallationConfig so the

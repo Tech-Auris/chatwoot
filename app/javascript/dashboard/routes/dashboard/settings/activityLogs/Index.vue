@@ -1,4 +1,5 @@
 <script setup>
+import EmptyState from 'dashboard/components-next/empty-state/EmptyState.vue';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useDebounceFn } from '@vueuse/core';
@@ -19,7 +20,15 @@ const store = useStore();
 const agents = useMapGetter('agents/getAgents');
 
 const PERIODS = [7, 30, 90, 365];
-const ACTIONS = ['create', 'update', 'destroy', 'merge', 'sign_in', 'sign_out'];
+const ACTIONS = [
+  'create',
+  'update',
+  'destroy',
+  'merge',
+  'view',
+  'sign_in',
+  'sign_out',
+];
 const SOURCES = ['dashboard', 'api', 'job', 'super_admin', 'login'];
 
 const logs = ref([]);
@@ -39,7 +48,7 @@ const filters = ref({
 });
 
 const selectClass =
-  '!w-auto !mb-0 shrink-0 bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg pl-3 pr-9 h-10 text-sm text-n-slate-12 focus:outline-n-brand';
+  '!w-auto !mb-0 shrink-0 bg-n-surface-1 outline outline-1 outline-n-strong rounded-control pl-3 pr-9 h-10 text-sm text-n-slate-12 focus:outline-2 focus:outline-n-ring';
 
 const queryParams = computed(() => {
   const { period, ...rest } = filters.value;
@@ -162,32 +171,40 @@ onMounted(() => {
           <input
             v-model="filters.q"
             type="text"
-            class="flex-1 min-w-0 !mb-0 bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg px-3 h-10 text-sm text-n-slate-12 focus:outline-n-brand placeholder:text-n-slate-10"
+            class="flex-1 min-w-0 !mb-0 bg-n-surface-1 outline outline-1 outline-n-strong rounded-control px-3 h-10 text-sm text-n-slate-12 focus:outline-2 focus:outline-n-ring placeholder:text-n-slate-10"
             :placeholder="t('ACTIVITY_LOGS.FILTERS.SEARCH_PLACEHOLDER')"
           />
         </div>
 
-        <div
+        <EmptyState
           v-if="!loading && logs.length === 0"
-          class="py-12 text-center text-n-slate-11"
-        >
-          {{ t('ACTIVITY_LOGS.EMPTY') }}
-        </div>
+          :title="t('ACTIVITY_LOGS.EMPTY')"
+          icon="i-lucide-history"
+          class="rounded-card border border-n-weak py-12"
+        />
 
-        <div v-else class="border border-n-weak rounded-lg overflow-hidden">
+        <div v-else class="border border-n-weak rounded-card overflow-hidden">
           <table class="w-full text-sm">
-            <thead class="bg-n-alpha-1 text-n-slate-11 text-xs uppercase">
+            <thead class="bg-n-slate-2/70 text-n-slate-11">
               <tr>
-                <th class="text-left px-4 py-2 font-medium">
+                <th
+                  class="h-10 px-4 text-start align-middle text-xs font-semibold uppercase tracking-wide"
+                >
                   {{ t('ACTIVITY_LOGS.TABLE.WHEN') }}
                 </th>
-                <th class="text-left px-4 py-2 font-medium">
+                <th
+                  class="h-10 px-4 text-start align-middle text-xs font-semibold uppercase tracking-wide"
+                >
                   {{ t('ACTIVITY_LOGS.TABLE.WHO') }}
                 </th>
-                <th class="text-left px-4 py-2 font-medium">
+                <th
+                  class="h-10 px-4 text-start align-middle text-xs font-semibold uppercase tracking-wide"
+                >
                   {{ t('ACTIVITY_LOGS.TABLE.WHAT') }}
                 </th>
-                <th class="text-left px-4 py-2 font-medium">
+                <th
+                  class="h-10 px-4 text-start align-middle text-xs font-semibold uppercase tracking-wide"
+                >
                   {{ t('ACTIVITY_LOGS.TABLE.SOURCE') }}
                 </th>
               </tr>
@@ -196,7 +213,7 @@ onMounted(() => {
               <tr
                 v-for="log in logs"
                 :key="log.id"
-                class="hover:bg-n-alpha-1 cursor-pointer text-n-slate-12"
+                class="transition-colors hover:bg-n-blue-3/50 cursor-pointer text-n-slate-12"
                 :class="{ 'bg-n-alpha-1': selectedLogId === log.id }"
                 @click="selectedLogId = log.id"
               >

@@ -3,11 +3,12 @@ import { computed } from 'vue';
 import Sidebar from '../Sidebar.vue';
 
 const account = { id: 1, automations_retired: false };
+let currentRole = 'administrator';
 
 // The getters the sidebar reads, by name; the rest answer nothing.
 const GETTERS = {
   getCurrentAccountId: () => 1,
-  getCurrentRole: () => 'administrator',
+  getCurrentRole: () => currentRole,
   'accounts/getAccount': () => () => account,
   'accounts/isFeatureEnabledonAccount': () => () => true,
   'inboxes/getInboxes': () => [],
@@ -36,8 +37,16 @@ vi.mock('dashboard/composables/useUISettings', () => ({
 }));
 vi.mock('vue-router', async importOriginal => ({
   ...(await importOriginal()),
-  useRouter: () => ({ push: vi.fn() }),
-  useRoute: () => ({ name: 'home', params: { accountId: '1' } }),
+  useRouter: () => ({
+    push: vi.fn(),
+    resolve: to => ({ path: `/${to.name}` }),
+  }),
+  useRoute: () => ({
+    name: 'home',
+    path: '/home',
+    params: { accountId: '1' },
+    meta: {},
+  }),
 }));
 vi.mock('vuex', async importOriginal => ({
   ...(await importOriginal()),
@@ -61,6 +70,11 @@ const mountSidebar = () =>
     global: {
       stubs: {
         SidebarGroup: { props: ['children'], template: '<div />' },
+        SidebarPanel: {
+          props: ['name', 'label', 'children'],
+          template:
+            '<section data-test-id="sidebar-panel">{{ label }}</section>',
+        },
         RouterLink: { template: '<a><slot /></a>' },
       },
     },
@@ -103,11 +117,63 @@ describe('Sidebar', () => {
     ]);
   });
 
-  it('hides them on the Padrão plan until each screen is ready', () => {
+  it('opens the Prontuário Auris screens on the Padrão plan', () => {
     account.erp_enabled = true;
-    const names = managementItems(mountSidebar()).map(item => item.name);
+    const items = managementItems(mountSidebar());
+    const names = items.map(item => item.name);
 
-    expect(names).not.toContain('Management Medical Record');
+    expect(
+      items.find(item => item.name === 'Management Medical Record').locked
+    ).toBe(false);
+    expect(
+      items.find(item => item.name === 'Management Proposals').locked
+    ).toBe(false);
+    expect(
+      items.find(item => item.name === 'Management Financial').locked
+    ).toBe(false);
     expect(names).toContain('Management Patients');
+  });
+
+  it('gives a professional login only Minha agenda, Meus pacientes and Meu perfil', () => {
+    currentRole = 'professional';
+    const names = mountSidebar().vm.$.setupState.menuItems.map(
+      item => item.name
+    );
+    currentRole = 'administrator';
+
+    expect(names).toEqual(['My Agenda', 'My Patients', 'My Profile']);
+  });
+
+  it('hides search and new conversation from a professional login', () => {
+    currentRole = 'professional';
+    const wrapper = mountSidebar();
+    currentRole = 'administrator';
+
+    expect(
+      wrapper.findComponent({ name: 'ComposeConversation' }).exists()
+    ).toBe(false);
+  });
+
+  it('shows search to the team', () => {
+    const wrapper = mountSidebar();
+
+    expect(
+      wrapper.findComponent({ name: 'ComposeConversation' }).exists()
+    ).toBe(true);
+  });
+
+  it('opens the panel with the items of the theme of the current route', () => {
+    const wrapper = mountSidebar();
+
+    expect(wrapper.vm.$.setupState.activeGroup.name).toBe('Conversation');
+    expect(wrapper.find('[data-test-id="sidebar-panel"]').exists()).toBe(true);
+  });
+
+  it('keeps Settings at the foot of the rail', () => {
+    const wrapper = mountSidebar();
+    const { railItems, footerItems } = wrapper.vm.$.setupState;
+
+    expect(footerItems.map(item => item.name)).toEqual(['Settings']);
+    expect(railItems.map(item => item.name)).not.toContain('Settings');
   });
 });

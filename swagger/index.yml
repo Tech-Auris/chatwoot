@@ -1,16 +1,16 @@
 openapi: '3.1.0'
 info:
-  title: AurisChat API
+  title: Auris API
   description: |
-    Documentação da API do AurisChat. Com ela, sistemas externos (CRMs, ERPs, automações como n8n e Make) leem e escrevem dados da sua conta: conversas, mensagens, contatos, etiquetas e mais.
+    Documentação da API da Auris. Com ela, sistemas externos (CRMs, ERPs, automações como n8n e Make) leem e escrevem dados da sua conta: conversas, mensagens, contatos, etiquetas e mais.
 
     # Autenticação: seu token de acesso
 
-    Toda chamada à API precisa de um **token de acesso**. Cada usuário do AurisChat tem o seu próprio token, e a API responde com as mesmas permissões que esse usuário tem no painel.
+    Toda chamada à API precisa de um **token de acesso**. Cada usuário da Auris tem o seu próprio token, e a API responde com as mesmas permissões que esse usuário tem no painel.
 
     ## Onde encontrar o token
 
-    1. Entre no AurisChat com o usuário que a integração vai usar.
+    1. Entre na Auris com o usuário que a integração vai usar.
     2. Clique na sua foto no canto inferior esquerdo e abra **Configurações do Perfil**.
     3. Role até a seção **Token de acesso** e clique em **Copiar**.
 

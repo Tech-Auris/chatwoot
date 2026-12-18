@@ -143,7 +143,7 @@ export default {
     hasReplyTo() {
       return this.replyTo && (this.replyTo.content || this.replyTo.attachments);
     },
-    // Only show the AurisChat feedback flag when the simulator was booted
+    // Only show the Auris feedback flag when the simulator was booted
     // by the dashboard with the integration wired end-to-end
     // (SimulatorModal.vue appends `?simulator=1&clickup=1`). Without
     // both flags the click would post to a dialog the operator can't

@@ -53,7 +53,7 @@ class Api::V1::Accounts::LabelsController < Api::V1::Accounts::BaseController
   end
 
   # Protected labels (`agente-off`, `kb-*`) are operational invariants of the
-  # AurisChat install — `agente-off` drives the legacy AI on/off contract and
+  # Auris install — `agente-off` drives the legacy AI on/off contract and
   # the `kb-` prefix is reserved for knowledge-base sync. They must not be
   # renamed, recolored or deleted from any role, including administrator,
   # because that would silently break those contracts and the bots that read

@@ -3,31 +3,21 @@ import { frontendURL } from 'dashboard/helper/URLHelper';
 import AgendaIndex from './agenda/Index.vue';
 import PatientsIndex from './patients/Index.vue';
 import PatientShow from './patients/Show.vue';
-import LockedFeaturePreview from 'dashboard/components-next/prontuario/LockedFeaturePreview.vue';
+import MyAgendaIndex from './myAgenda/Index.vue';
+import MyPatientsIndex from './myPatients/Index.vue';
+import MyPatientShow from './myPatients/Show.vue';
+import MedicalRecordIndex from './medicalRecord/Index.vue';
+import ProposalsIndex from './proposals/Index.vue';
+import ProposalShow from './proposals/Show.vue';
+import FinancialIndex from './financial/Index.vue';
+
+// The professional login's screens, and only theirs (no other route lists `professional`).
+const professionalMeta = { permissions: ['professional'] };
 
 const patientMeta = {
   permissions: ['administrator', 'manager', 'agent'],
   featureAccess: 'module.patients',
 };
-
-// The screens of the Prontuário Auris (Padrão plan) that a Free account sees as a
-// sample with the upgrade invite. On the Padrão plan they are not ready yet, so home.
-const lockedRoute = (path, name, screen) => ({
-  path: frontendURL(`accounts/:accountId/management/${path}`),
-  name,
-  component: LockedFeaturePreview,
-  props: { screen },
-  meta: { permissions: ['administrator', 'manager', 'agent'] },
-  beforeEnter: (to, from, next) => {
-    const accountId = Number(to.params.accountId);
-    const account = store.getters['accounts/getAccount'](accountId);
-    if (account?.erp_enabled === true) {
-      next({ name: 'home', params: { accountId } });
-      return;
-    }
-    next();
-  },
-});
 
 // The Prontuário menu. Pacientes is open to every account; the Agenda opens for every
 // account with the menu (`agenda_enabled`): read from its ERP or calendar, or else
@@ -70,12 +60,51 @@ export default {
         next();
       },
     },
-    lockedRoute(
-      'medical-record',
-      'management_medical_record',
-      'medical_record'
-    ),
-    lockedRoute('proposals', 'management_proposals', 'proposals'),
-    lockedRoute('financial', 'management_financial', 'financial'),
+    {
+      path: frontendURL('accounts/:accountId/my-agenda'),
+      name: 'professional_my_agenda',
+      component: MyAgendaIndex,
+      meta: professionalMeta,
+    },
+    {
+      path: frontendURL('accounts/:accountId/my-patients'),
+      name: 'professional_my_patients',
+      component: MyPatientsIndex,
+      meta: professionalMeta,
+    },
+    {
+      path: frontendURL('accounts/:accountId/my-patients/:patientId'),
+      name: 'professional_my_patient_show',
+      component: MyPatientShow,
+      meta: professionalMeta,
+    },
+    {
+      path: frontendURL('accounts/:accountId/management/medical-record'),
+      name: 'management_medical_record',
+      component: MedicalRecordIndex,
+      meta: patientMeta,
+    },
+    {
+      path: frontendURL('accounts/:accountId/management/proposals'),
+      name: 'management_proposals',
+      component: ProposalsIndex,
+      meta: patientMeta,
+    },
+    {
+      path: frontendURL('accounts/:accountId/management/proposals/:quoteId'),
+      name: 'management_proposal_show',
+      component: ProposalShow,
+      meta: patientMeta,
+    },
+    {
+      // Financeiro › Contas a receber; on Free the screen shows the sample.
+      path: frontendURL('accounts/:accountId/management/financial'),
+      name: 'management_financial',
+      component: FinancialIndex,
+      meta: {
+        permissions: ['administrator', 'manager', 'agent'],
+        featureAccess: 'module.financial',
+      },
+    },
   ],
 };

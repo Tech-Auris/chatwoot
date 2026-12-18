@@ -726,7 +726,7 @@
     "TOOLTIP_STAT": "{label}: {pct} ({count})",
     "CAMPAIGN_BREAKDOWN": {
       "HEADER": "Campanhas e anúncios do período",
-      "EMPTY_STATE": "Nenhum anúncio Meta ou campanha do AurisChat trouxe leads no período.",
+      "EMPTY_STATE": "Nenhum anúncio Meta ou campanha da Auris trouxe leads no período.",
       "UNTITLED_AD": "Anúncio sem título",
       "INTERNAL_CAMPAIGN": "Disparo interno",
       "TRACKED_LINK": "Link rastreável",
@@ -738,6 +738,7 @@
         "SCHEDULING": "Agendamento",
         "CONFIRMATION": "Confirmado",
         "ATTENDANCE": "Comparecimentos",
+        "REVENUE": "Receita",
         "SPEND": "Gasto",
         "CPL": "CPL",
         "CPA": "CPA",
