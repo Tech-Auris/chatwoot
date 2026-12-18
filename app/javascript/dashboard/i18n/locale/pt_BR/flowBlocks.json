@@ -78,6 +78,7 @@
       "KEYWORD_MATCH_CONTAINS": "Mensagem contém",
       "KEYWORD_SCOPE_FIRST": "Só na primeira mensagem do atendimento",
       "KEYWORD_SCOPE_ANY": "Em qualquer mensagem",
+      "WAIT_PUBLISHED_HINT": "Um novo tempo só vale depois de publicar, e só para conversas que começarem a esperar a partir daí. As que já estão esperando seguem com o tempo anterior.",
       "MANUAL_HINT": "O botão na conversa e a ação \"Iniciar fluxo\" ignoram os filtros de caixa, público e exclusão.",
       "INBOXES": "Caixas de entrada",
       "INBOX_SCOPE_SECRETARY": "Caixas em que a Secretária atende",

@@ -323,9 +323,8 @@ RSpec.describe Sales::CheckoutService do
       allow(Integrations::Asaas::Client).to receive(:new).and_return(asaas)
       allow(asaas).to receive(:find_customer).and_return(nil)
       allow(asaas).to receive(:create_customer).and_return({ 'id' => 'cus_1' })
-      allow(asaas).to receive(:create_installment).and_return({ 'id' => 'inst_1' })
-      allow(asaas).to receive(:list_installment_payments)
-        .and_return([{ 'id' => 'pay_1', 'dueDate' => '2026-09-20', 'invoiceUrl' => 'https://www.asaas.com/i/1' }])
+      allow(asaas).to receive(:create_installment_payment)
+        .and_return({ 'id' => 'pay_1', 'installment' => 'inst_1', 'invoiceUrl' => 'https://www.asaas.com/i/1' })
     end
 
     it 'sends the customer to the first invoice URL' do
@@ -341,8 +340,14 @@ RSpec.describe Sales::CheckoutService do
     it 'locks the number of parcels at what the plan covers' do
       checkout
 
-      expect(asaas).to have_received(:create_installment)
+      expect(asaas).to have_received(:create_installment_payment)
         .with(hash_including(billing_type: 'CREDIT_CARD', total_value_cents: 89_700, installment_count: 12))
+    end
+
+    it 'asks AsaaS to bring the customer back to the payment page once the card is approved' do
+      checkout
+
+      expect(asaas).to have_received(:create_installment_payment).with(hash_including(success_url: urls[:success]))
     end
 
     it 'never opens a Stripe checkout' do
@@ -375,10 +380,8 @@ RSpec.describe Sales::CheckoutService do
       allow(Integrations::Asaas::Client).to receive(:new).and_return(asaas)
       allow(asaas).to receive(:find_customer).and_return(nil)
       allow(asaas).to receive(:create_customer).and_return({ 'id' => 'cus_1' })
-      allow(asaas).to receive(:create_installment).and_return({ 'id' => 'inst_boleto' })
-      allow(asaas).to receive(:list_installment_payments)
-        .and_return([{ 'id' => 'pay_b1', 'dueDate' => '2026-09-20',
-                       'invoiceUrl' => 'https://www.asaas.com/i/boleto_1' }])
+      allow(asaas).to receive(:create_installment_payment)
+        .and_return({ 'id' => 'pay_1', 'installment' => 'inst_boleto', 'invoiceUrl' => 'https://www.asaas.com/i/boleto_1' })
     end
 
     it 'sends the customer to the first boleto invoice URL' do
@@ -393,7 +396,7 @@ RSpec.describe Sales::CheckoutService do
     it 'asks AsaaS for a BOLETO instalment locked at the plan count' do
       checkout(method: 'boleto')
 
-      expect(asaas).to have_received(:create_installment)
+      expect(asaas).to have_received(:create_installment_payment)
         .with(hash_including(billing_type: 'BOLETO', total_value_cents: 89_700, installment_count: 12))
     end
 
@@ -490,9 +493,8 @@ RSpec.describe Sales::CheckoutService do
       sign_terms
       allow(Integrations::Asaas::Client).to receive(:new).and_return(asaas)
       allow(asaas).to receive(:create_customer).and_return({ 'id' => 'cus_new' })
-      allow(asaas).to receive(:create_installment).and_return({ 'id' => 'inst_1' })
-      allow(asaas).to receive(:list_installment_payments)
-        .and_return([{ 'id' => 'pay_1', 'dueDate' => '2026-09-20', 'invoiceUrl' => 'https://www.asaas.com/i/1' }])
+      allow(asaas).to receive(:create_installment_payment)
+        .and_return({ 'id' => 'pay_1', 'installment' => 'inst_1', 'invoiceUrl' => 'https://www.asaas.com/i/1' })
     end
 
     it 'reuses the customer AsaaS already has for that document' do
@@ -537,9 +539,8 @@ RSpec.describe Sales::CheckoutService do
       allow(Integrations::Asaas::Client).to receive(:new).and_return(asaas)
       allow(asaas).to receive(:delete_installment)
       allow(asaas).to receive(:find_customer).and_return({ 'id' => 'cus_existing' })
-      allow(asaas).to receive(:create_installment).and_return({ 'id' => 'inst_new' })
-      allow(asaas).to receive(:list_installment_payments)
-        .and_return([{ 'id' => 'pay_1', 'dueDate' => '2026-09-20', 'invoiceUrl' => 'https://www.asaas.com/i/new' }])
+      allow(asaas).to receive(:create_installment_payment)
+        .and_return({ 'id' => 'pay_1', 'installment' => 'inst_new', 'invoiceUrl' => 'https://www.asaas.com/i/new' })
     end
 
     it 'cancels the old instalment when the customer switches to pix' do

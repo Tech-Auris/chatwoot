@@ -68,6 +68,13 @@ const isFeatureEnabledonAccount = useMapGetter(
 );
 const accountGetter = useMapGetter('accounts/getAccount');
 
+// The professional login (role `professional`) has a lean menu of its own: Minha
+// agenda, Meus pacientes and Meu perfil, and none of the conversation data below.
+const currentRole = useMapGetter('getCurrentRole');
+const isProfessionalLogin = computed(
+  () => currentRole.value === 'professional'
+);
+
 const hasAdvancedAssignment = computed(() => {
   return isFeatureEnabledonAccount.value(
     accountId.value,
@@ -110,8 +117,8 @@ const isCampaignsSmsMenuEnabled = computed(
 const isVirtualClinicEnabled = computed(
   () => accountGetter.value(accountId.value)?.virtual_clinic_enabled === true
 );
-// Prontuário → Agenda shows while the account's ERP or calendar has an agenda
-// source and an integration.
+// Prontuário → Agenda shows for every account with the Prontuário menu (read from
+// its ERP or calendar, or else the AI's bookings).
 const isAgendaEnabled = computed(
   () => accountGetter.value(accountId.value)?.agenda_enabled === true
 );
@@ -120,6 +127,35 @@ const isClinicSettingsEnabled = computed(
   () =>
     accountGetter.value(accountId.value)?.internal_onboarding_migrated === true
 );
+// Free accounts (no Prontuário Auris, `erp_enabled` off) see its other screens
+// with a padlock; on the Padrão plan they show once each screen is ready.
+const isErpEnabled = computed(
+  () => accountGetter.value(accountId.value)?.erp_enabled === true
+);
+const medicalRecordItem = computed(() => ({
+  name: 'Management Medical Record',
+  label: t('SIDEBAR.MANAGEMENT_MEDICAL_RECORD'),
+  icon: 'i-lucide-file-heart',
+  locked: !isErpEnabled.value,
+  to: accountScopedRoute('management_medical_record'),
+  activeOn: ['management_medical_record'],
+}));
+const proposalsItem = computed(() => ({
+  name: 'Management Proposals',
+  label: t('SIDEBAR.MANAGEMENT_PROPOSALS'),
+  icon: 'i-lucide-file-text',
+  locked: !isErpEnabled.value,
+  to: accountScopedRoute('management_proposals'),
+  activeOn: ['management_proposals', 'management_proposal_show'],
+}));
+const financialItem = computed(() => ({
+  name: 'Management Financial',
+  label: t('SIDEBAR.MANAGEMENT_FINANCIAL'),
+  icon: 'i-lucide-wallet',
+  locked: !isErpEnabled.value,
+  to: accountScopedRoute('management_financial'),
+  activeOn: ['management_financial'],
+}));
 const isSettingsMacrosMenuEnabled = computed(
   () =>
     accountGetter.value(accountId.value)?.settings_macros_menu_enabled === true
@@ -140,7 +176,7 @@ const hasConversationUnreadCounts = computed(() => {
 });
 
 const fetchConversationUnreadCounts = ([currentAccountId, isEnabled]) => {
-  if (!currentAccountId) return;
+  if (!currentAccountId || isProfessionalLogin.value) return;
 
   if (!isEnabled) {
     store.dispatch('conversationUnreadCounts/clear');
@@ -151,7 +187,7 @@ const fetchConversationUnreadCounts = ([currentAccountId, isEnabled]) => {
 };
 
 const fetchSidebarSortPreferences = ([currentAccountId, userId]) => {
-  if (!currentAccountId || !userId) return;
+  if (!currentAccountId || !userId || isProfessionalLogin.value) return;
   store.dispatch('sidebarSortPreferences/initialize');
 };
 
@@ -294,6 +330,7 @@ const getSidebarSectionSort = useMapGetter(
 );
 
 onMounted(() => {
+  if (isProfessionalLogin.value) return;
   store.dispatch('labels/get');
   store.dispatch('inboxes/get');
   store.dispatch('notifications/unReadCount');
@@ -307,7 +344,6 @@ onMounted(() => {
 
 // The AI team alerts (Clínica virtual) for the menu badge: administrators
 // and managers only, like the alerts themselves.
-const currentRole = useMapGetter('getCurrentRole');
 watch(
   [accountId, isVirtualClinicEnabled, currentRole],
   () => {
@@ -433,7 +469,32 @@ const newReportRoutes = () => [
 
 const reportRoutes = computed(() => newReportRoutes());
 
+const professionalMenuItems = computed(() => [
+  {
+    name: 'My Agenda',
+    label: t('PROFESSIONAL_PORTAL.SIDEBAR.MY_AGENDA'),
+    icon: 'i-lucide-calendar-days',
+    to: accountScopedRoute('professional_my_agenda'),
+    activeOn: ['professional_my_agenda'],
+  },
+  {
+    name: 'My Patients',
+    label: t('PROFESSIONAL_PORTAL.SIDEBAR.MY_PATIENTS'),
+    icon: 'i-lucide-users',
+    to: accountScopedRoute('professional_my_patients'),
+    activeOn: ['professional_my_patients', 'professional_my_patient_show'],
+  },
+  {
+    name: 'My Profile',
+    label: t('PROFESSIONAL_PORTAL.SIDEBAR.MY_PROFILE'),
+    icon: 'i-lucide-circle-user',
+    to: accountScopedRoute('profile_settings_index'),
+    activeOn: ['profile_settings_index', 'profile_settings_mfa'],
+  },
+]);
+
 const menuItems = computed(() => {
+  if (isProfessionalLogin.value) return professionalMenuItems.value;
   const items = [
     {
       name: 'Home',
@@ -667,6 +728,9 @@ const menuItems = computed(() => {
               },
             ]
           : []),
+        medicalRecordItem.value,
+        proposalsItem.value,
+        financialItem.value,
       ],
     },
     ...(isFunnelEnabled.value
@@ -1192,6 +1256,7 @@ const menuItems = computed(() => {
         </template>
       </div>
       <div
+        v-if="!isProfessionalLogin"
         class="flex gap-2"
         :class="isEffectivelyCollapsed ? 'flex-col items-center' : 'px-2'"
       >

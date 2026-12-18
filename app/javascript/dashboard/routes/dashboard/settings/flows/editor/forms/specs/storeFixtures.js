@@ -13,14 +13,15 @@ export const INBOXES = [
   { id: 7, name: 'Comercial', channel_type: 'Channel::Whatsapp' },
 ];
 
-export const buildFlowStore = () =>
+export const buildFlowStore = ({ disabledFeatures = [] } = {}) =>
   createStore({
     modules: {
       accounts: {
         namespaced: true,
         getters: {
           getAccount: () => id => ({ id, features: {} }),
-          isFeatureEnabledonAccount: () => () => true,
+          isFeatureEnabledonAccount: () => (_id, feature) =>
+            !disabledFeatures.includes(feature),
         },
       },
       attributes: module({
@@ -29,10 +30,14 @@ export const buildFlowStore = () =>
           ATTRIBUTES.filter(attribute => attribute.attribute_model === model),
       }),
       labels: module({ getLabels: getter([{ id: 1, title: 'vip' }]) }),
-      inboxes: module({
-        getInboxes: getter(INBOXES),
-        getWhatsAppTemplates: () => () => [],
-      }),
+      // From the module's state, as in the app: the records come back reactive.
+      inboxes: {
+        ...module({
+          getInboxes: state => state.records,
+          getWhatsAppTemplates: () => () => [],
+        }),
+        state: () => ({ records: structuredClone(INBOXES) }),
+      },
       funnelStages: module({
         getFunnelStages: getter([
           { id: 1, name: 'Agendado', color: '#000' },

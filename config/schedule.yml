@@ -226,9 +226,30 @@ billing_expire_upgrade_orders_job:
   class: 'Billing::ExpireUpgradeOrdersJob'
   queue: scheduled_jobs
 
+# every hour
+# expires the commercial offers (Super Admin → Comercial → Ofertas) whose link ran out
+sales_expire_commercial_offers_job:
+  cron: '25 * * * *'
+  class: 'Sales::ExpireCommercialOffersJob'
+  queue: scheduled_jobs
+
+# daily at 0310 UTC (00:10 in São Paulo)
+# moves a customer to the cycle a commercial offer renewed them on, on its due date
+billing_apply_renewal_cycles_job:
+  cron: '10 3 * * *'
+  class: 'Billing::ApplyRenewalCyclesJob'
+  queue: scheduled_jobs
+
 # executed once, on 15/12 at 0600 UTC (03:00 in São Paulo; the job only runs in 2026)
 # freezes the Retrospectiva 2026 numbers of every account, after the 14/12 cutoff
 retrospective_compute_all_job:
   cron: '0 6 15 12 *'
   class: 'Retrospective::ComputeAllJob'
+  queue: scheduled_jobs
+
+# executed daily at 0310 UTC (00:10 in São Paulo)
+# clinic proposals past their validity and not approved become expired
+quotes_expire_job:
+  cron: '10 3 * * *'
+  class: 'Quotes::ExpireJob'
   queue: scheduled_jobs

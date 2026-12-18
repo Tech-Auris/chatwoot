@@ -15,6 +15,8 @@ class Whatsapp::OneoffCampaignService
     return unless eligible_contact?(contact)
 
     rendered_template_params = render_template_params_for(contact)
+    return if skip_blank_variables?(contact, rendered_template_params)
+
     rendered_body = render_template_body(rendered_template_params)
     return log_skip(contact, 'template body could not be rendered') if rendered_body.blank?
 
@@ -139,6 +141,16 @@ class Whatsapp::OneoffCampaignService
     Campaign.update_counters(campaign.id, skipped_opt_out_count: 1) # rubocop:disable Rails/SkipsModelValidations
     log_skip(contact, 'marketing opt-out')
     false
+  end
+
+  # A variable that rendered empty for this contact (e.g. {{contact.name}}
+  # for a contact with no name) would make Meta refuse the message, so the
+  # contact is left out and counted for the campaign report.
+  def skip_blank_variables?(contact, rendered_template_params)
+    return false if Whatsapp::TemplateProcessorService.new(channel: channel, template_params: rendered_template_params).blank_variables.empty?
+
+    Campaign.update_counters(campaign.id, skipped_blank_variable_count: 1) # rubocop:disable Rails/SkipsModelValidations
+    log_skip(contact, 'template variable rendered blank') || true
   end
 
   def log_skip(contact, reason)

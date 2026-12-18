@@ -1,0 +1,56 @@
+<div class="bg-white rounded-lg shadow p-6">
+  <div class="flex items-start justify-between gap-3">
+    <div>
+      <h1 class="text-lg font-medium text-slate-900">Proposta <%= @quote.display_number %></h1>
+      <p class="text-sm text-slate-500 mt-1">
+        Para <%= @quote.patient.full_name %> · válida até <%= quote_date(@quote.valid_until) %>
+      </p>
+    </div>
+    <span class="shrink-0 px-2 py-1 rounded text-xs font-medium bg-slate-100 text-slate-700"><%= quote_status_label(@quote) %></span>
+  </div>
+
+  <% if local_assigns[:error].present? %>
+    <p class="mt-4 text-sm text-red-600"><%= error %></p>
+  <% end %>
+
+  <table class="w-full mt-6 text-sm">
+    <tbody>
+      <% @quote.items.each do |item| %>
+        <tr class="border-b border-slate-100">
+          <td class="py-2 text-slate-900"><%= item.quantity > 1 ? "#{item.quantity}× " : '' %><%= item.name %></td>
+          <td class="py-2 text-right text-slate-900 tabular-nums"><%= quote_amount(item.total_cents) %></td>
+        </tr>
+      <% end %>
+      <% if @quote.discount_cents.positive? %>
+        <tr>
+          <td class="pt-3 text-slate-500">Subtotal</td>
+          <td class="pt-3 text-right text-slate-500 tabular-nums"><%= quote_amount(@quote.subtotal_cents) %></td>
+        </tr>
+        <tr>
+          <td class="py-1 text-slate-500">Desconto</td>
+          <td class="py-1 text-right text-slate-500 tabular-nums">− <%= quote_amount(@quote.discount_cents) %></td>
+        </tr>
+      <% end %>
+      <tr>
+        <td class="pt-3 font-semibold text-slate-900">Total</td>
+        <td class="pt-3 text-right font-semibold text-slate-900 tabular-nums"><%= quote_amount(@quote.total_cents) %></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="mt-2 text-sm text-slate-600"><%= quote_condition(@quote) %></p>
+
+  <div class="mt-6 flex flex-col gap-2">
+    <% if @quote.approvable_by_patient? %>
+      <%= button_to 'Aprovar proposta', public_quote_approve_path(@quote.public_token), method: :post,
+            class: 'w-full px-3 py-2 rounded bg-woot-500 text-white text-sm cursor-pointer' %>
+    <% elsif @quote.approved? || @quote.executed? %>
+      <p class="text-sm text-green-700">Proposta aprovada em <%= quote_date(@quote.approved_at) %>. A clínica vai entrar em contato.</p>
+    <% elsif @quote.expired? || !@quote.valid_on? %>
+      <p class="text-sm text-slate-600">Esta proposta expirou. Fale com a clínica para receber uma nova.</p>
+    <% end %>
+    <% if (whatsapp = quote_whatsapp_url(@quote)) %>
+      <%= link_to 'Falar com a clínica', whatsapp, target: '_blank', rel: 'noopener',
+            class: 'w-full px-3 py-2 rounded border border-slate-300 text-slate-700 text-sm text-center' %>
+    <% end %>
+  </div>
+</div>

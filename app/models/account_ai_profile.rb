@@ -7,6 +7,7 @@
 #
 # Not to be confused with `settings.ai_config.prompt_identity`, an older text no flow reads.
 class AccountAiProfile < ApplicationRecord
+  include Clinic::ContextChangeNotifier
   include Auditable
 
   auditable account: :account_id, label: ->(profile) { profile.assistant_name }

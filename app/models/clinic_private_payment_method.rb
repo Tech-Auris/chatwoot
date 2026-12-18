@@ -1,7 +1,9 @@
 # How a private (particular) patient can pay at the unit, with a note the AI reads
 # ("até 6x sem juros"). The Dashboard kept them without a screen.
 class ClinicPrivatePaymentMethod < ApplicationRecord
+  include Clinic::ContextChangeNotifier
   include Auditable
+  include Clinic::SearchIndexable
 
   PAYMENT_METHODS = %w[pix card card_installments cash].freeze
 

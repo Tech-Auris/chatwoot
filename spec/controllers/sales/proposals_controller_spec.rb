@@ -259,12 +259,12 @@ RSpec.describe 'Public sales proposal', type: :request do
     end
 
     # This is what sent a customer who had already signed back to the signature.
-    it 'takes a signed pix sale to the tracking page' do
+    it 'takes a signed pix sale to the payment page, where the PIX is' do
       quote.update!(status: :signed, payment_method: :pix)
 
       get "/proposals/#{quote.public_token}"
 
-      expect(response).to redirect_to(sales_proposal_status_path(quote.public_token))
+      expect(response).to redirect_to(sales_proposal_checkout_path(quote.public_token))
     end
 
     # A Stripe checkout that was abandoned is finished from the payment page,
@@ -277,36 +277,29 @@ RSpec.describe 'Public sales proposal', type: :request do
       expect(response).to redirect_to(sales_proposal_checkout_path(quote.public_token))
     end
 
-    # An AsaaS link is paid outside and confirmed by hand, so there is nothing
-    # to retry — the customer belongs on the tracking page.
-    it 'takes a signed instalment sale to the tracking page' do
+    # The AsaaS link stays open on the payment page, next to the tokens.
+    it 'takes a signed instalment sale to the payment page' do
       quote.update!(status: :signed, payment_method: :card, billing_cycle: :annual)
 
       get "/proposals/#{quote.public_token}"
 
-      expect(response).to redirect_to(sales_proposal_status_path(quote.public_token))
+      expect(response).to redirect_to(sales_proposal_checkout_path(quote.public_token))
     end
 
-    it 'takes a paid proposal to the tracking page' do
+    # Paid, but the token card is still missing: the same page, with the
+    # subscription marked as done.
+    it 'takes a paid proposal without the token card back to the payment page' do
       quote.update!(status: :paid, payment_method: :pix)
 
       get "/proposals/#{quote.public_token}"
 
-      expect(response).to redirect_to(sales_proposal_status_path(quote.public_token))
+      expect(response).to redirect_to(sales_proposal_checkout_path(quote.public_token))
     end
 
-    it 'keeps a converted proposal on the tracking page' do
-      quote.update!(status: :converted, payment_method: :pix)
+    it 'takes a paid proposal with the tokens settled to the tracking page' do
+      quote.update!(status: :converted, payment_method: :pix, token_card_waived_at: Time.current)
 
       get "/proposals/#{quote.public_token}"
-
-      expect(response).to redirect_to(sales_proposal_status_path(quote.public_token))
-    end
-
-    it 'refuses to open the payment page of a proposal already paid' do
-      quote.update!(status: :paid, payment_method: :pix)
-
-      get "/proposals/#{quote.public_token}/pagamento"
 
       expect(response).to redirect_to(sales_proposal_status_path(quote.public_token))
     end
@@ -317,19 +310,8 @@ RSpec.describe 'Public sales proposal', type: :request do
 
       post "/proposals/#{quote.public_token}/pagamento", params: { payment_method: 'pix', accept_terms: '1' }
 
-      expect(response).to redirect_to(sales_proposal_status_path(quote.public_token))
+      expect(response).to redirect_to(sales_proposal_checkout_path(quote.public_token))
       expect(quote.reload.terms_acceptances).to be_empty
-    end
-
-    # The bar answers for the contract, and a card saved for the token charges
-    # is not a payment.
-    it 'holds the bar at the payment while the pix is pending' do
-      quote.update!(status: :signed, payment_method: :pix, token_payment_method_id: 'seti_1')
-
-      get "/proposals/#{quote.public_token}/acompanhamento"
-
-      expect(response.body).to include('3. Pagamento')
-      expect(response.body).to include('Aguardando a confirmação do seu PIX')
     end
   end
 
@@ -355,7 +337,8 @@ RSpec.describe 'Public sales proposal', type: :request do
     # The customer reads the terms on the page and signs that exact version; the
     # tests go through the same door.
     def sign_and_pay(method: 'pix', accept: '1', headers: {})
-      get "/proposals/#{quote.public_token}/pagamento"
+      # `trocar` keeps the form open on a sale already signed.
+      get "/proposals/#{quote.public_token}/pagamento", params: { trocar: 1 }
       version_id = response.body[/name="terms_version_id" id="terms_version_id" value="(\d+)"/, 1] ||
                    response.body[/terms_version_id"[^>]*value="(\d+)"/, 1]
 
@@ -469,9 +452,8 @@ RSpec.describe 'Public sales proposal', type: :request do
       allow(Integrations::Asaas::Client).to receive(:new).and_return(asaas)
       allow(asaas).to receive(:find_customer).and_return(nil)
       allow(asaas).to receive(:create_customer).and_return({ 'id' => 'cus_1' })
-      allow(asaas).to receive(:create_installment).and_return({ 'id' => 'inst_1' })
-      allow(asaas).to receive(:list_installment_payments)
-        .and_return([{ 'id' => 'pay_1', 'dueDate' => '2026-09-20', 'invoiceUrl' => invoice_url }])
+      allow(asaas).to receive(:create_installment_payment)
+        .and_return({ 'id' => 'pay_1', 'installment' => 'inst_1', 'invoiceUrl' => invoice_url })
       asaas
     end
 
@@ -484,18 +466,50 @@ RSpec.describe 'Public sales proposal', type: :request do
     end
 
     it 'offers boleto as a third option on a long plan' do
+      quote.update!(boleto_enabled_at: Time.current)
       get "/proposals/#{quote.public_token}/pagamento"
 
       expect(response.body).to include('Boleto')
     end
 
     it 'sends a long plan paid by boleto to the AsaaS boleto invoice URL' do
+      quote.update!(boleto_enabled_at: Time.current)
       asaas = stub_asaas_installment(invoice_url: 'https://www.asaas.com/i/boleto_1')
 
       sign_and_pay(method: 'boleto')
 
       expect(response).to redirect_to('https://www.asaas.com/i/boleto_1')
-      expect(asaas).to have_received(:create_installment).with(hash_including(billing_type: 'BOLETO'))
+      expect(asaas).to have_received(:create_installment_payment).with(hash_including(billing_type: 'BOLETO'))
+    end
+
+    # AsaaS brings the customer back to the payment page once the card is
+    # approved.
+    it 'asks AsaaS to come back to the payment page' do
+      asaas = stub_asaas_installment(invoice_url: 'https://www.asaas.com/i/1')
+
+      sign_and_pay(method: 'card')
+
+      expect(asaas).to have_received(:create_installment_payment)
+        .with(hash_including(success_url: a_string_ending_with("/proposals/#{quote.public_token}/pagamento?retorno=assinatura")))
+    end
+
+    # Every new AsaaS checkout cancels the open book and opens another.
+    it 'goes back to the open AsaaS charge instead of opening another one' do
+      asaas = stub_asaas_installment(invoice_url: 'https://www.asaas.com/i/1')
+      sign_and_pay(method: 'card')
+
+      post "/proposals/#{quote.public_token}/pagamento", params: { payment_method: 'card' }
+
+      expect(response).to redirect_to('https://www.asaas.com/i/1')
+      expect(asaas).to have_received(:create_installment_payment).once
+    end
+
+    it 'warns a boleto customer to come back for the token card' do
+      quote.update!(boleto_enabled_at: Time.current)
+
+      get "/proposals/#{quote.public_token}/pagamento"
+
+      expect(response.body).to include('volte aqui para cadastrar o cartão dos tokens')
     end
 
     it 'offers the recurring card once the seller enabled it' do
@@ -578,57 +592,76 @@ RSpec.describe 'Public sales proposal', type: :request do
     end
   end
 
-  describe 'the token card step' do
+  # Tokens and subscription on the same page, each settled on its own and in
+  # any order.
+  describe 'the tokens and the subscription side by side' do
     let(:stripe_client) { instance_double(Integrations::Stripe::Client) }
 
     before do
-      quote.update!(status: :paid, payment_method: :card, stripe_customer_id: 'cus_1')
+      quote.update!(stripe_customer_id: 'cus_1')
       allow(Integrations::Stripe::Client).to receive(:new).and_return(stripe_client)
       allow(stripe_client).to receive(:create_setup_session).and_return(Struct.new(:id, :url).new('cs_setup', 'https://checkout.stripe.com/setup'))
+      stub_request(:get, Sales::TermsFetcherService::DEFAULT_URL)
+        .to_return(status: 200, body: '<html><body><p>Conteúdo dos termos.</p></body></html>')
       unlock
     end
 
-    it 'sends the customer to save a card without charging it' do
+    def checkout(params = {})
+      get "/proposals/#{quote.public_token}/pagamento", params: params
+      response.body
+    end
+
+    it 'shows both items open, tokens first, before anything is paid' do
+      body = checkout
+
+      expect(body.index('Forma de pagamento dos tokens')).to be < body.index('Pagamento da assinatura')
+      expect(body).to include('Cadastrar cartão')
+      expect(body).to include('Termos de uso')
+      expect(body).to include('Nada é cobrado agora')
+      expect(body).to include('cobrados todo mês conforme o uso')
+      expect(body).to include('Conclua os dois itens acima. Depois disso, podemos iniciar a sua implantação.')
+    end
+
+    it 'shows the same page on the monthly plan once the details are confirmed' do
+      quote.update!(billing_cycle: :monthly)
+
+      expect(checkout).to include('Cadastrar cartão')
+      expect(response.body).to include('também será usado nas')
+    end
+
+    it 'does not warn an annual customer that the token card carries the subscription' do
+      quote.update!(billing_cycle: :annual)
+
+      expect(checkout).not_to include('também será usado nas')
+    end
+
+    it 'lets the customer save the token card before paying, and come back to this page' do
       post "/proposals/#{quote.public_token}/tokens"
 
-      expect(stripe_client).to have_received(:create_setup_session).with(hash_including(customer_id: 'cus_1'))
+      expect(stripe_client).to have_received(:create_setup_session).with(
+        hash_including(customer_id: 'cus_1',
+                       urls: hash_including(success: a_string_ending_with("/proposals/#{quote.public_token}/pagamento?retorno=tokens")))
+      )
       expect(response).to redirect_to('https://checkout.stripe.com/setup')
     end
 
-    # Nothing was paid yet, so the first answer is not binding.
-    it 'offers the way back to change how the subscription is paid' do
-      quote.update!(status: :signed, payment_method: :pix)
+    it 'points the token card back to what is still missing when the contract is not signed' do
+      quote.update!(billing_cycle: :annual)
+      allow(Sales::ContractSettings).to receive(:enabled?).and_return(true)
 
-      get "/proposals/#{quote.public_token}/acompanhamento"
+      post "/proposals/#{quote.public_token}/tokens"
 
-      expect(response.body).to include('Alterar forma de pagamento')
+      expect(stripe_client).not_to have_received(:create_setup_session)
+      expect(response).to redirect_to(sales_proposal_terms_path(quote.public_token))
     end
 
-    it 'stops offering it once the money is in' do
-      quote.update!(status: :converted, payment_method: :pix)
+    it 'does not open another Stripe session once the tokens are settled' do
+      quote.update!(token_card_waived_at: Time.current)
 
-      get "/proposals/#{quote.public_token}/acompanhamento"
+      post "/proposals/#{quote.public_token}/tokens"
 
-      expect(response.body).not_to include('Alterar forma de pagamento')
-    end
-
-    # The team can settle the card question for somebody who has none, and from
-    # then on the page stops asking.
-    it 'sends a customer whose card was waived past the step' do
-      quote.update!(status: :converted, token_payment_method_id: nil, token_card_waived_at: Time.current)
-
-      get "/proposals/#{quote.public_token}/tokens"
-
-      expect(response).to redirect_to(sales_proposal_status_path(quote.public_token))
-    end
-
-    it 'stops offering the card on the tracking page once it is waived' do
-      quote.update!(status: :converted, token_payment_method_id: nil, token_card_waived_at: Time.current)
-
-      get "/proposals/#{quote.public_token}/acompanhamento"
-
-      expect(response.body).not_to include('Forma de pagamento dos tokens')
-      expect(response.body).to include('sem cartão cadastrado')
+      expect(stripe_client).not_to have_received(:create_setup_session)
+      expect(response).to redirect_to(sales_proposal_checkout_path(quote.public_token))
     end
 
     # A PIX sale has no customer in Stripe until the payment is registered by
@@ -647,46 +680,128 @@ RSpec.describe 'Public sales proposal', type: :request do
       expect(quote.reload.stripe_customer_id).to eq('cus_pix')
     end
 
-    # A monthly plan is charged on this same card from here on, and the customer
-    # has to be told before registering it.
-    it 'warns a monthly customer that the card also carries the subscription' do
-      quote.update!(billing_cycle: :monthly)
+    it 'marks the token card done and points at the subscription still missing' do
+      quote.update!(token_payment_method_id: 'seti_1')
 
-      get "/proposals/#{quote.public_token}/tokens"
+      body = checkout
 
-      expect(response.body).to include('também será usado nas')
+      expect(body).to include('Cartão cadastrado.')
+      expect(body).not_to include('Cadastrar cartão')
+      expect(body).to include('Falta só o pagamento da assinatura')
     end
 
-    it 'does not warn an annual customer, whose plan is already paid' do
-      quote.update!(billing_cycle: :annual)
+    it 'shows the tokens by boleto as done when the team allowed it' do
+      quote.update!(token_card_waived_at: Time.current)
 
+      expect(checkout).to include('Tokens por boleto')
+    end
+
+    # Paid first: the page still opens, with the subscription marked as done.
+    it 'keeps the page open for a paid sale still missing the token card' do
+      quote.update!(status: :converted, payment_method: :pix)
+
+      body = checkout
+
+      expect(body).to include('Pagamento confirmado.')
+      expect(body).to include('Cadastrar cartão')
+      expect(body).to include('Falta só cadastrar a forma de pagamento dos tokens')
+      expect(body).not_to include('Alterar forma de pagamento')
+    end
+
+    it 'says all is set once both are done' do
+      quote.update!(status: :converted, token_payment_method_id: 'seti_1')
+
+      expect(checkout).to include('Tudo certo! Vamos iniciar a sua implantação.')
+    end
+
+    it 'keeps the PIX to pay on the page while it is pending' do
+      quote.update!(status: :signed, payment_method: :pix)
+
+      body = checkout
+
+      expect(body).to include('Aguardando pagamento')
+      expect(body).to include('AURIS AI SERVIÇOS DE TECNOLOGIA LTDA')
+      expect(body).to include('Alterar forma de pagamento')
+      expect(body).to include('Cadastrar cartão')
+    end
+
+    # A customer who closed the AsaaS tab needs a way back to their barcode.
+    it 'lets a boleto customer reopen the AsaaS invoice link' do
+      quote.update!(status: :signed, payment_method: :boleto, asaas_invoice_url: 'https://www.asaas.com/i/boleto_1')
+
+      body = checkout
+
+      expect(body).to include('Abrir o boleto')
+      expect(body).to include('https://www.asaas.com/i/boleto_1')
+      expect(body).to include('volte aqui para cadastrar o cartão dos tokens')
+    end
+
+    it 'shows the payment options again when the customer asks to change' do
+      quote.update!(status: :signed, payment_method: :pix)
+
+      expect(checkout(trocar: 1)).to include('Forma de pagamento')
+      expect(response.body).to include('Termos de uso')
+    end
+
+    # The return from Stripe or AsaaS only says the confirmation is on its
+    # way: the webhook is what settles the payment.
+    it 'waits for the webhook when the customer comes back from the payment' do
+      quote.update!(status: :signed, payment_method: :card, asaas_invoice_url: 'https://www.asaas.com/i/1')
+
+      body = checkout(retorno: 'assinatura')
+
+      expect(body).to include('Estamos confirmando o seu pagamento')
+      expect(body).to include('A confirmação pode levar alguns minutos')
+      expect(quote.reload).to be_signed
+    end
+
+    it 'waits for the webhook when the customer comes back from saving the card' do
+      body = checkout(retorno: 'tokens')
+
+      expect(body).to include('Estamos confirmando o cadastro do seu cartão')
+      expect(quote.reload.token_card_settled?).to be(false)
+    end
+  end
+
+  # The old addresses stay valid: they point at the payment page while
+  # anything is missing.
+  describe 'the links already sent' do
+    before { unlock }
+
+    it 'sends the old tokens step to the payment page' do
       get "/proposals/#{quote.public_token}/tokens"
 
-      expect(response.body).not_to include('também será usado nas')
+      expect(response).to redirect_to(sales_proposal_checkout_path(quote.public_token))
+    end
+
+    it 'sends the old payment return to the payment page, waiting for the confirmation' do
+      get "/proposals/#{quote.public_token}/obrigado"
+
+      expect(response).to redirect_to(sales_proposal_checkout_path(quote.public_token, retorno: 'assinatura'))
+    end
+
+    it 'sends the tracking page to the payment page while the token card is missing' do
+      quote.update!(status: :converted, payment_method: :pix)
+
+      get "/proposals/#{quote.public_token}/acompanhamento"
+
+      expect(response).to redirect_to(sales_proposal_checkout_path(quote.public_token))
+    end
+
+    it 'sends the tracking page to the payment page while the subscription is unpaid' do
+      quote.update!(status: :signed, payment_method: :pix, token_payment_method_id: 'seti_1')
+
+      get "/proposals/#{quote.public_token}/acompanhamento"
+
+      expect(response).to redirect_to(sales_proposal_checkout_path(quote.public_token))
     end
   end
 
   describe 'the status page' do
     before { unlock }
 
-    it 'says the payment is still awaited on a pix sale' do
-      quote.update!(status: :signed, payment_method: :pix)
-
-      get "/proposals/#{quote.public_token}/acompanhamento"
-
-      expect(response.body).to include('Aguardando a confirmação do seu PIX')
-    end
-
-    # A customer who closed the AsaaS tab needs a way back to their barcode /
-    # PDF; the button on the status page is that way back.
-    it 'lets a boleto customer reopen the AsaaS invoice link' do
-      quote.update!(status: :signed, payment_method: :boleto,
-                    asaas_invoice_url: 'https://www.asaas.com/i/boleto_1')
-
-      get "/proposals/#{quote.public_token}/acompanhamento"
-
-      expect(response.body).to include('Abrir o boleto')
-      expect(response.body).to include('https://www.asaas.com/i/boleto_1')
+    def current_step_pattern(label)
+      /text-woot-600 font-medium">\s*\d+\.\s*#{Regexp.escape(label)}/
     end
 
     it 'says the access is being created once the payment landed' do
@@ -697,109 +812,34 @@ RSpec.describe 'Public sales proposal', type: :request do
       expect(response.body).to include('Estamos criando o seu acesso')
     end
 
-    it 'asks for the token payment method while it is missing' do
-      quote.update!(status: :converted, token_payment_method_id: nil)
-
-      get "/proposals/#{quote.public_token}/acompanhamento"
-
-      expect(response.body).to include('Forma de pagamento dos tokens')
-      expect(response.body).to include('Nenhuma cobrança será realizada neste momento')
-      expect(response.body).not_to include('Acompanhamento')
-    end
-
-    it 'stops asking for the card once it is saved' do
-      quote.update!(status: :paid, token_payment_method_id: 'seti_1')
-
-      get "/proposals/#{quote.public_token}/acompanhamento"
-
-      expect(response.body).not_to include('Forma de pagamento dos tokens')
-    end
-
     it 'tells the converted customer the onboarding is under way' do
       quote.update!(status: :converted, token_payment_method_id: 'seti_1')
 
       get "/proposals/#{quote.public_token}/acompanhamento"
 
       expect(response.body).to include('time já está preparando a implantação')
+      expect(response.body).to match(current_step_pattern('Onboarding'))
     end
 
-    # The step marker follows what the customer still has to do: showing
-    # "5. Onboarding" as the current step while a "Cadastrar cartão dos
-    # tokens" button waits below reads as a broken screen (the seller has
-    # to convince a suspicious customer that both are right at once).
-    describe 'the step marker while the token card is still pending' do
-      # `text-woot-600 font-medium` is the class the `_steps` partial paints
-      # on the current step only; the pattern lets us assert which label
-      # follows that class without pinning the whitespace between them.
-      def current_step_pattern(label)
-        /text-woot-600 font-medium">\s*\d+\.\s*#{Regexp.escape(label)}/
-      end
+    it 'says the tokens go by boleto when the team waived the card' do
+      quote.update!(status: :converted, token_card_waived_at: Time.current)
 
-      it 'stays on "4. Tokens" for a converted sale whose token card was neither saved nor waived' do
-        quote.update!(status: :converted, token_payment_method_id: nil, token_card_waived_at: nil)
+      get "/proposals/#{quote.public_token}/acompanhamento"
 
-        get "/proposals/#{quote.public_token}/acompanhamento"
-
-        expect(response.body).to match(current_step_pattern('Tokens'))
-        expect(response.body).not_to match(current_step_pattern('Onboarding'))
-      end
-
-      it 'advances to "5. Onboarding" once the token card is on file' do
-        quote.update!(status: :converted, token_payment_method_id: 'seti_1')
-
-        get "/proposals/#{quote.public_token}/acompanhamento"
-
-        expect(response.body).to match(current_step_pattern('Onboarding'))
-      end
-
-      it 'advances to "5. Onboarding" once the seller explicitly waived the token card' do
-        quote.update!(status: :converted, token_card_waived_at: Time.current)
-
-        get "/proposals/#{quote.public_token}/acompanhamento"
-
-        expect(response.body).to match(current_step_pattern('Onboarding'))
-      end
+      expect(response.body).to include('sem cartão cadastrado')
     end
 
-    # In narrow viewports the six rótulos didn't fit and the labels
-    # broke to a second line. The partial now hides the label of any
-    # non-current step behind a `hidden sm:inline` span so mobile only
-    # shows the number; from `sm:` upwards every label is visible again.
-    describe 'the mobile-only collapse of non-current step names' do
-      it 'wraps a non-current step name in a sm-only span' do
-        quote.update!(status: :signed, payment_method: :pix)
+    # In narrow viewports the step labels didn't fit; the partial hides the
+    # label of any non-current step behind a `hidden sm:inline` span.
+    it 'collapses the non-current step names on mobile only' do
+      quote.update!(status: :converted, token_payment_method_id: 'seti_1')
 
-        get "/proposals/#{quote.public_token}/acompanhamento"
+      get "/proposals/#{quote.public_token}/acompanhamento"
 
-        # "Reservar" is a past step here — its name lives inside the
-        # sm-only span so mobile only shows the number.
-        expect(response.body).to include('<span class="hidden sm:inline">. Reservar</span>')
-        expect(response.body).to include('<span class="hidden sm:inline">. Onboarding</span>')
-      end
-
-      it 'leaves the current step name outside the sm-only span so it always shows' do
-        quote.update!(status: :signed, payment_method: :pix)
-
-        get "/proposals/#{quote.public_token}/acompanhamento"
-
-        # Signed pix → current step is Pagamento. The rótulo has to
-        # render always, so it is NOT inside a `hidden sm:inline` span,
-        # and the current-step highlight class stays paired with the
-        # full "3. Pagamento" text.
-        expect(response.body).not_to include('<span class="hidden sm:inline">. Pagamento</span>')
-        expect(response.body).to match(/text-woot-600 font-medium">\s*\d+\.\s*Pagamento/)
-      end
-
-      # The `flex-none min-w-[26px]` on non-currents is what makes them
-      # collapse to a narrow number pill on mobile; the `sm:flex-1`
-      # brings them back to equal-width columns on desktop.
-      it 'gives non-current steps a narrow fixed width on mobile' do
-        quote.update!(status: :signed, payment_method: :pix)
-
-        get "/proposals/#{quote.public_token}/acompanhamento"
-
-        expect(response.body).to include('flex-none min-w-[26px] sm:flex-1 sm:min-w-0')
-      end
+      expect(response.body).to include('<span class="hidden sm:inline">. Reservar</span>')
+      expect(response.body).not_to include('<span class="hidden sm:inline">. Onboarding</span>')
+      expect(response.body).not_to include('Tokens</span>')
+      expect(response.body).to include('flex-none min-w-[26px] sm:flex-1 sm:min-w-0')
     end
   end
 end
