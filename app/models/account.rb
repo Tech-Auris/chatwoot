@@ -175,6 +175,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_one :account_ai_profile, dependent: :destroy
   has_many :account_ai_tools, dependent: :destroy
   has_many :professionals, dependent: :destroy
+  has_many :dashboard_migration_runs, dependent: :delete_all
   has_many :specialties, dependent: :destroy_async
   has_many :appointments, dependent: :destroy_async
   has_many :follow_ups, dependent: :destroy_async
