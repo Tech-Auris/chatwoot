@@ -9,6 +9,7 @@
 class ClinicUnit < ApplicationRecord
   include Clinic::ContextChangeNotifier
   include Auditable
+  include Clinic::SearchIndexable
 
   auditable account: :account_id, label: ->(unit) { unit.name }
 

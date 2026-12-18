@@ -3,6 +3,7 @@
 class ClinicPrivatePaymentMethod < ApplicationRecord
   include Clinic::ContextChangeNotifier
   include Auditable
+  include Clinic::SearchIndexable
 
   PAYMENT_METHODS = %w[pix card card_installments cash].freeze
 

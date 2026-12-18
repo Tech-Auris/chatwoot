@@ -4,6 +4,7 @@
 class ClinicProcedureCategory < ApplicationRecord
   include Clinic::ContextChangeNotifier
   include Auditable
+  include Clinic::SearchIndexable
 
   auditable account: ->(category) { category.clinic_unit.account_id }, label: ->(category) { category.display_name }
 

@@ -2,6 +2,7 @@
 class ClinicUnit::BusinessHour < ApplicationRecord
   include Clinic::ContextChangeNotifier
   include Auditable
+  include Clinic::SearchIndexable
 
   self.table_name = 'clinic_unit_business_hours'
 

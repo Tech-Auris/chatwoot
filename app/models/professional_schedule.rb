@@ -3,6 +3,7 @@
 class ProfessionalSchedule < ApplicationRecord
   include Clinic::ContextChangeNotifier
   include Auditable
+  include Clinic::SearchIndexable
 
   auditable account: ->(schedule) { schedule.professional_unit.professional.account_id },
             label: ->(schedule) { schedule.professional_unit.professional.name }

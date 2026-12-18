@@ -457,6 +457,9 @@ Rails.application.routes.draw do
             resources :prices, only: [:index, :create, :update], module: :professionals
             resource :access, only: [:create, :update, :destroy], module: :professionals
           end
+          namespace :clinic_context do
+            resource :search, only: [:create]
+          end
           # The professional login's own screens: Minha agenda and Meus pacientes.
           get 'my_agenda', to: 'my_agenda#show', defaults: { format: :json }
           resources :my_patients, only: [:index, :show]

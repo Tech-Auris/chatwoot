@@ -7,6 +7,7 @@
 class ClinicInsurer < ApplicationRecord
   include Clinic::ContextChangeNotifier
   include Auditable
+  include Clinic::SearchIndexable
 
   PLANS_SCOPES = %w[all listed].freeze
 

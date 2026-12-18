@@ -5,6 +5,7 @@
 class Professional < ApplicationRecord
   include Clinic::ContextChangeNotifier
   include Auditable
+  include Clinic::SearchIndexable
 
   PREFIXES = %w[dr dra prof].freeze
   AGE_SCOPES = %w[all range unset].freeze

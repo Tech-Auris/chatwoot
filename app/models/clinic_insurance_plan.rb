@@ -3,6 +3,7 @@
 class ClinicInsurancePlan < ApplicationRecord
   include Clinic::ContextChangeNotifier
   include Auditable
+  include Clinic::SearchIndexable
 
   auditable account: ->(plan) { plan.clinic_insurer.clinic_unit.account_id }, label: ->(plan) { "#{plan.clinic_insurer.name} · #{plan.name}" }
 

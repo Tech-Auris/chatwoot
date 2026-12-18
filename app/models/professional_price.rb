@@ -5,6 +5,7 @@
 class ProfessionalPrice < ApplicationRecord
   include Clinic::ContextChangeNotifier
   include Auditable
+  include Clinic::SearchIndexable
 
   PRICE_STATES = %w[amount on_request free covered copay not_covered].freeze
   INSURANCE_ONLY = %w[covered copay not_covered].freeze

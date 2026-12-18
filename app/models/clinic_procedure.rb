@@ -5,6 +5,7 @@
 class ClinicProcedure < ApplicationRecord
   include Clinic::ContextChangeNotifier
   include Auditable
+  include Clinic::SearchIndexable
 
   PRICE_STATES = %w[amount on_request free unset].freeze
 
