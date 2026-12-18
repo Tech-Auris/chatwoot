@@ -126,3 +126,13 @@ Cada item registra a tarefa, a dúvida e a escolha feita (a opção mais segura 
 - **O que entra na busca**: só mensagens concluídas das conversas da própria pessoa, na conta atual. A conversa aberta no momento fica de fora. O resultado volta marcado como dado, para que um texto antigo com "ordens" não vire instrução.
 - **Link**: abre o chat com o agente (`?member=`), não a mensagem exata. *Escolha*: a tela ainda não rola até uma mensagem.
 - **Plano**: a regra fica no `Plan` (`history_search`), num só lugar, como pedia a tabela. No Free, a ferramenta não é oferecida e a aba de memória mostra o cadeado.
+
+## T13 — Correção vira aprendizado
+
+- **Quando a detecção roda**: depois de cada resposta cuja pergunta parece uma correção ("não é assim", "prefiro", "nunca", "da próxima vez"…). Só nesses casos é feita uma chamada barata (`gpt-4.1-mini`) com a chave da clínica. *Escolha*: não gastar OpenAI em toda mensagem. Correções sem essas palavras passam sem ser vistas.
+- **Preferência ou tarefa**:
+  - preferência vira memória da pessoa;
+  - tarefa vira memória da clínica para aquele agente;
+  - no Padrão, a tarefa também vira uma linha nova na **primeira skill da clínica** ligada ao agente, que ganha nova versão e auditoria (`skill_corrected`). Se o agente não tem skill da clínica, fica só a memória.
+- **Skill da Auris**: nunca muda.
+- **Dado de paciente**: o prompt proíbe e o `ContentGuard` recusa telefone, CPF, e-mail etc. A auditoria da recusa **não guarda o texto**, só o motivo. Nomes de paciente ainda não são detectáveis (mesma limitação da T04).

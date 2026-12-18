@@ -311,4 +311,15 @@ RSpec.describe VirtualClinic::AnswerService do
   it 'tells every agent not to invent numbers' do
     expect(VirtualClinic::Persona::AURIS_RULES).to include('Nunca invente número', 'não conferido', 'não encontrou')
   end
+
+  it 'checks for a correction after answering a question that sounds like one' do
+    question.update!(content: 'Não é assim, prefiro em tópicos.')
+    allow(chat).to receive(:ask).and_return(double(content: 'Combinado.')) # rubocop:disable RSpec/VerifiedDoubles
+
+    expect { described_class.new(answer).perform }.to have_enqueued_job(VirtualClinic::CorrectionJob).with(answer.id)
+  end
+
+  it 'does not check an ordinary question' do
+    expect { described_class.new(answer).perform }.not_to have_enqueued_job(VirtualClinic::CorrectionJob)
+  end
 end

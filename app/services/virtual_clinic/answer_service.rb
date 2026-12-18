@@ -212,8 +212,16 @@ class VirtualClinic::AnswerService
       cost_usd: @calls.empty? ? 0 : RubyLLM::Cost.aggregate(@calls.map { |call| call.cost(model: @persona.model) }).total }
   end
 
+  # A question that looks like a correction is checked after the answer (T13).
+  def learn_from_correction
+    return if @delegated || @run || !VirtualClinic::CorrectionDetector.candidate?(question&.content)
+
+    VirtualClinic::CorrectionJob.perform_later(@answer.id)
+  end
+
   def finish(**attributes)
     VirtualClinicPendingAction.discard_for(message_id: @answer.id, run_id: @run&.id) if attributes[:status] == :cancelled
+    learn_from_correction if attributes[:status] == :done
     @answer.update!(tool_calls: @tool_calls || [], attachments: (@charts || []) + sources, **usage, **attributes)
     return if @delegated
 
