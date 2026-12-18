@@ -11,7 +11,7 @@ RSpec.describe VirtualClinic::StartTaskTool do
     expect { tool.execute(pedido: 'Analise as faltas do trimestre') }.to have_enqueued_job(VirtualClinic::TaskRunJob)
 
     expect(account.virtual_clinic_routine_runs.last).to have_attributes(kind: 'task', status: 'running', agent_key: 'manager', user: user,
-                                                                         prompt: 'Analise as faltas do trimestre')
+                                                                        prompt: 'Analise as faltas do trimestre')
   end
 
   it 'stops at the daily cap of the account' do

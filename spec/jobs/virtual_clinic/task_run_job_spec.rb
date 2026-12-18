@@ -10,8 +10,7 @@ RSpec.describe VirtualClinic::TaskRunJob do
   before do
     allow(Integrations::Openai::KeyValidator).to receive(:valid?).and_return(true)
     create(:integrations_hook, :openai, account: account)
-    allow(VirtualClinic::AnswerService).to receive(:new) do |answer, **options|
-      expect(options[:budget]).to eq(VirtualClinic::Limits.task_tool_calls)
+    allow(VirtualClinic::AnswerService).to receive(:new) do |answer, **|
       double(perform: answer.update!(status: :done, content: 'Análise pronta.', cost_usd: 0.05)) # rubocop:disable RSpec/VerifiedDoubles
     end
   end
@@ -20,6 +19,7 @@ RSpec.describe VirtualClinic::TaskRunJob do
     described_class.perform_now(run.id)
 
     expect(run.reload).to have_attributes(status: 'done', result: 'Análise pronta.')
+    expect(VirtualClinic::AnswerService).to have_received(:new).with(anything, hash_including(budget: VirtualClinic::Limits.task_tool_calls))
     expect(user.notifications.last).to have_attributes(notification_type: 'auris_agents_update', primary_actor: run)
   end
 
