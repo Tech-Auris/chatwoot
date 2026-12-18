@@ -340,7 +340,8 @@
       },
       "TABS": {
         "SKILLS": "Skills",
-        "AGENTS": "Agents"
+        "AGENTS": "Agents",
+        "MEMORY": "What the AI remembers"
       },
       "PLAN": {
         "TITLE": "Available on the Padrão plan",
@@ -396,6 +397,22 @@
         "SKILLS": "Skills",
         "BY_AURIS": "Set up by Auris",
         "SAVED": "Agent saved."
+      },
+      "MEMORY": {
+        "ABOUT": "What the AI team keeps for the next conversations ({count} of {limit}). Never patient data, keys or passwords.",
+        "NEW": "Add",
+        "FREE_LGPD": "On the Free plan, to delete something the AI remembers (LGPD request), contact Auris support.",
+        "PLACEHOLDER": "A fact about the clinic, in one sentence",
+        "EMPTY": "The AI team doesn't remember anything yet.",
+        "SCOPES": {
+          "CLINIC": "Whole clinic",
+          "USER": "Only for me"
+        },
+        "ORIGINS": {
+          "CONVERSATION": "from a conversation",
+          "CORRECTION": "from a correction",
+          "MANUAL": "added by hand"
+        }
       }
     }
   }

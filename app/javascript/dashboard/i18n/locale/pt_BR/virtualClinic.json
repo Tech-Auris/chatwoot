@@ -343,7 +343,8 @@
       },
       "TABS": {
         "SKILLS": "Skills",
-        "AGENTS": "Agentes"
+        "AGENTS": "Agentes",
+        "MEMORY": "O que a IA lembra"
       },
       "PLAN": {
         "TITLE": "Disponível no plano Padrão",
@@ -399,6 +400,22 @@
         "SKILLS": "Skills",
         "BY_AURIS": "Configurado pela Auris",
         "SAVED": "Agente salvo."
+      },
+      "MEMORY": {
+        "ABOUT": "O que a equipe de IA guarda para as próximas conversas ({count} de {limit}). Nunca dado de paciente, chave ou senha.",
+        "NEW": "Adicionar",
+        "FREE_LGPD": "No plano Free, para apagar algo que a IA lembra (pedido LGPD), fale com o suporte da Auris.",
+        "PLACEHOLDER": "Um fato sobre a clínica, em uma frase",
+        "EMPTY": "A equipe de IA ainda não lembra de nada.",
+        "SCOPES": {
+          "CLINIC": "Toda a clínica",
+          "USER": "Só para mim"
+        },
+        "ORIGINS": {
+          "CONVERSATION": "de uma conversa",
+          "CORRECTION": "de uma correção",
+          "MANUAL": "adicionado à mão"
+        }
       }
     }
   }

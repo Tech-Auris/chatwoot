@@ -118,6 +118,22 @@ class VirtualClinicAPI extends ApiClient {
     return axios.delete(`${this.url}/agents/${key}`);
   }
 
+  // "O que a IA lembra": `{ memories, limit, count }`.
+  getMemories() {
+    return axios.get(`${this.url}/memories`);
+  }
+
+  // `{ text, scope }`; 403 `plan_required` on Free.
+  saveMemory({ id, ...memory }) {
+    return id
+      ? axios.patch(`${this.url}/memories/${id}`, memory)
+      : axios.post(`${this.url}/memories`, memory);
+  }
+
+  deleteMemory(id) {
+    return axios.delete(`${this.url}/memories/${id}`);
+  }
+
   // "Contratar" on a padlocked feature: registers the interest, no payment.
   registerUpgradeInterest(feature) {
     return axios.post(`${this.url}/upgrade_interest`, { feature });

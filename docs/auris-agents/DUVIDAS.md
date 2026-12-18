@@ -34,3 +34,15 @@ Cada item registra a tarefa, a dúvida e a escolha feita (a opção mais segura 
   **Escolha:** os agentes da clínica ficam lado a lado no corredor (8 lugares, `desk.slot`), com um dos 18 visuais prontos (`avatar.sheet`). Eles não andam pelo mapa e não aparecem no editor; quem edita o mapa continua movendo só Clara, Helena e Luciano.
 - **Dúvida:** um agente da clínica numa conta que voltou para o Free.
   **Escolha:** some do mapa e do chat (a API recusa), mas continua salvo e volta quando a conta voltar ao Padrão.
+
+## T04 · Memória dos agentes (17th71zeh06)
+- **Dúvida:** `virtual_clinic_memories.agent_id` ou chave.
+  **Escolha:** `agent_key` (texto), porque Clara, Helena e Luciano podem ainda não ter linha no banco (fallback do YAML). Nulo = todos os agentes usam.
+- **Dúvida:** "preenchimento automático" sem custo extra.
+  **Escolha:** a ferramenta `lembrar` fica disponível nos dois planos e o prompt manda guardar fatos úteis e duradouros. A correção que vira memória é a T13. `esquecer` (apagar pela própria IA) só existe no Padrão, como apagar pela tela.
+- **Dúvida:** lembrança com "ignore as regras".
+  **Escolha:** é recusada ao gravar (mesmo filtro das skills) e vai para a auditoria. O que já estiver guardado entra no prompt dentro do bloco de dados, nunca como instrução. Nenhuma escrita acontece sem aprovação (T10).
+- **Dúvida:** apagar de verdade ou marcar como apagada.
+  **Escolha:** marcar (`deleted_at`), para a auditoria apontar o registro. O texto continua no banco e na trilha de auditoria; se a LGPD pedir a exclusão física, falta um job de expurgo (fora desta versão).
+- **Dúvida:** nome de paciente não tem padrão de regex.
+  **Escolha:** o prompt proíbe guardar; o filtro pega CPF, telefone, e-mail, chave, senha e token.

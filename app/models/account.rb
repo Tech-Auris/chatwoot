@@ -202,6 +202,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :virtual_clinic_agents, dependent: :destroy_async
   has_many :virtual_clinic_skills, dependent: :destroy_async
   has_many :virtual_clinic_audit_logs, dependent: :delete_all
+  has_many :virtual_clinic_memories, dependent: :delete_all
   has_many :virtual_clinic_alerts, dependent: :destroy_async
   has_many :virtual_clinic_summaries, dependent: :destroy_async
   has_many :whatsapp_channels, dependent: :destroy_async, class_name: '::Channel::Whatsapp'

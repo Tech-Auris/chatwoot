@@ -1240,6 +1240,9 @@ en:
       cpf: 'Patient data (CPF) is not allowed.'
       phone: 'Patient data (phone) is not allowed.'
       email: 'Patient data (e-mail) is not allowed.'
+    memories:
+      errors:
+        limit: 'The AI team already remembers %{max} things. Delete some before adding more.'
     skills:
       errors:
         blocked_tool: 'The tool %{tool} is blocked for every skill.'

@@ -1215,6 +1215,9 @@ pt_BR:
       cpf: 'Dado de paciente (CPF) não é permitido.'
       phone: 'Dado de paciente (telefone) não é permitido.'
       email: 'Dado de paciente (e-mail) não é permitido.'
+    memories:
+      errors:
+        limit: 'A equipe de IA já lembra de %{max} coisas. Apague algumas antes de guardar mais.'
     skills:
       errors:
         blocked_tool: 'A ferramenta %{tool} é bloqueada para qualquer skill.'

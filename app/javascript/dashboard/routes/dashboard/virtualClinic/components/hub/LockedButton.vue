@@ -14,7 +14,10 @@ const props = defineProps({
   size: { type: String, default: 'sm' },
   disabled: { type: Boolean, default: false },
 });
+
 const emit = defineEmits(['click']);
+
+defineOptions({ inheritAttrs: false });
 
 const inviting = ref(false);
 const click = () => {
@@ -25,6 +28,7 @@ const click = () => {
 
 <template>
   <Button
+    v-bind="$attrs"
     :label="label"
     :icon="locked ? 'i-lucide-lock' : icon"
     :variant="variant"

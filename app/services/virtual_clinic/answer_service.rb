@@ -76,9 +76,7 @@ class VirtualClinic::AnswerService
   end
 
   def build_chat(context)
-    chat = context.chat(model: @persona.model)
-                  .with_instructions(@persona.instructions(account: @thread.account, user: @thread.user))
-                  .with_tools(*tools)
+    chat = context.chat(model: @persona.model).with_instructions(instructions).with_tools(*tools)
     chat.on_tool_call do |call|
       @tool_calls << { name: call.name, arguments: call.arguments.except('account_id') }
       # What came before a tool call is the model thinking aloud: start over.
@@ -90,6 +88,12 @@ class VirtualClinic::AnswerService
     chat
   end
 
+  # The persona's own instructions, then what it remembers (as data).
+  def instructions
+    memory = VirtualClinic::MemoryPrompt.for(account: @thread.account, user: @thread.user, agent_key: @persona.key)
+    "#{@persona.instructions(account: @thread.account, user: @thread.user)}\n\n#{memory}"
+  end
+
   # The persona's skill tools this person may use (VirtualClinic::ToolPolicy).
   def tools
     client = VirtualClinic::McpClient.new(@thread.user.access_token.token)
@@ -99,7 +103,14 @@ class VirtualClinic::AnswerService
     data_tools = client.tools.select { |tool| allowed.include?(tool['name']) }.map do |definition|
       VirtualClinic::McpTool.new(client: client, account_id: @thread.account_id, definition: definition, budget: budget, policy: policy)
     end
-    data_tools + teammate_tools + chart_tools
+    data_tools + teammate_tools + chart_tools + memory_tools
+  end
+
+  # Remembering works on both plans; forgetting is a Padrão feature.
+  def memory_tools
+    tools = [VirtualClinic::RememberTool.new(thread: @thread, agent_key: @persona.key)]
+    tools << VirtualClinic::ForgetTool.new(thread: @thread, agent_key: @persona.key) if VirtualClinic::Plan.allows?(@thread.account, 'memory_edit')
+    tools
   end
 
   def chart_tools
