@@ -12,16 +12,23 @@ import {
   startOfWeek,
 } from 'date-fns';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { useErpPlan } from 'dashboard/composables/useErpPlan';
 import AgendaAPI from 'dashboard/api/agenda';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import AgendaGrid from './components/AgendaGrid.vue';
 import AppointmentDialog from './components/AppointmentDialog.vue';
+import UpgradeInviteDialog from 'dashboard/components-next/prontuario/UpgradeInviteDialog.vue';
 
-// Prontuário → Agenda: the clinic's agenda read live from its ERP or calendar, by day
-// (a column per professional) or by week (a column per day). Read only.
+// Prontuário → Agenda: the clinic's agenda read live from its ERP or calendar (or,
+// without one, the appointments the AI booked), by day (a column per professional)
+// or by week (a column per day). Read only; on the Free plan the buttons to change
+// it carry a padlock and open the invite to the Prontuário Auris.
 const { t } = useI18n();
 const { currentAccount } = useAccount();
+const { isFree } = useErpPlan();
+const upgradeInvite = ref(null);
+const openInvite = screen => upgradeInvite.value.open(screen);
 
 const toInputDate = date => format(date, 'yyyy-MM-dd');
 
@@ -194,12 +201,41 @@ const CONTROL_CLASS =
 <template>
   <div class="flex flex-col w-full h-full overflow-hidden bg-n-solid-1">
     <div class="px-6 pt-5 pb-4 border-b border-n-weak">
-      <h1 class="m-0 text-2xl font-semibold leading-tight text-n-slate-12">
-        {{ t('AGENDA.TITLE') }}
-      </h1>
-      <p class="mt-1 mb-4 text-sm text-n-slate-11">
-        {{ t('AGENDA.SUBTITLE') }}
-      </p>
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1
+            class="flex flex-wrap items-center gap-2 m-0 text-2xl font-semibold leading-tight text-n-slate-12"
+          >
+            {{ t('AGENDA.TITLE') }}
+            <span
+              v-if="isFree"
+              class="flex items-center gap-1 px-2 text-xs font-medium leading-5 rounded bg-n-alpha-2 text-n-slate-11"
+            >
+              <span class="i-lucide-eye size-3.5" />
+              {{ t('AGENDA.READ_ONLY') }}
+            </span>
+          </h1>
+          <p class="mt-1 mb-4 text-sm text-n-slate-11">
+            {{ t('AGENDA.SUBTITLE') }}
+          </p>
+        </div>
+        <div v-if="isFree" class="flex items-center gap-2">
+          <Button
+            :label="t('AGENDA.BLOCK_TIME')"
+            icon="i-lucide-lock"
+            variant="outline"
+            color="slate"
+            size="sm"
+            @click="openInvite('agenda_block')"
+          />
+          <Button
+            :label="t('AGENDA.NEW_APPOINTMENT')"
+            icon="i-lucide-lock"
+            size="sm"
+            @click="openInvite('agenda_new')"
+          />
+        </div>
+      </div>
       <div class="flex flex-wrap items-center gap-3">
         <div
           class="flex p-0.5 rounded-lg bg-n-alpha-black2 outline outline-1 outline-n-weak"
@@ -310,6 +346,12 @@ const CONTROL_CLASS =
         @select="appointmentDialog.open($event)"
       />
     </div>
-    <AppointmentDialog ref="appointmentDialog" :locale="locale" />
+    <AppointmentDialog
+      ref="appointmentDialog"
+      :locale="locale"
+      :locked="isFree"
+      @locked="openInvite('agenda_edit')"
+    />
+    <UpgradeInviteDialog ref="upgradeInvite" />
   </div>
 </template>

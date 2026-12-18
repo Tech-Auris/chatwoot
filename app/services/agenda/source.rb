@@ -31,18 +31,17 @@ class Agenda::Source
 
   attr_reader :integration
 
-  # Only for the accounts with the Gestão menu released (`management_menu_enabled`).
+  # The agenda is part of the base for every account (read-only on the Free plan).
+  # Without an ERP or calendar the screen can read, the agenda is the AI's own
+  # bookings (Agenda::Sources::Bookings).
   def self.for(account)
-    return unless account.management_menu_enabled?
-
     source = SOURCES[account.erp_source_id]
     integration = source && account.account_integrations.find_by(erp_source_id: account.erp_source_id)
-    source.constantize.new(integration) if integration
+    integration ? source.constantize.new(integration) : Agenda::Sources::Bookings.new(account)
   end
 
-  def self.available?(account)
-    account.management_menu_enabled? && SOURCES.key?(account.erp_source_id) &&
-      account.account_integrations.exists?(erp_source_id: account.erp_source_id)
+  def self.available?(_account)
+    true
   end
 
   def initialize(integration)
