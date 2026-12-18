@@ -1,5 +1,5 @@
 <script setup>
-import { nextTick, onMounted, ref, toRaw, useTemplateRef, watch } from 'vue';
+import { nextTick, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { useMapGetter, useStore } from 'dashboard/composables/store';
 import { useAutomation } from 'dashboard/composables/useAutomation';
 import { useEditableAutomation } from 'dashboard/composables/useEditableAutomation';
@@ -35,7 +35,8 @@ provideDropdownTeleport();
 
 const sectionRef = useTemplateRef('sectionRef');
 const isReady = ref(false);
-let hydrated = null;
+// The saved event as the editor first read it, to tell whether opening it changed anything.
+let hydratedEvent = null;
 
 // The editor works on option objects ({ id, name }); the trigger keeps the ids, as the API does.
 const toTriggerEvent = rule => ({
@@ -68,7 +69,9 @@ const hydrate = () => {
   if (!conditions.length) {
     automation.value.conditions = getDefaultConditions(eventName);
   }
-  hydrated = structuredClone(toRaw(automation.value));
+  // Not a structuredClone of the rule: its option values are the store's own (reactive) records,
+  // which can't be cloned, and the throw kept a saved wait stuck on the instant editor.
+  hydratedEvent = JSON.stringify(toTriggerEvent(automation.value));
 };
 
 watch(
@@ -109,7 +112,7 @@ onMounted(async () => {
   // so applying it without touching anything saves that rule.
   sectionRef.value?.syncCustomAttributeTypes();
   const opened = toTriggerEvent(automation.value);
-  if (JSON.stringify(opened) !== JSON.stringify(toTriggerEvent(hydrated))) {
+  if (JSON.stringify(opened) !== hydratedEvent) {
     event.value = opened;
   }
 });
