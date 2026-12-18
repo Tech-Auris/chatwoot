@@ -96,6 +96,33 @@ RSpec.describe Flows::Nodes::BaseNode do
     expect(I18n.t('flows.system_name', name: flow.name)).to include(flow.name)
   end
 
+  it 'Ação "Enviar mensagem privada": mentions notify the agents and team members, a removed agent is skipped' do
+    agent = create(:user, account: account, role: :agent, name: 'Ana')
+    member = create(:user, account: account, role: :agent, name: 'Bia')
+    removed = create(:user, account: account, role: :agent, name: 'Caio')
+    create(:inbox_member, inbox: inbox, user: agent)
+    create(:inbox_member, inbox: inbox, user: member)
+    team = create(:team, account: account, name: 'Comercial')
+    create(:team_member, team: team, user: member)
+    removed.account_users.destroy_all
+    text = "[@Ana](mention://user/#{agent.id}/Ana) [@Comercial](mention://team/#{team.id}/Comercial) " \
+           "[@Caio](mention://user/#{removed.id}/Caio) pode assumir?"
+
+    start([{ id: 'crm', type: 'crm_action', data: { actions: [{ action_name: 'add_private_note', action_params: [text] }] } },
+           { id: 'e', type: 'end', data: { message: 'Fim' } }],
+          [%w[start out crm], %w[crm out e]])
+
+    note = conversation.messages.where(private: true).last
+    expect(note.content).to eq(text)
+    expect(note.sender).to be_nil
+    expect(sent.last.content).to eq('Fim')
+
+    perform_enqueued_jobs { Messages::MentionService.new(message: note).perform }
+    expect(Notification.where(notification_type: 'conversation_mention', primary_actor: conversation).pluck(:user_id))
+      .to contain_exactly(agent.id, member.id)
+    expect(conversation.mentions.pluck(:user_id)).to contain_exactly(agent.id, member.id)
+  end
+
   it 'Tabela de horários: picks the range in the inbox timezone, else the default' do
     inbox.update!(timezone: 'America/Sao_Paulo')
     tuesday_evening = Time.find_zone('America/Sao_Paulo').local(2026, 12, 1, 19, 0)

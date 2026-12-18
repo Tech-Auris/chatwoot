@@ -189,6 +189,17 @@ describe('blockTypes', () => {
           },
         ])
       ).toHaveLength(1);
+      expect(
+        issues([{ action_name: 'add_private_note', action_params: [' '] }])
+      ).toHaveLength(1);
+      expect(
+        issues([
+          {
+            action_name: 'add_private_note',
+            action_params: ['[@Ana](mention://user/7/Ana) pode assumir?'],
+          },
+        ])
+      ).toEqual([]);
     });
 
     it('lists the actions by their Automations names', () => {
@@ -198,12 +209,13 @@ describe('blockTypes', () => {
             actions: [
               { action_name: 'assign_team', action_params: [4] },
               { action_name: 'set_custom_attribute', action_params: [] },
+              { action_name: 'add_private_note', action_params: ['Oi'] },
             ],
           },
           t
         )
       ).toBe(
-        'AUTOMATION.ACTIONS.ASSIGN_TEAM · FLOW_BLOCKS.CRM_ACTION.ACTIONS.SET_CUSTOM_ATTRIBUTE'
+        'AUTOMATION.ACTIONS.ASSIGN_TEAM · FLOW_BLOCKS.CRM_ACTION.ACTIONS.SET_CUSTOM_ATTRIBUTE · FLOW_BLOCKS.CRM_ACTION.ACTIONS.ADD_PRIVATE_NOTE'
       );
     });
   });

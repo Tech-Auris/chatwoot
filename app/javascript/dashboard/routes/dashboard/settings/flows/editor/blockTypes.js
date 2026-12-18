@@ -1,7 +1,10 @@
 import { validateActions } from 'dashboard/helper/validations';
 import { AUTOMATION_ACTION_TYPES } from '../../automation/constants';
 import { triggerSummary } from '../helpers';
-import { isFlowAttributeAction } from './forms/shared/validators';
+import {
+  isFlowAttributeAction,
+  isPrivateMessageBlank,
+} from './forms/shared/validators';
 import { randomId } from './ids';
 
 // Registry of every block type the editor knows. Canvas nodes, palette, panel and validator read
@@ -125,10 +128,13 @@ export const isValidWebhookUrl = url => {
   }
 };
 
-// "Ações" lists its actions by the names the Automations give them.
+// "Ações" lists its actions by the names the Automations give them, except the flow's own ones.
 const actionLabel = (action, t) => {
   if (action.action_name === 'set_custom_attribute') {
     return t('FLOW_BLOCKS.CRM_ACTION.ACTIONS.SET_CUSTOM_ATTRIBUTE');
+  }
+  if (action.action_name === 'add_private_note') {
+    return t('FLOW_BLOCKS.CRM_ACTION.ACTIONS.ADD_PRIVATE_NOTE');
   }
   const type = AUTOMATION_ACTION_TYPES.find(
     item => item.key === action.action_name
@@ -526,6 +532,7 @@ export const BLOCK_TYPES = {
           action =>
             isFlowAttributeAction(action) && !action.action_params?.[0]?.key
         ) ||
+        actions.some(isPrivateMessageBlank) ||
         Object.keys(validateActions(automationActions)).some(key =>
           key.startsWith('action_')
         );

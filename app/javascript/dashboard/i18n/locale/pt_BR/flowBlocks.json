@@ -333,8 +333,12 @@
       "EMPTY": "Nenhuma ação ainda.",
       "ADD_ACTION": "Adicionar ação",
       "ACTIONS": {
-        "SET_CUSTOM_ATTRIBUTE": "Definir atributo"
+        "SET_CUSTOM_ATTRIBUTE": "Definir atributo",
+        "ADD_PRIVATE_NOTE": "Enviar mensagem privada"
       },
+      "PRIVATE_MESSAGE_PLACEHOLDER": "Mensagem para a equipe. Digite {'@'} para mencionar agentes ou times.",
+      "PRIVATE_MESSAGE_HINT": "Visível só para a equipe. Quem for mencionado recebe a notificação de menção.",
+      "PRIVATE_MESSAGE_REQUIRED": "Escreva a mensagem.",
       "VALUE_PLACEHOLDER": "Valor",
       "ATTRIBUTE_REQUIRED": "Escolha o atributo."
     },
