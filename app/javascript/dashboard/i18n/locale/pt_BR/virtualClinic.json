@@ -353,7 +353,8 @@
         "MEMORY": "O que a IA lembra",
         "ROUTINES": "Rotinas",
         "TASKS": "Tarefas",
-        "APPROVALS": "Aguardando aprovação"
+        "APPROVALS": "Aguardando aprovação",
+        "PINS": "Painel"
       },
       "PLAN": {
         "TITLE": "Disponível no plano Padrão",
@@ -489,6 +490,16 @@
         "FAILED": "Falhou",
         "DISCARDED": "Descartada (parada)"
       }
+    },
+    "PINS": {
+      "PIN": "Fixar no painel",
+      "PINNED": "Fixado",
+      "ABOUT": "Gráficos que você fixou a partir do chat. Cada card busca os números de novo quando abre.",
+      "UNLOCK": "Gráficos fixados",
+      "EMPTY": "Nenhum gráfico fixado ainda. Use \"Fixar no painel\" embaixo de um gráfico no chat.",
+      "UNPIN": "Desafixar",
+      "LOADING": "Atualizando…",
+      "UNAVAILABLE": "Não deu para atualizar este card agora."
     }
   }
 }

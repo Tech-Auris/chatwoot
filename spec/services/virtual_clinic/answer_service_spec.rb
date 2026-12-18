@@ -44,7 +44,9 @@ RSpec.describe VirtualClinic::AnswerService do
     expect(answer.reload).to have_attributes(status: 'done', content: reply, input_tokens: 900, output_tokens: 120, model: 'gpt-4.1-mini',
                                              llm_calls: 1)
     expect(answer.tool_calls).to eq([{ 'name' => 'atendimento_agora', 'arguments' => {} }])
-    expect(chat).to have_received(:with_tools) { |*tools| expect(tools.map(&:name)).to eq(%w[atendimento_agora buscar_conversas lembrar]) }
+    expect(chat).to have_received(:with_tools) { |*tools|
+      expect(tools.map(&:name)).to eq(%w[atendimento_agora buscar_conversas render_chart lembrar])
+    }
     expect(ActionCableBroadcastJob).to have_been_enqueued.with([user.pubsub_token], 'virtual_clinic.message.updated',
                                                                hash_including('id' => answer.id, 'account_id' => account.id))
   end
@@ -209,7 +211,7 @@ RSpec.describe VirtualClinic::AnswerService do
     described_class.new(clinic_answer).perform
 
     expect(clinic_answer.reload.status).to eq('done')
-    expect(offered.first).to eq(%w[funil_resumo lembrar buscar_historico esquecer criar_rotina tarefa_em_segundo_plano])
+    expect(offered.first).to eq(%w[funil_resumo render_chart lembrar buscar_historico esquecer criar_rotina tarefa_em_segundo_plano])
     expect(instructions.first).to include('Você é Fina', 'criado pela própria clínica', '## Instruções da clínica', 'Fale de valores.')
   end
 

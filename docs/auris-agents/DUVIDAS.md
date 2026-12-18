@@ -136,3 +136,11 @@ Cada item registra a tarefa, a dúvida e a escolha feita (a opção mais segura 
   - no Padrão, a tarefa também vira uma linha nova na **primeira skill da clínica** ligada ao agente, que ganha nova versão e auditoria (`skill_corrected`). Se o agente não tem skill da clínica, fica só a memória.
 - **Skill da Auris**: nunca muda.
 - **Dado de paciente**: o prompt proíbe e o `ContentGuard` recusa telefone, CPF, e-mail etc. A auditoria da recusa **não guarda o texto**, só o motivo. Nomes de paciente ainda não são detectáveis (mesma limitação da T04).
+
+## T14 — Gráfico na resposta e card fixo no painel
+
+- **Onde o card fica salvo**: numa tabela nova, `virtual_clinic_pins`, e não no JSON de `virtual_clinic_layouts`. *Escolha*: o editor do mapa sobrescreve o `layout` inteiro e "restaurar padrão" apaga o registro, o que levaria os cards junto. A tabela nova guarda só a ferramenta, os parâmetros e o período relativo, nunca os números.
+- **Painel por pessoa**: cada pessoa tem o próprio painel (aba "Painel" do Auris Agents), com até 12 cards. Os dados são buscados com o perfil de quem está olhando.
+- **Período móvel**: `desde`/`ate` ficam salvos como "dias a partir do dia da resposta", então o card mostra a mesma janela andando com o calendário.
+- **Como o gráfico é refeito**: a consulta MCP roda de novo e um modelo barato (`gpt-4.1-mini`, chave da clínica) desenha o gráfico só com `render_chart`, a partir dos dados novos. O resultado fica em cache por 10 minutos, por pessoa e por dia. *Escolha*: as ferramentas devolvem texto livre, e não há um mapeamento fixo de dado para gráfico.
+- **Gráfico para todos**: `render_chart` agora vale para todos os agentes. A coluna `charts` dos agentes (criada na T01 deste mesmo PR) foi tirada da migration, porque não serve mais.

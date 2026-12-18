@@ -32,7 +32,7 @@ class VirtualClinic::AgentProvisioner
     layout = @account.virtual_clinic_layout
     @account.virtual_clinic_agents.create!(
       key: key, origin: :auris, name: layout&.team_name(key) || config['default_name'],
-      role: config['role'], scope: config['scope'], charts: config['charts'] == true,
+      role: config['role'], scope: config['scope'],
       delegates_to: Array(config['delegates_to']), suggestions: Array(config['suggestions']),
       enabled: layout.nil? || layout.team_enabled?(key)
     )

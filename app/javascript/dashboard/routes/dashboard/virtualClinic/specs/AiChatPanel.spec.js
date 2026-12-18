@@ -19,6 +19,7 @@ vi.mock('dashboard/api/virtualClinic', () => ({
     acknowledgeAlerts: vi.fn(),
     createRoutine: vi.fn(() => Promise.resolve({ data: {} })),
     stopAnswer: vi.fn(() => Promise.resolve()),
+    pinChart: vi.fn(() => Promise.resolve({ data: { id: 1 } })),
     getPendingActions: vi.fn(() =>
       Promise.resolve({
         data: {
@@ -402,5 +403,35 @@ describe('AiChatPanel', () => {
     expect(footer).toContain('01/12/2026');
     expect(footer).toContain('07/12/2026');
     expect(footer).toContain('VIRTUAL_CLINIC.CHAT.SOURCE_NOW');
+  });
+
+  it('pins a chart of the answer to the panel', async () => {
+    VirtualClinicAPI.getThread.mockResolvedValue({
+      data: {
+        messages: [
+          {
+            id: 70,
+            role: 'assistant',
+            status: 'done',
+            content: 'Veja.',
+            attachments: [
+              {
+                type: 'bar',
+                title: 'Leads',
+                labels: ['a'],
+                series: [{ name: 'L', data: [1] }],
+              },
+            ],
+          },
+        ],
+      },
+    });
+    const wrapper = mountPanel();
+    await flushPromises();
+
+    await wrapper.find('[data-pin]').trigger('click');
+    await flushPromises();
+
+    expect(VirtualClinicAPI.pinChart).toHaveBeenCalledWith(70, 0);
   });
 });

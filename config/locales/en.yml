@@ -1281,6 +1281,9 @@ en:
         not_allowed: 'Your access profile does not allow this action.'
         already_decided: 'This request was already decided.'
         token: 'This card expired. Open the list again.'
+    pins:
+      errors:
+        limit: 'You can pin up to %{max} charts.'
     skills:
       errors:
         blocked_tool: 'The tool %{tool} is blocked for every skill.'

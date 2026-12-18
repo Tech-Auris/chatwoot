@@ -158,6 +158,26 @@ class VirtualClinicAPI extends ApiClient {
     return axios.get(`${this.url}/runs`, { params });
   }
 
+  // Charts pinned to the panel (T14): the card asks the data again on open.
+  getPins() {
+    return axios.get(`${this.url}/pins`);
+  }
+
+  pinChart(messageId, chartIndex) {
+    return axios.post(`${this.url}/pins`, {
+      message_id: messageId,
+      chart_index: chartIndex,
+    });
+  }
+
+  unpin(id) {
+    return axios.delete(`${this.url}/pins/${id}`);
+  }
+
+  getPinData(id) {
+    return axios.get(`${this.url}/pins/${id}/data`);
+  }
+
   // Writes the AI team asked for (T10): `{ ids }` for given cards, else the
   // pending ones. Each pending item comes with a one-use `token`.
   getPendingActions(params = {}) {

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_18_160000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_18_170000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -2982,7 +2982,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_160000) do
     t.boolean "enabled", default: true, null: false
     t.string "template"
     t.string "model"
-    t.boolean "charts", default: false, null: false
     t.jsonb "delegates_to", default: [], null: false
     t.jsonb "suggestions", default: [], null: false
     t.jsonb "who_can_talk", default: [], null: false
@@ -3091,6 +3090,20 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_160000) do
     t.index ["message_id"], name: "index_virtual_clinic_pending_actions_on_message_id"
     t.index ["run_id"], name: "index_virtual_clinic_pending_actions_on_run_id"
     t.index ["user_id"], name: "index_virtual_clinic_pending_actions_on_user_id"
+  end
+
+  create_table "virtual_clinic_pins", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id", null: false
+    t.string "agent_key", null: false
+    t.string "title", null: false
+    t.string "chart_type", null: false
+    t.jsonb "series_names", default: [], null: false
+    t.jsonb "queries", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_virtual_clinic_pins_on_account_id"
+    t.index ["user_id"], name: "index_virtual_clinic_pins_on_user_id"
   end
 
   create_table "virtual_clinic_routine_runs", force: :cascade do |t|
@@ -3376,6 +3389,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_160000) do
   add_foreign_key "virtual_clinic_pending_actions", "users", column: "decided_by_id", on_delete: :nullify
   add_foreign_key "virtual_clinic_pending_actions", "virtual_clinic_messages", column: "message_id", on_delete: :nullify
   add_foreign_key "virtual_clinic_pending_actions", "virtual_clinic_routine_runs", column: "run_id", on_delete: :nullify
+  add_foreign_key "virtual_clinic_pins", "accounts"
+  add_foreign_key "virtual_clinic_pins", "users"
   add_foreign_key "virtual_clinic_routine_runs", "accounts"
   add_foreign_key "virtual_clinic_routine_runs", "users", on_delete: :nullify
   add_foreign_key "virtual_clinic_routine_runs", "virtual_clinic_routines", column: "routine_id", on_delete: :nullify

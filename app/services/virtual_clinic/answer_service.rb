@@ -178,7 +178,7 @@ class VirtualClinic::AnswerService
   end
 
   def chart_tools
-    @persona.charts? && !@delegated ? [VirtualClinic::RenderChartTool.new(@charts)] : []
+    @delegated ? [] : [VirtualClinic::RenderChartTool.new(@charts)]
   end
 
   def teammate_tools

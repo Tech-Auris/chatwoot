@@ -37,7 +37,6 @@ manager:
   delegates_to:
     - secretary
     - marketing
-  charts: true
   model_config_key: VIRTUAL_CLINIC_MANAGER_MODEL
   default_model: gpt-5.1
   tools:
@@ -76,7 +75,6 @@ marketing:
   scope: campanhas de anúncios (Meta), campanhas de WhatsApp, templates da Meta, conversões do Pixel, públicos e conversão do funil por origem e campanha
   delegates_to:
     - manager
-  charts: true
   model_config_key: VIRTUAL_CLINIC_MARKETING_MODEL
   default_model: gpt-5.1
   tools:

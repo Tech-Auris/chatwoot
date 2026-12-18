@@ -877,6 +877,9 @@ Rails.application.routes.draw do
               member { post :stop }
             end
             resource :upgrade_interest, only: [:create]
+            resources :pins, only: %i[index create destroy] do
+              member { get :data }
+            end
             resources :pending_actions, only: [:index] do
               member do
                 post :approve

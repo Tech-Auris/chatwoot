@@ -93,11 +93,6 @@ class VirtualClinic::Persona
     agent&.role.presence || config['role']
   end
 
-  # Whether the persona can answer with charts (RenderChartTool).
-  def charts?
-    agent ? agent.charts : config['charts'] == true
-  end
-
   def scope
     agent&.scope.presence || config['scope']
   end

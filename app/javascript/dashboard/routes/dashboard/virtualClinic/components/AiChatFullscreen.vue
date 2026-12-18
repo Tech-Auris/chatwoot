@@ -64,6 +64,7 @@ watch(() => route.params.persona, open, { immediate: true });
     :alert-count="alertCounts?.[member.persona] || 0"
     :news="shownNews"
     :team="aiTeam.members"
+    :locks="aiTeam.locks || {}"
     :question="question"
     @asked="clearQuestion"
   />

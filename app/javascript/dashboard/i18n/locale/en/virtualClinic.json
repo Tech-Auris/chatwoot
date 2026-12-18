@@ -350,7 +350,8 @@
         "MEMORY": "What the AI remembers",
         "ROUTINES": "Routines",
         "TASKS": "Tasks",
-        "APPROVALS": "Waiting for approval"
+        "APPROVALS": "Waiting for approval",
+        "PINS": "Panel"
       },
       "PLAN": {
         "TITLE": "Available on the Padrão plan",
@@ -486,6 +487,16 @@
         "FAILED": "Failed",
         "DISCARDED": "Discarded (stopped)"
       }
+    },
+    "PINS": {
+      "PIN": "Pin to panel",
+      "PINNED": "Pinned",
+      "ABOUT": "Charts you pinned from the chat. Each card asks the numbers again when it opens.",
+      "UNLOCK": "Pinned charts",
+      "EMPTY": "No pinned charts yet. Use \"Pin to panel\" under a chart in the chat.",
+      "UNPIN": "Unpin",
+      "LOADING": "Updating…",
+      "UNAVAILABLE": "Could not update this card now."
     }
   }
 }

@@ -1256,6 +1256,9 @@ pt_BR:
         not_allowed: 'Seu perfil de acesso não permite essa ação.'
         already_decided: 'Esse pedido já foi decidido.'
         token: 'Este cartão expirou. Abra a lista de novo.'
+    pins:
+      errors:
+        limit: 'Você pode fixar até %{max} gráficos.'
     skills:
       errors:
         blocked_tool: 'A ferramenta %{tool} é bloqueada para qualquer skill.'

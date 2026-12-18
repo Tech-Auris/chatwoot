@@ -9,6 +9,7 @@ import Icon from 'dashboard/components-next/icon/Icon.vue';
 import ChatChart from './ChatChart.vue';
 import RoutineProposalCard from './RoutineProposalCard.vue';
 import PendingActionCard from './PendingActionCard.vue';
+import LockedButton from './hub/LockedButton.vue';
 import HelenaNews from './HelenaNews.vue';
 import PersonaInfo from './PersonaInfo.vue';
 import { roleText, subtitleText } from '../teamStatus';
@@ -23,6 +24,8 @@ const props = defineProps({
   team: { type: Array, default: () => [] },
   // A question picked in the ⓘ of the team list, left in the field (not sent).
   question: { type: String, default: '' },
+  // Padrão-only features shown with a padlock (`ai_team.locks`).
+  locks: { type: Object, default: () => ({}) },
 });
 const emit = defineEmits(['asked']);
 
@@ -79,6 +82,13 @@ const chartsOf = message =>
   (message.attachments || []).filter(item => CHART_TYPES.includes(item.type));
 const proposalsOf = message =>
   (message.attachments || []).filter(item => item.type === 'routine_proposal');
+
+// Pin a chart to the panel (T14): the server keeps the query, not the numbers.
+const pinned = ref({});
+const pin = async (message, index) => {
+  await VirtualClinicAPI.pinChart(message.id, index);
+  pinned.value[`${message.id}-${index}`] = true;
+};
 
 // Writes the teammate asked for (T10): the card holds only the id; the
 // current state (and the one-use token) comes from the server.
@@ -410,11 +420,27 @@ useEmitter('virtualClinicMessageUpdated', data => {
               "
               class="leading-relaxed [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_table]:w-full [&_table]:my-2 [&_td]:px-1.5 [&_td]:py-0.5 [&_td]:border-b [&_td]:border-n-weak [&_th]:px-1.5 [&_th]:text-left"
             />
-            <ChatChart
+            <template
               v-for="(chart, index) in chartsOf(message)"
               :key="`chart-${message.id}-${index}`"
-              :chart="chart"
-            />
+            >
+              <ChatChart :chart="chart" />
+              <LockedButton
+                feature="pin_chart"
+                :locked="locks.pin_chart === true"
+                :disabled="pinned[`${message.id}-${index}`]"
+                icon="i-lucide-pin"
+                variant="ghost"
+                size="xs"
+                :label="
+                  pinned[`${message.id}-${index}`]
+                    ? t('VIRTUAL_CLINIC.PINS.PINNED')
+                    : t('VIRTUAL_CLINIC.PINS.PIN')
+                "
+                data-pin
+                @click="pin(message, index)"
+              />
+            </template>
             <RoutineProposalCard
               v-for="(proposal, index) in proposalsOf(message)"
               :key="`routine-${message.id}-${index}`"

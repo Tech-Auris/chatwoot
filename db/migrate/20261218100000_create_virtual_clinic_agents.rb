@@ -1,5 +1,5 @@
 class CreateVirtualClinicAgents < ActiveRecord::Migration[7.1]
-  def change # rubocop:disable Metrics/MethodLength
+  def change
     create_table :virtual_clinic_agents do |t|
       t.references :account, null: false, foreign_key: true
       t.string :key, null: false
@@ -11,7 +11,6 @@ class CreateVirtualClinicAgents < ActiveRecord::Migration[7.1]
       t.boolean :enabled, null: false, default: true
       t.string :template
       t.string :model
-      t.boolean :charts, null: false, default: false
       t.jsonb :delegates_to, null: false, default: []
       t.jsonb :suggestions, null: false, default: []
       t.jsonb :who_can_talk, null: false, default: []

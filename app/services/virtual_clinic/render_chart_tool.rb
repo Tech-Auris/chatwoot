@@ -1,4 +1,4 @@
-# Lets the manager answer with a bar or line chart (evolution over time,
+# Lets any AI teammate answer with a bar or line chart (evolution over time,
 # campaigns side by side, no-shows per weekday). The chart is data, checked
 # here and drawn by the dashboard next to the text, with the numbers in a
 # "ver dados" table.
