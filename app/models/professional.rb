@@ -6,6 +6,7 @@ class Professional < ApplicationRecord
   include Clinic::ContextChangeNotifier
   include Auditable
   include Clinic::SearchIndexable
+  include ErpLinkable
 
   PREFIXES = %w[dr dra prof enfa enf fisio fono nutr psic].freeze
   AGE_SCOPES = %w[all range unset].freeze
@@ -13,6 +14,7 @@ class Professional < ApplicationRecord
   MAX_SPECIALTIES = 5
 
   auditable account: :account_id, label: ->(professional) { professional.name }
+  erp_link 'professionals', account: :account.to_proc
 
   belongs_to :account
   belongs_to :user, optional: true

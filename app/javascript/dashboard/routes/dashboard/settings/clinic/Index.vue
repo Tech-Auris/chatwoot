@@ -10,6 +10,7 @@ import SettingsLayout from '../SettingsLayout.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import TabBar from 'dashboard/components-next/tabbar/TabBar.vue';
+import ErpLinkSummary from 'dashboard/components-next/clinic/ErpLinkSummary.vue';
 import CompletenessCard from './components/CompletenessCard.vue';
 import InfoTab from './components/InfoTab.vue';
 import HoursTab from './components/HoursTab.vue';
@@ -51,6 +52,7 @@ const activeTab = ref(0);
 const tabBar = ref(null);
 const isLoading = ref(true);
 const isSaving = ref(false);
+const unlinkedOnly = ref(false);
 
 const show = payload => {
   unit.value = payload;
@@ -77,7 +79,14 @@ const tabs = computed(() =>
   TABS.map(tab => ({ label: t(`CLINIC_SETTINGS.TABS.${tab.key}`) }))
 );
 const unitOptions = computed(() =>
-  units.value.map(item => ({ value: item.id, label: item.name }))
+  units.value
+    .filter(
+      item =>
+        !unlinkedOnly.value ||
+        !item.integration_code ||
+        item.id === unit.value?.id
+    )
+    .map(item => ({ value: item.id, label: item.name }))
 );
 const selectedUnitId = computed({
   get: () => unit.value?.id ?? '',
@@ -179,6 +188,11 @@ onMounted(async () => {
             @click="save"
           />
         </div>
+        <ErpLinkSummary
+          v-if="units.length"
+          v-model="unlinkedOnly"
+          :groups="[{ records: units }]"
+        />
         <p v-if="!canEdit" class="text-xs text-n-slate-11">
           {{ t('CLINIC_SETTINGS.READ_ONLY') }}
         </p>
@@ -217,6 +231,7 @@ onMounted(async () => {
         <component
           :is="TABS[activeTab].component"
           v-else
+          :key="unit?.id"
           v-model="form"
           :disabled="!canEdit"
         />

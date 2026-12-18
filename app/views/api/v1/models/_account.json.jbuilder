@@ -33,6 +33,10 @@ json.erp_source_id @account.erp_source_id
 json.funnel_enabled @account.funnel_enabled
 json.internal_onboarding_migrated @account.internal_onboarding_migrated
 json.erp_enabled @account.erp_enabled
+# The clinic's connected ERP (nil without one) and the categories it lists to link the clinic records.
+erp_integration = ErpCatalog::Source.integration_for(@account)
+json.erp_catalog_name erp_integration&.erp_source&.name
+json.erp_catalog_categories ErpCatalog::Source.for(@account, erp_integration)&.categories || []
 json.ai_status_uses_attribute @account.ai_status_uses_attribute
 json.multi_language_ai @account.multi_language_ai
 json.whatsapp_groups_enabled @account.whatsapp_groups_enabled

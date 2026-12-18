@@ -10,8 +10,10 @@ class ClinicUnit < ApplicationRecord
   include Clinic::ContextChangeNotifier
   include Auditable
   include Clinic::SearchIndexable
+  include ErpLinkable
 
   auditable account: :account_id, label: ->(unit) { unit.name }
+  erp_link 'units', account: :account.to_proc
 
   POLICY_STATES = %w[rules none unset].freeze
   # listed = only the insurers registered; all = any insurer; none = private only.

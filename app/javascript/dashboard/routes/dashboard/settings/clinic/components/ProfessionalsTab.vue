@@ -7,6 +7,7 @@ import ProfessionalsAPI from 'dashboard/api/professionals';
 import ClinicUnitRecordsAPI from 'dashboard/api/clinicUnitRecords';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
+import ErpLinkSummary from 'dashboard/components-next/clinic/ErpLinkSummary.vue';
 import ProfessionalEditor from './ProfessionalEditor.vue';
 import { toProfessionalForm, toProfessionalPayload } from '../helpers';
 
@@ -30,6 +31,7 @@ const procedures = ref([]);
 const editing = ref(null);
 const linkId = ref('');
 const isSaving = ref(false);
+const unlinkedOnly = ref(false);
 
 const inUnit = professional =>
   professional.units.some(link => link.clinic_unit_id === props.unit.id);
@@ -38,6 +40,11 @@ const savedInUnit = computed(() => {
   return !!saved && inUnit(saved);
 });
 const unitProfessionals = computed(() => professionals.value.filter(inUnit));
+const visibleProfessionals = computed(() =>
+  unitProfessionals.value.filter(
+    professional => !unlinkedOnly.value || !professional.integration_code
+  )
+);
 const linkOptions = computed(() => [
   { value: '', label: t('CLINIC_SETTINGS.PROFESSIONALS.LINK_EXISTING') },
   ...professionals.value
@@ -148,11 +155,15 @@ onMounted(load);
           @update:model-value="value => value && linkExisting()"
         />
       </div>
+      <ErpLinkSummary
+        v-model="unlinkedOnly"
+        :groups="[{ records: unitProfessionals }]"
+      />
       <p v-if="!unitProfessionals.length" class="text-sm text-n-slate-11">
         {{ t('CLINIC_SETTINGS.PROFESSIONALS.EMPTY') }}
       </p>
       <button
-        v-for="professional in unitProfessionals"
+        v-for="professional in visibleProfessionals"
         :key="professional.id"
         type="button"
         class="flex flex-col gap-1 px-3 py-2 text-left rounded-lg outline outline-1 outline-n-weak hover:bg-n-alpha-1"

@@ -570,6 +570,16 @@ en:
       padrao_only: "The Agenda books and blocks times on the Prontuário Auris"
       mirrored_read_only: "This appointment comes from the clinic's system and is read only here"
       not_own: "You can only change your own agenda"
+  erp_catalog:
+    errors:
+      unauthorized: "the clinic system refused the integration token (invalid or inactive)"
+      erp_status: "the clinic system answered with error %{status}"
+      unreachable: "the clinic system did not answer"
+      api_url_missing: "the clinic system API address is not filled in (Super Admin → ERPs, Api url field)"
+      not_found: "the clinic system did not find the list"
+      item_not_found: "%{code} is not an item of the clinic system; pick one from the list"
+      unavailable: "Could not check the item in the clinic system now (%{error}); try again later"
+      not_listable: "This item can only be linked by the Auris team"
   funnel:
     appointments:
       external_id_required: "This lead has more than one open appointment: send the appointment's external_id"

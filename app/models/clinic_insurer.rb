@@ -8,11 +8,13 @@ class ClinicInsurer < ApplicationRecord
   include Clinic::ContextChangeNotifier
   include Auditable
   include Clinic::SearchIndexable
+  include ErpLinkable
 
   PLANS_SCOPES = %w[all listed].freeze
   PROCEDURES_SCOPES = %w[all listed].freeze
 
   auditable account: ->(insurer) { insurer.clinic_unit.account_id }, label: ->(insurer) { insurer.name }
+  erp_link 'insurers', account: ->(insurer) { insurer.clinic_unit.account }
 
   belongs_to :clinic_unit
   has_many :plans, -> { order(:name) }, class_name: 'ClinicInsurancePlan', dependent: :destroy, inverse_of: :clinic_insurer

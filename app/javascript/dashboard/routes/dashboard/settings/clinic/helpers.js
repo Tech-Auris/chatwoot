@@ -87,6 +87,8 @@ const businessHoursFor = (hours = []) =>
 
 export const toForm = (unit = {}) => ({
   name: unit.name || '',
+  integration_code: unit.integration_code || '',
+  integration_name: unit.integration_name || '',
   email: unit.email || '',
   zip_code: unit.zip_code || '',
   street: unit.street || '',
@@ -185,6 +187,7 @@ export const toProfessionalForm = (professional = {}) => ({
   prefix: professional.prefix || '',
   name: professional.name || '',
   integration_code: professional.integration_code || '',
+  integration_name: professional.integration_name || '',
   council: professional.council || '',
   council_number: professional.council_number || '',
   council_uf: professional.council_uf || '',

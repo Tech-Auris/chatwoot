@@ -545,6 +545,16 @@ pt_BR:
       padrao_only: "A Agenda agenda e bloqueia horários no Prontuário Auris"
       mirrored_read_only: "Este agendamento vem do sistema da clínica e aqui é somente leitura"
       not_own: "Você só pode alterar a sua própria agenda"
+  erp_catalog:
+    errors:
+      unauthorized: "o sistema da clínica recusou o token da integração (inválido ou inativo)"
+      erp_status: "o sistema da clínica respondeu com erro %{status}"
+      unreachable: "o sistema da clínica não respondeu"
+      api_url_missing: "o endereço da API do sistema da clínica não está cadastrado (Super Admin → ERPs, campo Api url)"
+      not_found: "o sistema da clínica não encontrou a lista"
+      item_not_found: "%{code} não é um item do sistema da clínica; escolha um da lista"
+      unavailable: "Não foi possível conferir o item no sistema da clínica agora (%{error}); tente de novo mais tarde"
+      not_listable: "Este item só pode ser vinculado pelo time Auris"
   funnel:
     appointments:
       external_id_required: "Este lead tem mais de um agendamento aberto: envie o external_id do agendamento"

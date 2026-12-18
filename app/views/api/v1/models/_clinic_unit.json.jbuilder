@@ -1,4 +1,4 @@
-json.extract! resource, :id, :name, :email, :zip_code, :street, :number, :complement, :neighborhood, :city, :state, :maps_url,
+json.extract! resource, :id, :name, :integration_code, :integration_name, :email, :zip_code, :street, :number, :complement, :neighborhood, :city, :state, :maps_url,
               :references, :instagram_url, :website_url, :phones, :telemedicine, :other_scope_items, :not_performed,
               :not_performed_state, :infrastructure, :other_facilities, :arrival_advance_minutes, :min_booking_notice_minutes,
               :late_tolerance_minutes, :required_booking_fields, :custom_booking_fields, :critical_rules, :specific_rules,

@@ -8,6 +8,8 @@ import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
+import ErpItemPicker from 'dashboard/components-next/clinic/ErpItemPicker.vue';
+import { useErpCatalog } from 'dashboard/composables/useErpCatalog';
 import { PRICE_STATES, toCents, fromCents } from '../helpers';
 
 // One procedure. The price is a state (value, on request, free); TUSS only shows with the ERP.
@@ -21,6 +23,7 @@ const props = defineProps({
 
 const emit = defineEmits(['save', 'cancel']);
 const { t } = useI18n();
+const { isConnected: erpConnected } = useErpCatalog();
 
 const draft = ref({
   ...props.procedure,
@@ -152,7 +155,14 @@ const save = () => {
       />
     </div>
     <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
-      <div class="flex flex-col min-w-0 gap-1">
+      <ErpItemPicker
+        v-if="erpConnected"
+        v-model:code="draft.integration_code"
+        v-model:name="draft.integration_name"
+        category="procedures"
+        :disabled="disabled"
+      />
+      <div v-else class="flex flex-col min-w-0 gap-1">
         <FieldHelpLabel
           :label="t('CLINIC_SETTINGS.INSURANCE.INTEGRATION_CODE')"
           help-key="PROCEDURE.INTEGRATION"
