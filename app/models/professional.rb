@@ -3,6 +3,7 @@
 # are per unit (ProfessionalUnit). The age range is explicit: `all`, `range` (min_age..max_age) or
 # `unset`; when unset the AI says nothing about age and hands over to the team.
 class Professional < ApplicationRecord
+  include Clinic::ContextChangeNotifier
   include Auditable
 
   PREFIXES = %w[dr dra prof].freeze

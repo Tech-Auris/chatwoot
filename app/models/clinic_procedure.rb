@@ -3,6 +3,7 @@
 # `on_request` ("sob consulta"), `free`, or `unset` (not answered). A procedure without a duration
 # cannot be booked by the AI, so the screen shows it in red. `patient_guidance` reaches the AI.
 class ClinicProcedure < ApplicationRecord
+  include Clinic::ContextChangeNotifier
   include Auditable
 
   PRICE_STATES = %w[amount on_request free unset].freeze

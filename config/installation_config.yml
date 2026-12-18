@@ -766,6 +766,17 @@
   description: 'ID do usuário "IA | Auris". Atribuir uma conversa a ele liga o status da IA; tirar a atribuição desliga.'
   value: '61'
   locked: false
+- name: CLINIC_CONTEXT_WEBHOOK_URL
+  display_title: 'Webhook de atualização do contexto da clínica'
+  description: 'Chamado (evento clinic_context.updated) uns 10 segundos depois que uma conta migrada do Dashboard altera o cadastro da Clínica, para o n8n regravar o cache da secretária. Em branco, nada é enviado.'
+  value: ''
+  locked: false
+- name: CLINIC_CONTEXT_WEBHOOK_SECRET
+  display_title: 'Segredo do webhook do contexto da clínica'
+  description: 'Assina cada chamada como o webhook da secretária: cabeçalhos X-Chatwoot-Timestamp e X-Chatwoot-Signature (sha256=HMAC-SHA256 de "timestamp.corpo").'
+  value: ''
+  type: secret
+  locked: false
 - name: COMMERCIAL_ACCOUNT_ADMIN_USER_ID
   display_title: 'Administrador Auris das contas novas (ID do usuário)'
   description: 'Usuário da equipe Auris incluído como administrador em toda conta criada pela área de contratação. O cliente entra como gerente.'

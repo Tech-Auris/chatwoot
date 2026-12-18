@@ -2,6 +2,7 @@
 # type. `name` is only for the "Personalizada" type; otherwise the type's name is shown. Categories
 # with an active procedure make up the unit's automatic scope.
 class ClinicProcedureCategory < ApplicationRecord
+  include Clinic::ContextChangeNotifier
   include Auditable
 
   auditable account: ->(category) { category.clinic_unit.account_id }, label: ->(category) { category.display_name }

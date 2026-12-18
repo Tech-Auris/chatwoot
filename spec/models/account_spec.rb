@@ -674,6 +674,12 @@ RSpec.describe Account do
       )
     end
 
+    it 'tells n8n the account reads its clinic context from Rails once migrated' do
+      account.update!(internal_onboarding_migrated: true)
+
+      expect(account.webhook_data[:settings]).to include(internal_onboarding_migrated: true)
+    end
+
     it 'carries the clinic ERP for the n8n agenda routing' do
       erp = create(:erp_source, name: 'Feegow')
       account.update!(erp_source: erp)

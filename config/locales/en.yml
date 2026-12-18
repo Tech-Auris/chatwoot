@@ -1292,6 +1292,47 @@ en:
         body_html: Your account has been locked due to an excessive number of unsuccessful sign in attempts.
         action_prompt_html: "Click the link below to unlock your account:"
         unlock_account: Unlock my account
+  # Text of the clinic context the secretary AI reads (Clinic::ContextSerializer, always in pt-BR).
+  clinic_context:
+    hours_range: '%{opens} to %{closes}'
+    two_days: '%{first} and %{last}'
+    day_range: '%{first} to %{last}'
+    weekdays:
+      '0': 'Sunday'
+      '1': 'Monday'
+      '2': 'Tuesday'
+      '3': 'Wednesday'
+      '4': 'Thursday'
+      '5': 'Friday'
+      '6': 'Saturday'
+    prefixes:
+      dr: 'Dr.'
+      dra: 'Dr.'
+      prof: 'Prof.'
+    infrastructure:
+      free_parking: 'Free parking'
+      paid_parking: 'Paid parking'
+      accessibility: 'Accessibility'
+      waiting_room: 'Waiting room'
+      wifi: 'Wi-Fi'
+      breakfast: 'Breakfast'
+      kids_area: 'Kids area'
+      usb_chargers: 'USB chargers'
+      pet_friendly: 'Pet friendly'
+    payment_methods:
+      pix: 'PIX'
+      card: 'Card'
+      card_installments: 'Card in installments'
+      cash: 'Cash'
+    booking_fields:
+      full_name: 'Full name'
+      cpf: 'CPF'
+      birth_date: 'Date of birth'
+      zip_code: 'ZIP code'
+      email: 'Email'
+      rg: 'RG'
+      insurance_card: 'Insurance card'
+      address: 'Address'
   receivables:
     discount: 'Discount'
   quotes:

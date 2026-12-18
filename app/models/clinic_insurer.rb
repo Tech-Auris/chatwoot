@@ -5,6 +5,7 @@
 # it in the history and takes it out of the AI and the pickers. `card_min_digits`, `card_max_digits`
 # and `card_validity_required` are the card rule checked on the patients' cards (PatientInsurance).
 class ClinicInsurer < ApplicationRecord
+  include Clinic::ContextChangeNotifier
   include Auditable
 
   PLANS_SCOPES = %w[all listed].freeze
