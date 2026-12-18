@@ -44,12 +44,19 @@ class ContactMergeAction
     end
   end
 
-  # The mergee's patient moves to the base contact when it has none; otherwise it stays, unlinked
-  # (a contact holds one patient, and deleting the mergee only unlinks it).
+  # The mergee's patient moves to the base contact when it has none. When both have one, the
+  # Prontuário Auris (Padrão plan) merges the two patients (Patients::MergeService); otherwise the
+  # mergee's stays, unlinked (a contact holds one patient, and deleting the mergee only unlinks it).
+  # The mergee's appointments follow its conversations to the base contact.
   def merge_patients
-    return if Patient.exists?(contact_id: @base_contact.id)
+    Appointment.where(contact_id: @mergee_contact.id).update_all(contact_id: @base_contact.id) # rubocop:disable Rails/SkipsModelValidations
+    base_patient = Patient.find_by(contact_id: @base_contact.id)
+    mergee_patient = Patient.find_by(contact_id: @mergee_contact.id)
+    return mergee_patient&.update!(contact_id: @base_contact.id) if base_patient.blank?
+    return unless mergee_patient && @account.erp_enabled?
 
-    Patient.find_by(contact_id: @mergee_contact.id)&.update!(contact_id: @base_contact.id)
+    mergee_patient.update_columns(contact_id: nil) # rubocop:disable Rails/SkipsModelValidations
+    Patients::MergeService.new(base_patient, mergee_patient).perform
   end
 
   def merge_messages

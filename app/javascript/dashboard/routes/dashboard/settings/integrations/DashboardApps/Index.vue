@@ -1,4 +1,5 @@
 <script>
+import EmptyState from 'dashboard/components-next/empty-state/EmptyState.vue';
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import { picoSearch } from '@scmmishra/pico-search';
@@ -11,6 +12,7 @@ import NextButton from 'dashboard/components-next/button/Button.vue';
 
 export default {
   components: {
+    EmptyState,
     BaseSettingsHeader,
     SettingsLayout,
     BaseTable,
@@ -135,12 +137,12 @@ export default {
       </BaseSettingsHeader>
     </template>
     <template #body>
-      <span
+      <EmptyState
         v-if="!filteredRecords.length && searchQuery"
-        class="flex-1 flex items-center justify-center py-20 text-center text-body-main !text-base text-n-slate-11"
-      >
-        {{ $t('INTEGRATION_SETTINGS.DASHBOARD_APPS.NO_RESULTS') }}
-      </span>
+        :title="$t('INTEGRATION_SETTINGS.DASHBOARD_APPS.NO_RESULTS')"
+        icon="i-lucide-search-x"
+        class="rounded-card border border-n-weak py-12"
+      />
       <BaseTable v-else :headers="tableHeaders" :items="filteredRecords">
         <template #row="{ items }">
           <DashboardAppsRow

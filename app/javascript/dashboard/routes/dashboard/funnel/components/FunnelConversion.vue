@@ -9,6 +9,7 @@ import WootDatePicker from 'dashboard/components/ui/DatePicker/DatePicker.vue';
 import { DATE_RANGE_TYPES } from 'dashboard/components/ui/DatePicker/helpers/DatePickerHelper';
 import { getUnixStartOfDay, getUnixEndOfDay } from 'helpers/DateHelper';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import StatTiles from 'dashboard/components-next/stat-tiles/StatTiles.vue';
 
 import FunnelChart from './FunnelChart.vue';
 import LossReasonsDonut from './LossReasonsDonut.vue';
@@ -78,6 +79,35 @@ const formatRate = value => {
   if (rate > 0 && rate < 0.1) return `${Number(rate.toPrecision(1))}%`;
   return `${rate.toFixed(1)}%`;
 };
+
+const kpiTiles = computed(() => [
+  {
+    id: 'scheduling',
+    label: t('FUNNEL_CONVERSION_REPORTS.KPIS.SCHEDULING_RATE'),
+    value: formatRate(kpis.value.schedulingRate),
+    icon: 'i-lucide-calendar-plus',
+  },
+  {
+    id: 'confirmation',
+    label: t('FUNNEL_CONVERSION_REPORTS.KPIS.CONFIRMATION_RATE'),
+    value: formatRate(kpis.value.confirmationRate),
+    icon: 'i-lucide-calendar-check',
+  },
+  {
+    id: 'attendance',
+    label: t('FUNNEL_CONVERSION_REPORTS.KPIS.ATTENDANCE_RATE'),
+    value: formatRate(kpis.value.attendanceRate),
+    icon: 'i-lucide-user-check',
+    tone: 'success',
+  },
+  {
+    id: 'no-show',
+    label: t('FUNNEL_CONVERSION_REPORTS.KPIS.NO_SHOW_RATE'),
+    value: formatRate(kpis.value.noShowRate),
+    icon: 'i-lucide-user-x',
+    tone: 'warning',
+  },
+]);
 
 const filters = computed(() => ({
   since: from.value,
@@ -178,7 +208,7 @@ onMounted(fetchReports);
 <template>
   <div class="flex flex-col flex-1 gap-3 px-6 py-5 overflow-auto">
     <section class="flex flex-col gap-2 pb-2">
-      <span class="text-heading-1 text-n-slate-12">
+      <span class="font-display text-xl font-bold text-n-slate-12">
         {{ $t('FUNNEL_CONVERSION_REPORTS.HEADER') }}
       </span>
       <p
@@ -201,7 +231,7 @@ onMounted(fetchReports);
         <div class="relative flex-shrink-0">
           <select
             :value="inboxId"
-            class="h-10 text-sm rounded-md border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-1 focus:ring-n-blue-9 w-[10.5rem]"
+            class="h-10 text-sm rounded-control border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-2 focus:ring-n-ring w-[10.5rem]"
             @change="onInboxChange"
           >
             <option value="">
@@ -219,7 +249,7 @@ onMounted(fetchReports);
         <div class="relative flex-shrink-0">
           <select
             :value="labelName"
-            class="h-10 text-sm rounded-md border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-1 focus:ring-n-blue-9 w-[10.5rem]"
+            class="h-10 text-sm rounded-control border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-2 focus:ring-n-ring w-[10.5rem]"
             @change="onLabelChange"
           >
             <option value="">
@@ -237,7 +267,7 @@ onMounted(fetchReports);
         <div class="relative flex-shrink-0">
           <select
             :value="origem"
-            class="h-10 text-sm rounded-md border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-1 focus:ring-n-blue-9 w-[12rem]"
+            class="h-10 text-sm rounded-control border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-2 focus:ring-n-ring w-[12rem]"
             @change="onOrigemChange"
           >
             <option value="">
@@ -254,54 +284,7 @@ onMounted(fetchReports);
       </div>
     </div>
 
-    <!-- KPI strip mirrors the chart row below: the three funnel-flow rates
-         (scheduling / confirmation / attendance) sit over the funnel chart
-         column (col-span-2 with a nested 3-col grid), while the no-show rate
-         sits over the loss-reasons donut column. Layout stacks below md. -->
-    <div class="grid grid-cols-1 gap-3 mt-2 md:grid-cols-3">
-      <div class="md:col-span-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div
-          class="px-5 py-4 shadow outline-1 outline outline-n-container rounded-xl bg-n-solid-2"
-        >
-          <div class="text-sm text-n-slate-11 whitespace-nowrap">
-            {{ $t('FUNNEL_CONVERSION_REPORTS.KPIS.SCHEDULING_RATE') }}
-          </div>
-          <div class="mt-2 text-3xl font-semibold text-n-slate-12">
-            {{ formatRate(kpis.schedulingRate) }}
-          </div>
-        </div>
-        <div
-          class="px-5 py-4 shadow outline-1 outline outline-n-container rounded-xl bg-n-solid-2"
-        >
-          <div class="text-sm text-n-slate-11 whitespace-nowrap">
-            {{ $t('FUNNEL_CONVERSION_REPORTS.KPIS.CONFIRMATION_RATE') }}
-          </div>
-          <div class="mt-2 text-3xl font-semibold text-n-slate-12">
-            {{ formatRate(kpis.confirmationRate) }}
-          </div>
-        </div>
-        <div
-          class="px-5 py-4 shadow outline-1 outline outline-n-container rounded-xl bg-n-solid-2"
-        >
-          <div class="text-sm text-n-slate-11 whitespace-nowrap">
-            {{ $t('FUNNEL_CONVERSION_REPORTS.KPIS.ATTENDANCE_RATE') }}
-          </div>
-          <div class="mt-2 text-3xl font-semibold text-n-slate-12">
-            {{ formatRate(kpis.attendanceRate) }}
-          </div>
-        </div>
-      </div>
-      <div
-        class="md:col-span-1 px-5 py-4 shadow outline-1 outline outline-n-container rounded-xl bg-n-solid-2"
-      >
-        <div class="text-sm text-n-slate-11 whitespace-nowrap">
-          {{ $t('FUNNEL_CONVERSION_REPORTS.KPIS.NO_SHOW_RATE') }}
-        </div>
-        <div class="mt-2 text-3xl font-semibold text-n-slate-12">
-          {{ formatRate(kpis.noShowRate) }}
-        </div>
-      </div>
-    </div>
+    <StatTiles :tiles="kpiTiles" class="mt-2" />
 
     <!-- Funnel + loss-reasons row. Funnel needs more horizontal width to be
          readable across many stages, so it takes 2/3 on md+ while the donut
@@ -309,13 +292,13 @@ onMounted(fetchReports);
     <div class="relative mt-2 grid grid-cols-1 gap-3 md:grid-cols-3">
       <div
         v-if="loadError"
-        class="md:col-span-3 px-6 py-5 shadow outline-1 outline outline-n-container rounded-xl bg-n-solid-2"
+        class="md:col-span-3 px-6 py-5 rounded-card border border-n-weak bg-n-card/40 shadow-card"
       >
         <ReportLoadError :message="loadError" @retry="fetchFunnel" />
       </div>
       <div
         v-else
-        class="md:col-span-2 px-6 py-5 shadow outline-1 outline outline-n-container rounded-xl bg-n-solid-2"
+        class="md:col-span-2 px-6 py-5 rounded-card border border-n-weak bg-n-card/40 shadow-card"
       >
         <div
           v-if="!isLoading && stages.length === 0"
@@ -329,9 +312,9 @@ onMounted(fetchReports);
 
       <div
         v-if="!loadError"
-        class="md:col-span-1 px-6 py-5 shadow outline-1 outline outline-n-container rounded-xl bg-n-solid-2"
+        class="md:col-span-1 px-6 py-5 rounded-card border border-n-weak bg-n-card/40 shadow-card"
       >
-        <div class="text-sm font-medium text-n-slate-12 mb-4">
+        <div class="font-display text-base font-bold text-n-slate-12 mb-4">
           {{ $t('FUNNEL_CONVERSION_REPORTS.LOSS_REASONS.HEADER') }}
         </div>
         <div
@@ -353,7 +336,7 @@ onMounted(fetchReports);
       >
         <div
           v-if="isLoading"
-          class="absolute inset-0 flex justify-center pt-[6rem] bg-n-solid-1/70 rounded-xl pointer-events-none"
+          class="absolute inset-0 flex justify-center pt-[6rem] bg-n-solid-1/70 rounded-card pointer-events-none"
         >
           <Spinner :size="32" class="text-n-brand" />
         </div>
@@ -361,9 +344,9 @@ onMounted(fetchReports);
     </div>
 
     <div
-      class="relative mt-2 px-6 py-5 shadow outline-1 outline outline-n-container rounded-xl bg-n-solid-2"
+      class="relative mt-2 px-6 py-5 rounded-card border border-n-weak bg-n-card/40 shadow-card"
     >
-      <div class="text-sm font-medium text-n-slate-12 mb-4">
+      <div class="font-display text-base font-bold text-n-slate-12 mb-4">
         {{ $t('FUNNEL_CONVERSION_REPORTS.CAMPAIGN_BREAKDOWN.HEADER') }}
       </div>
       <ReportLoadError

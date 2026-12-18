@@ -32,8 +32,10 @@ class Integrations::Autentique::Client
     files { original signed }
   GRAPHQL
 
-  def initialize(api_token: nil)
+  # `timeout` is shortened by the read-only callers that cannot wait on it.
+  def initialize(api_token: nil, timeout: DEFAULT_TIMEOUT)
     @api_token = api_token.presence || GlobalConfig.get('AUTENTIQUE_API_TOKEN')['AUTENTIQUE_API_TOKEN']
+    @timeout = timeout
   end
 
   def configured?
@@ -94,7 +96,7 @@ class Integrations::Autentique::Client
 
   def query(graphql, variables = {})
     response = HTTParty.post(ENDPOINT, headers: headers.merge('Content-Type' => 'application/json'),
-                                       body: { query: graphql, variables: variables }.to_json, timeout: DEFAULT_TIMEOUT)
+                                       body: { query: graphql, variables: variables }.to_json, timeout: @timeout)
     parse(response)
   rescue HTTParty::Error, SocketError, Errno::ECONNREFUSED, Net::OpenTimeout, Net::ReadTimeout => e
     raise ProviderUnavailable, e.message

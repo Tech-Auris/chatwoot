@@ -1,0 +1,38 @@
+tags:
+  - Agenda
+operationId: list-agenda-slots
+summary: Free slots
+description: >-
+  The free slots of the native Agenda (Padrão plan): the professional's weekly schedule in the unit, cut to the unit's
+  business hours, minus blocks, open appointments, the past and the unit's minimum notice.
+security:
+  - userApiKey: []
+parameters:
+  - { name: from, in: query, required: true, schema: { type: string, format: date }, example: '2026-12-21' }
+  - { name: to, in: query, required: true, schema: { type: string, format: date }, description: Included; up to 14 days. }
+  - { name: duration_minutes, in: query, schema: { type: integer }, description: 'Slot length; else the duration of clinic_procedure_id, else 30.' }
+  - { name: clinic_procedure_id, in: query, schema: { type: integer } }
+  - { name: professional_id, in: query, schema: { type: integer } }
+  - { name: clinic_unit_id, in: query, schema: { type: integer } }
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            payload:
+              type: array
+              items:
+                type: object
+                properties:
+                  professional_id: { type: integer }
+                  professional_name: { type: string }
+                  clinic_unit_id: { type: integer }
+                  starts_at: { type: string, format: date-time, example: '2026-12-21T09:00:00-03:00' }
+                  ends_at: { type: string, format: date-time }
+  '403':
+    $ref: ./forbidden.yml
+  '422':
+    $ref: ./refused.yml

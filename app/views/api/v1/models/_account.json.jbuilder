@@ -31,6 +31,8 @@ json.name @account.name
 json.average_ticket @account.average_ticket
 json.erp_source_id @account.erp_source_id
 json.funnel_enabled @account.funnel_enabled
+json.internal_onboarding_migrated @account.internal_onboarding_migrated
+json.erp_enabled @account.erp_enabled
 json.ai_status_uses_attribute @account.ai_status_uses_attribute
 json.multi_language_ai @account.multi_language_ai
 json.whatsapp_groups_enabled @account.whatsapp_groups_enabled
@@ -49,6 +51,8 @@ json.status @account.status
 # The delinquency ladder, for the overdue warning on the platform.
 json.billing_overdue_since @account.billing_overdue_since
 json.suspension_on Billing::DelinquencyLadder.new(@account).suspension_on
+# Older monthly customers: the day the AI is turned off (a warning until then).
+json.billing_ai_off_on Billing::DelinquencyLadder.new(@account).ai_off_on
 json.billing_invoice_url @account.billing_invoice_url
 # The license renewal bar (LicenseRenewal#phase): from 15 days before the due
 # date until it is paid.

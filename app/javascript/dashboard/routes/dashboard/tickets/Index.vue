@@ -12,6 +12,8 @@ import {
 import PaginationFooter from 'dashboard/components-next/pagination/PaginationFooter.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
+import PageHeader from 'dashboard/components-next/page-header/PageHeader.vue';
+import ToolbarRow from 'dashboard/components-next/toolbar-row/ToolbarRow.vue';
 import TicketDetailDialog from 'dashboard/components-next/feedback/TicketDetailDialog.vue';
 import { clickupTaskUrl } from 'dashboard/components-next/feedback/clickupTaskUrl';
 import {
@@ -156,46 +158,44 @@ onUnmounted(clearUnread);
 </script>
 
 <template>
-  <div class="flex flex-col flex-1 h-full min-w-0 bg-n-background">
-    <header
-      class="flex items-center justify-between px-6 pt-6 pb-4 border-b border-n-weak"
-    >
-      <div>
-        <h1 class="text-lg font-semibold text-n-slate-12">
-          {{ t('MEUS_TICKETS.TITLE') }}
-        </h1>
-        <p class="text-sm text-n-slate-11">
-          {{ t('MEUS_TICKETS.SUBTITLE') }}
-        </p>
-      </div>
-      <div class="flex items-center gap-4">
-        <div v-if="canApprove" class="flex items-center gap-2">
-          <Button
-            v-for="tab in approvalTabs"
-            :key="tab.value"
-            type="button"
-            size="sm"
-            :variant="approvalTab === tab.value ? 'solid' : 'faded'"
-            :color="approvalTab === tab.value ? 'blue' : 'slate'"
-            :label="tab.label"
-            @click="approvalTab = tab.value"
-          />
-        </div>
-        <label class="inline-flex items-center gap-2 text-sm text-n-slate-12">
-          <input
-            v-model="hideFinished"
-            type="checkbox"
-            class="size-4 rounded border-n-weak"
-          />
-          {{ t('MEUS_TICKETS.FILTERS.HIDE_FINISHED') }}
-        </label>
-        <div class="flex items-center gap-2">
-          <span class="text-sm text-n-slate-11">
-            {{ t('MEUS_TICKETS.FILTERS.STATUS') }}
-          </span>
-          <Select v-model="statusFilter" :options="statusFilterOptions" />
-        </div>
-      </div>
+  <div class="flex flex-col flex-1 h-full min-w-0">
+    <header class="flex flex-col gap-4 px-6 pt-6 pb-4">
+      <PageHeader
+        :title="t('MEUS_TICKETS.TITLE')"
+        :description="t('MEUS_TICKETS.SUBTITLE')"
+      />
+      <ToolbarRow>
+        <template #filters>
+          <div v-if="canApprove" class="flex items-center gap-2">
+            <Button
+              v-for="tab in approvalTabs"
+              :key="tab.value"
+              type="button"
+              size="sm"
+              :variant="approvalTab === tab.value ? 'solid' : 'faded'"
+              :color="approvalTab === tab.value ? 'blue' : 'slate'"
+              :label="tab.label"
+              @click="approvalTab = tab.value"
+            />
+          </div>
+        </template>
+        <template #actions>
+          <label class="inline-flex items-center gap-2 text-sm text-n-slate-12">
+            <input
+              v-model="hideFinished"
+              type="checkbox"
+              class="size-4 rounded border-n-weak"
+            />
+            {{ t('MEUS_TICKETS.FILTERS.HIDE_FINISHED') }}
+          </label>
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-n-slate-11">
+              {{ t('MEUS_TICKETS.FILTERS.STATUS') }}
+            </span>
+            <Select v-model="statusFilter" :options="statusFilterOptions" />
+          </div>
+        </template>
+      </ToolbarRow>
     </header>
 
     <div class="flex-1 overflow-y-auto px-6 py-4">

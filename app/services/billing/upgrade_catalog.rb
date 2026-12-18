@@ -12,10 +12,13 @@
 class Billing::UpgradeCatalog
   SELF_SERVICE_KEY = 'auris_self_service'.freeze
 
-  def initialize(billing_cycle:, held: {}, client: nil)
+  # `internal`: the commercial team's offer screen (CommercialOffer) sells
+  # every product but the plans, not only the self-service ones.
+  def initialize(billing_cycle:, held: {}, client: nil, internal: false)
     @billing_cycle = billing_cycle.to_s
     @held = held
     @client = client || Integrations::Stripe::Client.new
+    @internal = internal
   end
 
   # [{ stripe_product_id, stripe_price_id, name, kind, unit_amount }] — plus
@@ -32,12 +35,12 @@ class Billing::UpgradeCatalog
 
   private
 
-  attr_reader :billing_cycle, :held, :client
+  attr_reader :billing_cycle, :held, :client, :internal
 
   def products
     client.list_products(active: true).data.select do |product|
       metadata = product.metadata || {}
-      metadata[SELF_SERVICE_KEY].to_s == 'true' && metadata['auris_category'].to_s != 'plan'
+      (internal || metadata[SELF_SERVICE_KEY].to_s == 'true') && metadata['auris_category'].to_s != 'plan'
     end
   end
 

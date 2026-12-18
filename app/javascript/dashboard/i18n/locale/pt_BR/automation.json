@@ -66,6 +66,7 @@
             "CONVERSATION_INACTIVE": "A contagem começa na última atividade da conversa. Se nada acontecer nela por {duration}, as ações abaixo são executadas uma vez. Qualquer mensagem (inclusive notas e mensagens da IA e do FUP) ou mudança na conversa reinicia a contagem."
           },
           "FOOTNOTE": "Só uma nova atividade inicia a contagem. Conversas que já estão nessa situação entram na próxima vez que algo acontecer nelas.",
+          "LOCKED_DISABLED": "As automações com espera estão desligadas nesta conta, então o tempo não pode ser alterado. Ele fica como foi salvo.",
           "FOLLOW_UP_HINT": "Em caixas com a Secretária, o reengajamento do cliente é feito pelo FUP. Não use \"Enviar Mensagem\" nelas.",
           "INACTIVITY_HINT": "As mensagens do FUP também reiniciam a contagem: em caixas com a Secretária, use uma espera maior que o FUP inteiro. \"Remover Agente Atribuído\" numa conversa da \"IA {'|'} Auris\" desliga a IA.",
           "INBOX_ERROR": "Escolha pelo menos uma caixa de entrada para essa espera."

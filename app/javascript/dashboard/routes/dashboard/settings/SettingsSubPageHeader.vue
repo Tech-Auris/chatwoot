@@ -8,13 +8,15 @@ export default {
 </script>
 
 <template>
-  <div class="flex flex-col gap-1.5 w-full items-start mb-4">
-    <h2 class="text-heading-1 text-n-slate-12 break-words">
+  <div class="flex flex-col gap-1 w-full items-start mb-6">
+    <h2
+      class="mb-0 text-2xl font-display font-semibold leading-tight tracking-[-0.01em] text-n-brand dark:text-n-slate-12 break-words"
+    >
       {{ headerTitle }}
     </h2>
     <p
       v-dompurify-html="headerContent"
-      class="text-body-main w-full text-n-slate-11"
+      class="mb-0 text-sm w-full text-n-slate-11"
     />
   </div>
 </template>

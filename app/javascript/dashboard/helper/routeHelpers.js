@@ -7,6 +7,7 @@ import {
 
 import {
   ROLES,
+  PROFESSIONAL_ROLE,
   CONVERSATION_PERMISSIONS,
   CONTACT_PERMISSIONS,
   REPORTS_PERMISSIONS,
@@ -22,6 +23,7 @@ export const defaultRedirectPage = (to, permissions) => {
   const { accountId } = to.params;
 
   const permissionRoutes = [
+    { permissions: [PROFESSIONAL_ROLE], path: 'my-agenda' },
     {
       permissions: [...ROLES, ...CONVERSATION_PERMISSIONS],
       path: 'dashboard',

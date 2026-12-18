@@ -13,10 +13,15 @@
 # split in as many interest-free parcels as the months of the cycle.
 class Billing::RenewalPricing
   Line = Struct.new(:name, :quantity, :amount, keyword_init: true)
+  Item = Struct.new(:stripe_product_id, :name, :quantity, :unit_amount, keyword_init: true)
 
-  def initialize(renewal, client: nil)
+  # `extra_items`: [{ stripe_product_id:, name:, quantity:, unit_amount: }] the
+  # customer is buying with the renewal (a commercial offer), priced as if
+  # already held.
+  def initialize(renewal, client: nil, extra_items: [])
     @renewal = renewal
     @client = client
+    @extra_items = extra_items
   end
 
   def lines
@@ -57,9 +62,20 @@ class Billing::RenewalPricing
 
   private
 
-  attr_reader :renewal
+  attr_reader :renewal, :extra_items
 
   def items
+    lines = held_items.map { |item| Item.new(**item.slice(:stripe_product_id, :name, :quantity, :unit_amount).symbolize_keys) }
+    extra_items.each do |extra|
+      line = lines.find { |candidate| candidate.stripe_product_id.present? && candidate.stripe_product_id == extra[:stripe_product_id] }
+      next line.quantity += extra[:quantity] if line
+
+      lines << Item.new(**extra.slice(:stripe_product_id, :name, :quantity, :unit_amount))
+    end
+    lines
+  end
+
+  def held_items
     renewal.account.account_subscription&.items&.select { |item| item.quantity.positive? } || []
   end
 

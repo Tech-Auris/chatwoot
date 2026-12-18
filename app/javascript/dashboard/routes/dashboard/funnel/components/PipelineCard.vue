@@ -51,7 +51,7 @@ const goToContact = () => {
 
 <template>
   <article
-    class="flex flex-col gap-2 px-3 py-2.5 bg-n-surface-1 border border-n-weak rounded-lg shadow-sm cursor-grab active:cursor-grabbing hover:border-n-slate-6"
+    class="flex flex-col gap-2 p-3 bg-n-card border border-n-weak rounded-card shadow-card cursor-grab active:cursor-grabbing hover:border-n-slate-6"
   >
     <div class="flex flex-col gap-0.5">
       <div class="flex items-center gap-2 min-w-0">
@@ -62,14 +62,14 @@ const goToContact = () => {
           rounded-full
         />
         <span
-          class="text-[13px] font-medium text-n-slate-12 truncate min-w-0 flex-1"
+          class="text-sm font-medium text-n-slate-12 truncate min-w-0 flex-1"
           :title="contact.name"
         >
           {{ contact.name }}
         </span>
         <span
           v-if="conversation"
-          class="px-1.5 py-0.5 text-[11px] font-medium rounded"
+          class="px-1.5 py-0.5 text-2xs font-medium rounded"
           :class="
             isConversationOpen
               ? 'bg-n-teal-3 text-n-teal-11'
@@ -102,7 +102,7 @@ const goToContact = () => {
       <span
         v-if="elapsedLabel"
         v-tooltip.top="t('PIPELINES.CARD.IN_STAGE_FOR')"
-        class="inline-flex items-center gap-1 text-[11px] text-n-slate-11"
+        class="inline-flex items-center gap-1 text-2xs text-n-slate-11"
       >
         <span class="i-lucide-flag size-3" />
         {{ elapsedLabel }}

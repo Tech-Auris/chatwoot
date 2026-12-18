@@ -106,11 +106,10 @@ watch(
         trailing-icon
         :disabled="disabled"
         no-animation
-        class="justify-between w-full !px-3 !py-2.5 text-n-slate-12 font-normal group-hover/combobox:border-n-slate-6 focus:outline-n-brand"
+        class="justify-between w-full !px-3 !py-2.5 !bg-n-surface-1 text-n-slate-12 !font-normal group-hover/combobox:border-n-slate-6 focus:outline-n-ring"
         :class="{
-          focused: open,
-          '[&:not(.focused)]:dark:outline-n-weak [&:not(.focused)]:hover:enabled:outline-n-slate-6 [&:not(.focused)]:dark:hover:enabled:outline-n-slate-6':
-            !hasError,
+          'focused !outline-n-ring ring-2 ring-n-ring ring-offset-2': open,
+          '[&:not(.focused)]:hover:enabled:outline-n-slate-7': !hasError,
         }"
         :icon="open ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
         @click="toggleDropdown"

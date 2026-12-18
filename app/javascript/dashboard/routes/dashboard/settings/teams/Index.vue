@@ -1,4 +1,5 @@
 <script setup>
+import EmptyState from 'dashboard/components-next/empty-state/EmptyState.vue';
 import { useAlert } from 'dashboard/composables';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
@@ -109,18 +110,21 @@ const confirmPlaceHolderText = computed(() =>
       </BaseSettingsHeader>
     </template>
     <template #body>
-      <span
+      <EmptyState
         v-if="!filteredTeamsList.length && searchQuery"
-        class="flex-1 flex items-center justify-center py-20 text-center text-body-main !text-base text-n-slate-11"
-      >
-        {{ $t('TEAMS_SETTINGS.NO_RESULTS') }}
-      </span>
+        :title="$t('TEAMS_SETTINGS.NO_RESULTS')"
+        icon="i-lucide-search-x"
+        class="rounded-card border border-n-weak py-12"
+      />
 
-      <div v-else class="divide-y divide-n-weak border-t border-n-weak">
+      <div
+        v-else
+        class="divide-y divide-n-weak rounded-card border border-n-weak"
+      >
         <div
           v-for="team in filteredTeamsList"
           :key="team.id"
-          class="flex justify-between flex-row items-start gap-4 py-4"
+          class="flex justify-between flex-row items-start gap-4 p-4 transition-colors hover:bg-n-blue-3/50 first:rounded-t-card last:rounded-b-card"
         >
           <div class="flex items-start gap-4">
             <div
