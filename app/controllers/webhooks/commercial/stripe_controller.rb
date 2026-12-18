@@ -69,6 +69,7 @@ class Webhooks::Commercial::StripeController < ActionController::API
     quote.events.create!(event: 'payment_confirmed', metadata: { session_id: session['id'] })
     Sales::ConvertQuoteService.new(quote: quote).perform
     Sales::ClickupCrmSyncJob.perform_later(quote.id, 'paid_fields')
+    Sales::CompleteSaleService.new(quote: quote).perform
   end
 
   # The recurring card picked on the renewal page: its subscription charges
@@ -106,13 +107,14 @@ class Webhooks::Commercial::StripeController < ActionController::API
     end
   end
 
-  # A card saved at the Tokens step of the proposal. Once the sale is an
-  # account, the card becomes the account's (Billing::TokenPaymentMethod).
+  # A card saved for the token charges on the payment page of the proposal,
+  # before or after the subscription is paid. Once the sale is an account, the
+  # card becomes the account's (Billing::TokenPaymentMethod).
   def record_token_card(quote, session)
     quote.update!(token_payment_method_id: session['setup_intent'])
     quote.events.create!(event: 'token_card_saved', metadata: { session_id: session['id'] })
-    Sales::ClickupCrmSyncJob.perform_later(quote.id, 'closed')
     Billing::TokenPaymentMethod.new(quote.account).adopt_from_quote!(quote) if quote.account
+    Sales::CompleteSaleService.new(quote: quote).perform
   end
 
   # The card an older monthly customer registered from an overdue notice.

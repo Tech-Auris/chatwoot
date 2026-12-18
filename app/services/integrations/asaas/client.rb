@@ -77,6 +77,24 @@ class Integrations::Asaas::Client
     }.compact)
   end
 
+  # The same instalment book, opened through `/payments` because that is the
+  # route that takes a `callback`: once the card is approved AsaaS sends the
+  # customer back to `success_url` on its own. The answer is the first parcel,
+  # carrying the book's id in `installment` and its page in `invoiceUrl`.
+  # The URL has to be on the domain registered on the AsaaS account.
+  def create_installment_payment(customer_id:, billing_type:, total_value_cents:, installment_count:, due_date:, success_url:, # rubocop:disable Metrics/ParameterLists
+                                 description: nil)
+    post_json('/payments', {
+      customer: customer_id,
+      billingType: billing_type,
+      installmentCount: installment_count.to_i,
+      totalValue: (total_value_cents.to_i / 100.0).round(2),
+      dueDate: due_date.to_date.iso8601,
+      description: description.presence,
+      callback: { successUrl: success_url, autoRedirect: true }
+    }.compact)
+  end
+
   # A single charge — what a 1x card payment is, since an instalment book
   # needs at least two parcels — or a boleto.
   # `external_reference` ties the charge back to what it pays (the Stripe id
