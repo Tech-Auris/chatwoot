@@ -106,15 +106,30 @@ class Api::V1::Accounts::PipelinesController < Api::V1::Accounts::BaseController
 
   def filtered_entries
     relation = @pipeline.entries
-    relation = relation.open_entries if ActiveModel::Type::Boolean.new.cast(params[:hide_closed])
+    relation = relation.open_entries if flag?(:hide_closed)
+    relation = relation.where.not(contact_id: resolved_contact_ids) if flag?(:hide_resolved)
     relation = relation.where(source: params[:source]) if PipelineEntry.sources.key?(params[:source])
     relation = relation.where(contact_id: labelled_contact_ids) if params[:label].present?
     relation.where(pipeline_entries: { created_at: entered_between })
   end
 
+  def flag?(name)
+    ActiveModel::Type::Boolean.new.cast(params[name])
+  end
+
   # Filters on the date the contact entered the pipeline.
   def entered_between
     (parse_time(params[:from]) || Time.zone.at(0))..(parse_time(params[:to]) || Time.current)
+  end
+
+  # Contacts whose most recent conversation (the one the card opens) is
+  # resolved; contacts without conversations are kept.
+  def resolved_contact_ids
+    latest = Current.account.conversations
+                    .where(contact_id: @pipeline.entries.select(:contact_id))
+                    .select('DISTINCT ON (conversations.contact_id) conversations.contact_id, conversations.status')
+                    .order(:contact_id, last_activity_at: :desc)
+    Conversation.from(latest, :conversations).where(status: :resolved).select(:contact_id)
   end
 
   def labelled_contact_ids

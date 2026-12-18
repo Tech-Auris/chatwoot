@@ -445,6 +445,7 @@ const DEFAULT_PIPELINE_FILTERS = {
   fromDate: '',
   toDate: '',
   hideClosed: true,
+  hideResolved: true,
   label: '',
   source: '',
 };
@@ -455,11 +456,13 @@ const entryPageByStageId = ref({});
 const loadingMoreEntryStageIds = ref([]);
 
 const buildPipelineParams = () => {
-  const { fromDate, toDate, hideClosed, label, source } = pipelineFilters.value;
+  const { fromDate, toDate, hideClosed, hideResolved, label, source } =
+    pipelineFilters.value;
   const params = {};
   if (fromDate) params.from = `${fromDate}T00:00:00`;
   if (toDate) params.to = `${toDate}T23:59:59`;
   if (hideClosed) params.hide_closed = 'true';
+  if (hideResolved) params.hide_resolved = 'true';
   if (label) params.label = label;
   if (source) params.source = source;
   return params;
@@ -713,6 +716,7 @@ onMounted(() => {
         v-model:from-date="pipelineFilters.fromDate"
         v-model:to-date="pipelineFilters.toDate"
         v-model:hide-closed="pipelineFilters.hideClosed"
+        v-model:hide-resolved="pipelineFilters.hideResolved"
         v-model:label="pipelineFilters.label"
         v-model:source="pipelineFilters.source"
         contact-mode

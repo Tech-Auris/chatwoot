@@ -128,6 +128,41 @@ RSpec.describe 'Pipelines API', type: :request do
 
       expect(response.parsed_body.dig('payload', 'stages').sum { |stage| stage['count'] }).to eq(0)
     end
+
+    context 'when hiding resolved conversations' do
+      let!(:resolved_entry) { create(:pipeline_entry, pipeline: pipeline) }
+      let!(:reopened_entry) { create(:pipeline_entry, pipeline: pipeline) }
+      let!(:no_conversation_entry) { create(:pipeline_entry, pipeline: pipeline) }
+
+      before do
+        create(:conversation, account: account, contact: resolved_entry.contact, status: :open, last_activity_at: 2.days.ago)
+        create(:conversation, account: account, contact: resolved_entry.contact, status: :resolved, last_activity_at: 1.day.ago)
+        create(:conversation, account: account, contact: reopened_entry.contact, status: :resolved, last_activity_at: 2.days.ago)
+        create(:conversation, account: account, contact: reopened_entry.contact, status: :pending, last_activity_at: 1.day.ago)
+      end
+
+      it 'drops the contacts whose latest conversation is resolved from the board and its counts' do
+        get "#{base_url}/#{pipeline.id}/board", params: { hide_resolved: true }, headers: agent.create_new_auth_token
+
+        stage = response.parsed_body.dig('payload', 'stages').first
+        expect(stage['count']).to eq(2)
+        expect(stage['entries'].pluck('id')).to contain_exactly(reopened_entry.id, no_conversation_entry.id)
+      end
+
+      it 'applies the filter to the next page of a stage' do
+        get "#{base_url}/#{pipeline.id}/stages/#{pipeline.first_open_stage.id}/entries", params: { hide_resolved: true, per_page: 1, page: 2 },
+                                                                                         headers: agent.create_new_auth_token
+
+        expect(response.parsed_body.dig('payload', 'entries').size).to eq(1)
+        expect(response.parsed_body.dig('payload', 'meta', 'has_more')).to be false
+      end
+
+      it 'keeps every contact when the filter is off' do
+        get "#{base_url}/#{pipeline.id}/board", headers: agent.create_new_auth_token
+
+        expect(response.parsed_body.dig('payload', 'stages').first['count']).to eq(3)
+      end
+    end
   end
 
   describe 'stages' do
