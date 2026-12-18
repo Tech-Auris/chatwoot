@@ -663,7 +663,9 @@ RSpec.describe Account do
           multi_language_ai: false,
           whatsapp_groups_enabled: true,
           allow_dynamic_special_scenario: true,
-          reopen_hands_to_ai: false
+          reopen_hands_to_ai: false,
+          internal_onboarding_migrated: false,
+          erp_enabled: false
         },
         follow_up: Account::DEFAULT_FOLLOW_UP,
         status: nil,

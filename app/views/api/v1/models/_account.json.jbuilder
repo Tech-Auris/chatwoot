@@ -31,6 +31,8 @@ json.name @account.name
 json.average_ticket @account.average_ticket
 json.erp_source_id @account.erp_source_id
 json.funnel_enabled @account.funnel_enabled
+json.internal_onboarding_migrated @account.internal_onboarding_migrated
+json.erp_enabled @account.erp_enabled
 json.ai_status_uses_attribute @account.ai_status_uses_attribute
 json.multi_language_ai @account.multi_language_ai
 json.whatsapp_groups_enabled @account.whatsapp_groups_enabled

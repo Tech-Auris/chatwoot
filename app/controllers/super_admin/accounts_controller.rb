@@ -124,20 +124,18 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
   # Maps the "Auris settings" grid checkboxes (rendered by
   # AurisAccountSettingsField) onto the boolean columns on the
   # `accounts` table that back them (and `settings` for the special scenarios flag).
+  AURIS_SETTING_COLUMNS = {
+    funnel_enabled: :funnel_enabled, ai_status_uses_attribute: :ai_status_uses_attribute, reopen_hands_to_ai: :reopen_hands_to_ai,
+    multi_language_ai: :multi_language_ai, whatsapp_groups_enabled: :whatsapp_groups_enabled,
+    allow_dynamic_special_scenario: :allow_dynamic_special_scenario, delayed_automations: :feature_delayed_automations,
+    flow_builder: :feature_flow_builder, internal_onboarding_migrated: :internal_onboarding_migrated, erp_enabled: :erp_enabled
+  }.freeze
+
   def merge_auris_settings(permitted_params)
     return if params[:auris_settings].blank?
 
-    auris = params.require(:auris_settings).permit(:funnel_enabled, :ai_status_uses_attribute, :reopen_hands_to_ai, :multi_language_ai,
-                                                   :whatsapp_groups_enabled, :allow_dynamic_special_scenario, :delayed_automations,
-                                                   :flow_builder)
-    permitted_params[:funnel_enabled] = auris[:funnel_enabled] == '1'
-    permitted_params[:ai_status_uses_attribute] = auris[:ai_status_uses_attribute] == '1'
-    permitted_params[:reopen_hands_to_ai] = auris[:reopen_hands_to_ai] == '1'
-    permitted_params[:multi_language_ai] = auris[:multi_language_ai] == '1'
-    permitted_params[:whatsapp_groups_enabled] = auris[:whatsapp_groups_enabled] == '1'
-    permitted_params[:allow_dynamic_special_scenario] = auris[:allow_dynamic_special_scenario] == '1'
-    permitted_params[:feature_delayed_automations] = auris[:delayed_automations] == '1'
-    permitted_params[:feature_flow_builder] = auris[:flow_builder] == '1'
+    auris = params.require(:auris_settings).permit(*AURIS_SETTING_COLUMNS.keys)
+    AURIS_SETTING_COLUMNS.each { |key, column| permitted_params[column] = auris[key] == '1' }
   end
 
   # Saves the "Configuração da IA" block into `settings.ai_config` (see SuperAdmin::AccountSetup).

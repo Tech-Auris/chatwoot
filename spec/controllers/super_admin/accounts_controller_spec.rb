@@ -424,6 +424,15 @@ RSpec.describe 'Super Admin accounts API', type: :request do
       expect(account.ai_status_uses_attribute).to be(true)
     end
 
+    it 'turns the Dashboard migration and the Padrão plan on separately, sending both to n8n' do
+      put "/super_admin/accounts/#{account.id}", params: params.deep_merge(auris_settings: { internal_onboarding_migrated: '1', erp_enabled: '0' })
+
+      account.reload
+      expect(account.internal_onboarding_migrated).to be(true)
+      expect(account.erp_enabled).to be(false)
+      expect(account.webhook_data[:settings]).to include(internal_onboarding_migrated: true, erp_enabled: false)
+    end
+
     it 'stores the dynamic special scenarios flag in the account settings' do
       put "/super_admin/accounts/#{account.id}", params: params.deep_merge(auris_settings: { allow_dynamic_special_scenario: '1' })
 

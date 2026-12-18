@@ -171,6 +171,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :pipelines, dependent: :destroy_async
   has_many :pipeline_entries, dependent: :delete_all
   has_many :patients, dependent: :delete_all
+  has_many :clinic_units, dependent: :destroy
   has_many :appointments, dependent: :destroy_async
   has_many :follow_ups, dependent: :destroy_async
   has_many :labels, dependent: :destroy_async
@@ -356,7 +357,9 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
       multi_language_ai: multi_language_ai,
       whatsapp_groups_enabled: whatsapp_groups_enabled,
       allow_dynamic_special_scenario: allow_dynamic_special_scenario || false,
-      reopen_hands_to_ai: reopen_hands_to_ai
+      reopen_hands_to_ai: reopen_hands_to_ai,
+      internal_onboarding_migrated: internal_onboarding_migrated,
+      erp_enabled: erp_enabled
     }
   end
 
