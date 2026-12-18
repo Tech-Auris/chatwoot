@@ -59,7 +59,7 @@ class Channel::Simulator < ApplicationRecord
 
   # Authorises the widget `toggle_status` endpoint so the simulator's
   # "Iniciar uma nova conversa" flow can resolve the current
-  # conversation on the AurisChat side before the iframe reloads. The
+  # conversation on the Auris side before the iframe reloads. The
   # public widget exposes a "Close" affordance off this flag too, but
   # we control the SDK UI here -- `end_conversation` is intentionally
   # absent from `selected_feature_flags`, so no SDK-side button shows.

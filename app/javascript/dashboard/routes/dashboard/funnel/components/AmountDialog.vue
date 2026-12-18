@@ -2,7 +2,7 @@
 // Asked when a card moves to "Agendado" (valor esperado) or to
 // "Comparecimento (ganho)" (valor realizado), when the account calculates
 // revenue and has that item checked (Configurações → Marketing → Pixel e
-// Dados). "Manter" moves the card without a value: the AurisChat keeps the
+// Dados). "Manter" moves the card without a value: the Auris keeps the
 // expected value / the average ticket. Closing the dialog moves the card the
 // same way.
 import { computed, ref } from 'vue';

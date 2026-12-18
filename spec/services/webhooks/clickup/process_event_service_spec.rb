@@ -30,8 +30,8 @@ RSpec.describe Webhooks::Clickup::ProcessEventService do
 
   # ClickUp exposes ~7 statuses but the operator only sees 3 in Meus Tickets.
   # The service is the boundary that collapses the raw statuses down to the
-  # AurisChat canonical set (Aberto / Em análise / Encerrado).
-  describe 'ClickUp → AurisChat status mapping' do
+  # Auris canonical set (Aberto / Em análise / Encerrado).
+  describe 'ClickUp → Auris status mapping' do
     {
       'em andamento' => 'em análise',
       'aguardando informação' => 'em análise',
@@ -67,7 +67,7 @@ RSpec.describe Webhooks::Clickup::ProcessEventService do
     end
   end
 
-  # Two ClickUp raw statuses can map to the same AurisChat canonical name
+  # Two ClickUp raw statuses can map to the same Auris canonical name
   # (e.g. "em andamento" and "aguardando engenharia" both collapse to
   # "em análise"). Dedup on the canonical name skips those retransmissions
   # so the frontend doesn't wake for a change the operator can't see.
@@ -178,7 +178,7 @@ RSpec.describe Webhooks::Clickup::ProcessEventService do
       { tokens: tokens, event: event_name, payload: payload }
     end
 
-    # ClickUp status "Resolvido" maps to AurisChat's "Encerrado", which is
+    # ClickUp status "Resolvido" maps to Auris's "Encerrado", which is
     # in the notifiable set — the operator should see a toast in Meus
     # Tickets when this fires.
     it 'broadcasts ticket.updated with notify=true when transitioning into a notifiable status' do

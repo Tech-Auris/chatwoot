@@ -28,9 +28,9 @@ as defined by the routes in the `admin/` namespace
     <div class="super-admin-sidebar__header mx-3 pt-5 pb-4">
       <%# EXPANDED header: small logo · brand block · close-button (right). %>
       <div class="super-admin-sidebar__header-expanded flex items-center gap-2 min-w-0">
-        <%= link_to image_tag('/brand-assets/logo_thumbnail.svg', alt: 'Chatwoot Admin Dashboard', class: 'h-9 flex-shrink-0'), super_admin_root_url %>
+        <%= link_to image_tag('/brand-assets/logo_thumbnail.svg', alt: "#{BrandName.current} Super Admin", class: 'h-9 flex-shrink-0'), super_admin_root_url %>
         <div class="flex flex-col ml-1 flex-1 min-w-0 leading-tight">
-          <div class="font-display text-sm font-semibold text-n-slate-12">Chatwoot</div>
+          <div class="font-display text-sm font-semibold text-n-slate-12"><%= BrandName.current %></div>
           <div class="text-xs text-n-slate-11"><%= Chatwoot.config[:version] %></div>
           <div class="font-mono text-[10.5px] tracking-widest uppercase text-n-slate-11 mt-1">Super Admin Console</div>
         </div>
@@ -44,8 +44,8 @@ as defined by the routes in the `admin/` namespace
 
       <%# COLLAPSED header: logo as a button on top, expand-button stacked below it. %>
       <div class="super-admin-sidebar__header-collapsed flex flex-col items-center gap-2">
-        <%= link_to super_admin_root_url, title: 'Chatwoot Super Admin', class: 'grid flex-shrink-0 place-content-center p-1.5 rounded-control hover:bg-n-c1' do %>
-          <%= image_tag '/brand-assets/logo_thumbnail.svg', alt: 'Chatwoot Admin Dashboard', class: 'w-7 h-7' %>
+        <%= link_to super_admin_root_url, title: "#{BrandName.current} Super Admin", class: 'grid flex-shrink-0 place-content-center p-1.5 rounded-control hover:bg-n-c1' do %>
+          <%= image_tag '/brand-assets/logo_thumbnail.svg', alt: "#{BrandName.current} Super Admin", class: 'w-7 h-7' %>
         <% end %>
         <button type="button"
                 class="super-admin-sidebar__toggle-open reset-base flex items-center justify-center w-9 h-9 rounded-control border border-n-weak bg-n-c3 text-n-slate-11 hover:text-n-slate-12"

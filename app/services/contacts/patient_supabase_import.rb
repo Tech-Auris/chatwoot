@@ -11,7 +11,7 @@
 #
 # Dry run unless `apply: true`. Either way it returns the pending rows plus what still differs
 # between the CSV and `patients`: after the import only the pending rows are left, and that is
-# the Supabase × AurisChat check.
+# the Supabase × Auris check.
 class Contacts::PatientSupabaseImport
   COLUMNS = %w[account_id contact_id full_name phone_number email cpf birth_date patient_id_erp info].freeze
 
@@ -52,7 +52,7 @@ class Contacts::PatientSupabaseImport
     contact = contacts.find_by(phone_number: phones(line['phone_number'])) ||
               (line['identifier'].present? && contacts.find_by(identifier: line['identifier'])) ||
               contacts.find_by(phone_number: phones(line['identifier']))
-    return pending(line, nil, 'sem contato no AurisChat, importado sem vínculo') if contact.nil?
+    return pending(line, nil, 'sem contato na Auris, importado sem vínculo') if contact.nil?
     return pending(line, nil, "contato #{contact.id} já tem o paciente #{@taken[contact.id]}, importado sem vínculo") if taken?(contact, line)
 
     @taken[contact.id] = line['id'].to_i
@@ -154,7 +154,7 @@ class Contacts::PatientSupabaseImport
     stored = Patient.where(id: patients.keys).index_by(&:id)
     patients.each do |id, attributes|
       patient = stored[id]
-      next @problems << "conta #{attributes['account_id']}, paciente #{id}: falta no AurisChat" if patient.nil?
+      next @problems << "conta #{attributes['account_id']}, paciente #{id}: falta na Auris" if patient.nil?
 
       different = COLUMNS.reject { |column| patient[column] == attributes[column] }
       @problems << "conta #{attributes['account_id']}, paciente #{id}: diferente (#{different.join(', ')})" if different.any?

@@ -2,7 +2,7 @@
 # onboarded by coexistence (webhook field `smb_app_state_sync`, asked for by
 # Channels::Whatsapp::CoexistenceSyncRequestJob). Each `add` creates the contact
 # in the inbox, or gives an existing one the name saved on the phone, unless
-# someone already named it in AurisChat. `remove` is ignored: deleting a
+# someone already named it in Auris. `remove` is ignored: deleting a
 # contact from the phone's address book is no reason to drop it here.
 class Whatsapp::CloudContactsSyncService
   include ::Whatsapp::IncomingMessageServiceHelpers

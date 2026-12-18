@@ -763,7 +763,7 @@
       "CONFIRM_BUTTON_LABEL": "Create",
       "NAME": {
         "LABEL": "பெயர்",
-        "PLACEHOLDER": "User Guide | AurisChat",
+        "PLACEHOLDER": "User Guide | Auris",
         "MESSAGE": "Choose an name for your portal.",
         "ERROR": "Name is required"
       },

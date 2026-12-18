@@ -83,11 +83,11 @@ module Integrations::Clickup::FieldMap
   # ClickUp exposes ~7 statuses on the Feedback list; the operator only
   # needs 3 (Aberto / Em análise / Encerrado). Everything upstream gets
   # collapsed here so `clickup_status_name` on the Ticket record is
-  # always one of the AurisChat canonical labels — that keeps Meus
+  # always one of the Auris canonical labels — that keeps Meus
   # Tickets filter, badge colors, and notifications simple.
   #
   # Keys are the ClickUp `status.status` string lowercased; values are
-  # the AurisChat canonical name we store on the Ticket.
+  # the Auris canonical name we store on the Ticket.
   STATUS_MAPPING = {
     'aberto' => 'aberto',
     'em andamento' => 'em análise',
@@ -98,10 +98,10 @@ module Integrations::Clickup::FieldMap
     'resolvido' => 'encerrado'
   }.freeze
 
-  # AurisChat canonical set exposed on Meus Tickets.
+  # Auris canonical set exposed on Meus Tickets.
   AURIS_STATUSES = ['aberto', 'em análise', 'encerrado'].freeze
 
-  # AurisChat statuses that fire a bell + toast when the ticket transitions
+  # Auris statuses that fire a bell + toast when the ticket transitions
   # into them. Only the terminal state — routine "Em análise" transitions
   # update the row silently.
   NOTIFIABLE_STATUS_SLUGS = %w[encerrado].freeze
@@ -142,7 +142,7 @@ module Integrations::Clickup::FieldMap
     nil
   end
 
-  # Collapse a raw ClickUp status name to the AurisChat canonical form.
+  # Collapse a raw ClickUp status name to the Auris canonical form.
   # Unknown statuses pass through as-is (lowercased) so a newly-added
   # ClickUp option shows up literally in Meus Tickets until we come back
   # here to add its mapping — better than silently dropping.

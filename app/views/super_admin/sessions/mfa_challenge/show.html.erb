@@ -2,7 +2,7 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <title>SuperAdmin | <%= ENV.fetch('FRONTEND_URL', 'AurisChat').sub(%r{https?://}, '') %></title>
+    <title>SuperAdmin | <%= ENV.fetch('FRONTEND_URL', 'Auris').sub(%r{https?://}, '') %></title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <%= csrf_meta_tags %>
     <%= vite_client_tag %>
@@ -11,8 +11,8 @@
   <body class="antialiased bg-n-c2 min-h-screen">
     <main class="bg-app-ambient min-h-screen w-full flex flex-col items-center py-16 sm:px-6 lg:px-8">
       <div class="flex items-center gap-3 mb-6">
-        <img src="/brand-assets/logo.svg" alt="AurisChat" class="h-8 w-auto">
-        <span class="font-display text-3xl font-semibold text-n-slate-12">AurisChat</span>
+        <img src="/brand-assets/logo.svg" alt="<%= BrandName.current %>" class="h-8 w-auto">
+        <span class="font-display text-3xl font-semibold text-n-slate-12"><%= BrandName.current %></span>
       </div>
 
       <h1 class="font-display text-3xl font-semibold text-n-slate-12 mb-8">Entrar</h1>

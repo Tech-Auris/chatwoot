@@ -1,7 +1,7 @@
 # Turns an AsaaS webhook event about a payment into the two things the sales
 # flow needs to hear about: a row in the per-instalment audit trail, and — on
 # the first paid parcel — the same conversion the manual "Registrar pagamento
-# AsaaS" button runs (Stripe customer, out-of-band paid invoice, AurisChat
+# AsaaS" button runs (Stripe customer, out-of-band paid invoice, Auris
 # account, ClickUp sync).
 #
 # Payments AsaaS delivers that we cannot tie to a sale (unknown installment

@@ -13,7 +13,7 @@ class Api::V1::Accounts::TicketsController < Api::V1::Accounts::BaseController
     @tickets = @tickets.where(clickup_status_name: status_filter) if status_filter.present?
     @tickets = @tickets.where(approval_status: approval_filter) if approval_filter.present?
     # Meus Tickets has a "Ocultar finalizadas" checkbox that hides every
-    # ticket whose ClickUp status collapsed to 'encerrado' (the AurisChat
+    # ticket whose ClickUp status collapsed to 'encerrado' (the Auris
     # closed state) and every rejected one. Tickets not sent yet (no ClickUp
     # status, e.g. waiting for approval) stay. Applied AFTER the status
     # filter so the two can be combined.

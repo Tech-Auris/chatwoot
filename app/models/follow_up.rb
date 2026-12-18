@@ -54,7 +54,7 @@ class FollowUp < ApplicationRecord
   validates :step, inclusion: { in: 1..MAX_STEP }, uniqueness: { scope: [:conversation_id, :run_id] }
   validates :delay_minutes, numericality: { only_integer: true, greater_than: 0 }
 
-  # An outcome is settled once: the AurisChat records the reply live, so a
+  # An outcome is settled once: the Auris records the reply live, so a
   # late n8n call ("no response", "closed") must not rewrite it.
   before_save :keep_settled_outcome, if: -> { outcome_changed? && outcome_in_database != 'waiting' }
   before_save :stamp_processed_at, if: -> { delivery_status_changed? && !delivery_pending? }

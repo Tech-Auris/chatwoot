@@ -48,7 +48,7 @@ export const getters = {
   },
   // Returns a map keyed by target_message_id with the latest active
   // reaction from each side ("contact" = simulator user, "agent" =
-  // dashboard user replying from AurisChat). Used by the bubble
+  // dashboard user replying from Auris). Used by the bubble
   // components to render a small chip below the message.
   getReactionsByMessageId: _state => {
     const map = {};

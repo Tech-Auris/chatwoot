@@ -1,5 +1,5 @@
 # What the "Webhook de cadastro final" (Settings → Commercial) receives once a
-# sale becomes an AurisChat account: the account, the customer who manages it,
+# sale becomes an Auris account: the account, the customer who manages it,
 # the company and the plan bought. n8n takes it from there — the Drive folders,
 # the RAG configuration and the clinic in the Dashboard (keyed by the guid). Amounts are in centavos, as everywhere in Sales.
 class Sales::AccountCreatedPayload
