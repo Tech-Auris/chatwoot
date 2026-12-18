@@ -1,6 +1,6 @@
 {
   "LOGIN": {
-    "TITLE": "AurisChatにログイン",
+    "TITLE": "Aurisにログイン",
     "EMAIL": {
       "LABEL": "Eメール",
       "PLACEHOLDER": "example{'@'}companyname.com",
