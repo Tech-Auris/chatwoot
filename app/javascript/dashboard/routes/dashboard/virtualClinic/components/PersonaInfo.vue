@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
+import { roleText, subtitleText } from '../teamStatus';
 
 // The ⓘ of an AI teammate, opened as a modal: what it does, what it looks up
 // (from its real tools, so it never gets out of date), why, what it doesn't
@@ -24,7 +25,15 @@ const dialog = ref(null);
 
 const personaKey = computed(() => props.member.persona.toUpperCase());
 const base = computed(() => `VIRTUAL_CLINIC.ABOUT.${personaKey.value}`);
-const list = key => (tm(`${base.value}.${key}`) || []).map(item => rt(item));
+// An agent the clinic created has no texts of its own: its scope and its
+// suggestions say what it does and what to ask.
+const isClinic = computed(() => props.member.origin === 'clinic');
+const list = key => {
+  if (isClinic.value) {
+    return key === 'QUESTIONS' ? props.member.suggestions || [] : [];
+  }
+  return (tm(`${base.value}.${key}`) || []).map(item => rt(item));
+};
 const nameOf = persona =>
   props.team.find(member => member.persona === persona)?.name || '';
 
@@ -83,11 +92,11 @@ const chat = () => {
           <h3 class="text-base font-semibold">
             {{ t('VIRTUAL_CLINIC.ABOUT.TITLE', { name: member.name }) }}
             <span class="ml-1 text-xs font-medium text-n-teal-11">
-              {{ t(`VIRTUAL_CLINIC.PERSONAS.${personaKey}`) }}
+              {{ roleText(member, t) }}
             </span>
           </h3>
           <p data-summary class="text-n-slate-11">
-            {{ t(`VIRTUAL_CLINIC.CHAT.SUBTITLE.${personaKey}`) }}
+            {{ subtitleText(member, t) }}
           </p>
         </div>
         <Button
@@ -107,10 +116,10 @@ const chat = () => {
           <h4 class="text-xs font-medium text-n-slate-11">
             {{ t('VIRTUAL_CLINIC.ABOUT.DOES') }}
           </h4>
-          <p>{{ t(`${base}.DOES`) }}</p>
+          <p>{{ isClinic ? member.scope : t(`${base}.DOES`) }}</p>
         </section>
 
-        <section class="flex flex-col gap-1">
+        <section v-if="!isClinic" class="flex flex-col gap-1">
           <h4 class="text-xs font-medium text-n-slate-11">
             {{ t('VIRTUAL_CLINIC.ABOUT.WHY') }}
           </h4>

@@ -24,3 +24,13 @@ Cada item registra a tarefa, a dúvida e a escolha feita (a opção mais segura 
 - **Precisa existir no MCP (fora deste repositório):** token só de leitura, limitado à conta e ao perfil. O servidor daqui já força o `account_id` da sessão em toda chamada e recusa outro.
 - **Dúvida:** o filtro de conteúdo (URL, código, chave, "ignore as regras", CPF, telefone, e-mail) pode recusar textos legítimos (por exemplo, a palavra "senha").
   **Escolha:** preferir recusar (mais seguro). A mensagem diz o motivo, para a pessoa reescrever.
+
+## T03 · Agentes criados pela clínica (17th71zeh08)
+- **Dúvida:** a conversa (`virtual_clinic_threads.persona`) era um enum fixo de Clara, Helena e Luciano.
+  **Escolha:** `persona` passou a aceitar nulo e a conversa ganhou `agent_id` (agente da clínica). As conversas antigas continuam com `persona`; `thread.agent_key` devolve a chave certa nos dois casos. Apagar um agente apaga as conversas dele.
+- **Dúvida:** "perfis que podem falar com ele".
+  **Escolha:** `who_can_talk` guarda os papéis-base (`manager`, `agent`); administradores sempre podem. O `ai_team.<persona>` dos perfis de acesso continua só para Clara, Helena e Luciano, porque a lista de capacidades é fixa. A regra fica num único ponto: `VirtualClinic::AgentAccess`.
+- **Dúvida:** "mesa no mapa" sem mexer no editor do mapa.
+  **Escolha:** os agentes da clínica ficam lado a lado no corredor (8 lugares, `desk.slot`), com um dos 18 visuais prontos (`avatar.sheet`). Eles não andam pelo mapa e não aparecem no editor; quem edita o mapa continua movendo só Clara, Helena e Luciano.
+- **Dúvida:** um agente da clínica numa conta que voltou para o Free.
+  **Escolha:** some do mapa e do chat (a API recusa), mas continua salvo e volta quando a conta voltar ao Padrão.

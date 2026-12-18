@@ -870,6 +870,7 @@ Rails.application.routes.draw do
             resource :settings, only: [:update]
             resource :summary, only: %i[show update]
             resources :skills, only: %i[index create update destroy]
+            resources :agents, only: %i[index create update destroy]
             resource :upgrade_interest, only: [:create]
             resources :threads, only: [:show], param: :persona do
               member do

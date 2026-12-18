@@ -342,7 +342,8 @@
         "STANDARD": "Plano Padrão"
       },
       "TABS": {
-        "SKILLS": "Skills"
+        "SKILLS": "Skills",
+        "AGENTS": "Agentes"
       },
       "PLAN": {
         "TITLE": "Disponível no plano Padrão",
@@ -374,6 +375,30 @@
         "AURIS": "Skills da Auris (só leitura)",
         "VERSION": "versão {version}",
         "SAVED": "Skill salva."
+      },
+      "AGENTS": {
+        "ABOUT": "Clara, Helena e Luciano vêm da Auris. No plano Padrão a clínica cria os seus agentes: eles falam só com a equipe, nunca com pacientes.",
+        "NEW": "Novo agente",
+        "TEMPLATE": "Começar de um modelo",
+        "NO_TEMPLATE": "Em branco",
+        "NAME": "Nome",
+        "ROLE": "Papel (ex.: financeiro)",
+        "SCOPE": "Do que ele cuida",
+        "INSTRUCTIONS": "Como ele trabalha (sem links, código, chaves ou dados de paciente)",
+        "LOOK": "Visual",
+        "LOOK_OPTION": "Visual {number}",
+        "DESK": "Mesa no mapa",
+        "DESK_OPTION": "Corredor, mesa {number}",
+        "WHO_CAN_TALK": "Quem pode falar com ele (administradores sempre podem)",
+        "ROLES": {
+          "MANAGER": "Gestores",
+          "AGENT": "Atendentes"
+        },
+        "ENABLED": "Ligado",
+        "OFF": "desligado",
+        "SKILLS": "Skills",
+        "BY_AURIS": "Configurado pela Auris",
+        "SAVED": "Agente salvo."
       }
     }
   }

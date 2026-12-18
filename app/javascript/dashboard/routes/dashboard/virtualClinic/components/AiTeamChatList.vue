@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import { useVirtualClinicConfig } from '../composables/useVirtualClinicConfig';
+import { roleText } from '../teamStatus';
 
 // "Equipe de IA" at the bottom of the chat list: a click opens the talk with
 // the teammate right here, in full screen. Without the chat (no MCP or no
@@ -64,7 +65,7 @@ const openMember = persona =>
       </span>
       <span class="flex-1 text-left truncate">
         {{ member.name }} ·
-        {{ t(`VIRTUAL_CLINIC.PERSONAS.${member.persona.toUpperCase()}`) }}
+        {{ roleText(member, t) }}
       </span>
     </button>
   </div>

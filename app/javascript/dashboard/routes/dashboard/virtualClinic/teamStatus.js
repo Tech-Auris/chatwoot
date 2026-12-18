@@ -78,3 +78,16 @@ export const faceLines = (persona, status, aiTeam, t) =>
 // Money in the marketing teammate's status (R$ 85,40).
 export const formatReais = value =>
   value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+// The role of a teammate as shown under its name: Clara, Helena and Luciano
+// have it translated; an agent the clinic created brings its own.
+export const roleText = (member, t) =>
+  member.origin === 'clinic'
+    ? member.role || ''
+    : t(`VIRTUAL_CLINIC.PERSONAS.${member.persona.toUpperCase()}`);
+
+// What the teammate takes care of, under its name in the chat.
+export const subtitleText = (member, t) =>
+  member.origin === 'clinic'
+    ? member.scope || ''
+    : t(`VIRTUAL_CLINIC.CHAT.SUBTITLE.${member.persona.toUpperCase()}`);

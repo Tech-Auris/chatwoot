@@ -192,4 +192,24 @@ RSpec.describe VirtualClinic::AnswerService do
 
     expect(answer.reload).to have_attributes(status: 'failed', content: described_class::DATA_UNAVAILABLE)
   end
+
+  it 'answers as an agent the clinic created, with the tools of its skills and its own instructions' do
+    allow(VirtualClinic::Plan).to receive(:standard?).and_return(true)
+    instructions = []
+    allow(chat).to receive(:with_instructions) { |text| (instructions << text) && chat }
+    offered = []
+    allow(chat).to receive(:with_tools) { |*tools| (offered << tools.map(&:name)) && chat }
+    agent = create(:virtual_clinic_agent, account: account, key: 'financeiro', name: 'Fina', instructions: 'Fale de valores.')
+    skill = account.virtual_clinic_skills.create!(origin: :clinic, key: 'valores', name: 'Valores', tool_keys: %w[funil_resumo])
+    agent.agent_skills.create!(skill: skill)
+    clinic_thread = VirtualClinicThread.current_for(account: account, user: user, persona: 'financeiro')
+    clinic_thread.messages.create!(role: :user, status: :done, content: question.content)
+    clinic_answer = clinic_thread.messages.create!(role: :assistant, status: :pending)
+
+    described_class.new(clinic_answer).perform
+
+    expect(clinic_answer.reload.status).to eq('done')
+    expect(offered.first).to eq(%w[funil_resumo])
+    expect(instructions.first).to include('Você é Fina', 'criado pela própria clínica', '## Instruções da clínica', 'Fale de valores.')
+  end
 end

@@ -9,6 +9,7 @@ import Icon from 'dashboard/components-next/icon/Icon.vue';
 import ChatChart from './ChatChart.vue';
 import HelenaNews from './HelenaNews.vue';
 import PersonaInfo from './PersonaInfo.vue';
+import { roleText, subtitleText } from '../teamStatus';
 
 const props = defineProps({
   member: { type: Object, required: true },
@@ -50,9 +51,7 @@ const timeline = computed(() => {
     ...messages.value.slice(openedCount.value).map(asItem),
   ];
 });
-const roleLabel = computed(() =>
-  t(`VIRTUAL_CLINIC.PERSONAS.${persona.value.toUpperCase()}`)
-);
+const roleLabel = computed(() => roleText(props.member, t));
 
 const scrollToBottom = async () => {
   await nextTick();
@@ -181,7 +180,7 @@ useEmitter('virtualClinicMessageUpdated', data => {
           </span>
         </span>
         <span class="text-xs truncate text-n-slate-11">
-          {{ t(`VIRTUAL_CLINIC.CHAT.SUBTITLE.${persona.toUpperCase()}`) }}
+          {{ subtitleText(member, t) }}
         </span>
       </div>
       <span class="flex ml-auto">

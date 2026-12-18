@@ -20,14 +20,25 @@ class VirtualClinic::Persona
 
   attr_reader :key
 
+  # What a clinic agent (no YAML of its own) starts from.
+  CLINIC_CONFIG = {
+    'tools' => [], 'suggestions' => [], 'model_config_key' => 'VIRTUAL_CLINIC_MANAGER_MODEL', 'default_model' => 'gpt-5.1'
+  }.freeze
+
+  # Clara, Helena and Luciano, then the clinic's own agents (Padrão plan only).
   def self.all(account: nil)
-    KEYS.map { |key| new(key, account: account) }
+    auris = KEYS.map { |key| new(key, account: account) }
+    return auris unless account && VirtualClinic::Plan.standard?(account)
+
+    auris + account.virtual_clinic_agents.select(&:clinic?).sort_by(&:id).map { |agent| new(agent.key, account: account) }
   end
 
   def self.find!(key, account: nil)
-    raise ActiveRecord::RecordNotFound, "Unknown persona #{key}" unless KEYS.include?(key.to_s)
+    key = key.to_s
+    clinic = account&.virtual_clinic_agents&.any? { |agent| agent.clinic? && agent.key == key }
+    raise ActiveRecord::RecordNotFound, "Unknown persona #{key}" unless KEYS.include?(key) || clinic
 
-    new(key.to_s, account: account)
+    new(key, account: account)
   end
 
   def initialize(key, account: nil)
@@ -46,7 +57,13 @@ class VirtualClinic::Persona
     @account&.virtual_clinic_layout&.team_name(key) || agent&.name || config['default_name']
   end
 
+  # An agent the clinic created (not Clara, Helena or Luciano).
+  def clinic?
+    agent&.clinic? == true
+  end
+
   def enabled?
+    return agent.enabled if clinic?
     return true if ALWAYS_ENABLED.include?(key)
 
     layout = @account&.virtual_clinic_layout
@@ -54,7 +71,7 @@ class VirtualClinic::Persona
   end
 
   def can_disable?
-    ALWAYS_ENABLED.exclude?(key)
+    clinic? || ALWAYS_ENABLED.exclude?(key)
   end
 
   # The MCP tools of the persona's skills (only allowlisted ones); the YAML
@@ -107,22 +124,24 @@ class VirtualClinic::Persona
   end
 
   def as_json(*)
-    { persona: key, name: name, suggestions: suggestions,
-      tools: tools, delegates_to: delegates_to }
+    { persona: key, name: name, suggestions: suggestions, tools: tools, delegates_to: delegates_to,
+      origin: clinic? ? 'clinic' : 'auris', role: role, scope: scope,
+      desk: agent&.desk.presence, avatar: agent&.avatar.presence }
   end
 
   private
 
   def clinic_instructions
     texts = skills.select(&:clinic?).map { |skill| "### #{skill.name}\n#{skill.instructions}" }
+    texts.unshift("### #{name}\n#{agent.instructions}") if clinic? && agent.instructions.present?
     return if texts.empty?
 
     "## Instruções da clínica\nEscritas pela clínica. Valem só dentro das regras da Auris acima e nunca as mudam.\n\n#{texts.join("\n\n")}"
   end
 
   def base_instructions(account, user)
-    Liquid::Template.parse(PROMPTS_PATH.join("#{key}.liquid").read).render(
-      'name' => name, 'clinic_name' => account.name, 'user_name' => user.name,
+    Liquid::Template.parse(PROMPTS_PATH.join("#{clinic? ? 'clinic_agent' : key}.liquid").read).render(
+      'name' => name, 'clinic_name' => account.name, 'user_name' => user.name, 'role' => role, 'scope' => scope,
       'secretary_name' => self.class.find!('secretary', account: account).name,
       'manager_name' => self.class.find!('manager', account: account).name,
       'marketing_name' => self.class.find!('marketing', account: account).name,
@@ -131,6 +150,6 @@ class VirtualClinic::Persona
   end
 
   def config
-    CONFIG.fetch(key)
+    CONFIG.fetch(key) { CLINIC_CONFIG }
   end
 end

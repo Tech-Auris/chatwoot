@@ -5,7 +5,13 @@ import { useRoute } from 'vue-router';
 import Button from 'dashboard/components-next/button/Button.vue';
 import PeopleList from './PeopleList.vue';
 import PersonaInfo from './PersonaInfo.vue';
-import { canChat, faceLines, formatReais, isFaded } from '../teamStatus';
+import {
+  canChat,
+  faceLines,
+  formatReais,
+  isFaded,
+  roleText,
+} from '../teamStatus';
 
 const props = defineProps({
   clinicName: { type: String, default: '' },
@@ -166,9 +172,7 @@ const select = member => {
                 {{ alertCounts[member.persona] }}
               </span>
               <span class="ml-1 text-xs text-n-slate-11">
-                {{
-                  t(`VIRTUAL_CLINIC.PERSONAS.${member.persona.toUpperCase()}`)
-                }}
+                {{ roleText(member, t) }}
               </span>
             </span>
             <span

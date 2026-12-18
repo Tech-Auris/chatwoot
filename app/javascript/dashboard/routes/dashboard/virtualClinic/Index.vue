@@ -16,7 +16,7 @@ import MemberSettings from './components/MemberSettings.vue';
 import AiTeamSettings from './components/AiTeamSettings.vue';
 import AgentsHub from './components/hub/AgentsHub.vue';
 import { useHelenaNews } from './composables/useHelenaNews';
-import { FLOORS, defaultLook } from './engine/layout';
+import { FLOORS, defaultLook, withGuests } from './engine/layout';
 import { SUGGESTED } from './engine/seasons';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import { useClinicLayout } from './composables/useClinicLayout';
@@ -67,6 +67,16 @@ const me = computed(() =>
 
 const clinicName = computed(() => currentAccount.value?.name || '');
 const aiTeam = computed(() => configs.value[route.params.accountId] || null);
+// The clinic plus a seat for each agent the clinic created (not while editing:
+// the editor moves only Clara, Helena and Luciano).
+const mapLayout = computed(() =>
+  editor.editing
+    ? editor.layout
+    : withGuests(editor.layout, aiTeam.value?.members || [])
+);
+const editorMembers = computed(() =>
+  (aiTeam.value?.members || []).filter(member => member.origin !== 'clinic')
+);
 const { status } = useVirtualClinicStatus(
   computed(() => aiTeam.value?.visible === true)
 );
@@ -259,7 +269,7 @@ onMounted(() => {
     <EditorPanel
       v-if="editor.editing"
       :editor="editor"
-      :members="aiTeam?.members || []"
+      :members="editorMembers"
       :seasons="aiTeam?.seasons"
       @save="saveLayout"
       @add-item="addItem"
@@ -289,7 +299,7 @@ onMounted(() => {
       :ai-team="aiTeam"
       :status="status"
       :me="me"
-      :layout="editor.layout"
+      :layout="mapLayout"
       :editor="editor"
       :consulting="consulting"
       :alert-counts="teamAlerts"

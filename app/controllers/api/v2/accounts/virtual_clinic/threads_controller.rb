@@ -24,7 +24,8 @@ class Api::V2::Accounts::VirtualClinic::ThreadsController < Api::V1::Accounts::B
   end
 
   def reset
-    render_thread(VirtualClinicThread.create!(account: Current.account, user: Current.user, persona: @persona.key))
+    render_thread(VirtualClinicThread.create!(account: Current.account, user: Current.user,
+                                              **VirtualClinicThread.teammate(Current.account, @persona.key)))
   end
 
   private

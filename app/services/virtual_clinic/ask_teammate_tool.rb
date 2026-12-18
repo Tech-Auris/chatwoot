@@ -11,10 +11,8 @@ class VirtualClinic::AskTeammateTool < RubyLLM::Tool
   # (`ai_team.<persona>` in their access profile): the answer would reach them anyway.
   # A teammate the clinic turned off is never asked.
   def self.allowed?(thread, teammate)
-    return false unless teammate.enabled?
-
     account_user = thread.account.account_users.find_by(user: thread.user)
-    FeatureAccess.new(thread.account).allows?(account_user, "ai_team.#{teammate.key}")
+    VirtualClinic::AgentAccess.allows?(thread.account, account_user, teammate.key)
   end
 
   def initialize(answer:, asker:, teammate:)
@@ -49,8 +47,9 @@ class VirtualClinic::AskTeammateTool < RubyLLM::Tool
   private
 
   def ask(question)
-    thread = VirtualClinicThread.create!(account: @answer.thread.account, user: @answer.thread.user, persona: @teammate.key,
-                                         parent_message: @answer)
+    account = @answer.thread.account
+    thread = VirtualClinicThread.create!(account: account, user: @answer.thread.user, parent_message: @answer,
+                                         **VirtualClinicThread.teammate(account, @teammate.key))
     thread.messages.create!(role: :user, status: :done, content: question)
     reply = thread.messages.create!(role: :assistant, status: :pending)
     Timeout.timeout(TIMEOUT) { VirtualClinic::AnswerService.new(reply, delegated: true).perform }

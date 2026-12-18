@@ -102,6 +102,22 @@ class VirtualClinicAPI extends ApiClient {
     return axios.delete(`${this.url}/skills/${id}`);
   }
 
+  // `{ agents, templates, skills, roles }`: the AI team and what a new agent starts from.
+  getAgents() {
+    return axios.get(`${this.url}/agents`);
+  }
+
+  // A clinic agent (`key` when editing); 403 `plan_required` on Free.
+  saveAgent({ key, ...agent }) {
+    return key
+      ? axios.patch(`${this.url}/agents/${key}`, agent)
+      : axios.post(`${this.url}/agents`, agent);
+  }
+
+  deleteAgent(key) {
+    return axios.delete(`${this.url}/agents/${key}`);
+  }
+
   // "Contratar" on a padlocked feature: registers the interest, no payment.
   registerUpgradeInterest(feature) {
     return axios.post(`${this.url}/upgrade_interest`, { feature });

@@ -21,7 +21,7 @@ class VirtualClinic::AnswerService
     @answer = answer
     @delegated = delegated
     @thread = answer.thread
-    @persona = VirtualClinic::Persona.find!(@thread.persona, account: @thread.account)
+    @persona = VirtualClinic::Persona.find!(@thread.agent_key, account: @thread.account)
     @calls = []
   end
 
@@ -72,7 +72,7 @@ class VirtualClinic::AnswerService
     return if @delegated
 
     ActionCable.server.broadcast(@thread.user.pubsub_token,
-                                 { event: event, data: { id: @answer.id, persona: @thread.persona, account_id: @thread.account_id, **data } })
+                                 { event: event, data: { id: @answer.id, persona: @thread.agent_key, account_id: @thread.account_id, **data } })
   end
 
   def build_chat(context)

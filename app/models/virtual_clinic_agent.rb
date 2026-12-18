@@ -10,6 +10,7 @@ class VirtualClinicAgent < ApplicationRecord
   belongs_to :account
   has_many :agent_skills, class_name: 'VirtualClinicAgentSkill', foreign_key: :agent_id, dependent: :destroy, inverse_of: :agent
   has_many :skills, through: :agent_skills
+  has_many :threads, class_name: 'VirtualClinicThread', foreign_key: :agent_id, dependent: :destroy, inverse_of: :agent
 
   enum :origin, { auris: 0, clinic: 1 }
 
@@ -19,8 +20,20 @@ class VirtualClinicAgent < ApplicationRecord
   validates :scope, length: { maximum: 300 }
   validates :instructions, length: { maximum: 2000 }
   validate :clinic_key_not_reserved
+  validate :clinic_text_allowed, if: :clinic?
+
+  def as_json(*)
+    { key: key, name: name, role: role, scope: scope, instructions: instructions, origin: origin, enabled: enabled,
+      template: template, who_can_talk: who_can_talk, avatar: avatar, desk: desk, skill_ids: skills.map(&:id) }
+  end
 
   private
+
+  # What the clinic writes follows the same rules as its skills (VirtualClinic::ContentGuard).
+  def clinic_text_allowed
+    text = [name, role, scope, instructions].join("\n")
+    VirtualClinic::ContentGuard.problems(text).each { |kind| errors.add(:base, VirtualClinic::ContentGuard.message(kind)) }
+  end
 
   def clinic_key_not_reserved
     errors.add(:key, :taken) if clinic? && VirtualClinic::Persona::KEYS.include?(key)

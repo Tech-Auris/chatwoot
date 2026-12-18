@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
+import AgentsTab from './AgentsTab.vue';
 import SkillsTab from './SkillsTab.vue';
 
 // Auris Agents: what the AI team knows, remembers and does on its own. Each
@@ -9,7 +10,7 @@ import SkillsTab from './SkillsTab.vue';
 const props = defineProps({
   // The config of the page (`ai_team`), with `plan` and `locks`.
   aiTeam: { type: Object, required: true },
-  initialTab: { type: String, default: 'skills' },
+  initialTab: { type: String, default: 'agents' },
 });
 const emit = defineEmits(['close', 'changed']);
 
@@ -17,7 +18,7 @@ const { t } = useI18n();
 const dialog = ref(null);
 const tab = ref(props.initialTab);
 
-const TABS = { skills: SkillsTab };
+const TABS = { agents: AgentsTab, skills: SkillsTab };
 const tabs = computed(() => Object.keys(TABS));
 const locks = computed(() => props.aiTeam.locks || {});
 

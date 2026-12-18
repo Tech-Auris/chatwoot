@@ -51,11 +51,12 @@ class Api::V2::Accounts::VirtualClinic::ConfigsController < Api::V1::Accounts::B
     end
   end
 
-  # Every teammate, on or off, for those who turn them on and off (the "Equipe de IA" dialog).
+  # Clara, Helena and Luciano, on or off, for those who turn them on and off (the "Equipe de IA" dialog).
+  # The clinic's own agents are turned on and off in Auris Agents.
   def roster
     return [] unless clinic_policy.update_layout?
 
-    ::VirtualClinic::Persona.all(account: Current.account).map do |persona|
+    ::VirtualClinic::Persona.all(account: Current.account).reject(&:clinic?).map do |persona|
       { persona: persona.key, name: persona.name, enabled: persona.enabled?, can_disable: persona.can_disable? }
     end
   end

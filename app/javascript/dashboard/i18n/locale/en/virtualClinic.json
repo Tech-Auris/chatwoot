@@ -339,7 +339,8 @@
         "STANDARD": "Padrão plan"
       },
       "TABS": {
-        "SKILLS": "Skills"
+        "SKILLS": "Skills",
+        "AGENTS": "Agents"
       },
       "PLAN": {
         "TITLE": "Available on the Padrão plan",
@@ -371,6 +372,30 @@
         "AURIS": "Auris skills (read-only)",
         "VERSION": "version {version}",
         "SAVED": "Skill saved."
+      },
+      "AGENTS": {
+        "ABOUT": "Clara, Helena and Luciano come from Auris. On the Padrão plan the clinic creates its own agents: they talk only to the team, never to patients.",
+        "NEW": "New agent",
+        "TEMPLATE": "Start from a template",
+        "NO_TEMPLATE": "Blank",
+        "NAME": "Name",
+        "ROLE": "Role (e.g. finance)",
+        "SCOPE": "What it takes care of",
+        "INSTRUCTIONS": "How it works (no links, code, keys or patient data)",
+        "LOOK": "Look",
+        "LOOK_OPTION": "Look {number}",
+        "DESK": "Desk on the map",
+        "DESK_OPTION": "Corridor, desk {number}",
+        "WHO_CAN_TALK": "Who can talk to it (administrators always can)",
+        "ROLES": {
+          "MANAGER": "Managers",
+          "AGENT": "Agents"
+        },
+        "ENABLED": "On",
+        "OFF": "off",
+        "SKILLS": "Skills",
+        "BY_AURIS": "Set up by Auris",
+        "SAVED": "Agent saved."
       }
     }
   }
