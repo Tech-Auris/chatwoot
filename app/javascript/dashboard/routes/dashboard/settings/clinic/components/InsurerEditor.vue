@@ -3,6 +3,8 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
+import FieldHelp from 'dashboard/components-next/fieldHelp/FieldHelp.vue';
+import FieldHelpLabel from 'dashboard/components-next/fieldHelp/FieldHelpLabel.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
@@ -32,6 +34,17 @@ const scopeOptions = computed(() =>
   }))
 );
 
+// Plan inputs only carry placeholders: a header row holds their help.
+const PLAN_COLUMNS = [
+  { label: 'CLINIC_SETTINGS.INSURANCE.PLAN_NAME', help: 'INSURER.PLAN_NAME' },
+  { label: 'CLINIC_SETTINGS.INSURANCE.PLAN_CODE', help: 'INSURER.PLAN_CODE' },
+  { label: 'CLINIC_SETTINGS.INSURANCE.PLAN_KIND', help: 'INSURER.PLAN_KIND' },
+  {
+    label: 'CLINIC_SETTINGS.INSURANCE.INTEGRATION_CODE',
+    help: 'INSURER.PLAN_INTEGRATION',
+  },
+];
+
 const addPlan = () => {
   draft.value.plans.push({
     name: '',
@@ -57,27 +70,48 @@ const save = () => {
     class="flex flex-col gap-4 p-4 rounded-xl outline outline-1 outline-n-weak"
   >
     <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
-      <Input
-        v-model="draft.name"
-        :label="t('CLINIC_SETTINGS.FIELDS.NAME')"
-        :disabled="disabled"
-      />
-      <Input
-        v-model="draft.ans_code"
-        :label="t('CLINIC_SETTINGS.INSURANCE.ANS_CODE')"
-        :disabled="disabled"
-      />
+      <div class="flex flex-col min-w-0 gap-1">
+        <FieldHelpLabel
+          :label="t('CLINIC_SETTINGS.FIELDS.NAME')"
+          help-key="INSURER.NAME"
+          for="clinic-insurer-name"
+        />
+        <Input
+          id="clinic-insurer-name"
+          v-model="draft.name"
+          :disabled="disabled"
+        />
+      </div>
+      <div class="flex flex-col min-w-0 gap-1">
+        <FieldHelpLabel
+          :label="t('CLINIC_SETTINGS.INSURANCE.ANS_CODE')"
+          help-key="INSURER.ANS_CODE"
+          for="clinic-insurer-ans-code"
+        />
+        <Input
+          id="clinic-insurer-ans-code"
+          v-model="draft.ans_code"
+          :disabled="disabled"
+        />
+      </div>
       <Input
         v-model="draft.integration_code"
         :label="t('CLINIC_SETTINGS.INSURANCE.INTEGRATION_CODE')"
         :disabled="disabled"
       />
     </div>
-    <Input
-      v-model="draft.notes"
-      :label="t('CLINIC_SETTINGS.INSURANCE.NOTES')"
-      :disabled="disabled"
-    />
+    <div class="flex flex-col min-w-0 gap-1">
+      <FieldHelpLabel
+        :label="t('CLINIC_SETTINGS.INSURANCE.NOTES')"
+        help-key="INSURER.NOTES"
+        for="clinic-insurer-notes"
+      />
+      <Input
+        id="clinic-insurer-notes"
+        v-model="draft.notes"
+        :disabled="disabled"
+      />
+    </div>
     <div class="grid grid-cols-1 gap-3 md:grid-cols-4">
       <Input
         v-model="draft.card_min_digits"
@@ -103,14 +137,18 @@ const save = () => {
       />
     </div>
     <div class="flex flex-wrap items-center gap-4">
-      <Select
-        v-model="draft.plans_scope"
-        :options="scopeOptions"
-        :disabled="disabled"
-      />
+      <span class="flex items-center">
+        <Select
+          v-model="draft.plans_scope"
+          :options="scopeOptions"
+          :disabled="disabled"
+        />
+        <FieldHelp help-key="SETUP.PLANS" />
+      </span>
       <label class="flex items-center gap-2 text-sm text-n-slate-12">
         <Switch v-model="draft.active" :disabled="disabled" />
         {{ t('CLINIC_SETTINGS.INSURANCE.ACTIVE') }}
+        <FieldHelp help-key="INSURER.ACTIVE" />
       </label>
     </div>
 
@@ -118,6 +156,15 @@ const save = () => {
       <span class="text-sm font-medium text-n-slate-12">
         {{ t('CLINIC_SETTINGS.INSURANCE.PLANS') }}
       </span>
+      <div
+        v-if="draft.plans.length"
+        class="hidden grid-cols-4 gap-2 text-xs font-medium md:grid text-n-slate-11"
+      >
+        <span v-for="column in PLAN_COLUMNS" :key="column.help">
+          {{ t(column.label) }}
+          <FieldHelp :help-key="column.help" />
+        </span>
+      </div>
       <div
         v-for="(plan, index) in draft.plans"
         :key="plan.id || `new-${index}`"

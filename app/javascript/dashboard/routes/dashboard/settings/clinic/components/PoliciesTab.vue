@@ -2,6 +2,8 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
+import FieldHelp from 'dashboard/components-next/fieldHelp/FieldHelp.vue';
+import FieldHelpLabel from 'dashboard/components-next/fieldHelp/FieldHelpLabel.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import ListEditor from './ListEditor.vue';
@@ -45,7 +47,10 @@ const toggleBookingField = (field, checked) => {
   <div class="flex flex-col gap-6">
     <section class="grid grid-cols-1 gap-3 md:grid-cols-3">
       <label class="flex flex-col gap-1 text-sm text-n-slate-12">
-        {{ t('CLINIC_SETTINGS.POLICIES.ARRIVAL_ADVANCE') }}
+        <span>
+          {{ t('CLINIC_SETTINGS.POLICIES.ARRIVAL_ADVANCE') }}
+          <FieldHelp help-key="UNIT.POLICIES" />
+        </span>
         <Select
           v-model="form.arrival_advance_minutes"
           class="!w-full [&>select]:w-full"
@@ -61,7 +66,10 @@ const toggleBookingField = (field, checked) => {
             : 'text-n-slate-12'
         "
       >
-        {{ t('CLINIC_SETTINGS.POLICIES.LATE_TOLERANCE') }}
+        <span>
+          {{ t('CLINIC_SETTINGS.POLICIES.LATE_TOLERANCE') }}
+          <FieldHelp help-key="UNIT.POLICIES" />
+        </span>
         <Select
           v-model="form.late_tolerance_minutes"
           class="!w-full [&>select]:w-full"
@@ -69,19 +77,27 @@ const toggleBookingField = (field, checked) => {
           :disabled="disabled"
         />
       </label>
-      <Input
-        v-model="form.min_booking_notice_minutes"
-        type="number"
-        min="0"
-        :label="t('CLINIC_SETTINGS.POLICIES.MIN_BOOKING_NOTICE')"
-        :placeholder="t('CLINIC_SETTINGS.NOT_INFORMED')"
-        :disabled="disabled"
-      />
+      <div class="flex flex-col min-w-0 gap-1">
+        <FieldHelpLabel
+          :label="t('CLINIC_SETTINGS.POLICIES.MIN_BOOKING_NOTICE')"
+          help-key="UNIT.POLICIES"
+          for="clinic-unit-min-booking-notice"
+        />
+        <Input
+          id="clinic-unit-min-booking-notice"
+          v-model="form.min_booking_notice_minutes"
+          type="number"
+          min="0"
+          :placeholder="t('CLINIC_SETTINGS.NOT_INFORMED')"
+          :disabled="disabled"
+        />
+      </div>
     </section>
 
     <section class="flex flex-col gap-3">
       <h3 class="text-sm font-semibold text-n-slate-12">
         {{ t('CLINIC_SETTINGS.POLICIES.REQUIRED_FIELDS') }}
+        <FieldHelp help-key="UNIT.REQUIRED_FIELDS" />
       </h3>
       <p class="text-xs text-n-slate-11">
         {{ t('CLINIC_SETTINGS.POLICIES.REQUIRED_FIELDS_HINT') }}
@@ -117,6 +133,7 @@ const toggleBookingField = (field, checked) => {
     <ListEditor
       v-model="form.specific_rules"
       :label="t('CLINIC_SETTINGS.POLICIES.SPECIFIC')"
+      help-key="UNIT.SPECIFIC_RULES"
       :max="LIMITS.rules"
       :disabled="disabled"
     />
@@ -126,11 +143,13 @@ const toggleBookingField = (field, checked) => {
       v-model:state="form[policy.state]"
       v-model:rules="form[policy.rules]"
       :label="t(`CLINIC_SETTINGS.POLICIES.${policy.key}`)"
+      help-key="UNIT.POLICIES"
       :disabled="disabled"
     />
     <ListEditor
       v-model="form.patient_guidance"
       :label="t('CLINIC_SETTINGS.POLICIES.PATIENT_GUIDANCE')"
+      help-key="UNIT.PATIENT_GUIDANCE"
       :max="LIMITS.rules"
       :disabled="disabled"
     />

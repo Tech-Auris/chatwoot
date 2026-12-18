@@ -6,6 +6,7 @@ import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
+import FieldHelp from 'dashboard/components-next/fieldHelp/FieldHelp.vue';
 import ListEditor from './ListEditor.vue';
 import PolicyList from './PolicyList.vue';
 import {
@@ -39,6 +40,7 @@ const addDifferential = () => {
     <section class="flex flex-col gap-2">
       <span class="text-sm font-medium text-n-slate-12">
         {{ t('CLINIC_SETTINGS.SCOPE.AUTOMATIC') }}
+        <FieldHelp help-key="UNIT.SCOPE" />
       </span>
       <div class="flex flex-wrap gap-2">
         <span
@@ -59,6 +61,7 @@ const addDifferential = () => {
     <ListEditor
       v-model="form.other_scope_items"
       :label="t('CLINIC_SETTINGS.SCOPE.OTHER_ITEMS')"
+      help-key="UNIT.SCOPE"
       :max="50"
       :disabled="disabled"
     />
@@ -66,12 +69,14 @@ const addDifferential = () => {
       v-model:state="form.not_performed_state"
       v-model:rules="form.not_performed"
       :label="t('CLINIC_SETTINGS.SCOPE.NOT_PERFORMED')"
+      help-key="UNIT.NOT_PERFORMED"
       :disabled="disabled"
     />
 
     <section class="flex flex-col gap-3">
       <h3 class="text-sm font-semibold text-n-slate-12">
         {{ t('CLINIC_SETTINGS.SCOPE.INFRASTRUCTURE') }}
+        <FieldHelp help-key="UNIT.INFRASTRUCTURE" />
       </h3>
       <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
         <label
@@ -122,6 +127,7 @@ const addDifferential = () => {
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-semibold text-n-slate-12">
           {{ t('CLINIC_SETTINGS.SCOPE.DIFFERENTIALS') }}
+          <FieldHelp help-key="UNIT.DIFFERENTIALS" />
         </h3>
         <span class="text-xs text-n-slate-11">
           {{

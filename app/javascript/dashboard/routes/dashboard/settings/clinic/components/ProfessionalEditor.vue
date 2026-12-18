@@ -2,6 +2,8 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
+import FieldHelp from 'dashboard/components-next/fieldHelp/FieldHelp.vue';
+import FieldHelpLabel from 'dashboard/components-next/fieldHelp/FieldHelpLabel.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
@@ -131,6 +133,15 @@ const takenByProfessional = computed(() =>
   takenInsurers(props.insurers, props.unit.insurance_acceptance, link.value)
 );
 
+// CLINIC_FIELD_HELP keys for the fields rendered in loops.
+const HELP = {
+  instagram_url: 'PROFESSIONAL.INSTAGRAM',
+  integration_code: 'PROFESSIONAL.INTEGRATION',
+  private_payment_note: 'PROFESSIONAL.PRIVATE_PAYMENT',
+  absence_reason: 'PROFESSIONAL.ABSENCE',
+  absence_note: 'PROFESSIONAL.ABSENCE',
+};
+
 const canSave = computed(() => !props.disabled && draft.value.name.trim());
 </script>
 
@@ -174,11 +185,18 @@ const canSave = computed(() => !props.disabled && draft.value.name.trim());
           :options="prefixOptions"
           :disabled="disabled"
         />
-        <Input
-          v-model="draft.name"
-          :label="t('CLINIC_SETTINGS.PROFESSIONALS.NAME')"
-          :disabled="disabled"
-        />
+        <div class="flex flex-col min-w-0 gap-1">
+          <FieldHelpLabel
+            :label="t('CLINIC_SETTINGS.PROFESSIONALS.NAME')"
+            help-key="PROFESSIONAL.NAME"
+            for="clinic-professional-name"
+          />
+          <Input
+            id="clinic-professional-name"
+            v-model="draft.name"
+            :disabled="disabled"
+          />
+        </div>
       </div>
       <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Input
@@ -194,6 +212,7 @@ const canSave = computed(() => !props.disabled && draft.value.name.trim());
       <ListEditor
         v-model="draft.specialties"
         :label="t('CLINIC_SETTINGS.PROFESSIONALS.FIELDS.SPECIALTIES')"
+        help-key="PROFESSIONAL.SPECIALTIES"
         :max="PROFESSIONAL_LIMITS.specialties"
         :disabled="disabled"
       />
@@ -218,20 +237,33 @@ const canSave = computed(() => !props.disabled && draft.value.name.trim());
         :label="
           t(`CLINIC_SETTINGS.PROFESSIONALS.FIELDS.${field.toUpperCase()}`)
         "
+        :help-key="`PROFESSIONAL.${field.toUpperCase()}`"
         :max="PROFESSIONAL_LIMITS[field]"
         :disabled="disabled"
       />
       <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <Input
-          v-model="draft.instagram_url"
-          :label="t('CLINIC_SETTINGS.PROFESSIONALS.FIELDS.INSTAGRAM_URL')"
-          :disabled="disabled"
-        />
-        <Input
-          v-model="draft.integration_code"
-          :label="t('CLINIC_SETTINGS.INSURANCE.INTEGRATION_CODE')"
-          :disabled="disabled"
-        />
+        <div
+          v-for="field in ['instagram_url', 'integration_code']"
+          :key="field"
+          class="flex flex-col min-w-0 gap-1"
+        >
+          <FieldHelpLabel
+            :label="
+              t(
+                field === 'instagram_url'
+                  ? 'CLINIC_SETTINGS.PROFESSIONALS.FIELDS.INSTAGRAM_URL'
+                  : 'CLINIC_SETTINGS.INSURANCE.INTEGRATION_CODE'
+              )
+            "
+            :help-key="HELP[field]"
+            :for="`clinic-professional-${field}`"
+          />
+          <Input
+            :id="`clinic-professional-${field}`"
+            v-model="draft[field]"
+            :disabled="disabled"
+          />
+        </div>
       </div>
       <label class="flex items-center gap-2 text-sm text-n-slate-12">
         <Switch v-model="draft.active" :disabled="disabled" />
@@ -243,12 +275,15 @@ const canSave = computed(() => !props.disabled && draft.value.name.trim());
       <div
         class="grid items-end grid-cols-1 gap-3 md:grid-cols-[12rem_6rem_6rem_1fr]"
       >
-        <Select
-          v-model="draft.age_scope"
-          class="!w-full [&>select]:w-full"
-          :options="ageOptions"
-          :disabled="disabled"
-        />
+        <span class="flex items-center min-w-0">
+          <Select
+            v-model="draft.age_scope"
+            class="!w-full [&>select]:w-full"
+            :options="ageOptions"
+            :disabled="disabled"
+          />
+          <FieldHelp help-key="PROFESSIONAL.AGE_RANGE" />
+        </span>
         <template v-if="draft.age_scope === 'range'">
           <Input
             v-model="draft.min_age"
@@ -262,11 +297,18 @@ const canSave = computed(() => !props.disabled && draft.value.name.trim());
             :label="t('CLINIC_SETTINGS.PROFESSIONALS.FIELDS.MAX_AGE')"
             :disabled="disabled"
           />
-          <Input
-            v-model="draft.age_note"
-            :label="t('CLINIC_SETTINGS.PROFESSIONALS.FIELDS.AGE_NOTE')"
-            :disabled="disabled"
-          />
+          <div class="flex flex-col min-w-0 gap-1">
+            <FieldHelpLabel
+              :label="t('CLINIC_SETTINGS.PROFESSIONALS.FIELDS.AGE_NOTE')"
+              help-key="PROFESSIONAL.AGE_NOTE"
+              for="clinic-professional-age-note"
+            />
+            <Input
+              id="clinic-professional-age-note"
+              v-model="draft.age_note"
+              :disabled="disabled"
+            />
+          </div>
         </template>
       </div>
       <ListEditor
@@ -276,34 +318,55 @@ const canSave = computed(() => !props.disabled && draft.value.name.trim());
         :label="
           t(`CLINIC_SETTINGS.PROFESSIONALS.FIELDS.${field.toUpperCase()}`)
         "
+        :help-key="`PROFESSIONAL.${field.toUpperCase()}`"
         :max="20"
         :disabled="disabled"
       />
-      <TextArea
-        v-model="draft.when_to_seek"
-        :label="t('CLINIC_SETTINGS.PROFESSIONALS.FIELDS.WHEN_TO_SEEK')"
-        :max-length="1000"
-        :disabled="disabled"
-      />
-      <Input
+      <div class="flex flex-col min-w-0 gap-1">
+        <FieldHelpLabel
+          :label="t('CLINIC_SETTINGS.PROFESSIONALS.FIELDS.WHEN_TO_SEEK')"
+          help-key="PROFESSIONAL.WHEN_TO_SEEK"
+          for="clinic-professional-when-to-seek"
+        />
+        <TextArea
+          id="clinic-professional-when-to-seek"
+          v-model="draft.when_to_seek"
+          :max-length="1000"
+          :disabled="disabled"
+        />
+      </div>
+      <div
         v-for="field in [
           'private_payment_note',
           'absence_reason',
           'absence_note',
         ]"
         :key="field"
-        v-model="draft[field]"
-        :label="
-          t(`CLINIC_SETTINGS.PROFESSIONALS.FIELDS.${field.toUpperCase()}`)
-        "
-        :disabled="disabled"
-      />
+        class="flex flex-col min-w-0 gap-1"
+      >
+        <FieldHelpLabel
+          :label="
+            t(`CLINIC_SETTINGS.PROFESSIONALS.FIELDS.${field.toUpperCase()}`)
+          "
+          :help-key="HELP[field]"
+          :for="`clinic-professional-${field}`"
+        />
+        <Input
+          :id="`clinic-professional-${field}`"
+          v-model="draft[field]"
+          :disabled="disabled"
+        />
+      </div>
     </div>
 
     <div
       v-else-if="current === 'SCHEDULE'"
       class="flex flex-col divide-y divide-n-weak"
     >
+      <span class="pb-3 text-sm font-medium text-n-slate-12">
+        {{ t('CLINIC_FIELD_HELP.PROFESSIONAL.SCHEDULE.TITLE') }}
+        <FieldHelp help-key="PROFESSIONAL.SCHEDULE" />
+      </span>
       <div
         v-for="weekday in WEEKDAYS"
         :key="weekday"
@@ -356,6 +419,10 @@ const canSave = computed(() => !props.disabled && draft.value.name.trim());
     </div>
 
     <div v-else-if="current === 'INSURERS'" class="flex flex-col gap-3">
+      <span class="text-sm font-medium text-n-slate-12">
+        {{ t('CLINIC_FIELD_HELP.PROFESSIONAL.INSURERS.TITLE') }}
+        <FieldHelp help-key="PROFESSIONAL.INSURERS" />
+      </span>
       <p
         v-if="unit.insurance_acceptance === 'none'"
         class="text-sm text-n-slate-11"

@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import ProfessionalsAPI from 'dashboard/api/professionals';
 import Button from 'dashboard/components-next/button/Button.vue';
+import FieldHelp from 'dashboard/components-next/fieldHelp/FieldHelp.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import {
@@ -44,7 +45,10 @@ const procedureOptions = computed(() =>
 );
 const insurerOptions = computed(() => [
   { value: '', label: t('CLINIC_SETTINGS.PROFESSIONALS.PRICES.PRIVATE') },
-  ...props.insurers.map(insurer => ({ value: insurer.id, label: insurer.name })),
+  ...props.insurers.map(insurer => ({
+    value: insurer.id,
+    label: insurer.name,
+  })),
 ]);
 const planOptions = line => [
   { value: '', label: t('CLINIC_SETTINGS.PROFESSIONALS.PRICES.ALL_PLANS') },
@@ -123,6 +127,16 @@ onMounted(() => props.saved && load());
     {{ t('CLINIC_SETTINGS.PROFESSIONALS.PRICES.SAVE_FIRST') }}
   </p>
   <div v-else class="flex flex-col gap-3">
+    <div class="flex flex-wrap gap-4 text-sm font-medium text-n-slate-12">
+      <span>
+        {{ t('CLINIC_FIELD_HELP.PROFESSIONAL.PRICES.TITLE') }}
+        <FieldHelp help-key="PROFESSIONAL.PRICES" />
+      </span>
+      <span>
+        {{ t('CLINIC_FIELD_HELP.PROFESSIONAL.PRICE_NOTE.TITLE') }}
+        <FieldHelp help-key="PROFESSIONAL.PRICE_NOTE" />
+      </span>
+    </div>
     <p class="text-xs text-n-slate-11">
       {{ t('CLINIC_SETTINGS.PROFESSIONALS.PRICES.HINT') }}
     </p>
@@ -132,8 +146,8 @@ onMounted(() => props.saved && load());
       class="grid items-center grid-cols-1 gap-2 md:grid-cols-[1fr_1fr_1fr_1fr_7rem_1fr_auto]"
     >
       <Select
-        class="min-w-0 !w-full [&>select]:w-full"
         v-model="line.clinic_procedure_id"
+        class="min-w-0 !w-full [&>select]:w-full"
         :options="procedureOptions"
         :disabled="disabled"
       />
@@ -145,14 +159,14 @@ onMounted(() => props.saved && load());
         @update:model-value="value => changeInsurer(line, value)"
       />
       <Select
-        class="min-w-0 !w-full [&>select]:w-full"
         v-model="line.clinic_insurance_plan_id"
+        class="min-w-0 !w-full [&>select]:w-full"
         :options="planOptions(line)"
         :disabled="disabled || !line.clinic_insurer_id"
       />
       <Select
-        class="min-w-0 !w-full [&>select]:w-full"
         v-model="line.price_state"
+        class="min-w-0 !w-full [&>select]:w-full"
         :options="stateOptions(line)"
         :disabled="disabled"
       />
