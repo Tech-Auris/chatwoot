@@ -1,12 +1,12 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRoute, useRouter } from 'vue-router';
 import VirtualClinicAPI from 'dashboard/api/virtualClinic';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import { emitter } from 'shared/helpers/mitt';
 import LockedButton from '../hub/LockedButton.vue';
+import AgentsHub from '../hub/AgentsHub.vue';
 
 // The right column of the Equipe screen: what the AI remembers, shown as a
 // text file. With an AI teammate open, what that teammate uses (the clinic's,
@@ -15,14 +15,13 @@ import LockedButton from '../hub/LockedButton.vue';
 const props = defineProps({
   // The teammate open in the middle column, null for a channel or a person.
   member: { type: Object, default: null },
-  // `locks` of the config (`memory_edit`).
-  locks: { type: Object, default: () => ({}) },
+  // The config of the page (`ai_team`), with `locks` (`memory_edit`).
+  aiTeam: { type: Object, default: null },
 });
 const emit = defineEmits(['close']);
+const locks = computed(() => props.aiTeam?.locks || {});
 
 const { t, d } = useI18n();
-const route = useRoute();
-const router = useRouter();
 const memories = ref([]);
 const loaded = ref(false);
 
@@ -78,13 +77,11 @@ const hint = memory =>
     date: d(new Date(memory.updated_at * 1000), 'short'),
   });
 
-// Editing stays in the memory tab of Auris Agents (on the map page).
-const edit = () =>
-  router.push({
-    name: 'virtual_clinic_index',
-    params: { accountId: route.params.accountId },
-    query: { hub: 'memory' },
-  });
+// Editing is the memory tab of Auris Agents, opened right here.
+const editing = ref(false);
+const edit = () => {
+  editing.value = true;
+};
 
 // The answer may have saved something new ("lembrar").
 const onAnswer = data => {
@@ -188,5 +185,12 @@ watch(key, load);
         {{ t('VIRTUAL_CLINIC.TEAM.MEMORY.FREE_NOTE') }}
       </p>
     </footer>
+    <AgentsHub
+      v-if="editing && aiTeam"
+      :ai-team="aiTeam"
+      initial-tab="memory"
+      @changed="load"
+      @close="editing = false"
+    />
   </aside>
 </template>

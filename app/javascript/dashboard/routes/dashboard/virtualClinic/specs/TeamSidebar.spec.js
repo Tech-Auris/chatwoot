@@ -99,6 +99,10 @@ const mountSidebar = () =>
         CreateChannelModal: true,
         CreateDMModal: true,
         PlanLock: { template: '<div data-test="plan-lock" />' },
+        AgentsHub: {
+          props: ['initialTab'],
+          template: '<div data-test="agents-hub" :data-tab="initialTab" />',
+        },
       },
     },
   });
@@ -197,6 +201,20 @@ describe('TeamSidebar', () => {
     expect(newAgent.attributes('data-locked')).toBe('true');
     await newAgent.trigger('click');
     expect(wrapper.find('[data-test="plan-lock"]').exists()).toBe(true);
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it('opens "Novo agente" right here, without going to the map', async () => {
+    aiTeam.locks.clinic_agents = false;
+    const wrapper = mountSidebar();
+    await wrapper
+      .find('button[title="VIRTUAL_CLINIC.TEAM.NEW.TITLE"]')
+      .trigger('click');
+    await wrapper.find('[data-test="new-agent"]').trigger('click');
+    aiTeam.locks.clinic_agents = true;
+
+    const hub = wrapper.find('[data-test="agents-hub"]');
+    expect(hub.attributes('data-tab')).toBe('agents');
     expect(push).not.toHaveBeenCalled();
   });
 

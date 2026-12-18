@@ -10,11 +10,6 @@ vi.mock('vue-i18n', () => ({
     d: () => '18/12',
   }),
 }));
-const push = vi.fn();
-vi.mock('vue-router', () => ({
-  useRoute: () => ({ params: { accountId: '1' } }),
-  useRouter: () => ({ push }),
-}));
 vi.mock('dashboard/api/virtualClinic', () => ({
   default: {
     getMemories: vi.fn(),
@@ -40,6 +35,10 @@ const mountPanel = (props = {}) => {
         Button: true,
         Icon: true,
         PlanLock: { template: '<div data-test="plan-lock" />' },
+        AgentsHub: {
+          props: ['initialTab'],
+          template: '<div data-test="agents-hub" :data-tab="initialTab" />',
+        },
       },
     },
   });
@@ -109,13 +108,24 @@ describe('MemoryPanel', () => {
 
   it('shows Editar with a padlock on Free and invites to the Padrão plan', async () => {
     VirtualClinicAPI.getMemories.mockResolvedValue({ data: { memories: [] } });
-    const wrapper = mountPanel({ locks: { memory_edit: true } });
+    const wrapper = mountPanel({ aiTeam: { locks: { memory_edit: true } } });
     await flushPromises();
 
     const edit = wrapper.find('[data-locked="true"]');
     expect(edit.exists()).toBe(true);
     await edit.trigger('click');
-    expect(push).not.toHaveBeenCalled();
+    expect(wrapper.find('[data-test="agents-hub"]').exists()).toBe(false);
     expect(wrapper.text()).toContain('VIRTUAL_CLINIC.TEAM.MEMORY.FREE_NOTE');
+  });
+
+  it('opens the memory tab right here on Editar, without going to the map', async () => {
+    VirtualClinicAPI.getMemories.mockResolvedValue({ data: { memories: [] } });
+    const wrapper = mountPanel({ aiTeam: { locks: {} } });
+    await flushPromises();
+
+    await wrapper.find('[data-locked="false"]').trigger('click');
+    expect(
+      wrapper.find('[data-test="agents-hub"]').attributes('data-tab')
+    ).toBe('memory');
   });
 });

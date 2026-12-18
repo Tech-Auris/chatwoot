@@ -90,8 +90,6 @@ const settingsFor = ref('');
 const teamSettingsOpen = ref(false);
 // Auris Agents: skills, memory, routines (administrators and managers).
 const hubOpen = ref(false);
-// The tab the hub opens on: the Equipe screen links here with `?hub=`.
-const hubTab = ref('agents');
 const settingsName = computed(
   () =>
     aiTeam.value?.members.find(m => m.persona === settingsFor.value)?.name || ''
@@ -218,17 +216,6 @@ const closeChat = () => {
   if (route.query.member) router.replace({ query: {} });
 };
 
-watch(
-  () => route.query.hub,
-  tab => {
-    if (!tab) return;
-    hubTab.value = String(tab);
-    hubOpen.value = true;
-    router.replace({ query: {} });
-  },
-  { immediate: true }
-);
-
 // Old links (and the chat list, without the chat) send `?member=`.
 watch(
   () => route.query.member,
@@ -344,12 +331,8 @@ onMounted(() => {
     <AgentsHub
       v-if="hubOpen && aiTeam"
       :ai-team="aiTeam"
-      :initial-tab="hubTab"
       @changed="load(route.params.accountId)"
-      @close="
-        hubOpen = false;
-        hubTab = 'agents';
-      "
+      @close="hubOpen = false"
     />
     <ProfileEditor
       v-if="editingProfile"

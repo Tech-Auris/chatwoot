@@ -97,7 +97,7 @@ onMounted(async () => {
     <MemoryPanel
       v-if="inClinic && memory.open.value"
       :member="openMember"
-      :locks="aiTeam?.locks || {}"
+      :ai-team="aiTeam"
       @close="memory.toggle"
     />
   </VirtualClinicShell>

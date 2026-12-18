@@ -13,6 +13,7 @@ import { emitter } from 'shared/helpers/mitt';
 import CreateChannelModal from 'dashboard/routes/dashboard/internalChat/CreateChannelModal.vue';
 import CreateDMModal from 'dashboard/routes/dashboard/internalChat/CreateDMModal.vue';
 import PlanLock from '../hub/PlanLock.vue';
+import AgentsHub from '../hub/AgentsHub.vue';
 import AgentAvatar from './AgentAvatar.vue';
 import { useVirtualClinicConfig } from '../../composables/useVirtualClinicConfig';
 import { teamItems, splitByUnread, matchesSearch, timeLabel } from './teamList';
@@ -46,6 +47,7 @@ const search = ref('');
 const tab = computed(() => uiSettings.value?.auris_agents_list_tab || 'all');
 const menuOpen = ref(false);
 const inviting = ref(false);
+const creatingAgent = ref(false);
 const createChannelModal = ref(null);
 const createDMModal = ref(null);
 
@@ -138,11 +140,7 @@ const newAgent = () => {
     inviting.value = true;
     return;
   }
-  router.push({
-    name: 'virtual_clinic_index',
-    params: { accountId: accountId.value },
-    query: { hub: 'agents' },
-  });
+  creatingAgent.value = true;
 };
 const newDM = () => {
   menuOpen.value = false;
@@ -409,6 +407,13 @@ onBeforeUnmount(() => {
       v-if="inviting"
       feature="clinic_agents"
       @close="inviting = false"
+    />
+    <AgentsHub
+      v-if="creatingAgent && aiTeam"
+      :ai-team="aiTeam"
+      initial-tab="agents"
+      @changed="load(accountId)"
+      @close="creatingAgent = false"
     />
   </div>
 </template>
