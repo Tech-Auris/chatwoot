@@ -70,3 +70,13 @@ Cada item registra a tarefa, a dúvida e a escolha feita (a opção mais segura 
 
 - **Ferramenta ou campo estruturado**: ferramenta `sem_novidade`, oferecida só quando a execução é de uma rotina marcada como silenciosa. *Escolha*: o mesmo mecanismo das outras ferramentas, sem mexer no formato da resposta.
 - **Mensagem no chat**: a execução sem novidade ainda grava pergunta e resposta no chat da pessoa, marcadas com a execução, mas sem notificação. *Escolha*: o histórico fica completo.
+
+## T08 — Rotina por evento
+
+- **Origem dos eventos**:
+  - `appointment_cancelled` e `no_show` saem de um callback em `Appointment`.
+  - `send_failed` sai de um listener novo (`VirtualClinicListener`) no `message.updated`.
+  - `agenda_full` não tem origem ainda: nenhuma regra de `VirtualClinic::Alerts` sabe se a agenda está cheia, porque isso pede a leitura de horários livres no ERP. O evento já pode ser escolhido, mas não dispara. *Pendência*: ligar quando existir uma fonte de horários livres (Agenda fase 1).
+- **Debounce**: um contador no Redis por conta e evento. O primeiro evento agenda o job para daqui a 5 minutos; os seguintes só somam. Só os ids (agendamento ou conversa) vão para o contexto, nunca dados do paciente.
+- **Rate limit**: no máximo uma execução por evento a cada 5 minutos por conta, mais o limite de chamadas de ferramenta por minuto (`AURIS_AGENTS_TOOL_CALLS_PER_MINUTE`). *Escolha*: não criei uma variável nova.
+- **Free**: nada é publicado e a rotina não roda (`RoutineRunner`). A criação já tinha cadeado desde a T05.

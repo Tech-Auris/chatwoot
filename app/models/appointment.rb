@@ -15,10 +15,20 @@ class Appointment < ApplicationRecord
 
   scope :open, -> { where(status: OPEN_STATUSES) }
 
+  # Event routines of the AI team (VirtualClinic::RoutineEvents).
+  ROUTINE_EVENTS = { 'canceled' => 'appointment_cancelled', 'no_show' => 'no_show' }.freeze
+  after_commit :publish_routine_event, on: %i[create update], if: -> { saved_change_to_status? && ROUTINE_EVENTS.key?(status) }
+
   # The one the funnel card highlights among a lead's open appointments: the
   # nearest upcoming, else the latest one (overdue or still undated).
   def self.next_of(appointments)
     upcoming = appointments.select { |a| a.scheduled_for&.future? }
     upcoming.min_by(&:scheduled_for) || appointments.max_by { |a| a.scheduled_for || a.created_at }
+  end
+
+  private
+
+  def publish_routine_event
+    VirtualClinic::RoutineEvents.publish(account, ROUTINE_EVENTS[status], subject_id: id)
   end
 end

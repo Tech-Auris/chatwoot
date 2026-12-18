@@ -1220,6 +1220,7 @@ pt_BR:
       errors:
         limit: 'A equipe de IA já lembra de %{max} coisas. Apague algumas antes de guardar mais.'
     routines:
+      event_context: 'Evento: %{event}. Aconteceu %{count} vez(es) nos últimos 5 minutos (ids: %{ids}).'
       errors:
         limit: 'A clínica já tem %{max} rotinas ativas. Pause ou apague uma antes.'
         kind: 'Escolha quando roda: uma vez, todo dia, toda semana ou todo mês.'

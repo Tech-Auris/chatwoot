@@ -1245,6 +1245,7 @@ en:
       errors:
         limit: 'The AI team already remembers %{max} things. Delete some before adding more.'
     routines:
+      event_context: 'Event: %{event}. It happened %{count} time(s) in the last 5 minutes (ids: %{ids}).'
       errors:
         limit: 'The clinic already has %{max} active routines. Pause or delete one first.'
         kind: 'Choose when it runs: once, daily, weekly or monthly.'
