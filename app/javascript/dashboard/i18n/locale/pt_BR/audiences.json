@@ -139,7 +139,19 @@
         "PHONE": "Telefone",
         "STAGE": "Fase atual",
         "LABELS": "Etiquetas",
-        "INBOX": "Caixa"
+        "INBOX": "Caixa",
+        "CONVERSATION": "Conversa"
+      },
+      "OPEN_CONVERSATION": "Abrir conversa",
+      "NO_CONVERSATION": "Sem conversa",
+      "NO_INBOX_ACCESS": "Sem acesso a esta caixa de entrada",
+      "VIEW_CONTACT": "Ver contato completo",
+      "PANEL": {
+        "STAGE": "Fase:",
+        "ORIGIN": "Origem:",
+        "LOSS_REASON": "Motivo da perda:",
+        "CLOSE": "Fechar",
+        "NOTE": "O público continua aberto atrás deste painel."
       },
       "REMOVE": "Remover do público",
       "NO_CONTACTS": "Nenhum contato neste público agora.",

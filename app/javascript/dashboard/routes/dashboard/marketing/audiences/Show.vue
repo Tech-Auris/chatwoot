@@ -13,6 +13,8 @@ import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import PaginationFooter from 'dashboard/components-next/pagination/PaginationFooter.vue';
 import AddContactsDialog from './components/AddContactsDialog.vue';
 import DownloadAudienceDialog from './components/DownloadAudienceDialog.vue';
+import AudienceContactPanel from './components/AudienceContactPanel.vue';
+import AudienceConversationLink from './components/AudienceConversationLink.vue';
 import { useAudienceFields } from './useAudienceFields';
 
 // An audience opened: who is in it now, the rule that feeds it (dynamic) or
@@ -36,6 +38,8 @@ const addContactsDialogRef = ref(null);
 const downloadDialogRef = ref(null);
 const snapshotName = ref('');
 const isWorking = ref(false);
+// The member whose card is open beside the list.
+const selectedContact = ref(null);
 
 const PER_PAGE = 25;
 const isDynamic = computed(() => audience.value?.kind === 'dynamic');
@@ -46,10 +50,14 @@ const recentDownloads = computed(() => {
     .length;
 });
 
+// The page goes in the address too, so a reload keeps the operator's place.
 const fetchContacts = async (page = 1) => {
   const { data } = await AudiencesAPI.contacts(audienceId.value, page);
   contacts.value = data.payload;
   contactsMeta.value = data.meta;
+  if (Number(route.query.page || 1) !== page) {
+    router.replace({ query: { ...route.query, page } });
+  }
 };
 
 const fetchAudience = async () => {
@@ -57,7 +65,7 @@ const fetchAudience = async () => {
   try {
     const { data } = await AudiencesAPI.show(audienceId.value);
     audience.value = data.payload;
-    await fetchContacts(1);
+    await fetchContacts(Number(route.query.page) || 1);
   } finally {
     isLoading.value = false;
   }
@@ -304,6 +312,9 @@ onMounted(fetchAudience);
                     <th class="px-3 py-2 font-medium">
                       {{ t('AUDIENCES.SHOW.TABLE.INBOX') }}
                     </th>
+                    <th class="px-3 py-2 font-medium">
+                      {{ t('AUDIENCES.SHOW.TABLE.CONVERSATION') }}
+                    </th>
                     <th v-if="!isDynamic" class="px-3 py-2" />
                   </tr>
                 </thead>
@@ -313,11 +324,25 @@ onMounted(fetchAudience);
                     :key="contact.id"
                     class="border-b border-n-weak last:border-b-0"
                   >
-                    <td class="px-3 py-2 text-n-slate-12">
-                      {{ contact.name }}
+                    <td class="px-3 py-2">
+                      <button
+                        type="button"
+                        class="text-left underline text-n-blue-11 hover:text-n-blue-12"
+                        @click="selectedContact = contact"
+                      >
+                        {{ contact.name }}
+                      </button>
                     </td>
-                    <td class="px-3 py-2 whitespace-nowrap text-n-slate-11">
-                      {{ contact.phone_number || '—' }}
+                    <td class="px-3 py-2 whitespace-nowrap">
+                      <button
+                        v-if="contact.phone_number"
+                        type="button"
+                        class="underline text-n-blue-11 hover:text-n-blue-12"
+                        @click="selectedContact = contact"
+                      >
+                        {{ contact.phone_number }}
+                      </button>
+                      <span v-else class="text-n-slate-11">{{ '—' }}</span>
                     </td>
                     <td class="px-3 py-2 text-n-slate-11">
                       <span
@@ -352,6 +377,9 @@ onMounted(fetchAudience);
                     </td>
                     <td class="px-3 py-2 text-n-slate-11">
                       {{ contact.inbox_name || '—' }}
+                    </td>
+                    <td class="px-3 py-2">
+                      <AudienceConversationLink :contact="contact" />
                     </td>
                     <td v-if="!isDynamic" class="px-3 py-2 text-right">
                       <Button
@@ -492,6 +520,12 @@ onMounted(fetchAudience);
       ref="downloadDialogRef"
       :audience="audience"
       @downloaded="fetchAudience"
+    />
+
+    <AudienceContactPanel
+      v-if="selectedContact"
+      :contact="selectedContact"
+      @close="selectedContact = null"
     />
 
     <AddContactsDialog

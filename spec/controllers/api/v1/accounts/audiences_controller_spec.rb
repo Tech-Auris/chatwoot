@@ -116,15 +116,100 @@ RSpec.describe 'Audiences API', type: :request do
     expect(response.parsed_body).to include('contacts_count' => 1, 'ignored_conditions' => [])
   end
 
-  it 'lists the members page by page' do
-    contact_with_label('abc', name: 'Maria')
-    audience = create(:audience, account: account, rule: abc_rule.map(&:stringify_keys))
+  describe 'GET /audiences/:id/contacts' do
+    let(:lost_rule) do
+      [{ 'attribute_key' => 'loss_reason_id', 'filter_operator' => 'equal_to', 'values' => [loss_reason.id], 'query_operator' => nil }]
+    end
+    let(:loss_reason) { create(:loss_reason, name: "Parou de responder #{SecureRandom.hex(3)}") }
 
-    get "#{base}/#{audience.id}/contacts", headers: agent.create_new_auth_token
+    before { create(:inbox_member, user: agent, inbox: inbox) }
 
-    expect(body.pluck('name')).to eq(['Maria'])
-    expect(body.first).to include('labels' => ['abc'], 'inbox_name' => inbox.name)
-    expect(response.parsed_body['meta']['total_count']).to eq(1)
+    def contacts_of(audience)
+      get "#{base}/#{audience.id}/contacts", headers: agent.create_new_auth_token
+      body
+    end
+
+    def queries_to_list(audience)
+      count = 0
+      counter = ->(*) { count += 1 }
+      ActiveSupport::Notifications.subscribed(counter, 'sql.active_record') { contacts_of(audience) }
+      count
+    end
+
+    it 'lists the members page by page' do
+      contact_with_label('abc', name: 'Maria')
+      audience = create(:audience, account: account, rule: abc_rule.map(&:stringify_keys))
+
+      expect(contacts_of(audience).pluck('name')).to eq(['Maria'])
+      expect(body.first).to include('labels' => ['abc'], 'inbox_name' => inbox.name, 'conversation_accessible' => true)
+      expect(response.parsed_body['meta']['total_count']).to eq(1)
+    end
+
+    it 'gives a dynamic audience the conversation that meets its rule, even with a newer one' do
+      contact = create(:contact, account: account, name: 'Maria')
+      lost = create(:conversation, account: account, inbox: inbox, contact: contact, loss_reason: loss_reason, origem: 'Instagram',
+                                   created_at: 3.days.ago)
+      create(:conversation, account: account, inbox: inbox, contact: contact)
+      audience = create(:audience, account: account, rule: lost_rule)
+
+      expect(contacts_of(audience).first).to include(
+        'conversation_display_id' => lost.display_id, 'conversation_id' => lost.display_id, 'conversation_inbox_id' => inbox.id,
+        'conversation_source' => 'segment', 'loss_reason' => loss_reason.name, 'origem' => 'Instagram'
+      )
+    end
+
+    it 'gives a static audience the latest conversation of the contact' do
+      contact = create(:contact, account: account, name: 'Maria')
+      create(:conversation, account: account, inbox: inbox, contact: contact, created_at: 3.days.ago)
+      latest = create(:conversation, account: account, inbox: inbox, contact: contact)
+      audience = create(:audience, account: account, kind: :static)
+      audience.add_contacts([contact.id])
+
+      expect(contacts_of(audience).first).to include('conversation_display_id' => latest.display_id, 'conversation_source' => 'latest')
+    end
+
+    it 'leaves the conversation fields empty for a contact without conversations' do
+      audience = create(:audience, account: account, kind: :static)
+      audience.add_contacts([create(:contact, account: account).id])
+
+      expect(contacts_of(audience).first).to include('conversation_display_id' => nil, 'conversation_accessible' => false,
+                                                     'conversation_source' => nil, 'inbox_name' => nil, 'labels' => [])
+    end
+
+    it 'hides inbox, labels and loss reason of a conversation in an inbox the member does not have' do
+      other_inbox = create(:inbox, account: account)
+      contact = create(:contact, account: account)
+      create(:conversation, account: account, inbox: other_inbox, contact: contact, loss_reason: loss_reason).update_labels(['abc'])
+      audience = create(:audience, account: account, rule: lost_rule)
+
+      expect(contacts_of(audience).first).to include('conversation_accessible' => false, 'conversation_inbox_id' => other_inbox.id,
+                                                     'inbox_name' => nil, 'labels' => [], 'loss_reason' => nil)
+    end
+
+    it 'masks the name and phone for a member without access to the patient data' do
+      create(:contact, account: account, name: 'Maria Souza', phone_number: '+5511900000001').tap do |contact|
+        create(:conversation, account: account, inbox: inbox, contact: contact, loss_reason: loss_reason)
+      end
+      account.account_users.find_by(user: agent).update!(
+        access_profile: create(:access_profile, account: account, permissions: { 'contacts.view_pii' => false })
+      )
+
+      row = contacts_of(create(:audience, account: account, rule: lost_rule)).first
+      expect(row['name']).to eq('Maria S.')
+      expect(row['phone_number']).not_to eq('+5511900000001')
+    end
+
+    it 'keeps the number of queries flat as the page fills up' do
+      audience = create(:audience, account: account, rule: lost_rule)
+      create(:conversation, account: account, inbox: inbox, contact: create(:contact, account: account), loss_reason: loss_reason)
+      contacts_of(audience)
+      few = queries_to_list(audience)
+      create_list(:contact, 5, account: account).each do |contact|
+        create(:conversation, account: account, inbox: create(:inbox, account: account), contact: contact, loss_reason: loss_reason)
+      end
+
+      expect(queries_to_list(audience)).to eq(few)
+    end
   end
 
   it 'lists the audiences of the account, filtered by kind' do

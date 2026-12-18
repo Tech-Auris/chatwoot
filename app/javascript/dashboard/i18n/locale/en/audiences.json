@@ -139,7 +139,19 @@
         "PHONE": "Phone",
         "STAGE": "Current stage",
         "LABELS": "Labels",
-        "INBOX": "Inbox"
+        "INBOX": "Inbox",
+        "CONVERSATION": "Conversation"
+      },
+      "OPEN_CONVERSATION": "Open conversation",
+      "NO_CONVERSATION": "No conversation",
+      "NO_INBOX_ACCESS": "No access to this inbox",
+      "VIEW_CONTACT": "View full contact",
+      "PANEL": {
+        "STAGE": "Stage:",
+        "ORIGIN": "Origin:",
+        "LOSS_REASON": "Loss reason:",
+        "CLOSE": "Close",
+        "NOTE": "The audience stays open behind this panel."
       },
       "REMOVE": "Remove from the audience",
       "NO_CONTACTS": "No contacts in this audience right now.",

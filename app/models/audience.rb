@@ -48,7 +48,13 @@ class Audience < ApplicationRecord
 
   # The contacts in the audience right now.
   def contacts
-    static? ? static_contacts : Audiences::Resolver.new(account: account, rule: rule, exclusion: exclusion, window: window).contacts
+    static? ? static_contacts : resolver.contacts
+  end
+
+  # The conversations that brought the contacts in; nil for a static
+  # audience, which keeps no conversation.
+  def matching_conversations
+    resolver.matching_conversations if dynamic?
   end
 
   def refresh_count!
@@ -81,6 +87,10 @@ class Audience < ApplicationRecord
   end
 
   private
+
+  def resolver
+    Audiences::Resolver.new(account: account, rule: rule, exclusion: exclusion, window: window)
+  end
 
   def window_shape
     message = window_error(window.is_a?(Hash) ? window : {})
