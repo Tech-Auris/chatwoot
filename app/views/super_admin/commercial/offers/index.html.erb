@@ -1,0 +1,11 @@
+<% content_for(:title) do %>
+  Ofertas para clientes
+<% end %>
+
+<%= render_vue_component('CommercialOffers', {
+  data_url: data_super_admin_commercial_offers_url(format: :json),
+  accounts_url: accounts_super_admin_commercial_offers_url(format: :json),
+  customer_url: customer_super_admin_commercial_offers_url(format: :json),
+  preview_url: preview_super_admin_commercial_offers_url(format: :json),
+  offers_url: super_admin_commercial_offers_path
+}) %>

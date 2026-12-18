@@ -1,0 +1,50 @@
+<h2>Comprovante de aceite dos Termos de Uso</h2>
+<p>Gerado em <%= l(generated_at.in_time_zone(format::TIME_ZONE), format: '%d/%m/%Y %H:%M') %> (horário de Brasília), a partir dos registros da plataforma AurisChat.</p>
+
+<h3>Aceite</h3>
+<table>
+  <tr><td>Origem</td><td><%= { 'venda' => 'Contratação (proposta comercial)', 'renovacao' => 'Renovação', 'campanha' => 'Campanha de nova assinatura' }[origin] %></td></tr>
+  <tr><td>Nome</td><td><%= acceptance.signer_name %></td></tr>
+  <tr><td>E-mail</td><td><%= acceptance.signer_email %></td></tr>
+  <tr><td>Documento</td><td><%= acceptance.signer_document.presence || '—' %></td></tr>
+  <tr><td>Origem dos dados</td><td><%= signer_data_source %></td></tr>
+  <tr><td>Data e hora</td><td><%= l(acceptance.signed_at.in_time_zone(format::TIME_ZONE), format: '%d/%m/%Y %H:%M:%S') %> (horário de Brasília)</td></tr>
+  <tr><td>IP</td><td><%= acceptance.ip_address %></td></tr>
+  <tr><td>Navegador</td><td><%= acceptance.user_agent %></td></tr>
+  <tr><td>Situação</td><td>Assinado</td></tr>
+</table>
+
+<% if quote %>
+  <h3>Proposta aceita</h3>
+  <table>
+    <tr><td>Proposta</td><td>#<%= quote.id %> · <%= quote.company_name.presence || quote.prospect_name %></td></tr>
+    <tr><td>Plano</td><td><%= quote.items.map { |item| "#{item.quantity}× #{item.name}" }.join(', ') %></td></tr>
+    <tr><td>Ciclo</td><td><%= { 'monthly' => 'Mensal', 'semiannual' => 'Semestral', 'annual' => 'Anual' }[quote.billing_cycle] %></td></tr>
+    <tr><td>Valor</td><td><%= format.money(quote.effective_charge_amount)[:formatted] %><%= " (#{quote.effective_discount_summary})" if quote.effective_discount_summary.present? %></td></tr>
+    <tr><td>Forma de pagamento</td><td><%= quote.payment_method_label.presence || '—' %></td></tr>
+  </table>
+<% end %>
+
+<% contracts.each do |contract| %>
+  <h3>Contrato Autentique #<%= contract.id %></h3>
+  <table>
+    <tr><td>Situação</td><td><%= contract.status %></td></tr>
+    <tr><td>Contratante</td><td><%= contract.contractor_label %></td></tr>
+    <tr><td>Enviado em</td><td><%= contract.created_at && l(contract.created_at.in_time_zone(format::TIME_ZONE), format: '%d/%m/%Y %H:%M') %></td></tr>
+    <tr><td>Assinado pela Auris em</td><td><%= contract.auris_signed_at ? l(contract.auris_signed_at.in_time_zone(format::TIME_ZONE), format: '%d/%m/%Y %H:%M') : '—' %></td></tr>
+    <tr><td>Assinado pelo cliente em</td><td><%= contract.signed_at ? l(contract.signed_at.in_time_zone(format::TIME_ZONE), format: '%d/%m/%Y %H:%M') : '—' %></td></tr>
+    <tr><td>Documento Autentique</td><td><%= contract.autentique_document_id.presence || '—' %></td></tr>
+  </table>
+<% end %>
+
+<h3>Versão dos Termos aceita</h3>
+<table>
+  <tr><td>Data do documento</td><td><%= version.document_date ? l(version.document_date, format: '%d/%m/%Y') : '—' %></td></tr>
+  <tr><td>Origem</td><td><%= version.source_url %></td></tr>
+  <tr><td>Capturada em</td><td><%= l(version.fetched_at.in_time_zone(format::TIME_ZONE), format: '%d/%m/%Y %H:%M') %></td></tr>
+  <tr><td>Hash SHA-256</td><td><%= version.content_hash %></td></tr>
+</table>
+
+<h3>Texto integral dos Termos</h3>
+<%# Sanitized when stored (Sales::TermsFetcherService); JavaScript is off in the renderer. %>
+<div><%= version.content.html_safe %></div>

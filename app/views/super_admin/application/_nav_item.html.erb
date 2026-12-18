@@ -1,9 +1,10 @@
-<li class="px-4 mb-1">
-  <% text_class_name = current_page?(url) ? 'text-woot-500 bg-slate-25' : 'text-slate-800' %>
+<%# Dashboard sub-item: the active item takes the content colour and runs to the sidebar edge. %>
+<% active = current_page?(url) %>
+<li class="pl-3 mb-0.5">
   <%= link_to(url,
               title: label,
-              class: text_class_name + " -ml-1 focus:outline-none cursor-pointer flex items-center px-2 py-1.5 text-slate-800 cursor-pointer hover:text-woot-500 hover:bg-slate-25 rounded-lg") do %>
-    <svg width="16" height="16"><use xlink:href="#<%= icon %>" /></svg>
-    <span class="ml-2 text-sm super-admin-sidebar__label"><%= label %></span>
+              class: "flex items-center gap-3 px-3 py-2 text-sm text-n-slate-12 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-n-ring #{active ? 'bg-n-c3 font-semibold rounded-l-nav shadow-nav-active' : 'mr-3 rounded-nav hover:bg-n-c1/60'}") do %>
+    <svg width="16" height="16" class="<%= active ? 'text-n-brand' : 'opacity-70' %>"><use xlink:href="#<%= icon %>" /></svg>
+    <span class="super-admin-sidebar__label"><%= label %></span>
   <% end %>
 </li>

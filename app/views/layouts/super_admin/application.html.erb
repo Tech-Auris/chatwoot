@@ -29,11 +29,11 @@ By default, it renders:
   <%= vite_javascript_tag 'superadmin' %>
   <%= csrf_meta_tags %>
 </head>
-<body class="antialiased w-full h-full">
+<body class="antialiased w-full h-full bg-n-c2 text-n-slate-12">
   <%= render "icons" %>
   <div class="flex w-full h-full">
     <%= render "navigation" -%>
-    <main class="w-full overflow-auto" role="main">
+    <main class="w-full min-w-0 overflow-auto bg-n-c3 bg-app-ambient" role="main">
       <%= render "flashes" -%>
       <%= yield %>
     </main>

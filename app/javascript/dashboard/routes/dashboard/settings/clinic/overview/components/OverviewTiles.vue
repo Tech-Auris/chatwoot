@@ -19,13 +19,14 @@ const PLAN_TABS = { units: 'units', professionals: 'professionals' };
 <template>
   <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
     <section
+      data-tour="tile-primeiro"
       class="flex flex-col gap-3 p-5 rounded-xl outline outline-1 outline-n-weak bg-n-solid-1"
     >
       <h2 class="flex items-center gap-2 text-xs font-semibold text-n-slate-11">
         <span class="i-lucide-credit-card size-4" />
         {{ t('CLINIC_OVERVIEW.PLAN_USAGE.TITLE') }}
       </h2>
-      <ul class="flex flex-col gap-1.5">
+      <ul class="flex flex-col gap-1.5 m-0 p-0 list-none">
         <li v-for="line in planUsage" :key="line.key">
           <component
             :is="PLAN_TABS[line.key] ? 'button' : 'div'"

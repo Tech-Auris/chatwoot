@@ -7,7 +7,8 @@
       "AGE": "{date} ({age} anos)",
       "HEALTH_INSURANCE": "Convênio",
       "ERP_PATIENT_ID": "ID no ERP",
-      "ITEM": "{label}: {value}"
+      "ITEM": "{label}: {value}",
+      "RECORD_NUMBER": "Prontuário nº"
     },
     "PROTECTED": "protegido",
     "PROTECTED_NOTICE": "Telefone, e-mail, documentos, nome completo e foto do paciente ficam protegidos pelo seu perfil de acesso.",
@@ -567,6 +568,10 @@
       }
     },
     "DETAILS": {
+      "SECTIONS": {
+        "PROFILE": "Dados do contato",
+        "PREFERENCES": "Preferências"
+      },
       "CREATED_AT": "Criado {date}",
       "LAST_ACTIVITY": "Última atividade {date}",
       "DELETE_CONTACT_DESCRIPTION": "Excluir permanentemente este contato. Esta ação é irreversível",

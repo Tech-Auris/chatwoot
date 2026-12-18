@@ -11,7 +11,35 @@ const props = defineProps({
 const TABS = [
   { id: 'all', label: 'Todas' },
   { id: 'without_subscription', label: 'Sem assinatura' },
+  { id: 'overdue', label: 'Em atraso' },
 ];
+
+const TAB_COUNTS = {
+  all: 'linked_count',
+  without_subscription: 'without_subscription_count',
+  overdue: 'overdue_count',
+};
+
+const EMPTY_MESSAGES = {
+  all: 'Nenhuma conta conciliada ainda. Comece pela tela de Vínculos.',
+  without_subscription: 'Todas as contas conciliadas já têm assinatura.',
+  overdue: 'Nenhuma conta em atraso.',
+};
+
+// Where the delinquency ladder has the account; `outside` is late and not on
+// it.
+const STAGES = {
+  outside: { label: 'Fora da régua', class: 'bg-slate-25 text-slate-600' },
+  warning: { label: 'Em aviso', class: 'bg-yellow-50 text-yellow-700' },
+  ai_off: { label: 'IA desligada', class: 'bg-yellow-50 text-yellow-700' },
+  suspended: { label: 'Suspensa', class: 'bg-red-50 text-red-700' },
+  manual: { label: 'Status manual', class: 'bg-slate-25 text-slate-600' },
+};
+
+const COLLECTION_LABELS = {
+  charge_automatically: 'Cartão',
+  send_invoice: 'Fatura',
+};
 
 const STATUS_LABELS = {
   active: 'Ativa',
@@ -48,6 +76,8 @@ const meta = ref({
   total_count: 0,
   linked_count: 0,
   without_subscription_count: 0,
+  overdue_count: 0,
+  legacy_monthly_ladder_enabled: false,
 });
 const page = ref(1);
 const search = ref('');
@@ -129,6 +159,23 @@ const formatDate = timestamp => {
   return new Date(timestamp * 1000).toLocaleDateString('pt-BR');
 };
 
+const formatDay = isoDate => isoDate.split('-').reverse().join('/');
+
+// What happens next to an account that is late.
+const nextStep = ({ stage, ai_off_on: aiOffOn, suspension_on: suspendsOn }) => {
+  if (stage === 'outside') {
+    return meta.value.legacy_monthly_ladder_enabled
+      ? 'Entra na régua às 07h'
+      : 'Entra na régua quando a chave for ligada';
+  }
+  if (stage === 'manual') return 'Status definido à mão; a régua não mexe';
+  if (stage === 'suspended') return `Suspensa desde ${formatDay(suspendsOn)}`;
+  const suspension = `Suspende em ${formatDay(suspendsOn)}`;
+  return stage === 'warning'
+    ? `IA desliga em ${formatDay(aiOffOn)} · ${suspension}`
+    : suspension;
+};
+
 const openCreate = account => {
   subscribingAccount.value = account;
   createError.value = null;
@@ -208,9 +255,11 @@ const itemLabel = item => {
 </script>
 
 <template>
-  <div class="p-6">
+  <div class="px-8 pt-7 pb-8">
     <div class="mb-6">
-      <h1 class="text-xl font-medium text-slate-900">Assinaturas</h1>
+      <h1 class="font-display text-2xl font-semibold text-n-slate-12">
+        Assinaturas
+      </h1>
       <p class="text-sm text-slate-500 mt-1">
         Assinaturas no Stripe das contas já conciliadas. Aqui você inicia uma
         assinatura; alterar e cancelar continua sendo feito no painel do Stripe.
@@ -245,18 +294,14 @@ const itemLabel = item => {
           class="px-1 py-2 text-sm -mb-px border-b-2"
           :class="
             activeTab === tab.id
-              ? 'border-woot-500 text-woot-500'
+              ? 'border-n-brand text-n-brand'
               : 'border-transparent text-slate-600'
           "
           @click="changeTab(tab.id)"
         >
           {{ tab.label }}
           <span class="ml-1 text-xs text-slate-400">
-            {{
-              tab.id === 'all'
-                ? meta.linked_count
-                : meta.without_subscription_count
-            }}
+            {{ meta[TAB_COUNTS[tab.id]] }}
           </span>
         </button>
       </div>
@@ -267,22 +312,25 @@ const itemLabel = item => {
           placeholder="Buscar conta pelo nome"
           class="border border-slate-100 rounded-md p-2 text-sm w-72"
         />
-        <button type="submit" class="text-sm text-woot-500">Buscar</button>
-        <a
-          :href="componentData.links_url"
-          class="ml-auto text-xs text-woot-500"
-        >
+        <button type="submit" class="text-sm text-n-brand">Buscar</button>
+        <a :href="componentData.links_url" class="ml-auto text-xs text-n-brand">
           Contas ainda não conciliadas
         </a>
       </form>
 
+      <p
+        v-if="activeTab === 'overdue' && !meta.legacy_monthly_ladder_enabled"
+        class="p-3 mb-4 rounded bg-yellow-50 text-xs text-yellow-700"
+        data-test-id="ladder-off"
+      >
+        A régua dos clientes mensais antigos está desligada: quem aparece como
+        "Fora da régua" entra quando a chave for ligada em Settings →
+        Commercial. Antes, dê baixa no Stripe nas faturas já pagas por fora.
+      </p>
+
       <p v-if="loading" class="text-sm text-slate-500">Carregando…</p>
       <p v-else-if="!accounts.length" class="text-sm text-slate-500">
-        {{
-          activeTab === 'without_subscription'
-            ? 'Todas as contas conciliadas já têm assinatura.'
-            : 'Nenhuma conta conciliada ainda. Comece pela tela de Vínculos.'
-        }}
+        {{ EMPTY_MESSAGES[activeTab] }}
       </p>
 
       <table v-else class="w-full text-sm">
@@ -295,6 +343,7 @@ const itemLabel = item => {
             <th class="py-2">Status</th>
             <th class="py-2 text-right">Valor</th>
             <th class="py-2 text-right">Próxima cobrança</th>
+            <th class="py-2 pl-6">Inadimplência</th>
             <th class="py-2 text-right">Ação</th>
           </tr>
         </thead>
@@ -376,11 +425,48 @@ const itemLabel = item => {
               </div>
             </td>
 
+            <td class="py-3 pl-6" data-test-id="delinquency">
+              <template v-if="account.delinquency">
+                <span
+                  class="text-xs px-2 py-1 rounded"
+                  :class="STAGES[account.delinquency.stage].class"
+                >
+                  {{ STAGES[account.delinquency.stage].label }}
+                </span>
+                <div
+                  v-if="account.delinquency.overdue_since"
+                  class="text-xs text-slate-500 mt-1"
+                >
+                  {{ COLLECTION_LABELS[account.delinquency.collection_method] }}
+                  de {{ formatDate(account.delinquency.overdue_since) }} ·
+                  {{
+                    formatAmount(
+                      account.delinquency.amount,
+                      account.delinquency.currency
+                    )
+                  }}
+                </div>
+                <div class="text-xs text-slate-500 mt-1">
+                  {{ nextStep(account.delinquency) }}
+                  <a
+                    v-if="account.delinquency.invoice_url"
+                    :href="account.delinquency.invoice_url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-woot-500"
+                  >
+                    ver fatura
+                  </a>
+                </div>
+              </template>
+              <span v-else class="text-xs text-slate-400">—</span>
+            </td>
+
             <td class="py-3 text-right whitespace-nowrap">
               <button
                 v-if="!account.subscriptions.length"
                 type="button"
-                class="px-2.5 py-1 rounded bg-woot-500 text-white text-xs disabled:opacity-40"
+                class="px-2.5 py-1 rounded bg-n-brand text-n-primary-fg text-xs disabled:opacity-40"
                 :disabled="!prices.length"
                 :title="
                   prices.length
@@ -403,7 +489,7 @@ const itemLabel = item => {
       >
         <button
           type="button"
-          class="text-woot-500 disabled:opacity-40"
+          class="text-n-brand disabled:opacity-40"
           :disabled="page <= 1"
           @click="page -= 1"
         >
@@ -414,7 +500,7 @@ const itemLabel = item => {
         </span>
         <button
           type="button"
-          class="text-woot-500 disabled:opacity-40"
+          class="text-n-brand disabled:opacity-40"
           :disabled="page >= meta.total_pages"
           @click="page += 1"
         >
@@ -504,7 +590,7 @@ const itemLabel = item => {
           </button>
           <button
             type="button"
-            class="px-3 py-1.5 rounded bg-woot-500 text-white text-sm disabled:opacity-40"
+            class="px-3 py-1.5 rounded bg-n-brand text-n-primary-fg text-sm disabled:opacity-40"
             :disabled="creating || !form.price_id"
             @click="submitCreate"
           >

@@ -27,14 +27,14 @@ const showHeaders = computed(
 </script>
 
 <template>
-  <div class="w-full">
-    <table class="min-w-full table-auto divide-y divide-n-weak">
-      <thead v-if="showHeaders" class="border-t border-n-weak">
+  <div class="w-full rounded-card border border-n-weak">
+    <table class="min-w-full table-auto text-sm divide-y divide-n-weak">
+      <thead v-if="showHeaders">
         <tr>
           <th
             v-for="(header, index) in headers"
             :key="index"
-            class="py-4 ltr:pr-4 rtl:pl-4 text-start text-heading-3 text-n-slate-12 capitalize"
+            class="h-10 px-4 text-start align-middle text-xs font-semibold uppercase tracking-wide text-n-slate-11 bg-n-slate-2/70 first:rounded-ss-card last:rounded-se-card"
           >
             <slot :name="`header-${index}`" :header="header">
               {{ header }}

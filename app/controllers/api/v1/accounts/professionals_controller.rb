@@ -7,7 +7,7 @@ class Api::V1::Accounts::ProfessionalsController < Api::V1::Accounts::BaseContro
   before_action -> { authorize(@professional || Professional) }
 
   def index
-    professionals = Current.account.professionals.includes(:specialties, professional_units: %i[schedules insurer_rules]).order(:name)
+    professionals = Current.account.professionals.includes(:user, :specialties, professional_units: %i[schedules insurer_rules]).order(:name)
     professionals = professionals.active if params[:active] == 'true'
     if params[:clinic_unit_id].present?
       professionals = professionals.joins(:professional_units).where(professional_units: { clinic_unit_id: params[:clinic_unit_id] })

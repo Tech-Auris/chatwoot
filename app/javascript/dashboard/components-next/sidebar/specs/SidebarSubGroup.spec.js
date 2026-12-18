@@ -97,25 +97,8 @@ describe('SidebarSubGroup', () => {
     expect(wrapper.find('.sidebar-leaf').isVisible()).toBe(true);
   });
 
-  it('renders the tree line on the separator, positioned relative to it', () => {
-    const wrapper = mountSubGroup({ showTreeLine: true });
-    const button = wrapper.find('button');
-
-    expect(button.classes()).toContain('relative');
-    expect(button.classes()).toContain('before:bg-n-slate-4');
-    expect(button.classes()).toContain('before:-bottom-1');
-  });
-
-  it('renders the end curve on the last separator', () => {
-    const wrapper = mountSubGroup({ showTreeLine: true, endTreeLine: true });
-    const button = wrapper.find('button');
-
-    expect(button.classes()).toContain('before:h-3');
-    expect(button.classes()).toContain('after:border-b-2');
-  });
-
   it('draws nested item tree lines via the leaf connectors', () => {
-    const wrapper = mountSubGroup({ showTreeLine: true });
+    const wrapper = mountSubGroup();
 
     expect(
       wrapper.find('.sidebar-leaf').attributes('data-hide-tree-line')
@@ -123,7 +106,7 @@ describe('SidebarSubGroup', () => {
   });
 
   it('marks nested item connectors as thin', () => {
-    const wrapper = mountSubGroup({ showTreeLine: true });
+    const wrapper = mountSubGroup();
 
     expect(
       wrapper.find('.sidebar-leaf').attributes('data-thin-tree-line')

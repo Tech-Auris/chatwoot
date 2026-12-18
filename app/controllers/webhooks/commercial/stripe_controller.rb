@@ -43,12 +43,15 @@ class Webhooks::Commercial::StripeController < ActionController::API
     # it supports `[]` and method access but does NOT implement `dig`, so a
     # `session.dig('metadata', 'sales_quote_id')` here raised `NoMethodError`
     # and returned 500 to Stripe. Bracket-access it directly.
-    metadata = session['metadata']
-    return record_account_token_card(metadata, session) if session['mode'] == 'setup' && metadata && metadata['account_id'].present?
+    metadata = session['metadata'] || {}
+    return record_legacy_subscription_card(metadata, session) if metadata[Billing::LegacySubscriptionCard::METADATA_KEY].present?
+    return record_account_token_card(metadata, session) if session['mode'] == 'setup' && metadata['account_id'].present?
+    return record_renewal_payment(metadata, session) if metadata['license_renewal_id'].present?
 
-    return record_renewal_payment(metadata, session) if metadata && metadata['license_renewal_id'].present?
+    handle_sale_checkout(SalesQuote.find_by(id: metadata['sales_quote_id']), session)
+  end
 
-    quote = SalesQuote.find_by(id: metadata && metadata['sales_quote_id'])
+  def handle_sale_checkout(quote, session)
     return if quote.blank?
 
     session['mode'] == 'setup' ? record_token_card(quote, session) : record_payment(quote, session)
@@ -66,6 +69,7 @@ class Webhooks::Commercial::StripeController < ActionController::API
     quote.events.create!(event: 'payment_confirmed', metadata: { session_id: session['id'] })
     Sales::ConvertQuoteService.new(quote: quote).perform
     Sales::ClickupCrmSyncJob.perform_later(quote.id, 'paid_fields')
+    Sales::CompleteSaleService.new(quote: quote).perform
   end
 
   # The recurring card picked on the renewal page: its subscription charges
@@ -103,13 +107,22 @@ class Webhooks::Commercial::StripeController < ActionController::API
     end
   end
 
-  # A card saved at the Tokens step of the proposal. Once the sale is an
-  # account, the card becomes the account's (Billing::TokenPaymentMethod).
+  # A card saved for the token charges on the payment page of the proposal,
+  # before or after the subscription is paid. Once the sale is an account, the
+  # card becomes the account's (Billing::TokenPaymentMethod).
   def record_token_card(quote, session)
     quote.update!(token_payment_method_id: session['setup_intent'])
     quote.events.create!(event: 'token_card_saved', metadata: { session_id: session['id'] })
-    Sales::ClickupCrmSyncJob.perform_later(quote.id, 'closed')
     Billing::TokenPaymentMethod.new(quote.account).adopt_from_quote!(quote) if quote.account
+    Sales::CompleteSaleService.new(quote: quote).perform
+  end
+
+  # The card an older monthly customer registered from an overdue notice.
+  def record_legacy_subscription_card(metadata, session)
+    account = Account.find_by(stripe_customer_id: session['customer'])
+    return if account.nil?
+
+    Billing::LegacySubscriptionCardJob.perform_later(account.id, metadata[Billing::LegacySubscriptionCard::METADATA_KEY], session['setup_intent'])
   end
 
   # A card saved from Minha assinatura → "Cadastrar cartão".

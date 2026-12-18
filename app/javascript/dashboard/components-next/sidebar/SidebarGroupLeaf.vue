@@ -17,6 +17,8 @@ const props = defineProps({
   // menu items still shipping under a soft launch. Prefer the numeric
   // badgeCount for anything that changes at runtime.
   tag: { type: String, default: null },
+  // A padlock after the label: a screen of a plan the account doesn't have.
+  locked: { type: Boolean, default: false },
   hideTreeLine: { type: Boolean, default: false },
   thinTreeLine: { type: Boolean, default: false },
 });
@@ -38,9 +40,9 @@ const TREE_CONNECTOR =
     :permissions="resolvePermissions(to)"
     :feature-flag="resolveFeatureFlag(to)"
     as="li"
-    class="py-0.5 ps-2 ms-3 relative text-n-slate-11 min-w-0"
+    class="relative min-w-0 text-n-slate-12"
     :class="{
-      [TREE_CONNECTOR]: !hideTreeLine,
+      [`py-0.5 ps-2 ms-3 ${TREE_CONNECTOR}`]: !hideTreeLine,
       'before:!w-px last:after:!border-b last:after:!border-s':
         !hideTreeLine && thinTreeLine,
     }"
@@ -49,10 +51,13 @@ const TREE_CONNECTOR =
       :is="to ? 'router-link' : 'div'"
       :to="to"
       :title="label"
-      class="flex h-8 items-center gap-2 px-2 py-1 rounded-lg ltr:hover:bg-gradient-to-r rtl:hover:bg-gradient-to-l from-transparent via-n-slate-3/70 to-n-slate-3/70 group min-w-0"
-      :class="{
-        'text-n-slate-12 bg-n-alpha-2 active': active,
-      }"
+      class="group flex min-w-0 items-center gap-3 rounded-[14px] px-[11px] text-sm leading-[1.2] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-ring"
+      :class="[
+        hideTreeLine ? 'py-2.5' : 'py-2',
+        active
+          ? 'active w-full bg-n-c3 font-semibold shadow-nav-active ltr:rounded-r-none rtl:rounded-l-none'
+          : 'w-[calc(100%-12px)] hover:bg-n-c1/55',
+      ]"
     >
       <component
         :is="component"
@@ -60,16 +65,25 @@ const TREE_CONNECTOR =
         v-bind="{ label, icon, active, badgeCount }"
       />
       <template v-else>
-        <span v-if="icon" class="size-4 grid place-content-center rounded-full">
+        <span
+          v-if="icon"
+          class="size-4 grid flex-shrink-0 place-content-center rounded-full"
+          :class="active ? 'text-n-brand' : 'opacity-70'"
+        >
           <Icon :icon="icon" class="size-4 inline-block" />
         </span>
-        <div class="flex-1 truncate min-w-0 text-sm">{{ label }}</div>
+        <div class="flex-1 truncate min-w-0">{{ label }}</div>
         <span
           v-if="tag"
           class="text-[10px] leading-none font-bold uppercase tracking-wide text-black bg-[#c8f52d] rounded-full px-1.5 py-0.5"
         >
           {{ tag }}
         </span>
+        <Icon
+          v-if="locked"
+          icon="i-lucide-lock"
+          class="size-3.5 shrink-0 text-n-slate-10"
+        />
         <SidebarUnreadBadge :count="badgeCount" :variant="badgeVariant" />
       </template>
     </component>

@@ -1,0 +1,169 @@
+{
+  "CLINIC_WELCOME": {
+    "COVER": {
+      "TITLE_1": "Your clinic is unique.",
+      "TITLE_2": "So will your Auris be.",
+      "P1": "We are about to prepare an artificial intelligence that knows your clinic, your professionals, your procedures and the way you care for your patients.",
+      "P2": "In a few steps, you will teach Auris everything it needs to know to represent your clinic in every conversation.",
+      "START": "Start now"
+    },
+    "SKIP": "Skip",
+    "BACK": "Back",
+    "NEXT": "Next",
+    "FINISH": "Finish",
+    "OPEN_PANEL": "Go to the panel",
+    "START_GUIDED": "Start the guided setup",
+    "SLIDES": {
+      "FLOW": {
+        "TITLE": "This is where you teach Auris about your clinic.",
+        "P1": "In this panel, you add the information Auris needs to assist your patients accurately.",
+        "P2": "Set it up once and, whenever something changes, update the information. Auris starts using the new data automatically in the next conversations."
+      },
+      "MENU": {
+        "TITLE": "Your whole clinic organized in one place.",
+        "P1": "A simple and complete panel to organize your clinic's information, clearly split between units, professionals, insurances and procedures.",
+        "P2": "This makes it easy to set up and keep Auris's knowledge base up to date."
+      },
+      "READINESS": {
+        "TITLE": "Follow every step of preparing your Auris.",
+        "P1": "See clearly how much of your clinic is already set up and what is still missing for Auris to start assisting.",
+        "P2": "The panel finds the pending information and shows exactly where to fill it in, making each step of the rollout easier."
+      },
+      "DATA": {
+        "TITLE": "Your clinic changes. Auris keeps up.",
+        "P1": "All the information you add is available for Auris to use in conversations.",
+        "P2": "Changed an opening hour, price or procedure? Update the information in the panel and, within a few minutes, Auris uses the new data automatically in conversations with your patients."
+      },
+      "FIELD_HELP": {
+        "TITLE": "Setting up Auris is easier than you think.",
+        "P1": "Every field comes with guidance to help you fill in the information correctly.",
+        "P2": "And there is more: you can also see examples of how Auris will use each piece of information in conversations with your patients, making the setup even simpler and more intuitive."
+      },
+      "HELP": {
+        "TITLE": "Help is always one click away.",
+        "P1": "Count on guidance at every step of the setup. You can open the help to understand any screen or use the search to quickly find what you need.",
+        "P2": "And if you need to change any Auris setting, our team takes care of it for you. Just ask!"
+      },
+      "GUIDED": {
+        "TITLE": "Ready to prepare your Auris?",
+        "P1": "To make your rollout easier, we created a guided setup that walks you through every step, showing exactly which information needs to be filled in.",
+        "P2": "It is simple, quick and organized, so you can prepare your Auris and start transforming your clinic's patient care as soon as possible!"
+      }
+    },
+    "ILLUSTRATIONS": {
+      "FLOW": {
+        "UPDATE_TITLE": "You update",
+        "UPDATE_TEXT": "a field in the panel",
+        "LEARN_TITLE": "Auris learns",
+        "LEARN_TEXT": "within a few minutes",
+        "RECEIVE_TITLE": "The patient gets",
+        "RECEIVE_TEXT": "the updated answer"
+      },
+      "FRAME": {
+        "CLINIC": "Sample Clinic",
+        "ALL_UNITS": "All units",
+        "USER": "Maria Souza",
+        "INITIALS": "MS"
+      },
+      "MENU": {
+        "TITLE": "Clinic",
+        "GENERAL": "General data",
+        "UNITS": "Units",
+        "INSURANCES": "Insurances",
+        "PROCEDURES": "Procedures",
+        "CARD_TEXT": "Each unit has its own address, opening hours and team."
+      },
+      "READINESS": {
+        "MENU": "Overview",
+        "TITLE": "Auris readiness at this clinic",
+        "ALERT": "One item is missing for Auris to assist",
+        "ALERT_HINT": "Click to open the screen where it is filled in.",
+        "ITEM": "Add a professional with a schedule",
+        "UNIT_CENTER": "Downtown unit",
+        "UNIT_CENTER_MISSING": "Missing: opening hours",
+        "UNIT_NORTH": "North unit"
+      },
+      "DATA": {
+        "UNITS": "Units",
+        "PROFESSIONALS": "Professionals",
+        "PROCEDURES": "Procedures",
+        "INSURANCES": "Insurances",
+        "QUESTION": "What time does the Downtown unit open?",
+        "ANSWER": "The Downtown unit is open Monday to Friday, from 8 am to 6 pm."
+      },
+      "FIELD_HELP": {
+        "FIELD": "Duration (min)",
+        "WHAT": "What to fill in",
+        "HOW": "How Auris uses it",
+        "TEXT": "It is the size of the slot Auris books in the calendar and it defines which times it offers the patient.",
+        "QUESTION": "Is there a slot for the appointment?",
+        "ANSWER": "I have Thursday, at 2 pm or 2:40 pm."
+      },
+      "HELP": {
+        "MENU": "Auris",
+        "IDENTITY": "Identity",
+        "TOOLS": "Tools",
+        "NOTICE": "This is the Auris setup. Here you can see how it works. To change anything, talk to our team.",
+        "REQUEST": "Request a change",
+        "SEARCH": "Search screens and actions",
+        "SHORTCUT": "⌘K",
+        "BUBBLE_TITLE": "Help for this screen",
+        "BUBBLE_TEXT": "Shows the explanation of the open screen again, at any time."
+      },
+      "GUIDED": {
+        "TITLE": "Guided setup",
+        "WELCOME": "Welcome",
+        "UNITS": "Units",
+        "PROFESSIONALS": "Professionals",
+        "PROCEDURES": "Procedures",
+        "CAPTION": "Illustrative steps"
+      }
+    }
+  },
+  "CLINIC_TOUR": {
+    "HELP_BUTTON": "Help for this screen",
+    "CLOSE": "Close",
+    "PROGRESS": "{current} of {total}",
+    "PREVIOUS": "Back",
+    "NEXT": "Next",
+    "DONE": "Got it",
+    "OVERVIEW": {
+      "READINESS": {
+        "TITLE": "Clinic readiness",
+        "TEXT": "Share of the setup the assistant needs to assist patients. The number goes up automatically as the pending items are completed."
+      },
+      "ESSENTIAL": {
+        "TITLE": "Item that blocks the assistant",
+        "TEXT": "The items in this list block the assistant. While any of them is open, the percentage stays limited, even if the rest of the setup is complete. Click the item to open the screen where the data is filled in."
+      },
+      "UNIT": {
+        "TITLE": "Status per unit",
+        "TEXT": "Each unit has its own setup and percentage. The list starts with the unit with the most pending items and tells what is missing in it. Click the row to open that unit's setup."
+      },
+      "TILES": {
+        "TITLE": "Records and plan limit",
+        "TEXT": "Number of records the assistant knows today. Where there is a contracted limit, the card shows the usage against the plan total, which does not affect the readiness percentage. The yellow notice tells how many records are half filled. Click the card to open the list and finish them."
+      },
+      "TOOLS": {
+        "TITLE": "Assistant tools",
+        "TEXT": "A tool is an action the assistant performs besides chatting, such as checking the calendar, looking up a price or sending a file. The list shows the ones active at this clinic, and the info icon describes the effect of each one on patient care. Activation is done by the Auris team."
+      },
+      "CHECKLIST": {
+        "TITLE": "Guided setup",
+        "TEXT": "Each item opens the guided setup on the block of its subject, already filled with the current data. The items are grouped by the effect the missing data has on patient care."
+      },
+      "GUIDED": {
+        "TITLE": "Guided setup",
+        "TEXT": "Goes through the five setup blocks in sequence (clinic, units, insurances, procedures and professionals). Use it before turning on the assistant and whenever the clinic's operation changes. Outdated data is the most frequent cause of wrong answers."
+      },
+      "CHANGES": {
+        "TITLE": "Change history",
+        "TEXT": "Record of who changed each record in the last 30 days. Check it before opening a ticket: a change in the assistant's behavior usually comes from a recent data change."
+      },
+      "HELP_BUTTON": {
+        "TITLE": "Screen help",
+        "TEXT": "This button shows the explanation of the open screen again, at any time. It appears on the screens that have guidance available."
+      }
+    }
+  }
+}

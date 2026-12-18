@@ -1,0 +1,32 @@
+tags:
+  - Agenda
+operationId: change-agenda-appointment
+summary: Confirm, arrive, attend, no-show, cancel or reschedule
+description: >-
+  `confirm` → "Confirmado", `attend` → "Comparecimento (ganho)" (records `attended_at`), `no_show` → "No-Show" and
+  `reschedule` (new `starts_at`, status `rescheduled`) → "Reagendado" move the linked conversation in the funnel.
+  `arrive` only records `arrived_at` ("Chegou"). `cancel` requires `reason` and does not move the funnel.
+security:
+  - userApiKey: []
+parameters:
+  - { name: id, in: path, required: true, schema: { type: integer } }
+  - { name: action, in: path, required: true, schema: { type: string, enum: [confirm, arrive, attend, no_show, cancel, reschedule] } }
+requestBody:
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          reason: { type: string, description: Required to cancel. }
+          starts_at: { type: string, format: date-time, description: 'Reschedule: the new time, with the offset.' }
+          walk_in: { type: boolean, description: 'Reschedule: book even when the time is taken.' }
+responses:
+  '200':
+    description: Changed
+    content:
+      application/json:
+        schema: { type: object, properties: { payload: { $ref: ./appointment_schema.yml } } }
+  '403':
+    $ref: ./forbidden.yml
+  '422':
+    $ref: ./refused.yml

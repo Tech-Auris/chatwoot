@@ -11,7 +11,7 @@ const fullWidth = computed(() => Boolean(route.meta?.fullWidth));
 </script>
 
 <template>
-  <div class="overflow-auto bg-n-surface-1 w-full px-6">
+  <div class="overflow-auto w-full px-6">
     <div :class="fullWidth ? 'w-full pb-12' : 'max-w-5xl mx-auto pb-12'">
       <router-view />
     </div>

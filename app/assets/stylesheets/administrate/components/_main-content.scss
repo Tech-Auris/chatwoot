@@ -6,30 +6,63 @@
   top: 0;
 }
 
+// Content area: Dashboard PageContainer padding over the app-ambient background.
 .main-content__body {
   font-size: $font-size-small;
-  padding: $space-two;
+  padding: 0 2rem 2rem;
 
   table {
     font-size: $font-size-small;
   }
 
   form {
-    margin-top: $space-two;
+    margin-top: 0;
   }
 }
 
+// Forms and show pages sit inside a card, like the Dashboard SectionCard.
+.main-content__body:not(.main-content__body--flush) > form,
+.main-content__body:not(.main-content__body--flush) > dl,
+.ds-card {
+  background-color: $ds-c3;
+  border: 1px solid $ds-border;
+  border-radius: $radius-card;
+  box-shadow: $ds-shadow-card;
+  display: flow-root;
+  padding: 1.5rem;
+}
+
+// Dashboard PageHeader: display title + description on the left, actions on the right.
 .main-content__header {
-  align-items: center;
-  background-color: $color-white;
-  border-bottom: 1px solid $color-border;
+  align-items: flex-start;
+  background-color: transparent;
+  border-bottom: 0;
   display: flex;
-  min-height: 3.5rem;
-  padding: $space-small $space-normal;
+  flex-wrap: wrap;
+  gap: 1rem;
+  min-height: 0;
+  padding: 1.75rem 2rem 1.5rem;
+
+  // Actions block next to the title (not a lone title/description wrapper).
+  > div:last-child:not(:first-child) {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
 }
 
 .main-content__page-title {
-  font-size: $font-size-medium;
-  font-weight: $font-weight-medium;
+  color: $ds-text;
+  font-family: $heading-font-family;
+  font-size: 1.5rem;
+  font-weight: $font-weight-bold;
+  line-height: 1.25;
   margin-right: auto;
+}
+
+.main-content__page-summary {
+  color: $ds-muted;
+  font-size: $font-size-small;
+  margin-top: 0.25rem;
 }

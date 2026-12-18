@@ -28,7 +28,7 @@ const unitSubtitle = unit => {
   <section
     class="flex flex-col overflow-hidden rounded-xl outline outline-1 outline-n-weak bg-n-solid-1"
   >
-    <div class="flex flex-col gap-2 p-4">
+    <div class="flex flex-col gap-2 p-4" data-tour="prontidao-barra">
       <div class="flex items-center justify-between gap-3">
         <h2 class="text-sm font-medium text-n-slate-12">
           {{ t('CLINIC_OVERVIEW.READINESS.TITLE') }}
@@ -65,8 +65,9 @@ const unitSubtitle = unit => {
         </div>
       </div>
       <button
-        v-for="item in missingEssentials"
+        v-for="(item, index) in missingEssentials"
         :key="item.key"
+        :data-tour="index ? undefined : 'essencial-item'"
         type="button"
         class="flex items-center justify-between gap-2 px-6 py-2 text-sm text-left rounded-lg text-n-slate-12 hover:bg-n-ruby-3"
         @click="emit('open', { item: item.item })"
@@ -78,10 +79,11 @@ const unitSubtitle = unit => {
 
     <ul
       v-if="readiness.units.length"
-      class="flex flex-col border-t border-n-weak"
+      class="flex flex-col border-t border-n-weak m-0 p-0 list-none"
     >
-      <li v-for="unit in readiness.units" :key="unit.id">
+      <li v-for="(unit, index) in readiness.units" :key="unit.id">
         <button
+          :data-tour="index ? undefined : 'unidade-linha'"
           type="button"
           class="flex items-center w-full gap-3 px-4 py-2.5 text-left hover:bg-n-alpha-1"
           @click="emit('open', { unitId: unit.id })"

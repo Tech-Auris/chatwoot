@@ -303,12 +303,12 @@ const lossSlices = computed(() =>
               {{ t('HOME_OVERVIEW.GREETING.LEADS_VERB', today.new_leads) }}
             </template>
             <template #leads>
-              <span class="text-n-brand">
+              <span class="text-n-blue-9">
                 {{ t('HOME_OVERVIEW.GREETING.LEADS', today.new_leads) }}
               </span>
             </template>
             <template #booked>
-              <span class="text-n-brand">
+              <span class="text-n-blue-9">
                 {{ t('HOME_OVERVIEW.GREETING.BOOKED', today.booked) }}
               </span>
             </template>

@@ -1,11 +1,11 @@
 .cell-label {
   &:hover {
     a {
-      color: $action-color;
+      color: $ds-text;
     }
 
     svg {
-      fill: $action-color;
+      fill: $ds-text;
       transform: rotate(180deg);
     }
   }
@@ -28,7 +28,7 @@
   margin-left: 5px;
 
   svg {
-    fill: $hint-grey;
+    fill: $ds-muted;
     height: 13px;
     transition: transform $base-duration $base-timing;
     width: 13px;
@@ -46,7 +46,7 @@
 
 .cell-data__secret-field {
   align-items: center;
-  color: $hint-grey;
+  color: $ds-muted;
   display: flex;
 
   span {
@@ -57,8 +57,10 @@
   [data-secret-copier] {
     background: transparent;
     border: 0;
+    box-shadow: none;
     color: inherit;
     margin-left: 0.5rem;
+    min-height: 0;
     padding: 0;
 
     svg {
@@ -67,4 +69,23 @@
       width: 1.25rem;
     }
   }
+}
+
+// Row actions (Edit / Destroy) read as small ghost links, as in the Dashboard tables.
+.action-edit,
+td > .text-color-red {
+  border-radius: $radius-control;
+  display: inline-flex;
+  font-size: $font-size-mini;
+  font-weight: $font-weight-bold;
+  padding: 0.25rem 0.5rem;
+  white-space: nowrap;
+
+  &:hover {
+    background-color: $ds-muted-bg;
+  }
+}
+
+.action-edit {
+  color: $ds-brand;
 }

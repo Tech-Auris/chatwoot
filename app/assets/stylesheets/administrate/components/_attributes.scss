@@ -1,10 +1,15 @@
 .attribute-label {
   @include data-label;
   clear: left;
+  color: $ds-muted;
   float: left;
+  font-size: $font-size-mini;
+  font-weight: $font-weight-bold;
+  letter-spacing: 0.025em;
   margin-bottom: $base-spacing;
   margin-top: 0.25em;
   text-align: left;
+  text-transform: uppercase;
   width: calc(16% - 1rem);
 }
 
@@ -14,6 +19,7 @@
 }
 
 .attribute-data {
+  color: $ds-text;
   float: left;
   margin-bottom: $base-spacing;
   margin-left: 1.25rem;
@@ -22,5 +28,6 @@
 
 .attribute--nested {
   border: $base-border;
+  border-radius: $radius-control;
   padding: $small-spacing;
 }
