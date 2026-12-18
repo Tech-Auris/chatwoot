@@ -56,3 +56,12 @@ Cada item registra a tarefa, a dúvida e a escolha feita (a opção mais segura 
 - **Aviso de resultado**: criado o tipo de notificação `auris_agents_update`, só no app.
 - **Conta Free com rotinas antigas (downgrade)**: as rotinas não rodam e ficam como estão. *Escolha*: voltam a rodar se a conta voltar para o Padrão.
 - **Testes de front que já falhavam**: `templateHelper` e `snoozeHelpers` dependem da data e falham também fora desta branch. Ficaram como estavam.
+
+## T06 — Botão Parar
+
+- **Onde a flag é checada**: antes de cada chamada de ferramenta, e de novo antes de chamar a OpenAI. O texto que já estava sendo gerado (streaming) não é cortado no meio. *Escolha*: segue a regra pedida e não precisa de thread extra.
+- **O que fica gravado na resposta parada**: o texto que já tinha saído, ou "Resposta interrompida.". O status vira `cancelled`.
+- **Parar a pergunta a um colega**: a flag da resposta-mãe também vale para o colega que ela consultou (`parent_message_id`).
+- **Ações pendentes da execução**: elas só passam a existir na T10. O descarte entra lá, junto com a tabela `pending_actions`.
+- **Execução parada**: não gera notificação e não conta como falha da rotina.
+- **Pausar e retomar**: os estados `active` e `paused` já tinham entrado na T05. Uma rotina pausada não é escolhida pelo agendador.

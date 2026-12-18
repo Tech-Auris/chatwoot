@@ -212,4 +212,35 @@ RSpec.describe VirtualClinic::AnswerService do
     expect(offered.first).to eq(%w[funil_resumo lembrar esquecer criar_rotina])
     expect(instructions.first).to include('Você é Fina', 'criado pela própria clínica', '## Instruções da clínica', 'Fale de valores.')
   end
+
+  context 'when the person presses Stop' do
+    let(:tool_call) { double(name: 'atendimento_agora', arguments: {}) } # rubocop:disable RSpec/VerifiedDoubles
+
+    after { Redis::Alfred.delete(VirtualClinic::Stop.key(answer.id)) }
+
+    it 'ends before the next tool call and keeps the answer as cancelled' do
+      callbacks = []
+      allow(chat).to receive(:on_tool_call) { |&block| (callbacks << block) && chat }
+      allow(chat).to receive(:ask).with(question.content) do
+        callbacks.last.call(tool_call)
+        VirtualClinic::Stop.request!(answer.id)
+        callbacks.last.call(tool_call)
+        double(content: reply) # rubocop:disable RSpec/VerifiedDoubles
+      end
+
+      described_class.new(answer).perform
+
+      expect(answer.reload).to have_attributes(status: 'cancelled', content: described_class::STOPPED)
+      expect(answer.tool_calls.size).to eq(1)
+    end
+
+    it 'does not call OpenAI when stopped before it started' do
+      VirtualClinic::Stop.request!(answer.id)
+
+      described_class.new(answer).perform
+
+      expect(answer.reload.status).to eq('cancelled')
+      expect(chat).not_to have_received(:ask)
+    end
+  end
 end

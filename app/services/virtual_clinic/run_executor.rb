@@ -16,6 +16,8 @@ class VirtualClinic::RunExecutor
     problem = problem()
     return finish(:failed, problem) if problem
 
+    return @run if @run.reload.cancelled?
+
     answer = start
     VirtualClinic::AnswerService.new(answer, run: @run, silent: @silent, budget: @budget).perform
     answer.reload

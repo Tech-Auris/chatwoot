@@ -18,6 +18,7 @@ vi.mock('dashboard/api/virtualClinic', () => ({
     getAlerts: vi.fn(),
     acknowledgeAlerts: vi.fn(),
     createRoutine: vi.fn(() => Promise.resolve({ data: {} })),
+    stopAnswer: vi.fn(() => Promise.resolve()),
   },
 }));
 
@@ -296,5 +297,34 @@ describe('AiChatPanel', () => {
     expect(wrapper.find('[data-run-badge]').exists()).toBe(true);
     expect(wrapper.text()).toContain('Quem faltou ontem');
     expect(wrapper.text()).not.toContain('Outro agente');
+  });
+
+  it('swaps send for Stop while the answer is written, and shows it stopped', async () => {
+    VirtualClinicAPI.getThread.mockResolvedValue({
+      data: {
+        messages: [
+          { id: 40, role: 'assistant', status: 'pending', content: '' },
+        ],
+      },
+    });
+    const wrapper = mountPanel();
+    await flushPromises();
+
+    await wrapper.find('[data-stop]').trigger('click');
+    expect(VirtualClinicAPI.stopAnswer).toHaveBeenCalledWith('secretary', 40);
+
+    emitter.emit('virtualClinicMessageUpdated', {
+      id: 40,
+      role: 'assistant',
+      status: 'cancelled',
+      content: 'Resposta interrompida.',
+      persona: 'secretary',
+    });
+    await flushPromises();
+
+    expect(wrapper.find('[data-cancelled]').text()).toContain(
+      'VIRTUAL_CLINIC.CHAT.STOPPED'
+    );
+    expect(wrapper.find('[data-stop]').exists()).toBe(false);
   });
 });

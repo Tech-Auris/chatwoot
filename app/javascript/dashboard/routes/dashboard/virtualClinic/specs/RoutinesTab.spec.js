@@ -12,6 +12,9 @@ vi.mock('dashboard/api/virtualClinic', () => ({
     getRuns: vi.fn(() => Promise.resolve({ data: { runs: [] } })),
     setRoutineStatus: vi.fn(() => Promise.resolve({ data: {} })),
     deleteRoutine: vi.fn(() => Promise.resolve()),
+    stopRun: vi.fn(() =>
+      Promise.resolve({ data: { id: 8, status: 'cancelled' } })
+    ),
     registerUpgradeInterest: vi.fn(() => Promise.resolve()),
   },
 }));
@@ -81,5 +84,25 @@ describe('RoutinesTab', () => {
 
     expect(wrapper.find('[data-locked="true"]').exists()).toBe(true);
     expect(wrapper.find('[data-empty]').exists()).toBe(true);
+  });
+
+  it('stops a run that is still running', async () => {
+    VirtualClinicAPI.getRuns.mockResolvedValue({
+      data: {
+        runs: [
+          { id: 8, status: 'running', started_at: 1797600000, cost_usd: null },
+        ],
+      },
+    });
+    const wrapper = mountTab({ routines: false });
+    await flushPromises();
+    await wrapper.find('[data-runs]').trigger('click');
+    await flushPromises();
+
+    await wrapper.find('[data-stop-run]').trigger('click');
+    await flushPromises();
+
+    expect(VirtualClinicAPI.stopRun).toHaveBeenCalledWith(8);
+    expect(wrapper.find('[data-stop-run]').exists()).toBe(false);
   });
 });

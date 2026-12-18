@@ -15,6 +15,15 @@ class VirtualClinicRoutineRun < ApplicationRecord
     !running?
   end
 
+  # Stop (T06): the answer being written ends at its next tool call; a run
+  # that didn't start writing ends now.
+  def stop!
+    return unless running?
+    return VirtualClinic::Stop.request!(message_id) if message_id
+
+    update!(status: :cancelled, finished_at: Time.current)
+  end
+
   # For the notifications: who did it and what came out.
   def persona
     agent_key

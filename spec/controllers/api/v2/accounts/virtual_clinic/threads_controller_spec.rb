@@ -117,4 +117,26 @@ RSpec.describe 'Virtual clinic threads API', type: :request do
     patch settings_url, params: { daily_question_limit: '' }, headers: admin.create_new_auth_token, as: :json
     expect(VirtualClinic::QuestionLimit.for(account.reload)).to be_nil
   end
+
+  it 'stops the answer being written' do
+    thread = VirtualClinicThread.current_for(account: account, user: admin, persona: 'secretary')
+    answer = thread.messages.create!(role: :assistant, status: :pending)
+
+    post "#{url}/stop", params: { message_id: answer.id }, headers: admin.create_new_auth_token, as: :json
+
+    expect(response).to have_http_status(:ok)
+    expect(VirtualClinic::Stop.requested?(answer.id)).to be(true)
+  ensure
+    Redis::Alfred.delete(VirtualClinic::Stop.key(answer.id)) if answer
+  end
+
+  it 'does not stop an answer of someone else' do
+    thread = VirtualClinicThread.current_for(account: account, user: agent, persona: 'secretary')
+    answer = thread.messages.create!(role: :assistant, status: :pending)
+
+    post "#{url}/stop", params: { message_id: answer.id }, headers: admin.create_new_auth_token, as: :json
+
+    expect(response).to have_http_status(:not_found)
+    expect(VirtualClinic::Stop.requested?(answer.id)).to be(false)
+  end
 end

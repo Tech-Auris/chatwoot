@@ -873,12 +873,15 @@ Rails.application.routes.draw do
             resources :agents, only: %i[index create update destroy]
             resources :memories, only: %i[index create update destroy]
             resources :routines, only: %i[index create update destroy]
-            resources :runs, only: [:index]
+            resources :runs, only: [:index] do
+              member { post :stop }
+            end
             resource :upgrade_interest, only: [:create]
             resources :threads, only: [:show], param: :persona do
               member do
                 post :messages
                 post :reset
+                post :stop
               end
             end
           end

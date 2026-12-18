@@ -158,6 +158,17 @@ class VirtualClinicAPI extends ApiClient {
     return axios.get(`${this.url}/runs`, { params });
   }
 
+  // Stop (T06): the answer ends before its next tool call.
+  stopAnswer(persona, messageId) {
+    return axios.post(`${this.url}/threads/${persona}/stop`, {
+      message_id: messageId,
+    });
+  }
+
+  stopRun(id) {
+    return axios.post(`${this.url}/runs/${id}/stop`);
+  }
+
   // "Contratar" on a padlocked feature: registers the interest, no payment.
   registerUpgradeInterest(feature) {
     return axios.post(`${this.url}/upgrade_interest`, { feature });

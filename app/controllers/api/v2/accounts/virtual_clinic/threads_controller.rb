@@ -23,6 +23,13 @@ class Api::V2::Accounts::VirtualClinic::ThreadsController < Api::V1::Accounts::B
     render json: { messages: [question, answer].map(&:push_event_data) }
   end
 
+  # Stop the answer being written (T06): it ends before its next tool call.
+  def stop
+    answer = current_thread.messages.assistant.pending.find(params.require(:message_id))
+    ::VirtualClinic::Stop.request!(answer.id)
+    head :ok
+  end
+
   def reset
     render_thread(VirtualClinicThread.create!(account: Current.account, user: Current.user,
                                               **VirtualClinicThread.teammate(Current.account, @persona.key)))

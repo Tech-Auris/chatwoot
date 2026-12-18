@@ -46,4 +46,14 @@ RSpec.describe VirtualClinic::RoutineRunner do
     expect(described_class.new(routine.reload).perform).to be_nil
     expect(routine.reload.status).to eq('disabled')
   end
+
+  it 'keeps a stopped run as cancelled, without a notification nor a failure' do
+    answer_with('Resposta interrompida.', status: :cancelled)
+
+    run = described_class.new(routine).perform
+
+    expect(run.status).to eq('cancelled')
+    expect(owner.notifications).to be_empty
+    expect(routine.reload.consecutive_failures).to eq(0)
+  end
 end

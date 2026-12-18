@@ -13,6 +13,7 @@ class VirtualClinic::AnswerService
   EMPTY_ANSWER = 'Não consegui montar uma resposta agora. Tente perguntar de outro jeito.'.freeze
   KEY_REFUSED = 'A chave da OpenAI da clínica foi recusada. Confira em Configurações → Integrações → OpenAI.'.freeze
   DATA_UNAVAILABLE = 'Não consegui consultar os dados agora. Tente de novo em instantes.'.freeze
+  STOPPED = 'Resposta interrompida.'.freeze
   DELTA_INTERVAL = 0.15
 
   # `delegated`: asked by another AI teammate (AskTeammateTool), so it can't
@@ -32,11 +33,14 @@ class VirtualClinic::AnswerService
   end
 
   def perform
+    check_stop!
     response = ask
     response ||= ask
     return finish(status: :failed, content: EMPTY_ANSWER) if response.nil?
 
-    finish(status: :done, content: response.content)
+    finish(status: stopped? ? :cancelled : :done, content: response.content)
+  rescue VirtualClinic::Stop::Stopped
+    finish(status: :cancelled, content: @streamed.presence || STOPPED)
   rescue RubyLLM::UnauthorizedError, RubyLLM::PaymentRequiredError, RubyLLM::ForbiddenError
     finish(status: :failed, content: KEY_REFUSED)
   rescue VirtualClinic::McpClient::Error, RubyLLM::Error => e
@@ -45,6 +49,15 @@ class VirtualClinic::AnswerService
   end
 
   private
+
+  # The person pressed Stop on this answer, or on the one that asked this teammate.
+  def stopped?
+    VirtualClinic::Stop.requested?(@answer.id, @thread.parent_message_id)
+  end
+
+  def check_stop!
+    raise VirtualClinic::Stop::Stopped if stopped?
+  end
 
   # The model's reply, or nil when it came back empty (gpt-5.1 does that).
   def ask
@@ -84,6 +97,7 @@ class VirtualClinic::AnswerService
   def build_chat(context)
     chat = context.chat(model: @persona.model).with_instructions(instructions).with_tools(*tools)
     chat.on_tool_call do |call|
+      check_stop!
       @tool_calls << { name: call.name, arguments: call.arguments.except('account_id') }
       # What came before a tool call is the model thinking aloud: start over.
       @streamed = +''

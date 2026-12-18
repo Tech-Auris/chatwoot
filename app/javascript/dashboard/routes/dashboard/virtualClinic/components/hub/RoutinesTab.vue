@@ -53,7 +53,14 @@ const remove = async routine => {
   await load();
 };
 
+const stopRun = async run => {
+  const { data } = await VirtualClinicAPI.stopRun(run.id);
+  Object.assign(run, data);
+};
+
 useEmitter('virtualClinicRunUpdated', run => {
+  const shown = runs.value.find(item => item.id === run.id);
+  if (shown) Object.assign(shown, run);
   if (run.routine_id) load();
 });
 
@@ -125,6 +132,7 @@ onMounted(load);
           variant="ghost"
           size="xs"
           :title="t('VIRTUAL_CLINIC.HUB.ROUTINES.HISTORY')"
+          data-runs
           @click="loadRuns(routine)"
         />
         <Button
@@ -144,6 +152,15 @@ onMounted(load);
           {{ when(run.started_at) }} ·
           {{ t(`VIRTUAL_CLINIC.HUB.RUNS.STATUS.${run.status.toUpperCase()}`) }}
           · {{ money(run.cost_usd) }}
+          <button
+            v-if="run.status === 'running'"
+            type="button"
+            class="ml-1 font-medium underline text-n-ruby-11"
+            data-stop-run
+            @click="stopRun(run)"
+          >
+            {{ t('VIRTUAL_CLINIC.CHAT.STOP') }}
+          </button>
           <span v-if="run.result" class="block truncate text-n-slate-10">{{ run.result }}</span>
         </li>
       </ul>

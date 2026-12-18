@@ -53,7 +53,9 @@
       "NO_NAME": "No name",
       "ACTIVITY": "{name} is looking at: {tool}…",
       "SHOW_DATA": "See data",
-      "HIDE_DATA": "Hide data"
+      "HIDE_DATA": "Hide data",
+      "STOP": "Stop",
+      "STOPPED": "Stopped"
     },
     "SETTINGS": {
       "TITLE": "Auris Agents",

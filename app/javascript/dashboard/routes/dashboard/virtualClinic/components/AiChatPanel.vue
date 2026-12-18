@@ -136,6 +136,19 @@ const retry = message => {
   if (question) send(question.content);
 };
 
+// Stop: the answer being written ends before its next tool call.
+const stopping = ref(false);
+const stop = async () => {
+  const pending = messages.value.find(message => message.status === 'pending');
+  if (!pending || stopping.value) return;
+  stopping.value = true;
+  try {
+    await VirtualClinicAPI.stopAnswer(persona.value, pending.id);
+  } finally {
+    stopping.value = false;
+  }
+};
+
 const reset = async () => {
   await VirtualClinicAPI.resetThread(persona.value);
   messages.value = [];
@@ -315,6 +328,22 @@ useEmitter('virtualClinicMessageUpdated', data => {
             }}
           </div>
           <div
+            v-else-if="message.status === 'cancelled'"
+            class="self-start max-w-[92%] px-3 py-2 text-sm rounded-2xl rounded-bl-sm bg-n-alpha-2 text-n-slate-11"
+            data-cancelled
+          >
+            <div
+              v-dompurify-html="
+                formatMessage(message.content || '', false, false)
+              "
+              class="leading-relaxed"
+            />
+            <span class="flex items-center gap-1 mt-1 text-xs text-n-slate-10">
+              <Icon icon="i-lucide-circle-stop" class="size-3" />
+              {{ t('VIRTUAL_CLINIC.CHAT.STOPPED') }}
+            </span>
+          </div>
+          <div
             v-else-if="message.status === 'failed'"
             class="self-start max-w-[92%] px-3 py-2 text-sm rounded-2xl rounded-bl-sm bg-n-ruby-2 text-n-ruby-11"
           >
@@ -394,8 +423,18 @@ useEmitter('virtualClinicMessageUpdated', data => {
         @keydown="onKeydown"
       />
       <Button
+        v-if="isThinking"
+        icon="i-lucide-square"
+        ruby
+        :label="t('VIRTUAL_CLINIC.CHAT.STOP')"
+        :is-loading="stopping"
+        data-stop
+        @click="stop"
+      />
+      <Button
+        v-else
         icon="i-lucide-send-horizontal"
-        :disabled="isThinking || !draft.trim()"
+        :disabled="!draft.trim()"
         @click="send(draft)"
       />
     </div>
