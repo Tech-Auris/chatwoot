@@ -3,6 +3,7 @@ FactoryBot.define do
     account
     sequence(:key) { |n| "agente_#{n}" }
     name { 'Financeiro' }
+    title { 'Financeiro' }
     role { 'financeiro' }
     scope { 'contas da clínica' }
     origin { :clinic }

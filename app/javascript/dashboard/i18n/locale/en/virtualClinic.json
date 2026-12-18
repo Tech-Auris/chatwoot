@@ -11,12 +11,12 @@
       "ENABLE_MCP": "Turn on AI team",
       "MISSING_OPENAI": "Add an OpenAI key to talk to the whole AI team.",
       "CONFIGURE_OPENAI": "Set up OpenAI key",
-      "CHAT_SECTION": "AI team",
+      "CHAT_SECTION": "AI agents",
       "ACCESS_LINK": "Who can talk to the AI team"
     },
     "RAIL": {
-      "MAP": "Clinic",
-      "CHAT": "Chat"
+      "MAP": "Virtual Clinic",
+      "CHAT": "Team"
     },
     "PEOPLE": {
       "YOU": "(you)",
@@ -221,7 +221,9 @@
       "DISPLAY_NAME_HINT": "The name the team sees. Left blank, the full name is used.",
       "SAVE": "Save",
       "SAVED": "Profile updated.",
-      "SAVE_ERROR": "Couldn't save the profile."
+      "SAVE_ERROR": "Couldn't save the profile.",
+      "JOB_TITLE": "Job in the clinic",
+      "JOB_TITLE_PLACEHOLDER": "E.g. Front desk"
     },
     "MEMBER_SETTINGS": {
       "OPEN": "{name}'s settings",
@@ -313,7 +315,9 @@
       "MANAGER": {
         "DOES": "Looks at the clinic as a whole: leads, funnel, appointments, no-shows, team and period comparisons.",
         "WHY": "Management needs the full picture to decide. It doesn't talk to patients or change anything.",
-        "NO_ACCESS": ["financial data (until the ERP has finance)"],
+        "NO_ACCESS": [
+          "financial data (until the ERP has finance)"
+        ],
         "QUESTIONS": [
           "How did this month compare to the last one?",
           "Where are we losing the most patients?",
@@ -325,7 +329,10 @@
       "MARKETING": {
         "DOES": "Follows ad and WhatsApp campaigns, templates, Pixel conversions and audiences.",
         "WHY": "Marketing has its own data (spend, cost per appointment) that only makes sense together.",
-        "NO_ACCESS": ["patient conversations", "patient contact details"],
+        "NO_ACCESS": [
+          "patient conversations",
+          "patient contact details"
+        ],
         "QUESTIONS": [
           "Which campaign brought the most patients?",
           "How much am I paying per appointment?",
@@ -393,6 +400,7 @@
         "TEMPLATE": "Start from a template",
         "NO_TEMPLATE": "Blank",
         "NAME": "Name",
+        "JOB_TITLE": "Job in the clinic (e.g. Billing)",
         "ROLE": "Role (e.g. finance)",
         "SCOPE": "What it takes care of",
         "INSTRUCTIONS": "How it works (no links, code, keys or patient data)",
@@ -514,6 +522,56 @@
       "HOW_TO_MENTION": "Mention to call: {names}",
       "PLACEHOLDER": "Write to the room. Use @Name to call an AI teammate.",
       "EMPTY": "You are not in any room yet."
+    },
+    "TEAM": {
+      "SEARCH": "Search people, agents and channels",
+      "TABS": {
+        "ALL": "All",
+        "UNREAD": "Unread"
+      },
+      "SECTIONS": {
+        "UNREAD": "Unread · {count}",
+        "ALL": "All"
+      },
+      "NEW": {
+        "TITLE": "New",
+        "DM": "New message",
+        "CHANNEL": "New channel",
+        "AGENT": "New agent"
+      },
+      "AI": "AI",
+      "NO_MESSAGES": "No conversation yet",
+      "EMPTY": "Nobody found.",
+      "EMPTY_UNREAD": "Nothing unread. All caught up!",
+      "YESTERDAY": "Yesterday",
+      "MEMORY_TOGGLE": "What the AI remembers",
+      "HOME": {
+        "TITLE": "Your team",
+        "SUBTITLE": "Pick a person, an agent or a channel to talk to.",
+        "AGENTS": "AI agents ({count})",
+        "ONLINE": "Online now ({count})",
+        "NOBODY_ONLINE": "Nobody from the team is online now."
+      },
+      "MEMORY": {
+        "TITLE": "What {name} remembers",
+        "CLINIC_TITLE": "What the team remembers",
+        "CLOSE": "Close",
+        "UPDATED": "· updated {date}",
+        "EMPTY": "No memories yet.",
+        "SECTIONS": {
+          "CLINIC": "About the clinic",
+          "YOU": "About you",
+          "AGENT": "This agent"
+        },
+        "ORIGIN": {
+          "CONVERSATION": "Learned in a conversation on {date}",
+          "CORRECTION": "From a correction on {date}",
+          "MANUAL": "Written by the team on {date}"
+        },
+        "NO_PATIENT_DATA": "The memory keeps no patient data.",
+        "EDIT": "Edit",
+        "FREE_NOTE": "On Free the memory fills itself and you can read it. On Padrão you edit and delete it."
+      }
     }
   }
 }

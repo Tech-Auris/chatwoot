@@ -47,6 +47,11 @@ const props = defineProps({
     type: Number,
     default: null,
   },
+  // The job in the clinic (Auris Agents Equipe list).
+  title: {
+    type: String,
+    default: '',
+  },
 });
 
 const emit = defineEmits(['close']);
@@ -76,6 +81,13 @@ const agentCredentials = ref({ email: props.email });
 const password = ref('');
 const passwordConfirmation = ref('');
 const accessProfileId = ref(props.accessProfileId || '');
+const jobTitle = ref(props.title || '');
+// Only accounts with Auris Agents show the job title.
+const accountGetter = useMapGetter('accounts/getAccount');
+const accountId = useMapGetter('getCurrentAccountId');
+const showsJobTitle = computed(
+  () => accountGetter.value(accountId.value)?.virtual_clinic_enabled === true
+);
 const currentUserId = useMapGetter('getCurrentUserID');
 
 const rules = {
@@ -135,6 +147,7 @@ const editAgent = async () => {
       name: agentName.value,
       availability: agentAvailability.value,
     };
+    if (showsJobTitle.value) payload.title = jobTitle.value.trim();
     if (membershipsLoaded.value) {
       payload.inbox_ids = inboxIds.value;
       payload.team_ids = teamIds.value;
@@ -207,6 +220,18 @@ const resetPassword = async () => {
           <span v-if="v$.selectedRoleId.$error" class="message">
             {{ $t('AGENT_MGMT.EDIT.FORM.AGENT_TYPE.ERROR') }}
           </span>
+        </label>
+      </div>
+
+      <div v-if="showsJobTitle" class="w-full">
+        <label>
+          {{ $t('AGENT_MGMT.EDIT.FORM.JOB_TITLE.LABEL') }}
+          <input
+            v-model="jobTitle"
+            type="text"
+            maxlength="40"
+            :placeholder="$t('AGENT_MGMT.EDIT.FORM.JOB_TITLE.PLACEHOLDER')"
+          />
         </label>
       </div>
 

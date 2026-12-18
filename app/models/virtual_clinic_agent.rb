@@ -17,13 +17,16 @@ class VirtualClinicAgent < ApplicationRecord
   validates :key, presence: true, format: { with: KEY_FORMAT }, uniqueness: { scope: :account_id }
   validates :name, presence: true, length: { maximum: 40 }
   validates :role, length: { maximum: 60 }
+  # The job in the clinic, shown next to the name ("Clara · Recepção · IA"). The clinic's agents need one.
+  validates :title, length: { maximum: 40 }
+  validates :title, presence: true, if: :clinic?
   validates :scope, length: { maximum: 300 }
   validates :instructions, length: { maximum: 2000 }
   validate :clinic_key_not_reserved
   validate :clinic_text_allowed, if: :clinic?
 
   def as_json(*)
-    { key: key, name: name, role: role, scope: scope, instructions: instructions, origin: origin, enabled: enabled,
+    { key: key, name: name, title: title, role: role, scope: scope, instructions: instructions, origin: origin, enabled: enabled,
       template: template, who_can_talk: who_can_talk, avatar: avatar, desk: desk, skill_ids: skills.map(&:id) }
   end
 
@@ -31,7 +34,7 @@ class VirtualClinicAgent < ApplicationRecord
 
   # What the clinic writes follows the same rules as its skills (VirtualClinic::ContentGuard).
   def clinic_text_allowed
-    text = [name, role, scope, instructions].join("\n")
+    text = [name, title, role, scope, instructions].join("\n")
     VirtualClinic::ContentGuard.problems(text).each { |kind| errors.add(:base, VirtualClinic::ContentGuard.message(kind)) }
   end
 

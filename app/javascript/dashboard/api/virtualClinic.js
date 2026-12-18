@@ -45,6 +45,16 @@ class VirtualClinicAPI extends ApiClient {
     return axios.post(`${this.url}/threads/${persona}/reset`);
   }
 
+  // The conversation was seen (an answer arrived while it was open).
+  readThread(persona) {
+    return axios.post(`${this.url}/threads/${persona}/read`);
+  }
+
+  // The person's own job in the clinic, next to their name in the Equipe list.
+  saveProfileTitle(title) {
+    return axios.patch(`${this.url}/profile`, { title });
+  }
+
   // `{ layout, updated_at, updated_by }`; `layout` is null for the default.
   getLayout() {
     return axios.get(`${this.url}/layout`);

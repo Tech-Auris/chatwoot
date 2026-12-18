@@ -11,12 +11,12 @@
       "ENABLE_MCP": "Ativar equipe de IA",
       "MISSING_OPENAI": "Cadastre uma chave da OpenAI para conversar com toda a equipe de IA.",
       "CONFIGURE_OPENAI": "Configurar chave OpenAI",
-      "CHAT_SECTION": "Equipe de IA",
+      "CHAT_SECTION": "Agentes de IA",
       "ACCESS_LINK": "Quem pode conversar com a equipe"
     },
     "RAIL": {
-      "MAP": "Clínica",
-      "CHAT": "Chat"
+      "MAP": "Clínica Virtual",
+      "CHAT": "Equipe"
     },
     "PEOPLE": {
       "YOU": "(você)",
@@ -221,7 +221,9 @@
       "DISPLAY_NAME_HINT": "É o nome que aparece para a equipe. Em branco, usa o nome completo.",
       "SAVE": "Salvar",
       "SAVED": "Perfil atualizado.",
-      "SAVE_ERROR": "Não foi possível salvar o perfil."
+      "SAVE_ERROR": "Não foi possível salvar o perfil.",
+      "JOB_TITLE": "Cargo na clínica",
+      "JOB_TITLE_PLACEHOLDER": "Ex.: Recepção"
     },
     "MEMBER_SETTINGS": {
       "OPEN": "Configurações da {name}",
@@ -313,7 +315,9 @@
       "MANAGER": {
         "DOES": "Olha a clínica como um todo: leads, funil, agendamentos, faltas, equipe e comparação entre períodos.",
         "WHY": "A gerência precisa da visão completa para decidir. Não conversa com pacientes nem mexe em nada.",
-        "NO_ACCESS": ["dados financeiros (até o ERP ter o financeiro)"],
+        "NO_ACCESS": [
+          "dados financeiros (até o ERP ter o financeiro)"
+        ],
         "QUESTIONS": [
           "Como foi este mês comparado ao anterior?",
           "Onde estamos perdendo mais pacientes?",
@@ -396,6 +400,7 @@
         "TEMPLATE": "Começar de um modelo",
         "NO_TEMPLATE": "Em branco",
         "NAME": "Nome",
+        "JOB_TITLE": "Cargo na clínica (ex.: Financeiro)",
         "ROLE": "Papel (ex.: financeiro)",
         "SCOPE": "Do que ele cuida",
         "INSTRUCTIONS": "Como ele trabalha (sem links, código, chaves ou dados de paciente)",
@@ -517,6 +522,56 @@
       "HOW_TO_MENTION": "Mencione para chamar: {names}",
       "PLACEHOLDER": "Escreva para a sala. Use @Nome para chamar um agente de IA.",
       "EMPTY": "Você ainda não está em nenhuma sala."
+    },
+    "TEAM": {
+      "SEARCH": "Buscar pessoas, agentes e canais",
+      "TABS": {
+        "ALL": "Todos",
+        "UNREAD": "Não lidas"
+      },
+      "SECTIONS": {
+        "UNREAD": "Não lidas · {count}",
+        "ALL": "Todos"
+      },
+      "NEW": {
+        "TITLE": "Novo",
+        "DM": "Nova mensagem",
+        "CHANNEL": "Novo canal",
+        "AGENT": "Novo agente"
+      },
+      "AI": "IA",
+      "NO_MESSAGES": "Ainda sem conversa",
+      "EMPTY": "Ninguém encontrado.",
+      "EMPTY_UNREAD": "Nada por ler. Tudo em dia!",
+      "YESTERDAY": "Ontem",
+      "MEMORY_TOGGLE": "O que a IA lembra",
+      "HOME": {
+        "TITLE": "Sua equipe",
+        "SUBTITLE": "Escolha uma pessoa, um agente ou um canal para conversar.",
+        "AGENTS": "Agentes de IA ({count})",
+        "ONLINE": "Online agora ({count})",
+        "NOBODY_ONLINE": "Ninguém da equipe está online agora."
+      },
+      "MEMORY": {
+        "TITLE": "O que a {name} lembra",
+        "CLINIC_TITLE": "O que a equipe lembra",
+        "CLOSE": "Fechar",
+        "UPDATED": "· atualizado {date}",
+        "EMPTY": "Ainda não há memórias.",
+        "SECTIONS": {
+          "CLINIC": "Sobre a clínica",
+          "YOU": "Sobre você",
+          "AGENT": "Deste agente"
+        },
+        "ORIGIN": {
+          "CONVERSATION": "Aprendido numa conversa em {date}",
+          "CORRECTION": "Veio de uma correção em {date}",
+          "MANUAL": "Escrito pela equipe em {date}"
+        },
+        "NO_PATIENT_DATA": "A memória não guarda dados de pacientes.",
+        "EDIT": "Editar",
+        "FREE_NOTE": "No plano Free a memória é preenchida sozinha e você pode ler. No Padrão, você edita e apaga."
+      }
     }
   }
 }

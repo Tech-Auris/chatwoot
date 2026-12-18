@@ -10,6 +10,15 @@ vi.mock('vue-i18n', () => ({
     te: () => false,
   }),
 }));
+vi.mock('vue-router', () => ({
+  useRoute: () => ({ name: 'internal_chat_ai', params: { accountId: '1' } }),
+}));
+vi.mock('../composables/useMemoryPanel', () => ({
+  useMemoryPanel: () => ({ open: { value: true }, toggle: vi.fn() }),
+}));
+vi.mock('../composables/useAvatarArt', () => ({
+  useAvatarArt: () => ({ face: () => '' }),
+}));
 vi.mock('dashboard/api/virtualClinic', () => ({
   default: {
     getThread: vi.fn(),

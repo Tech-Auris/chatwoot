@@ -175,3 +175,17 @@ Cada item registra a tarefa, a dúvida e a escolha feita (a opção mais segura 
   - Rodada ampla do RSpec (models, listeners, dispatchers, policies, jobs): 19 falhas, as mesmas da `develop` (conferidas num worktree limpo da `develop`).
   - Vitest inteiro: 17 falhas, as mesmas do checkout sem esta branch (testes de data/fuso, Facebook.vue, reports).
 - **Commits extras**: há dois commits `style(...)` de ajuste de rubocop (T05 e T09). O force push para juntá-los ao commit da tarefa foi bloqueado.
+
+## T01b · Chat interno vira a tela principal "Equipe" (17th71zek4m)
+
+- **Mockup do time (18/12) × texto do contexto**: o mockup mostra pessoas, agentes e canais numa lista só, com a seção "Não lidas · N" em cima e "Todos" embaixo. O contexto falava em seções "Contatos" e "Canais". *Escolha*: seguir o mockup; o canal aparece com `#` e o nome de quem mandou a última mensagem.
+- **Seletor Equipe | Clínica Virtual**: no mockup ele fica no topo da lista, não no trilho lateral. *Escolha*: na tela Equipe o seletor fica no topo da lista e o trilho some; no mapa o trilho continua, já com Equipe primeiro.
+- **Cores**: o mockup não define as cores. *Escolha*: só tokens `n-*` e componentes que já estão na `develop` (TabBar, Avatar, Button). Os PRs do design system da Auris (#1143 tokens, #1148 componentes) trocam esses tokens pelas cores da Auris quando entrarem; não empilhei nada neles.
+- **Categorias e favoritos**: a lista Equipe é ordenada por atividade (como no OpenBot), o que não combina com a ordem manual das categorias. *Escolha*: canais favoritos levam uma estrela; categorias, canais arquivados e a busca de mensagens continuam no chat interno das contas sem Auris Agents. A busca da Equipe procura por nome e cargo.
+- **Não lidas dos agentes**: `virtual_clinic_threads.last_read_at`, marcado ao abrir a conversa e quando chega uma resposta com ela aberta. A migração marca o que já existia como lido, para ninguém ganhar uma pilha de respostas antigas. Alertas abertos também contam.
+- **Cargo da pessoa**: `account_users.title` (até 40 caracteres). Em Configurações → Agentes, o campo só aparece nas contas com Auris Agents. A própria pessoa edita em "Editar perfil" (`PATCH virtual_clinic/profile`). Sem cargo, aparece o nome do perfil de acesso.
+- **Carinha do agente**: `AgentAvatar` usa o look salvo no editor do mapa (`layout.team.<persona>.avatar`), senão o personagem padrão. A `Persona` agora devolve esse look e o `title`; o provisionamento copia os dois para a linha do agente.
+- **Coluna da memória**: a T04 já existia neste PR, então a coluna já mostra as memórias de verdade (leitura), separadas em "Sobre a clínica", "Sobre você" e "Deste agente". "Editar" leva à aba Memória do Auris Agents. Editar o arquivo linha a linha dentro da coluna fica para a revisão da T04.
+- **"Novo agente"**: fica no botão `+` da lista, só para quem gerencia a equipe; no Free mostra o cadeado e abre o convite do Padrão.
+- **`AiTeamChatList.vue`**: saiu, porque os agentes agora estão na própria lista Equipe.
+- **T16 (salas)**: o contexto novo pede os canais do chat interno, e este PR fez salas próprias. É outra estória (17th71zeh7v) e não mudou aqui.

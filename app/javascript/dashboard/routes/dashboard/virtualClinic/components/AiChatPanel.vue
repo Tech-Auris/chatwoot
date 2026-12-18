@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRoute } from 'vue-router';
 import { useEmitter } from 'dashboard/composables/emitter';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
 import VirtualClinicAPI from 'dashboard/api/virtualClinic';
@@ -13,6 +14,8 @@ import LockedButton from './hub/LockedButton.vue';
 import HelenaNews from './HelenaNews.vue';
 import PersonaInfo from './PersonaInfo.vue';
 import { roleText, subtitleText } from '../teamStatus';
+import AgentAvatar from './team/AgentAvatar.vue';
+import { useMemoryPanel } from '../composables/useMemoryPanel';
 
 const props = defineProps({
   member: { type: Object, required: true },
@@ -57,6 +60,12 @@ const timeline = computed(() => {
   ];
 });
 const roleLabel = computed(() => roleText(props.member, t));
+// The memory column of the Equipe screen (only there: the internal chat).
+const route = useRoute();
+const memory = useMemoryPanel();
+const inTeamScreen = computed(() =>
+  String(route.name || '').startsWith('internal_chat')
+);
 
 const scrollToBottom = async () => {
   await nextTick();
@@ -254,16 +263,21 @@ useEmitter('virtualClinicMessageUpdated', data => {
 <template>
   <section class="flex flex-col w-full h-full bg-n-solid-1">
     <header class="flex items-center gap-3 px-4 py-3 border-b border-n-weak">
-      <span
-        class="grid text-sm font-semibold rounded-full size-9 place-items-center bg-n-teal-3 text-n-teal-11"
-      >
-        {{ member.name.charAt(0) }}
-      </span>
+      <AgentAvatar :member="member" :size="36" />
       <div class="flex flex-col min-w-0">
-        <span class="text-sm font-semibold text-n-slate-12">
+        <span
+          class="flex items-center gap-1.5 text-sm font-semibold text-n-slate-12"
+        >
           {{ member.name }}
-          <span class="ml-1 text-xs font-medium text-n-teal-11">
-            {{ roleLabel }}
+          <span
+            class="px-1.5 py-px text-xs font-normal rounded-md bg-n-alpha-2 text-n-slate-11"
+          >
+            {{ member.title || roleLabel }}
+          </span>
+          <span
+            class="px-1.5 py-px text-xs font-medium rounded-md bg-n-brand/10 text-n-brand"
+          >
+            {{ t('VIRTUAL_CLINIC.TEAM.AI') }}
           </span>
         </span>
         <span class="text-xs truncate text-n-slate-11">
@@ -285,6 +299,16 @@ useEmitter('virtualClinicMessageUpdated', data => {
         variant="ghost"
         size="xs"
         @click="reset"
+      />
+      <Button
+        v-if="inTeamScreen"
+        icon="i-lucide-brain"
+        :variant="memory.open.value ? 'faded' : 'ghost'"
+        color="slate"
+        size="xs"
+        :title="t('VIRTUAL_CLINIC.TEAM.MEMORY_TOGGLE')"
+        data-test="memory-toggle"
+        @click="memory.toggle"
       />
     </header>
 
@@ -469,7 +493,9 @@ useEmitter('virtualClinicMessageUpdated', data => {
               <Icon icon="i-lucide-corner-down-right" class="size-3" />
               {{
                 handoff.status === 'done'
-                  ? t('VIRTUAL_CLINIC.CHAT.HANDOFF_DONE', { name: handoff.to_name })
+                  ? t('VIRTUAL_CLINIC.CHAT.HANDOFF_DONE', {
+                      name: handoff.to_name,
+                    })
                   : t('VIRTUAL_CLINIC.CHAT.HANDOFF_FAILED', {
                       name: handoff.to_name,
                     })
@@ -481,7 +507,9 @@ useEmitter('virtualClinicMessageUpdated', data => {
               data-sources
             >
               <Icon icon="i-lucide-database" class="size-3 mt-0.5 shrink-0" />
-              {{ t('VIRTUAL_CLINIC.CHAT.SOURCES', { items: sourcesOf(message) }) }}
+              {{
+                t('VIRTUAL_CLINIC.CHAT.SOURCES', { items: sourcesOf(message) })
+              }}
             </p>
             <p
               v-else-if="message.tool_calls?.length"

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_18_190000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_18_200000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -179,6 +179,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_190000) do
     t.bigint "custom_role_id"
     t.bigint "agent_capacity_policy_id"
     t.bigint "access_profile_id"
+    t.string "title", limit: 40
     t.index ["access_profile_id"], name: "index_account_users_on_access_profile_id"
     t.index ["account_id", "user_id"], name: "uniq_user_id_per_account_id", unique: true
     t.index ["account_id"], name: "index_account_users_on_account_id"
@@ -2989,6 +2990,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_190000) do
     t.jsonb "desk", default: {}, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "title", limit: 40
     t.index ["account_id", "key"], name: "index_virtual_clinic_agents_on_account_id_and_key", unique: true
     t.index ["account_id"], name: "index_virtual_clinic_agents_on_account_id"
   end
@@ -3209,6 +3211,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_190000) do
     t.bigint "agent_id"
     t.integer "kind", default: 0, null: false
     t.string "name"
+    t.datetime "last_read_at"
     t.index ["account_id", "user_id", "persona", "created_at"], name: "index_vc_threads_on_owner_and_persona"
     t.index ["account_id"], name: "index_virtual_clinic_threads_on_account_id"
     t.index ["agent_id"], name: "index_virtual_clinic_threads_on_agent_id"

@@ -89,6 +89,17 @@ class VirtualClinic::Persona
     @skills ||= Array(agent&.skills).select { |skill| skill.auris? || VirtualClinic::Plan.standard?(@account) }
   end
 
+  # The job in the clinic, next to the name in the Equipe list.
+  def title
+    agent&.title.presence || config['title']
+  end
+
+  # The look on the map and in the chat: the one picked in the editor, then
+  # the agent's own; nil means the default character of the persona.
+  def avatar
+    @account&.virtual_clinic_layout&.team_avatar(key) || agent&.avatar.presence
+  end
+
   def role
     agent&.role.presence || config['role']
   end
@@ -126,9 +137,9 @@ class VirtualClinic::Persona
   end
 
   def as_json(*)
-    { persona: key, name: name, suggestions: suggestions, tools: tools, delegates_to: delegates_to,
+    { persona: key, name: name, title: title, suggestions: suggestions, tools: tools, delegates_to: delegates_to,
       origin: clinic? ? 'clinic' : 'auris', role: role, scope: scope,
-      desk: agent&.desk.presence, avatar: agent&.avatar.presence }
+      desk: agent&.desk.presence, avatar: avatar }
   end
 
   private

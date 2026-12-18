@@ -134,6 +134,17 @@ RSpec.describe 'Agents API', type: :request do
         expect(other_agent.reload.name).to eq(params[:name])
       end
 
+      it 'modifies the job title of an agent in this clinic' do
+        put "/api/v1/accounts/#{account.id}/agents/#{other_agent.id}",
+            params: { title: 'Financeiro' },
+            headers: admin.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['title']).to eq('Financeiro')
+        expect(other_agent.account_users.first.title).to eq('Financeiro')
+      end
+
       it 'modifies an agents account user attributes' do
         put "/api/v1/accounts/#{account.id}/agents/#{other_agent.id}",
             params: { role: 'administrator', availability: 'busy', auto_offline: false },

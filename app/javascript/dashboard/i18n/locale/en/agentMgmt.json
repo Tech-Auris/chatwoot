@@ -99,7 +99,11 @@
           "PLACEHOLDER": "Please select an availability status",
           "ERROR": "Availability is required"
         },
-        "SUBMIT": "Edit Agent"
+        "SUBMIT": "Edit Agent",
+        "JOB_TITLE": {
+          "LABEL": "Job in the clinic",
+          "PLACEHOLDER": "E.g. Front desk"
+        }
       },
       "BUTTON_TEXT": "Edit",
       "CANCEL_BUTTON_TEXT": "Cancel",

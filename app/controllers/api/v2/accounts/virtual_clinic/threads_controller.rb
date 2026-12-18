@@ -7,8 +7,17 @@ class Api::V2::Accounts::VirtualClinic::ThreadsController < Api::V1::Accounts::B
   before_action :set_persona
   before_action :authorize_persona
 
+  # Opening the conversation reads it (the Equipe list shows no unread answers).
   def show
-    render_thread(current_thread)
+    thread = current_thread
+    thread.update_columns(last_read_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+    render_thread(thread)
+  end
+
+  # An answer arrived while the conversation was open.
+  def read
+    current_thread.update_columns(last_read_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+    head :ok
   end
 
   def messages

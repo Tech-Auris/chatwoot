@@ -27,4 +27,16 @@ RSpec.describe VirtualClinic::AgentProvisioner do
     expect(account.virtual_clinic_agents.count).to eq(3)
     expect(account.virtual_clinic_agents.find_by(key: 'secretary').name).to eq('Clarinha')
   end
+
+  it 'gives each one the job title and the look the clinic picked in the editor' do
+    look = { 'sheet' => '8_pessoas/pessoa_03.png' }
+    VirtualClinicLayout.new(account: account, layout: { 'team' => { 'manager' => { 'avatar' => look } } }).save!(validate: false)
+
+    described_class.ensure!(account.reload)
+
+    titles = account.virtual_clinic_agents.order(:id).pluck(:key, :title)
+    expect(titles).to eq([%w[secretary Recepção], %w[manager Gerente], %w[marketing Marketing]])
+    expect(account.virtual_clinic_agents.find_by(key: 'manager').avatar).to eq(look)
+    expect(VirtualClinic::Persona.new('manager', account: account).as_json).to include(title: 'Gerente', avatar: look)
+  end
 end

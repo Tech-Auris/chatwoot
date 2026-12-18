@@ -420,6 +420,22 @@ class ActionCableConnector extends BaseActionCableConnector {
             ? false
             : channel.has_unread_mention || isMentioned,
         last_activity_at: data.created_at,
+        // The Equipe list of Auris Agents shows the last top-level message.
+        ...(data.parent_id
+          ? {}
+          : {
+              last_message: {
+                sender_id: data.sender?.id,
+                sender_name: data.sender?.name,
+                preview: (data.content || '')
+                  .replace(/\[@([^\]]*)\]\(mention:[^)]*\)/g, '@$1')
+                  .replace(/<[^>]+>/g, '')
+                  .slice(0, 80),
+                created_at: Math.floor(
+                  new Date(data.created_at).getTime() / 1000
+                ),
+              },
+            }),
       });
     }
   };

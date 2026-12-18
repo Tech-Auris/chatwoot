@@ -18,6 +18,19 @@ RSpec.describe 'Virtual clinic config API', type: :request do
     expect(response.parsed_body['ai_team']).to include('plan' => 'standard', 'locks' => include('routines' => false, 'memory_edit' => false))
   end
 
+  it 'sends the job title, the look and the unread answers of each teammate for the Equipe list' do
+    thread = VirtualClinicThread.create!(account: account, user: admin, persona: :secretary, last_read_at: 1.hour.ago)
+    thread.messages.create!(role: :assistant, status: :done, content: '3 faltas hoje.')
+
+    get url, headers: admin.create_new_auth_token, as: :json
+
+    clara = response.parsed_body.dig('ai_team', 'members').find { |member| member['persona'] == 'secretary' }
+    expect(clara).to include('title' => 'Recepção', 'origin' => 'auris', 'avatar' => nil, 'unread_count' => 1)
+    expect(clara['last_message']).to include('preview' => '3 faltas hoje.')
+    helena = response.parsed_body.dig('ai_team', 'members').find { |member| member['persona'] == 'manager' }
+    expect(helena).to include('title' => 'Gerente', 'last_message' => nil, 'unread_count' => 0)
+  end
+
   it 'sends the art version the page puts in the art URLs' do
     allow(VirtualClinic::AssetStore).to receive(:version).and_return('1764000000')
 

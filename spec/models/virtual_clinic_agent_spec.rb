@@ -17,4 +17,9 @@ RSpec.describe VirtualClinicAgent do
     expect(build(:virtual_clinic_agent, account: account, key: 'Fin anceiro!')).not_to be_valid
     expect(build(:virtual_clinic_agent, key: 'financeiro')).to be_valid
   end
+
+  it 'needs a job title for the agents the clinic creates, not for Clara, Helena and Luciano' do
+    expect(build(:virtual_clinic_agent, account: account, title: '')).not_to be_valid
+    expect(build(:virtual_clinic_agent, account: account, key: 'secretary', origin: :auris, title: nil)).to be_valid
+  end
 end

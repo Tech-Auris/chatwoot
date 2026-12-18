@@ -31,8 +31,8 @@ class VirtualClinic::AgentProvisioner
     config = VirtualClinic::Persona::CONFIG.fetch(key)
     layout = @account.virtual_clinic_layout
     @account.virtual_clinic_agents.create!(
-      key: key, origin: :auris, name: layout&.team_name(key) || config['default_name'],
-      role: config['role'], scope: config['scope'],
+      key: key, origin: :auris, name: layout&.team_name(key) || config['default_name'], title: config['title'],
+      avatar: layout&.team_avatar(key) || {}, role: config['role'], scope: config['scope'],
       delegates_to: Array(config['delegates_to']), suggestions: Array(config['suggestions']),
       enabled: layout.nil? || layout.team_enabled?(key)
     )

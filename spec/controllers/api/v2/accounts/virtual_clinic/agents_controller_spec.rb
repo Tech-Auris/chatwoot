@@ -5,7 +5,7 @@ RSpec.describe 'Auris Agents agents API', type: :request do
   let(:admin) { create(:user, account: account, role: :administrator) }
   let(:url) { "/api/v2/accounts/#{account.id}/virtual_clinic/agents" }
   let(:params) do
-    { name: 'Financeiro', role: 'financeiro', scope: 'orçamentos e valores', template: 'financeiro',
+    { name: 'Financeiro', title: 'Cobrança', role: 'financeiro', scope: 'orçamentos e valores', template: 'financeiro',
       instructions: 'Responda sobre valores com o período.', who_can_talk: %w[manager admin], desk: { slot: 1 } }
   end
 
@@ -49,6 +49,12 @@ RSpec.describe 'Auris Agents agents API', type: :request do
       post "/api/v2/accounts/#{account.id}/virtual_clinic/threads/#{key}/messages", params: { content: 'Quanto entrou?' },
                                                                                     headers: admin.create_new_auth_token, as: :json
       expect(response.parsed_body['messages'].pluck('persona')).to eq([key, key])
+    end
+
+    it 'refuses an agent without a job title' do
+      post url, params: params.except(:title), headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
     end
 
     it 'lets only the chosen roles talk to the agent' do

@@ -42,13 +42,19 @@ class Api::V2::Accounts::VirtualClinic::ConfigsController < Api::V1::Accounts::B
 
   # The teammates this member sees, each with whether their access profile lets them talk to it
   # (`chat_access`) and whether they can right now (`chat_enabled`: also needs the MCP and the key).
+  # Also the last message and the unread answers of the user's conversation with each (the Equipe list).
   def members
     @members ||= ::VirtualClinic::Persona.all(account: Current.account).filter_map do |persona|
       next unless clinic_policy.sees?(persona.key)
 
       access = clinic_policy.access?(persona.key)
-      persona.as_json.merge(chat_access: access, chat_enabled: access && clinic_policy.missing_requirement.nil?)
+      persona.as_json.merge(chat_access: access, chat_enabled: access && clinic_policy.missing_requirement.nil?,
+                            **team_inbox.fetch(persona.key, { last_message: nil, unread_count: 0 }))
     end
+  end
+
+  def team_inbox
+    @team_inbox ||= ::VirtualClinic::TeamInbox.for(account: Current.account, user: Current.user)
   end
 
   # Clara, Helena and Luciano, on or off, for those who turn them on and off (the "Equipe de IA" dialog).

@@ -47,6 +47,7 @@ const load = async () => {
 const blank = () => ({
   template: '',
   name: '',
+  title: '',
   role: '',
   scope: '',
   instructions: '',
@@ -78,6 +79,7 @@ const applyTemplate = key => {
   if (!template) return;
   Object.assign(form.value, {
     name: template.name,
+    title: template.name,
     role: template.role,
     scope: template.scope,
     instructions: template.instructions,
@@ -162,6 +164,13 @@ onMounted(load);
         class="px-3 py-2 text-sm border rounded-lg border-n-weak bg-n-solid-2 text-n-slate-12"
         :placeholder="t('VIRTUAL_CLINIC.HUB.AGENTS.NAME')"
         data-field="name"
+      />
+      <input
+        v-model="form.title"
+        maxlength="40"
+        class="px-3 py-2 text-sm border rounded-lg border-n-weak bg-n-solid-2 text-n-slate-12"
+        :placeholder="t('VIRTUAL_CLINIC.HUB.AGENTS.JOB_TITLE')"
+        data-field="title"
       />
       <input
         v-model="form.role"
@@ -291,7 +300,7 @@ onMounted(load);
           <span class="text-sm font-medium text-n-slate-12">
             {{ agent.name }}
             <span class="ml-1 text-xs font-normal text-n-slate-11">{{
-              agent.role
+              agent.title || agent.role
             }}</span>
             <span v-if="!agent.enabled" class="ml-1 text-xs text-n-slate-10">
               {{ t('VIRTUAL_CLINIC.HUB.AGENTS.OFF') }}

@@ -65,7 +65,7 @@ class Api::V2::Accounts::VirtualClinic::AgentsController < Api::V1::Accounts::Ba
   end
 
   def agent_params
-    permitted = params.permit(:name, :role, :scope, :instructions, :template, :enabled, who_can_talk: [], avatar: [:sheet], desk: [:slot])
+    permitted = params.permit(:name, :title, :role, :scope, :instructions, :template, :enabled, who_can_talk: [], avatar: [:sheet], desk: [:slot])
     permitted[:who_can_talk] &= ROLES if permitted.key?(:who_can_talk)
     permitted
   end
