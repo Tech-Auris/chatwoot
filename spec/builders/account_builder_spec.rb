@@ -64,6 +64,12 @@ RSpec.describe AccountBuilder do
         _user, account = account_builder.perform
         expect(account.custom_attributes['onboarding_step']).to eq('account_details')
       end
+
+      it 'creates the account without the owner and contacts and without the AI setup of the Super Admin form' do
+        _user, account = account_builder.perform
+        expect(account.reload).to have_attributes(name_owner: nil, phone_contact: nil, email_contact: nil, ai_config: nil)
+        expect(account.guid).to be_present
+      end
     end
   end
 end

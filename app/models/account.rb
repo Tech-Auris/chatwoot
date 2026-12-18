@@ -91,6 +91,10 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   }.freeze
 
   validates :name, presence: true
+  # Who answers for the clinic is typed on the Super Admin "New account" form
+  # (SuperAdmin::AccountsController#create). Other ways in (signup, sale, API)
+  # and edits of older accounts don't require it.
+  validates :name_owner, :phone_contact, :email_contact, presence: true, on: :super_admin_create
   validates :guid, uniqueness: true, allow_nil: true
   normalizes :guid, with: ->(guid) { guid.strip.presence }
   # `domain` is the inbound email domain used to construct reply addresses
