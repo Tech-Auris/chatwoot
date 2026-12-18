@@ -77,4 +77,32 @@ RSpec.describe VirtualClinic::AskTeammateTool do
     expect(tool.execute(pergunta: 'Tudo bem?')).to eq({ error: described_class::NO_ANSWER })
     expect(VirtualClinicThread.find_by!(parent_message: answer).messages.last.status).to eq('failed')
   end
+
+  it 'keeps the hand-off as a run, with who asked, who did it and the result, and shows it on the answer' do
+    answer_with('Agora estou com 7 pacientes.')
+    attachments = []
+
+    described_class.new(answer: answer, asker: manager, teammate: secretary, attachments: attachments).execute(pergunta: 'Quem está aí?')
+
+    run = account.virtual_clinic_routine_runs.handoff.last
+    expect(run).to have_attributes(status: 'done', agent_key: 'secretary', requested_by_agent: 'manager', user: user,
+                                   prompt: 'Quem está aí?', result: 'Agora estou com 7 pacientes.')
+    expect(attachments).to eq([{ 'type' => 'handoff', 'run_id' => run.id, 'from' => 'manager', 'to' => 'secretary', 'to_name' => 'Clara',
+                                 'status' => 'done' }])
+  end
+
+  it 'refuses a chain past the limit and audits it' do
+    middle = VirtualClinicThread.create!(account: account, user: user, persona: :secretary, parent_message: answer)
+    middle_answer = middle.messages.create!(role: :assistant, status: :pending)
+    last = VirtualClinicThread.create!(account: account, user: user, persona: :marketing, parent_message: middle_answer)
+    deep = last.messages.create!(role: :assistant, status: :pending)
+    allow(VirtualClinic::AnswerService).to receive(:new)
+
+    result = described_class.new(answer: deep, asker: VirtualClinic::Persona.find!('marketing', account: account), teammate: secretary)
+                            .execute(pergunta: 'E aí?')
+
+    expect(result).to eq(error: described_class::TOO_DEEP)
+    expect(VirtualClinic::AnswerService).not_to have_received(:new)
+    expect(account.virtual_clinic_audit_logs.last).to have_attributes(action: 'handoff_refused', refused: true)
+  end
 end

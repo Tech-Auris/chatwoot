@@ -25,7 +25,10 @@ class Billing::RegisterRenewalPaymentService
       settle_in_stripe unless paid_via == 'stripe'
       renewal.update!(status: :paid, paid_via: paid_via, paid_at: Time.current)
       follow_payment_method
-      Billing::LicenseRenewalService.open_period(account: account, from: renewal.due_on, quote: renewal.sales_quote) unless recurring_card?
+      unless recurring_card?
+        Billing::LicenseRenewalService.open_period(account: account, from: renewal.due_on, quote: renewal.sales_quote,
+                                                   cycle: renewal[:billing_cycle].presence)
+      end
       account.billing_events.create!(event: 'renewal_paid', sales_quote: renewal.sales_quote,
                                      metadata: { license_renewal_id: renewal.id, paid_via: paid_via, amount: charge_amount })
       true
@@ -56,11 +59,13 @@ class Billing::RegisterRenewalPaymentService
 
   def settle_in_stripe # rubocop:disable Metrics/AbcSize
     return client.pay_invoice_out_of_band(renewal.stripe_invoice_id, paid_via: paid_via) if renewal.stripe_invoice_id.present?
+    # A renewal given as a courtesy (a commercial offer) has no money to record.
+    return if charge_amount.zero?
     return Rails.logger.info("[renewal] period #{renewal.id} paid without a Stripe customer") if account.stripe_customer_id.blank?
 
     invoice = client.create_invoice(
       customer_id: account.stripe_customer_id,
-      items: [{ description: "AurisChat — renovação #{renewal.due_on.strftime('%m/%Y')}", unit_amount: charge_amount, quantity: 1 }],
+      items: [{ description: "#{BrandName.current} — renovação #{renewal.due_on.strftime('%m/%Y')}", unit_amount: charge_amount, quantity: 1 }],
       days_until_due: 1,
       description: Sales::ContractClickupComment::PAYMENT_LABELS[renewal.payment_method],
       metadata: { license_renewal_id: renewal.id }

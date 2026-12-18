@@ -79,13 +79,19 @@ class Api::V1::Accounts::AgentsController < Api::V1::Accounts::BaseController
     authorize(@agent || User)
   end
 
-  # A manager only hands out the agent and manager roles, to others or to herself.
+  # A manager only hands out the agent and manager roles, to others or to herself. The professional
+  # role only comes with the professional's Acesso tab (Professionals::LoginService), linked to the record.
   def ensure_assignable_role
+    role = params.dig(:agent, :role)
+    raise Pundit::NotAuthorizedError if role.to_s == 'professional' && !professional_agent?
     return if Current.account_user.administrator?
 
-    role = params.dig(:agent, :role)
     raise Pundit::NotAuthorizedError if role.present? && MANAGER_ASSIGNABLE_ROLES.exclude?(role.to_s)
     raise Pundit::NotAuthorizedError if params[:custom_role_id].present?
+  end
+
+  def professional_agent?
+    @agent.present? && @agent.current_account_user&.professional?
   end
 
   # An access profile goes only to an agent or manager of the profile's base role, never to the
@@ -161,11 +167,11 @@ class Api::V1::Accounts::AgentsController < Api::V1::Accounts::BaseController
   end
 
   def account_user_attributes
-    [:role, :availability, :auto_offline, :access_profile_id]
+    [:role, :availability, :auto_offline, :access_profile_id, :title]
   end
 
   def allowed_agent_params
-    [:name, :email, :role, :availability, :auto_offline, :password, :password_confirmation, :access_profile_id]
+    [:name, :email, :role, :availability, :auto_offline, :password, :password_confirmation, :access_profile_id, :title]
   end
 
   def agent_params

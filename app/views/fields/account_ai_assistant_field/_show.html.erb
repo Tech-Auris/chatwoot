@@ -1,0 +1,19 @@
+<div class="space-y-3">
+  <% if field.profile %>
+    <div>
+      <%= link_to field.profile.assistant_name.presence || 'AI assistant', edit_super_admin_account_ai_profile_path(field.profile) %>
+      <span class="text-sm text-n-slate-11">· <%= field.profile.assistant_role %> · <%= field.profile.languages.join(', ') %></span>
+    </div>
+  <% else %>
+    <%= link_to 'Add AI assistant', new_super_admin_account_ai_profile_path(account_id: field.account.id), class: 'button' %>
+  <% end %>
+  <div class="space-y-1">
+    <% field.tools.each do |tool| %>
+      <div>
+        <%= link_to tool.ai_tool.name, edit_super_admin_account_ai_tool_path(tool) %>
+        <span class="text-sm text-n-slate-11">· <%= tool.enabled ? 'on' : 'off' %><%= ' · own prompt' if tool.prompt_override.present? %></span>
+      </div>
+    <% end %>
+    <%= link_to 'Add tool', new_super_admin_account_ai_tool_path(account_id: field.account.id), class: 'button' %>
+  </div>
+</div>

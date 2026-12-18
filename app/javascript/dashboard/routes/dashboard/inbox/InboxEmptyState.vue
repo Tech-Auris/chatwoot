@@ -1,10 +1,12 @@
 <script>
 import { mapGetters } from 'vuex';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import EmptyState from 'dashboard/components-next/empty-state/EmptyState.vue';
 
 export default {
   components: {
     Spinner,
+    EmptyState,
   },
   props: {
     emptyStateMessage: {
@@ -34,10 +36,7 @@ export default {
       <Spinner class="text-n-brand" />
     </div>
     <div v-else class="flex flex-col items-center gap-2">
-      <fluent-icon icon="mail-inbox" size="40" class="text-n-slate-11" />
-      <span class="text-sm font-medium text-n-slate-11">
-        {{ emptyMessage }}
-      </span>
+      <EmptyState icon="i-lucide-inbox" :title="emptyMessage" />
     </div>
   </div>
 </template>

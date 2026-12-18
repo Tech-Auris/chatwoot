@@ -1,5 +1,5 @@
 # Calls the "Webhook de cadastro final" (Settings → Commercial) once a sale
-# became an account, so an n8n flow sets up everything outside AurisChat. Signs
+# became an account, so an n8n flow sets up everything outside Auris. Signs
 # the body with the configured secret in `X-Auris-Signature`
 # (`sha256=<hex HMAC-SHA256>`). A non-2xx answer or a network error is retried
 # with a growing wait; each outcome lands on the proposal's history.

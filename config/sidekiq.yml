@@ -29,6 +29,8 @@
   - low
   - whatsapp_history
   - scheduled_jobs
+  # Auris Agents routines and background tasks (the clinic's own OpenAI key).
+  - auris_agents
   - deferred
   - purgable
   - housekeeping

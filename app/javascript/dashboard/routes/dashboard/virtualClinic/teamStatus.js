@@ -21,6 +21,31 @@ const attendance = status => ({
 const memberOf = (persona, aiTeam) =>
   aiTeam?.members?.find(member => member.persona === persona);
 
+// Where the administrator goes to turn on the chat with the AI team, when the
+// MCP or the OpenAI key is missing.
+const MISSING_ACTIONS = {
+  mcp: {
+    label: 'VIRTUAL_CLINIC.AI_TEAM.ENABLE_MCP',
+    hint: 'VIRTUAL_CLINIC.AI_TEAM.MISSING_MCP',
+    to: { name: 'settings_integrations_mcp' },
+  },
+  openai_key: {
+    label: 'VIRTUAL_CLINIC.AI_TEAM.CONFIGURE_OPENAI',
+    hint: 'VIRTUAL_CLINIC.AI_TEAM.MISSING_OPENAI',
+    to: {
+      name: 'settings_applications_integration',
+      params: { integration_id: 'openai' },
+    },
+  },
+};
+
+export const missingActionFor = (chatMissing, t) => {
+  const action = MISSING_ACTIONS[chatMissing];
+  return action
+    ? { label: t(action.label), hint: t(action.hint), to: action.to }
+    : null;
+};
+
 // Whether the user can talk to this teammate right now.
 export const canChat = (persona, aiTeam) =>
   memberOf(persona, aiTeam)?.chat_enabled === true;
@@ -78,3 +103,16 @@ export const faceLines = (persona, status, aiTeam, t) =>
 // Money in the marketing teammate's status (R$ 85,40).
 export const formatReais = value =>
   value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+// The role of a teammate as shown under its name: Clara, Helena and Luciano
+// have it translated; an agent the clinic created brings its own.
+export const roleText = (member, t) =>
+  member.origin === 'clinic'
+    ? member.role || ''
+    : t(`VIRTUAL_CLINIC.PERSONAS.${member.persona.toUpperCase()}`);
+
+// What the teammate takes care of, under its name in the chat.
+export const subtitleText = (member, t) =>
+  member.origin === 'clinic'
+    ? member.scope || ''
+    : t(`VIRTUAL_CLINIC.CHAT.SUBTITLE.${member.persona.toUpperCase()}`);

@@ -287,12 +287,12 @@ const outcomeLabel = outcome =>
 
   <div v-if="hasFetched" class="grid grid-cols-1 gap-3 mb-6 md:grid-cols-3">
     <div
-      class="bg-n-solid-2 outline outline-1 outline-n-container rounded-xl shadow px-4 py-3"
+      class="px-4 py-3 rounded-card border border-n-weak bg-n-card/40 shadow-card"
     >
       <div class="text-xs text-n-slate-11">
         {{ $t('FOLLOW_UP_REPORT.KPI.TOTAL_CONVERSATIONS') }}
       </div>
-      <div class="text-2xl font-medium text-n-slate-12 mt-1">
+      <div class="text-2xl font-bold tabular-nums text-n-slate-12 mt-1">
         {{ totals.total_conversations }}
       </div>
       <div class="text-xs text-n-slate-11 mt-1">
@@ -300,12 +300,12 @@ const outcomeLabel = outcome =>
       </div>
     </div>
     <div
-      class="bg-n-solid-2 outline outline-1 outline-n-container rounded-xl shadow px-4 py-3"
+      class="px-4 py-3 rounded-card border border-n-weak bg-n-card/40 shadow-card"
     >
       <div class="text-xs text-n-slate-11">
         {{ $t('FOLLOW_UP_REPORT.KPI.WITH_FOLLOW_UP') }}
       </div>
-      <div class="text-2xl font-medium text-n-slate-12 mt-1">
+      <div class="text-2xl font-bold tabular-nums text-n-slate-12 mt-1">
         {{ totals.conversations_with_follow_up }}
         <span class="text-sm font-semibold text-n-blue-11 ml-1">{{
           withFollowUpRate
@@ -316,12 +316,12 @@ const outcomeLabel = outcome =>
       </div>
     </div>
     <div
-      class="bg-n-solid-2 outline outline-1 outline-n-container rounded-xl shadow px-4 py-3"
+      class="px-4 py-3 rounded-card border border-n-weak bg-n-card/40 shadow-card"
     >
       <div class="text-xs text-n-slate-11">
         {{ $t('FOLLOW_UP_REPORT.KPI.REENGAGEMENT') }}
       </div>
-      <div class="text-2xl font-medium text-n-teal-11 mt-1">
+      <div class="text-2xl font-bold tabular-nums text-n-teal-11 mt-1">
         {{ reengagementRate }}
       </div>
       <div class="text-xs text-n-slate-11 mt-1">
@@ -336,7 +336,7 @@ const outcomeLabel = outcome =>
 
   <div
     v-if="hasFetched"
-    class="bg-n-solid-2 outline outline-1 outline-n-container rounded-xl shadow mb-6"
+    class="mb-6 rounded-card border border-n-weak bg-n-card/40 shadow-card"
   >
     <h2 class="px-5 py-3 text-base font-medium text-n-slate-12 m-0">
       {{ $t('FOLLOW_UP_REPORT.SENT_TITLE') }}
@@ -466,7 +466,7 @@ const outcomeLabel = outcome =>
 
   <div
     v-if="hasFetched && steps.length"
-    class="bg-n-solid-2 outline outline-1 outline-n-container rounded-xl shadow"
+    class="rounded-card border border-n-weak bg-n-card/40 shadow-card"
   >
     <div class="px-5 py-3">
       <h2 class="text-base font-medium text-n-slate-12 m-0">

@@ -28,14 +28,32 @@ class VirtualClinicThread < ApplicationRecord
   belongs_to :user
   # Set on the talk one AI teammate had with another to answer this message.
   belongs_to :parent_message, class_name: 'VirtualClinicMessage', optional: true
+  # Set for a conversation with an agent the clinic created (no `persona`).
+  belongs_to :agent, class_name: 'VirtualClinicAgent', optional: true
   has_many :messages, -> { order(:id) }, class_name: 'VirtualClinicMessage', foreign_key: :thread_id, dependent: :destroy,
                                          inverse_of: :thread
 
   enum :persona, { secretary: 0, manager: 1, marketing: 2 }
+  # `chat`: the person's own conversation with the teammate. `channel`: the work
+  # behind an answer in an internal chat channel (T16), never listed as a chat.
+  enum :kind, { chat: 0, channel: 1 }
 
-  # The thread the user is talking in now for this persona, opened on demand.
+  # The thread the user is talking in now for this teammate, opened on demand.
   def self.current_for(account:, user:, persona:)
-    where(account: account, user: user, persona: persona, parent_message_id: nil).order(:created_at).last ||
-      create!(account: account, user: user, persona: persona)
+    teammate = teammate(account, persona)
+    chat.where(account: account, user: user, parent_message_id: nil, **teammate).order(:created_at).last ||
+      create!(account: account, user: user, **teammate)
+  end
+
+  # The attributes naming the teammate of `key`: an Auris persona or a clinic agent.
+  def self.teammate(account, key)
+    return { persona: key.to_s } if personas.key?(key.to_s)
+
+    { agent: account.virtual_clinic_agents.clinic.find_by!(key: key.to_s) }
+  end
+
+  # The key of the teammate in this conversation (persona or clinic agent).
+  def agent_key
+    persona || agent&.key
   end
 end

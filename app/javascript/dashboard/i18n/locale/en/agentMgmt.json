@@ -8,7 +8,8 @@
     "AGENT_TYPES": {
       "ADMINISTRATOR": "Administrator",
       "MANAGER": "Manager",
-      "AGENT": "Agent"
+      "AGENT": "Agent",
+      "PROFESSIONAL": "Professional"
     },
     "ACCESS_PROFILE": {
       "LABEL": "Access profile",
@@ -99,7 +100,11 @@
           "PLACEHOLDER": "Please select an availability status",
           "ERROR": "Availability is required"
         },
-        "SUBMIT": "Edit Agent"
+        "SUBMIT": "Edit Agent",
+        "JOB_TITLE": {
+          "LABEL": "Job in the clinic",
+          "PLACEHOLDER": "E.g. Front desk"
+        }
       },
       "BUTTON_TEXT": "Edit",
       "CANCEL_BUTTON_TEXT": "Cancel",

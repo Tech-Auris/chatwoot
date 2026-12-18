@@ -3,6 +3,8 @@
 # (Billing::NoticeRecipients):
 #
 #   failed    — day 0, the charge failed and the AI was turned off
+#   warning   — day 0 of an older monthly customer: the AI is turned off in 3 days
+#   ai_disabled — day 3 of an older monthly customer: the AI was turned off
 #   reminder  — day 5, days left until the suspension
 #   last_day  — day 9, suspended tomorrow
 #   suspended — day 10, right after the suspension
@@ -17,7 +19,7 @@
 # messages are recorded as failed and the e-mail still goes. A recipient that
 # fails is recorded and not retried; the others go on.
 class Billing::OverdueNoticeService
-  BILLING_KINDS = %w[failed reminder last_day suspended].freeze
+  BILLING_KINDS = %w[failed warning ai_disabled reminder last_day suspended].freeze
   NOT_CONFIGURED = 'WhatsApp de cobrança não configurado'.freeze
 
   pattr_initialize [:account!, :kind!, :cycle!]

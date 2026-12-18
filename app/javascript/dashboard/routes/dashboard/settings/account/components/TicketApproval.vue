@@ -45,7 +45,6 @@ const toggle = async () => {
   <SectionLayout
     :title="t('GENERAL_SETTINGS.FORM.TICKET_APPROVAL.TITLE')"
     :description="t('GENERAL_SETTINGS.FORM.TICKET_APPROVAL.NOTE')"
-    with-border
   >
     <template #headerActions>
       <div class="flex justify-end">

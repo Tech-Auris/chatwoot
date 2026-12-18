@@ -27,9 +27,9 @@ class VirtualClinicPolicy < ApplicationPolicy
     show? && (account_user.administrator? || account_user.manager?)
   end
 
-  # Whether the access profile lets this member talk to the persona.
+  # Whether this member may talk to the persona (VirtualClinic::AgentAccess).
   def access?(persona)
-    show? && enabled?(persona) && FeatureAccess.new(account).allows?(account_user, "ai_team.#{persona}")
+    show? && VirtualClinic::AgentAccess.allows?(account, account_user, persona)
   end
 
   def chat_with?(persona)

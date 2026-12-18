@@ -157,6 +157,10 @@ pt_BR:
   errors:
     search:
       timeout: A busca demorou demais. Tente um termo mais longo ou mais específico.
+    professional:
+      forbidden: "O login do profissional só acessa a própria agenda e os próprios pacientes"
+      already_linked: "Este profissional já tem login"
+      already_member: "Este e-mail já é de um membro da conta"
     agents:
       password_not_editable: A senha deste usuário não pode ser alterada por aqui
     subscription:
@@ -212,6 +216,8 @@ pt_BR:
       already_added: 'Esta conta de anúncios já está na lista.'
     campaigns:
       template_quality_blocked: 'Envio bloqueado: este modelo está com qualidade Baixa ou foi pausado/desativado pelo Meta. Escolha outro modelo.'
+      template_variable_blank: 'A variável "%{variable}" do modelo está vazia. Preencha, por exemplo, com {{contact.name}}.'
+      template_variable_unknown: 'A variável "%{variable}" do modelo usa %{token}, que não existe. Use, por exemplo, {{contact.name}} ou {{contact.first_name}}.'
     automation:
       scheduled_message:
         delay_out_of_range: O atraso deve ser entre 1 minuto e 999 dias
@@ -229,8 +235,27 @@ pt_BR:
     patients:
       cpf:
         invalid: 'inválido (confira os dígitos)'
+        taken: 'Este CPF já pertence a outro paciente'
       contact:
         taken: 'já tem um paciente'
+      has_appointments: 'Este paciente tem agendamentos e não pode ser excluído'
+      padrao_only: 'Disponível no Prontuário Auris'
+    clinical_records:
+      invalid_cid: 'Use um código CID-10, como J45 ou J45.9'
+      empty: 'Preencha o registro antes de finalizar'
+    clinic_invoices:
+      cancel_reason_required: 'Informe o motivo'
+      has_payments: 'Estorne os pagamentos desta cobrança antes de cancelá-la'
+      canceled: 'Esta cobrança está cancelada'
+      amount_invalid: 'Informe um valor maior que zero'
+      amount_above_remaining: 'O valor é maior do que falta pagar nesta parcela'
+      payment_canceled: 'Este pagamento já foi estornado'
+    quotes:
+      invalid_transition: 'Esta proposta não pode mudar para esse status'
+      not_approvable: 'Esta proposta não pode mais ser aprovada'
+      not_editable: 'Esta proposta não pode mais ser editada'
+      outside_window: 'A conversa está fora da janela de 24h: copie o link e envie de outra forma'
+      no_phone: 'O paciente precisa ter um telefone para abrir a proposta'
     contacts:
       pii_protected: Seu perfil de acesso não mostra os dados do paciente, então eles não podem ser alterados nem enviados por aqui
       import:
@@ -259,6 +284,7 @@ pt_BR:
     whatsapp:
       outgoing:
         provider_error: 'O WhatsApp não conseguiu enviar esta mensagem no momento.'
+        template_variables_blank: 'Não enviado: a variável %{variables} do modelo está vazia.'
         provider_unreachable: 'Não foi possível falar com o servidor do WhatsApp.'
         send_timed_out: 'O envio demorou demais e pode ter chegado ao WhatsApp. Confira a conversa no WhatsApp antes de reenviar.'
         send_outcome_unknown: 'O envio demorou demais e pode ter sido concluído. Confira a conversa no WhatsApp antes de reenviar.'
@@ -430,7 +456,8 @@ pt_BR:
       sla_missed_resolution: 'Meta de SLA de Resolução não alcançada para a conversa (#%{display_id})'
       internal_chat_mention: 'Você foi mencionado em %{name}'
       internal_chat_new_message: 'Nova mensagem de %{name}'
-      virtual_clinic_alert: '%{name} precisa de você na Clínica virtual'
+      virtual_clinic_alert: '%{name} precisa de você no Auris Agents'
+      auris_agents_update: '%{name} terminou uma tarefa no Auris Agents'
     attachment: 'Anexo'
     no_content: 'Sem conteúdo'
   activity_logs:
@@ -477,6 +504,19 @@ pt_BR:
         origin_date: 'Data de origem'
         assignee: 'Agente atribuído'
         conversation_id: 'Número da conversa'
+  plan_upgrade:
+    errors:
+      already_padrao: "Esta conta já tem o Prontuário Auris"
+    screens:
+      agenda_new: "Agenda › Novo agendamento"
+      agenda_edit: "Agenda › Editar agendamento"
+      agenda_block: "Agenda › Bloquear horário"
+      medical_record: "Prontuário eletrônico"
+      proposals: "Propostas"
+      financial: "Financeiro"
+      patient_record: "Pacientes › Prontuário"
+      patient_insurance: "Pacientes › Convênio"
+      professional_login: "Clínica › Login do profissional"
   agenda:
     errors:
       not_configured: "Esta conta não tem um ERP ou agenda configurado"
@@ -492,11 +532,44 @@ pt_BR:
       google_not_connected: "a conta Google da Auris não está conectada (Super Admin → Configurações → Google)"
       google_expired: "a conexão com a conta Google expirou ou foi revogada; conecte de novo em Super Admin → Configurações → Google"
       google_no_refresh_token: "o Google não devolveu um token de acesso permanente; remova o acesso da Auris na conta Google e conecte de novo"
+      time_without_offset: "%{field} deve ser data e hora ISO 8601 com o fuso horário (ex.: 2026-12-18T09:00:00-03:00)"
+      conflict: "O profissional já tem um agendamento neste horário. Marque como encaixe para manter os dois."
+      blocked: "Este horário está bloqueado na agenda. Marque como encaixe para agendar mesmo assim."
+      outside_schedule: "Este horário está fora da agenda do profissional nesta unidade. Marque como encaixe para agendar mesmo assim."
+      professional_required: "Escolha o profissional e a unidade"
+      professional_not_in_unit: "O profissional não atende nesta unidade"
+      patient_required: "Escolha o paciente (contact_id, conversation_display_id ou patient_id)"
+      starts_at_required: "Escolha a data e o horário"
+      cancel_reason_required: "Informe o motivo do cancelamento"
+      invalid_duration: "Escolha uma duração entre 5 e 480 minutos"
+      invalid_slots_period: "Escolha um período de até %{days} dias"
+      padrao_only: "A Agenda agenda e bloqueia horários no Prontuário Auris"
+      procedure_not_ai_bookable: "Este procedimento não é agendado pela IA; transfira a conversa para a equipe"
+      insurer_not_accepted: "O profissional não atende este convênio ou plano neste procedimento"
+      insurer_required: "Envie o convênio (clinic_insurer_id) quando o pagamento é pelo convênio"
+      too_soon: "Este horário já passou ou está dentro da antecedência mínima da unidade"
+      patient_already_booked: "O paciente já tem um agendamento aberto com este profissional neste dia, ou neste horário"
+      request_in_progress: "Uma requisição com esta Idempotency-Key ainda está em andamento; tente de novo em alguns segundos"
+      appointment_closed: "Este agendamento já foi encerrado (atendido, faltou ou cancelado)"
+      mirrored_read_only: "Este agendamento vem do sistema da clínica e aqui é somente leitura"
+      not_own: "Você só pode alterar a sua própria agenda"
+    ai_cancel_reason: "Cancelado pelo paciente pela conversa"
+  erp_catalog:
+    errors:
+      unauthorized: "o sistema da clínica recusou o token da integração (inválido ou inativo)"
+      erp_status: "o sistema da clínica respondeu com erro %{status}"
+      unreachable: "o sistema da clínica não respondeu"
+      api_url_missing: "o endereço da API do sistema da clínica não está cadastrado (Super Admin → ERPs, campo Api url)"
+      not_found: "o sistema da clínica não encontrou a lista"
+      item_not_found: "%{code} não é um item do sistema da clínica; escolha um da lista"
+      unavailable: "Não foi possível conferir o item no sistema da clínica agora (%{error}); tente de novo mais tarde"
+      not_listable: "Este item só pode ser vinculado pelo time Auris"
   funnel:
     appointments:
       external_id_required: "Este lead tem mais de um agendamento aberto: envie o external_id do agendamento"
       invalid_source: "source_id %{source_id} não é um ERP cadastrado"
       block_required: "Envie um bloco appointment ou attendance"
+      native_agenda: "Esta conta agenda na agenda Auris: agende, remarque, confirme e cancele pela API da Agenda (/appointments); aqui envie só a etapa"
   pipelines:
     stages:
       won: Ganho
@@ -677,16 +750,16 @@ pt_BR:
       description: 'O Painel de Aplicativos permite que você crie e incorpore aplicativos que exibem informações, pedidos ou histórico de pagamento, fornecendo mais contexto aos seus agentes de suporte ao cliente.'
     dyte:
       name: 'Dyte'
-      short_description: 'Iniciar chamadas de vídeo/voz com clientes diretamente do AurisChat.'
-      description: 'Dyte é um produto que integra as funcionalidades de áudio e vídeo em sua aplicação. Com esta integração, os seus agentes podem iniciar chamadas de vídeo/voz com seus clientes diretamente do AurisChat.'
+      short_description: 'Iniciar chamadas de vídeo/voz com clientes diretamente da Auris.'
+      description: 'Dyte é um produto que integra as funcionalidades de áudio e vídeo em sua aplicação. Com esta integração, os seus agentes podem iniciar chamadas de vídeo/voz com seus clientes diretamente da Auris.'
       meeting_name: '%{agent_name} começou a reunião'
     slack:
       name: 'Slack'
       short_description: 'Receba notificações e responda as conversas diretamente no Slack.'
-      description: "Integre AurisChat com Slack para manter seu time em sincronia. Essa integração permite que você receba notificações de novas conversas e as responda diretamente na interface do Slack."
+      description: "Integre a Auris com o Slack para manter seu time em sincronia. Essa integração permite que você receba notificações de novas conversas e as responda diretamente na interface do Slack."
     webhooks:
       name: 'Webhooks'
-      description: 'Eventos webhook fornecem atualizações sobre atividades em tempo real na sua conta AurisChat. Você pode se inscrever em seus eventos preferidos, e o AurisChat enviará as chamadas HTTP com as atualizações.'
+      description: 'Eventos webhook fornecem atualizações sobre atividades em tempo real na sua conta Auris. Você pode se inscrever em seus eventos preferidos, e a Auris enviará as chamadas HTTP com as atualizações.'
     dialogflow:
       name: 'Dialogflow'
       short_description: 'Crie chatbots para lidar com as consultas iniciais antes de transferir para agentes.'
@@ -890,6 +963,8 @@ pt_BR:
   billing_overdue_notice:
     subject:
       failed: "Pagamento não aprovado: a IA da %{clinic} foi desligada"
+      warning: "Pagamento pendente: a IA da %{clinic} será desligada em %{ai_off_on}"
+      ai_disabled: "Pagamento pendente: a IA da %{clinic} foi desligada"
       reminder: "Pagamento pendente: faltam %{days} dias para a suspensão"
       last_day: "Pagamento pendente: o acesso será suspenso amanhã"
       suspended: "Acesso suspenso por pagamento pendente"
@@ -900,6 +975,12 @@ pt_BR:
     email_greeting: "Olá, %{name},"
     email_greeting_plain: "Olá,"
     status_failed: "O pagamento da assinatura da %{b}%{clinic}%{b_end} não foi aprovado hoje (%{failed_on}). Por isso a %{b}IA foi desligada%{b_end} e os pacientes não estão recebendo resposta automática. Peça para a recepção acompanhar o chat manualmente."
+    status_warning: "O pagamento da assinatura da %{b}%{clinic}%{b_end} (%{amount}) não foi confirmado. Sem a regularização, a %{b}IA será desligada em %{ai_off_days} dias%{b_end} (%{ai_off_on})."
+    warning_deadline: "Por enquanto nada muda: a IA continua respondendo os pacientes. Se o pagamento não for feito, o acesso à plataforma também será suspenso em %{suspension_on}."
+    warning_automatic: "Se você já pagou, desconsidere este aviso. O atendimento segue normal assim que o pagamento for confirmado."
+    status_ai_disabled: "O pagamento da assinatura da %{b}%{clinic}%{b_end} (%{amount}) continua pendente. Por isso a %{b}IA foi desligada%{b_end} hoje e os pacientes não estão recebendo resposta automática. Peça para a recepção acompanhar o chat manualmente."
+    card: "O %{b}cartão é a forma de pagamento padrão%{b_end} da assinatura. Quem paga por boleto precisa pagar com antecedência, porque o prazo não muda pela compensação. Para não depender disso, cadastre o cartão: %{link}"
+    card_link: cadastrar cartão
     status_overdue: "O pagamento da assinatura da %{b}%{clinic}%{b_end} não foi aprovado em %{failed_on}. Por isso a %{b}IA está desligada%{b_end} e os pacientes não estão recebendo resposta automática. Peça para a recepção acompanhar o chat manualmente."
     status_suspended: "O pagamento da assinatura da %{b}%{clinic}%{b_end} não foi aprovado em %{failed_on} e, como não foi regularizado em %{days_total} dias, o %{b}acesso à plataforma foi suspenso%{b_end} hoje (%{suspension_on}). A %{b}IA continua desligada%{b_end} e os pacientes estão sem resposta automática: peça para a recepção acompanhar os pacientes manualmente até regularizar."
     deadline_days: "Faltam %{b}%{days} dias%{b_end} para a suspensão do acesso (%{suspension_on})."
@@ -1206,7 +1287,108 @@ pt_BR:
         body_html: Sua conta foi bloqueada devido a um número excessivo de tentativas de login malsucedidas.
         action_prompt_html: "Clique no link abaixo para desbloquear sua conta:"
         unlock_account: Desbloquear minha conta
+  # Text of the clinic context the secretary AI reads (Clinic::ContextSerializer, always in pt-BR).
+  clinic_context:
+    hours_range: '%{opens} às %{closes}'
+    two_days: '%{first} e %{last}'
+    day_range: '%{first} a %{last}'
+    weekdays:
+      '0': 'Domingo'
+      '1': 'Segunda'
+      '2': 'Terça'
+      '3': 'Quarta'
+      '4': 'Quinta'
+      '5': 'Sexta'
+      '6': 'Sábado'
+    prefixes:
+      dr: 'Dr.'
+      dra: 'Dra.'
+      prof: 'Prof.'
+    infrastructure:
+      free_parking: 'Estacionamento gratuito'
+      paid_parking: 'Estacionamento pago'
+      accessibility: 'Acessibilidade'
+      waiting_room: 'Sala de espera'
+      wifi: 'Wi-Fi'
+      breakfast: 'Café da manhã'
+      kids_area: 'Área kids'
+      usb_chargers: 'Carregadores USB'
+      pet_friendly: 'Pet friendly'
+    payment_methods:
+      pix: 'PIX'
+      card: 'Cartão'
+      card_installments: 'Cartão parcelado'
+      cash: 'Dinheiro'
+    booking_fields:
+      full_name: 'Nome completo'
+      cpf: 'CPF'
+      birth_date: 'Data de nascimento'
+      zip_code: 'CEP'
+      email: 'E-mail'
+      rg: 'RG'
+      insurance_card: 'Cartão do convênio'
+      address: 'Endereço'
+  receivables:
+    discount: 'Desconto'
+  quotes:
+    message: "Olá, %{name}! Aqui está a sua proposta %{number} da %{clinic}: %{url}\nPara abrir, confirme os 4 últimos dígitos do seu telefone."
   virtual_clinic:
+    content_guard:
+      url: 'Links e sites não são permitidos.'
+      code: 'Código, scripts e comandos não são permitidos.'
+      secret: 'Chaves, senhas, tokens e variáveis de ambiente não são permitidos.'
+      injection: 'Ordens para ignorar as regras não são permitidas.'
+      cpf: 'Dado de paciente (CPF) não é permitido.'
+      phone: 'Dado de paciente (telefone) não é permitido.'
+      email: 'Dado de paciente (e-mail) não é permitido.'
+    memories:
+      errors:
+        limit: 'A equipe de IA já lembra de %{max} coisas. Apague algumas antes de guardar mais.'
+    routines:
+      event_context: 'Evento: %{event}. Aconteceu %{count} vez(es) nos últimos 5 minutos (ids: %{ids}).'
+      errors:
+        limit: 'A clínica já tem %{max} rotinas ativas. Pause ou apague uma antes.'
+        kind: 'Escolha quando roda: uma vez, todo dia, toda semana ou todo mês.'
+        time: 'Informe o horário no formato HH:MM.'
+        weekdays: 'Escolha pelo menos um dia da semana.'
+        day: 'Escolha um dia do mês de 1 a 31.'
+        date: 'Informe a data no formato AAAA-MM-DD.'
+      describe:
+        once: 'Em %{date} às %{time}'
+        daily: 'Todo dia às %{time}'
+        weekly: 'Toda %{weekdays} às %{time}'
+        monthly: 'Todo mês no dia %{day} às %{time}'
+      events:
+        appointment_cancelled: 'Quando um agendamento é cancelado'
+        no_show: 'Quando um paciente falta'
+        send_failed: 'Quando uma mensagem falha no envio'
+        agenda_full: 'Quando a agenda lota'
+    write_actions:
+      target: 'Conversa #%{id} · %{name}'
+      summary:
+        schedule_message: 'Agendar mensagem para %{when}: "%{text}"'
+        follow_up: 'Follow-up em %{when} (não sai se o paciente responder antes): "%{text}"'
+        add_label: 'Colocar a etiqueta "%{label}"'
+        move_in_funnel: 'Mover para a etapa "%{stage}" do funil'
+        transfer: 'Transferir para %{name}'
+      errors:
+        conversation: 'Conversa não encontrada.'
+        text: 'Escreva a mensagem.'
+        when: 'Escolha uma data e hora no futuro.'
+        label: 'Essa etiqueta não existe na conta.'
+        stage: 'Essa etapa do funil não existe ou está desligada.'
+        agent: 'Essa pessoa não faz parte da conta.'
+        not_allowed: 'Seu perfil de acesso não permite essa ação.'
+        already_decided: 'Esse pedido já foi decidido.'
+        token: 'Este cartão expirou. Abra a lista de novo.'
+    pins:
+      errors:
+        limit: 'Você pode fixar até %{max} gráficos.'
+    skills:
+      errors:
+        blocked_tool: 'A ferramenta %{tool} é bloqueada para qualquer skill.'
+        unknown_tool: 'A ferramenta %{tool} não está na lista de ferramentas permitidas.'
+        too_long: 'As instruções podem ter no máximo %{max} caracteres.'
     layout:
       errors:
         invalid: 'O layout da clínica não está no formato esperado.'

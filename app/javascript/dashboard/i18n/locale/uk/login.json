@@ -1,6 +1,6 @@
 {
   "LOGIN": {
-    "TITLE": "Увійти до AurisChat",
+    "TITLE": "Увійти до Auris",
     "EMAIL": {
       "LABEL": "Email",
       "PLACEHOLDER": "example{'@'}companyname.com",

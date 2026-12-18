@@ -3,14 +3,14 @@
   <%= form.select "app_config[#{key}]",
     [["True", true], ["False", false]],
     { selected: ActiveModel::Type::Boolean.new.cast(@app_config[key]) },
-    class: "mt-2 border border-slate-100 p-1 rounded-md"
+    class: "mt-2"
   %>
 <% elsif @installation_configs[key]&.dig('type') == 'toggle' %>
   <%# An on/off switch; the hidden field posts "false" when it is off. %>
   <label class="relative mt-2 inline-flex cursor-pointer items-center">
     <%= hidden_field_tag "app_config[#{key}]", 'false', id: nil %>
     <%= check_box_tag "app_config[#{key}]", 'true', ActiveModel::Type::Boolean.new.cast(@app_config[key]), class: 'peer sr-only', id: "app_config_#{key}" %>
-    <span class="h-6 w-11 rounded-full bg-slate-300 transition-colors peer-checked:bg-woot-500 peer-focus-visible:ring-2 peer-focus-visible:ring-woot-300"></span>
+    <span class="h-6 w-11 rounded-full bg-slate-300 transition-colors peer-checked:bg-n-brand peer-focus-visible:ring-2 peer-focus-visible:ring-n-ring peer-focus-visible:ring-offset-2"></span>
     <span class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
   </label>
 <% elsif @installation_configs[key]&.dig('type') == 'code' %>
@@ -18,18 +18,18 @@
       value: @app_config[key],
       rows: 12,
       wrap: 'off',
-      class: "mt-2 border font-mono text-xs border-slate-100 p-1 rounded-md overflow-scroll"
+      class: "mt-2 font-mono text-xs overflow-scroll"
   %>
 <% elsif @installation_configs[key]&.dig('type') == 'secret' %>
   <div class="relative">
     <%= form.password_field "app_config[#{key}]",
         id: "app_config_#{key}",
         value: @app_config[key],
-        class: "mt-2 border border-slate-100 p-1.5 pr-8 rounded-md w-full"
+        class: "mt-2 !pr-10 w-full"
     %>
     <button
       type="button"
-      class="absolute reset-base !bg-white top-1/2 !outline-0 !text-n-slate-11 -translate-y-1/2 right-2 p-1 hover:!bg-n-slate-5 rounded-sm toggle-password"
+      class="absolute reset-base bg-transparent top-[calc(50%+0.25rem)] outline-0 text-n-slate-11 -translate-y-1/2 right-2 p-1 hover:bg-n-slate-3 rounded-md toggle-password"
       data-target="app_config_<%= key %>"
     >
       <svg class="eye-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -44,7 +44,7 @@
     @account_options.map { |id, name| ["#{id} · #{name}", id] },
     { selected: @app_config[key].presence&.to_i, include_blank: @installation_configs[key]['value'].blank? },
     id: "#{key.downcase}_select",
-    class: "mt-2 border border-slate-100 p-1 rounded-md"
+    class: "mt-2"
   %>
 <% elsif @installation_configs[key]&.dig('type') == 'inbox_select' %>
   <%= form.select "app_config[#{key}]",
@@ -55,21 +55,21 @@
     { include_blank: @installation_configs[key]['value'].blank? },
     id: "#{key.downcase}_select",
     data: { account_select: "#{key.sub(/INBOX_ID\z/, 'ACCOUNT_ID').downcase}_select" },
-    class: "mt-2 border border-slate-100 p-1 rounded-md"
+    class: "mt-2"
   %>
 <% elsif @installation_configs[key]&.dig('type') == 'time' %>
-  <%= form.text_field "app_config[#{key}]", value: @app_config[key], type: 'time', class: "mt-2 border border-slate-100 p-1 rounded-md w-32" %>
+  <%= form.text_field "app_config[#{key}]", value: @app_config[key], type: 'time', class: "mt-2 !w-32" %>
 <% elsif @installation_configs[key]&.dig('type') == 'select' && @installation_configs[key]&.dig('options').present? %>
   <%= form.select "app_config[#{key}]",
     @installation_configs[key]['options'].map { |val, label| [label, val] },
     { selected: @app_config[key] },
-    class: "mt-2 border border-slate-100 p-1 rounded-md"
+    class: "mt-2"
   %>
 <% else %>
   <%= form.text_field "app_config[#{key}]", value: @app_config[key] %>
 <% end %>
 <% if @installation_configs[key]&.dig('description').present? %>
-  <p class="pt-2 text-xs italic text-slate-400">
+  <p class="pt-1.5 mb-0 text-xs text-n-slate-11">
     <%= @installation_configs[key]&.dig('description') %>
   </p>
 <% end %>

@@ -18,7 +18,7 @@ module PortalHelper
   end
 
   # The portal's custom head / body HTML (tracking tags and the like) runs
-  # only on the portal's own custom domain. On the AurisChat domain it would
+  # only on the portal's own custom domain. On the Auris domain it would
   # share the dashboard's origin — and its session cookie — so a script an
   # account admin put there could hijack whoever opens that help center logged
   # in to the dashboard.

@@ -16,7 +16,7 @@ class AurisAccountMenusField < Administrate::Field::Base
     campaigns_live_chat_menu_enabled: 'Campanhas / Chat ao vivo',
     campaigns_sms_menu_enabled: 'Campanhas / SMS',
     settings_macros_menu_enabled: 'Configurações / Macros',
-    virtual_clinic_enabled: 'Clínica virtual',
+    virtual_clinic_enabled: 'Auris Agents',
     management_menu_enabled: 'Prontuário',
     # Feature flag, not a column: production has no enterprise/, so Super Admin never lists the account features.
     feature_channel_voice: 'Ligações de voz (WhatsApp)',

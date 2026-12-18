@@ -1,6 +1,7 @@
 {
   "INTERNAL_CHAT": {
     "TITLE": "Internal Chat",
+    "TEAM_TITLE": "Team",
     "CHANNELS": "Channels",
     "DIRECT_MESSAGES": "Direct Messages",
     "FAVORITES": "Favorites",
@@ -188,6 +189,16 @@
       "UPGRADE_NOW": "Upgrade now",
       "ADMIN_MESSAGE": "This feature is not available on your current plan. Please reach out to your platform administrator to upgrade.",
       "AGENT_MESSAGE": "This feature is not available on your current plan. Please reach out to your administrator to upgrade."
+    },
+    "AI_AGENTS": {
+      "TITLE": "AI agents",
+      "ABOUT": "Call an agent with @Name. It only answers when mentioned, with the access profile of whoever called it.",
+      "ADD": "Add",
+      "REMOVE": "Remove from channel",
+      "EMPTY": "No AI agents in this channel.",
+      "TITLE_SEPARATOR": "· {title}",
+      "AI_BADGE": "AI",
+      "ERROR": "Could not update the AI agents of this channel."
     }
   }
 }

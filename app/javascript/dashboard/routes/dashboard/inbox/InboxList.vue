@@ -13,6 +13,7 @@ import InboxListHeader from './components/InboxListHeader.vue';
 import IntersectionObserver from 'dashboard/components/IntersectionObserver.vue';
 import CmdBarConversationSnooze from 'dashboard/routes/dashboard/commands/CmdBarConversationSnooze.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import EmptyState from 'dashboard/components-next/empty-state/EmptyState.vue';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -218,7 +219,7 @@ const openConversation = async notificationItem => {
     openInternalChatChannel(notificationItem);
     return;
   }
-  if (notificationType === 'virtual_clinic_alert') {
+  if (['virtual_clinic_alert', 'auris_agents_update'].includes(notificationType)) {
     openVirtualClinicAlert(notificationItem);
     return;
   }
@@ -302,12 +303,11 @@ onMounted(() => {
         <div v-if="uiFlags.isFetching" class="flex justify-center my-4">
           <Spinner class="text-n-brand" />
         </div>
-        <p
+        <EmptyState
           v-if="showEmptyState"
-          class="p-4 text-sm font-medium text-center text-n-slate-10"
-        >
-          {{ $t('INBOX.LIST.NO_NOTIFICATIONS') }}
-        </p>
+          icon="i-lucide-bell-off"
+          :title="$t('INBOX.LIST.NO_NOTIFICATIONS')"
+        />
         <IntersectionObserver
           v-if="!showEndOfList && !uiFlags.isFetching"
           :options="infiniteLoaderOptions"

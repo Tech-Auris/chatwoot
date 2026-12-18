@@ -1,5 +1,5 @@
 /*
- * AurisChat GCLID → WhatsApp bridge
+ * Auris GCLID → WhatsApp bridge
  *
  * Drop this on any landing page that runs a Google Ads campaign whose
  * conversion is a click on a "Fale no WhatsApp" button. It reads the
@@ -7,7 +7,7 @@
  * and appends `gclid=<token>` to the prefilled text of every WhatsApp
  * chat link on the page (wa.me / api.whatsapp.com / web.whatsapp.com).
  *
- * When that message reaches an AurisChat inbox, the extractor pulls the
+ * When that message reaches an Auris inbox, the extractor pulls the
  * token from the body and the contact's Origem do lead is stamped
  * "Google" automatically, closing the loop back to the ad click.
  *

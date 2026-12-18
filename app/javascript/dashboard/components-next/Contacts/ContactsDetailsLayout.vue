@@ -5,7 +5,7 @@ import { useRoute } from 'vue-router';
 import { vOnClickOutside } from '@vueuse/components';
 
 import Button from 'dashboard/components-next/button/Button.vue';
-import Breadcrumb from 'dashboard/components-next/breadcrumb/Breadcrumb.vue';
+import PageHeader from 'dashboard/components-next/page-header/PageHeader.vue';
 import ComposeConversation from 'dashboard/components-next/NewConversation/ComposeConversation.vue';
 import VoiceCallButton from 'dashboard/components-next/Contacts/VoiceCallButton.vue';
 
@@ -34,21 +34,6 @@ const selectedContactName = computed(() => {
   return props.selectedContact?.name;
 });
 
-const breadcrumbItems = computed(() => {
-  const items = [
-    {
-      label: t('CONTACTS_LAYOUT.HEADER.BREADCRUMB.CONTACTS'),
-      link: '#',
-    },
-  ];
-  if (props.selectedContact) {
-    items.push({
-      label: selectedContactName.value,
-    });
-  }
-  return items;
-});
-
 const isContactBlocked = computed(() => {
   return props.selectedContact?.blocked;
 });
@@ -72,22 +57,24 @@ const closeMobileSidebar = () => {
 </script>
 
 <template>
-  <section
-    class="flex w-full h-full overflow-hidden justify-evenly bg-n-surface-1"
-  >
+  <section class="flex w-full h-full overflow-hidden justify-evenly">
     <div
       class="flex flex-col w-full h-full transition-all duration-300 ltr:2xl:ml-56 rtl:2xl:mr-56"
     >
       <header class="sticky top-0 z-10 px-6 3xl:px-0">
-        <div class="w-full mx-auto max-w-[40.625rem]">
-          <div
-            class="flex flex-col xs:flex-row items-start xs:items-center justify-between w-full py-7 gap-2"
-          >
-            <Breadcrumb
-              :items="breadcrumbItems"
-              @click="handleBreadcrumbClick"
-            />
-            <div class="flex items-center gap-2">
+        <div class="w-full pt-6 pb-4 mx-auto max-w-[40.625rem]">
+          <PageHeader :title="selectedContactName || ''">
+            <template #back>
+              <Button
+                :label="t('CONTACTS_LAYOUT.HEADER.BREADCRUMB.CONTACTS')"
+                icon="i-lucide-arrow-left"
+                variant="ghost"
+                color="slate"
+                size="sm"
+                @click="handleBreadcrumbClick"
+              />
+            </template>
+            <template #actions>
               <Button
                 :label="
                   !isContactBlocked
@@ -114,8 +101,8 @@ const closeMobileSidebar = () => {
                   />
                 </template>
               </ComposeConversation>
-            </div>
-          </div>
+            </template>
+          </PageHeader>
         </div>
       </header>
       <main class="flex-1 px-6 overflow-y-auto 3xl:px-px">

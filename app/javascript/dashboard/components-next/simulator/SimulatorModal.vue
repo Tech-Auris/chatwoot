@@ -26,7 +26,7 @@ const simulatorInbox = computed(() =>
 const simulatorInboxId = computed(() => simulatorInbox.value?.id);
 
 const websiteToken = computed(() => simulatorInbox.value?.website_token || '');
-// Two extra query params tell the widget it's running in AurisChat's
+// Two extra query params tell the widget it's running in Auris's
 // simulator (not a real customer embed) and whether the feedback flow
 // is available on this instance. The widget only shows the flag icon
 // on incoming bubbles when both are true.
@@ -85,7 +85,7 @@ watch(isOnSimulatorInbox, value => {
 // and never bubble to the parent, so clicking inside the simulator UI
 // won't trigger the minimise. Sidebar / dashboard / settings clicks
 // will, which is the whole point: the operator can switch between the
-// simulator and AurisChat without explicitly closing the modal.
+// simulator and Auris without explicitly closing the modal.
 const onClickOutside = () => {
   if (!isVisible.value) return;
   minimiseSimulator();

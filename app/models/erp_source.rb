@@ -6,6 +6,9 @@
 # `fields` lists what an account's integration with this ERP holds, and builds
 # its Super Admin form: each with the `key` n8n reads from `config`, a `label`,
 # a `type` (text, number or json) and whether it is a `secret` (masked).
+#
+# "ERP Auris" (NATIVE_NAME) is the native Agenda itself: the Agenda Agent books in
+# it through the Agenda API, so the n8n sync blocks refuse its bookings.
 # == Schema Information
 #
 # Table name: erp_sources
@@ -28,6 +31,8 @@ class ErpSource < ApplicationRecord
   has_many :account_integrations, dependent: :restrict_with_error
 
   FIELD_TYPES = %w[text number json].freeze
+  # The native Agenda (Prontuário Auris) as an ERP: its accounts book through the Agenda API.
+  NATIVE_NAME = 'ERP Auris'.freeze
 
   validates :id, presence: true, uniqueness: true, on: :create
   validates :name, presence: true, uniqueness: true
@@ -47,6 +52,10 @@ class ErpSource < ApplicationRecord
       { 'key' => key, 'label' => row['label'].to_s.strip.presence || key, 'type' => row['type'].presence || 'text',
         'secret' => ActiveModel::Type::Boolean.new.cast(row['secret']) || false }
     end)
+  end
+
+  def native?
+    name == NATIVE_NAME
   end
 
   def secret_keys

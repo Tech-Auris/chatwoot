@@ -1,6 +1,7 @@
 {
   "INTERNAL_CHAT": {
     "TITLE": "Chat Interno",
+    "TEAM_TITLE": "Equipe",
     "CHANNELS": "Canais",
     "DIRECT_MESSAGES": "Mensagens Diretas",
     "FAVORITES": "Favoritos",
@@ -188,6 +189,16 @@
       "UPGRADE_NOW": "Fazer upgrade",
       "ADMIN_MESSAGE": "Este recurso não está disponível no seu plano atual. Entre em contato com o administrador da plataforma para fazer upgrade.",
       "AGENT_MESSAGE": "Este recurso não está disponível no seu plano atual. Entre em contato com o administrador para fazer upgrade."
+    },
+    "AI_AGENTS": {
+      "TITLE": "Agentes de IA",
+      "ABOUT": "Chame um agente com @Nome. Ele só responde quando é mencionado, com o perfil de acesso de quem chamou.",
+      "ADD": "Adicionar",
+      "REMOVE": "Tirar do canal",
+      "EMPTY": "Nenhum agente de IA neste canal.",
+      "TITLE_SEPARATOR": "· {title}",
+      "AI_BADGE": "IA",
+      "ERROR": "Não foi possível atualizar os agentes de IA do canal."
     }
   }
 }

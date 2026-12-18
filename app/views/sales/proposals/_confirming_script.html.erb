@@ -1,0 +1,33 @@
+<%# Back from Stripe or AsaaS, the page waits for the webhook: it reloads
+    every 5 seconds for up to 2 minutes, then says the confirmation may take
+    longer and offers to reload by hand. %>
+<% key = "proposal-confirming-#{@proposal.public_token}" %>
+<% if @confirming %>
+  <div id="confirming-slow" class="hidden mt-4 rounded-lg bg-slate-100 px-4 py-3 text-sm text-slate-700">
+    A confirmação pode levar alguns minutos.
+    <button type="button" id="confirming-reload" class="ml-1 underline">Atualizar</button>
+  </div>
+<% end %>
+<script>
+  (function () {
+    var key = <%= raw key.to_json %>;
+    if (!<%= @confirming ? 'true' : 'false' %>) {
+      sessionStorage.removeItem(key);
+      return;
+    }
+
+    var since = Number(sessionStorage.getItem(key)) || Date.now();
+    sessionStorage.setItem(key, since);
+
+    document.getElementById('confirming-reload').addEventListener('click', function () {
+      sessionStorage.removeItem(key);
+      window.location.reload();
+    });
+
+    if (Date.now() - since < 120000) {
+      setTimeout(function () { window.location.reload(); }, 5000);
+    } else {
+      document.getElementById('confirming-slow').classList.remove('hidden');
+    }
+  })();
+</script>

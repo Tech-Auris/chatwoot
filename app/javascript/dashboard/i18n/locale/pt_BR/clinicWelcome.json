@@ -1,0 +1,169 @@
+{
+  "CLINIC_WELCOME": {
+    "COVER": {
+      "TITLE_1": "Sua clínica é única.",
+      "TITLE_2": "Sua Auris também será.",
+      "P1": "Estamos prestes a preparar uma inteligência artificial que conhece sua clínica, seus profissionais, seus procedimentos e a forma como você atende seus pacientes.",
+      "P2": "Em poucos passos, você vai ensinar à Auris tudo o que ela precisa saber para representar sua clínica em cada conversa.",
+      "START": "Iniciar agora"
+    },
+    "SKIP": "Pular",
+    "BACK": "Voltar",
+    "NEXT": "Próximo",
+    "FINISH": "Concluir",
+    "OPEN_PANEL": "Acessar Painel",
+    "START_GUIDED": "Iniciar Cadastro Guiado",
+    "SLIDES": {
+      "FLOW": {
+        "TITLE": "É aqui que você ensina a Auris sobre sua clínica.",
+        "P1": "Neste painel, você cadastra as informações que a Auris precisa para atender seus pacientes com precisão.",
+        "P2": "Basta configurar uma vez e, sempre que algo mudar, atualizar a informação. A Auris passa a utilizar os novos dados automaticamente nos próximos atendimentos."
+      },
+      "MENU": {
+        "TITLE": "Toda a sua clínica organizada em um só lugar.",
+        "P1": "Um painel simples e completo para organizar as informações da sua clínica, com tudo dividido de forma clara entre unidades, profissionais, convênios e procedimentos.",
+        "P2": "Assim, fica fácil configurar e manter atualizada a base de conhecimento da Auris."
+      },
+      "READINESS": {
+        "TITLE": "Acompanhe cada etapa da preparação da sua Auris.",
+        "P1": "Tenha uma visão clara de quanto da sua clínica já está configurado e o que ainda falta para a Auris começar a atender.",
+        "P2": "O painel identifica as informações pendentes e mostra exatamente onde preenchê-las, facilitando cada etapa da implantação."
+      },
+      "DATA": {
+        "TITLE": "Sua clínica muda. A Auris acompanha.",
+        "P1": "Todas as informações cadastradas ficam disponíveis para a Auris utilizar nos atendimentos.",
+        "P2": "Mudou um horário, valor ou procedimento? Basta atualizar a informação no painel e, em poucos minutos, a Auris passa a utilizar os novos dados automaticamente nas conversas com seus pacientes."
+      },
+      "FIELD_HELP": {
+        "TITLE": "Configurar a Auris é mais fácil do que você imagina.",
+        "P1": "Cada campo conta com orientações para ajudar você a preencher as informações corretamente.",
+        "P2": "E tem mais: você também pode visualizar exemplos de como a Auris utilizará cada informação nas conversas com seus pacientes, tornando a configuração ainda mais simples e intuitiva."
+      },
+      "HELP": {
+        "TITLE": "Ajuda sempre a um clique.",
+        "P1": "Conte com orientações em cada etapa da configuração. Você pode acessar a ajuda para entender qualquer tela ou utilizar a busca para encontrar rapidamente o que precisa.",
+        "P2": "E se precisar alterar alguma configuração da Auris, nossa equipe cuida disso para você. Basta solicitar!"
+      },
+      "GUIDED": {
+        "TITLE": "Tudo pronto para preparar sua Auris?",
+        "P1": "Para facilitar sua implantação, criamos um cadastro guiado que acompanha você em cada etapa, mostrando exatamente quais informações precisam ser preenchidas.",
+        "P2": "É simples, rápido e organizado para que você prepare sua Auris e comece a transformar o atendimento da sua clínica o quanto antes!"
+      }
+    },
+    "ILLUSTRATIONS": {
+      "FLOW": {
+        "UPDATE_TITLE": "Você atualiza",
+        "UPDATE_TEXT": "um campo no painel",
+        "LEARN_TITLE": "A Auris aprende",
+        "LEARN_TEXT": "em poucos minutos",
+        "RECEIVE_TITLE": "O paciente recebe",
+        "RECEIVE_TEXT": "a resposta atualizada"
+      },
+      "FRAME": {
+        "CLINIC": "Clínica Exemplo",
+        "ALL_UNITS": "Todas as unidades",
+        "USER": "Maria Souza",
+        "INITIALS": "MS"
+      },
+      "MENU": {
+        "TITLE": "Clínica",
+        "GENERAL": "Dados gerais",
+        "UNITS": "Unidades",
+        "INSURANCES": "Convênios",
+        "PROCEDURES": "Procedimentos",
+        "CARD_TEXT": "Cada unidade tem endereço, horários e equipe próprios."
+      },
+      "READINESS": {
+        "MENU": "Visão geral",
+        "TITLE": "Prontidão da Auris nesta clínica",
+        "ALERT": "Falta um item para a Auris atender",
+        "ALERT_HINT": "Clique para abrir a tela onde ele é preenchido.",
+        "ITEM": "Cadastrar um profissional com agenda",
+        "UNIT_CENTER": "Unidade Centro",
+        "UNIT_CENTER_MISSING": "Falta: horários de funcionamento",
+        "UNIT_NORTH": "Unidade Norte"
+      },
+      "DATA": {
+        "UNITS": "Unidades",
+        "PROFESSIONALS": "Profissionais",
+        "PROCEDURES": "Procedimentos",
+        "INSURANCES": "Convênios",
+        "QUESTION": "Que horas a unidade Centro abre?",
+        "ANSWER": "A unidade Centro abre de segunda a sexta, das 8h às 18h."
+      },
+      "FIELD_HELP": {
+        "FIELD": "Duração (min)",
+        "WHAT": "O que preencher",
+        "HOW": "Como a Auris usa",
+        "TEXT": "É o tamanho do bloco que a Auris reserva na agenda e o que define quais horários ela oferece ao paciente.",
+        "QUESTION": "Tem horário para a consulta?",
+        "ANSWER": "Tenho quinta, às 14h ou às 14h40."
+      },
+      "HELP": {
+        "MENU": "Auris",
+        "IDENTITY": "Identidade",
+        "TOOLS": "Ferramentas",
+        "NOTICE": "Esta é a configuração da Auris. Você consulta aqui como ela trabalha. Para mudar alguma coisa, fale com a nossa equipe.",
+        "REQUEST": "Pedir alteração",
+        "SEARCH": "Buscar telas e ações",
+        "SHORTCUT": "⌘K",
+        "BUBBLE_TITLE": "Ajuda desta tela",
+        "BUBBLE_TEXT": "Reapresenta a explicação da tela aberta, a qualquer momento."
+      },
+      "GUIDED": {
+        "TITLE": "Cadastro guiado",
+        "WELCOME": "Boas-vindas",
+        "UNITS": "Unidades",
+        "PROFESSIONALS": "Profissionais",
+        "PROCEDURES": "Procedimentos",
+        "CAPTION": "Etapas ilustrativas"
+      }
+    }
+  },
+  "CLINIC_TOUR": {
+    "HELP_BUTTON": "Ajuda desta tela",
+    "CLOSE": "Fechar",
+    "PROGRESS": "{current} de {total}",
+    "PREVIOUS": "Voltar",
+    "NEXT": "Próximo",
+    "DONE": "Entendi",
+    "OVERVIEW": {
+      "READINESS": {
+        "TITLE": "Prontidão da clínica",
+        "TEXT": "Percentual do cadastro que a assistente precisa para atender os pacientes. O número sobe automaticamente conforme os itens pendentes são concluídos."
+      },
+      "ESSENTIAL": {
+        "TITLE": "Pendência que impede o atendimento",
+        "TEXT": "Os itens desta lista bloqueiam a assistente. Enquanto algum estiver aberto, o percentual permanece limitado, mesmo que o restante do cadastro esteja completo. Clique no item para abrir a tela onde o dado é preenchido."
+      },
+      "UNIT": {
+        "TITLE": "Situação por unidade",
+        "TEXT": "Cada unidade tem cadastro e percentual próprios. A lista começa pela unidade com mais pendências e informa o que falta nela. Clique na linha para abrir o cadastro daquela unidade."
+      },
+      "TILES": {
+        "TITLE": "Volume cadastrado e limite do plano",
+        "TEXT": "Quantidade de registros que a assistente conhece hoje. Onde há limite contratado, o card mostra o uso sobre o total do plano, que não influencia o percentual de prontidão. O aviso em amarelo informa quantos registros estão preenchidos pela metade. Clique no card para abrir a lista e concluir."
+      },
+      "TOOLS": {
+        "TITLE": "Ferramentas da assistente",
+        "TEXT": "Ferramenta é uma ação que a assistente executa além de conversar, como consultar a agenda, buscar um preço ou enviar um arquivo. A lista mostra as que estão ativas nesta clínica, e o ícone de informação descreve o efeito de cada uma no atendimento. A ativação é feita pela equipe Auris."
+      },
+      "CHECKLIST": {
+        "TITLE": "Cadastro guiado",
+        "TEXT": "Cada item abre o cadastro guiado no bloco do assunto, já preenchido com os dados atuais. Os itens estão agrupados pelo efeito que a ausência do dado causa no atendimento."
+      },
+      "GUIDED": {
+        "TITLE": "Cadastro guiado",
+        "TEXT": "Percorre os cinco blocos do cadastro em sequência (clínica, unidades, convênios, procedimentos e profissionais). Use antes de ativar a assistente e sempre que a operação da clínica mudar. Cadastro desatualizado é a causa mais frequente de resposta incorreta."
+      },
+      "CHANGES": {
+        "TITLE": "Histórico de alterações",
+        "TEXT": "Registro de quem alterou cada cadastro nos últimos 30 dias. Consulte aqui antes de abrir um chamado: mudança de comportamento da assistente costuma ter origem em uma alteração recente de cadastro."
+      },
+      "HELP_BUTTON": {
+        "TITLE": "Ajuda da tela",
+        "TEXT": "Este botão reapresenta a explicação da tela aberta, a qualquer momento. Ele aparece nas telas que possuem orientação disponível."
+      }
+    }
+  }
+}

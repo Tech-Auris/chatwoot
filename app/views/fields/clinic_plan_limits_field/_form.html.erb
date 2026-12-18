@@ -1,0 +1,14 @@
+<div class="field-unit__label">
+  <%= f.label :clinic_plan_limits, "Clinic plan limits" %>
+</div>
+<div class="field-unit__field">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <% field.options.each do |opt| %>
+      <label class="flex items-center justify-between gap-3 p-3 bg-white rounded-lg shadow-sm outline outline-1 outline-n-container">
+        <span class="text-sm text-slate-700"><%= opt[:label] %></span>
+        <%= number_field_tag "clinic_plan_limits[#{opt[:key]}]", opt[:value], min: 1, placeholder: '1', class: 'w-24' %>
+      </label>
+    <% end %>
+  </div>
+  <p class="mt-1 text-xs text-slate-500">Blank = 1. Sets the unit slots of the clinic guided setup and the plan usage of the clinic overview.</p>
+</div>

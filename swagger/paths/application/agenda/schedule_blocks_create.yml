@@ -1,0 +1,30 @@
+tags:
+  - Agenda
+operationId: create-schedule-block
+summary: Block a period
+description: "A professional's period (vacation, meeting; holds in every unit) or, without professional_id, the whole unit's. Padrão plan."
+security:
+  - userApiKey: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        required: [clinic_unit_id, starts_at, ends_at]
+        properties:
+          clinic_unit_id: { type: integer }
+          professional_id: { type: integer }
+          starts_at: { type: string, format: date-time, example: '2026-12-25T00:00:00-03:00' }
+          ends_at: { type: string, format: date-time, example: '2026-12-26T00:00:00-03:00' }
+          reason: { type: string }
+responses:
+  '200':
+    description: Blocked
+    content:
+      application/json:
+        schema: { type: object, properties: { payload: { $ref: ./schedule_block_schema.yml } } }
+  '403':
+    $ref: ./forbidden.yml
+  '422':
+    $ref: ./refused.yml

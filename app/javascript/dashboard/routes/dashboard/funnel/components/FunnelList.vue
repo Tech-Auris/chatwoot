@@ -119,7 +119,7 @@ const goToContact = conversation => {
       <section
         v-for="stage in orderedStages"
         :key="stage.id"
-        class="rounded-lg border border-n-weak bg-n-surface-1 overflow-hidden"
+        class="rounded-card border border-n-weak bg-n-card/40 overflow-hidden"
       >
         <button
           type="button"
@@ -138,7 +138,7 @@ const goToContact = conversation => {
             <div class="flex flex-col min-w-0">
               <span
                 v-tooltip.top="stage.description"
-                class="text-sm font-medium text-n-slate-12 truncate"
+                class="font-display text-base font-bold text-n-slate-12 truncate"
                 :class="{ 'cursor-help': stage.description }"
               >
                 {{ stage.name }}
@@ -152,24 +152,28 @@ const goToContact = conversation => {
         <div v-if="!collapsed[stage.name]" class="border-t border-n-weak">
           <table class="w-full text-sm">
             <thead class="bg-n-alpha-1">
-              <tr class="text-left text-xs text-n-slate-11">
-                <th class="px-4 py-2 font-medium">
+              <tr
+                class="text-left text-xs font-semibold uppercase tracking-wide text-n-slate-11"
+              >
+                <th class="h-10 px-4 font-semibold">
                   {{ t('FUNNEL.LIST.CONTACT') }}
                 </th>
-                <th class="px-4 py-2 font-medium">
+                <th class="h-10 px-4 font-semibold">
                   {{ t('FUNNEL.LIST.PHONE') }}
                 </th>
-                <th class="px-4 py-2 font-medium">
+                <th class="h-10 px-4 font-semibold">
                   {{ t('FUNNEL.LIST.INBOX') }}
                 </th>
-                <th class="px-4 py-2 font-medium">{{ t('FUNNEL.LIST.AI') }}</th>
+                <th class="h-10 px-4 font-semibold">
+                  {{ t('FUNNEL.LIST.AI') }}
+                </th>
                 <th v-if="showValues" class="px-4 py-2 font-medium">
                   {{ t('FUNNEL.LIST.VALUE') }}
                 </th>
-                <th class="px-4 py-2 font-medium">
+                <th class="h-10 px-4 font-semibold">
                   {{ t('FUNNEL.LIST.ELAPSED') }}
                 </th>
-                <th class="px-4 py-2 font-medium text-right">
+                <th class="h-10 px-4 font-semibold text-right">
                   {{ t('FUNNEL.LIST.ACTIONS') }}
                 </th>
               </tr>

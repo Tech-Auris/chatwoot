@@ -1,0 +1,38 @@
+tags:
+  - Agenda
+operationId: change-agenda-appointment
+summary: Confirm, arrive, attend, no-show, cancel or reschedule
+description: >-
+  `confirm` → "Confirmado", `attend` → "Comparecimento (ganho)" (records `attended_at`), `no_show` → "No-Show" and
+  `reschedule` (new `starts_at`, status `rescheduled`) → "Reagendado" move the linked conversation in the funnel.
+  `arrive` only records `arrived_at` ("Chegou"). `cancel` requires `reason` (the AI user gets "Cancelado pelo paciente
+  pela conversa" without one) and does not move the funnel. `confirm` and `cancel` are idempotent: an appointment
+  already in that status answers 200 unchanged. `reschedule` changes the same appointment in one transaction, takes the
+  `Idempotency-Key` header and the same rules and 409 answers as booking; a closed appointment (attended, no-show,
+  canceled) answers `appointment_closed`.
+security:
+  - userApiKey: []
+parameters:
+  - { name: id, in: path, required: true, schema: { type: integer } }
+  - { name: action, in: path, required: true, schema: { type: string, enum: [confirm, arrive, attend, no_show, cancel, reschedule] } }
+requestBody:
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          reason: { type: string, description: Required to cancel, except for the AI user. }
+          starts_at: { type: string, format: date-time, description: 'Reschedule: the new time, with the offset.' }
+          walk_in: { type: boolean, description: 'Reschedule: book even when the time is taken.' }
+responses:
+  '200':
+    description: Changed
+    content:
+      application/json:
+        schema: { type: object, properties: { payload: { $ref: ./appointment_schema.yml } } }
+  '403':
+    $ref: ./forbidden.yml
+  '409':
+    $ref: ./conflict.yml
+  '422':
+    $ref: ./refused.yml

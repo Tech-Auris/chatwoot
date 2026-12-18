@@ -290,7 +290,7 @@
         "SCHEDULE": "Agendado",
         "INTEGRATIONS": "Integrações e manual",
         "ERP": "Gestão (ERP)",
-        "VIRTUAL_CLINIC": "Clínica Virtual"
+        "VIRTUAL_CLINIC": "Auris Agents"
       },
       "ITEMS": {
         "CONVERSATION_STARTED": "Contato inicia atendimento",
@@ -332,7 +332,14 @@
         "WEBHOOK": "Outro sistema (ERP, n8n) chama o endereço do fluxo.",
         "MANUAL": "Pelo botão na conversa, pela ação \"Executar fluxo\" de outro fluxo ou por \"Executar agora\"."
       },
-      "CHANGE": "Trocar gatilho"
+      "CHANGE": "Trocar gatilho",
+      "REMOVE": "Excluir gatilho",
+      "REMOVE_CONFIRM": {
+        "TITLE": "Excluir este gatilho?",
+        "DESCRIPTION": "Os blocos do fluxo continuam como estão. Sem gatilho, o fluxo não pode ser publicado nem ativado até você escolher outro.",
+        "CONFIRM": "Excluir gatilho",
+        "CANCEL": "Cancelar"
+      }
     },
     "FIRST_STEP": {
       "TITLE": "Adicionar primeiro passo",

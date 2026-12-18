@@ -1,4 +1,5 @@
 <script setup>
+import EmptyState from 'dashboard/components-next/empty-state/EmptyState.vue';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
@@ -378,7 +379,7 @@ onMounted(async () => {
               {{ t('META_TEMPLATES.FILTERS.INBOX') }}
               <select
                 v-model="selectedInboxId"
-                class="bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg pl-3 pr-9 h-10 text-sm text-n-slate-12 focus:outline-n-brand min-w-64"
+                class="bg-n-surface-1 outline outline-1 outline-n-strong rounded-control pl-3 pr-9 h-10 text-sm text-n-slate-12 focus:outline-2 focus:outline-n-ring min-w-64"
               >
                 <option
                   v-for="inbox in cloudInboxes"
@@ -394,7 +395,7 @@ onMounted(async () => {
                 {{ t('META_TEMPLATES.FILTERS.STATUS') }}
                 <select
                   v-model="statusFilter"
-                  class="bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg pl-3 pr-9 h-10 text-sm text-n-slate-12 focus:outline-n-brand min-w-40"
+                  class="bg-n-surface-1 outline outline-1 outline-n-strong rounded-control pl-3 pr-9 h-10 text-sm text-n-slate-12 focus:outline-2 focus:outline-n-ring min-w-40"
                 >
                   <option v-for="s in STATUS_OPTIONS" :key="s" :value="s">
                     {{ t(`META_TEMPLATES.STATUS.${s}`, s) }}
@@ -405,7 +406,7 @@ onMounted(async () => {
                 {{ t('META_TEMPLATES.FILTERS.CATEGORY') }}
                 <select
                   v-model="categoryFilter"
-                  class="bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg pl-3 pr-9 h-10 text-sm text-n-slate-12 focus:outline-n-brand min-w-44"
+                  class="bg-n-surface-1 outline outline-1 outline-n-strong rounded-control pl-3 pr-9 h-10 text-sm text-n-slate-12 focus:outline-2 focus:outline-n-ring min-w-44"
                 >
                   <option v-for="c in CATEGORY_OPTIONS" :key="c" :value="c">
                     {{ t(`META_TEMPLATES.CATEGORY.${c}`, c) }}
@@ -416,7 +417,7 @@ onMounted(async () => {
                 {{ t('META_TEMPLATES.FILTERS.QUALITY') }}
                 <select
                   v-model="qualityFilter"
-                  class="bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg pl-3 pr-9 h-10 text-sm text-n-slate-12 focus:outline-n-brand min-w-44"
+                  class="bg-n-surface-1 outline outline-1 outline-n-strong rounded-control pl-3 pr-9 h-10 text-sm text-n-slate-12 focus:outline-2 focus:outline-n-ring min-w-44"
                 >
                   <option v-for="q in QUALITY_OPTIONS" :key="q" :value="q">
                     {{ t(`META_TEMPLATES.QUALITY.${q}`) }}
@@ -433,7 +434,7 @@ onMounted(async () => {
                 <input
                   v-model="search"
                   type="text"
-                  class="bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg px-3 h-10 text-sm text-n-slate-12 focus:outline-n-brand placeholder:text-n-slate-10 min-w-64"
+                  class="bg-n-surface-1 outline outline-1 outline-n-strong rounded-control px-3 h-10 text-sm text-n-slate-12 focus:outline-2 focus:outline-n-ring placeholder:text-n-slate-10 min-w-64"
                   :placeholder="t('META_TEMPLATES.FILTERS.SEARCH_PLACEHOLDER')"
                 />
               </label>
@@ -479,34 +480,46 @@ onMounted(async () => {
         />
 
         <!-- Table -->
-        <div
+        <EmptyState
           v-else-if="!loading && filteredTemplates.length === 0"
-          class="py-12 text-center text-n-slate-11"
-        >
-          {{
+          :title="
             templates.length === 0
               ? t('META_TEMPLATES.EMPTY.NO_TEMPLATES')
               : t('META_TEMPLATES.EMPTY.NO_MATCH')
-          }}
-        </div>
+          "
+          :icon="
+            templates.length === 0 ? 'i-lucide-file-text' : 'i-lucide-search-x'
+          "
+          class="rounded-card border border-n-weak py-12"
+        />
 
-        <div v-else class="border border-n-weak rounded-lg overflow-hidden">
+        <div v-else class="border border-n-weak rounded-card overflow-hidden">
           <table class="w-full text-sm">
-            <thead class="bg-n-alpha-1 text-n-slate-11 text-xs">
+            <thead class="bg-n-slate-2/70 text-n-slate-11">
               <tr>
-                <th class="text-left px-4 py-2 font-medium">
+                <th
+                  class="h-10 px-4 text-start align-middle text-xs font-semibold uppercase tracking-wide"
+                >
                   {{ t('META_TEMPLATES.TABLE.NAME') }}
                 </th>
-                <th class="text-left px-4 py-2 font-medium">
+                <th
+                  class="h-10 px-4 text-start align-middle text-xs font-semibold uppercase tracking-wide"
+                >
                   {{ t('META_TEMPLATES.TABLE.CATEGORY') }}
                 </th>
-                <th class="text-left px-4 py-2 font-medium">
+                <th
+                  class="h-10 px-4 text-start align-middle text-xs font-semibold uppercase tracking-wide"
+                >
                   {{ t('META_TEMPLATES.TABLE.LANGUAGE') }}
                 </th>
-                <th class="text-left px-4 py-2 font-medium">
+                <th
+                  class="h-10 px-4 text-start align-middle text-xs font-semibold uppercase tracking-wide"
+                >
                   {{ t('META_TEMPLATES.TABLE.STATUS') }}
                 </th>
-                <th class="text-left px-4 py-2 font-medium">
+                <th
+                  class="h-10 px-4 text-start align-middle text-xs font-semibold uppercase tracking-wide"
+                >
                   {{ t('META_TEMPLATES.TABLE.QUALITY') }}
                 </th>
               </tr>
@@ -515,7 +528,7 @@ onMounted(async () => {
               <tr
                 v-for="template in filteredTemplates"
                 :key="`${template.id || template.name}-${template.language}`"
-                class="hover:bg-n-alpha-1 cursor-pointer text-n-slate-12"
+                class="transition-colors hover:bg-n-blue-3/50 cursor-pointer text-n-slate-12"
                 @click="openDetail(template)"
               >
                 <td class="px-4 py-3 font-medium">

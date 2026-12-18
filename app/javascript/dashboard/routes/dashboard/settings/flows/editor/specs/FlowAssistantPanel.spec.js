@@ -51,6 +51,15 @@ describe('FlowAssistantPanel', () => {
     expect(wrapper.find('textarea').exists()).toBe(false);
   });
 
+  it('keeps the composer pinned below the scrolling message list', () => {
+    const composer = mountPanel().find('[data-test="flow-assistant-composer"]');
+    expect(composer.classes()).toContain('shrink-0');
+    expect(composer.find('textarea').exists()).toBe(true);
+    const list = composer.element.previousElementSibling;
+    expect(list.classList).toContain('overflow-y-auto');
+    expect(list.classList).toContain('min-h-0');
+  });
+
   it('sends the chat with the draft and applies the proposed flow', async () => {
     const wrapper = mountPanel();
     await wrapper

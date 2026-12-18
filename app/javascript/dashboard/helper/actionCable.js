@@ -13,6 +13,7 @@ import {
 } from 'dashboard/composables/useWhatsappCallSession';
 import { VOICE_CALL_PROVIDERS } from 'dashboard/helper/inbox';
 import { VOICE_CALL_DIRECTION } from 'dashboard/components-next/message/constants';
+import { applyActivity } from 'dashboard/routes/dashboard/virtualClinic/activityStore';
 
 const { isImpersonating } = useImpersonation();
 
@@ -63,9 +64,11 @@ class ActionCableConnector extends BaseActionCableConnector {
         this.onRecurringScheduledMessageDeleted,
       'virtual_clinic.message.updated': this.onVirtualClinicMessageUpdated,
       'virtual_clinic.activity': this.onVirtualClinicActivity,
+      'auris_agents.activity': this.onAurisAgentsActivity,
       'virtual_clinic.message.delta': this.onVirtualClinicMessageDelta,
-      'virtual_clinic.message.activity': this.onVirtualClinicMessageActivity,
       'virtual_clinic.alerts.updated': this.onVirtualClinicAlertsUpdated,
+      'virtual_clinic.message.created': this.onVirtualClinicMessageCreated,
+      'virtual_clinic.run.updated': this.onVirtualClinicRunUpdated,
       'internal_chat.channel.updated': this.onInternalChatChannelUpdated,
       'internal_chat.message.created': this.onInternalChatMessageCreated,
       'internal_chat.message.updated': this.onInternalChatMessageUpdated,
@@ -416,6 +419,22 @@ class ActionCableConnector extends BaseActionCableConnector {
             ? false
             : channel.has_unread_mention || isMentioned,
         last_activity_at: data.created_at,
+        // The Equipe list of Auris Agents shows the last top-level message.
+        ...(data.parent_id
+          ? {}
+          : {
+              last_message: {
+                sender_id: data.sender?.id,
+                sender_name: data.sender?.name,
+                preview: (data.content || '')
+                  .replace(/\[@([^\]]*)\]\(mention:[^)]*\)/g, '@$1')
+                  .replace(/<[^>]+>/g, '')
+                  .slice(0, 80),
+                created_at: Math.floor(
+                  new Date(data.created_at).getTime() / 1000
+                ),
+              },
+            }),
       });
     }
   };
@@ -424,6 +443,19 @@ class ActionCableConnector extends BaseActionCableConnector {
   // eslint-disable-next-line class-methods-use-this
   onVirtualClinicMessageUpdated = data => {
     emitter.emit('virtualClinicMessageUpdated', data);
+  };
+
+  // A message an Auris Agents teammate wrote on its own (a routine, a task, a
+  // channel): the open chat shows it.
+  // eslint-disable-next-line class-methods-use-this
+  onVirtualClinicMessageCreated = data => {
+    emitter.emit('virtualClinicMessageCreated', data);
+  };
+
+  // A routine run, background task or hand-off changed (running, done, stopped).
+  // eslint-disable-next-line class-methods-use-this
+  onVirtualClinicRunUpdated = data => {
+    emitter.emit('virtualClinicRunUpdated', data);
   };
 
   // A patient was created, changed or removed (by the team or the AI): the open patient lists reload.
@@ -438,15 +470,16 @@ class ActionCableConnector extends BaseActionCableConnector {
     emitter.emit('virtualClinicActivity', data);
   };
 
-  // The text an AI teammate wrote so far, and the tool she is using now.
+  // A step of what the Auris Agents teammates are doing (T01c).
+  // eslint-disable-next-line class-methods-use-this
+  onAurisAgentsActivity = data => {
+    applyActivity(data);
+  };
+
+  // The text an AI teammate wrote so far.
   // eslint-disable-next-line class-methods-use-this
   onVirtualClinicMessageDelta = data => {
     emitter.emit('virtualClinicMessageDelta', data);
-  };
-
-  // eslint-disable-next-line class-methods-use-this
-  onVirtualClinicMessageActivity = data => {
-    emitter.emit('virtualClinicMessageActivity', data);
   };
 
   onVirtualClinicAlertsUpdated = data => {

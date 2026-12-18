@@ -1,0 +1,17 @@
+type: object
+properties:
+  professional_id: { type: integer }
+  professional_name: { type: string }
+  clinic_unit_id: { type: integer }
+  clinic_unit_name: { type: string }
+  starts_at: { type: string, format: date-time, example: '2026-12-21T09:00:00-03:00', description: Copy it as is into starts_at to book. }
+  ends_at: { type: string, format: date-time }
+  date: { type: string, example: 21/12/2026 }
+  weekday: { type: string, enum: [dom, seg, ter, qua, qui, sex, sab] }
+  time: { type: string, example: '09:00' }
+  price:
+    type: object
+    description: Only with clinic_procedure_id.
+    properties:
+      state: { type: string, enum: [amount, on_request, free, unset, covered, copay] }
+      amount: { type: [number, 'null'] }

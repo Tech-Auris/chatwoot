@@ -14,8 +14,9 @@ import NewsPanel from './components/NewsPanel.vue';
 import ProfileEditor from './components/ProfileEditor.vue';
 import MemberSettings from './components/MemberSettings.vue';
 import AiTeamSettings from './components/AiTeamSettings.vue';
+import AgentsHub from './components/hub/AgentsHub.vue';
 import { useHelenaNews } from './composables/useHelenaNews';
-import { FLOORS, defaultLook } from './engine/layout';
+import { FLOORS, defaultLook, withGuests } from './engine/layout';
 import { SUGGESTED } from './engine/seasons';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import { useClinicLayout } from './composables/useClinicLayout';
@@ -66,6 +67,16 @@ const me = computed(() =>
 
 const clinicName = computed(() => currentAccount.value?.name || '');
 const aiTeam = computed(() => configs.value[route.params.accountId] || null);
+// The clinic plus a seat for each agent the clinic created (not while editing:
+// the editor moves only Clara, Helena and Luciano).
+const mapLayout = computed(() =>
+  editor.editing
+    ? editor.layout
+    : withGuests(editor.layout, aiTeam.value?.members || [])
+);
+const editorMembers = computed(() =>
+  (aiTeam.value?.members || []).filter(member => member.origin !== 'clinic')
+);
 const { status } = useVirtualClinicStatus(
   computed(() => aiTeam.value?.visible === true)
 );
@@ -77,6 +88,8 @@ const editingProfile = ref(false);
 const settingsFor = ref('');
 // "Equipe de IA": which teammates the clinic uses.
 const teamSettingsOpen = ref(false);
+// Auris Agents: skills, memory, routines (administrators and managers).
+const hubOpen = ref(false);
 const settingsName = computed(
   () =>
     aiTeam.value?.members.find(m => m.persona === settingsFor.value)?.name || ''
@@ -256,7 +269,7 @@ onMounted(() => {
     <EditorPanel
       v-if="editor.editing"
       :editor="editor"
-      :members="aiTeam?.members || []"
+      :members="editorMembers"
       :seasons="aiTeam?.seasons"
       @save="saveLayout"
       @add-item="addItem"
@@ -277,6 +290,7 @@ onMounted(() => {
       @edit-profile="openProfile"
       @member-settings="settingsFor = $event"
       @team-settings="teamSettingsOpen = true"
+      @open-hub="hubOpen = true"
       @ask="askMember"
     />
     <ClinicMap
@@ -285,7 +299,7 @@ onMounted(() => {
       :ai-team="aiTeam"
       :status="status"
       :me="me"
-      :layout="editor.layout"
+      :layout="mapLayout"
       :editor="editor"
       :consulting="consulting"
       :alert-counts="teamAlerts"
@@ -313,6 +327,12 @@ onMounted(() => {
       :editor="editor"
       @saved="load(route.params.accountId)"
       @close="teamSettingsOpen = false"
+    />
+    <AgentsHub
+      v-if="hubOpen && aiTeam"
+      :ai-team="aiTeam"
+      @changed="load(route.params.accountId)"
+      @close="hubOpen = false"
     />
     <ProfileEditor
       v-if="editingProfile"

@@ -19,7 +19,6 @@ RSpec.describe VirtualClinic::Persona do
     marketing = described_class.find!('marketing')
 
     expect([marketing.name, marketing.model]).to eq(%w[Luciano gpt-5.1])
-    expect(marketing).to be_charts
     expect(marketing.tools).to include('analytics_marketing', 'campanhas_whatsapp', 'templates_meta', 'conversoes_pixel', 'publicos')
     expect(described_class.find!('secretary').tools)
       .not_to include('resumo_periodo', 'analytics_marketing', 'conversao_por_campanha', 'campanhas_whatsapp', 'publicos')
@@ -81,5 +80,48 @@ RSpec.describe VirtualClinic::Persona do
 
   it 'refuses an unknown persona' do
     expect { described_class.find!('financeiro') }.to raise_error(ActiveRecord::RecordNotFound)
+  end
+
+  describe 'reading the agents from the database' do
+    it 'answers the same as the YAML once the account has its rows' do
+      snapshot = lambda do
+        described_class.all(account: account.reload).map do |persona|
+          [persona.as_json, persona.model, persona.instructions(account: account, user: user)]
+        end
+      end
+      before = snapshot.call
+
+      VirtualClinic::AgentProvisioner.ensure!(account)
+
+      expect(snapshot.call).to eq(before)
+    end
+
+    it 'uses what the row says over the YAML' do
+      VirtualClinic::AgentProvisioner.ensure!(account)
+      account.virtual_clinic_agents.find_by(key: 'manager').update!(name: 'Marta', suggestions: ['Como foi a semana?'], model: 'gpt-4.1')
+
+      persona = described_class.find!('manager', account: account.reload)
+
+      expect([persona.name, persona.suggestions, persona.model]).to eq(['Marta', ['Como foi a semana?'], 'gpt-4.1'])
+    end
+
+    it 'keeps old conversations and alerts opening after the migration' do
+      thread = VirtualClinicThread.create!(account: account, user: user, persona: 'manager')
+      alert = account.virtual_clinic_alerts.create!(persona: 'secretary', rule: 'waiting_patients', payload: { count: 2, minutes: 30 })
+
+      VirtualClinic::AgentProvisioner.ensure!(account)
+
+      expect(described_class.find!(thread.reload.persona, account: account.reload).name).to eq('Helena')
+      expect(described_class.find!(alert.reload.persona, account: account).name).to eq('Clara')
+    end
+  end
+
+  it 'lets Clara hand a question to an agent the clinic created, on Padrão only' do
+    create(:virtual_clinic_agent, account: account, key: 'financeiro_ab12')
+
+    expect(described_class.find!('secretary', account: account).teammates).to be_empty
+    allow(VirtualClinic::Plan).to receive(:standard?).and_return(true)
+    expect(described_class.find!('secretary', account: account).teammates.map(&:key)).to eq(['financeiro_ab12'])
+    expect(described_class.find!('financeiro_ab12', account: account).teammates.map(&:key)).to eq(%w[secretary manager marketing])
   end
 end

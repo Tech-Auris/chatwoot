@@ -5,6 +5,9 @@ import { useStore } from 'dashboard/composables/store';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import InternalChatChannelsAPI from 'dashboard/api/internalChatChannels';
+import { useRoute } from 'vue-router';
+import ChannelAgentsSection from 'dashboard/routes/dashboard/virtualClinic/components/team/ChannelAgentsSection.vue';
+import { useVirtualClinicConfig } from 'dashboard/routes/dashboard/virtualClinic/composables/useVirtualClinicConfig';
 
 const props = defineProps({
   channel: { type: Object, required: true },
@@ -33,6 +36,16 @@ const isPrivate = computed(
   () => props.channel.channel_type === 'private_channel'
 );
 
+// Auris Agents: the AI teammates of the channel (T16), never in a DM.
+const route = useRoute();
+const { configs, load: loadTeam } = useVirtualClinicConfig();
+const inClinic = computed(
+  () =>
+    store.getters['accounts/getAccount'](Number(route.params.accountId))
+      ?.virtual_clinic_enabled === true
+);
+const aiTeam = computed(() => configs.value[route.params.accountId] || null);
+
 const showDeleteConfirm = ref(false);
 const members = computed(() => props.channel.members || []);
 const isLoadingMembers = ref(false);
@@ -59,6 +72,7 @@ async function fetchMembers() {
 
 onMounted(() => {
   if (!members.value.length) fetchMembers();
+  if (inClinic.value && !aiTeam.value) loadTeam(route.params.accountId);
 });
 
 watch(
@@ -283,6 +297,15 @@ defineExpose({ fetchMembers });
           <Icon icon="i-lucide-user-plus" class="size-4 text-n-slate-11" />
           {{ t('INTERNAL_CHAT.CHANNEL.EDIT_MEMBERS') }}
         </button>
+      </div>
+
+      <div v-if="inClinic && !isDM" class="border-b border-n-slate-5 px-4 py-4">
+        <ChannelAgentsSection
+          :channel="channel"
+          :team="aiTeam?.members || []"
+          :can-manage="isAdmin && !isArchived"
+          :locked="aiTeam?.locks?.channel_agents === true"
+        />
       </div>
 
       <!-- Actions -->

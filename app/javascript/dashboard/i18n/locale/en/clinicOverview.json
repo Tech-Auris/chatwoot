@@ -1,0 +1,201 @@
+{
+  "CLINIC_OVERVIEW": {
+    "SIDEBAR": "Clinic overview",
+    "LOADING": "Loading the overview...",
+    "TITLE": "Clinic overview",
+    "DESCRIPTION": "Clinic overview. Click the cards to go straight to each section.",
+    "PENDING_COUNT": "{count} pending item | {count} pending items",
+    "ALL_DONE": "All set",
+    "READINESS": {
+      "TITLE": "Auris readiness in this clinic",
+      "LOCKED_TITLE": "Auris is missing the essentials to attend",
+      "LOCKED_TEXT": "While this is missing, the rest of the setup doesn't count. With the essentials done, this clinic would already be at {score}%."
+    },
+    "ESSENTIALS": {
+      "IDENTITY": "Assistant identity filled in",
+      "UNIT": "A unit with address and contact",
+      "BUSINESS_HOURS": "Business hours set",
+      "PROCEDURE": "A procedure with a price",
+      "PROFESSIONAL": "A professional with specialty, insurer and procedure"
+    },
+    "ESSENTIAL_CARD": {
+      "TITLE": "Your assistant is almost ready to start",
+      "TEXT": "Without this information the assistant can't attend your patients. Feel free to browse the app: the shortcut at the top of the screen brings you back here.",
+      "IDENTITY_NOTE": "The assistant setup is handled by the Auris team and doesn't depend on you.",
+      "CONTINUE": "Continue setup"
+    },
+    "PLAN_USAGE": {
+      "TITLE": "Plan usage",
+      "UNITS": "Units",
+      "PROFESSIONALS": "Professionals",
+      "CHANNELS": "Channels",
+      "OF": "of {limit}"
+    },
+    "PENDING": {
+      "TITLE": "Setup pending items",
+      "SOME": "Items still missing for Auris to be complete.",
+      "NONE": "The setup is complete.",
+      "SHOW": "See pending items"
+    },
+    "TOOLS": {
+      "TITLE": "What Auris does in this clinic",
+      "COUNT": "{count} active tool | {count} active tools",
+      "HELP": "A tool is what the assistant can do besides talking: check the agenda, search the knowledge base, send a file, hand over to the team. The Auris team turns them on and off, since each one depends on the service setup. If one is missing here, ask support.",
+      "UNKNOWN": "This tool has no description in the catalog yet. Talk to the Auris team before turning it on or off.",
+      "CATALOG": {
+        "AGENDA_AGENT": {
+          "LABEL": "Agenda",
+          "DETAIL": "Lets Auris check the clinic's real agenda, offer free slots and book, reschedule or cancel straight in the system (the clinic's ERP or Google Calendar). Off: Auris doesn't see the agenda. It takes the conversation up to the interest and hands the patient to the team to book by hand."
+        },
+        "RAG_AGENT": {
+          "LABEL": "Knowledge base",
+          "DETAIL": "Lets Auris check the clinic's knowledge base before answering: procedures, insurers taken, prices, preparation, address and policies. Off: Auris answers only with what is written in the prompt itself. Questions about price, insurers or preparation go to the team."
+        },
+        "RESOURCE": {
+          "LABEL": "Media sending",
+          "DETAIL": "Lets Auris send the patient the files registered in Resource, like the front photo, location map, price list, preparation guide and social proof. Off: the keys stay registered, but Auris sends no file. It describes in text."
+        },
+        "ESCALAR_HUMANO": {
+          "LABEL": "Hand over to the team",
+          "DETAIL": "Lets Auris stop and hand the conversation to the clinic team when the subject is out of its scope, like a complaint, emergency, clinical case or negotiation. Off: Auris doesn't hand over. It tries to answer everything itself, even what should go to a human."
+        },
+        "SPECIAL_SCENARIO_INSTRUCTIONS": {
+          "LABEL": "Special scenarios",
+          "DETAIL": "Lets Auris fetch, mid-conversation, the instruction written for a specific situation registered by the clinic, like a patient from another city, a procedure the clinic doesn't do, an insurer that left or a current promotion. Off: Auris follows the default behavior and ignores the script the clinic wrote for that situation."
+        }
+      }
+    },
+    "LANGUAGES": {
+      "TITLE": "Languages",
+      "PT": "Portuguese",
+      "ES": "Spanish",
+      "EN": "English"
+    },
+    "CHECKLIST": {
+      "TITLE": "What Auris still needs to be complete",
+      "COLLAPSE": "Collapse",
+      "EXPAND": "Expand",
+      "HINT": "Each item opens its screen in Settings › Clinic.",
+      "COMPLETE": "Setup complete. Keep the data up to date.",
+      "DONE": "{count} item done | {count} items done",
+      "SHOW": "show",
+      "HIDE": "hide"
+    },
+    "LAYERS": {
+      "ESSENTIAL": {
+        "TITLE": "Essential",
+        "DESCRIPTION": "without this Auris doesn't attend"
+      },
+      "OPERATIONAL": {
+        "TITLE": "To resolve",
+        "DESCRIPTION": "with this it books and tells prices"
+      },
+      "ENRICHMENT": {
+        "TITLE": "To answer better",
+        "DESCRIPTION": "recommended, doesn't lock"
+      },
+      "PENDING": "{count} pending | {count} pending"
+    },
+    "ITEMS": {
+      "IDENTITY": {
+        "LABEL": "Assistant identity",
+        "PENDING": "{count} problem(s) in the assistant identity: {problem}"
+      },
+      "UNITS": {
+        "LABEL": "Registered units",
+        "PENDING": "No unit registered"
+      },
+      "CONTACT": {
+        "LABEL": "Units address and contact",
+        "PENDING": "Some unit without a complete address or contact"
+      },
+      "BUSINESS_HOURS": {
+        "LABEL": "Business hours",
+        "PENDING": "Some unit without business hours"
+      },
+      "PRIVATE_CARE": {
+        "LABEL": "Private care defined",
+        "PENDING": "Some unit without private care conditions"
+      },
+      "PROCEDURES": {
+        "LABEL": "Complete procedures",
+        "NONE": "No procedure registered",
+        "PENDING": "{count} procedure(s) without a price",
+        "PENDING_DURATION": "{count} procedure(s) without a duration or price"
+      },
+      "PROFESSIONALS": {
+        "LABEL": "Complete professionals",
+        "NONE": "No professional registered",
+        "PENDING": "{count} incomplete professional(s)"
+      },
+      "SCHEDULES": {
+        "LABEL": "Attendance days and hours",
+        "PENDING": "{count} professional(s) without attendance days: Auris can't say when they attend"
+      },
+      "LINKS": {
+        "LABEL": "Procedures and insurers with a linked professional",
+        "PROCEDURES": "{count} procedure(s) without a professional",
+        "INSURERS": "{count} insurer(s) without a professional"
+      },
+      "ZIP_CODE": {
+        "LABEL": "Units ZIP code",
+        "PENDING": "Recommended: with the ZIP code, the rest of the address fills in by itself"
+      },
+      "SPECIFIC_RULES": {
+        "LABEL": "Unit specific rules",
+        "PENDING": "Recommended: describe the unit's own rules"
+      }
+    },
+    "IDENTITY_PROBLEMS": {
+      "BLANK_ASSISTANT_NAME": "No name: the introduction reads \"You are , ... of the clinic\".",
+      "BLANK_ASSISTANT_ROLE": "No role: the introduction comes out incomplete.",
+      "BLANK_OBJECTIVE": "No objective: the sentence \"Your objective is...\" comes out empty.",
+      "BLANK_SCOPE": "No areas: the sentence \"The clinic works in...\" comes out empty.",
+      "BLANK_RESTRICTIONS": "No rules: the assistant has no conduct lock. This is where \"don't offer slots\", \"don't state insurers from memory\" and \"don't tell prices from memory\" go.",
+      "LONG_ROLE": "The role should be a short title, like \"virtual secretary\". This text has {length} characters and goes whole into the introduction to the patient.",
+      "GOAL_SCOPE": "This looks like Auris's objective, not the clinic's areas. The objective has its own field above; the specialties go here."
+    },
+    "CHANGES": {
+      "TITLE": "What changed around here",
+      "PERIOD": "Last 30 days",
+      "HELP": "Every setup change is recorded: who changed what and when. It helps understand a change in the assistant's behavior before opening a ticket: the answer almost always changed because the setup changed.",
+      "AURIS_TEAM": "Auris team",
+      "ACTIONS": {
+        "CREATE": "added",
+        "UPDATE": "changed",
+        "DESTROY": "removed",
+        "OTHER": "touched"
+      },
+      "RECORDS": {
+        "ACCOUNTAIPROFILE": "Assistant setup",
+        "ACCOUNTAITOOL": "Auris tools",
+        "CLINICUNIT": "Unit",
+        "CLINICUNIT_BUSINESSHOUR": "Business hours",
+        "CLINICUNIT_DIFFERENTIAL": "Unit differential",
+        "CLINICINSURER": "Insurer",
+        "CLINICINSURANCEPLAN": "Insurance plan",
+        "CLINICPRICETABLE": "Price table",
+        "CLINICPRIVATEPAYMENTMETHOD": "Payment method",
+        "CLINICPROCEDURECATEGORY": "Procedure category",
+        "CLINICPROCEDURE": "Procedure",
+        "PROFESSIONAL": "Professional",
+        "PROFESSIONALUNIT": "Professional's unit",
+        "PROFESSIONALSCHEDULE": "Attendance days",
+        "PROFESSIONALPRICE": "Price"
+      }
+    },
+    "TIME_AGO": {
+      "NOW": "just now",
+      "MINUTES": "{count} min ago",
+      "HOURS": "{count} h ago",
+      "YESTERDAY": "yesterday",
+      "DAYS": "{count} days ago"
+    },
+    "PILL": {
+      "LABEL": "Essential setup",
+      "COUNT": "{done} of {total}",
+      "CONTINUE": "Continue",
+      "NEXT_STEP": "Next step: {step}"
+    }
+  }
+}

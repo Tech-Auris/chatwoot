@@ -1,0 +1,9 @@
+description: >-
+  `padrao_only`: the account is on the Free plan (the native Agenda is part of the Prontuário Auris).
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        error: { type: string }
+        code: { type: string, enum: [padrao_only] }

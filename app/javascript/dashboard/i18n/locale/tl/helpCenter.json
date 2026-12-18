@@ -763,7 +763,7 @@
       "CONFIRM_BUTTON_LABEL": "Gumawa",
       "NAME": {
         "LABEL": "Pangalan",
-        "PLACEHOLDER": "Gabay ng Gumagamit | AurisChat",
+        "PLACEHOLDER": "Gabay ng Gumagamit | Auris",
         "MESSAGE": "Pumili ng pangalan para sa iyong portal.",
         "ERROR": "Kinakailangan ang pangalan"
       },

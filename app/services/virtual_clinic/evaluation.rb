@@ -10,7 +10,7 @@ class VirtualClinic::Evaluation
   end
 
   def run
-    thread = VirtualClinicThread.create!(account: @account, user: @user, persona: @persona.key)
+    thread = VirtualClinicThread.create!(account: @account, user: @user, **VirtualClinicThread.teammate(@account, @persona.key))
     questions.each_with_index { |item, index| ask(thread, item, index + 1) }
   ensure
     thread&.destroy!

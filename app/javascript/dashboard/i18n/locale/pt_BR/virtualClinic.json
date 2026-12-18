@@ -11,12 +11,12 @@
       "ENABLE_MCP": "Ativar equipe de IA",
       "MISSING_OPENAI": "Cadastre uma chave da OpenAI para conversar com toda a equipe de IA.",
       "CONFIGURE_OPENAI": "Configurar chave OpenAI",
-      "CHAT_SECTION": "Equipe de IA",
+      "CHAT_SECTION": "Agentes de IA",
       "ACCESS_LINK": "Quem pode conversar com a equipe"
     },
     "RAIL": {
-      "MAP": "Clínica",
-      "CHAT": "Chat"
+      "MAP": "Clínica Virtual",
+      "CHAT": "Equipe"
     },
     "PEOPLE": {
       "YOU": "(você)",
@@ -51,12 +51,18 @@
       "ALERT_DISCONNECTED": "{name}: desconectada",
       "ALERT_SILENT": "{name}: sem mensagens de pacientes há {hours} h",
       "NO_NAME": "Sem nome",
-      "ACTIVITY": "{name} está consultando: {tool}…",
       "SHOW_DATA": "Ver dados",
-      "HIDE_DATA": "Esconder dados"
+      "HIDE_DATA": "Esconder dados",
+      "STOP": "Parar",
+      "STOPPED": "Interrompida",
+      "SOURCES": "Fontes: {items}",
+      "SOURCE_PERIOD": "{tool} ({from} a {to})",
+      "SOURCE_NOW": "{tool} (agora)",
+      "HANDOFF_DONE": "Pediu a {name}, que respondeu",
+      "HANDOFF_FAILED": "Pediu a {name}, sem resposta"
     },
     "SETTINGS": {
-      "TITLE": "Clínica virtual",
+      "TITLE": "Auris Agents",
       "DESCRIPTION": "A conversa com a equipe de IA usa esta chave da OpenAI. Limite quantas perguntas cada pessoa pode fazer por dia.",
       "DAILY_LIMIT": "Perguntas por pessoa por dia",
       "NO_LIMIT": "Sem limite",
@@ -94,7 +100,8 @@
       "PUBLICOS": "públicos",
       "PERGUNTAR_MARKETING": "marketing",
       "PERGUNTAR_MANAGER": "gerente",
-      "RENDER_CHART": "gráfico"
+      "RENDER_CHART": "gráfico",
+      "BUSCAR_HISTORICO": "Conversas anteriores"
     },
     "STATUS": {
       "MANAGER": "{leads} leads no mês · {rate}% de conversão",
@@ -213,13 +220,15 @@
       "DISPLAY_NAME_HINT": "É o nome que aparece para a equipe. Em branco, usa o nome completo.",
       "SAVE": "Salvar",
       "SAVED": "Perfil atualizado.",
-      "SAVE_ERROR": "Não foi possível salvar o perfil."
+      "SAVE_ERROR": "Não foi possível salvar o perfil.",
+      "JOB_TITLE": "Cargo na clínica",
+      "JOB_TITLE_PLACEHOLDER": "Ex.: Recepção"
     },
     "MEMBER_SETTINGS": {
       "OPEN": "Configurações da {name}",
       "TITLE": "Configurações da {name}",
       "NAME": "Nome",
-      "NAME_HINT": "Aparece no mapa e nas conversas da Clínica virtual, para toda a equipe. Em branco, volta ao nome padrão.",
+      "NAME_HINT": "Aparece no mapa e nas conversas do Auris Agents, para toda a equipe. Em branco, volta ao nome padrão.",
       "SAVE": "Salvar",
       "SAVED": "Configurações salvas.",
       "SAVE_ERROR": "Não foi possível salvar as configurações."
@@ -305,7 +314,9 @@
       "MANAGER": {
         "DOES": "Olha a clínica como um todo: leads, funil, agendamentos, faltas, equipe e comparação entre períodos.",
         "WHY": "A gerência precisa da visão completa para decidir. Não conversa com pacientes nem mexe em nada.",
-        "NO_ACCESS": ["dados financeiros (até o ERP ter o financeiro)"],
+        "NO_ACCESS": [
+          "dados financeiros (até o ERP ter o financeiro)"
+        ],
         "QUESTIONS": [
           "Como foi este mês comparado ao anterior?",
           "Onde estamos perdendo mais pacientes?",
@@ -329,6 +340,253 @@
           "O Pixel está enviando as conversões?"
         ]
       }
+    },
+    "HUB": {
+      "OPEN": "Auris Agents: skills, memória e rotinas",
+      "TITLE": "Auris Agents",
+      "CLOSE": "Fechar",
+      "SAVE": "Salvar",
+      "CANCEL": "Cancelar",
+      "SAVE_ERROR": "Não foi possível salvar. Tente de novo.",
+      "PLAN_NAME": {
+        "FREE": "Plano Free",
+        "STANDARD": "Plano Padrão"
+      },
+      "TABS": {
+        "SKILLS": "Skills",
+        "AGENTS": "Agentes",
+        "MEMORY": "O que a IA lembra",
+        "ROUTINES": "Rotinas",
+        "TASKS": "Tarefas",
+        "APPROVALS": "Aguardando aprovação",
+        "PINS": "Painel"
+      },
+      "PLAN": {
+        "TITLE": "Disponível no plano Padrão",
+        "BODY": "Este recurso faz parte do plano Padrão. Toque em Contratar e nossa equipe entra em contato: nada é cobrado agora.",
+        "HIRE": "Contratar",
+        "THANKS": "Obrigado! Nossa equipe vai entrar em contato.",
+        "FEATURES": {
+          "MEMORY_EDIT": "Editar e apagar o que a IA lembra.",
+          "HISTORY_SEARCH": "Buscar conversas antigas com a equipe de IA.",
+          "PIN_CHART": "Fixar um gráfico como card no painel.",
+          "ROUTINES": "Rotinas: a IA trabalha sozinha no horário certo ou quando algo acontece.",
+          "TASKS": "Tarefas longas rodando em segundo plano.",
+          "CLINIC_SKILLS": "Skills escritas pela clínica.",
+          "CLINIC_AGENTS": "Agentes de IA criados pela clínica.",
+          "CHANNEL_AGENTS": "Agentes de IA nos canais do chat interno.",
+          "WRITE_ACTIONS": "Ações que alteram dados, depois da sua aprovação."
+        }
+      },
+      "SKILLS": {
+        "ABOUT": "Uma skill diz o que um agente sabe fazer e quais dados da Auris ele pode ler. As skills da Auris já vêm prontas; no plano Padrão a clínica escreve as suas.",
+        "NEW": "Nova skill",
+        "NAME": "Nome da skill",
+        "INSTRUCTIONS": "Como o agente faz (ex.: compare as faltas com a semana anterior e sugira um horário de reforço)",
+        "RULES": "Sem links, código, chaves, senhas ou dados de paciente. As regras da Auris vêm sempre primeiro.",
+        "TOOLS": "Dados que pode ler",
+        "AGENTS": "Agentes que usam",
+        "NEEDS_APPROVAL": "(precisa de aprovação)",
+        "CLINIC": "Skills da clínica",
+        "AURIS": "Skills da Auris (só leitura)",
+        "VERSION": "versão {version}",
+        "SAVED": "Skill salva."
+      },
+      "AGENTS": {
+        "ABOUT": "Clara, Helena e Luciano vêm da Auris. No plano Padrão a clínica cria os seus agentes: eles falam só com a equipe, nunca com pacientes.",
+        "NEW": "Novo agente",
+        "TEMPLATE": "Começar de um modelo",
+        "NO_TEMPLATE": "Em branco",
+        "NAME": "Nome",
+        "JOB_TITLE": "Cargo na clínica (ex.: Financeiro)",
+        "ROLE": "Papel (ex.: financeiro)",
+        "SCOPE": "Do que ele cuida",
+        "INSTRUCTIONS": "Como ele trabalha (sem links, código, chaves ou dados de paciente)",
+        "LOOK": "Visual",
+        "LOOK_OPTION": "Visual {number}",
+        "DESK": "Mesa no mapa",
+        "DESK_OPTION": "Corredor, mesa {number}",
+        "WHO_CAN_TALK": "Quem pode falar com ele (administradores sempre podem)",
+        "ROLES": {
+          "MANAGER": "Gestores",
+          "AGENT": "Atendentes"
+        },
+        "ENABLED": "Ligado",
+        "OFF": "desligado",
+        "SKILLS": "Skills",
+        "BY_AURIS": "Configurado pela Auris",
+        "SAVED": "Agente salvo."
+      },
+      "MEMORY": {
+        "ABOUT": "O que a equipe de IA guarda para as próximas conversas ({count} de {limit}). Nunca dado de paciente, chave ou senha.",
+        "NEW": "Adicionar",
+        "FREE_LGPD": "No plano Free, para apagar algo que a IA lembra (pedido LGPD), fale com o suporte da Auris.",
+        "PLACEHOLDER": "Um fato sobre a clínica, em uma frase",
+        "EMPTY": "A equipe de IA ainda não lembra de nada.",
+        "SCOPES": {
+          "CLINIC": "Toda a clínica",
+          "USER": "Só para mim"
+        },
+        "ORIGINS": {
+          "CONVERSATION": "de uma conversa",
+          "CORRECTION": "de uma correção",
+          "MANUAL": "adicionado à mão"
+        },
+        "HISTORY_SEARCH": "Além do que lembram, os agentes podem procurar nas suas conversas anteriores com eles (só as suas, com data e link). É só perguntar: \"o que combinamos sobre…?\"",
+        "HISTORY_SEARCH_UNLOCK": "Busca no histórico"
+      },
+      "ROUTINES": {
+        "ABOUT": "Peça no chat a qualquer agente um lembrete ou algo recorrente e confirme o cartão. A rotina roda como você, no horário da clínica.",
+        "UNLOCK": "Rotinas",
+        "EMPTY": "Nenhuma rotina ainda.",
+        "STATUS": {
+          "ACTIVE": "Ativa",
+          "PAUSED": "Pausada",
+          "DISABLED": "Desativada (o dono saiu)",
+          "FINISHED": "Concluída"
+        },
+        "NEXT": "próxima {when}",
+        "COST": "{cost} em {runs} execuções",
+        "PAUSE": "Pausar",
+        "RESUME": "Retomar",
+        "HISTORY": "Execuções",
+        "NO_RUNS": "Ainda não rodou."
+      },
+      "RUNS": {
+        "STATUS": {
+          "RUNNING": "Rodando",
+          "DONE": "Concluída",
+          "NO_UPDATE": "Sem novidade",
+          "CANCELLED": "Parada",
+          "FAILED": "Falhou"
+        }
+      },
+      "TASKS": {
+        "ABOUT": "Peça no chat a um agente algo demorado (como uma análise do trimestre): ele faz em segundo plano e você recebe um aviso quando terminar.",
+        "UNLOCK": "Tarefas em segundo plano",
+        "EMPTY": "Nenhuma tarefa ainda."
+      },
+      "APPROVALS": {
+        "ABOUT": "Tudo o que a equipe de IA pediu para mudar (mensagens, etiquetas, funil, transferências). Nada é feito antes da sua aprovação.",
+        "UNLOCK": "Ações com aprovação",
+        "EMPTY": "Nada aguardando aprovação."
+      }
+    },
+    "ROUTINES": {
+      "PROPOSAL": "Rotina proposta por {name}",
+      "SILENT": "só quando houver novidade",
+      "CONFIRM": "Criar rotina",
+      "CREATED": "Rotina criada. Você pode pausá-la em Auris Agents → Rotinas.",
+      "CREATE_ERROR": "Não foi possível criar a rotina.",
+      "FROM_RUN": "Feito sozinho"
+    },
+    "ACTIONS": {
+      "ASKS": "{name} pede sua aprovação",
+      "WHY": "Por quê: {reason}",
+      "APPROVE": "Aprovar",
+      "EDIT": "Editar",
+      "REFUSE": "Recusar",
+      "EDITED": "editada",
+      "ERROR": "Não deu para decidir agora. Tente de novo.",
+      "STATUS": {
+        "PENDING": "Aguardando aprovação",
+        "EXECUTING": "Executando",
+        "EXECUTED": "Feita",
+        "REFUSED": "Recusada",
+        "FAILED": "Falhou",
+        "DISCARDED": "Descartada (parada)"
+      }
+    },
+    "PINS": {
+      "PIN": "Fixar no painel",
+      "PINNED": "Fixado",
+      "ABOUT": "Gráficos que você fixou a partir do chat. Cada card busca os números de novo quando abre.",
+      "UNLOCK": "Gráficos fixados",
+      "EMPTY": "Nenhum gráfico fixado ainda. Use \"Fixar no painel\" embaixo de um gráfico no chat.",
+      "UNPIN": "Desafixar",
+      "LOADING": "Atualizando…",
+      "UNAVAILABLE": "Não deu para atualizar este card agora."
+    },
+    "TEAM": {
+      "SEARCH": "Buscar pessoas, agentes e canais",
+      "TABS": {
+        "ALL": "Todos",
+        "UNREAD": "Não lidas"
+      },
+      "SECTIONS": {
+        "UNREAD": "Não lidas · {count}",
+        "ALL": "Todos"
+      },
+      "NEW": {
+        "TITLE": "Novo",
+        "DM": "Nova mensagem",
+        "CHANNEL": "Novo canal",
+        "AGENT": "Novo agente"
+      },
+      "AI": "IA",
+      "NO_MESSAGES": "Ainda sem conversa",
+      "EMPTY": "Ninguém encontrado.",
+      "EMPTY_UNREAD": "Nada por ler. Tudo em dia!",
+      "YESTERDAY": "Ontem",
+      "MEMORY_TOGGLE": "O que a IA lembra",
+      "HOME": {
+        "TITLE": "Sua equipe",
+        "SUBTITLE": "Escolha uma pessoa, um agente ou um canal para conversar.",
+        "AGENTS": "Agentes de IA ({count})",
+        "ONLINE": "Online agora ({count})",
+        "NOBODY_ONLINE": "Ninguém da equipe está online agora."
+      },
+      "MEMORY": {
+        "TITLE": "O que a {name} lembra",
+        "CLINIC_TITLE": "O que a equipe lembra",
+        "CLOSE": "Fechar",
+        "UPDATED": "· atualizado {date}",
+        "EMPTY": "Ainda não há memórias.",
+        "SECTIONS": {
+          "CLINIC": "Sobre a clínica",
+          "YOU": "Sobre você",
+          "AGENT": "Deste agente"
+        },
+        "ORIGIN": {
+          "CONVERSATION": "Aprendido numa conversa em {date}",
+          "CORRECTION": "Veio de uma correção em {date}",
+          "MANUAL": "Escrito pela equipe em {date}"
+        },
+        "NO_PATIENT_DATA": "A memória não guarda dados de pacientes.",
+        "EDIT": "Editar",
+        "FREE_NOTE": "No plano Free a memória é preenchida sozinha e você pode ler. No Padrão, você edita e apaga."
+      }
+    }
+  },
+  "AURIS_AGENTS": {
+    "ACTIVITY": {
+      "UNDERSTANDING": "Entendendo o pedido",
+      "WORKING": "Trabalhando",
+      "ASKING": "Perguntando para {name}",
+      "WAITING_APPROVAL": "Esperando sua aprovação",
+      "CHECKING_SCHEDULE": "Consultando a agenda",
+      "CHECKING_CONVERSATIONS": "Olhando as conversas",
+      "CHECKING_CONTACTS": "Procurando o contato",
+      "CHECKING_FOLLOW_UPS": "Conferindo os follow-ups",
+      "CHECKING_FUNNEL": "Olhando o funil",
+      "CHECKING_REPORTS": "Levantando os números",
+      "CHECKING_MARKETING": "Olhando o marketing",
+      "CHECKING_TEAM": "Conferindo a equipe",
+      "CHECKING_FLOWS": "Olhando os fluxos",
+      "REMEMBERING": "Atualizando a memória",
+      "SEARCHING_HISTORY": "Buscando no histórico",
+      "PREPARING_ROUTINE": "Preparando a rotina",
+      "DRAWING_CHART": "Montando o gráfico",
+      "TWO": "{first} e {second}",
+      "MANY": "{first}, {second} e mais {count}",
+      "SECONDS": "{count}s",
+      "DONE": "Pronto",
+      "STOPPED": "Parado",
+      "FAILED": "Não consegui terminar",
+      "RETRY": "Tentar de novo",
+      "WAITING_HINT": "O cartão para você aprovar aparece na resposta.",
+      "WORKING_NOW": "trabalhando…",
+      "WORKING_IN_CHANNEL": "{name} está trabalhando…"
     }
   }
 }

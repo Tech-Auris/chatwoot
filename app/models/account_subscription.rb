@@ -2,7 +2,9 @@
 # paid and the recurring lines (plan and add-ons) with their quantities.
 #
 # Born from the converted proposal (Sales::ConvertQuoteService, and the
-# `subscriptions:backfill` task for the accounts converted before it) and kept
+# `subscriptions:backfill` task for the accounts converted before it), or
+# registered by hand for the customers who never had one
+# (Billing::RegisterLegacySubscriptionService), and kept
 # up to date by the upgrades the customer buys on Settings → Minha assinatura.
 # The Stripe subscription, when there is one, carries the same lines.
 # == Schema Information

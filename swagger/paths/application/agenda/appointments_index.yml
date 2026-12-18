@@ -1,0 +1,31 @@
+tags:
+  - Agenda
+operationId: list-agenda-appointments
+summary: List appointments of a period or of a patient
+description: >-
+  Every appointment of the account between `from` and `to` (up to 31 days), only the native Agenda's (ERP Auris): none mirrored from an ERP or reported by the n8n funnel sync. Any member. With
+  `contact_id`, `conversation_display_id` or `patient_id` only that patient's, and the period is optional (today to
+  +120 days, no 31-day cap). `from`/`to` also take a date (yyyy-mm-dd, `to` included) in the unit's or the account's
+  time zone.
+security:
+  - userApiKey: []
+parameters:
+  - { name: from, in: query, schema: { type: string }, example: '2026-12-21T00:00:00-03:00', description: Required without a patient filter. }
+  - { name: to, in: query, schema: { type: string }, example: '2026-12-22T00:00:00-03:00' }
+  - { name: professional_id, in: query, schema: { type: integer } }
+  - { name: clinic_unit_id, in: query, schema: { type: integer } }
+  - { name: contact_id, in: query, schema: { type: integer } }
+  - { name: conversation_display_id, in: query, schema: { type: integer } }
+  - { name: patient_id, in: query, schema: { type: integer } }
+  - { name: status, in: query, schema: { type: string, enum: [open, all] }, description: '`open`: scheduled, rescheduled or confirmed.' }
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            payload: { type: array, items: { $ref: ./appointment_schema.yml } }
+  '422':
+    $ref: ./refused.yml

@@ -29,6 +29,11 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // Auris Agents teammates of the channel, offered after @ (T16).
+  mentionAgents: {
+    type: Array,
+    default: () => [],
+  },
 });
 
 const emit = defineEmits([
@@ -323,6 +328,7 @@ defineExpose({ focus, setContent, getContent });
           enable-suggestions
           enable-mention-dropdown
           enable-conversation-mention
+          :mention-agents="mentionAgents"
           :enable-variables="false"
           :enable-canned-responses="false"
           :enable-captain-tools="false"

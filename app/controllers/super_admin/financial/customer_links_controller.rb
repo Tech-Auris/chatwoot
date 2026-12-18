@@ -1,4 +1,4 @@
-# Reconciliation screen between AurisChat accounts and Stripe customers.
+# Reconciliation screen between Auris accounts and Stripe customers.
 #
 # Two views over the same data: "pendentes" (accounts with no Stripe customer
 # yet, each with suggested matches) and "conciliados" (already linked, so the

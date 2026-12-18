@@ -41,7 +41,7 @@ class Contacts::OriginAttributionService
     'Site'
   ].freeze
 
-  # Set when a campaign sent from AurisChat reaches a conversation that has no
+  # Set when a campaign sent from Auris reaches a conversation that has no
   # origin yet (Whatsapp::OneoffCampaignService), never inferred from a message.
   INTERNAL_CAMPAIGN = 'Disparo interno'.freeze
 

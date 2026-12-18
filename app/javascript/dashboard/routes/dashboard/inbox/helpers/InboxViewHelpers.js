@@ -16,4 +16,5 @@ export const NOTIFICATION_TYPES_MAPPING = {
   INTERNAL_CHAT_MENTION: ['i-lucide-at-sign', 'text-n-blue-11'],
   INTERNAL_CHAT_NEW_MESSAGE: ['i-lucide-message-square-plus', 'text-n-blue-11'],
   VIRTUAL_CLINIC_ALERT: ['i-lucide-hand', 'text-n-amber-11'],
+  AURIS_AGENTS_UPDATE: ['i-lucide-bot', 'text-n-teal-11'],
 };

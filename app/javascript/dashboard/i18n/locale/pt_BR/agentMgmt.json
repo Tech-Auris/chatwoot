@@ -8,7 +8,8 @@
     "AGENT_TYPES": {
       "ADMINISTRATOR": "Administrador",
       "MANAGER": "Gerente",
-      "AGENT": "Agente"
+      "AGENT": "Agente",
+      "PROFESSIONAL": "Profissional"
     },
     "ACCESS_PROFILE": {
       "LABEL": "Perfil de acesso",
@@ -99,7 +100,11 @@
           "PLACEHOLDER": "Por favor, selecione a disponibilidade do agente",
           "ERROR": "A disponibilidade é necessária"
         },
-        "SUBMIT": "Editar agente"
+        "SUBMIT": "Editar agente",
+        "JOB_TITLE": {
+          "LABEL": "Cargo na clínica",
+          "PLACEHOLDER": "Ex.: Recepção"
+        }
       },
       "BUTTON_TEXT": "Alterar",
       "CANCEL_BUTTON_TEXT": "Cancelar",

@@ -12,6 +12,7 @@ class Api::V1::Accounts::InternalChat::ChannelsController < Api::V1::Accounts::I
     @channels = filtered_channels
     @unread_counts = compute_unread_counts(@channels)
     @mention_channel_ids = compute_mention_channel_ids(@channels)
+    @last_messages = InternalChat::LastMessages.for(@channels)
     render json: @channels.map { |channel| channel_index_response(channel) }
   end
 
@@ -372,7 +373,8 @@ class Api::V1::Accounts::InternalChat::ChannelsController < Api::V1::Accounts::I
       hidden: membership&.hidden || false,
       members_count: channel.channel_members.size,
       unread_count: @unread_counts&.dig(channel.id) || 0,
-      has_unread_mention: @mention_channel_ids&.include?(channel.id) || false
+      has_unread_mention: @mention_channel_ids&.include?(channel.id) || false,
+      last_message: @last_messages&.dig(channel.id)
     )
     if channel.channel_type_dm?
       response[:members] = channel.channel_members.map do |m|

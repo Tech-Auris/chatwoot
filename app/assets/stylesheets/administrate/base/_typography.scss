@@ -26,10 +26,14 @@ a {
   transition: color $base-duration $base-timing;
 
   &:hover {
-    color: mix($black, $action-color, 25%);
+    color: $action-color;
   }
 
   &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
     outline: $focus-outline;
     outline-offset: $focus-outline-offset;
   }

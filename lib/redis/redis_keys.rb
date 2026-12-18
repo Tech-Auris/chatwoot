@@ -97,4 +97,8 @@ module Redis::RedisKeys
   # Starts counted by Flows::CircuitBreaker in the current window.
   FLOW_STARTS_CONVERSATION = 'FLOW::%<flow_id>d::CONVERSATION::%<conversation_id>d::STARTS'.freeze
   FLOW_STARTS = 'FLOW::%<flow_id>d::STARTS'.freeze
+
+  ## Native Agenda: an `Idempotency-Key` of a booking request (see NativeAgenda#with_idempotency),
+  ## "pending" while it runs, then the appointment id; kept 24h.
+  AGENDA_IDEMPOTENCY = 'AGENDA::IDEMPOTENCY::%<account_id>d::%<action>s::%<key>s'.freeze
 end

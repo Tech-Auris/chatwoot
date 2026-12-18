@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useMapGetter, useStore } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
 import { useUISettings } from 'dashboard/composables/useUISettings';
+import VirtualClinicAPI from 'dashboard/api/virtualClinic';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -31,6 +32,13 @@ const { updateUISettings } = useUISettings();
 const dialog = ref(null);
 const name = ref(currentUser.value.name || '');
 const displayName = ref(currentUser.value.display_name || '');
+// The job in this clinic, next to the name in the Equipe list.
+const agents = useMapGetter('agents/getAgents');
+const savedTitle = computed(
+  () =>
+    agents.value.find(agent => agent.id === currentUser.value.id)?.title || ''
+);
+const jobTitle = ref(savedTitle.value);
 const photo = ref(null);
 const photoUrl = ref(currentUser.value.avatar_url || '');
 const saving = ref(false);
@@ -60,6 +68,10 @@ const save = async () => {
       displayName: displayName.value.trim(),
       avatar: photo.value,
     });
+    if (jobTitle.value.trim() !== savedTitle.value) {
+      await VirtualClinicAPI.saveProfileTitle(jobTitle.value.trim());
+      store.dispatch('agents/get');
+    }
     if (props.newAvatar) {
       updateUISettings({ virtual_clinic_avatar: props.newAvatar });
     }
@@ -180,6 +192,16 @@ onBeforeUnmount(() => {
         <span class="text-xs text-n-slate-11">
           {{ t('VIRTUAL_CLINIC.PROFILE.DISPLAY_NAME_HINT') }}
         </span>
+      </label>
+      <label class="flex flex-col gap-1 text-sm text-n-slate-12">
+        {{ t('VIRTUAL_CLINIC.PROFILE.JOB_TITLE') }}
+        <input
+          v-model="jobTitle"
+          maxlength="40"
+          :placeholder="t('VIRTUAL_CLINIC.PROFILE.JOB_TITLE_PLACEHOLDER')"
+          class="px-3 py-2 !mb-0 text-sm border rounded-lg border-n-weak bg-n-solid-2"
+          data-field="job-title"
+        />
       </label>
     </div>
   </Dialog>

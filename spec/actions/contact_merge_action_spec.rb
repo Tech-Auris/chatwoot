@@ -86,6 +86,28 @@ describe ContactMergeAction do
 
         expect([kept.reload.contact_id, patient.reload.contact_id]).to eq([base_contact.id, nil])
       end
+
+      it 'merges the two patients on the Prontuário Auris, keeping the oldest record on the base contact' do
+        account.update!(erp_enabled: true)
+        older = create(:patient, account: account, contact: mergee_contact, cpf: '52998224725')
+        newer = create(:patient, account: account, contact: base_contact, health_insurance: 'Unimed')
+
+        contact_merge
+
+        expect(Patient.exists?(newer.id)).to be(false)
+        expect(older.reload).to have_attributes(contact_id: base_contact.id, cpf: '52998224725', health_insurance: 'Unimed')
+      end
+    end
+
+    context 'when mergee contact has appointments' do
+      it 'moves them to the base contact' do
+        appointment = create(:appointment, account: account, contact: mergee_contact,
+                                           conversation: create(:conversation, account: account, contact: mergee_contact))
+
+        contact_merge
+
+        expect(appointment.reload.contact_id).to eq(base_contact.id)
+      end
     end
 
     context 'when mergee contact has notes' do

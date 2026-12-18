@@ -25,7 +25,7 @@ const formatPercent = value => (value ? `${value}%` : '0%');
 <template>
   <div class="flex flex-col gap-4">
     <div
-      class="flex sm:flex-row flex-col w-full gap-4 sm:gap-14 shadow outline-1 outline outline-n-container rounded-xl bg-n-solid-2 px-6 py-5"
+      class="flex sm:flex-row flex-col w-full gap-4 sm:gap-14 px-6 py-5 rounded-card border border-n-weak bg-n-card/40 shadow-card"
     >
       <CsatMetricCard
         :label="$t('CSAT_REPORTS.METRIC.TOTAL_RESPONSES.LABEL')"

@@ -57,6 +57,13 @@ Rails.application.routes.draw do
       post ':token/tokens', to: 'proposals#save_token_card', as: :proposal_save_token_card
       get ':token/acompanhamento', to: 'proposals#status', as: :proposal_status
     end
+    # A clinic's proposal for its patient: the token in the link plus the last 4 digits of the
+    # patient's phone open it (Quotes::PublicController).
+    scope :q, module: :quotes, as: :public_quote do
+      get ':token', to: 'public#show', as: ''
+      post ':token/unlock', to: 'public#unlock', as: :unlock
+      post ':token/approve', to: 'public#approve', as: :approve
+    end
     # Public renewal page of a license period: the token in the link is the
     # access, so the front desk can share it with whoever pays.
     scope :renovacao, module: :sales, as: :sales do
@@ -66,6 +73,18 @@ Rails.application.routes.draw do
       post ':token/contrato/verificar', to: 'renewals#verify_contract', as: :renewal_verify_contract
       post ':token/pagamento', to: 'renewals#pay', as: :renewal_pay
       get ':token/obrigado', to: 'renewals#payment_return', as: :renewal_payment_return
+    end
+    # Public page of a commercial offer to an existing customer (CommercialOffer).
+    scope :oferta, module: :sales, as: :sales do
+      get ':token', to: 'offers#show', as: :offer
+      post ':token/aceite', to: 'offers#accept', as: :offer_accept
+      post ':token/pagamento', to: 'offers#pay', as: :offer_pay
+    end
+    # Public page where an older monthly customer registers the card of their
+    # subscription, from the overdue notices: the token is signed and expires.
+    scope 'cartao-assinatura', module: :sales, as: :sales do
+      get ':token', to: 'subscription_cards#show', as: :subscription_card
+      post ':token', to: 'subscription_cards#create'
     end
     resource :slack_uploads, only: [:show]
   end
@@ -110,6 +129,10 @@ Rails.application.routes.draw do
           delete 'scheduled_messages/:id', to: 'scheduled_messages#destroy', defaults: { format: :json }
           # Gestão → Agenda: the clinic's agenda read live from its ERP or calendar.
           get 'agenda', to: 'agenda#show', defaults: { format: :json }
+          # Prontuário Auris (Padrão plan): the native Agenda's free slots, appointments and blocks.
+          get 'agenda/slots', to: 'agenda_slots#index', defaults: { format: :json }
+          # The registry in one answer, for the Agenda Agent's prompt.
+          get 'agenda/catalog', to: 'agenda_catalog#show', defaults: { format: :json }
           namespace :captain do
             resource :preferences, only: [:show, :update]
             resources :assistants do
@@ -247,6 +270,17 @@ Rails.application.routes.draw do
               get :pending_confirmation
             end
           end
+          resources :appointments, only: [:index, :create, :update], controller: 'native_appointments' do
+            member do
+              post :reschedule
+              post :confirm
+              post :arrive
+              post :attend
+              post :no_show
+              post :cancel
+            end
+          end
+          resources :schedule_blocks, only: [:index, :create, :destroy]
           resources :loss_reasons, only: [:index, :show]
           resources :secretary_resources, only: [] do
             get :lookup, on: :collection
@@ -357,6 +391,7 @@ Rails.application.routes.draw do
                 post :mark_unread
               end
               resources :members, controller: 'channel_members', only: [:index, :create, :update, :destroy]
+              resources :agents, controller: 'channel_agents', only: [:index, :create, :destroy]
               resources :messages, only: [:index, :create, :update, :destroy] do
                 member do
                   post :pin
@@ -406,7 +441,72 @@ Rails.application.routes.draw do
             end
           end
           resources :groups, only: [:create]
-          resources :patients, only: [:index, :show, :create, :update, :destroy]
+          resources :patients, only: [:index, :show, :create, :update, :destroy] do
+            post :merge, on: :member
+            resources :insurances, only: [:index, :create, :update, :destroy], module: :patients
+          end
+          resources :clinic_units, only: [:index, :show, :create, :update] do
+            scope module: :clinic_units do
+              resources :insurers, only: [:index, :show, :create, :update]
+              resources :private_payment_methods, only: [:index, :create, :update]
+              resources :price_tables, only: [:index, :create, :update]
+              resources :procedure_categories, only: [:index, :create, :update]
+              resources :procedures, only: [:index, :create, :update]
+            end
+          end
+          # The items of the clinic's ERP, to link the clinic records to them.
+          get 'erp_catalog/:category', to: 'erp_catalog#index', as: :erp_catalog
+          get 'erp_catalog/:category/resolve', to: 'erp_catalog#resolve', as: :erp_catalog_resolve
+          resource :clinic_ai_profile, only: [:show, :update]
+          resource :clinic_context, only: [:show]
+          resource :clinic_readiness, only: [:show], controller: 'clinic_readiness'
+          resource :clinic_setup, only: [:show, :update] do
+            post :complete
+            get :catalog
+            put :insurers, action: :update_insurers
+            put :procedures, action: :update_procedures
+            post :professionals, action: :save_professional
+          end
+          resources :professionals, only: [:index, :show, :create, :update] do
+            resources :prices, only: [:index, :create, :update], module: :professionals
+            resource :access, only: [:create, :update, :destroy], module: :professionals
+          end
+          namespace :clinic_context do
+            resource :search, only: [:create]
+          end
+          # The professional login's own screens: Minha agenda and Meus pacientes.
+          get 'my_agenda', to: 'my_agenda#show', defaults: { format: :json }
+          resources :my_patients, only: [:index, :show]
+          # Prontuário eletrônico: the professional's entries, the reception's list (no content) and the templates.
+          resources :clinical_records, only: [:index, :create, :update, :destroy] do
+            member do
+              post :finalize
+              post :addendum
+            end
+          end
+          resources :medical_records, only: [:index]
+          # Propostas (Padrão plan): the clinic's proposals for its patients.
+          resources :quotes, only: [:index, :show, :create, :update, :destroy] do
+            get :suggested_price, on: :collection
+            member do
+              post :send, action: :deliver
+              post :approve
+              post :reject
+              post :mark_financing
+              post :execute
+            end
+          end
+          # Financeiro › Contas a receber (Padrão plan): installments, manual invoices and payments.
+          resources :receivables, only: [:index, :create] do
+            collection do
+              get 'invoices/:invoice_id', action: :show_invoice
+              post 'invoices/:invoice_id/cancel', action: :cancel_invoice
+              post 'installments/:installment_id/payments', action: :register_payment
+              post 'payments/:payment_id/cancel', action: :cancel_payment
+            end
+          end
+          resources :clinical_form_templates, only: [:index, :create, :update]
+          resources :plan_upgrade_events, only: [:create]
           resources :contacts, only: [:index, :show, :update, :create, :destroy] do
             collection do
               get :active
@@ -760,6 +860,12 @@ Rails.application.routes.draw do
           resources :integrations, only: %i[update], param: :erp_source_id, controller: 'account_integrations'
         end
         resource :secretary_prompt, only: [:show]
+        # Hiring records for the legal, sales and finance teams: read only.
+        resource :contracting_records, only: [] do
+          %i[search legal terms_text billing timeline reservations proof_link contract_link].each { |action| get action }
+        end
+        get 'contracting_records/downloads/:token', to: 'contracting_record_downloads#show', as: :contracting_record_download,
+                                                    constraints: { token: %r{[^/]+} }
       end
 
       resources :languages, only: [:index]
@@ -869,10 +975,31 @@ Rails.application.routes.draw do
             get 'assets/*path', to: 'assets#show', format: false, as: :asset
             resource :settings, only: [:update]
             resource :summary, only: %i[show update]
+            resources :skills, only: %i[index create update destroy]
+            resources :agents, only: %i[index create update destroy]
+            resources :memories, only: %i[index create update destroy]
+            resources :routines, only: %i[index create update destroy]
+            resources :runs, only: [:index] do
+              member { post :stop }
+            end
+            resource :upgrade_interest, only: [:create]
+            resource :profile, only: [:update]
+            resource :activity, only: [:show]
+            resources :pins, only: %i[index create destroy] do
+              member { get :data }
+            end
+            resources :pending_actions, only: [:index] do
+              member do
+                post :approve
+                post :refuse
+              end
+            end
             resources :threads, only: [:show], param: :persona do
               member do
                 post :messages
                 post :reset
+                post :stop
+                post :read
               end
             end
           end
@@ -1146,6 +1273,18 @@ Rails.application.routes.draw do
           end
         end
 
+        resources :offers, only: [:index, :create], controller: 'offers' do
+          collection do
+            get :data
+            get :accounts
+            get :customer
+            post :preview
+          end
+          member do
+            post :cancel
+          end
+        end
+
         resources :quotes, only: [:index, :create], controller: 'quotes' do
           collection do
             get :data
@@ -1200,6 +1339,11 @@ Rails.application.routes.draw do
           collection do
             get :data
             post :register_sale
+            # "Cadastrar assinatura".
+            post :registration, to: 'renewal_registrations#create'
+            get 'registration/options', to: 'renewal_registrations#options'
+            get 'registration/suggestion', to: 'renewal_registrations#suggestion'
+            post 'registration/preview', to: 'renewal_registrations#preview'
           end
           member do
             post :invoice
@@ -1257,6 +1401,7 @@ Rails.application.routes.draw do
         post :seed, on: :member
         post :reset_cache, on: :member
         post :provision_simulator_inbox, on: :member
+        post :dashboard_migration, on: :member
         resource :secretary, only: [:show], controller: 'account_secretaries'
       end
       resources :users, only: [:index, :new, :create, :show, :edit, :update, :destroy] do
@@ -1281,6 +1426,10 @@ Rails.application.routes.draw do
       resources :secretary_confirmations, only: [:index, :new, :create, :show, :edit, :update, :destroy]
       resources :secretary_prompts, only: [:index, :new, :create, :show, :edit, :update]
       resources :account_prompts, only: [:index, :new, :create, :show, :edit, :update, :destroy]
+      resources :ai_tools, only: [:index, :new, :create, :show, :edit, :update]
+      resources :procedure_category_kinds, only: [:index, :new, :create, :show, :edit, :update]
+      resources :account_ai_profiles, only: [:index, :new, :create, :show, :edit, :update]
+      resources :account_ai_tools, only: [:index, :new, :create, :show, :edit, :update, :destroy]
       resources :account_integrations, only: [:index, :new, :create, :show, :edit, :update, :destroy] do
         get :configure, on: :collection
       end

@@ -214,6 +214,7 @@
       }
     },
     "MENTION": {
+      "AI_AGENTS": "AI agents",
       "AGENTS": "Agents",
       "TEAMS": "Teams"
     },
@@ -369,7 +370,7 @@
     "SENT_BY": "Sent by:",
     "BOT": "Bot",
     "NATIVE_APP": "Native app",
-    "NATIVE_APP_ADVISORY": "This message was sent from the native app. Reply from AurisChat to maintain the message window.",
+    "NATIVE_APP_ADVISORY": "This message was sent from the native app. Reply from Auris to maintain the message window.",
     "WHATSAPP": "WhatsApp",
     "SEND_FAILED": "Couldn't send message! Try again",
     "TRY_AGAIN": "retry",
@@ -554,6 +555,7 @@
       "OPEN_SCHEDULED_HUB": "See all account-wide scheduled messages",
       "APPOINTMENTS": "Appointments",
       "PIPELINES": "Pipelines",
+      "PROPOSALS": "Proposals",
       "CONVERSATION_ACTIONS": "Conversation Actions",
       "CONVERSATION_LABELS": "Conversation Labels",
       "CONVERSATION_INFO": "Conversation Information",
