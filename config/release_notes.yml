@@ -6,8 +6,8 @@
     en: |-
       ### ✨ What's new
 
-      - **A new look, and a new name: Auris.** The panel has new colors and fonts, and a new menu: on the left, one icon per area (Conversations, Contacts, Reports…) that opens that area's screens next to it; at the top, the clinic switcher, help, notifications and your profile. Everything you used is still there, just in a new place.
-      - **Prontuário Auris.** The Prontuário menu shows the electronic medical record, proposals and accounts receivable. On the Padrão plan, the Agenda books appointments, blocks times and records when the patient arrives and is seen; on the Free plan, these screens show a sample and the Agenda is read only.
+      - **A new look.** The panel has new colors and fonts, and a new menu: on the left, one icon per area (Conversations, Contacts, Reports…) that opens that area's screens next to it; at the top, the clinic switcher, help, notifications and your profile. Everything you used is still there, just in a new place.
+      - **Prontuário Auris.** The Prontuário menu shows the electronic medical record, proposals and accounts receivable. On the Padrão plan, the Agenda books appointments, blocks times and records when the patient arrives and is seen.
       - **Appointments booked by the AI in the Agenda.** Clinics with no system or calendar connected now see in the Agenda the appointments the AI booked.
       - **Audiences you can work from.** In Marketing → Audiences, click a contact to see their stage and origin and open their conversation right away.
 
@@ -18,12 +18,11 @@
       ### 🐛 Fixes
 
       - **Campaigns with a blank field.** A campaign or template with an empty field can no longer be sent, so patients don't miss the message.
-      - **Team alerts in notifications.** Alerts from the virtual clinic team now read "Team alert".
     pt_BR: |-
       ### ✨ Novidades
 
-      - **Visual novo e nome novo: Auris.** O painel ganhou cores e fontes novas e um menu novo: à esquerda, um ícone para cada área (Conversas, Contatos, Relatórios…) que abre ao lado as telas daquela área; no topo, a troca de clínica, a ajuda, as notificações e o seu perfil. Tudo o que você usava continua lá, só mudou de lugar.
-      - **Prontuário Auris.** O menu Prontuário mostra o prontuário eletrônico, as propostas e as contas a receber. No plano Padrão, a Agenda passa a marcar consultas, bloquear horários e registrar a chegada e o atendimento do paciente; no plano Free, essas telas aparecem com um exemplo e a Agenda fica só para consulta.
+      - **Visual novo.** O painel ganhou cores e fontes novas e um menu novo: à esquerda, um ícone para cada área (Conversas, Contatos, Relatórios…) que abre ao lado as telas daquela área; no topo, a troca de clínica, a ajuda, as notificações e o seu perfil. Tudo o que você usava continua lá, só mudou de lugar.
+      - **Prontuário Auris.** O menu Prontuário mostra o prontuário eletrônico, as propostas e as contas a receber. No plano Padrão, a Agenda passa a marcar consultas, bloquear horários e registrar a chegada e o atendimento do paciente.
       - **Agendamentos da IA na Agenda.** Clínicas sem sistema ou calendário conectado passam a ver na Agenda os agendamentos que a IA marcou.
       - **Públicos para trabalhar.** Em Marketing → Públicos, clique no contato para ver a etapa e a origem dele e abrir a conversa na hora.
 
@@ -34,7 +33,6 @@
       ### 🐛 Correções
 
       - **Campanhas com campo em branco.** Campanha ou template com algum campo vazio não é mais enviado, para o paciente não ficar sem a mensagem.
-      - **Alertas da equipe nas notificações.** Os alertas da equipe da Clínica virtual agora aparecem como "Alerta da equipe".
 - tag: v4.15.1-auris.1.98
   published_at: '2026-12-14T20:30:00Z'
   url: https://github.com/Tech-Auris/chatwoot/releases/tag/v4.15.1-auris.1.98
