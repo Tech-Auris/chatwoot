@@ -72,6 +72,22 @@ onMounted(load);
     <p v-if="locked" class="text-xs text-n-slate-10">
       {{ t('VIRTUAL_CLINIC.HUB.MEMORY.FREE_LGPD') }}
     </p>
+    <div
+      class="flex items-center justify-between gap-3 p-3 border rounded-xl border-n-weak"
+      data-history-search
+    >
+      <p class="text-xs text-n-slate-11">
+        {{ t('VIRTUAL_CLINIC.HUB.MEMORY.HISTORY_SEARCH') }}
+      </p>
+      <LockedButton
+        v-if="locks.history_search"
+        feature="history_search"
+        locked
+        variant="faded"
+        size="xs"
+        :label="t('VIRTUAL_CLINIC.HUB.MEMORY.HISTORY_SEARCH_UNLOCK')"
+      />
+    </div>
 
     <form
       v-if="editing"

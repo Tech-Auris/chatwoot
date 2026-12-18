@@ -99,7 +99,8 @@
       "PUBLICOS": "públicos",
       "PERGUNTAR_MARKETING": "marketing",
       "PERGUNTAR_MANAGER": "gerente",
-      "RENDER_CHART": "gráfico"
+      "RENDER_CHART": "gráfico",
+      "BUSCAR_HISTORICO": "Conversas anteriores"
     },
     "STATUS": {
       "MANAGER": "{leads} leads no mês · {rate}% de conversão",
@@ -423,7 +424,9 @@
           "CONVERSATION": "de uma conversa",
           "CORRECTION": "de uma correção",
           "MANUAL": "adicionado à mão"
-        }
+        },
+        "HISTORY_SEARCH": "Além do que lembram, os agentes podem procurar nas suas conversas anteriores com eles (só as suas, com data e link). É só perguntar: \"o que combinamos sobre…?\"",
+        "HISTORY_SEARCH_UNLOCK": "Busca no histórico"
       },
       "ROUTINES": {
         "ABOUT": "Peça no chat a qualquer agente um lembrete ou algo recorrente e confirme o cartão. A rotina roda como você, no horário da clínica.",

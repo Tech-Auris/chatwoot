@@ -99,7 +99,8 @@
       "PUBLICOS": "audiences",
       "PERGUNTAR_MARKETING": "marketing",
       "PERGUNTAR_MANAGER": "manager",
-      "RENDER_CHART": "chart"
+      "RENDER_CHART": "chart",
+      "BUSCAR_HISTORICO": "Past conversations"
     },
     "STATUS": {
       "MANAGER": "{leads} leads this month · {rate}% conversion",
@@ -420,7 +421,9 @@
           "CONVERSATION": "from a conversation",
           "CORRECTION": "from a correction",
           "MANUAL": "added by hand"
-        }
+        },
+        "HISTORY_SEARCH": "Besides what they remember, agents can search your past conversations with them (only yours, with date and link). Just ask: \"what did we agree about…?\"",
+        "HISTORY_SEARCH_UNLOCK": "History search"
       },
       "ROUTINES": {
         "ABOUT": "Ask any teammate in the chat for a reminder or something recurring and confirm the card. The routine runs as you, at the clinic's time.",

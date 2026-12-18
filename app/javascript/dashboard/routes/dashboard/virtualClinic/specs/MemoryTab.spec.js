@@ -70,4 +70,17 @@ describe('MemoryTab', () => {
 
     expect(VirtualClinicAPI.deleteMemory).toHaveBeenCalledWith(7);
   });
+
+  it('shows the history search with a padlock on Free only', async () => {
+    const free = mountTab({ memory_edit: true, history_search: true });
+    const standard = mountTab({ memory_edit: false, history_search: false });
+    await flushPromises();
+
+    expect(
+      free.find('[data-history-search] [data-locked="true"]').exists()
+    ).toBe(true);
+    expect(standard.find('[data-history-search] [data-locked]').exists()).toBe(
+      false
+    );
+  });
 });

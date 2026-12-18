@@ -119,3 +119,10 @@ Cada item registra a tarefa, a dúvida e a escolha feita (a opção mais segura 
 - **O que entra no rodapé**: só as ferramentas de leitura do MCP. Memória, rotina, gráfico e ações não entram. As mensagens antigas, sem rodapé, continuam mostrando "Consultei…".
 - **"Não conferido"**: é uma regra do prompt base, não uma checagem no servidor. *Escolha*: conferir cada número do texto contra a saída das ferramentas daria muitos falsos positivos.
 - **Eval**: entrou um caso novo na Clara (paciente fictícia inexistente). O eval roda contra uma conta real com chave da OpenAI (`rails virtual_clinic:eval`), então não roda nos testes automáticos.
+
+## T12 — Busca no histórico
+
+- **ILIKE ou tsvector**: `ILIKE` com índice GIN trigram (`pg_trgm` já estava ativo), criado com `concurrently`. *Escolha*: acha pedaço de palavra e frase exata, sem dicionário de português.
+- **O que entra na busca**: só mensagens concluídas das conversas da própria pessoa, na conta atual. A conversa aberta no momento fica de fora. O resultado volta marcado como dado, para que um texto antigo com "ordens" não vire instrução.
+- **Link**: abre o chat com o agente (`?member=`), não a mensagem exata. *Escolha*: a tela ainda não rola até uma mensagem.
+- **Plano**: a regra fica no `Plan` (`history_search`), num só lugar, como pedia a tabela. No Free, a ferramenta não é oferecida e a aba de memória mostra o cadeado.

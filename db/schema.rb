@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_18_150000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_18_160000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -3063,6 +3063,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_150000) do
     t.integer "llm_calls"
     t.decimal "cost_usd", precision: 12, scale: 6
     t.bigint "run_id"
+    t.index ["content"], name: "index_virtual_clinic_messages_on_content_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["run_id"], name: "index_virtual_clinic_messages_on_run_id"
     t.index ["thread_id"], name: "index_virtual_clinic_messages_on_thread_id"
   end

@@ -172,6 +172,7 @@ class VirtualClinic::AnswerService
   # Remembering works on both plans; forgetting is a Padrão feature.
   def memory_tools
     tools = [VirtualClinic::RememberTool.new(thread: @thread, agent_key: @persona.key)]
+    tools << VirtualClinic::SearchHistoryTool.new(thread: @thread) if !@delegated && plan?('history_search')
     tools << VirtualClinic::ForgetTool.new(thread: @thread, agent_key: @persona.key) if VirtualClinic::Plan.allows?(@thread.account, 'memory_edit')
     tools
   end
