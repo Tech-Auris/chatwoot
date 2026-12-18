@@ -18,6 +18,7 @@ RSpec.describe 'Virtual clinic pins API', type: :request do
   end
 
   it 'refuses on Free with plan_required' do
+    allow(VirtualClinic::Plan).to receive(:standard?).and_return(false)
     post url, params: { message_id: message.id, chart_index: 0 }, headers: admin.create_new_auth_token, as: :json
 
     expect(response).to have_http_status(:forbidden)

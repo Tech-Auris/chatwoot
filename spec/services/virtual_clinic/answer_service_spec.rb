@@ -39,6 +39,8 @@ RSpec.describe VirtualClinic::AnswerService do
   end
 
   it 'answers with the clinic key and the persona tools only, and pushes the answer to the user' do
+    allow(VirtualClinic::Plan).to receive(:standard?).and_return(false)
+
     described_class.new(answer).perform
 
     expect(answer.reload).to have_attributes(status: 'done', content: reply, input_tokens: 900, output_tokens: 120, model: 'gpt-4.1-mini',
@@ -260,6 +262,7 @@ RSpec.describe VirtualClinic::AnswerService do
   end
 
   it 'offers background tasks only on the Padrão plan' do
+    allow(VirtualClinic::Plan).to receive(:standard?).and_return(false)
     offered = []
     allow(chat).to receive(:with_tools) { |*tools| (offered << tools.map(&:name)) && chat }
 

@@ -10,6 +10,8 @@ RSpec.describe 'Auris Agents skills API', type: :request do
   end
 
   context 'when on the Free plan' do
+    before { allow(VirtualClinic::Plan).to receive(:standard?).and_return(false) }
+
     it 'shows the Auris skills read-only and refuses creating one' do
       get url, headers: admin.create_new_auth_token, as: :json
 

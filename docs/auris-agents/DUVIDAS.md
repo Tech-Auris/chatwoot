@@ -13,8 +13,8 @@ Cada item registra a tarefa, a dúvida e a escolha feita (a opção mais segura 
   **Escolha:** sem linha no banco, a `Persona` usa o YAML (igual a hoje); as linhas são criadas sob demanda por `VirtualClinic::AgentProvisioner.ensure!` (idempotente) quando a conta abre a lista de agentes ou de skills.
 
 ## T02 · Skills e segurança da regra 7 (17th71zeh07)
-- **Dúvida:** o flag `erp_enabled` (plano Padrão) ainda não está na `develop` (vem do PR #1122 do Prontuário).
-  **Escolha:** `VirtualClinic::Plan.standard?` lê a coluna só se ela existir; até lá **toda conta é Free** e os recursos do Padrão aparecem com cadeado. Nos specs, o Padrão é simulado.
+- **Dúvida:** qual flag define o plano Padrão. A especificação dizia `erp_enabled`, mas o ERP é outro módulo.
+  **Decisão do Fábio (18/12):** `VirtualClinic::Plan.standard?` usa `virtual_clinic_enabled`, então toda conta com a Clínica Virtual tem tudo liberado por enquanto. O Free com cadeado continua no código e nos specs (simulado), para quando os planos forem separados.
 - **Dúvida:** onde registrar o "Contratar" do cadeado. O Prontuário tem um `PlanUpgradeEvent` próprio, também fora da `develop`.
   **Escolha:** registrar na trilha de auditoria do Auris Agents (`virtual_clinic_audit_logs`, ação `upgrade_interest`). Depois que o #1122 entrar, vale unificar com `plan_upgrade_events`.
 - **Dúvida:** o que é "a interseção entre as ferramentas da skill e o perfil de quem fala".

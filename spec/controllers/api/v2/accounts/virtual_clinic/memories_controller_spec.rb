@@ -7,6 +7,8 @@ RSpec.describe 'Auris Agents memories API', type: :request do
   let!(:memory) { account.virtual_clinic_memories.create!(text: 'Abrimos aos sábados.', scope: :clinic) }
 
   context 'when on the Free plan' do
+    before { allow(VirtualClinic::Plan).to receive(:standard?).and_return(false) }
+
     it 'shows what the AI remembers but refuses editing and deleting' do
       get url, headers: admin.create_new_auth_token, as: :json
       expect(response.parsed_body['memories'].pluck('text')).to eq(['Abrimos aos sábados.'])

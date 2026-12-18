@@ -26,6 +26,8 @@ RSpec.describe 'Virtual clinic pending actions API', type: :request do
   end
 
   context 'when the account is on Free' do
+    before { allow(VirtualClinic::Plan).to receive(:standard?).and_return(false) }
+
     it 'refuses with plan_required' do
       get url, headers: admin.create_new_auth_token, as: :json
 

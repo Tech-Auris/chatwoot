@@ -15,7 +15,7 @@ RSpec.describe 'Virtual clinic config API', type: :request do
     expect(members).to eq([{ 'persona' => 'secretary', 'name' => 'Clara' }, { 'persona' => 'manager', 'name' => 'Helena' },
                            { 'persona' => 'marketing', 'name' => 'Luciano' }])
     expect(response.parsed_body['ai_team']).to include('daily_question_limit' => 60, 'can_manage_settings' => true)
-    expect(response.parsed_body['ai_team']).to include('plan' => 'free', 'locks' => include('routines' => true, 'memory_edit' => true))
+    expect(response.parsed_body['ai_team']).to include('plan' => 'standard', 'locks' => include('routines' => false, 'memory_edit' => false))
   end
 
   it 'sends the art version the page puts in the art URLs' do

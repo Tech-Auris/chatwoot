@@ -10,6 +10,8 @@ RSpec.describe 'Auris Agents agents API', type: :request do
   end
 
   context 'when on the Free plan' do
+    before { allow(VirtualClinic::Plan).to receive(:standard?).and_return(false) }
+
     it 'lists Clara, Helena and Luciano with the templates, and refuses creating an agent' do
       get url, headers: admin.create_new_auth_token, as: :json
 

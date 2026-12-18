@@ -10,6 +10,7 @@ RSpec.describe 'Auris Agents routines API', type: :request do
   end
 
   it 'refuses routines on the Free plan' do
+    allow(VirtualClinic::Plan).to receive(:standard?).and_return(false)
     post url, params: params, headers: admin.create_new_auth_token, as: :json
 
     expect(response).to have_http_status(:forbidden)

@@ -12,6 +12,7 @@ RSpec.describe 'Virtual clinic rooms API', type: :request do
   end
 
   it 'refuses on Free with plan_required' do
+    allow(VirtualClinic::Plan).to receive(:standard?).and_return(false)
     get url, headers: admin.create_new_auth_token, as: :json
 
     expect(response).to have_http_status(:forbidden)

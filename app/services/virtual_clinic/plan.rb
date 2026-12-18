@@ -1,7 +1,7 @@
 # Free × Padrão for Auris Agents: the one place that says what each plan gets.
-# Padrão is an account with `erp_enabled` (the Prontuário flag); while that
-# column does not exist, every account is Free. Every plan check, in the API
-# and in the config sent to the page, goes through here.
+# For now every account with the Clínica Virtual on (`virtual_clinic_enabled`)
+# is Padrão: the ERP is a different module and has no say here. Every plan
+# check, in the API and in the config sent to the page, goes through here.
 module VirtualClinic::Plan
   # The features locked on Free (shown with a padlock, refused by the API).
   STANDARD_FEATURES = %w[
@@ -9,7 +9,7 @@ module VirtualClinic::Plan
   ].freeze
 
   def self.standard?(account)
-    account.has_attribute?(:erp_enabled) && account[:erp_enabled] == true
+    account.virtual_clinic_enabled?
   end
 
   def self.name(account)
