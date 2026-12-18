@@ -1,7 +1,8 @@
 // The billing warnings of an account, for the bar on top of the platform:
 // - the delinquency ladder of the license (billing_overdue_since,
 //   suspension_on and billing_invoice_url, from the account or the profile's
-//   account list);
+//   account list), which for the older monthly customers starts as a warning,
+//   with the AI on until billing_ai_off_on;
 // - the postpaid tokens (token_overdue, token_payment_missing_ai_off_on and
 //   billing_ai_hold_reasons, from the account);
 // - the license renewal (license_renewal: due_on, url and phase — upcoming
@@ -25,6 +26,15 @@ export const daysUntil = (isoDate, today = startOfToday()) =>
 
 export const daysUntilSuspension = (account, today = startOfToday()) =>
   daysUntil(account.suspension_on, today);
+
+// Nothing is off yet. Not when the tokens already turned the AI off, which is
+// what has to be told then.
+const isLicenseWarning = account =>
+  Boolean(account?.billing_ai_off_on) &&
+  daysUntil(account.billing_ai_off_on) > 0;
+
+const isAiOffByTokens = account =>
+  Boolean(account?.billing_ai_hold_reasons?.length);
 
 export const renewalPhase = account => account?.license_renewal?.phase || null;
 
@@ -50,7 +60,10 @@ export const dayBefore = isoDate => {
 export const billingNotice = account => {
   if (account?.status === 'suspended') return null;
   if (renewalPhase(account) === 'expired') return 'renewal_expired';
-  if (isBillingOverdue(account)) return 'license';
+  if (isBillingOverdue(account) && !isLicenseWarning(account)) return 'license';
+  if (isBillingOverdue(account) && !isAiOffByTokens(account)) {
+    return 'license_warning';
+  }
   if (renewalPhase(account)) return 'renewal';
   if (account?.token_overdue) return 'token_overdue';
   if (account?.billing_ai_hold_reasons?.includes('token_payment_missing')) {

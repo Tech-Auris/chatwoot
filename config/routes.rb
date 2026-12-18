@@ -73,6 +73,12 @@ Rails.application.routes.draw do
       post ':token/aceite', to: 'offers#accept', as: :offer_accept
       post ':token/pagamento', to: 'offers#pay', as: :offer_pay
     end
+    # Public page where an older monthly customer registers the card of their
+    # subscription, from the overdue notices: the token is signed and expires.
+    scope 'cartao-assinatura', module: :sales, as: :sales do
+      get ':token', to: 'subscription_cards#show', as: :subscription_card
+      post ':token', to: 'subscription_cards#create'
+    end
     resource :slack_uploads, only: [:show]
   end
 
@@ -766,6 +772,12 @@ Rails.application.routes.draw do
           resources :integrations, only: %i[update], param: :erp_source_id, controller: 'account_integrations'
         end
         resource :secretary_prompt, only: [:show]
+        # Hiring records for the legal, sales and finance teams: read only.
+        resource :contracting_records, only: [] do
+          %i[search legal terms_text billing timeline reservations proof_link contract_link].each { |action| get action }
+        end
+        get 'contracting_records/downloads/:token', to: 'contracting_record_downloads#show', as: :contracting_record_download,
+                                                    constraints: { token: %r{[^/]+} }
       end
 
       resources :languages, only: [:index]
@@ -1218,6 +1230,11 @@ Rails.application.routes.draw do
           collection do
             get :data
             post :register_sale
+            # "Cadastrar assinatura".
+            post :registration, to: 'renewal_registrations#create'
+            get 'registration/options', to: 'renewal_registrations#options'
+            get 'registration/suggestion', to: 'renewal_registrations#suggestion'
+            post 'registration/preview', to: 'renewal_registrations#preview'
           end
           member do
             post :invoice

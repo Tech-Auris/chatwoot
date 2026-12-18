@@ -85,6 +85,44 @@ describe('BillingOverdueBanner', () => {
       );
     });
 
+    it('warns an older monthly customer in yellow while the AI is on', () => {
+      const account = overdueAccount({
+        status: 'active',
+        billing_ai_off_on: inDays(3),
+      });
+      const wrapper = mountBanner(account);
+
+      expect(banner(wrapper).attributes('data-tone')).toBe('yellow');
+      expect(banner(wrapper).text()).toContain(
+        'BILLING_OVERDUE.BANNER.AI_OFF_IN_DAYS'
+      );
+      expect(wrapper.find('a').attributes('href')).toBe(
+        'https://invoice.stripe.com/i/abc'
+      );
+    });
+
+    it('goes back to the red bar once the AI is off', () => {
+      const wrapper = mountBanner(
+        overdueAccount({ billing_ai_off_on: inDays(0) })
+      );
+
+      expect(banner(wrapper).attributes('data-tone')).toBe('red');
+    });
+
+    it('tells the tokens first when they turned the AI off', () => {
+      const wrapper = mountBanner(
+        tokenAccount({
+          billing_overdue_since: '2026-11-10T13:00:00Z',
+          suspension_on: inDays(9),
+          billing_ai_off_on: inDays(2),
+          billing_ai_hold_reasons: ['token_overdue'],
+          token_overdue: { ...tokenAccount().token_overdue, ai_off: true },
+        })
+      );
+
+      expect(banner(wrapper).text()).toContain('BILLING_OVERDUE.TOKENS.AI_OFF');
+    });
+
     it('says the suspension is tomorrow on the last day', () => {
       const wrapper = mountBanner(overdueAccount({ suspension_on: inDays(1) }));
 

@@ -111,6 +111,7 @@ Rails/ApplicationController:
     - 'app/controllers/public_controller.rb'
     - 'app/controllers/survey/responses_controller.rb'
     - 'app/controllers/sales/proposals_controller.rb'
+    - 'app/controllers/sales/subscription_cards_controller.rb'
 
 Rails/FindEach:
   Enabled: true
