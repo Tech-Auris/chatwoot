@@ -9,6 +9,8 @@
 #  id                   :bigint           not null, primary key
 #  activated_at         :datetime
 #  archived_at          :datetime
+#  auto_paused_at       :datetime
+#  auto_paused_reason   :string
 #  deleted_at           :datetime
 #  description          :text
 #  draft_graph          :jsonb            not null
@@ -94,6 +96,7 @@ class Flow < ApplicationRecord
   before_validation :apply_defaults
   before_validation :normalize_tags
   before_save :stamp_activation
+  before_save :clear_auto_pause, if: -> { status_changed? && live? }
   before_save :stamp_draft, if: :draft_graph_changed?
   after_commit :sync_trigger_rule, on: :update, if: -> { saved_changes.keys.intersect?(%w[status published_version_id deleted_at]) }
 
@@ -155,6 +158,16 @@ class Flow < ApplicationRecord
     trigger['type']
   end
 
+  # Paused by the system (Flows::CircuitBreaker), not by a person: the Fluxos screen says why. Turning
+  # it back on clears the reason. Unfinished runs end normally, as on a manual pause.
+  def auto_pause!(reason)
+    with_lock do
+      next unless live?
+
+      update!(status: :paused, auto_paused_at: Time.current, auto_paused_reason: reason)
+    end
+  end
+
   private
 
   # Free-text tags to find flows on the Fluxos screen (like n8n's).
@@ -188,6 +201,11 @@ class Flow < ApplicationRecord
   def stamp_draft
     self.lock_version += 1 if persisted?
     self.draft_updated_at = Time.current
+  end
+
+  def clear_auto_pause
+    self.auto_paused_at = nil
+    self.auto_paused_reason = nil
   end
 
   def stamp_activation

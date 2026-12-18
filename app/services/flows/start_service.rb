@@ -16,6 +16,9 @@ class Flows::StartService
   end
   PASS_THROUGH_TYPES = %w[condition schedule message template].freeze
   MAX_WALK = 20
+  # Triggers that fire on the conversation's own changes, so flows can trigger each other.
+  GUARDED_TRIGGERS = %w[event pipeline_stage].freeze
+  START_LOCK_TTL = 30
 
   # `parent`: the run of "Executar fluxo" that called this flow, resumed when this run ends;
   # `held`: it held the conversation and gave it up just before, so this run starts holding it;
@@ -36,14 +39,17 @@ class Flows::StartService
     @version = version || flow.published_version
     @message = message
     @payload = payload
+    # "Executar fluxo" is chaining on purpose: the called flow keeps the caller's place.
+    @chain_depth = parent ? parent.chain_depth : Current.flow_chain_depth.to_i + 1
   end
 
   def perform
     reason = blocker
     return Result.new(nil, reason) if reason
 
-    execution = Flows::Actor.as(@flow) { create_execution }
-    return Result.new(nil, :busy) if execution.nil?
+    @refused = nil
+    execution = guarded { Flows::Actor.as(@flow, depth: @chain_depth) { create_execution } }
+    return Result.new(nil, @refused || :busy) if execution.nil?
 
     run(execution) if @enqueue
     Flows::Broadcast.perform(@conversation) if execution.takeover?
@@ -51,6 +57,49 @@ class Flows::StartService
   end
 
   private
+
+  # A start that can loop (an event, a pipeline move, "Iniciar fluxo") is at most the
+  # CHAIN_LIMIT-th flow in a row (Flows::Actor), runs the flow once per conversation at a time, like
+  # TriggerMatcher for message triggers, and counts towards the circuit breaker. Events run in
+  # parallel jobs, so the check and the insert hold a lock.
+  def guarded(&)
+    return yield unless guarded?
+    return refuse(:chain_limit) if @chain_depth > Flows::Actor::CHAIN_LIMIT
+
+    with_start_lock do
+      next refuse(:already_running) if running_here?
+      next refuse(:loop_suspected) unless Flows::CircuitBreaker.new(@flow, @conversation).allow?
+
+      yield
+    end
+  end
+
+  def running_here?
+    @conversation.present? && @conversation.flow_executions.unfinished.exists?(flow_id: @flow.id)
+  end
+
+  def guarded?
+    @started_by == 'automation' || (@started_by == 'trigger' && GUARDED_TRIGGERS.include?(@version.trigger['type']))
+  end
+
+  def with_start_lock
+    return yield if @conversation.nil?
+
+    key = format(Redis::RedisKeys::FLOW_START_LOCK, flow_id: @flow.id, conversation_id: @conversation.id)
+    token = SecureRandom.hex(8)
+    return refuse(:already_running) unless Redis::Alfred.set(key, token, nx: true, ex: START_LOCK_TTL)
+
+    begin
+      yield
+    ensure
+      Redis::Alfred.delete_if_equals(key, token)
+    end
+  end
+
+  def refuse(reason)
+    @refused = reason
+    nil
+  end
 
   def run(execution)
     return Flows::RunJob.perform_now(execution.id, 'kind' => 'start') if @inline && @version.instant?
@@ -68,6 +117,7 @@ class Flows::StartService
     return :deleted if @flow.deleted?
     return :archived if @flow.archived?
     return :not_published if @version.nil?
+    return :paused if guarded? && !Flow.live.exists?(@flow.id)
 
     :not_test_contact if @started_by == 'trigger' && @flow.testing? && !test_contact?
   end # rubocop:enable Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity
@@ -151,6 +201,7 @@ class Flows::StartService
 
   def initial_context
     context = { 'trigger_message_id' => @message&.id, 'answers' => {}, 'trigger' => @payload }
+    context['chain_depth'] = @chain_depth if @chain_depth > 1
     if @parent
       context['parent_execution_id'] = @parent.id
       context['depth'] = @parent.context['depth'].to_i + 1

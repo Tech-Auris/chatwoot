@@ -1890,6 +1890,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_240001) do
     t.bigint "folder_id"
     t.string "tags", default: [], null: false, array: true
     t.datetime "archived_at"
+    t.datetime "auto_paused_at"
+    t.string "auto_paused_reason"
     t.index ["account_id"], name: "index_flows_on_account_id"
     t.index ["folder_id"], name: "index_flows_on_folder_id"
     t.index ["webhook_token"], name: "index_flows_on_webhook_token", unique: true

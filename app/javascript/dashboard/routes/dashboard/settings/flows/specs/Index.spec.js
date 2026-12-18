@@ -139,6 +139,19 @@ describe('Flows list', () => {
     expect(wrapper.find('[data-test="archived-badge"]').exists()).toBe(true);
   });
 
+  it('marks a flow the system paused as a possible loop', async () => {
+    const flows = [
+      flow(1, { status: 'paused', auto_paused_reason: 'loop_suspected' }),
+      flow(2, { status: 'paused' }),
+    ];
+    const wrapper = mountIndex({ flows, folders: [] });
+    await flushPromises();
+
+    const badges = wrapper.findAll('[data-test="auto-paused-badge"]');
+    expect(badges).toHaveLength(1);
+    expect(badges[0].text()).toBe('Paused automatically: possible loop');
+  });
+
   it('pages the list 20 at a time', async () => {
     const flows = Array.from({ length: 25 }, (_, index) => flow(index + 1));
     const wrapper = mountIndex({ flows, folders: [] });

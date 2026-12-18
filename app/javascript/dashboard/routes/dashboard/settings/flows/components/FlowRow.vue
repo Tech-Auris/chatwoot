@@ -33,8 +33,14 @@ const isRunning = computed({
   set: () => emit('toggle', props.flow),
 });
 
+const isAutoPaused = computed(
+  () => props.flow.status === 'paused' && Boolean(props.flow.auto_paused_reason)
+);
+
 const statusLabel = computed(() =>
-  t(`FLOWS.STATUS.${props.flow.status.toUpperCase()}`)
+  isAutoPaused.value
+    ? t('FLOWS.STATUS.AUTO_PAUSED')
+    : t(`FLOWS.STATUS.${props.flow.status.toUpperCase()}`)
 );
 
 const updatedAt = computed(() =>
@@ -179,6 +185,16 @@ const onMenuAction = ({ action }) => {
         <template v-else>
           <ToggleSwitch v-model="isRunning" :disabled="isDraft" />
           <span
+            v-if="isAutoPaused"
+            class="flex items-center gap-1 text-sm text-n-ruby-11"
+            :title="$t('FLOWS.STATUS.AUTO_PAUSED_HINT')"
+            data-test="auto-paused-badge"
+          >
+            <span class="i-lucide-triangle-alert size-3.5" />
+            {{ statusLabel }}
+          </span>
+          <span
+            v-else
             class="text-sm"
             :class="
               flow.status === 'testing' ? 'text-n-amber-11' : 'text-n-slate-11'
