@@ -115,4 +115,13 @@ RSpec.describe VirtualClinic::Persona do
       expect(described_class.find!(alert.reload.persona, account: account).name).to eq('Clara')
     end
   end
+
+  it 'lets Clara hand a question to an agent the clinic created, on Padrão only' do
+    create(:virtual_clinic_agent, account: account, key: 'financeiro_ab12')
+
+    expect(described_class.find!('secretary', account: account).teammates).to be_empty
+    allow(VirtualClinic::Plan).to receive(:standard?).and_return(true)
+    expect(described_class.find!('secretary', account: account).teammates.map(&:key)).to eq(['financeiro_ab12'])
+    expect(described_class.find!('financeiro_ab12', account: account).teammates.map(&:key)).to eq(%w[secretary manager marketing])
+  end
 end

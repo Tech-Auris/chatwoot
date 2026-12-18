@@ -434,4 +434,34 @@ describe('AiChatPanel', () => {
 
     expect(VirtualClinicAPI.pinChart).toHaveBeenCalledWith(70, 0);
   });
+
+  it('shows who the teammate handed the question to', async () => {
+    VirtualClinicAPI.getThread.mockResolvedValue({
+      data: {
+        messages: [
+          {
+            id: 80,
+            role: 'assistant',
+            status: 'done',
+            content: 'O Financeiro confirmou o pagamento.',
+            attachments: [
+              {
+                type: 'handoff',
+                run_id: 9,
+                from: 'secretary',
+                to: 'financeiro_ab12',
+                to_name: 'Financeiro',
+                status: 'done',
+              },
+            ],
+          },
+        ],
+      },
+    });
+    const wrapper = mountPanel();
+    await flushPromises();
+
+    expect(wrapper.find('[data-handoff]').text()).toContain('HANDOFF_DONE');
+    expect(wrapper.find('[data-handoff]').text()).toContain('Financeiro');
+  });
 });

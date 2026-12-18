@@ -211,7 +211,8 @@ RSpec.describe VirtualClinic::AnswerService do
     described_class.new(clinic_answer).perform
 
     expect(clinic_answer.reload.status).to eq('done')
-    expect(offered.first).to eq(%w[funil_resumo render_chart lembrar buscar_historico esquecer criar_rotina tarefa_em_segundo_plano])
+    expect(offered.first).to eq(%w[funil_resumo perguntar_secretary perguntar_manager perguntar_marketing render_chart lembrar
+                                   buscar_historico esquecer criar_rotina tarefa_em_segundo_plano])
     expect(instructions.first).to include('Você é Fina', 'criado pela própria clínica', '## Instruções da clínica', 'Fale de valores.')
   end
 
@@ -323,5 +324,37 @@ RSpec.describe VirtualClinic::AnswerService do
 
   it 'does not check an ordinary question' do
     expect { described_class.new(answer).perform }.not_to have_enqueued_job(VirtualClinic::CorrectionJob)
+  end
+
+  context 'when handing a question down to other teammates' do
+    let(:offered) { [] }
+
+    before { allow(chat).to receive(:with_tools) { |*tools| (offered << tools.map(&:name)) && chat } }
+
+    def asked_by(parent, persona)
+      child = VirtualClinicThread.create!(account: account, user: user, persona: persona, parent_message: parent)
+      child.messages.create!(role: :user, status: :done, content: question.content)
+      child.messages.create!(role: :assistant, status: :pending)
+    end
+
+    it 'lets the teammate asked hand it on once more, never back up the chain' do
+      manager_thread = VirtualClinicThread.create!(account: account, user: user, persona: :manager)
+      manager_answer = manager_thread.messages.create!(role: :assistant, status: :pending)
+      marketing_answer = asked_by(manager_answer, :marketing)
+
+      described_class.new(marketing_answer, delegated: true).perform
+
+      expect(offered.first).not_to include('perguntar_manager')
+    end
+
+    it 'stops at two hops' do
+      manager_thread = VirtualClinicThread.create!(account: account, user: user, persona: :manager)
+      first = asked_by(manager_thread.messages.create!(role: :assistant, status: :pending), :marketing)
+      second = asked_by(first, :manager)
+
+      described_class.new(second, delegated: true).perform
+
+      expect(offered.first.grep(/\Aperguntar_/)).to be_empty
+    end
   end
 end

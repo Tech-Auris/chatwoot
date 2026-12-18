@@ -58,7 +58,9 @@
       "STOPPED": "Interrompida",
       "SOURCES": "Fontes: {items}",
       "SOURCE_PERIOD": "{tool} ({from} a {to})",
-      "SOURCE_NOW": "{tool} (agora)"
+      "SOURCE_NOW": "{tool} (agora)",
+      "HANDOFF_DONE": "Pediu a {name}, que respondeu",
+      "HANDOFF_FAILED": "Pediu a {name}, sem resposta"
     },
     "SETTINGS": {
       "TITLE": "Auris Agents",

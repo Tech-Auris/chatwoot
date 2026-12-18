@@ -144,3 +144,15 @@ Cada item registra a tarefa, a dúvida e a escolha feita (a opção mais segura 
 - **Período móvel**: `desde`/`ate` ficam salvos como "dias a partir do dia da resposta", então o card mostra a mesma janela andando com o calendário.
 - **Como o gráfico é refeito**: a consulta MCP roda de novo e um modelo barato (`gpt-4.1-mini`, chave da clínica) desenha o gráfico só com `render_chart`, a partir dos dados novos. O resultado fica em cache por 10 minutos, por pessoa e por dia. *Escolha*: as ferramentas devolvem texto livre, e não há um mapeamento fixo de dado para gráfico.
 - **Gráfico para todos**: `render_chart` agora vale para todos os agentes. A coluna `charts` dos agentes (criada na T01 deste mesmo PR) foi tirada da migration, porque não serve mais.
+
+## T15 — Um agente passa tarefa para outro
+
+- **Quem pode receber**:
+  - as personas Auris continuam com a lista própria (`delegates_to`);
+  - no Padrão, todos os agentes criados pela clínica entram como colegas;
+  - um agente da clínica pode perguntar para a equipe toda.
+  - Só entra quem a pessoa da conversa pode acessar (`AgentAccess`).
+- **Profundidade**: a profundidade é calculada pela cadeia de `parent_message`, com até 2 repasses depois da pergunta da pessoa. Ninguém que já está na cadeia é oferecido de novo, então não há volta nem laço. O servidor também recusa na própria ferramenta, com auditoria (`handoff_refused`), mesmo que o modelo tente.
+- **Permissão**: quem recebe roda com o perfil da pessoa da conversa e com as próprias skills, sem as ferramentas de quem pediu. Quem recebe ainda não ganha ações de escrita, rotinas nem tarefas (como antes, `delegated`).
+- **Onde aparece**: um selo na resposta ("Pediu a Financeiro, que respondeu") e uma execução `handoff` na API de execuções (`/runs?kind=handoff`). Não criei aba própria. *Escolha*: o repasse faz parte da resposta.
+- **Botão Parar**: parar a resposta de cima também para os repasses de toda a cadeia.

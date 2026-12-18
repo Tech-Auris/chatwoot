@@ -52,7 +52,12 @@ class VirtualClinic::AnswerService
 
   # The person pressed Stop on this answer, or on the one that asked this teammate.
   def stopped?
-    VirtualClinic::Stop.requested?(@answer.id, @thread.parent_message_id)
+    VirtualClinic::Stop.requested?(@answer.id, *chain.map(&:id))
+  end
+
+  # The answers that handed the question down to this one (T15).
+  def chain
+    @chain ||= @answer.handoff_chain
   end
 
   def check_stop!
@@ -181,11 +186,14 @@ class VirtualClinic::AnswerService
     @delegated ? [] : [VirtualClinic::RenderChartTool.new(@charts)]
   end
 
+  # At most HANDOFF_DEPTH hops, and never back to someone up the chain.
   def teammate_tools
-    return [] if @delegated
+    return [] if chain.size >= VirtualClinic::Limits::HANDOFF_DEPTH
 
-    @persona.teammates.select { |teammate| VirtualClinic::AskTeammateTool.allowed?(@thread, teammate) }
-            .map { |teammate| VirtualClinic::AskTeammateTool.new(answer: @answer, asker: @persona, teammate: teammate) }
+    up_the_chain = chain.map { |message| message.thread.agent_key }
+    @persona.teammates.reject { |teammate| up_the_chain.include?(teammate.key) }
+            .select { |teammate| VirtualClinic::AskTeammateTool.allowed?(@thread, teammate) }
+            .map { |teammate| VirtualClinic::AskTeammateTool.new(answer: @answer, asker: @persona, teammate: teammate, attachments: @charts) }
   end
 
   def question

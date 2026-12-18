@@ -98,8 +98,13 @@ class VirtualClinic::Persona
   end
 
   # The teammates this persona can ask (see AskTeammateTool).
+  # Who this teammate may hand a task to (T15): its own list and, on Padrão,
+  # the agents the clinic created (a clinic agent may ask the whole team).
   def teammates
-    delegates_to.map { |teammate| self.class.find!(teammate, account: @account) }
+    keys = delegates_to
+    keys += self.class.all(account: @account).map(&:key) if clinic?
+    keys += @account.virtual_clinic_agents.clinic.pluck(:key) if @account && VirtualClinic::Plan.standard?(@account)
+    (keys.uniq - [key]).map { |teammate| self.class.find!(teammate, account: @account) }.select(&:enabled?)
   end
 
   def delegates_to

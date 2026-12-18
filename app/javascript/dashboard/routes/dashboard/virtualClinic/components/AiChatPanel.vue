@@ -83,6 +83,10 @@ const chartsOf = message =>
 const proposalsOf = message =>
   (message.attachments || []).filter(item => item.type === 'routine_proposal');
 
+// Who this teammate handed the question to (T15), as runs of kind handoff.
+const handoffsOf = message =>
+  (message.attachments || []).filter(item => item.type === 'handoff');
+
 // Pin a chart to the panel (T14): the server keeps the query, not the numbers.
 const pinned = ref({});
 const pin = async (message, index) => {
@@ -453,6 +457,24 @@ useEmitter('virtualClinicMessageUpdated', data => {
               :agent-name="member.name"
               @decided="data => (pendingActions[data.id] = data)"
             />
+            <p
+              v-for="handoff in handoffsOf(message)"
+              :key="`handoff-${handoff.run_id}`"
+              class="flex items-center gap-1 mt-2 text-xs"
+              :class="
+                handoff.status === 'done' ? 'text-n-slate-11' : 'text-n-ruby-11'
+              "
+              data-handoff
+            >
+              <Icon icon="i-lucide-corner-down-right" class="size-3" />
+              {{
+                handoff.status === 'done'
+                  ? t('VIRTUAL_CLINIC.CHAT.HANDOFF_DONE', { name: handoff.to_name })
+                  : t('VIRTUAL_CLINIC.CHAT.HANDOFF_FAILED', {
+                      name: handoff.to_name,
+                    })
+              }}
+            </p>
             <p
               v-if="sourcesOf(message)"
               class="flex items-start gap-1 mt-2 text-xs text-n-slate-10"
