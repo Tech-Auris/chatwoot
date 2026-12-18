@@ -77,7 +77,7 @@ const avgLabel = seconds =>
 
 <template>
   <div
-    class="bg-n-solid-2 outline outline-1 outline-n-container rounded-xl shadow overflow-x-auto"
+    class="overflow-x-auto rounded-card border border-n-weak bg-n-card/40 shadow-card"
   >
     <table class="w-full text-sm">
       <thead class="bg-n-slate-1 text-n-slate-12">
