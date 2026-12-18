@@ -10,8 +10,9 @@
 # `from`/`to` take an ISO time or a date (yyyy-mm-dd, both included, in the unit's or the account's
 # time zone). Booking and rescheduling take the `Idempotency-Key` header (NativeAgenda). The
 # account's AI user always books as the AI (`created_via` "ai", with its rules and 409s).
-# Writing needs the Padrão plan and an appointment not mirrored from the clinic's ERP
-# (NativeAppointmentPolicy); the sync endpoints (funnel move, conversations/:id/appointments) are
+# Only the native Agenda's own appointments (Appointment.native) are listed or found here: one mirrored
+# from an ERP (also from the one a migrated clinic used before) or reported by the n8n funnel sync is
+# a 404. Writing needs the Padrão plan (NativeAppointmentPolicy); the sync endpoints (funnel move, conversations/:id/appointments) are
 # the ones n8n keeps using on the Free plan.
 class Api::V1::Accounts::NativeAppointmentsController < Api::V1::Accounts::BaseController
   include NativeAgenda
@@ -33,7 +34,7 @@ class Api::V1::Accounts::NativeAppointmentsController < Api::V1::Accounts::BaseC
     from, to = period(patient_scope)
     return render_invalid_period unless from < to && (patient_scope || to - from <= MAX_DAYS.days)
 
-    scope = filtered(Current.account.appointments.where(scheduled_for: from...to))
+    scope = filtered(Current.account.appointments.native.where(scheduled_for: from...to))
     scope = scope.merge(patient_scope) if patient_scope
     scope = scope.open if params[:status] == 'open'
     @appointments = scope.includes(:account, :conversation, :professional, :clinic_unit, :procedures, contact: :patient)
@@ -75,7 +76,7 @@ class Api::V1::Accounts::NativeAppointmentsController < Api::V1::Accounts::BaseC
   end
 
   def fetch_appointment
-    @appointment = Current.account.appointments.find(params[:id])
+    @appointment = Current.account.appointments.native.find(params[:id])
   end
 
   def book(reschedule: false)

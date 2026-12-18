@@ -1,6 +1,5 @@
 # Shared by the native Agenda endpoints (appointments, slots, blocks, catalog): the plan check of
-# NativeAppointmentPolicy answered with 403 (Free plan, or an appointment mirrored from the
-# clinic's ERP), and the booking refusals answered with their status (422, or 409 for the AI's
+# NativeAppointmentPolicy answered with 403 (Free plan), and the booking refusals answered with their status (422, or 409 for the AI's
 # conflicts) and a `code` the screen and n8n read (`conflict`, `blocked`, `outside_schedule`, … see
 # Agenda::BookingService), plus their details (`alternatives`, the patient's `appointment`).
 #
@@ -28,8 +27,7 @@ module NativeAgenda
     policy = NativeAppointmentPolicy.new(pundit_user, record)
     return if policy.public_send(query)
 
-    key = record.is_a?(Appointment) && record.mirrored? ? 'mirrored_read_only' : 'padrao_only'
-    render json: { error: I18n.t("agenda.errors.#{key}"), code: key }, status: :forbidden
+    render json: { error: I18n.t('agenda.errors.padrao_only'), code: 'padrao_only' }, status: :forbidden
   end
 
   # The time zone dates are read in: the unit's asked for, else the only active unit's, else the

@@ -544,7 +544,6 @@ en:
       invalid_duration: "Choose a duration between 5 and 480 minutes"
       invalid_slots_period: "Choose a period of up to %{days} days"
       padrao_only: "The Agenda books and blocks times on the Prontuário Auris"
-      mirrored_read_only: "This appointment comes from the clinic's system and is read only here"
       procedure_not_ai_bookable: "This procedure is not booked by the AI; hand the conversation over to the team"
       insurer_not_accepted: "The professional does not take this insurer or plan for this procedure"
       insurer_required: "Send the insurer (clinic_insurer_id) when the payer is the health insurance"

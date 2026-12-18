@@ -45,7 +45,7 @@ class Agenda::AiBookingRules
   end
 
   def check_duplicate!
-    open = appointment.account.appointments.open.where(contact: appointment.contact)
+    open = appointment.account.appointments.native.open.where(contact: appointment.contact)
     existing = open.where(professional_id: appointment.professional_id, scheduled_for: appointment.scheduled_for.in_time_zone(zone).all_day).first ||
                open.overlapping(appointment.scheduled_for, appointment.ends_at).first
     raise Refused.new(:patient_already_booked, status: :conflict, details: { appointment: existing }) if existing

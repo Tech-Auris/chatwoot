@@ -27,16 +27,25 @@ RSpec.describe Agenda::SlotsService do
   end
 
   it 'leaves out the slots taken by open appointments, but not by cancelled ones' do
-    create(:appointment, account: account, professional: professional, scheduled_for: zone.parse('2026-12-21 09:30'),
-                         ends_at: zone.parse('2026-12-21 10:15'))
-    create(:appointment, account: account, professional: professional, scheduled_for: zone.parse('2026-12-21 09:00'), status: :canceled)
+    create(:appointment, :native, account: account, professional: professional, scheduled_for: zone.parse('2026-12-21 09:30'),
+                                  ends_at: zone.parse('2026-12-21 10:15'))
+    create(:appointment, :native, account: account, professional: professional, scheduled_for: zone.parse('2026-12-21 09:00'), status: :canceled)
 
     expect(starts).to eq(%w[2026-12-21T09:00:00-03:00 2026-12-21T10:30:00-03:00])
   end
 
+  it 'ignores appointments that are not from the native Agenda (mirrored from an ERP or from the funnel sync)' do
+    create(:appointment, :native, account: account, professional: professional, scheduled_for: zone.parse('2026-12-21 09:30'),
+                                  ends_at: zone.parse('2026-12-21 10:15'), erp_source: create(:erp_source), external_id: '1')
+    create(:appointment, account: account, professional: professional, scheduled_for: zone.parse('2026-12-21 09:30'),
+                         ends_at: zone.parse('2026-12-21 10:15'))
+
+    expect(starts).to include('2026-12-21T09:30:00-03:00')
+  end
+
   it "takes the professional's appointments in another unit into account" do
-    create(:appointment, account: account, professional: professional, clinic_unit: create(:clinic_unit, account: account),
-                         scheduled_for: zone.parse('2026-12-21 10:00'))
+    create(:appointment, :native, account: account, professional: professional, clinic_unit: create(:clinic_unit, account: account),
+                                  scheduled_for: zone.parse('2026-12-21 10:00'))
 
     expect(starts).not_to include('2026-12-21T10:00:00-03:00')
   end

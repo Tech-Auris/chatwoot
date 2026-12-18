@@ -10443,7 +10443,7 @@
             }
           },
           "403": {
-            "description": "`padrao_only`: the account is on the Free plan (the native Agenda is part of the Prontuário Auris). `mirrored_read_only`: the appointment comes from the clinic's external ERP.",
+            "description": "`padrao_only`: the account is on the Free plan (the native Agenda is part of the Prontuário Auris).",
             "content": {
               "application/json": {
                 "schema": {
@@ -10455,8 +10455,7 @@
                     "code": {
                       "type": "string",
                       "enum": [
-                        "padrao_only",
-                        "mirrored_read_only"
+                        "padrao_only"
                       ]
                     }
                   }
@@ -10795,7 +10794,7 @@
             }
           },
           "403": {
-            "description": "`padrao_only`: the account is on the Free plan (the native Agenda is part of the Prontuário Auris). `mirrored_read_only`: the appointment comes from the clinic's external ERP.",
+            "description": "`padrao_only`: the account is on the Free plan (the native Agenda is part of the Prontuário Auris).",
             "content": {
               "application/json": {
                 "schema": {
@@ -10807,8 +10806,7 @@
                     "code": {
                       "type": "string",
                       "enum": [
-                        "padrao_only",
-                        "mirrored_read_only"
+                        "padrao_only"
                       ]
                     }
                   }
@@ -10831,7 +10829,7 @@
         ],
         "operationId": "list-agenda-appointments",
         "summary": "List appointments of a period or of a patient",
-        "description": "Every appointment of the account between `from` and `to` (up to 31 days), native or mirrored. Any member. With `contact_id`, `conversation_display_id` or `patient_id` only that patient's, and the period is optional (today to +120 days, no 31-day cap). `from`/`to` also take a date (yyyy-mm-dd, `to` included) in the unit's or the account's time zone.",
+        "description": "Every appointment of the account between `from` and `to` (up to 31 days), only the native Agenda's (ERP Auris): none mirrored from an ERP or reported by the n8n funnel sync. Any member. With `contact_id`, `conversation_display_id` or `patient_id` only that patient's, and the period is optional (today to +120 days, no 31-day cap). `from`/`to` also take a date (yyyy-mm-dd, `to` included) in the unit's or the account's time zone.",
         "security": [
           {
             "userApiKey": []
@@ -11549,7 +11547,7 @@
             }
           },
           "403": {
-            "description": "`padrao_only`: the account is on the Free plan (the native Agenda is part of the Prontuário Auris). `mirrored_read_only`: the appointment comes from the clinic's external ERP.",
+            "description": "`padrao_only`: the account is on the Free plan (the native Agenda is part of the Prontuário Auris).",
             "content": {
               "application/json": {
                 "schema": {
@@ -11561,8 +11559,7 @@
                     "code": {
                       "type": "string",
                       "enum": [
-                        "padrao_only",
-                        "mirrored_read_only"
+                        "padrao_only"
                       ]
                     }
                   }
@@ -12302,7 +12299,7 @@
             }
           },
           "403": {
-            "description": "`padrao_only`: the account is on the Free plan (the native Agenda is part of the Prontuário Auris). `mirrored_read_only`: the appointment comes from the clinic's external ERP.",
+            "description": "`padrao_only`: the account is on the Free plan (the native Agenda is part of the Prontuário Auris).",
             "content": {
               "application/json": {
                 "schema": {
@@ -12314,8 +12311,7 @@
                     "code": {
                       "type": "string",
                       "enum": [
-                        "padrao_only",
-                        "mirrored_read_only"
+                        "padrao_only"
                       ]
                     }
                   }
@@ -12655,7 +12651,7 @@
             }
           },
           "403": {
-            "description": "`padrao_only`: the account is on the Free plan (the native Agenda is part of the Prontuário Auris). `mirrored_read_only`: the appointment comes from the clinic's external ERP.",
+            "description": "`padrao_only`: the account is on the Free plan (the native Agenda is part of the Prontuário Auris).",
             "content": {
               "application/json": {
                 "schema": {
@@ -12667,8 +12663,7 @@
                     "code": {
                       "type": "string",
                       "enum": [
-                        "padrao_only",
-                        "mirrored_read_only"
+                        "padrao_only"
                       ]
                     }
                   }
@@ -13229,7 +13224,7 @@
             }
           },
           "403": {
-            "description": "`padrao_only`: the account is on the Free plan (the native Agenda is part of the Prontuário Auris). `mirrored_read_only`: the appointment comes from the clinic's external ERP.",
+            "description": "`padrao_only`: the account is on the Free plan (the native Agenda is part of the Prontuário Auris).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13241,8 +13236,7 @@
                     "code": {
                       "type": "string",
                       "enum": [
-                        "padrao_only",
-                        "mirrored_read_only"
+                        "padrao_only"
                       ]
                     }
                   }
@@ -13303,7 +13297,7 @@
             "description": "Unblocked"
           },
           "403": {
-            "description": "`padrao_only`: the account is on the Free plan (the native Agenda is part of the Prontuário Auris). `mirrored_read_only`: the appointment comes from the clinic's external ERP.",
+            "description": "`padrao_only`: the account is on the Free plan (the native Agenda is part of the Prontuário Auris).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13315,8 +13309,7 @@
                     "code": {
                       "type": "string",
                       "enum": [
-                        "padrao_only",
-                        "mirrored_read_only"
+                        "padrao_only"
                       ]
                     }
                   }

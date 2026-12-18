@@ -43,7 +43,7 @@ class Agenda::Availability
   end
 
   def appointments(starts_at, ends_at, except_id: nil)
-    Appointment.where(professional_id: professional_unit.professional_id).where.not(id: except_id).overlapping(starts_at, ends_at)
+    Appointment.native.where(professional_id: professional_unit.professional_id).where.not(id: except_id).overlapping(starts_at, ends_at)
   end
 
   # Why [starts_at, ends_at) can't be booked: :conflict, :blocked or :outside_schedule; nil when free.

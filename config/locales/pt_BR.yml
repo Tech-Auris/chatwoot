@@ -519,7 +519,6 @@ pt_BR:
       invalid_duration: "Escolha uma duração entre 5 e 480 minutos"
       invalid_slots_period: "Escolha um período de até %{days} dias"
       padrao_only: "A Agenda agenda e bloqueia horários no Prontuário Auris"
-      mirrored_read_only: "Este agendamento vem do sistema da clínica e aqui é somente leitura"
       procedure_not_ai_bookable: "Este procedimento não é agendado pela IA; transfira a conversa para a equipe"
       insurer_not_accepted: "O profissional não atende este convênio ou plano neste procedimento"
       insurer_required: "Envie o convênio (clinic_insurer_id) quando o pagamento é pelo convênio"

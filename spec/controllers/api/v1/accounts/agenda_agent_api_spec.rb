@@ -149,8 +149,8 @@ RSpec.describe 'Agenda Agent API', type: :request do
     end
 
     it 'answers a taken time with 409 and up to 5 alternatives, the nearest first' do
-      create(:appointment, account: account, professional: professional, clinic_unit: unit, scheduled_for: zone.parse('2026-12-21 09:00'),
-                           ends_at: zone.parse('2026-12-21 09:30'))
+      create(:appointment, :native, account: account, professional: professional, clinic_unit: unit, scheduled_for: zone.parse('2026-12-21 09:00'),
+                                    ends_at: zone.parse('2026-12-21 09:30'))
 
       book(booking.merge(starts_at: '2026-12-21T09:00:00-03:00'))
 
@@ -172,8 +172,8 @@ RSpec.describe 'Agenda Agent API', type: :request do
     end
 
     it 'keeps the 422 for the screen' do
-      create(:appointment, account: account, professional: professional, clinic_unit: unit, scheduled_for: zone.parse('2026-12-21 09:00'),
-                           ends_at: zone.parse('2026-12-21 09:30'))
+      create(:appointment, :native, account: account, professional: professional, clinic_unit: unit, scheduled_for: zone.parse('2026-12-21 09:00'),
+                                    ends_at: zone.parse('2026-12-21 09:30'))
       reception = create(:user, account: account, role: :agent)
 
       post "#{v1}/appointments", params: booking, headers: reception.create_new_auth_token, as: :json
@@ -228,10 +228,10 @@ RSpec.describe 'Agenda Agent API', type: :request do
   describe 'GET /appointments for a patient' do
     it 'lists the open appointments of the conversation contact from today on, without a period' do
       contact = conversation.contact
-      upcoming = create(:appointment, account: account, conversation: conversation, contact: contact, scheduled_for: 3.days.from_now)
-      create(:appointment, account: account, conversation: conversation, contact: contact, scheduled_for: 5.days.from_now, status: :canceled)
-      create(:appointment, account: account, conversation: conversation, contact: contact, scheduled_for: 2.days.ago)
-      create(:appointment, account: account, scheduled_for: 3.days.from_now)
+      upcoming = create(:appointment, :native, account: account, conversation: conversation, contact: contact, scheduled_for: 3.days.from_now)
+      create(:appointment, :native, account: account, conversation: conversation, contact: contact, scheduled_for: 5.days.from_now, status: :canceled)
+      create(:appointment, :native, account: account, conversation: conversation, contact: contact, scheduled_for: 2.days.ago)
+      create(:appointment, :native, account: account, scheduled_for: 3.days.from_now)
 
       get "#{v1}/appointments", params: { conversation_display_id: conversation.display_id, status: 'open' }, headers: headers
 
@@ -261,8 +261,8 @@ RSpec.describe 'Agenda Agent API', type: :request do
     end
 
     it 'answers a reschedule to a taken time with 409 and keeps the original time' do
-      create(:appointment, account: account, professional: professional, clinic_unit: unit, scheduled_for: zone.parse('2026-12-21 10:00'),
-                           ends_at: zone.parse('2026-12-21 10:30'))
+      create(:appointment, :native, account: account, professional: professional, clinic_unit: unit, scheduled_for: zone.parse('2026-12-21 10:00'),
+                                    ends_at: zone.parse('2026-12-21 10:30'))
 
       post "#{v1}/appointments/#{appointment.id}/reschedule", params: { starts_at: '2026-12-21T10:00:00-03:00' }, headers: headers, as: :json
 

@@ -10,7 +10,7 @@ class Agenda::NativeLayer
 
   def apply(result, from, to, external: false)
     appointments = result[:appointments]
-    appointments += bookings.appointments(from, to, @account.appointments.where(erp_source_id: nil).where.not(created_via: nil)) if external
+    appointments += bookings.appointments(from, to, @account.appointments.native) if external
     result.merge(
       professionals: merged_professionals(result[:professionals]),
       appointments: appointments.map { |appointment| appointment.merge(editable: appointment[:editable] == true) },
