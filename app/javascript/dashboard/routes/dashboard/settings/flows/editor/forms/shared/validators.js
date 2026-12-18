@@ -144,3 +144,8 @@ export const isFlowAttributeAction = action =>
   action?.action_name === 'set_custom_attribute' ||
   (action?.action_name === 'remove_custom_attribute' &&
     (action.action_params || []).every(param => param?.target));
+
+// "Enviar mensagem privada" (`add_private_note`) needs text; mentions are optional.
+export const isPrivateMessageBlank = action =>
+  action?.action_name === 'add_private_note' &&
+  !String(action.action_params?.[0] ?? '').trim();

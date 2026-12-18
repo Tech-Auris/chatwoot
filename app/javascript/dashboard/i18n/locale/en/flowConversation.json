@@ -154,7 +154,7 @@
       "MOVE_TO_PIPELINE_STAGE": "move pipeline stage",
       "CHANGE_PRIORITY": "change priority",
       "ASSIGN_ORIGEM": "set origin",
-      "ADD_PRIVATE_NOTE": "add private note",
+      "ADD_PRIVATE_NOTE": "send private message",
       "TRIGGER_CONVERSION_EVENT": "send conversion event"
     },
     "HEADER": {

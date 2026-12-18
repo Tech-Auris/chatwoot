@@ -3,6 +3,7 @@ import { nextTick } from 'vue';
 import FlowsAPI from 'dashboard/api/flows';
 import AutomationActionInput from 'dashboard/components/widgets/AutomationActionInput.vue';
 import AutomationFileInput from 'dashboard/components/widgets/AutomationFileInput.vue';
+import WootMessageEditor from 'dashboard/components/widgets/WootWriter/Editor.vue';
 import CrmActionForm from '../CrmActionForm.vue';
 import { lastEmitted } from './helpers';
 import { buildFlowStore } from './storeFixtures';
@@ -123,5 +124,48 @@ describe('CrmActionForm', () => {
     expect(fileInput.text()).toContain('Successfully Uploaded');
     await expect(fileInput.vm.uploadAttachment(file)).resolves.toBe(77);
     expect(FlowsAPI.uploadAttachment).toHaveBeenCalledWith(3, file);
+  });
+
+  describe('"Enviar mensagem privada"', () => {
+    const MENTION = '[@Ana](mention://user/7/Ana) pode assumir?';
+
+    it('reopens the saved note with its mentions in a private editor, emitting nothing', async () => {
+      const wrapper = await mountForm([
+        { action_name: 'add_private_note', action_params: [MENTION] },
+      ]);
+      const editor = wrapper.findComponent(WootMessageEditor);
+
+      expect(editor.props('isPrivate')).toBe(true);
+      expect(editor.props('modelValue')).toBe(MENTION);
+      expect(
+        rowInputs(wrapper)[0]
+          .props('actionTypes')
+          .find(action => action.key === 'add_private_note').label
+      ).toBe('Send private message');
+      expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    });
+
+    it('saves the text with the mentions as the note param', async () => {
+      const wrapper = await mountForm([
+        { action_name: 'add_private_note', action_params: [] },
+      ]);
+
+      wrapper
+        .findComponent(WootMessageEditor)
+        .vm.$emit('update:modelValue', MENTION);
+      await nextTick();
+
+      expect(lastEmitted(wrapper).actions).toEqual([
+        { action_name: 'add_private_note', action_params: [MENTION] },
+      ]);
+    });
+
+    it('asks for the text', async () => {
+      const wrapper = await mountForm([
+        { action_name: 'add_private_note', action_params: ['  '] },
+      ]);
+
+      expect(wrapper.text()).toContain('Write the message.');
+    });
   });
 });

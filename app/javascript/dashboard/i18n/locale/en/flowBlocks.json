@@ -334,8 +334,12 @@
       "EMPTY": "No actions yet.",
       "ADD_ACTION": "Add action",
       "ACTIONS": {
-        "SET_CUSTOM_ATTRIBUTE": "Set attribute"
+        "SET_CUSTOM_ATTRIBUTE": "Set attribute",
+        "ADD_PRIVATE_NOTE": "Send private message"
       },
+      "PRIVATE_MESSAGE_PLACEHOLDER": "Message for the team. Type {'@'} to mention agents or teams.",
+      "PRIVATE_MESSAGE_HINT": "Only the team sees it. Whoever is mentioned gets a mention notification.",
+      "PRIVATE_MESSAGE_REQUIRED": "Write the message.",
       "VALUE_PLACEHOLDER": "Value",
       "ATTRIBUTE_REQUIRED": "Choose the attribute."
     },

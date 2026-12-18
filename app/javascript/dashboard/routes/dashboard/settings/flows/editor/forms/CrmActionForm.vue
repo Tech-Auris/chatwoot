@@ -15,6 +15,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import AutomationActionInput from 'dashboard/components/widgets/AutomationActionInput.vue';
+import WootMessageEditor from 'dashboard/components/widgets/WootWriter/Editor.vue';
 import {
   AUTOMATIONS,
   AUTOMATION_ACTION_TYPES,
@@ -24,10 +25,14 @@ import VariableInserter from './shared/VariableInserter.vue';
 import AttributeTargetPicker from './shared/AttributeTargetPicker.vue';
 import { shortId } from './shared/useNodeForm';
 import { appendToken } from './shared/textHelpers';
-import { isFlowAttributeAction } from './shared/validators';
+import {
+  isFlowAttributeAction,
+  isPrivateMessageBlank,
+} from './shared/validators';
 
 // The "Ações" block: every action of the Automations, with the same inputs, plus the flow's own
-// "Definir atributo" (`set_custom_attribute`). The block keeps them in the Automations' saved
+// "Definir atributo" (`set_custom_attribute`), and the Automations' "Adicionar uma Nota Privada"
+// (`add_private_note`) shown as "Enviar mensagem privada", written here with @ mentions. The block keeps them in the Automations' saved
 // format (`action_params` with ids); the inputs work on option objects, as in Automations.
 const props = defineProps({
   modelValue: { type: Object, default: () => ({}) },
@@ -52,6 +57,9 @@ provide('automationUploadAttachment', async file => {
   return data.blob_id;
 });
 
+// An input type the Automations' input doesn't draw: the block draws the mention editor itself.
+const PRIVATE_MESSAGE_INPUT = 'flow_private_message';
+
 // The whole list goes to the inputs, so a saved action still renders; the picker hides the
 // ones this account does not offer.
 const actionTypes = computed(() => [
@@ -61,6 +69,10 @@ const actionTypes = computed(() => [
     hidden:
       action.hidden ||
       (action.key === 'add_sla' && !isCloudFeatureEnabled('sla')),
+    ...(action.key === 'add_private_note' && {
+      label: t('FLOW_BLOCKS.CRM_ACTION.ACTIONS.ADD_PRIVATE_NOTE'),
+      inputType: PRIVATE_MESSAGE_INPUT,
+    }),
   })),
   {
     key: 'set_custom_attribute',
@@ -180,6 +192,9 @@ const errorMessage = (row, index) => {
       ? ''
       : t('FLOW_BLOCKS.CRM_ACTION.ATTRIBUTE_REQUIRED');
   }
+  if (isPrivateMessageBlank(row.action)) {
+    return t('FLOW_BLOCKS.CRM_ACTION.PRIVATE_MESSAGE_REQUIRED');
+  }
   const code = errors.value[`action_${index}`];
   return code ? t(`AUTOMATION.ERRORS.${code}`) : '';
 };
@@ -220,6 +235,17 @@ const setAttributeValue = (row, value) => {
     ...row.action,
     action_params: [{ ...attributeParam(row.action), value }],
   };
+};
+
+const isPrivateMessage = action => action.action_name === 'add_private_note';
+
+const privateMessage = action => {
+  const text = action.action_params?.[0];
+  return typeof text === 'string' ? text : '';
+};
+
+const setPrivateMessage = (row, text) => {
+  row.action = { ...row.action, action_params: [text] };
 };
 
 const insertInAttributeValue = (row, token) =>
@@ -321,6 +347,26 @@ onMounted(async () => {
                   @insert="token => insertInAttributeValue(row, token)"
                 />
               </div>
+            </template>
+            <template v-else-if="isPrivateMessage(row.action)">
+              <div
+                class="is-private px-3 py-1 rounded-lg bg-n-amber-2/50 outline outline-1 outline-n-amber-5 [&_.ProseMirror-menubar]:hidden"
+                data-test="private-message"
+              >
+                <WootMessageEditor
+                  :model-value="privateMessage(row.action)"
+                  is-private
+                  :focus-on-mount="false"
+                  :enable-copilot="false"
+                  :placeholder="
+                    t('FLOW_BLOCKS.CRM_ACTION.PRIVATE_MESSAGE_PLACEHOLDER')
+                  "
+                  @update:model-value="value => setPrivateMessage(row, value)"
+                />
+              </div>
+              <p class="mb-0 text-xs text-n-slate-11">
+                {{ t('FLOW_BLOCKS.CRM_ACTION.PRIVATE_MESSAGE_HINT') }}
+              </p>
             </template>
           </AutomationActionInput>
         </ul>
