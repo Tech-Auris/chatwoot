@@ -143,6 +143,19 @@ describe('FlowEditor', () => {
     wrapper.unmount();
   });
 
+  it('fills the dashboard area instead of the viewport so top banners do not push it off screen', async () => {
+    const wrapper = await mountEditor();
+    const root = wrapper.element;
+
+    expect(root.classList).toContain('h-full');
+    expect(root.classList).toContain('min-h-0');
+    expect(root.classList).not.toContain('h-screen');
+    expect(wrapper.find('.vue-flow__minimap').classes()).toContain(
+      '!bg-n-solid-2'
+    );
+    wrapper.unmount();
+  });
+
   it('switches to the Executions tab through the URL and back', async () => {
     const wrapper = await mountEditor();
     const tabs = wrapper.findAll('[data-test="flow-editor-tabs"] button');

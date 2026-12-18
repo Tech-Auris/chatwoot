@@ -24,7 +24,7 @@ RSpec.describe FollowUp::SupabaseImport do
 
     expect(rows.map { |row| row.follow_up['steps'] }).to eq([[60, 480], [360, 720, 1560]])
     expect(rows.map(&:error)).to all(be_nil)
-    expect(account.reload.follow_up).to be_nil
+    expect(account.reload.follow_up).to eq(Account::DEFAULT_FOLLOW_UP)
   end
 
   it 'saves the follow-up setup on each account' do
@@ -59,6 +59,6 @@ RSpec.describe FollowUp::SupabaseImport do
     rows = described_class.new(csv_path: csv_path, apply: true).perform
 
     expect(rows.map(&:error)).to all(be_present)
-    expect(account.reload.follow_up).to be_nil
+    expect(account.reload.follow_up).to eq(Account::DEFAULT_FOLLOW_UP)
   end
 end

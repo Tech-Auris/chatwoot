@@ -1,5 +1,7 @@
 <% signature_required = @requirement.signature_required? %>
 <% options = renewal_payment_options(@renewal, @pricing) %>
+<% preview = !@renewal.status_paid? && !@renewal.status_cancelled? && @renewal.terms_accepted_at.blank? %>
+<% content_for(:main_width, 'max-w-xl md:max-w-3xl') if preview %>
 <div class="bg-white rounded-lg shadow p-6">
   <h1 class="text-lg font-medium text-slate-900">Renovação da licença</h1>
   <p class="mt-1 text-sm text-slate-500"><%= @renewal.account.name %></p>
@@ -25,22 +27,27 @@
       <% end %>
     </p>
 
-    <ul class="mt-5 divide-y divide-slate-100">
-      <% @pricing.lines.each do |line| %>
-        <li class="py-2 flex justify-between text-sm">
-          <span class="text-slate-700">
-            <%= line.name %>
-            <% if line.quantity > 1 %><span class="text-slate-400">× <%= line.quantity %></span><% end %>
-          </span>
-          <% unless @renewal.payment_chosen? || @renewal.amount_override %>
-            <span class="text-slate-700"><%= proposal_amount(line.amount) %></span>
+    <div class="mt-5 grid grid-cols-1 gap-6 <%= 'md:grid-cols-2' if preview %>">
+      <div>
+        <ul class="divide-y divide-slate-100">
+          <% @pricing.lines.each do |line| %>
+            <li class="py-2 flex justify-between text-sm">
+              <span class="text-slate-700">
+                <%= line.name %>
+                <% if line.quantity > 1 %><span class="text-slate-400">× <%= line.quantity %></span><% end %>
+              </span>
+              <% unless @renewal.payment_chosen? || @renewal.amount_override %>
+                <span class="text-slate-700"><%= proposal_amount(line.amount) %></span>
+              <% end %>
+            </li>
           <% end %>
-        </li>
-      <% end %>
-    </ul>
-    <div class="mt-3 pt-3 border-t border-slate-100 flex justify-between text-base font-medium text-slate-900">
-      <span>Total da renovação<%= ' (condição negociada)' if @renewal.amount_override %></span>
-      <span data-test-id="renewal-total"><%= proposal_amount(@pricing.total) %></span>
+        </ul>
+        <div class="mt-3 pt-3 border-t border-slate-100 flex justify-between text-base font-medium text-slate-900">
+          <span>Total da renovação<%= ' (condição negociada)' if @renewal.amount_override %></span>
+          <span data-test-id="renewal-total"><%= proposal_amount(@pricing.total) %></span>
+        </div>
+      </div>
+      <%= render 'payment_preview', options: options if preview %>
     </div>
 
     <section class="mt-6 border-t border-slate-100 pt-5">

@@ -1,0 +1,35 @@
+<div class="bg-white rounded-lg shadow p-6" data-test-id="subscription-card-<%= @state %>">
+  <h1 class="text-lg font-medium text-slate-900">Cartão da assinatura</h1>
+  <p class="mt-1 text-sm text-slate-500"><%= @account.name %></p>
+
+  <% case @state %>
+  <% when :settled %>
+    <div class="mt-5 rounded border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+      Sua assinatura está em dia. Não é preciso fazer mais nada.
+    </div>
+  <% when :processing %>
+    <p class="mt-5 text-sm text-slate-700">
+      Recebemos o seu cartão e estamos processando o pagamento. Atualize esta página em alguns instantes para ver o resultado.
+    </p>
+  <% when :unavailable %>
+    <p class="mt-5 text-sm text-red-600">Não foi possível abrir o cadastro agora. Tente de novo em alguns minutos.</p>
+  <% else %>
+    <% if @state == :declined %>
+      <p class="mt-5 text-sm text-red-600">
+        O cartão foi cadastrado, mas o pagamento não foi aprovado. Cadastre outro cartão ou fale com o banco.
+      </p>
+    <% end %>
+    <div class="mt-5 flex justify-between text-base font-medium text-slate-900">
+      <span>Valor em aberto</span>
+      <span data-test-id="subscription-card-amount"><%= proposal_amount(@amount) %></span>
+    </div>
+    <p class="mt-4 text-sm text-slate-700">
+      Ao cadastrar o cartão, <strong>o valor em aberto é cobrado na hora</strong> e <strong>as próximas mensalidades passam a ser
+      cobradas automaticamente nele</strong>, sem boleto ou fatura para pagar.
+    </p>
+    <%= form_with url: sales_subscription_card_path(params[:token]), method: :post, class: 'mt-5' do %>
+      <button type="submit" class="w-full rounded bg-woot-500 px-4 py-2 text-sm font-medium text-white">Cadastrar cartão</button>
+    <% end %>
+    <p class="mt-3 text-xs text-slate-400">O cartão é digitado na página segura do Stripe.</p>
+  <% end %>
+</div>

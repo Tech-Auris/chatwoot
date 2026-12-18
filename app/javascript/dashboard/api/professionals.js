@@ -20,6 +20,22 @@ class ProfessionalsAPI extends ApiClient {
     });
   }
 
+  // The professional's login (Acesso tab): invite by e-mail, or remove it.
+  grantAccess(id, email) {
+    return axios.post(`${this.url}/${id}/access`, { email });
+  }
+
+  // Whether the professional reads every patient's medical record (else only the ones they saw).
+  setMedicalRecordScope(id, seesAll) {
+    return axios.patch(`${this.url}/${id}/access`, {
+      sees_all_medical_records: seesAll,
+    });
+  }
+
+  revokeAccess(id) {
+    return axios.delete(`${this.url}/${id}/access`);
+  }
+
   savePrice(id, unitId, { id: priceId, ...data }) {
     const url = `${this.url}/${id}/prices`;
     const params = { clinic_unit_id: unitId };

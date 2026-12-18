@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { debounce } from '@chatwoot/utils';
 import { usePolicy } from 'dashboard/composables/usePolicy';
+import { useErpPlan } from 'dashboard/composables/useErpPlan';
 import { useEmitter } from 'dashboard/composables/emitter';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import { dynamicTime } from 'shared/helpers/timeHelper';
@@ -24,6 +25,8 @@ const { t, locale } = useI18n();
 const router = useRouter();
 const { checkFeatureAccess } = usePolicy();
 const canViewPii = checkFeatureAccess('contacts.view_pii');
+// The ERP id column (and its mention in the search) only for clinics on an external ERP.
+const { hasExternalErp } = useErpPlan();
 
 const search = ref('');
 const healthInsurance = ref('');
@@ -165,7 +168,11 @@ const newPatient = () => router.push({ name: 'management_patient_new' });
       <div class="flex flex-wrap items-center gap-2 mt-4">
         <Input
           v-model="search"
-          :placeholder="t('PATIENTS_PAGE.FILTERS.SEARCH')"
+          :placeholder="
+            hasExternalErp
+              ? t('PATIENTS_PAGE.FILTERS.SEARCH_WITH_ERP')
+              : t('PATIENTS_PAGE.FILTERS.SEARCH')
+          "
           class="w-full sm:w-96"
         />
         <Select v-model="healthInsurance" :options="healthInsuranceOptions" />
@@ -225,7 +232,7 @@ const newPatient = () => router.push({ name: 'management_patient_new' });
             <th class="px-3 py-2 font-medium">
               {{ t('PATIENTS_PAGE.TABLE.HEALTH_INSURANCE') }}
             </th>
-            <th class="px-3 py-2 font-medium">
+            <th v-if="hasExternalErp" class="px-3 py-2 font-medium">
               {{ t('PATIENTS_PAGE.TABLE.ERP_PATIENT_ID') }}
             </th>
             <th class="px-3 py-2 font-medium">
@@ -258,7 +265,7 @@ const newPatient = () => router.push({ name: 'management_patient_new' });
             <td class="px-3 py-3 text-n-slate-12">
               {{ patient.health_insurance }}
             </td>
-            <td class="px-3 py-3 text-n-slate-12">
+            <td v-if="hasExternalErp" class="px-3 py-3 text-n-slate-12">
               {{ patient.patient_id_ERP }}
             </td>
             <td class="px-3 py-3">

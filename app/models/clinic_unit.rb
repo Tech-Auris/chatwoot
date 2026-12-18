@@ -7,6 +7,7 @@
 # A blank critical field is never an answer: `nil` minutes mean "não informado", and each rule
 # list has a state (`rules`, `none` = "the clinic has no such policy", `unset` = not filled in).
 class ClinicUnit < ApplicationRecord
+  include Clinic::ContextChangeNotifier
   include Auditable
   include Clinic::SearchIndexable
 

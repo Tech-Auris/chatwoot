@@ -1,7 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useMapGetter } from 'dashboard/composables/store';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
@@ -10,6 +9,7 @@ import TabBar from 'dashboard/components-next/tabbar/TabBar.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import ListEditor from './ListEditor.vue';
 import ProfessionalPrices from './ProfessionalPrices.vue';
+import ProfessionalLoginAccess from 'dashboard/components-next/prontuario/ProfessionalLoginAccess.vue';
 import {
   AGE_SCOPES,
   PROFESSIONAL_LIMITS,
@@ -31,34 +31,41 @@ const props = defineProps({
   savedInUnit: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['save', 'cancel']);
+const emit = defineEmits(['save', 'cancel', 'accessChanged']);
 const { t } = useI18n();
-const accountId = useMapGetter('getCurrentAccountId');
-const accountGetter = useMapGetter('accounts/getAccount');
 
 const draft = ref(props.professional);
 const link = computed(() =>
   draft.value.units.find(item => item.clinic_unit_id === props.unit.id)
 );
-const erpEnabled = computed(
-  () => accountGetter.value(accountId.value)?.erp_enabled === true
-);
-const SECTIONS = computed(() =>
-  ['PROFILE', 'CARE', 'SCHEDULE', 'INSURERS', 'PRICES', 'ACCESS'].filter(
-    key => key !== 'ACCESS' || erpEnabled.value
-  )
-);
+// Acesso (the professional's login) is on the Prontuário Auris: on the Free plan
+// the tab shows it with a padlock (ProfessionalLoginAccess).
+const SECTIONS = [
+  'PROFILE',
+  'CARE',
+  'SCHEDULE',
+  'INSURERS',
+  'PRICES',
+  'ACCESS',
+];
 const section = ref(0);
 const sectionTabs = computed(() =>
-  SECTIONS.value.map(key => ({
+  SECTIONS.map(key => ({
     label: t(`CLINIC_SETTINGS.PROFESSIONALS.SECTIONS.${key}`),
   }))
 );
-const current = computed(() => SECTIONS.value[section.value]);
+const current = computed(() => SECTIONS[section.value]);
+
+const accessChanged = professional => {
+  draft.value.access = professional.access;
+  emit('accessChanged');
+};
 
 const prefixOptions = PROFESSIONAL_PREFIXES.map(value => ({
   value,
-  label: value ? t(`CLINIC_SETTINGS.PROFESSIONALS.PREFIX.${value.toUpperCase()}`) : '—',
+  label: value
+    ? t(`CLINIC_SETTINGS.PROFESSIONALS.PREFIX.${value.toUpperCase()}`)
+    : '—',
 }));
 const ageOptions = AGE_SCOPES.map(value => ({
   value,
@@ -66,7 +73,9 @@ const ageOptions = AGE_SCOPES.map(value => ({
 }));
 const scopeOptions = ['all', 'listed'].map(value => ({
   value,
-  label: t(`CLINIC_SETTINGS.PROFESSIONALS.INSURERS_SCOPE.${value.toUpperCase()}`),
+  label: t(
+    `CLINIC_SETTINGS.PROFESSIONALS.INSURERS_SCOPE.${value.toUpperCase()}`
+  ),
 }));
 
 const suggestedSpecialties = computed(() =>
@@ -97,8 +106,8 @@ const unitInsurers = computed(() =>
 const ruleFor = insurer =>
   link.value.insurers.find(item => item.clinic_insurer_id === insurer.id);
 const attends = insurer =>
-  takenInsurers([insurer], props.unit.insurance_acceptance, link.value)
-    .length > 0;
+  takenInsurers([insurer], props.unit.insurance_acceptance, link.value).length >
+  0;
 // "All" keeps a line only for the ones excluded; "listed" keeps one for each insurer taken.
 const setAttends = (insurer, value) => {
   const others = link.value.insurers.filter(
@@ -126,7 +135,9 @@ const canSave = computed(() => !props.disabled && draft.value.name.trim());
 </script>
 
 <template>
-  <div class="flex flex-col gap-4 p-4 rounded-xl outline outline-1 outline-n-weak">
+  <div
+    class="flex flex-col gap-4 p-4 rounded-xl outline outline-1 outline-n-weak"
+  >
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h3 class="text-base font-semibold text-n-slate-12">
         {{ draft.name || t('CLINIC_SETTINGS.PROFESSIONALS.NEW') }}
@@ -174,7 +185,9 @@ const canSave = computed(() => !props.disabled && draft.value.name.trim());
           v-for="field in ['council', 'council_number', 'council_uf', 'rqe']"
           :key="field"
           v-model="draft[field]"
-          :label="t(`CLINIC_SETTINGS.PROFESSIONALS.FIELDS.${field.toUpperCase()}`)"
+          :label="
+            t(`CLINIC_SETTINGS.PROFESSIONALS.FIELDS.${field.toUpperCase()}`)
+          "
           :disabled="disabled"
         />
       </div>
@@ -184,7 +197,10 @@ const canSave = computed(() => !props.disabled && draft.value.name.trim());
         :max="PROFESSIONAL_LIMITS.specialties"
         :disabled="disabled"
       />
-      <div v-if="!disabled && suggestedSpecialties.length" class="flex flex-wrap gap-2">
+      <div
+        v-if="!disabled && suggestedSpecialties.length"
+        class="flex flex-wrap gap-2"
+      >
         <button
           v-for="name in suggestedSpecialties"
           :key="name"
@@ -199,7 +215,9 @@ const canSave = computed(() => !props.disabled && draft.value.name.trim());
         v-for="field in ['education', 'differentials', 'experiences']"
         :key="field"
         v-model="draft[field]"
-        :label="t(`CLINIC_SETTINGS.PROFESSIONALS.FIELDS.${field.toUpperCase()}`)"
+        :label="
+          t(`CLINIC_SETTINGS.PROFESSIONALS.FIELDS.${field.toUpperCase()}`)
+        "
         :max="PROFESSIONAL_LIMITS[field]"
         :disabled="disabled"
       />
@@ -222,7 +240,9 @@ const canSave = computed(() => !props.disabled && draft.value.name.trim());
     </div>
 
     <div v-else-if="current === 'CARE'" class="flex flex-col gap-4">
-      <div class="grid items-end grid-cols-1 gap-3 md:grid-cols-[12rem_6rem_6rem_1fr]">
+      <div
+        class="grid items-end grid-cols-1 gap-3 md:grid-cols-[12rem_6rem_6rem_1fr]"
+      >
         <Select
           v-model="draft.age_scope"
           class="!w-full [&>select]:w-full"
@@ -253,7 +273,9 @@ const canSave = computed(() => !props.disabled && draft.value.name.trim());
         v-for="field in ['symptoms', 'conditions']"
         :key="field"
         v-model="draft[field]"
-        :label="t(`CLINIC_SETTINGS.PROFESSIONALS.FIELDS.${field.toUpperCase()}`)"
+        :label="
+          t(`CLINIC_SETTINGS.PROFESSIONALS.FIELDS.${field.toUpperCase()}`)
+        "
         :max="20"
         :disabled="disabled"
       />
@@ -264,15 +286,24 @@ const canSave = computed(() => !props.disabled && draft.value.name.trim());
         :disabled="disabled"
       />
       <Input
-        v-for="field in ['private_payment_note', 'absence_reason', 'absence_note']"
+        v-for="field in [
+          'private_payment_note',
+          'absence_reason',
+          'absence_note',
+        ]"
         :key="field"
         v-model="draft[field]"
-        :label="t(`CLINIC_SETTINGS.PROFESSIONALS.FIELDS.${field.toUpperCase()}`)"
+        :label="
+          t(`CLINIC_SETTINGS.PROFESSIONALS.FIELDS.${field.toUpperCase()}`)
+        "
         :disabled="disabled"
       />
     </div>
 
-    <div v-else-if="current === 'SCHEDULE'" class="flex flex-col divide-y divide-n-weak">
+    <div
+      v-else-if="current === 'SCHEDULE'"
+      class="flex flex-col divide-y divide-n-weak"
+    >
       <div
         v-for="weekday in WEEKDAYS"
         :key="weekday"
@@ -287,8 +318,16 @@ const canSave = computed(() => !props.disabled && draft.value.name.trim());
             :key="index"
             class="grid items-center grid-cols-[7rem_7rem_1fr_auto] gap-2"
           >
-            <Input v-model="interval.starts_at" type="time" :disabled="disabled" />
-            <Input v-model="interval.ends_at" type="time" :disabled="disabled" />
+            <Input
+              v-model="interval.starts_at"
+              type="time"
+              :disabled="disabled"
+            />
+            <Input
+              v-model="interval.ends_at"
+              type="time"
+              :disabled="disabled"
+            />
             <Input
               v-model="interval.note"
               :placeholder="t('CLINIC_SETTINGS.HOURS.NOTE')"
@@ -361,8 +400,10 @@ const canSave = computed(() => !props.disabled && draft.value.name.trim());
       :disabled="disabled"
     />
 
-    <p v-else-if="current === 'ACCESS'" class="text-sm text-n-slate-11">
-      {{ t('CLINIC_SETTINGS.PROFESSIONALS.ACCESS_SOON') }}
-    </p>
+    <ProfessionalLoginAccess
+      v-else-if="current === 'ACCESS'"
+      :professional="draft"
+      @changed="accessChanged"
+    />
   </div>
 </template>

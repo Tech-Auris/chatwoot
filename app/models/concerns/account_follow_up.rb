@@ -15,6 +15,11 @@ module AccountFollowUp
   MAX_FOLLOW_UP_STEPS = 5
   END_WAIT_CONFIG = 'FOLLOW_UP_END_WAIT_MINUTES'.freeze
   DEFAULT_END_WAIT_MINUTES = 60
+  # What every new account starts with (Super Admin form, signup, MCP).
+  DEFAULT_FOLLOW_UP = {
+    'steps' => [240, 480, 720],
+    'end_flow' => { 'enabled' => true, 'wait_minutes' => 1440, 'summary_message' => '@resumo@', 'escalation_message' => nil }
+  }.freeze
 
   included do
     validate :validate_follow_up, if: -> { follow_up.present? }

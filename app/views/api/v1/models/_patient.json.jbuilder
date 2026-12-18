@@ -1,5 +1,7 @@
 json.type 'patient'
 json.merge! resource.webhook_data
+json.record_number resource.record_number
+json.extract! resource, *Patient::MEDICAL_RECORD_FIELDS
 json.created_at resource.created_at.to_i
 json.updated_at resource.updated_at.to_i
 if resource.contact

@@ -1,0 +1,35 @@
+{
+  "PRONTUARIO_UPGRADE": {
+    "TITLE": "Organize a agenda da sua clínica na Auris",
+    "TEXT": "Com o Prontuário Auris você cria e edita agendamentos, bloqueia horários e registra o atendimento do paciente, tudo no mesmo lugar onde a sua secretária IA já trabalha.",
+    "CONTRACT": "Contratar o Prontuário Auris",
+    "NOT_NOW": "Agora não",
+    "CLOSE": "Fechar",
+    "SENT": "Recebemos o seu interesse. O time Auris vai entrar em contato.",
+    "ERROR": "Não foi possível registrar o seu interesse. Tente de novo em alguns minutos.",
+    "PREVIEW": {
+      "SAMPLE": "Exemplo",
+      "MEDICAL_RECORD": {
+        "TITLE": "Prontuário eletrônico",
+        "SUBTITLE": "O histórico do paciente e as anotações de cada atendimento.",
+        "ROW_1": "Retorno · evolução e receita",
+        "ROW_2": "Primeira consulta · anamnese",
+        "ROW_3": "Procedimento · anotações e fotos"
+      },
+      "PROPOSALS": {
+        "TITLE": "Propostas",
+        "SUBTITLE": "Os orçamentos de tratamento enviados aos pacientes e a situação de cada um.",
+        "ROW_1": "Plano de tratamento · aguardando aprovação",
+        "ROW_2": "Pacote de procedimentos · aprovado",
+        "ROW_3": "Plano de tratamento · enviado"
+      },
+      "FINANCIAL": {
+        "TITLE": "Financeiro",
+        "SUBTITLE": "O que a clínica tem a receber e o que já foi pago.",
+        "ROW_1": "Consulta · paga no cartão",
+        "ROW_2": "Consulta · vence amanhã",
+        "ROW_3": "Procedimento · parcela 2 de 3"
+      }
+    }
+  }
+}

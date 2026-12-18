@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
+import { useErpPlan } from 'dashboard/composables/useErpPlan';
 import ProfessionalsAPI from 'dashboard/api/professionals';
 import ClinicUnitRecordsAPI from 'dashboard/api/clinicUnitRecords';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -17,6 +18,10 @@ const props = defineProps({
 
 const emit = defineEmits(['updated']);
 const { t } = useI18n();
+// The login status of each professional (Sem login / Convite enviado / Com login), Padrão plan.
+const { isPadrao } = useErpPlan();
+const loginStatus = professional =>
+  (professional.access?.status || 'none').toUpperCase();
 
 const professionals = ref([]);
 const specialties = ref([]);
@@ -37,7 +42,10 @@ const linkOptions = computed(() => [
   { value: '', label: t('CLINIC_SETTINGS.PROFESSIONALS.LINK_EXISTING') },
   ...professionals.value
     .filter(professional => !inUnit(professional))
-    .map(professional => ({ value: professional.id, label: professional.name })),
+    .map(professional => ({
+      value: professional.id,
+      label: professional.name,
+    })),
 ]);
 
 const load = async () => {
@@ -123,6 +131,7 @@ onMounted(load);
       :saved-in-unit="savedInUnit"
       @save="save"
       @cancel="editing = null"
+      @access-changed="load"
     />
     <template v-else>
       <div v-if="!disabled" class="flex flex-wrap items-center gap-3">
@@ -139,10 +148,7 @@ onMounted(load);
           @update:model-value="value => value && linkExisting()"
         />
       </div>
-      <p
-        v-if="!unitProfessionals.length"
-        class="text-sm text-n-slate-11"
-      >
+      <p v-if="!unitProfessionals.length" class="text-sm text-n-slate-11">
         {{ t('CLINIC_SETTINGS.PROFESSIONALS.EMPTY') }}
       </p>
       <button
@@ -160,6 +166,11 @@ onMounted(load);
         </span>
         <span class="text-xs text-n-slate-11">
           {{ subtitle(professional) }}
+        </span>
+        <span v-if="isPadrao" class="text-xs text-n-slate-11">
+          {{
+            t(`PROFESSIONAL_PORTAL.ACCESS.STATUS.${loginStatus(professional)}`)
+          }}
         </span>
       </button>
     </template>
