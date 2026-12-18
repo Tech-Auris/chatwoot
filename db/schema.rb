@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_13_120000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_18_100100) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -2961,6 +2961,29 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_13_120000) do
     t.index ["uid", "provider"], name: "index_users_on_uid_and_provider", unique: true
   end
 
+  create_table "virtual_clinic_agents", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "key", null: false
+    t.string "name", null: false
+    t.string "role"
+    t.text "scope"
+    t.text "instructions"
+    t.integer "origin", default: 0, null: false
+    t.boolean "enabled", default: true, null: false
+    t.string "template"
+    t.string "model"
+    t.boolean "charts", default: false, null: false
+    t.jsonb "delegates_to", default: [], null: false
+    t.jsonb "suggestions", default: [], null: false
+    t.jsonb "who_can_talk", default: [], null: false
+    t.jsonb "avatar", default: {}, null: false
+    t.jsonb "desk", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "key"], name: "index_virtual_clinic_agents_on_account_id_and_key", unique: true
+    t.index ["account_id"], name: "index_virtual_clinic_agents_on_account_id"
+  end
+
   create_table "virtual_clinic_alerts", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.integer "persona", null: false
@@ -3202,6 +3225,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_13_120000) do
   add_foreign_key "upgrade_orders", "accounts"
   add_foreign_key "upgrade_orders", "users", on_delete: :nullify
   add_foreign_key "user_sessions", "users"
+  add_foreign_key "virtual_clinic_agents", "accounts"
   add_foreign_key "virtual_clinic_alerts", "accounts"
   add_foreign_key "virtual_clinic_alerts", "users", on_delete: :cascade
   add_foreign_key "virtual_clinic_layouts", "accounts"
