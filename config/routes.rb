@@ -456,6 +456,10 @@ Rails.application.routes.draw do
           resource :clinic_readiness, only: [:show], controller: 'clinic_readiness'
           resource :clinic_setup, only: [:show, :update] do
             post :complete
+            get :catalog
+            put :insurers, action: :update_insurers
+            put :procedures, action: :update_procedures
+            post :professionals, action: :save_professional
           end
           resources :professionals, only: [:index, :show, :create, :update] do
             resources :prices, only: [:index, :create, :update], module: :professionals

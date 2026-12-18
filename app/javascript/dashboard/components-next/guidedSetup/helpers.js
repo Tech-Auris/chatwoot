@@ -1,3 +1,5 @@
+import { isProcedureComplete, isProfessionalComplete } from './catalog';
+
 // Pure rules of the guided setup ("Cadastro guiado"), ported from the Dashboard's CadastroInicial
 // (tipos.ts + CadastroInicial.tsx): the block order, progress, which blocks are unlocked, the
 // summary and the "what is missing" line of each block, the unit draft ⇄ API mapping and the
@@ -308,18 +310,22 @@ export const startBlock = (requested, slots) => {
 };
 
 // The blocks already done when the wizard opens (the resume): read from the saved data.
-export const initiallyCompleted = ({ clinic, slots, counts }) =>
+export const initiallyCompleted = ({ clinic, slots, catalog }) =>
   [
     isClinicComplete(clinic) && 'clinic',
     slots.every(slot => slot && isUnitComplete(slot)) && 'units',
-    (counts.insurers > 0 || counts.price_tables > 0 || counts.private_only) &&
+    (catalog.insurers.length > 0 ||
+      catalog.tables.length > 0 ||
+      catalog.privateOnly) &&
       'insurers',
-    counts.procedures > 0 && 'procedures',
-    counts.professionals > 0 && 'professionals',
+    catalog.procedures.length > 0 && 'procedures',
+    catalog.professionals.length > 0 &&
+      catalog.professionals.every(isProfessionalComplete) &&
+      'professionals',
   ].filter(Boolean);
 
 // The line under each block in the left list.
-export const blockSummary = (id, { completed, slots, counts }, t) => {
+export const blockSummary = (id, { completed, slots, catalog }, t) => {
   const base = `GUIDED_SETUP.BLOCKS.${id.toUpperCase()}`;
   switch (id) {
     case 'clinic':
@@ -332,31 +338,44 @@ export const blockSummary = (id, { completed, slots, counts }, t) => {
         total: slots.length,
       });
     case 'insurers': {
-      if (counts.private_only) return t(`${base}.PRIVATE_ONLY`);
+      if (catalog.privateOnly) return t(`${base}.PRIVATE_ONLY`);
       if (!completed.includes(id)) return t(`${base}.PRIVATE_INCLUDED`);
-      const insurers = t(`${base}.COUNT`, counts.insurers);
-      return counts.price_tables
+      const insurers = t(`${base}.COUNT`, catalog.insurers.length);
+      return catalog.tables.length
         ? t(`${base}.WITH_TABLES`, {
             insurers,
-            tables: t(`${base}.TABLES`, counts.price_tables),
+            tables: t(`${base}.TABLES`, catalog.tables.length),
           })
         : insurers;
     }
     default:
-      return counts[id] ? t(`${base}.COUNT`, counts[id]) : t(`${base}.NONE`);
+      return catalog[id].length
+        ? t(`${base}.COUNT`, catalog[id].length)
+        : t(`${base}.NONE`);
   }
 };
 
-// What keeps "Avançar" disabled on a block ('' = can advance). Blocks 3–5 have their rules in
-// the next story; until then they always advance.
-export const blockMissing = (id, { clinic, slots }, t) => {
+// What keeps "Avançar" disabled on a block ('' = can advance). Convênios always advances: each
+// insurer and table only gets in complete, through its modal.
+export const blockMissing = (id, { clinic, slots, catalog }, t) => {
+  const base = `GUIDED_SETUP.BLOCKS.${id.toUpperCase()}`;
   if (id === 'clinic')
-    return isClinicComplete(clinic)
-      ? ''
-      : t('GUIDED_SETUP.BLOCKS.CLINIC.MISSING');
+    return isClinicComplete(clinic) ? '' : t(`${base}.MISSING`);
   if (id === 'units') {
     const missing = slots.length - readyUnits(slots);
-    return missing ? t('GUIDED_SETUP.BLOCKS.UNITS.MISSING', missing) : '';
+    return missing ? t(`${base}.MISSING`, missing) : '';
+  }
+  if (id === 'procedures') {
+    if (!catalog.procedures.length) return t(`${base}.MISSING`);
+    return catalog.procedures.every(isProcedureComplete)
+      ? ''
+      : t(`${base}.MISSING_INCOMPLETE`);
+  }
+  if (id === 'professionals') {
+    if (!catalog.professionals.length) return t(`${base}.MISSING`);
+    return catalog.professionals.every(isProfessionalComplete)
+      ? ''
+      : t(`${base}.MISSING_INCOMPLETE`);
   }
   return '';
 };

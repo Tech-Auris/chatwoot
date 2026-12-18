@@ -7,7 +7,7 @@ class Professional < ApplicationRecord
   include Auditable
   include Clinic::SearchIndexable
 
-  PREFIXES = %w[dr dra prof].freeze
+  PREFIXES = %w[dr dra prof enfa enf fisio fono nutr psic].freeze
   AGE_SCOPES = %w[all range unset].freeze
   LIST_LIMITS = { education: 6, differentials: 10, experiences: 5 }.freeze
   MAX_SPECIALTIES = 5

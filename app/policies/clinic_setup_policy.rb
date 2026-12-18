@@ -11,4 +11,20 @@ class ClinicSetupPolicy < ApplicationPolicy
   def complete?
     show?
   end
+
+  def catalog?
+    show?
+  end
+
+  def update_insurers?
+    show?
+  end
+
+  def update_procedures?
+    show?
+  end
+
+  def save_professional?
+    show?
+  end
 end

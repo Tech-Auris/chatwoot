@@ -1,10 +1,11 @@
 import ClinicBlock from './blocks/ClinicBlock.vue';
 import UnitsBlock from './blocks/UnitsBlock.vue';
-import PendingBlock from './blocks/PendingBlock.vue';
+import InsurersBlock from './blocks/InsurersBlock.vue';
+import ProceduresBlock from './blocks/ProceduresBlock.vue';
+import ProfessionalsBlock from './blocks/ProfessionalsBlock.vue';
 import ReviewBlock from './blocks/ReviewBlock.vue';
 
-// The icon (lucide) and the content of each block of the guided setup. Blocks 3–5 are
-// placeholders until the next story swaps in their screens (see useGuidedSetup.js).
+// The icon (lucide) and the content of each block of the guided setup.
 export const BLOCK_ICONS = {
   clinic: 'i-lucide-building-2',
   units: 'i-lucide-map-pin',
@@ -17,8 +18,8 @@ export const BLOCK_ICONS = {
 export const BLOCK_COMPONENTS = {
   clinic: ClinicBlock,
   units: UnitsBlock,
-  insurers: PendingBlock,
-  procedures: PendingBlock,
-  professionals: PendingBlock,
+  insurers: InsurersBlock,
+  procedures: ProceduresBlock,
+  professionals: ProfessionalsBlock,
   review: ReviewBlock,
 };

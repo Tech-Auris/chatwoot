@@ -22,12 +22,21 @@ import {
   unitMissing,
   unitSlots,
 } from './helpers';
+import {
+  emptyCatalog,
+  insurersPayload,
+  markSaved,
+  professionalPayload,
+  proceduresPayload,
+  toCatalogDraft,
+} from './catalog';
 
 // The guided setup's state, shared by every piece of the wizard (one copy for the app, like
-// useClinicReadiness): the clinic draft, the unit slots, the completed blocks, where the
-// wizard is and the two save mechanisms. GuidedSetup.vue mounts it; blocks read and change it.
+// useClinicReadiness): the clinic draft, the unit slots, the catalog of blocks 3–5 (catalog.js),
+// the completed blocks, where the wizard is and the two save mechanisms. GuidedSetup.vue mounts
+// it; blocks read and change it.
 //
-// Extending a block (blocks 3–5 and the review are placeholders for the next story):
+// Extending a block:
 //   - its component goes in BLOCK_COMPONENTS (blocks.js);
 //   - its "missing" and summary rules go in blockMissing / blockSummary (helpers.js);
 //   - `setBlockHooks(id, { beforeAdvance, beforeBack })` (call it from the block's setup):
@@ -40,13 +49,8 @@ const state = reactive({
   isLoaded: false,
   clinic: toClinicDraft(),
   plan: { units: 1, professionals: 1 },
-  counts: {
-    insurers: 0,
-    price_tables: 0,
-    procedures: 0,
-    professionals: 0,
-    private_only: false,
-  },
+  // Convênios, Procedimentos and Profissionais (catalog.js drafts).
+  catalog: emptyCatalog(),
   onboardingCompletedAt: null,
   slots: [null],
   completed: [],
@@ -54,6 +58,8 @@ const state = reactive({
   // The unit form: { index, draft } of the slot being edited.
   unitEditing: null,
   header: null,
+  // The final screen after "Concluir": { ready } (ready = the completion was stamped).
+  final: null,
 });
 const hooks = ref({});
 
@@ -78,11 +84,15 @@ export function useGuidedSetup() {
 
   const load = async requested => {
     state.isLoaded = false;
-    const { data } = await ClinicSetupAPI.show();
+    const [{ data }, { data: catalog }] = await Promise.all([
+      ClinicSetupAPI.show(),
+      ClinicSetupAPI.catalog(),
+    ]);
     const { payload } = data;
     state.clinic = toClinicDraft(payload.clinic);
     state.plan = payload.plan;
-    state.counts = payload.counts;
+    state.catalog = toCatalogDraft(catalog.payload);
+    state.final = null;
     state.onboardingCompletedAt = payload.onboarding_completed_at;
     state.slots = unitSlots(payload.units, payload.plan.units);
     state.completed = initiallyCompleted(state);
@@ -146,30 +156,91 @@ export function useGuidedSetup() {
     closeUnit();
   };
 
+  // The saved units (the ones blocks 3–5 can point at).
+  const unitOptions = computed(() =>
+    state.slots
+      .filter(slot => slot?.id)
+      .map(slot => ({ id: slot.id, name: slot.name }))
+  );
+
+  /* ── Catalog saves (background, in order) ────────────────────────── */
+
+  const saveInsurers = () => {
+    const { catalog } = state;
+    const payload = insurersPayload(catalog);
+    markSaved(catalog.tables);
+    markSaved(catalog.insurers);
+    catalog.privateOnly = !catalog.insurers.length;
+    queue.enqueue('insurers', t('GUIDED_SETUP.ACTIONS.INSURERS'), () =>
+      ClinicSetupAPI.updateInsurers(payload)
+    );
+  };
+
+  const saveProcedures = () => {
+    const payload = proceduresPayload(state.catalog);
+    markSaved(state.catalog.procedures);
+    queue.enqueue('procedures', t('GUIDED_SETUP.ACTIONS.PROCEDURES'), () =>
+      ClinicSetupAPI.updateProcedures(payload)
+    );
+  };
+
+  // The professional is kept in the table at once. The payload is read when its turn comes, so a
+  // second save of a new professional already carries the id the first one got back.
+  const saveProfessional = professional => {
+    const list = state.catalog.professionals;
+    const index = list.findIndex(item => item.key === professional.key);
+    if (index === -1) list.push(professional);
+    else list[index] = professional;
+    const current = () => list.find(item => item.key === professional.key);
+    queue.enqueue(
+      `professional-${professional.key}`,
+      t('GUIDED_SETUP.ACTIONS.PROFESSIONAL'),
+      async () => {
+        const { data } = await ClinicSetupAPI.saveProfessional(
+          professionalPayload(state.catalog, current())
+        );
+        current().id = data.payload.id;
+      }
+    );
+  };
+
   /* ── Navigation ──────────────────────────────────────────────────── */
 
-  const complete = async onDone => {
+  // Marks the block done and opens the next one (or the review).
+  const finishBlock = id => {
+    markCompleted(id);
+    goTo(BLOCK_IDS[indexOf(id) + 1] || REVIEW);
+  };
+
+  // "Concluir e abrir o painel": waits for the background saves, then the final screen plays
+  // while the completion is stamped; its "Abrir o painel" closes the wizard.
+  const complete = async () => {
     const ok = await blocking.run(
       t('GUIDED_SETUP.ACTIONS.FINISH'),
       async () => {
         if (!(await queue.drain()))
           throw new Error(t('GUIDED_SETUP.PENDING_SAVE'));
-        await ClinicSetupAPI.complete();
-        state.onboardingCompletedAt = Math.floor(Date.now() / 1000);
       }
     );
     if (!ok) return;
-    useAlert(t('GUIDED_SETUP.COMPLETED'));
-    onDone?.();
+    state.final = { ready: false };
+    try {
+      await ClinicSetupAPI.complete();
+      state.onboardingCompletedAt = Math.floor(Date.now() / 1000);
+      useAlert(t('GUIDED_SETUP.COMPLETED'));
+    } catch (error) {
+      alertFailure(t('GUIDED_SETUP.ACTIONS.FINISH'), error);
+    }
+    state.final.ready = true;
   };
 
-  const advance = async ({ onComplete } = {}) => {
+  const advance = async () => {
     if (state.unitEditing) {
       await saveUnit();
       return;
     }
     if (state.current === REVIEW) {
-      await complete(onComplete);
+      await complete();
       return;
     }
     const id = state.current;
@@ -180,9 +251,7 @@ export function useGuidedSetup() {
         ClinicSetupAPI.update(clinic)
       );
     }
-    markCompleted(id);
-    const next = BLOCK_IDS[indexOf(id) + 1];
-    goTo(next || REVIEW);
+    finishBlock(id);
   };
 
   const back = () => {
@@ -260,6 +329,11 @@ export function useGuidedSetup() {
     closeUnit,
     saveUnit,
     markCompleted,
+    finishBlock,
+    unitOptions,
+    saveInsurers,
+    saveProcedures,
+    saveProfessional,
     setBlockHooks,
     setHeader,
   };
