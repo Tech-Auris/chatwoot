@@ -212,6 +212,13 @@ virtual_clinic_alerts_job:
   class: 'VirtualClinic::AlertsJob'
   queue: scheduled_jobs
 
+# executed every minute
+# Auris Agents: the routines due now (each run goes to the auris_agents queue)
+virtual_clinic_routine_scheduler_job:
+  cron: '* * * * *'
+  class: 'VirtualClinic::RoutineSchedulerJob'
+  queue: auris_agents
+
 # executed every hour
 # Helena's daily, weekly and monthly summaries, at each person's hour
 virtual_clinic_summary_job:

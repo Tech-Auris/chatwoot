@@ -14,6 +14,11 @@ const props = defineProps({
     type: Number,
     default: null,
   },
+  // AI teammates (Auris Agents) mentionable here: `{ agent_key, name, title }`.
+  aiAgents: {
+    type: Array,
+    default: () => [],
+  },
 });
 
 const emit = defineEmits(['selectAgent']);
@@ -42,7 +47,16 @@ const items = computed(() => {
         search ? item.displayName.toLowerCase().includes(search) : true
       );
 
+  const aiAgents = props.aiAgents.map(agent => ({
+    ...agent,
+    id: agent.agent_key,
+  }));
+
   const categories = [
+    {
+      title: t('CONVERSATION.MENTION.AI_AGENTS'),
+      data: buildItems(aiAgents, 'agent', 'title'),
+    },
     {
       title: t('CONVERSATION.MENTION.AGENTS'),
       data: buildItems(agents.value, 'user', 'email'),

@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import { useMapGetter } from 'dashboard/composables/store';
+import { useRoute } from 'vue-router';
+import { useMemoryPanel } from 'dashboard/routes/dashboard/virtualClinic/composables/useMemoryPanel';
 
 const props = defineProps({
   channel: {
@@ -21,6 +23,16 @@ const emit = defineEmits(['settings', 'scrollToPinned']);
 const { t } = useI18n();
 
 const currentUser = useMapGetter('getCurrentUser');
+
+// Accounts with Auris Agents: the button of the memory column (Equipe screen).
+const route = useRoute();
+const accountGetter = useMapGetter('accounts/getAccount');
+const inClinic = computed(
+  () =>
+    accountGetter.value(Number(route.params.accountId))
+      ?.virtual_clinic_enabled === true
+);
+const memory = useMemoryPanel();
 
 const isDM = computed(() => {
   return props.channel.channel_type === 'dm';
@@ -143,6 +155,21 @@ const pinnedCountLabel = computed(() => {
           @click="emit('settings')"
         >
           <Icon icon="i-lucide-settings" class="size-4" />
+        </button>
+        <button
+          v-if="inClinic"
+          class="flex items-center justify-center rounded-lg p-1.5 transition-colors hover:bg-n-alpha-2 hover:text-n-slate-12"
+          :class="
+            memory.open.value
+              ? 'bg-n-alpha-2 text-n-slate-12'
+              : 'text-n-slate-11'
+          "
+          :title="t('VIRTUAL_CLINIC.TEAM.MEMORY_TOGGLE')"
+          :aria-label="t('VIRTUAL_CLINIC.TEAM.MEMORY_TOGGLE')"
+          data-test="memory-toggle"
+          @click="memory.toggle"
+        >
+          <Icon icon="i-lucide-brain" class="size-4" />
         </button>
       </div>
     </div>

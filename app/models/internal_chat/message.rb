@@ -39,6 +39,8 @@ class InternalChat::Message < ApplicationRecord
   belongs_to :channel, class_name: 'InternalChat::Channel', foreign_key: :internal_chat_channel_id,
                        counter_cache: :messages_count, inverse_of: :messages
   belongs_to :sender, class_name: 'User', optional: true
+  # An Auris Agents teammate that answered in the channel (T16); `sender` is empty then.
+  belongs_to :sender_agent, class_name: 'VirtualClinicAgent', optional: true
   belongs_to :parent, class_name: 'InternalChat::Message', optional: true, inverse_of: :replies, counter_cache: :replies_count
 
   has_many :replies, class_name: 'InternalChat::Message', foreign_key: :parent_id,
@@ -80,8 +82,13 @@ class InternalChat::Message < ApplicationRecord
       content: content,
       content_type: content_type,
       internal_chat_channel_id: internal_chat_channel_id,
-      sender: sender&.push_event_data
+      sender: sender_data
     }
+  end
+
+  # The person who wrote, or the AI teammate (T16).
+  def sender_data
+    sender_agent ? sender_agent.chat_sender_data : sender&.push_event_data
   end
 
   private

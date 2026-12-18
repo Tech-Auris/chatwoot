@@ -11,12 +11,12 @@
       "ENABLE_MCP": "Turn on AI team",
       "MISSING_OPENAI": "Add an OpenAI key to talk to the whole AI team.",
       "CONFIGURE_OPENAI": "Set up OpenAI key",
-      "CHAT_SECTION": "AI team",
+      "CHAT_SECTION": "AI agents",
       "ACCESS_LINK": "Who can talk to the AI team"
     },
     "RAIL": {
-      "MAP": "Clinic",
-      "CHAT": "Chat"
+      "MAP": "Virtual Clinic",
+      "CHAT": "Team"
     },
     "PEOPLE": {
       "YOU": "(you)",
@@ -51,12 +51,18 @@
       "ALERT_DISCONNECTED": "{name}: disconnected",
       "ALERT_SILENT": "{name}: no patient messages for {hours} h",
       "NO_NAME": "No name",
-      "ACTIVITY": "{name} is looking at: {tool}…",
       "SHOW_DATA": "See data",
-      "HIDE_DATA": "Hide data"
+      "HIDE_DATA": "Hide data",
+      "STOP": "Stop",
+      "STOPPED": "Stopped",
+      "SOURCES": "Sources: {items}",
+      "SOURCE_PERIOD": "{tool} ({from} to {to})",
+      "SOURCE_NOW": "{tool} (now)",
+      "HANDOFF_DONE": "Asked {name}, who answered",
+      "HANDOFF_FAILED": "Asked {name}, with no answer"
     },
     "SETTINGS": {
-      "TITLE": "Virtual clinic",
+      "TITLE": "Auris Agents",
       "DESCRIPTION": "Talking to the AI team uses this OpenAI key. Cap how many questions each person can ask per day.",
       "DAILY_LIMIT": "Questions per person per day",
       "NO_LIMIT": "No limit",
@@ -94,7 +100,8 @@
       "PUBLICOS": "audiences",
       "PERGUNTAR_MARKETING": "marketing",
       "PERGUNTAR_MANAGER": "manager",
-      "RENDER_CHART": "chart"
+      "RENDER_CHART": "chart",
+      "BUSCAR_HISTORICO": "Past conversations"
     },
     "STATUS": {
       "MANAGER": "{leads} leads this month · {rate}% conversion",
@@ -213,13 +220,15 @@
       "DISPLAY_NAME_HINT": "The name the team sees. Left blank, the full name is used.",
       "SAVE": "Save",
       "SAVED": "Profile updated.",
-      "SAVE_ERROR": "Couldn't save the profile."
+      "SAVE_ERROR": "Couldn't save the profile.",
+      "JOB_TITLE": "Job in the clinic",
+      "JOB_TITLE_PLACEHOLDER": "E.g. Front desk"
     },
     "MEMBER_SETTINGS": {
       "OPEN": "{name}'s settings",
       "TITLE": "{name}'s settings",
       "NAME": "Name",
-      "NAME_HINT": "Shown on the map and in the Clínica virtual conversations, for the whole team. Leave it blank to go back to the default name.",
+      "NAME_HINT": "Shown on the map and in the Auris Agents conversations, for the whole team. Leave it blank to go back to the default name.",
       "SAVE": "Save",
       "SAVED": "Settings saved.",
       "SAVE_ERROR": "Couldn't save the settings."
@@ -305,7 +314,9 @@
       "MANAGER": {
         "DOES": "Looks at the clinic as a whole: leads, funnel, appointments, no-shows, team and period comparisons.",
         "WHY": "Management needs the full picture to decide. It doesn't talk to patients or change anything.",
-        "NO_ACCESS": ["financial data (until the ERP has finance)"],
+        "NO_ACCESS": [
+          "financial data (until the ERP has finance)"
+        ],
         "QUESTIONS": [
           "How did this month compare to the last one?",
           "Where are we losing the most patients?",
@@ -317,7 +328,10 @@
       "MARKETING": {
         "DOES": "Follows ad and WhatsApp campaigns, templates, Pixel conversions and audiences.",
         "WHY": "Marketing has its own data (spend, cost per appointment) that only makes sense together.",
-        "NO_ACCESS": ["patient conversations", "patient contact details"],
+        "NO_ACCESS": [
+          "patient conversations",
+          "patient contact details"
+        ],
         "QUESTIONS": [
           "Which campaign brought the most patients?",
           "How much am I paying per appointment?",
@@ -326,6 +340,253 @@
           "Is the Pixel sending the conversions?"
         ]
       }
+    },
+    "HUB": {
+      "OPEN": "Auris Agents: skills, memory and routines",
+      "TITLE": "Auris Agents",
+      "CLOSE": "Close",
+      "SAVE": "Save",
+      "CANCEL": "Cancel",
+      "SAVE_ERROR": "Could not save. Try again.",
+      "PLAN_NAME": {
+        "FREE": "Free plan",
+        "STANDARD": "Padrão plan"
+      },
+      "TABS": {
+        "SKILLS": "Skills",
+        "AGENTS": "Agents",
+        "MEMORY": "What the AI remembers",
+        "ROUTINES": "Routines",
+        "TASKS": "Tasks",
+        "APPROVALS": "Waiting for approval",
+        "PINS": "Panel"
+      },
+      "PLAN": {
+        "TITLE": "Available on the Padrão plan",
+        "BODY": "This feature is part of the Padrão plan. Tap Hire and our team gets in touch: nothing is charged now.",
+        "HIRE": "Hire",
+        "THANKS": "Thanks! Our team will get in touch.",
+        "FEATURES": {
+          "MEMORY_EDIT": "Edit and delete what the AI remembers.",
+          "HISTORY_SEARCH": "Search old conversations with the AI team.",
+          "PIN_CHART": "Pin a chart as a card on the panel.",
+          "ROUTINES": "Routines: the AI works on its own at the right time or when something happens.",
+          "TASKS": "Long tasks running in the background.",
+          "CLINIC_SKILLS": "Skills written by the clinic.",
+          "CLINIC_AGENTS": "AI agents created by the clinic.",
+          "CHANNEL_AGENTS": "AI agents in the internal chat channels.",
+          "WRITE_ACTIONS": "Actions that change data, after your approval."
+        }
+      },
+      "SKILLS": {
+        "ABOUT": "A skill says what an agent knows how to do and which Auris data it may read. Auris skills come ready; on the Padrão plan the clinic writes its own.",
+        "NEW": "New skill",
+        "NAME": "Skill name",
+        "INSTRUCTIONS": "How the agent does it (e.g. compare no-shows with the previous week and suggest a time to reinforce)",
+        "RULES": "No links, code, keys, passwords or patient data. The Auris rules always come first.",
+        "TOOLS": "Data it may read",
+        "AGENTS": "Agents that use it",
+        "NEEDS_APPROVAL": "(needs approval)",
+        "CLINIC": "Clinic skills",
+        "AURIS": "Auris skills (read-only)",
+        "VERSION": "version {version}",
+        "SAVED": "Skill saved."
+      },
+      "AGENTS": {
+        "ABOUT": "Clara, Helena and Luciano come from Auris. On the Padrão plan the clinic creates its own agents: they talk only to the team, never to patients.",
+        "NEW": "New agent",
+        "TEMPLATE": "Start from a template",
+        "NO_TEMPLATE": "Blank",
+        "NAME": "Name",
+        "JOB_TITLE": "Job in the clinic (e.g. Billing)",
+        "ROLE": "Role (e.g. finance)",
+        "SCOPE": "What it takes care of",
+        "INSTRUCTIONS": "How it works (no links, code, keys or patient data)",
+        "LOOK": "Look",
+        "LOOK_OPTION": "Look {number}",
+        "DESK": "Desk on the map",
+        "DESK_OPTION": "Corridor, desk {number}",
+        "WHO_CAN_TALK": "Who can talk to it (administrators always can)",
+        "ROLES": {
+          "MANAGER": "Managers",
+          "AGENT": "Agents"
+        },
+        "ENABLED": "On",
+        "OFF": "off",
+        "SKILLS": "Skills",
+        "BY_AURIS": "Set up by Auris",
+        "SAVED": "Agent saved."
+      },
+      "MEMORY": {
+        "ABOUT": "What the AI team keeps for the next conversations ({count} of {limit}). Never patient data, keys or passwords.",
+        "NEW": "Add",
+        "FREE_LGPD": "On the Free plan, to delete something the AI remembers (LGPD request), contact Auris support.",
+        "PLACEHOLDER": "A fact about the clinic, in one sentence",
+        "EMPTY": "The AI team doesn't remember anything yet.",
+        "SCOPES": {
+          "CLINIC": "Whole clinic",
+          "USER": "Only for me"
+        },
+        "ORIGINS": {
+          "CONVERSATION": "from a conversation",
+          "CORRECTION": "from a correction",
+          "MANUAL": "added by hand"
+        },
+        "HISTORY_SEARCH": "Besides what they remember, agents can search your past conversations with them (only yours, with date and link). Just ask: \"what did we agree about…?\"",
+        "HISTORY_SEARCH_UNLOCK": "History search"
+      },
+      "ROUTINES": {
+        "ABOUT": "Ask any teammate in the chat for a reminder or something recurring and confirm the card. The routine runs as you, at the clinic's time.",
+        "UNLOCK": "Routines",
+        "EMPTY": "No routines yet.",
+        "STATUS": {
+          "ACTIVE": "Active",
+          "PAUSED": "Paused",
+          "DISABLED": "Turned off (owner left)",
+          "FINISHED": "Done"
+        },
+        "NEXT": "next {when}",
+        "COST": "{cost} in {runs} runs",
+        "PAUSE": "Pause",
+        "RESUME": "Resume",
+        "HISTORY": "Runs",
+        "NO_RUNS": "It hasn't run yet."
+      },
+      "RUNS": {
+        "STATUS": {
+          "RUNNING": "Running",
+          "DONE": "Done",
+          "NO_UPDATE": "Nothing new",
+          "CANCELLED": "Stopped",
+          "FAILED": "Failed"
+        }
+      },
+      "TASKS": {
+        "ABOUT": "Ask a teammate in the chat for something long (like a quarter analysis): it runs in the background and you get a notification when it ends.",
+        "UNLOCK": "Background tasks",
+        "EMPTY": "No tasks yet."
+      },
+      "APPROVALS": {
+        "ABOUT": "Everything the AI team asked to change (messages, labels, funnel, transfers). Nothing is done until you approve.",
+        "UNLOCK": "Actions with approval",
+        "EMPTY": "Nothing waiting for approval."
+      }
+    },
+    "ROUTINES": {
+      "PROPOSAL": "Routine proposed by {name}",
+      "SILENT": "only when there is news",
+      "CONFIRM": "Create routine",
+      "CREATED": "Routine created. You can pause it in Auris Agents → Routines.",
+      "CREATE_ERROR": "Could not create the routine.",
+      "FROM_RUN": "Done on its own"
+    },
+    "ACTIONS": {
+      "ASKS": "{name} asks for your approval",
+      "WHY": "Why: {reason}",
+      "APPROVE": "Approve",
+      "EDIT": "Edit",
+      "REFUSE": "Refuse",
+      "EDITED": "edited",
+      "ERROR": "Could not decide now. Try again.",
+      "STATUS": {
+        "PENDING": "Waiting for approval",
+        "EXECUTING": "Running",
+        "EXECUTED": "Done",
+        "REFUSED": "Refused",
+        "FAILED": "Failed",
+        "DISCARDED": "Discarded (stopped)"
+      }
+    },
+    "PINS": {
+      "PIN": "Pin to panel",
+      "PINNED": "Pinned",
+      "ABOUT": "Charts you pinned from the chat. Each card asks the numbers again when it opens.",
+      "UNLOCK": "Pinned charts",
+      "EMPTY": "No pinned charts yet. Use \"Pin to panel\" under a chart in the chat.",
+      "UNPIN": "Unpin",
+      "LOADING": "Updating…",
+      "UNAVAILABLE": "Could not update this card now."
+    },
+    "TEAM": {
+      "SEARCH": "Search people, agents and channels",
+      "TABS": {
+        "ALL": "All",
+        "UNREAD": "Unread"
+      },
+      "SECTIONS": {
+        "UNREAD": "Unread · {count}",
+        "ALL": "All"
+      },
+      "NEW": {
+        "TITLE": "New",
+        "DM": "New message",
+        "CHANNEL": "New channel",
+        "AGENT": "New agent"
+      },
+      "AI": "AI",
+      "NO_MESSAGES": "No conversation yet",
+      "EMPTY": "Nobody found.",
+      "EMPTY_UNREAD": "Nothing unread. All caught up!",
+      "YESTERDAY": "Yesterday",
+      "MEMORY_TOGGLE": "What the AI remembers",
+      "HOME": {
+        "TITLE": "Your team",
+        "SUBTITLE": "Pick a person, an agent or a channel to talk to.",
+        "AGENTS": "AI agents ({count})",
+        "ONLINE": "Online now ({count})",
+        "NOBODY_ONLINE": "Nobody from the team is online now."
+      },
+      "MEMORY": {
+        "TITLE": "What {name} remembers",
+        "CLINIC_TITLE": "What the team remembers",
+        "CLOSE": "Close",
+        "UPDATED": "· updated {date}",
+        "EMPTY": "No memories yet.",
+        "SECTIONS": {
+          "CLINIC": "About the clinic",
+          "YOU": "About you",
+          "AGENT": "This agent"
+        },
+        "ORIGIN": {
+          "CONVERSATION": "Learned in a conversation on {date}",
+          "CORRECTION": "From a correction on {date}",
+          "MANUAL": "Written by the team on {date}"
+        },
+        "NO_PATIENT_DATA": "The memory keeps no patient data.",
+        "EDIT": "Edit",
+        "FREE_NOTE": "On Free the memory fills itself and you can read it. On Padrão you edit and delete it."
+      }
+    }
+  },
+  "AURIS_AGENTS": {
+    "ACTIVITY": {
+      "UNDERSTANDING": "Understanding the request",
+      "WORKING": "Working",
+      "ASKING": "Asking {name}",
+      "WAITING_APPROVAL": "Waiting for your approval",
+      "CHECKING_SCHEDULE": "Checking the schedule",
+      "CHECKING_CONVERSATIONS": "Looking at the conversations",
+      "CHECKING_CONTACTS": "Looking for the contact",
+      "CHECKING_FOLLOW_UPS": "Checking the follow-ups",
+      "CHECKING_FUNNEL": "Looking at the funnel",
+      "CHECKING_REPORTS": "Gathering the numbers",
+      "CHECKING_MARKETING": "Looking at marketing",
+      "CHECKING_TEAM": "Checking the team",
+      "CHECKING_FLOWS": "Looking at the flows",
+      "REMEMBERING": "Updating the memory",
+      "SEARCHING_HISTORY": "Searching the history",
+      "PREPARING_ROUTINE": "Preparing the routine",
+      "DRAWING_CHART": "Drawing the chart",
+      "TWO": "{first} and {second}",
+      "MANY": "{first}, {second} and {count} more",
+      "SECONDS": "{count}s",
+      "DONE": "Done",
+      "STOPPED": "Stopped",
+      "FAILED": "I couldn't finish",
+      "RETRY": "Try again",
+      "WAITING_HINT": "The card for you to approve shows in the answer.",
+      "WORKING_NOW": "working…",
+      "WORKING_IN_CHANNEL": "{name} is working…"
     }
   }
 }

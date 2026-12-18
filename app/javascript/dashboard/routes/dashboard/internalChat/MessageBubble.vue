@@ -9,6 +9,7 @@ import { copyTextToClipboard } from 'shared/helpers/clipboard';
 import { frontendURL, conversationUrl } from 'dashboard/helper/URLHelper';
 import { useAlert } from 'dashboard/composables';
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
+import AgentAvatar from 'dashboard/routes/dashboard/virtualClinic/components/team/AgentAvatar.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import ReactionDisplay from './ReactionDisplay.vue';
@@ -67,6 +68,19 @@ const accountId = useMapGetter('getCurrentAccountId');
 
 const senderName = computed(() => {
   return props.message.sender?.name || t('INTERNAL_CHAT.MESSAGE.DELETED_USER');
+});
+
+// An Auris Agents teammate that answered in the channel (T16): its face on
+// the map and the "AI" badge.
+const aiSender = computed(() => {
+  const sender = props.message.sender;
+  if (!sender?.is_ai) return null;
+  return {
+    persona: sender.agent_key,
+    name: sender.name || '',
+    avatar: sender.avatar,
+    origin: sender.origin,
+  };
 });
 
 const senderAvatar = computed(() => {
@@ -250,7 +264,9 @@ function handleUnvote(payload) {
     :class="groupWithPrevious ? 'py-0.5' : 'py-1.5'"
   >
     <div v-if="!groupWithPrevious" class="flex-shrink-0 pt-0.5">
+      <AgentAvatar v-if="aiSender" :member="aiSender" :size="32" />
       <Avatar
+        v-else
         :name="senderName"
         :src="senderAvatar"
         :size="32"
@@ -263,6 +279,13 @@ function handleUnvote(payload) {
       <div v-if="!groupWithPrevious" class="flex items-baseline gap-2">
         <span class="text-sm font-medium text-n-slate-12">
           {{ senderName }}
+        </span>
+        <span
+          v-if="aiSender"
+          class="rounded bg-n-alpha-2 px-1.5 py-0.5 text-[10px] font-medium text-n-slate-11"
+          data-test="ai-badge"
+        >
+          {{ t('INTERNAL_CHAT.AI_AGENTS.AI_BADGE') }}
         </span>
         <time class="text-xs text-n-slate-10">{{ timestamp }}</time>
         <span v-if="isEdited" class="text-xs text-n-slate-10">

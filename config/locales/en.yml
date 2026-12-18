@@ -481,7 +481,8 @@ en:
       sla_missed_resolution: 'SLA target resolution missed for conversation (#%{display_id})'
       internal_chat_mention: 'You have been mentioned in %{name}'
       internal_chat_new_message: 'New message from %{name}'
-      virtual_clinic_alert: '%{name} needs you in the Virtual clinic'
+      virtual_clinic_alert: '%{name} needs you in Auris Agents'
+      auris_agents_update: '%{name} finished a task in Auris Agents'
     attachment: 'Attachment'
     no_content: 'No content'
   activity_logs:
@@ -1357,6 +1358,62 @@ en:
   quotes:
     message: "Hi, %{name}! Here is your proposal %{number} from %{clinic}: %{url}\nTo open it, confirm the last 4 digits of your phone."
   virtual_clinic:
+    content_guard:
+      url: 'Links and websites are not allowed.'
+      code: 'Code, scripts and commands are not allowed.'
+      secret: 'Keys, passwords, tokens and environment variables are not allowed.'
+      injection: 'Orders to ignore the rules are not allowed.'
+      cpf: 'Patient data (CPF) is not allowed.'
+      phone: 'Patient data (phone) is not allowed.'
+      email: 'Patient data (e-mail) is not allowed.'
+    memories:
+      errors:
+        limit: 'The AI team already remembers %{max} things. Delete some before adding more.'
+    routines:
+      event_context: 'Event: %{event}. It happened %{count} time(s) in the last 5 minutes (ids: %{ids}).'
+      errors:
+        limit: 'The clinic already has %{max} active routines. Pause or delete one first.'
+        kind: 'Choose when it runs: once, daily, weekly or monthly.'
+        time: 'Give the time as HH:MM.'
+        weekdays: 'Choose at least one weekday.'
+        day: 'Choose a day of the month from 1 to 31.'
+        date: 'Give the date as YYYY-MM-DD.'
+      describe:
+        once: 'On %{date} at %{time}'
+        daily: 'Every day at %{time}'
+        weekly: 'Every %{weekdays} at %{time}'
+        monthly: 'Every month on day %{day} at %{time}'
+      events:
+        appointment_cancelled: 'When an appointment is cancelled'
+        no_show: 'When a patient misses an appointment'
+        send_failed: 'When a message fails to send'
+        agenda_full: 'When the schedule gets full'
+    write_actions:
+      target: 'Conversation #%{id} · %{name}'
+      summary:
+        schedule_message: 'Schedule a message for %{when}: "%{text}"'
+        follow_up: 'Follow-up on %{when} (not sent if the patient replies first): "%{text}"'
+        add_label: 'Add the label "%{label}"'
+        move_in_funnel: 'Move to the funnel stage "%{stage}"'
+        transfer: 'Transfer to %{name}'
+      errors:
+        conversation: 'Conversation not found.'
+        text: 'Write the message.'
+        when: 'Choose a date and time in the future.'
+        label: 'This label does not exist in the account.'
+        stage: 'This funnel stage does not exist or is turned off.'
+        agent: 'This person is not part of the account.'
+        not_allowed: 'Your access profile does not allow this action.'
+        already_decided: 'This request was already decided.'
+        token: 'This card expired. Open the list again.'
+    pins:
+      errors:
+        limit: 'You can pin up to %{max} charts.'
+    skills:
+      errors:
+        blocked_tool: 'The tool %{tool} is blocked for every skill.'
+        unknown_tool: 'The tool %{tool} is not on the list of allowed tools.'
+        too_long: 'The instructions can have at most %{max} characters.'
     layout:
       errors:
         invalid: 'The clinic layout is not in the expected format.'

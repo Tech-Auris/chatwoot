@@ -1,14 +1,23 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRoute } from 'vue-router';
 import { useEmitter } from 'dashboard/composables/emitter';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
 import VirtualClinicAPI from 'dashboard/api/virtualClinic';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import ChatChart from './ChatChart.vue';
+import RoutineProposalCard from './RoutineProposalCard.vue';
+import PendingActionCard from './PendingActionCard.vue';
+import LockedButton from './hub/LockedButton.vue';
 import HelenaNews from './HelenaNews.vue';
 import PersonaInfo from './PersonaInfo.vue';
+import { roleText, subtitleText } from '../teamStatus';
+import AgentAvatar from './team/AgentAvatar.vue';
+import AgentActivityBar from './team/AgentActivityBar.vue';
+import { clearFailed, loadActivity } from '../activityStore';
+import { useMemoryPanel } from '../composables/useMemoryPanel';
 
 const props = defineProps({
   member: { type: Object, required: true },
@@ -20,6 +29,8 @@ const props = defineProps({
   team: { type: Array, default: () => [] },
   // A question picked in the ⓘ of the team list, left in the field (not sent).
   question: { type: String, default: '' },
+  // Padrão-only features shown with a padlock (`ai_team.locks`).
+  locks: { type: Object, default: () => ({}) },
 });
 const emit = defineEmits(['asked']);
 
@@ -50,8 +61,12 @@ const timeline = computed(() => {
     ...messages.value.slice(openedCount.value).map(asItem),
   ];
 });
-const roleLabel = computed(() =>
-  t(`VIRTUAL_CLINIC.PERSONAS.${persona.value.toUpperCase()}`)
+const roleLabel = computed(() => roleText(props.member, t));
+// The memory column of the Equipe screen (only there: the internal chat).
+const route = useRoute();
+const memory = useMemoryPanel();
+const inTeamScreen = computed(() =>
+  String(route.name || '').startsWith('internal_chat')
 );
 
 const scrollToBottom = async () => {
@@ -72,15 +87,90 @@ const toolLabel = name => {
   const key = `VIRTUAL_CLINIC.TOOLS.${name.toUpperCase()}`;
   return te(key) ? t(key) : name;
 };
+// What came with an answer: charts, and routines the AI proposed.
+const CHART_TYPES = ['bar', 'line'];
+const chartsOf = message =>
+  (message.attachments || []).filter(item => CHART_TYPES.includes(item.type));
+const proposalsOf = message =>
+  (message.attachments || []).filter(item => item.type === 'routine_proposal');
+
+// Who this teammate handed the question to (T15), as runs of kind handoff.
+const handoffsOf = message =>
+  (message.attachments || []).filter(item => item.type === 'handoff');
+
+// Pin a chart to the panel (T14): the server keeps the query, not the numbers.
+const pinned = ref({});
+const pin = async (message, index) => {
+  await VirtualClinicAPI.pinChart(message.id, index);
+  pinned.value[`${message.id}-${index}`] = true;
+};
+
+// Writes the teammate asked for (T10): the card holds only the id; the
+// current state (and the one-use token) comes from the server.
+const pendingActions = ref({});
+const actionIdsOf = message =>
+  (message.attachments || [])
+    .filter(item => item.type === 'pending_action')
+    .map(item => item.id);
+const actionsOf = message =>
+  actionIdsOf(message)
+    .map(id => pendingActions.value[id])
+    .filter(Boolean);
+const loadPendingActions = async () => {
+  const ids = messages.value
+    .flatMap(actionIdsOf)
+    .filter(id => !pendingActions.value[id]);
+  if (!ids.length) return;
+  const { data } = await VirtualClinicAPI.getPendingActions({ ids });
+  data.pending_actions.forEach(action => {
+    pendingActions.value[action.id] = action;
+  });
+};
+watch(messages, loadPendingActions, { deep: true });
+
+// The footer "Fontes" (T11): tools and periods, as the server built them.
+const shortDate = iso => iso.split('-').reverse().join('/');
+const sourcesOf = message => {
+  const footer = (message.attachments || []).find(
+    item => item.type === 'sources'
+  );
+  if (!footer) return '';
+  return footer.items
+    .map(item =>
+      item.from
+        ? t('VIRTUAL_CLINIC.CHAT.SOURCE_PERIOD', {
+            tool: toolLabel(item.tool),
+            from: shortDate(item.from),
+            to: shortDate(item.to),
+          })
+        : t('VIRTUAL_CLINIC.CHAT.SOURCE_NOW', { tool: toolLabel(item.tool) })
+    )
+    .join(' · ');
+};
+
+// "perguntar_secretary" → the name of that teammate.
+const teammateName = tool =>
+  props.team.find(m => `perguntar_${m.persona}` === tool)?.name || '';
+// The same labels as the activity bar (older answers: the tool names).
 const toolsUsed = message =>
   [
-    ...new Set((message.tool_calls || []).map(call => toolLabel(call.name))),
+    ...new Set(
+      (message.tool_calls || []).map(call =>
+        call.label_key
+          ? t(call.label_key, { name: teammateName(call.name) })
+          : toolLabel(call.name)
+      )
+    ),
   ].join(' · ');
+
+// The conversation, for "what the agents are doing" (T01c).
+const threadId = ref(null);
 
 const send = async content => {
   const text = content.trim();
   if (!text || isThinking.value) return;
   notice.value = '';
+  clearFailed('ai_thread', threadId.value);
   try {
     const { data } = await VirtualClinicAPI.sendMessage(persona.value, text);
     draft.value = '';
@@ -113,12 +203,23 @@ const load = async () => {
   notice.value = '';
   const { data } = await VirtualClinicAPI.getThread(persona.value);
   messages.value = data.messages;
+  threadId.value = data.thread_id;
+  loadActivity(data.thread_id).catch(() => {});
   openedCount.value = data.messages.length;
   scrollToBottom();
   loadAlerts();
   askPicked();
 };
 watch(persona, load, { immediate: true });
+
+// "Tentar de novo" in the activity bar: the last question again.
+const retryLast = () => {
+  clearFailed('ai_thread', threadId.value);
+  const question = [...messages.value]
+    .reverse()
+    .find(item => item.role === 'user');
+  if (question) send(question.content);
+};
 
 const retry = message => {
   const index = messages.value.indexOf(message);
@@ -129,8 +230,22 @@ const retry = message => {
   if (question) send(question.content);
 };
 
+// Stop: the answer being written ends before its next tool call.
+const stopping = ref(false);
+const stop = async () => {
+  const pending = messages.value.find(message => message.status === 'pending');
+  if (!pending || stopping.value) return;
+  stopping.value = true;
+  try {
+    await VirtualClinicAPI.stopAnswer(persona.value, pending.id);
+  } finally {
+    stopping.value = false;
+  }
+};
+
 const reset = async () => {
-  await VirtualClinicAPI.resetThread(persona.value);
+  const { data } = await VirtualClinicAPI.resetThread(persona.value);
+  threadId.value = data?.thread_id || null;
   messages.value = [];
   openedCount.value = 0;
   notice.value = '';
@@ -151,11 +266,16 @@ const patchPending = (id, patch) => {
   scrollToBottom();
 };
 useEmitter('virtualClinicMessageDelta', data =>
-  patchPending(data.id, { content: data.content, activity: null })
+  patchPending(data.id, { content: data.content })
 );
-useEmitter('virtualClinicMessageActivity', data =>
-  patchPending(data.id, { content: null, activity: data.tool })
-);
+
+// A routine or task of this teammate wrote here on its own.
+useEmitter('virtualClinicMessageCreated', data => {
+  if (data.persona !== persona.value) return;
+  if (messages.value.some(message => message.id === data.id)) return;
+  messages.value.push(data);
+  scrollToBottom();
+});
 
 useEmitter('virtualClinicMessageUpdated', data => {
   const index = messages.value.findIndex(message => message.id === data.id);
@@ -168,20 +288,25 @@ useEmitter('virtualClinicMessageUpdated', data => {
 <template>
   <section class="flex flex-col w-full h-full bg-n-solid-1">
     <header class="flex items-center gap-3 px-4 py-3 border-b border-n-weak">
-      <span
-        class="grid text-sm font-semibold rounded-full size-9 place-items-center bg-n-teal-3 text-n-teal-11"
-      >
-        {{ member.name.charAt(0) }}
-      </span>
+      <AgentAvatar :member="member" :size="36" />
       <div class="flex flex-col min-w-0">
-        <span class="text-sm font-semibold text-n-slate-12">
+        <span
+          class="flex items-center gap-1.5 text-sm font-semibold text-n-slate-12"
+        >
           {{ member.name }}
-          <span class="ml-1 text-xs font-medium text-n-teal-11">
-            {{ roleLabel }}
+          <span
+            class="px-1.5 py-px text-xs font-normal rounded-md bg-n-alpha-2 text-n-slate-11"
+          >
+            {{ member.title || roleLabel }}
+          </span>
+          <span
+            class="px-1.5 py-px text-xs font-medium rounded-md bg-n-brand/10 text-n-brand"
+          >
+            {{ t('VIRTUAL_CLINIC.TEAM.AI') }}
           </span>
         </span>
         <span class="text-xs truncate text-n-slate-11">
-          {{ t(`VIRTUAL_CLINIC.CHAT.SUBTITLE.${persona.toUpperCase()}`) }}
+          {{ subtitleText(member, t) }}
         </span>
       </div>
       <span class="flex ml-auto">
@@ -199,6 +324,16 @@ useEmitter('virtualClinicMessageUpdated', data => {
         variant="ghost"
         size="xs"
         @click="reset"
+      />
+      <Button
+        v-if="inTeamScreen"
+        icon="i-lucide-brain"
+        :variant="memory.open.value ? 'faded' : 'ghost'"
+        color="slate"
+        size="xs"
+        :title="t('VIRTUAL_CLINIC.TEAM.MEMORY_TOGGLE')"
+        data-test="memory-toggle"
+        @click="memory.toggle"
       />
     </header>
 
@@ -256,12 +391,24 @@ useEmitter('virtualClinicMessageUpdated', data => {
             :notifications="itemNews.notifications"
             :release="itemNews.release"
           />
-          <p
+          <div
             v-else-if="message.role === 'user'"
-            class="self-end max-w-[80%] px-3 py-2 text-sm text-white rounded-2xl rounded-br-sm bg-n-brand whitespace-pre-wrap"
+            class="flex flex-col items-end self-end max-w-[80%] gap-0.5"
           >
-            {{ message.content }}
-          </p>
+            <span
+              v-if="message.run_id"
+              class="flex items-center gap-1 text-xs text-n-slate-10"
+              data-run-badge
+            >
+              <Icon icon="i-lucide-repeat" class="size-3" />
+              {{ t('VIRTUAL_CLINIC.ROUTINES.FROM_RUN') }}
+            </span>
+            <p
+              class="px-3 py-2 text-sm text-white rounded-2xl rounded-br-sm bg-n-brand whitespace-pre-wrap"
+            >
+              {{ message.content }}
+            </p>
+          </div>
           <div
             v-else-if="message.status === 'pending' && message.content"
             class="self-start max-w-[92%] px-3 py-2 text-sm rounded-2xl rounded-bl-sm bg-n-alpha-2 text-n-slate-12"
@@ -276,16 +423,29 @@ useEmitter('virtualClinicMessageUpdated', data => {
           </div>
           <div
             v-else-if="message.status === 'pending'"
-            class="self-start px-3 py-2 text-sm rounded-2xl rounded-bl-sm bg-n-alpha-2 text-n-slate-11"
+            class="self-start px-3 py-2 rounded-2xl rounded-bl-sm bg-n-alpha-2 text-n-slate-11"
+            :aria-label="
+              t('VIRTUAL_CLINIC.CHAT.THINKING', { name: member.name })
+            "
+            data-thinking
           >
-            {{
-              message.activity
-                ? t('VIRTUAL_CLINIC.CHAT.ACTIVITY', {
-                    name: member.name,
-                    tool: toolLabel(message.activity),
-                  })
-                : t('VIRTUAL_CLINIC.CHAT.THINKING', { name: member.name })
-            }}
+            <Icon icon="i-lucide-ellipsis" class="size-4 animate-pulse" />
+          </div>
+          <div
+            v-else-if="message.status === 'cancelled'"
+            class="self-start max-w-[92%] px-3 py-2 text-sm rounded-2xl rounded-bl-sm bg-n-alpha-2 text-n-slate-11"
+            data-cancelled
+          >
+            <div
+              v-dompurify-html="
+                formatMessage(message.content || '', false, false)
+              "
+              class="leading-relaxed"
+            />
+            <span class="flex items-center gap-1 mt-1 text-xs text-n-slate-10">
+              <Icon icon="i-lucide-circle-stop" class="size-3" />
+              {{ t('VIRTUAL_CLINIC.CHAT.STOPPED') }}
+            </span>
           </div>
           <div
             v-else-if="message.status === 'failed'"
@@ -310,13 +470,71 @@ useEmitter('virtualClinicMessageUpdated', data => {
               "
               class="leading-relaxed [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_table]:w-full [&_table]:my-2 [&_td]:px-1.5 [&_td]:py-0.5 [&_td]:border-b [&_td]:border-n-weak [&_th]:px-1.5 [&_th]:text-left"
             />
-            <ChatChart
-              v-for="(chart, index) in message.attachments || []"
+            <template
+              v-for="(chart, index) in chartsOf(message)"
               :key="`chart-${message.id}-${index}`"
-              :chart="chart"
+            >
+              <ChatChart :chart="chart" />
+              <LockedButton
+                feature="pin_chart"
+                :locked="locks.pin_chart === true"
+                :disabled="pinned[`${message.id}-${index}`]"
+                icon="i-lucide-pin"
+                variant="ghost"
+                size="xs"
+                :label="
+                  pinned[`${message.id}-${index}`]
+                    ? t('VIRTUAL_CLINIC.PINS.PINNED')
+                    : t('VIRTUAL_CLINIC.PINS.PIN')
+                "
+                data-pin
+                @click="pin(message, index)"
+              />
+            </template>
+            <RoutineProposalCard
+              v-for="(proposal, index) in proposalsOf(message)"
+              :key="`routine-${message.id}-${index}`"
+              :proposal="proposal"
+            />
+            <PendingActionCard
+              v-for="action in actionsOf(message)"
+              :key="`action-${action.id}`"
+              :action="action"
+              :agent-name="member.name"
+              @decided="data => (pendingActions[data.id] = data)"
             />
             <p
-              v-if="message.tool_calls?.length"
+              v-for="handoff in handoffsOf(message)"
+              :key="`handoff-${handoff.run_id}`"
+              class="flex items-center gap-1 mt-2 text-xs"
+              :class="
+                handoff.status === 'done' ? 'text-n-slate-11' : 'text-n-ruby-11'
+              "
+              data-handoff
+            >
+              <Icon icon="i-lucide-corner-down-right" class="size-3" />
+              {{
+                handoff.status === 'done'
+                  ? t('VIRTUAL_CLINIC.CHAT.HANDOFF_DONE', {
+                      name: handoff.to_name,
+                    })
+                  : t('VIRTUAL_CLINIC.CHAT.HANDOFF_FAILED', {
+                      name: handoff.to_name,
+                    })
+              }}
+            </p>
+            <p
+              v-if="sourcesOf(message)"
+              class="flex items-start gap-1 mt-2 text-xs text-n-slate-10"
+              data-sources
+            >
+              <Icon icon="i-lucide-database" class="size-3 mt-0.5 shrink-0" />
+              {{
+                t('VIRTUAL_CLINIC.CHAT.SOURCES', { items: sourcesOf(message) })
+              }}
+            </p>
+            <p
+              v-else-if="message.tool_calls?.length"
               class="flex items-center gap-1 mt-2 text-xs text-n-slate-10"
             >
               <Icon icon="i-lucide-database" class="size-3" />
@@ -331,6 +549,13 @@ useEmitter('virtualClinicMessageUpdated', data => {
       </div>
     </div>
 
+    <AgentActivityBar
+      :thread-id="threadId"
+      :team="team"
+      :stopping="stopping"
+      @stop="stop"
+      @retry="retryLast"
+    />
     <div class="flex flex-wrap gap-1.5 px-4 pb-2 w-full max-w-4xl mx-auto">
       <button
         v-for="suggestion in member.suggestions"
@@ -362,8 +587,18 @@ useEmitter('virtualClinicMessageUpdated', data => {
         @keydown="onKeydown"
       />
       <Button
+        v-if="isThinking"
+        icon="i-lucide-square"
+        ruby
+        :label="t('VIRTUAL_CLINIC.CHAT.STOP')"
+        :is-loading="stopping"
+        data-stop
+        @click="stop"
+      />
+      <Button
+        v-else
         icon="i-lucide-send-horizontal"
-        :disabled="isThinking || !draft.trim()"
+        :disabled="!draft.trim()"
         @click="send(draft)"
       />
     </div>

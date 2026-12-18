@@ -5,7 +5,14 @@ import { useRoute } from 'vue-router';
 import Button from 'dashboard/components-next/button/Button.vue';
 import PeopleList from './PeopleList.vue';
 import PersonaInfo from './PersonaInfo.vue';
-import { canChat, faceLines, formatReais, isFaded } from '../teamStatus';
+import {
+  canChat,
+  faceLines,
+  formatReais,
+  isFaded,
+  missingActionFor,
+  roleText,
+} from '../teamStatus';
 
 const props = defineProps({
   clinicName: { type: String, default: '' },
@@ -25,6 +32,7 @@ const emit = defineEmits([
   'editProfile',
   'memberSettings',
   'teamSettings',
+  'openHub',
   'ask',
 ]);
 const { t } = useI18n();
@@ -33,26 +41,9 @@ const members = computed(() => props.aiTeam?.members || []);
 const chatWith = persona => canChat(persona, props.aiTeam);
 
 // Where the administrator goes to be able to talk to the AI team.
-const missingAction = computed(() => {
-  if (props.aiTeam?.chat_missing === 'mcp') {
-    return {
-      label: t('VIRTUAL_CLINIC.AI_TEAM.ENABLE_MCP'),
-      hint: t('VIRTUAL_CLINIC.AI_TEAM.MISSING_MCP'),
-      to: { name: 'settings_integrations_mcp' },
-    };
-  }
-  if (props.aiTeam?.chat_missing === 'openai_key') {
-    return {
-      label: t('VIRTUAL_CLINIC.AI_TEAM.CONFIGURE_OPENAI'),
-      hint: t('VIRTUAL_CLINIC.AI_TEAM.MISSING_OPENAI'),
-      to: {
-        name: 'settings_applications_integration',
-        params: { integration_id: 'openai' },
-      },
-    };
-  }
-  return null;
-});
+const missingAction = computed(() =>
+  missingActionFor(props.aiTeam?.chat_missing, t)
+);
 
 // The month numbers of the manager and the marketing teammate, from the live
 // status (agents don't get the manager's). What Clara does is in her
@@ -116,6 +107,17 @@ const select = member => {
           {{ t('VIRTUAL_CLINIC.AI_TEAM.TITLE', { count: members.length }) }}
         </h2>
         <Button
+          v-if="aiTeam.manages_team"
+          icon="i-lucide-bot"
+          variant="ghost"
+          color="slate"
+          size="xs"
+          class="!w-5"
+          data-open-hub
+          :title="t('VIRTUAL_CLINIC.HUB.OPEN')"
+          @click="emit('openHub')"
+        />
+        <Button
           v-if="aiTeam.roster?.length"
           icon="i-lucide-sliders-horizontal"
           variant="ghost"
@@ -154,9 +156,7 @@ const select = member => {
                 {{ alertCounts[member.persona] }}
               </span>
               <span class="ml-1 text-xs text-n-slate-11">
-                {{
-                  t(`VIRTUAL_CLINIC.PERSONAS.${member.persona.toUpperCase()}`)
-                }}
+                {{ roleText(member, t) }}
               </span>
             </span>
             <span

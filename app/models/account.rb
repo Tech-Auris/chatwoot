@@ -223,6 +223,14 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :license_renewals, dependent: :delete_all
   has_many :commercial_offers, dependent: :delete_all # after upgrade_orders, which point at them
   has_one :virtual_clinic_layout, dependent: :destroy
+  has_many :virtual_clinic_agents, dependent: :destroy_async
+  has_many :virtual_clinic_skills, dependent: :destroy_async
+  has_many :virtual_clinic_audit_logs, dependent: :delete_all
+  has_many :virtual_clinic_memories, dependent: :delete_all
+  has_many :virtual_clinic_routines, dependent: :destroy_async
+  has_many :virtual_clinic_routine_runs, dependent: :delete_all
+  has_many :virtual_clinic_pending_actions, dependent: :delete_all
+  has_many :virtual_clinic_pins, dependent: :delete_all
   has_many :virtual_clinic_alerts, dependent: :destroy_async
   has_many :virtual_clinic_summaries, dependent: :destroy_async
   has_many :whatsapp_channels, dependent: :destroy_async, class_name: '::Channel::Whatsapp'

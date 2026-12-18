@@ -430,8 +430,10 @@ const menuItems = computed(() => {
           {
             name: 'VirtualClinic',
             label: t('SIDEBAR.VIRTUAL_CLINIC'),
-            icon: 'i-lucide-map',
-            to: accountScopedRoute('virtual_clinic_index'),
+            icon: 'i-lucide-users',
+            // Opens on the Equipe screen (the internal chat); the map is
+            // the second view.
+            to: accountScopedRoute('internal_chat_home'),
             activeOn: [
               'virtual_clinic_index',
               'internal_chat',
@@ -440,6 +442,7 @@ const menuItems = computed(() => {
               'internal_chat_dm',
               'internal_chat_thread',
               'internal_chat_drafts',
+              'internal_chat_ai',
             ],
             getterKeys: {
               count: 'virtualClinic/getMenuBadge',

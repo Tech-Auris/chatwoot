@@ -39,7 +39,13 @@ import { inSeason } from '../engine/seasons';
 import { CALL_SCREEN, CLOCK, clockTime } from '../engine/livePieces';
 import CallScreenPanel from './CallScreenPanel.vue';
 import { useClinicPresence } from '../composables/useClinicPresence';
-import { canChat, faceLines, formatReais, isFaded } from '../teamStatus';
+import {
+  canChat,
+  faceLines,
+  formatReais,
+  isFaded,
+  roleText,
+} from '../teamStatus';
 
 const props = defineProps({
   aiTeam: { type: Object, default: null },
@@ -107,8 +113,12 @@ const NEAR = 4 * TILE;
 // The "how to walk" hint goes away once the user has walked.
 const hasWalked = ref(false);
 
+// Only teammates with a seat in this layout (an agent the clinic created
+// gets one from Index.vue; none while the clinic is being edited).
 const members = computed(() =>
-  props.aiTeam?.visible ? props.aiTeam.members : []
+  props.aiTeam?.visible
+    ? props.aiTeam.members.filter(member => props.layout.team[member.persona])
+    : []
 );
 // Talking to them needs the clinic's OpenAI key (their "Assistente") and an
 // access profile that lets the user talk to each one; they are only faded
@@ -883,7 +893,7 @@ onBeforeUnmount(() => {
                 {{ t('VIRTUAL_CLINIC.MAP.RAISED_HAND') }}
               </span>
               {{ nameOf(member) }} ·
-              {{ t(`VIRTUAL_CLINIC.PERSONAS.${member.persona.toUpperCase()}`) }}
+              {{ roleText(member, t) }}
             </button>
           </div>
           <span

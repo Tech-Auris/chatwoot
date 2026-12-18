@@ -214,6 +214,7 @@
       }
     },
     "MENTION": {
+      "AI_AGENTS": "Agentes de IA",
       "AGENTS": "Agentes",
       "TEAMS": "Times"
     },

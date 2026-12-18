@@ -19,6 +19,19 @@ RSpec.describe 'Virtual clinic threads API', type: :request do
     expect(response.parsed_body['messages']).to eq([])
   end
 
+  it 'marks the conversation as read when it opens and when an answer arrives while open' do
+    freeze_time do
+      get url, headers: admin.create_new_auth_token, as: :json
+      thread = VirtualClinicThread.find(response.parsed_body['thread_id'])
+      expect(thread.last_read_at).to eq(Time.current)
+
+      travel 1.minute
+      post "#{url}/read", headers: admin.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:ok)
+      expect(thread.reload.last_read_at).to eq(Time.current)
+    end
+  end
+
   it 'stores the question, a pending answer and queues the AI' do
     expect do
       post "#{url}/messages", params: { content: 'Quem você está atendendo agora?' }, headers: admin.create_new_auth_token, as: :json
@@ -116,5 +129,27 @@ RSpec.describe 'Virtual clinic threads API', type: :request do
 
     patch settings_url, params: { daily_question_limit: '' }, headers: admin.create_new_auth_token, as: :json
     expect(VirtualClinic::QuestionLimit.for(account.reload)).to be_nil
+  end
+
+  it 'stops the answer being written' do
+    thread = VirtualClinicThread.current_for(account: account, user: admin, persona: 'secretary')
+    answer = thread.messages.create!(role: :assistant, status: :pending)
+
+    post "#{url}/stop", params: { message_id: answer.id }, headers: admin.create_new_auth_token, as: :json
+
+    expect(response).to have_http_status(:ok)
+    expect(VirtualClinic::Stop.requested?(answer.id)).to be(true)
+  ensure
+    Redis::Alfred.delete(VirtualClinic::Stop.key(answer.id)) if answer
+  end
+
+  it 'does not stop an answer of someone else' do
+    thread = VirtualClinicThread.current_for(account: account, user: agent, persona: 'secretary')
+    answer = thread.messages.create!(role: :assistant, status: :pending)
+
+    post "#{url}/stop", params: { message_id: answer.id }, headers: admin.create_new_auth_token, as: :json
+
+    expect(response).to have_http_status(:not_found)
+    expect(VirtualClinic::Stop.requested?(answer.id)).to be(false)
   end
 end

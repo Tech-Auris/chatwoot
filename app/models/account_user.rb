@@ -51,6 +51,8 @@ class AccountUser < ApplicationRecord
   after_update_commit :notify_feature_access_changed, if: -> { saved_change_to_role? || saved_change_to_access_profile_id? }
 
   validates :user_id, uniqueness: { scope: :account_id }
+  # The job in the clinic ("Recepção"), shown in the Auris Agents Equipe list.
+  validates :title, length: { maximum: 40 }
 
   def create_notification_setting
     setting = user.notification_settings.new(account_id: account.id)

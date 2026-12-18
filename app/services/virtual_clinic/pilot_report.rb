@@ -14,7 +14,7 @@ class VirtualClinic::PilotReport
   end
 
   def rows
-    answers.group_by { |answer| [answer.thread.account, answer.thread.persona, answer.model] }.map do |(account, persona, model), group|
+    answers.group_by { |answer| [answer.thread.account, answer.thread.agent_key, answer.model] }.map do |(account, persona, model), group|
       seconds = group.select(&:done?).map { |answer| (answer.updated_at - answer.created_at).round }.sort
       [account.id, account.name, persona, model, group.size, failed_pct(group), percentile(seconds, 50), percentile(seconds, 90),
        *usage_columns(group), *cost_columns(group), top_tools(group)]

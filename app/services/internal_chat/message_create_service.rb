@@ -41,6 +41,7 @@ class InternalChat::MessageCreateService
     dispatch_event
     process_mentions
     process_notifications
+    VirtualClinic::ChannelMentions.new(@message).perform
   end
 
   def validate_parent_message!

@@ -106,6 +106,8 @@ const props = defineProps({
   inboxPhoneNumber: { type: String, default: null },
   enableMentionDropdown: { type: Boolean, default: false },
   enableConversationMention: { type: Boolean, default: false },
+  // AI teammates offered after @ (internal chat channels with Auris Agents).
+  mentionAgents: { type: Array, default: () => [] },
 });
 
 const emit = defineEmits([
@@ -902,6 +904,7 @@ defineExpose({ focusEditorInputField, insertMentionTrigger });
       v-if="showUserMentions && (isPrivate || enableMentionDropdown)"
       :search-key="mentionSearchKey"
       :exclude-user-id="enableMentionDropdown ? currentUser?.id : null"
+      :ai-agents="mentionAgents"
       @select-agent="content => insertSpecialContent('mention', content)"
     />
     <CannedResponse

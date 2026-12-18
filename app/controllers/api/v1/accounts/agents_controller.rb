@@ -167,11 +167,11 @@ class Api::V1::Accounts::AgentsController < Api::V1::Accounts::BaseController
   end
 
   def account_user_attributes
-    [:role, :availability, :auto_offline, :access_profile_id]
+    [:role, :availability, :auto_offline, :access_profile_id, :title]
   end
 
   def allowed_agent_params
-    [:name, :email, :role, :availability, :auto_offline, :password, :password_confirmation, :access_profile_id]
+    [:name, :email, :role, :availability, :auto_offline, :password, :password_confirmation, :access_profile_id, :title]
   end
 
   def agent_params

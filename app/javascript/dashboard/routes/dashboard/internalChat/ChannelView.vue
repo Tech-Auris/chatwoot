@@ -23,6 +23,7 @@ import ChannelSettings from './ChannelSettings.vue';
 import EditMembersModal from './EditMembersModal.vue';
 import ProFeatureNudge from './ProFeatureNudge.vue';
 import { useInternalChatPro } from 'dashboard/composables/useInternalChatPro';
+import { useChannelAgents } from 'dashboard/routes/dashboard/virtualClinic/composables/useChannelAgents';
 
 const props = defineProps({
   channelId: {
@@ -35,6 +36,20 @@ const store = useStore();
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
+
+// Auris Agents teammates of the channel, offered after @ (T16).
+const channelAgents = useChannelAgents();
+const hasAurisAgents = computed(
+  () =>
+    store.getters['accounts/getAccount'](Number(route.params.accountId))
+      ?.virtual_clinic_enabled === true
+);
+const mentionAgents = computed(() =>
+  hasAurisAgents.value ? channelAgents.agentsOf(props.channelId) : []
+);
+onMounted(() => {
+  if (hasAurisAgents.value) channelAgents.load(props.channelId);
+});
 
 const typingUsers = computed(() => {
   return (
@@ -628,6 +643,7 @@ onBeforeUnmount(() => {
         ref="editorRef"
         :disabled="messagesUIFlags.isSending"
         :editing-message="editingMessage"
+        :mention-agents="mentionAgents"
         @send="handleSend"
         @typing="handleTyping"
         @draft-update="handleDraftUpdate"

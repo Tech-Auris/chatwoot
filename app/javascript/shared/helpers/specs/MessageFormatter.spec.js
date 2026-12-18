@@ -194,4 +194,17 @@ describe('#MessageFormatter', () => {
       expect(html).toContain('data-conversation-id="1&quot; onclick=&quot;x"');
     });
   });
+
+  describe('Auris Agents mentions', () => {
+    it('renders a mention of an AI agent like a mention of a person', () => {
+      const html = new MessageFormatter(
+        '[@Helena](mention://agent/manager/Helena) quantos leads hoje?'
+      ).formattedMessage;
+
+      expect(html).toContain(
+        '<span class="prosemirror-mention-node">@Helena</span>'
+      );
+      expect(html).not.toContain('mention://');
+    });
+  });
 });

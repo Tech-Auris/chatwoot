@@ -47,7 +47,11 @@ export default {
 
       if (!primaryActor) return;
 
-      if (notificationType === 'virtual_clinic_alert') {
+      if (
+        ['virtual_clinic_alert', 'auris_agents_update'].includes(
+          notificationType
+        )
+      ) {
         this.$router.push({
           name: 'virtual_clinic_index',
           params: { accountId: this.accountId },

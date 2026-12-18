@@ -5,6 +5,8 @@ import { layerPath, layersOf, lookSheet } from '../engine/avatar';
 // Standing, facing front (row 1, column 18 of the sheet), from the top of
 // the hair down to the feet: 32×52 of the 32×64 frame.
 export const FRONT = { x: 18 * 32, y: 64 + 12, width: 32, height: 52 };
+// Head and shoulders of the same frame (avatars in the chat lists).
+export const FACE = { x: 18 * 32, y: 64 + 12, width: 32, height: 32 };
 // The six frames of standing facing front (the preview).
 export const IDLE_FRONT = { x: 18 * 32, y: 64, width: 6 * 32, height: 64 };
 
@@ -93,9 +95,12 @@ const swatches = reactive({});
 const remember = (store, key, load) => {
   if (!(key in store)) {
     store[key] = '';
-    load().then(value => {
-      store[key] = value;
-    });
+    // Art missing in this environment: stays '' and the initial shows.
+    load()
+      .then(value => {
+        store[key] = value;
+      })
+      .catch(() => {});
   }
   return store[key];
 };
@@ -107,6 +112,11 @@ export function useAvatarArt() {
     remember(thumbnails, lookSheet(look), async () =>
       (await drawLook(look, FRONT)).toDataURL()
     );
+  // Head and shoulders, for the round avatars of the chat ('' while it loads).
+  const face = look =>
+    remember(thumbnails, `face:${lookSheet(look)}`, async () =>
+      (await drawLook(look, FACE)).toDataURL()
+    );
   // `colors`: every color of the style of `name`.
   const swatch = (name, colors = []) =>
     remember(swatches, name, () =>
@@ -115,5 +125,5 @@ export function useAvatarArt() {
         colors.find(color => color !== name)
       )
     );
-  return { thumbnail, swatch };
+  return { thumbnail, face, swatch };
 }

@@ -14,12 +14,18 @@ vi.mock('../composables/useAvatarArt', () => ({
 }));
 
 const dispatch = vi.fn(() => Promise.resolve());
+const saveProfileTitle = vi.fn(() => Promise.resolve());
+vi.mock('dashboard/api/virtualClinic', () => ({
+  default: { saveProfileTitle: (...args) => saveProfileTitle(...args) },
+}));
 vi.mock('dashboard/composables/store', async () => {
   const { ref } = await vi.importActual('vue');
   return {
     useStore: () => ({ dispatch }),
-    useMapGetter: () =>
-      ref({ id: 1, name: 'Fábio Rocha', display_name: '', avatar_url: '' }),
+    useMapGetter: key =>
+      key === 'agents/getAgents'
+        ? ref([{ id: 1, title: 'Gestão' }])
+        : ref({ id: 1, name: 'Fábio Rocha', display_name: '', avatar_url: '' }),
   };
 });
 
@@ -35,6 +41,20 @@ const mountEditor = props =>
   mount(ProfileEditor, { props, global: { stubs: { Dialog: DialogStub } } });
 
 describe('ProfileEditor', () => {
+  it('saves the job in the clinic when it changed', async () => {
+    const wrapper = mountEditor();
+    const title = wrapper.find('[data-field="job-title"]');
+    expect(title.element.value).toBe('Gestão');
+    await title.setValue('Recepção');
+
+    await wrapper.findComponent(DialogStub).vm.$emit('confirm');
+    await new Promise(resolve => {
+      setTimeout(resolve);
+    });
+
+    expect(saveProfileTitle).toHaveBeenCalledWith('Recepção');
+  });
+
   it('saves the names to the profile and closes', async () => {
     const wrapper = mountEditor();
     const [name, displayName] = wrapper.findAll('input:not([type="file"])');

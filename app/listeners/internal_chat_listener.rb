@@ -9,7 +9,7 @@ class InternalChatListener < BaseListener
 
     unhide_dm_members(channel) if channel.channel_type_dm?
     broadcast(account, tokens, INTERNAL_CHAT_MESSAGE_CREATED, message_event_data(message))
-    broadcast_typing_off(account, channel, message.sender)
+    broadcast_typing_off(account, channel, message.sender) if message.sender
   end
 
   def internal_chat_message_updated(event)
@@ -47,26 +47,29 @@ class InternalChatListener < BaseListener
                 status: channel.status,
                 category_id: channel.category_id,
                 last_activity_at: channel.last_activity_at,
-                member_user_ids: channel.channel_members.pluck(:user_id)
+                member_user_ids: channel.channel_members.pluck(:user_id),
+                agent_keys: channel.channel_agents.joins(:agent).pluck('virtual_clinic_agents.key')
               })
   end
 
+  # `user`: a person typing; `agent_sender`: an AI teammate working on an answer (T16).
   def internal_chat_typing_on(event)
     channel = event.data[:channel]
     user = event.data[:user]
     account = channel.account
     tokens = member_tokens(channel, exclude_user: user)
 
-    broadcast(account, tokens, INTERNAL_CHAT_TYPING_ON, { channel: { id: channel.id }, user: user.push_event_data })
+    broadcast(account, tokens, INTERNAL_CHAT_TYPING_ON, { channel: { id: channel.id }, user: user&.push_event_data || event.data[:agent_sender] })
   end
 
+  # `user`: a person typing; `agent_sender`: an AI teammate working on an answer (T16).
   def internal_chat_typing_off(event)
     channel = event.data[:channel]
     user = event.data[:user]
     account = channel.account
     tokens = member_tokens(channel, exclude_user: user)
 
-    broadcast(account, tokens, INTERNAL_CHAT_TYPING_OFF, { channel: { id: channel.id }, user: user.push_event_data })
+    broadcast(account, tokens, INTERNAL_CHAT_TYPING_OFF, { channel: { id: channel.id }, user: user&.push_event_data || event.data[:agent_sender] })
   end
 
   def internal_chat_poll_voted(event)
@@ -134,7 +137,7 @@ class InternalChatListener < BaseListener
     {
       id: message.id, content: message.content, content_type: message.content_type,
       content_attributes: message.content_attributes, internal_chat_channel_id: message.internal_chat_channel_id,
-      sender: message.sender.push_event_data, parent_id: message.parent_id, echo_id: message.echo_id,
+      sender: message.sender_data, parent_id: message.parent_id, echo_id: message.echo_id,
       replies_count: message.replies_count, created_at: message.created_at, updated_at: message.updated_at,
       reactions: message.reactions.includes(:user).map { |r| { id: r.id, emoji: r.emoji, user_id: r.user_id, user: { name: r.user&.name } } },
       attachments: message.attachments.map { |a| attachment_event_data(a) }

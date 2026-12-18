@@ -219,7 +219,7 @@ const openConversation = async notificationItem => {
     openInternalChatChannel(notificationItem);
     return;
   }
-  if (notificationType === 'virtual_clinic_alert') {
+  if (['virtual_clinic_alert', 'auris_agents_update'].includes(notificationType)) {
     openVirtualClinicAlert(notificationItem);
     return;
   }

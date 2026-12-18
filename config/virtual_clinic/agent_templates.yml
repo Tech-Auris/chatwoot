@@ -1,0 +1,21 @@
+# Starting points for the agents a clinic creates in Auris Agents (Padrão
+# plan). Everything can be changed after; the skills come from the clinic's
+# list. Clinic agents only talk to the clinic team, never to patients.
+financeiro:
+  name: Financeiro
+  role: financeiro
+  scope: orçamentos, procedimentos realizados, valor previsto e realizado do funil
+  instructions: Responda sobre valores com o período e a origem de cada número. Quando faltar dado financeiro na Auris, diga isso claramente.
+  skills: [manager_padrao]
+pos_consulta:
+  name: Pós-consulta
+  role: pós-consulta
+  scope: follow-ups depois da consulta, pacientes que não voltaram e mensagens programadas
+  instructions: Acompanhe os follow-ups em andamento e aponte quem está sem retorno há mais tempo.
+  skills: [secretary_padrao]
+recepcao:
+  name: Recepção
+  role: recepção
+  scope: quem está sendo atendido agora, quem espera resposta e os agendamentos do dia
+  instructions: Diga quem espera resposta há mais tempo e o que está agendado para hoje.
+  skills: [secretary_padrao]

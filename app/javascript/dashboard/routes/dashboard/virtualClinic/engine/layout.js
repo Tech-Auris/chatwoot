@@ -375,6 +375,7 @@ export const CHARACTERS = {
 // around or the clinic moved them elsewhere.
 export function seatedDrop(persona, place) {
   const desk = CHARACTERS[persona];
+  if (!desk) return 0;
   const atDesk =
     !place.moving && !place.away && place.x === desk.x && place.y === desk.y;
   return atDesk ? desk.seated || 0 : 0;
@@ -394,6 +395,46 @@ export const PEOPLE_SHEETS = Array.from(
 export const defaultLook = id =>
   plainLook(PEOPLE_SHEETS[id % PEOPLE_SHEETS.length]);
 export const sheetForUser = id => lookSheet(defaultLook(id));
+
+// Where the agents a clinic creates stand: side by side in the corridor
+// (they don't walk around). `desk.slot` picks the spot (1 to 8).
+export const GUEST_DESKS = [680, 740, 800, 860, 920, 980, 1040, 1100].map(
+  x => ({ x, y: 250 })
+);
+export const GUEST_SHEETS = Array.from(
+  { length: 18 },
+  (_, index) => `8_pessoas/pessoa_${String(index + 1).padStart(2, '0')}.png`
+);
+
+// The seat of a clinic agent on the map, from its `desk` and `avatar`.
+export const guestSpot = (member, index) => {
+  const slot = Number(member.desk?.slot) || index + 1;
+  const spot = GUEST_DESKS[(slot - 1) % GUEST_DESKS.length];
+  const sheet = GUEST_SHEETS.includes(member.avatar?.sheet)
+    ? member.avatar.sheet
+    : GUEST_SHEETS[(slot - 1) % GUEST_SHEETS.length];
+  return { ...spot, sheet, name: member.name };
+};
+
+// The layout with a seat for each agent the clinic created.
+export const withGuests = (layout, members) => {
+  const guests = members.filter(
+    member => member.origin === 'clinic' && !layout.team[member.persona]
+  );
+  if (!guests.length) return layout;
+  return {
+    ...layout,
+    team: {
+      ...layout.team,
+      ...Object.fromEntries(
+        guests.map((member, index) => [
+          member.persona,
+          guestSpot(member, index),
+        ])
+      ),
+    },
+  };
+};
 
 // The premade characters the avatar editor offers ("Avatar" tab): the AI
 // teammates and the people, those the art pack has. Other sheets of the pack

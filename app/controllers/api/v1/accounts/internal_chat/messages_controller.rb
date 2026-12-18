@@ -68,7 +68,7 @@ class Api::V1::Accounts::InternalChat::MessagesController < Api::V1::Accounts::I
 
   def thread
     authorize @message, :thread?, policy_class: InternalChat::MessagePolicy
-    replies = @message.replies.includes(:sender, :reactions, :replies, :attachments, :poll).ordered
+    replies = @message.replies.includes(:sender, :sender_agent, :reactions, :replies, :attachments, :poll).ordered
     render json: {
       parent: message_response(@message),
       replies: replies.map { |msg| message_response(msg) }
@@ -108,7 +108,7 @@ class Api::V1::Accounts::InternalChat::MessagesController < Api::V1::Accounts::I
 
   def base_messages_scope
     current_channel.messages
-                   .includes(:sender, :reactions, :replies, :attachments, :poll)
+                   .includes(:sender, :sender_agent, :reactions, :replies, :attachments, :poll)
                    .where("parent_id IS NULL OR (content_attributes->>'also_send_in_channel')::boolean = true")
   end
 
@@ -132,7 +132,7 @@ class Api::V1::Accounts::InternalChat::MessagesController < Api::V1::Accounts::I
     params.permit(:content)
   end
 
-  def message_response(message) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
+  def message_response(message) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
     deleted = message.content_attributes&.dig('deleted')
     response = {
       id: message.id,
@@ -140,7 +140,7 @@ class Api::V1::Accounts::InternalChat::MessagesController < Api::V1::Accounts::I
       content_type: message.content_type,
       content_attributes: message.content_attributes,
       internal_chat_channel_id: message.internal_chat_channel_id,
-      sender: message.sender&.push_event_data,
+      sender: message.sender_data,
       parent_id: message.parent_id,
       echo_id: message.echo_id,
       replies_count: message.replies_count,

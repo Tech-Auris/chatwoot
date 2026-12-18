@@ -206,6 +206,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_240001) do
     t.bigint "custom_role_id"
     t.bigint "agent_capacity_policy_id"
     t.bigint "access_profile_id"
+    t.string "title", limit: 40
     t.index ["access_profile_id"], name: "index_account_users_on_access_profile_id"
     t.index ["account_id", "user_id"], name: "uniq_user_id_per_account_id", unique: true
     t.index ["account_id"], name: "index_account_users_on_account_id"
@@ -2094,6 +2095,17 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_240001) do
     t.index ["account_id"], name: "index_internal_chat_categories_on_account_id"
   end
 
+  create_table "internal_chat_channel_agents", force: :cascade do |t|
+    t.bigint "internal_chat_channel_id", null: false
+    t.bigint "virtual_clinic_agent_id", null: false
+    t.bigint "added_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["added_by_id"], name: "index_internal_chat_channel_agents_on_added_by_id"
+    t.index ["internal_chat_channel_id", "virtual_clinic_agent_id"], name: "idx_ic_channel_agents_channel_agent", unique: true
+    t.index ["virtual_clinic_agent_id"], name: "index_internal_chat_channel_agents_on_virtual_clinic_agent_id"
+  end
+
   create_table "internal_chat_channel_members", force: :cascade do |t|
     t.bigint "internal_chat_channel_id", null: false
     t.bigint "user_id", null: false
@@ -2182,12 +2194,14 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_240001) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "replies_count", default: 0, null: false
+    t.bigint "sender_agent_id"
     t.index "f_unaccent(content) gin_trgm_ops", name: "idx_ic_messages_content_unaccent_trgm", using: :gin
     t.index ["account_id", "created_at"], name: "idx_ic_messages_account_created"
     t.index ["account_id"], name: "index_internal_chat_messages_on_account_id"
     t.index ["internal_chat_channel_id", "created_at"], name: "idx_ic_messages_channel_created"
     t.index ["internal_chat_channel_id"], name: "index_internal_chat_messages_on_internal_chat_channel_id"
     t.index ["parent_id"], name: "index_internal_chat_messages_on_parent_id"
+    t.index ["sender_agent_id"], name: "index_internal_chat_messages_on_sender_agent_id"
     t.index ["sender_id"], name: "index_internal_chat_messages_on_sender_id"
   end
 
@@ -3655,6 +3669,39 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_240001) do
     t.index ["uid", "provider"], name: "index_users_on_uid_and_provider", unique: true
   end
 
+  create_table "virtual_clinic_agent_skills", force: :cascade do |t|
+    t.bigint "agent_id", null: false
+    t.bigint "skill_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agent_id", "skill_id"], name: "index_virtual_clinic_agent_skills_on_agent_id_and_skill_id", unique: true
+    t.index ["agent_id"], name: "index_virtual_clinic_agent_skills_on_agent_id"
+    t.index ["skill_id"], name: "index_virtual_clinic_agent_skills_on_skill_id"
+  end
+
+  create_table "virtual_clinic_agents", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "key", null: false
+    t.string "name", null: false
+    t.string "role"
+    t.text "scope"
+    t.text "instructions"
+    t.integer "origin", default: 0, null: false
+    t.boolean "enabled", default: true, null: false
+    t.string "template"
+    t.string "model"
+    t.jsonb "delegates_to", default: [], null: false
+    t.jsonb "suggestions", default: [], null: false
+    t.jsonb "who_can_talk", default: [], null: false
+    t.jsonb "avatar", default: {}, null: false
+    t.jsonb "desk", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "title", limit: 40
+    t.index ["account_id", "key"], name: "index_virtual_clinic_agents_on_account_id_and_key", unique: true
+    t.index ["account_id"], name: "index_virtual_clinic_agents_on_account_id"
+  end
+
   create_table "virtual_clinic_alerts", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.integer "persona", null: false
@@ -3668,6 +3715,20 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_240001) do
     t.index ["user_id"], name: "index_virtual_clinic_alerts_on_user_id"
   end
 
+  create_table "virtual_clinic_audit_logs", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id"
+    t.string "agent_key"
+    t.string "action", null: false
+    t.string "subject_type"
+    t.bigint "subject_id"
+    t.jsonb "details", default: {}, null: false
+    t.boolean "refused", default: false, null: false
+    t.datetime "created_at", null: false
+    t.index ["account_id", "created_at"], name: "index_virtual_clinic_audit_logs_on_account_id_and_created_at"
+    t.index ["user_id"], name: "index_virtual_clinic_audit_logs_on_user_id"
+  end
+
   create_table "virtual_clinic_layouts", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "updated_by_id"
@@ -3676,6 +3737,22 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_240001) do
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_virtual_clinic_layouts_on_account_id", unique: true
     t.index ["updated_by_id"], name: "index_virtual_clinic_layouts_on_updated_by_id"
+  end
+
+  create_table "virtual_clinic_memories", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "agent_key"
+    t.integer "scope", default: 0, null: false
+    t.bigint "user_id"
+    t.text "text", null: false
+    t.integer "origin", default: 0, null: false
+    t.bigint "created_by_id"
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "deleted_at"], name: "index_virtual_clinic_memories_on_account_id_and_deleted_at"
+    t.index ["created_by_id"], name: "index_virtual_clinic_memories_on_created_by_id"
+    t.index ["user_id"], name: "index_virtual_clinic_memories_on_user_id"
   end
 
   create_table "virtual_clinic_messages", force: :cascade do |t|
@@ -3693,7 +3770,112 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_240001) do
     t.integer "cached_tokens"
     t.integer "llm_calls"
     t.decimal "cost_usd", precision: 12, scale: 6
+    t.bigint "run_id"
+    t.index ["content"], name: "index_virtual_clinic_messages_on_content_trgm", opclass: :gin_trgm_ops, using: :gin
+    t.index ["run_id"], name: "index_virtual_clinic_messages_on_run_id"
     t.index ["thread_id"], name: "index_virtual_clinic_messages_on_thread_id"
+  end
+
+  create_table "virtual_clinic_pending_actions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id", null: false
+    t.bigint "message_id"
+    t.bigint "run_id"
+    t.string "agent_key", null: false
+    t.string "action_key", null: false
+    t.jsonb "params", default: {}, null: false
+    t.jsonb "original_params", default: {}, null: false
+    t.text "reason"
+    t.integer "status", default: 0, null: false
+    t.string "token_digest", null: false
+    t.bigint "decided_by_id"
+    t.datetime "decided_at"
+    t.text "error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "user_id", "status"], name: "idx_on_account_id_user_id_status_ed0da026f3"
+    t.index ["account_id"], name: "index_virtual_clinic_pending_actions_on_account_id"
+    t.index ["decided_by_id"], name: "index_virtual_clinic_pending_actions_on_decided_by_id"
+    t.index ["message_id"], name: "index_virtual_clinic_pending_actions_on_message_id"
+    t.index ["run_id"], name: "index_virtual_clinic_pending_actions_on_run_id"
+    t.index ["user_id"], name: "index_virtual_clinic_pending_actions_on_user_id"
+  end
+
+  create_table "virtual_clinic_pins", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id", null: false
+    t.string "agent_key", null: false
+    t.string "title", null: false
+    t.string "chart_type", null: false
+    t.jsonb "series_names", default: [], null: false
+    t.jsonb "queries", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_virtual_clinic_pins_on_account_id"
+    t.index ["user_id"], name: "index_virtual_clinic_pins_on_user_id"
+  end
+
+  create_table "virtual_clinic_routine_runs", force: :cascade do |t|
+    t.bigint "routine_id"
+    t.bigint "account_id", null: false
+    t.string "agent_key", null: false
+    t.bigint "user_id"
+    t.integer "kind", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.decimal "cost_usd", precision: 12, scale: 6
+    t.text "prompt"
+    t.text "result"
+    t.bigint "thread_id"
+    t.bigint "message_id"
+    t.string "requested_by_agent"
+    t.jsonb "details", default: {}, null: false
+    t.datetime "started_at"
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "kind", "created_at"], name: "idx_on_account_id_kind_created_at_2130a2b6df"
+    t.index ["account_id"], name: "index_virtual_clinic_routine_runs_on_account_id"
+    t.index ["routine_id"], name: "index_virtual_clinic_routine_runs_on_routine_id"
+    t.index ["user_id"], name: "index_virtual_clinic_routine_runs_on_user_id"
+  end
+
+  create_table "virtual_clinic_routines", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "agent_key", null: false
+    t.bigint "owner_id", null: false
+    t.text "prompt", null: false
+    t.integer "trigger_type", default: 0, null: false
+    t.jsonb "schedule", default: {}, null: false
+    t.string "timezone"
+    t.string "event_key"
+    t.datetime "next_run_at"
+    t.datetime "last_run_at"
+    t.integer "status", default: 0, null: false
+    t.integer "consecutive_failures", default: 0, null: false
+    t.boolean "silent", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_virtual_clinic_routines_on_account_id"
+    t.index ["owner_id"], name: "index_virtual_clinic_routines_on_owner_id"
+    t.index ["status", "next_run_at"], name: "index_virtual_clinic_routines_on_status_and_next_run_at"
+  end
+
+  create_table "virtual_clinic_skills", force: :cascade do |t|
+    t.bigint "account_id"
+    t.integer "origin", default: 0, null: false
+    t.string "key", null: false
+    t.string "name", null: false
+    t.text "instructions"
+    t.jsonb "tool_keys", default: [], null: false
+    t.integer "version", default: 1, null: false
+    t.bigint "created_by_id"
+    t.bigint "updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "key"], name: "index_virtual_clinic_skills_on_account_id_and_key", unique: true
+    t.index ["account_id"], name: "index_virtual_clinic_skills_on_account_id"
+    t.index ["created_by_id"], name: "index_virtual_clinic_skills_on_created_by_id"
+    t.index ["updated_by_id"], name: "index_virtual_clinic_skills_on_updated_by_id"
   end
 
   create_table "virtual_clinic_summaries", force: :cascade do |t|
@@ -3714,12 +3896,16 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_240001) do
   create_table "virtual_clinic_threads", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "user_id", null: false
-    t.integer "persona", null: false
+    t.integer "persona"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "parent_message_id"
+    t.bigint "agent_id"
+    t.datetime "last_read_at"
+    t.integer "kind", default: 0, null: false
     t.index ["account_id", "user_id", "persona", "created_at"], name: "index_vc_threads_on_owner_and_persona"
     t.index ["account_id"], name: "index_virtual_clinic_threads_on_account_id"
+    t.index ["agent_id"], name: "index_virtual_clinic_threads_on_agent_id"
     t.index ["parent_message_id"], name: "index_virtual_clinic_threads_on_parent_message_id"
     t.index ["user_id"], name: "index_virtual_clinic_threads_on_user_id"
   end
@@ -3835,6 +4021,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_240001) do
   add_foreign_key "inbox_ai_off_hours", "inboxes", on_delete: :cascade
   add_foreign_key "inboxes", "portals"
   add_foreign_key "inboxes", "teams", column: "ai_schedule_team_id", on_delete: :nullify
+  add_foreign_key "internal_chat_channel_agents", "internal_chat_channels", on_delete: :cascade
+  add_foreign_key "internal_chat_channel_agents", "users", column: "added_by_id", on_delete: :nullify
+  add_foreign_key "internal_chat_channel_agents", "virtual_clinic_agents", on_delete: :cascade
   add_foreign_key "internal_chat_channel_members", "internal_chat_channels"
   add_foreign_key "internal_chat_channel_members", "users", on_delete: :cascade
   add_foreign_key "internal_chat_channel_teams", "internal_chat_channels"
@@ -3848,6 +4037,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_240001) do
   add_foreign_key "internal_chat_messages", "internal_chat_channels"
   add_foreign_key "internal_chat_messages", "internal_chat_messages", column: "parent_id"
   add_foreign_key "internal_chat_messages", "users", column: "sender_id", on_delete: :nullify
+  add_foreign_key "internal_chat_messages", "virtual_clinic_agents", column: "sender_agent_id", on_delete: :nullify
   add_foreign_key "internal_chat_poll_options", "internal_chat_polls"
   add_foreign_key "internal_chat_poll_votes", "internal_chat_poll_options"
   add_foreign_key "internal_chat_poll_votes", "users", on_delete: :cascade
@@ -3954,15 +4144,39 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_240001) do
   add_foreign_key "upgrade_orders", "commercial_offers"
   add_foreign_key "upgrade_orders", "users", on_delete: :nullify
   add_foreign_key "user_sessions", "users"
+  add_foreign_key "virtual_clinic_agent_skills", "virtual_clinic_agents", column: "agent_id", on_delete: :cascade
+  add_foreign_key "virtual_clinic_agent_skills", "virtual_clinic_skills", column: "skill_id", on_delete: :cascade
+  add_foreign_key "virtual_clinic_agents", "accounts"
   add_foreign_key "virtual_clinic_alerts", "accounts"
   add_foreign_key "virtual_clinic_alerts", "users", on_delete: :cascade
+  add_foreign_key "virtual_clinic_audit_logs", "accounts"
+  add_foreign_key "virtual_clinic_audit_logs", "users", on_delete: :nullify
   add_foreign_key "virtual_clinic_layouts", "accounts"
   add_foreign_key "virtual_clinic_layouts", "users", column: "updated_by_id", on_delete: :nullify
+  add_foreign_key "virtual_clinic_memories", "accounts"
+  add_foreign_key "virtual_clinic_memories", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "virtual_clinic_memories", "users", on_delete: :cascade
   add_foreign_key "virtual_clinic_messages", "virtual_clinic_threads", column: "thread_id"
+  add_foreign_key "virtual_clinic_pending_actions", "accounts"
+  add_foreign_key "virtual_clinic_pending_actions", "users"
+  add_foreign_key "virtual_clinic_pending_actions", "users", column: "decided_by_id", on_delete: :nullify
+  add_foreign_key "virtual_clinic_pending_actions", "virtual_clinic_messages", column: "message_id", on_delete: :nullify
+  add_foreign_key "virtual_clinic_pending_actions", "virtual_clinic_routine_runs", column: "run_id", on_delete: :nullify
+  add_foreign_key "virtual_clinic_pins", "accounts"
+  add_foreign_key "virtual_clinic_pins", "users"
+  add_foreign_key "virtual_clinic_routine_runs", "accounts"
+  add_foreign_key "virtual_clinic_routine_runs", "users", on_delete: :nullify
+  add_foreign_key "virtual_clinic_routine_runs", "virtual_clinic_routines", column: "routine_id", on_delete: :nullify
+  add_foreign_key "virtual_clinic_routines", "accounts"
+  add_foreign_key "virtual_clinic_routines", "users", column: "owner_id", on_delete: :cascade
+  add_foreign_key "virtual_clinic_skills", "accounts"
+  add_foreign_key "virtual_clinic_skills", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "virtual_clinic_skills", "users", column: "updated_by_id", on_delete: :nullify
   add_foreign_key "virtual_clinic_summaries", "accounts"
   add_foreign_key "virtual_clinic_summaries", "users", on_delete: :cascade
   add_foreign_key "virtual_clinic_threads", "accounts"
   add_foreign_key "virtual_clinic_threads", "users"
+  add_foreign_key "virtual_clinic_threads", "virtual_clinic_agents", column: "agent_id", on_delete: :cascade
   add_foreign_key "virtual_clinic_threads", "virtual_clinic_messages", column: "parent_message_id", on_delete: :cascade
   create_trigger("accounts_after_insert_row_tr", :generated => true, :compatibility => 1).
       on("accounts").

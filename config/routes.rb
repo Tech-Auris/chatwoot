@@ -391,6 +391,7 @@ Rails.application.routes.draw do
                 post :mark_unread
               end
               resources :members, controller: 'channel_members', only: [:index, :create, :update, :destroy]
+              resources :agents, controller: 'channel_agents', only: [:index, :create, :destroy]
               resources :messages, only: [:index, :create, :update, :destroy] do
                 member do
                   post :pin
@@ -974,10 +975,31 @@ Rails.application.routes.draw do
             get 'assets/*path', to: 'assets#show', format: false, as: :asset
             resource :settings, only: [:update]
             resource :summary, only: %i[show update]
+            resources :skills, only: %i[index create update destroy]
+            resources :agents, only: %i[index create update destroy]
+            resources :memories, only: %i[index create update destroy]
+            resources :routines, only: %i[index create update destroy]
+            resources :runs, only: [:index] do
+              member { post :stop }
+            end
+            resource :upgrade_interest, only: [:create]
+            resource :profile, only: [:update]
+            resource :activity, only: [:show]
+            resources :pins, only: %i[index create destroy] do
+              member { get :data }
+            end
+            resources :pending_actions, only: [:index] do
+              member do
+                post :approve
+                post :refuse
+              end
+            end
             resources :threads, only: [:show], param: :persona do
               member do
                 post :messages
                 post :reset
+                post :stop
+                post :read
               end
             end
           end

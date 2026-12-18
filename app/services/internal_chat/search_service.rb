@@ -78,7 +78,7 @@ class InternalChat::SearchService
                .where('f_unaccent(internal_chat_messages.content) ILIKE f_unaccent(:q)', q: "%#{sanitized_query}%")
                .where(not_deleted, 'true')
                .then { |msgs| apply_search_history_limit(msgs) }
-               .includes(:sender, :channel)
+               .includes(:sender, :sender_agent, :channel)
                .order(created_at: :desc)
                .offset((@page - 1) * MESSAGES_PER_PAGE)
                .limit(MESSAGES_PER_PAGE + 1)
@@ -102,7 +102,7 @@ class InternalChat::SearchService
       channel_type: msg.channel&.channel_type,
       parent_id: msg.parent_id,
       created_at: msg.created_at,
-      sender: msg.sender ? { id: msg.sender.id, name: msg.sender.name, avatar_url: msg.sender.avatar_url } : nil
+      sender: msg.sender_data&.slice(:id, :name, :avatar_url)
     }
   end
 

@@ -8,7 +8,11 @@ import Icon from 'dashboard/components-next/icon/Icon.vue';
 import ChannelSidebar from './ChannelSidebar.vue';
 import ChannelView from './ChannelView.vue';
 import VirtualClinicShell from 'dashboard/routes/dashboard/virtualClinic/components/VirtualClinicShell.vue';
-import AiTeamChatList from 'dashboard/routes/dashboard/virtualClinic/components/AiTeamChatList.vue';
+import TeamSidebar from 'dashboard/routes/dashboard/virtualClinic/components/team/TeamSidebar.vue';
+import TeamHome from 'dashboard/routes/dashboard/virtualClinic/components/team/TeamHome.vue';
+import MemoryPanel from 'dashboard/routes/dashboard/virtualClinic/components/team/MemoryPanel.vue';
+import { useVirtualClinicConfig } from 'dashboard/routes/dashboard/virtualClinic/composables/useVirtualClinicConfig';
+import { useMemoryPanel } from 'dashboard/routes/dashboard/virtualClinic/composables/useMemoryPanel';
 
 const store = useStore();
 const route = useRoute();
@@ -23,11 +27,22 @@ const activeChannel = computed(() => {
   return store.getters['internalChat/getChannelById'](activeChannelId.value);
 });
 
-// Accounts with the Clínica virtual get the chat inside the clinic frame.
+// Accounts with Auris Agents get the "Equipe" screen: the list of people,
+// AI teammates and channels, the chat, and what the AI remembers.
 const inClinic = computed(
   () =>
     store.getters['accounts/getAccount'](Number(route.params.accountId))
       ?.virtual_clinic_enabled === true
+);
+const { configs } = useVirtualClinicConfig();
+const aiTeam = computed(() => configs.value[route.params.accountId] || null);
+const memory = useMemoryPanel();
+// The teammate open in the middle, whose memory the right column shows.
+const openMember = computed(() =>
+  route.name === 'internal_chat_ai'
+    ? aiTeam.value?.members.find(m => m.persona === route.params.persona) ||
+      null
+    : null
 );
 
 // Pages of their own in the content area: drafts and an AI teammate.
@@ -55,10 +70,9 @@ onMounted(async () => {
 </script>
 
 <template>
-  <VirtualClinicShell :enabled="inClinic">
-    <ChannelSidebar>
-      <AiTeamChatList v-if="inClinic" />
-    </ChannelSidebar>
+  <VirtualClinicShell :enabled="inClinic" :rail="false">
+    <TeamSidebar v-if="inClinic" />
+    <ChannelSidebar v-else />
     <div class="flex-1 min-w-0">
       <ChannelView
         v-if="activeChannelId && activeChannel"
@@ -66,6 +80,7 @@ onMounted(async () => {
         :channel-id="activeChannelId"
       />
       <router-view v-else-if="isPageRoute" />
+      <TeamHome v-else-if="inClinic" :members="aiTeam?.members || []" />
       <div
         v-else
         class="flex h-full flex-col items-center justify-center gap-2 bg-n-solid-1"
@@ -79,5 +94,11 @@ onMounted(async () => {
         </p>
       </div>
     </div>
+    <MemoryPanel
+      v-if="inClinic && memory.open.value"
+      :member="openMember"
+      :ai-team="aiTeam"
+      @close="memory.toggle"
+    />
   </VirtualClinicShell>
 </template>

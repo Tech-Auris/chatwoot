@@ -14,6 +14,7 @@ import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import MessageBubble from './MessageBubble.vue';
 import MessageEditor from './MessageEditor.vue';
+import { useChannelAgents } from 'dashboard/routes/dashboard/virtualClinic/composables/useChannelAgents';
 
 const props = defineProps({
   channelId: {
@@ -39,6 +40,9 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['close']);
+
+// Auris Agents teammates of the channel (loaded by ChannelView), offered after @.
+const { agentsOf } = useChannelAgents();
 
 const store = useStore();
 const { t } = useI18n();
@@ -379,6 +383,7 @@ onBeforeUnmount(() => {
       :placeholder="t('INTERNAL_CHAT.THREAD.REPLY_PLACEHOLDER')"
       :show-poll="false"
       show-also-send-in-channel
+      :mention-agents="agentsOf(channelId)"
       @send="handleSendReply"
       @cancel-edit="handleCancelEdit"
       @draft-update="handleThreadDraftUpdate"

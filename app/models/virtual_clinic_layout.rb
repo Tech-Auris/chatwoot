@@ -31,6 +31,11 @@ class VirtualClinicLayout < ApplicationRecord
     layout.dig('team', persona.to_s, 'name').presence
   end
 
+  # The look the clinic gave an AI teammate in the avatar editor, if any.
+  def team_avatar(persona)
+    layout.dig('team', persona.to_s, 'avatar').presence
+  end
+
   # Whether the clinic left this AI teammate on (`team.<persona>.enabled`, on unless false).
   def team_enabled?(persona)
     layout.dig('team', persona.to_s, 'enabled') != false

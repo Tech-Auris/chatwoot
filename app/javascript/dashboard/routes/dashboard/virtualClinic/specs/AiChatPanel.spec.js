@@ -10,13 +10,43 @@ vi.mock('vue-i18n', () => ({
     te: () => false,
   }),
 }));
+vi.mock('vue-router', () => ({
+  useRoute: () => ({ name: 'internal_chat_ai', params: { accountId: '1' } }),
+}));
+vi.mock('../composables/useMemoryPanel', () => ({
+  useMemoryPanel: () => ({ open: { value: true }, toggle: vi.fn() }),
+}));
+vi.mock('../composables/useAvatarArt', () => ({
+  useAvatarArt: () => ({ face: () => '' }),
+}));
 vi.mock('dashboard/api/virtualClinic', () => ({
   default: {
     getThread: vi.fn(),
+    getActivity: vi.fn(() => Promise.resolve({ data: { runs: [] } })),
     sendMessage: vi.fn(),
     resetThread: vi.fn(),
     getAlerts: vi.fn(),
     acknowledgeAlerts: vi.fn(),
+    createRoutine: vi.fn(() => Promise.resolve({ data: {} })),
+    stopAnswer: vi.fn(() => Promise.resolve()),
+    pinChart: vi.fn(() => Promise.resolve({ data: { id: 1 } })),
+    getPendingActions: vi.fn(() =>
+      Promise.resolve({
+        data: {
+          pending_actions: [
+            {
+              id: 77,
+              status: 'pending',
+              token: 't',
+              params: {},
+              fields: [],
+              summary: 'Colocar a etiqueta "retorno"',
+              target: 'Conversa #3 · Teste',
+            },
+          ],
+        },
+      })
+    ),
   },
 }));
 
@@ -86,7 +116,7 @@ describe('AiChatPanel', () => {
       'secretary',
       'Quem você está atendendo agora?'
     );
-    expect(wrapper.text()).toContain('VIRTUAL_CLINIC.CHAT.THINKING');
+    expect(wrapper.find('[data-thinking]').exists()).toBe(true);
 
     emitter.emit('virtualClinicMessageUpdated', {
       id: 2,
@@ -99,7 +129,7 @@ describe('AiChatPanel', () => {
 
     expect(wrapper.html()).toContain('<strong>7 pacientes</strong>');
     expect(wrapper.text()).toContain('atendimento_agora');
-    expect(wrapper.text()).not.toContain('VIRTUAL_CLINIC.CHAT.THINKING');
+    expect(wrapper.find('[data-thinking]').exists()).toBe(false);
   });
 
   it('explains the daily limit set by the clinic', async () => {
@@ -196,7 +226,7 @@ describe('AiChatPanel', () => {
     expect(VirtualClinicAPI.getAlerts).not.toHaveBeenCalled();
   });
 
-  it('shows the tool in use, then the text as it is written, then the chart', async () => {
+  it('shows the AI thinking, then the text as it is written, then the chart', async () => {
     VirtualClinicAPI.getThread.mockResolvedValue({
       data: {
         messages: [
@@ -208,18 +238,12 @@ describe('AiChatPanel', () => {
     const wrapper = mountPanel();
     await flushPromises();
 
-    emitter.emit('virtualClinicMessageActivity', {
-      id: 2,
-      tool: 'funil_resumo',
-    });
-    await flushPromises();
-    expect(wrapper.text()).toContain('VIRTUAL_CLINIC.CHAT.ACTIVITY');
-    expect(wrapper.text()).toContain('"tool":"funil_resumo"');
+    expect(wrapper.find('[data-thinking]').exists()).toBe(true);
 
     emitter.emit('virtualClinicMessageDelta', { id: 2, content: 'Em outubro' });
     await flushPromises();
     expect(wrapper.text()).toContain('Em outubro');
-    expect(wrapper.text()).not.toContain('VIRTUAL_CLINIC.CHAT.ACTIVITY');
+    expect(wrapper.find('[data-thinking]').exists()).toBe(false);
 
     emitter.emit('virtualClinicMessageUpdated', {
       id: 2,
@@ -233,5 +257,240 @@ describe('AiChatPanel', () => {
     await flushPromises();
     expect(wrapper.findAllComponents({ name: 'ChatChart' })).toHaveLength(1);
     expect(wrapper.text()).toContain('Em outubro foram 40 leads.');
+  });
+
+  it('shows the routine the AI proposed and creates it only on confirm', async () => {
+    VirtualClinicAPI.getThread.mockResolvedValue({
+      data: {
+        messages: [
+          {
+            id: 9,
+            role: 'assistant',
+            status: 'done',
+            content: 'Proposta pronta.',
+            attachments: [
+              {
+                type: 'routine_proposal',
+                agent_key: 'secretary',
+                agent_name: 'Clara',
+                prompt: 'Quem faltou ontem',
+                trigger_type: 'schedule',
+                schedule: { kind: 'daily', time: '08:00' },
+                description: 'Todo dia às 08:00',
+                silent: false,
+              },
+            ],
+          },
+        ],
+      },
+    });
+    const wrapper = mountPanel();
+    await flushPromises();
+
+    const card = wrapper.find('[data-routine-proposal]');
+    expect(card.text()).toContain('Quem faltou ontem');
+    expect(card.text()).toContain('Todo dia às 08:00');
+    expect(VirtualClinicAPI.createRoutine).not.toHaveBeenCalled();
+    expect(wrapper.findAllComponents({ name: 'ChatChart' })).toHaveLength(0);
+  });
+
+  it('shows what a routine of this teammate wrote on its own', async () => {
+    const wrapper = mountPanel();
+    await flushPromises();
+
+    emitter.emit('virtualClinicMessageCreated', {
+      id: 30,
+      role: 'user',
+      status: 'done',
+      content: 'Quem faltou ontem',
+      run_id: 4,
+      persona: 'secretary',
+    });
+    emitter.emit('virtualClinicMessageCreated', {
+      id: 31,
+      role: 'user',
+      status: 'done',
+      content: 'Outro agente',
+      run_id: 5,
+      persona: 'manager',
+    });
+    await flushPromises();
+
+    expect(wrapper.find('[data-run-badge]').exists()).toBe(true);
+    expect(wrapper.text()).toContain('Quem faltou ontem');
+    expect(wrapper.text()).not.toContain('Outro agente');
+  });
+
+  it('swaps send for Stop while the answer is written, and shows it stopped', async () => {
+    VirtualClinicAPI.getThread.mockResolvedValue({
+      data: {
+        messages: [
+          { id: 40, role: 'assistant', status: 'pending', content: '' },
+        ],
+      },
+    });
+    const wrapper = mountPanel();
+    await flushPromises();
+
+    await wrapper.find('[data-stop]').trigger('click');
+    expect(VirtualClinicAPI.stopAnswer).toHaveBeenCalledWith('secretary', 40);
+
+    emitter.emit('virtualClinicMessageUpdated', {
+      id: 40,
+      role: 'assistant',
+      status: 'cancelled',
+      content: 'Resposta interrompida.',
+      persona: 'secretary',
+    });
+    await flushPromises();
+
+    expect(wrapper.find('[data-cancelled]').text()).toContain(
+      'VIRTUAL_CLINIC.CHAT.STOPPED'
+    );
+    expect(wrapper.find('[data-stop]').exists()).toBe(false);
+  });
+
+  it('shows the card of a write the teammate asked for', async () => {
+    VirtualClinicAPI.getThread.mockResolvedValue({
+      data: {
+        messages: [
+          {
+            id: 50,
+            role: 'assistant',
+            status: 'done',
+            content: 'Pedi sua aprovação.',
+            attachments: [{ type: 'pending_action', id: 77 }],
+          },
+        ],
+      },
+    });
+    const wrapper = mountPanel();
+    await flushPromises();
+
+    expect(VirtualClinicAPI.getPendingActions).toHaveBeenCalledWith({
+      ids: [77],
+    });
+    expect(wrapper.find('[data-pending-action]').text()).toContain('retorno');
+  });
+
+  it('lists the steps of an answer with the same labels as the activity bar', async () => {
+    VirtualClinicAPI.getThread.mockResolvedValue({
+      data: {
+        messages: [
+          {
+            id: 61,
+            role: 'assistant',
+            status: 'done',
+            content: 'Agenda cheia amanhã.',
+            tool_calls: [
+              {
+                name: 'agendamentos_resumo',
+                label_key: 'AURIS_AGENTS.ACTIVITY.CHECKING_SCHEDULE',
+              },
+            ],
+          },
+        ],
+      },
+    });
+    const wrapper = mountPanel();
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('AURIS_AGENTS.ACTIVITY.CHECKING_SCHEDULE');
+  });
+
+  it('shows the sources and periods the server built', async () => {
+    VirtualClinicAPI.getThread.mockResolvedValue({
+      data: {
+        messages: [
+          {
+            id: 60,
+            role: 'assistant',
+            status: 'done',
+            content: 'Foram 12 leads.',
+            tool_calls: [{ name: 'funil_resumo' }],
+            attachments: [
+              {
+                type: 'sources',
+                items: [
+                  {
+                    tool: 'funil_resumo',
+                    from: '2026-12-01',
+                    to: '2026-12-07',
+                  },
+                  { tool: 'atendimento_agora' },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    });
+    const wrapper = mountPanel();
+    await flushPromises();
+
+    const footer = wrapper.find('[data-sources]').text();
+    expect(footer).toContain('01/12/2026');
+    expect(footer).toContain('07/12/2026');
+    expect(footer).toContain('VIRTUAL_CLINIC.CHAT.SOURCE_NOW');
+  });
+
+  it('pins a chart of the answer to the panel', async () => {
+    VirtualClinicAPI.getThread.mockResolvedValue({
+      data: {
+        messages: [
+          {
+            id: 70,
+            role: 'assistant',
+            status: 'done',
+            content: 'Veja.',
+            attachments: [
+              {
+                type: 'bar',
+                title: 'Leads',
+                labels: ['a'],
+                series: [{ name: 'L', data: [1] }],
+              },
+            ],
+          },
+        ],
+      },
+    });
+    const wrapper = mountPanel();
+    await flushPromises();
+
+    await wrapper.find('[data-pin]').trigger('click');
+    await flushPromises();
+
+    expect(VirtualClinicAPI.pinChart).toHaveBeenCalledWith(70, 0);
+  });
+
+  it('shows who the teammate handed the question to', async () => {
+    VirtualClinicAPI.getThread.mockResolvedValue({
+      data: {
+        messages: [
+          {
+            id: 80,
+            role: 'assistant',
+            status: 'done',
+            content: 'O Financeiro confirmou o pagamento.',
+            attachments: [
+              {
+                type: 'handoff',
+                run_id: 9,
+                from: 'secretary',
+                to: 'financeiro_ab12',
+                to_name: 'Financeiro',
+                status: 'done',
+              },
+            ],
+          },
+        ],
+      },
+    });
+    const wrapper = mountPanel();
+    await flushPromises();
+
+    expect(wrapper.find('[data-handoff]').text()).toContain('HANDOFF_DONE');
+    expect(wrapper.find('[data-handoff]').text()).toContain('Financeiro');
   });
 });
