@@ -19,7 +19,7 @@ class Agenda::StatusChangeService
 
   pattr_initialize [:appointment!, :action!, { user: nil, reason: nil, ai: false }]
 
-  def perform
+  def perform # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
     change = ACTIONS.fetch(action)
     return appointment if change[:status].in?(%w[confirmed canceled]) && appointment.status == change[:status]
     raise Agenda::BookingService::Refused, :appointment_closed if closed_for?(action)

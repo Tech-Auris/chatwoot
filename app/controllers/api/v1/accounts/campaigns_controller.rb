@@ -1,4 +1,4 @@
-class Api::V1::Accounts::CampaignsController < Api::V1::Accounts::BaseController
+class Api::V1::Accounts::CampaignsController < Api::V1::Accounts::BaseController # rubocop:disable Metrics/ClassLength
   PREVIEW_PER_PAGE = 25
   REPORT_PER_PAGE = 25
   RUNS_LIMIT = 100

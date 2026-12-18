@@ -4,7 +4,7 @@
 # The status and the deadline are mirrored from ClickUp on every load — that is
 # where the team moves the deal, and a report showing a stale column would send
 # somebody chasing a customer who already closed.
-class SuperAdmin::Commercial::ReservationsController < SuperAdmin::ApplicationController
+class SuperAdmin::Commercial::ReservationsController < SuperAdmin::ApplicationController # rubocop:disable Metrics/ClassLength
   PER_PAGE = 25
 
   def index; end

@@ -16,8 +16,8 @@ RSpec.describe 'Professional login', type: :request do
   let!(:theirs) { native_appointment(colleague, other_contact, '2026-12-21T10:00:00-03:00') }
 
   def native_appointment(owner, contact, starts_at)
-    create(:appointment, account: account, conversation: nil, contact: contact, professional: owner, clinic_unit: unit,
-                         scheduled_for: Time.zone.parse(starts_at), ends_at: Time.zone.parse(starts_at) + 30.minutes)
+    create(:appointment, :native, account: account, conversation: nil, contact: contact, professional: owner, clinic_unit: unit,
+                                  scheduled_for: Time.zone.parse(starts_at), ends_at: Time.zone.parse(starts_at) + 30.minutes)
   end
 
   before do
