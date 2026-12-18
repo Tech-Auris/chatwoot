@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_18_100100) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_18_110100) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -2961,6 +2961,16 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_100100) do
     t.index ["uid", "provider"], name: "index_users_on_uid_and_provider", unique: true
   end
 
+  create_table "virtual_clinic_agent_skills", force: :cascade do |t|
+    t.bigint "agent_id", null: false
+    t.bigint "skill_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agent_id", "skill_id"], name: "index_virtual_clinic_agent_skills_on_agent_id_and_skill_id", unique: true
+    t.index ["agent_id"], name: "index_virtual_clinic_agent_skills_on_agent_id"
+    t.index ["skill_id"], name: "index_virtual_clinic_agent_skills_on_skill_id"
+  end
+
   create_table "virtual_clinic_agents", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.string "key", null: false
@@ -2997,6 +3007,20 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_100100) do
     t.index ["user_id"], name: "index_virtual_clinic_alerts_on_user_id"
   end
 
+  create_table "virtual_clinic_audit_logs", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id"
+    t.string "agent_key"
+    t.string "action", null: false
+    t.string "subject_type"
+    t.bigint "subject_id"
+    t.jsonb "details", default: {}, null: false
+    t.boolean "refused", default: false, null: false
+    t.datetime "created_at", null: false
+    t.index ["account_id", "created_at"], name: "index_virtual_clinic_audit_logs_on_account_id_and_created_at"
+    t.index ["user_id"], name: "index_virtual_clinic_audit_logs_on_user_id"
+  end
+
   create_table "virtual_clinic_layouts", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "updated_by_id"
@@ -3023,6 +3047,24 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_100100) do
     t.integer "llm_calls"
     t.decimal "cost_usd", precision: 12, scale: 6
     t.index ["thread_id"], name: "index_virtual_clinic_messages_on_thread_id"
+  end
+
+  create_table "virtual_clinic_skills", force: :cascade do |t|
+    t.bigint "account_id"
+    t.integer "origin", default: 0, null: false
+    t.string "key", null: false
+    t.string "name", null: false
+    t.text "instructions"
+    t.jsonb "tool_keys", default: [], null: false
+    t.integer "version", default: 1, null: false
+    t.bigint "created_by_id"
+    t.bigint "updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "key"], name: "index_virtual_clinic_skills_on_account_id_and_key", unique: true
+    t.index ["account_id"], name: "index_virtual_clinic_skills_on_account_id"
+    t.index ["created_by_id"], name: "index_virtual_clinic_skills_on_created_by_id"
+    t.index ["updated_by_id"], name: "index_virtual_clinic_skills_on_updated_by_id"
   end
 
   create_table "virtual_clinic_summaries", force: :cascade do |t|
@@ -3225,12 +3267,19 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_100100) do
   add_foreign_key "upgrade_orders", "accounts"
   add_foreign_key "upgrade_orders", "users", on_delete: :nullify
   add_foreign_key "user_sessions", "users"
+  add_foreign_key "virtual_clinic_agent_skills", "virtual_clinic_agents", column: "agent_id", on_delete: :cascade
+  add_foreign_key "virtual_clinic_agent_skills", "virtual_clinic_skills", column: "skill_id", on_delete: :cascade
   add_foreign_key "virtual_clinic_agents", "accounts"
   add_foreign_key "virtual_clinic_alerts", "accounts"
   add_foreign_key "virtual_clinic_alerts", "users", on_delete: :cascade
+  add_foreign_key "virtual_clinic_audit_logs", "accounts"
+  add_foreign_key "virtual_clinic_audit_logs", "users", on_delete: :nullify
   add_foreign_key "virtual_clinic_layouts", "accounts"
   add_foreign_key "virtual_clinic_layouts", "users", column: "updated_by_id", on_delete: :nullify
   add_foreign_key "virtual_clinic_messages", "virtual_clinic_threads", column: "thread_id"
+  add_foreign_key "virtual_clinic_skills", "accounts"
+  add_foreign_key "virtual_clinic_skills", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "virtual_clinic_skills", "users", column: "updated_by_id", on_delete: :nullify
   add_foreign_key "virtual_clinic_summaries", "accounts"
   add_foreign_key "virtual_clinic_summaries", "users", on_delete: :cascade
   add_foreign_key "virtual_clinic_threads", "accounts"

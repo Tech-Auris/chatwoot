@@ -326,6 +326,52 @@
           "Is the Pixel sending the conversions?"
         ]
       }
+    },
+    "HUB": {
+      "OPEN": "Auris Agents: skills, memory and routines",
+      "TITLE": "Auris Agents",
+      "CLOSE": "Close",
+      "SAVE": "Save",
+      "CANCEL": "Cancel",
+      "SAVE_ERROR": "Could not save. Try again.",
+      "PLAN_NAME": {
+        "FREE": "Free plan",
+        "STANDARD": "Padrão plan"
+      },
+      "TABS": {
+        "SKILLS": "Skills"
+      },
+      "PLAN": {
+        "TITLE": "Available on the Padrão plan",
+        "BODY": "This feature is part of the Padrão plan. Tap Hire and our team gets in touch: nothing is charged now.",
+        "HIRE": "Hire",
+        "THANKS": "Thanks! Our team will get in touch.",
+        "FEATURES": {
+          "MEMORY_EDIT": "Edit and delete what the AI remembers.",
+          "HISTORY_SEARCH": "Search old conversations with the AI team.",
+          "PIN_CHART": "Pin a chart as a card on the panel.",
+          "ROUTINES": "Routines: the AI works on its own at the right time or when something happens.",
+          "TASKS": "Long tasks running in the background.",
+          "CLINIC_SKILLS": "Skills written by the clinic.",
+          "CLINIC_AGENTS": "AI agents created by the clinic.",
+          "ROOMS": "Channels with people and AI agents.",
+          "WRITE_ACTIONS": "Actions that change data, after your approval."
+        }
+      },
+      "SKILLS": {
+        "ABOUT": "A skill says what an agent knows how to do and which Auris data it may read. Auris skills come ready; on the Padrão plan the clinic writes its own.",
+        "NEW": "New skill",
+        "NAME": "Skill name",
+        "INSTRUCTIONS": "How the agent does it (e.g. compare no-shows with the previous week and suggest a time to reinforce)",
+        "RULES": "No links, code, keys, passwords or patient data. The Auris rules always come first.",
+        "TOOLS": "Data it may read",
+        "AGENTS": "Agents that use it",
+        "NEEDS_APPROVAL": "(needs approval)",
+        "CLINIC": "Clinic skills",
+        "AURIS": "Auris skills (read-only)",
+        "VERSION": "version {version}",
+        "SAVED": "Skill saved."
+      }
     }
   }
 }

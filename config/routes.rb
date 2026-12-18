@@ -869,6 +869,8 @@ Rails.application.routes.draw do
             get 'assets/*path', to: 'assets#show', format: false, as: :asset
             resource :settings, only: [:update]
             resource :summary, only: %i[show update]
+            resources :skills, only: %i[index create update destroy]
+            resource :upgrade_interest, only: [:create]
             resources :threads, only: [:show], param: :persona do
               member do
                 post :messages

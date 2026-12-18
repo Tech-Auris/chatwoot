@@ -85,6 +85,27 @@ class VirtualClinicAPI extends ApiClient {
   updateSettings(settings) {
     return axios.patch(`${this.url}/settings`, settings);
   }
+
+  // `{ skills, tools, agents }`: Auris skills (read-only) and the clinic's.
+  getSkills() {
+    return axios.get(`${this.url}/skills`);
+  }
+
+  // `{ name, instructions, tool_keys, agent_keys }`; 403 `plan_required` on Free.
+  saveSkill(skill) {
+    return skill.id
+      ? axios.patch(`${this.url}/skills/${skill.id}`, skill)
+      : axios.post(`${this.url}/skills`, skill);
+  }
+
+  deleteSkill(id) {
+    return axios.delete(`${this.url}/skills/${id}`);
+  }
+
+  // "Contratar" on a padlocked feature: registers the interest, no payment.
+  registerUpgradeInterest(feature) {
+    return axios.post(`${this.url}/upgrade_interest`, { feature });
+  }
 }
 
 export default new VirtualClinicAPI();

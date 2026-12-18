@@ -17,13 +17,19 @@ class Api::V2::Accounts::VirtualClinic::ConfigsController < Api::V1::Accounts::B
         can_edit_layout: clinic_policy.update_layout?,
         roster: roster,
         seasons: seasons,
-        timezone: time_zone.tzinfo.name
+        timezone: time_zone.tzinfo.name,
+        **plan
       },
       assets_version: ::VirtualClinic::AssetStore.version
     }
   end
 
   private
+
+  # Free or Padrão, and which features show a padlock.
+  def plan
+    { plan: ::VirtualClinic::Plan.name(Current.account), locks: ::VirtualClinic::Plan.locks(Current.account) }
+  end
 
   def clinic_policy
     @clinic_policy ||= VirtualClinicPolicy.new(pundit_user, :virtual_clinic)

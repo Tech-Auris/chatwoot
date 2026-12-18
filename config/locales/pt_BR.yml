@@ -1207,6 +1207,19 @@ pt_BR:
         action_prompt_html: "Clique no link abaixo para desbloquear sua conta:"
         unlock_account: Desbloquear minha conta
   virtual_clinic:
+    content_guard:
+      url: 'Links e sites não são permitidos.'
+      code: 'Código, scripts e comandos não são permitidos.'
+      secret: 'Chaves, senhas, tokens e variáveis de ambiente não são permitidos.'
+      injection: 'Ordens para ignorar as regras não são permitidas.'
+      cpf: 'Dado de paciente (CPF) não é permitido.'
+      phone: 'Dado de paciente (telefone) não é permitido.'
+      email: 'Dado de paciente (e-mail) não é permitido.'
+    skills:
+      errors:
+        blocked_tool: 'A ferramenta %{tool} é bloqueada para qualquer skill.'
+        unknown_tool: 'A ferramenta %{tool} não está na lista de ferramentas permitidas.'
+        too_long: 'As instruções podem ter no máximo %{max} caracteres.'
     layout:
       errors:
         invalid: 'O layout da clínica não está no formato esperado.'

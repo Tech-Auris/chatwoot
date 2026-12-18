@@ -90,11 +90,14 @@ class VirtualClinic::AnswerService
     chat
   end
 
+  # The persona's skill tools this person may use (VirtualClinic::ToolPolicy).
   def tools
     client = VirtualClinic::McpClient.new(@thread.user.access_token.token)
     budget = VirtualClinic::ToolBudget.new(MAX_TOOL_CALLS)
-    data_tools = client.tools.select { |tool| @persona.tools.include?(tool['name']) }.map do |definition|
-      VirtualClinic::McpTool.new(client: client, account_id: @thread.account_id, definition: definition, budget: budget)
+    policy = VirtualClinic::ToolPolicy.new(account: @thread.account, user: @thread.user, agent_key: @persona.key)
+    allowed = policy.permit(@persona.tools)
+    data_tools = client.tools.select { |tool| allowed.include?(tool['name']) }.map do |definition|
+      VirtualClinic::McpTool.new(client: client, account_id: @thread.account_id, definition: definition, budget: budget, policy: policy)
     end
     data_tools + teammate_tools + chart_tools
   end

@@ -14,6 +14,7 @@ import NewsPanel from './components/NewsPanel.vue';
 import ProfileEditor from './components/ProfileEditor.vue';
 import MemberSettings from './components/MemberSettings.vue';
 import AiTeamSettings from './components/AiTeamSettings.vue';
+import AgentsHub from './components/hub/AgentsHub.vue';
 import { useHelenaNews } from './composables/useHelenaNews';
 import { FLOORS, defaultLook } from './engine/layout';
 import { SUGGESTED } from './engine/seasons';
@@ -77,6 +78,8 @@ const editingProfile = ref(false);
 const settingsFor = ref('');
 // "Equipe de IA": which teammates the clinic uses.
 const teamSettingsOpen = ref(false);
+// Auris Agents: skills, memory, routines (administrators and managers).
+const hubOpen = ref(false);
 const settingsName = computed(
   () =>
     aiTeam.value?.members.find(m => m.persona === settingsFor.value)?.name || ''
@@ -277,6 +280,7 @@ onMounted(() => {
       @edit-profile="openProfile"
       @member-settings="settingsFor = $event"
       @team-settings="teamSettingsOpen = true"
+      @open-hub="hubOpen = true"
       @ask="askMember"
     />
     <ClinicMap
@@ -313,6 +317,12 @@ onMounted(() => {
       :editor="editor"
       @saved="load(route.params.accountId)"
       @close="teamSettingsOpen = false"
+    />
+    <AgentsHub
+      v-if="hubOpen && aiTeam"
+      :ai-team="aiTeam"
+      @changed="load(route.params.accountId)"
+      @close="hubOpen = false"
     />
     <ProfileEditor
       v-if="editingProfile"

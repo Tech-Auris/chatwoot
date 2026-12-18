@@ -11,3 +11,16 @@ Cada item registra a tarefa, a dúvida e a escolha feita (a opção mais segura 
   **Escolha:** o nome do editor continua valendo primeiro, para não mudar o editor; a linha do banco vale quando o editor não tem nome (sempre o caso dos agentes da clínica).
 - **Dúvida:** contas que ganharem o Auris Agents depois da migração.
   **Escolha:** sem linha no banco, a `Persona` usa o YAML (igual a hoje); as linhas são criadas sob demanda por `VirtualClinic::AgentProvisioner.ensure!` (idempotente) quando a conta abre a lista de agentes ou de skills.
+
+## T02 · Skills e segurança da regra 7 (17th71zeh07)
+- **Dúvida:** o flag `erp_enabled` (plano Padrão) ainda não está na `develop` (vem do PR #1122 do Prontuário).
+  **Escolha:** `VirtualClinic::Plan.standard?` lê a coluna só se ela existir; até lá **toda conta é Free** e os recursos do Padrão aparecem com cadeado. Nos specs, o Padrão é simulado.
+- **Dúvida:** onde registrar o "Contratar" do cadeado. O Prontuário tem um `PlanUpgradeEvent` próprio, também fora da `develop`.
+  **Escolha:** registrar na trilha de auditoria do Auris Agents (`virtual_clinic_audit_logs`, ação `upgrade_interest`). Depois que o #1122 entrar, vale unificar com `plan_upgrade_events`.
+- **Dúvida:** o que é "a interseção entre as ferramentas da skill e o perfil de quem fala".
+  **Escolha:** o MCP já roda com o token da própria pessoa (vê só o que ela vê). No servidor, uma ferramenta que mostra o que o perfil pode esconder exige a mesma capacidade: hoje `buscar_contato` exige `contacts.view_pii`. O mapa fica em `VirtualClinic::ToolPolicy::CAPABILITIES`.
+- **Dúvida:** a allowlist de ferramentas.
+  **Escolha:** lista fixa no servidor com as ferramentas de leitura do MCP da Auris (todas menos `admin_*`) mais as ações de escrita da T10. A blocklist recusa qualquer nome com `admin`, e nem o Super Admin libera.
+- **Precisa existir no MCP (fora deste repositório):** token só de leitura, limitado à conta e ao perfil. O servidor daqui já força o `account_id` da sessão em toda chamada e recusa outro.
+- **Dúvida:** o filtro de conteúdo (URL, código, chave, "ignore as regras", CPF, telefone, e-mail) pode recusar textos legítimos (por exemplo, a palavra "senha").
+  **Escolha:** preferir recusar (mais seguro). A mensagem diz o motivo, para a pessoa reescrever.

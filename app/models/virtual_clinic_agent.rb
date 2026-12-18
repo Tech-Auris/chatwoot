@@ -8,6 +8,8 @@ class VirtualClinicAgent < ApplicationRecord
   KEY_FORMAT = /\A[a-z][a-z0-9_]{1,40}\z/
 
   belongs_to :account
+  has_many :agent_skills, class_name: 'VirtualClinicAgentSkill', foreign_key: :agent_id, dependent: :destroy, inverse_of: :agent
+  has_many :skills, through: :agent_skills
 
   enum :origin, { auris: 0, clinic: 1 }
 

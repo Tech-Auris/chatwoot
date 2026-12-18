@@ -1232,6 +1232,19 @@ en:
         action_prompt_html: "Click the link below to unlock your account:"
         unlock_account: Unlock my account
   virtual_clinic:
+    content_guard:
+      url: 'Links and websites are not allowed.'
+      code: 'Code, scripts and commands are not allowed.'
+      secret: 'Keys, passwords, tokens and environment variables are not allowed.'
+      injection: 'Orders to ignore the rules are not allowed.'
+      cpf: 'Patient data (CPF) is not allowed.'
+      phone: 'Patient data (phone) is not allowed.'
+      email: 'Patient data (e-mail) is not allowed.'
+    skills:
+      errors:
+        blocked_tool: 'The tool %{tool} is blocked for every skill.'
+        unknown_tool: 'The tool %{tool} is not on the list of allowed tools.'
+        too_long: 'The instructions can have at most %{max} characters.'
     layout:
       errors:
         invalid: 'The clinic layout is not in the expected format.'

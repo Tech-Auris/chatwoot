@@ -1,6 +1,7 @@
 # Creates the rows of Clara, Helena and Luciano for an account, copying the
 # YAML config plus the name and on/off the clinic set in the editor. Rows that
-# already exist are left as they are, so it runs any number of times.
+# already exist are left as they are, so it runs any number of times. Each
+# one gets its Auris skill (VirtualClinic::SkillCatalog) when it has none.
 class VirtualClinic::AgentProvisioner
   def self.ensure!(account)
     new(account).ensure!
@@ -13,10 +14,18 @@ class VirtualClinic::AgentProvisioner
   def ensure!
     existing = @account.virtual_clinic_agents.pluck(:key)
     (VirtualClinic::Persona::KEYS - existing).each { |key| create(key) }
+    link_skills
     @account.virtual_clinic_agents.reset
   end
 
   private
+
+  def link_skills
+    skills = VirtualClinic::SkillCatalog.sync!
+    @account.virtual_clinic_agents.auris.where(key: skills.keys).find_each do |agent|
+      agent.agent_skills.find_or_create_by!(skill: skills[agent.key]) unless agent.agent_skills.exists?
+    end
+  end
 
   def create(key)
     config = VirtualClinic::Persona::CONFIG.fetch(key)

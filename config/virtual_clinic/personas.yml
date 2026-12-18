@@ -1,11 +1,13 @@
 # The AI team of the Clínica virtual. `tools` is the allowlist each persona
 # gets from the MCP Auris; `model_config_key` is the InstallationConfig
 # entry that picks its OpenAI model; `delegates_to` are the teammates it can
-# ask (one level: they can't ask back). `role` and `scope` describe the
+# ask (one level: they can't ask back). `skill_name` names the Auris skill
+# built from `tools` (VirtualClinic::SkillCatalog). `role` and `scope` describe the
 # persona to whoever asks it. Who talks to (and sees) each persona is a
 # capability of the access profile (`ai_team.<persona>`, see FeatureAccess).
 secretary:
   default_name: Clara
+  skill_name: Atendimento
   role: secretária
   scope: quem está sendo atendido agora, quem espera resposta, follow-ups em andamento, transferências para humanos e mensagens programadas de hoje
   model_config_key: VIRTUAL_CLINIC_SECRETARY_MODEL
@@ -25,6 +27,7 @@ secretary:
     - Quem você passou para um humano hoje?
 manager:
   default_name: Helena
+  skill_name: Gestão da clínica
   role: gerente
   scope: números da clínica, funil, agendamentos, faltas, desempenho da equipe, perfis de acesso e comparação entre períodos
   delegates_to:
@@ -61,6 +64,7 @@ manager:
     - Quais atendentes converteram mais este mês?
 marketing:
   default_name: Luciano
+  skill_name: Marketing
   role: marketing
   scope: campanhas de anúncios (Meta), campanhas de WhatsApp, templates da Meta, conversões do Pixel, públicos e conversão do funil por origem e campanha
   delegates_to:

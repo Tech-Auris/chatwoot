@@ -25,6 +25,7 @@ const emit = defineEmits([
   'editProfile',
   'memberSettings',
   'teamSettings',
+  'openHub',
   'ask',
 ]);
 const { t } = useI18n();
@@ -115,6 +116,17 @@ const select = member => {
         <h2 class="flex-1 text-xs font-medium text-n-slate-11">
           {{ t('VIRTUAL_CLINIC.AI_TEAM.TITLE', { count: members.length }) }}
         </h2>
+        <Button
+          v-if="aiTeam.manages_team"
+          icon="i-lucide-bot"
+          variant="ghost"
+          color="slate"
+          size="xs"
+          class="!w-5"
+          data-open-hub
+          :title="t('VIRTUAL_CLINIC.HUB.OPEN')"
+          @click="emit('openHub')"
+        />
         <Button
           v-if="aiTeam.roster?.length"
           icon="i-lucide-sliders-horizontal"

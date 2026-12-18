@@ -329,6 +329,52 @@
           "O Pixel está enviando as conversões?"
         ]
       }
+    },
+    "HUB": {
+      "OPEN": "Auris Agents: skills, memória e rotinas",
+      "TITLE": "Auris Agents",
+      "CLOSE": "Fechar",
+      "SAVE": "Salvar",
+      "CANCEL": "Cancelar",
+      "SAVE_ERROR": "Não foi possível salvar. Tente de novo.",
+      "PLAN_NAME": {
+        "FREE": "Plano Free",
+        "STANDARD": "Plano Padrão"
+      },
+      "TABS": {
+        "SKILLS": "Skills"
+      },
+      "PLAN": {
+        "TITLE": "Disponível no plano Padrão",
+        "BODY": "Este recurso faz parte do plano Padrão. Toque em Contratar e nossa equipe entra em contato: nada é cobrado agora.",
+        "HIRE": "Contratar",
+        "THANKS": "Obrigado! Nossa equipe vai entrar em contato.",
+        "FEATURES": {
+          "MEMORY_EDIT": "Editar e apagar o que a IA lembra.",
+          "HISTORY_SEARCH": "Buscar conversas antigas com a equipe de IA.",
+          "PIN_CHART": "Fixar um gráfico como card no painel.",
+          "ROUTINES": "Rotinas: a IA trabalha sozinha no horário certo ou quando algo acontece.",
+          "TASKS": "Tarefas longas rodando em segundo plano.",
+          "CLINIC_SKILLS": "Skills escritas pela clínica.",
+          "CLINIC_AGENTS": "Agentes de IA criados pela clínica.",
+          "ROOMS": "Canais com pessoas e agentes de IA.",
+          "WRITE_ACTIONS": "Ações que alteram dados, depois da sua aprovação."
+        }
+      },
+      "SKILLS": {
+        "ABOUT": "Uma skill diz o que um agente sabe fazer e quais dados da Auris ele pode ler. As skills da Auris já vêm prontas; no plano Padrão a clínica escreve as suas.",
+        "NEW": "Nova skill",
+        "NAME": "Nome da skill",
+        "INSTRUCTIONS": "Como o agente faz (ex.: compare as faltas com a semana anterior e sugira um horário de reforço)",
+        "RULES": "Sem links, código, chaves, senhas ou dados de paciente. As regras da Auris vêm sempre primeiro.",
+        "TOOLS": "Dados que pode ler",
+        "AGENTS": "Agentes que usam",
+        "NEEDS_APPROVAL": "(precisa de aprovação)",
+        "CLINIC": "Skills da clínica",
+        "AURIS": "Skills da Auris (só leitura)",
+        "VERSION": "versão {version}",
+        "SAVED": "Skill salva."
+      }
     }
   }
 }
