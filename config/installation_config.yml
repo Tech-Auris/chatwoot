@@ -718,6 +718,12 @@
   value: false
   type: boolean
   locked: false
+- name: BILLING_LADDER_LEGACY_MONTHLY_ENABLED
+  display_title: 'Régua de inadimplência dos clientes mensais antigos'
+  description: 'Ligado, o cliente mensal antigo (assinatura criada à mão no Stripe, sem proposta) com pagamento em atraso recebe aviso, tem a IA desligada em 3 dias e a conta suspensa em 10. Quem já estiver atrasado começa a contar no dia em que a chave é ligada. Antes de ligar, confira a aba "Em atraso" em Financeiro → Assinaturas. Desligar impede novas entradas; quem já está na régua segue até pagar.'
+  value: false
+  type: boolean
+  locked: false
 - name: FOLLOW_UP_END_WAIT_MINUTES
   display_title: 'Tempo de espera após o último FUP (minutos)'
   description: 'Padrão das contas que não definem o seu: sem resposta nesse tempo depois do último follow-up, a conversa vai para Perdido.'
@@ -806,6 +812,11 @@
 - name: COMMERCIAL_UPGRADE_CLICKUP_LIST_ID
   display_title: 'Lista "Upgrade" do ClickUp (ID)'
   description: 'Lista do Comercial onde cada adicional contratado em Configurações → Minha assinatura abre uma tarefa, com cliente, itens, valor e forma de pagamento. Em branco, nenhuma tarefa é criada.'
+  value: ''
+  locked: false
+- name: COMMERCIAL_UPGRADE_NOTIFY_PHONE
+  display_title: 'Telefone que recebe o interesse no Prontuário Auris'
+  description: 'Cada clique em "Contratar o Prontuário Auris" manda uma mensagem para este WhatsApp, pela caixa do comercial acima, com a clínica, quem clicou, a tela e a hora. Em branco, nada é enviado.'
   value: ''
   locked: false
 - name: COMMERCIAL_RESERVATION_REMINDER_TIME

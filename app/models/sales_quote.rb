@@ -155,6 +155,14 @@ class SalesQuote < ApplicationRecord
     token_payment_method_id.present? || token_card_waived_at.present?
   end
 
+  # The two things the customer settles on the payment page: the subscription
+  # paid, and how the token usage will be charged. Only with both does the
+  # implantation start and the CRM card go to "negócio fechado"
+  # (Sales::CompleteSaleService).
+  def sale_complete?
+    (paid? || converted?) && token_card_settled?
+  end
+
   # Everything the contract and the invoice will need from the prospect. Until
   # it is filled, the public page keeps asking rather than moving on.
   def details_complete?

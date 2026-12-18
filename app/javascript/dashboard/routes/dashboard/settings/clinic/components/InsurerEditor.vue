@@ -8,7 +8,9 @@ import Select from 'dashboard/components-next/select/Select.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 
 // One insurer with its plans. `plans_scope` = every plan except the excluded ones, or only the
-// plans listed. An excluded plan needs the reason the AI gives the patient.
+// plans listed. An excluded plan needs the reason the AI gives the patient. The card rule (digits,
+// validity required) is checked on the patients' insurance cards. The payment term (days after the
+// month of the appointments) sets when the insurer's monthly charge is due in Financeiro.
 const props = defineProps({
   insurer: { type: Object, required: true },
   disabled: { type: Boolean, default: false },
@@ -51,7 +53,9 @@ const save = () => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-4 p-4 rounded-xl outline outline-1 outline-n-weak">
+  <div
+    class="flex flex-col gap-4 p-4 rounded-xl outline outline-1 outline-n-weak"
+  >
     <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
       <Input
         v-model="draft.name"
@@ -74,6 +78,30 @@ const save = () => {
       :label="t('CLINIC_SETTINGS.INSURANCE.NOTES')"
       :disabled="disabled"
     />
+    <div class="grid grid-cols-1 gap-3 md:grid-cols-4">
+      <Input
+        v-model="draft.card_min_digits"
+        type="number"
+        :label="t('CLINIC_SETTINGS.INSURANCE.CARD_MIN_DIGITS')"
+        :disabled="disabled"
+      />
+      <Input
+        v-model="draft.card_max_digits"
+        type="number"
+        :label="t('CLINIC_SETTINGS.INSURANCE.CARD_MAX_DIGITS')"
+        :disabled="disabled"
+      />
+      <label class="flex items-center gap-2 text-sm text-n-slate-12 md:pt-6">
+        <Switch v-model="draft.card_validity_required" :disabled="disabled" />
+        {{ t('CLINIC_SETTINGS.INSURANCE.CARD_VALIDITY_REQUIRED') }}
+      </label>
+      <Input
+        v-model="draft.payment_term_days"
+        type="number"
+        :label="t('CLINIC_SETTINGS.INSURANCE.PAYMENT_TERM_DAYS')"
+        :disabled="disabled"
+      />
+    </div>
     <div class="flex flex-wrap items-center gap-4">
       <Select
         v-model="draft.plans_scope"

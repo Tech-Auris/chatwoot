@@ -200,7 +200,7 @@ const formErrors = computed(() => ({
 }));
 
 const hasRequiredTemplateParams = computed(() => {
-  return templateParserRef.value?.v$?.$invalid === false || true;
+  return !templateParserRef.value?.isFormInvalid;
 });
 
 const allAudienceSourceOptions = computed(() => [

@@ -1,0 +1,28 @@
+<%# "Como você pode pagar": each payment option of the renewal with what it
+    costs, before the terms. Informative only; the choice stays in the payment step. %>
+<section class="rounded-lg border border-slate-200 p-4" data-test-id="renewal-payment-preview">
+  <h2 class="text-sm font-medium text-slate-900">Como você pode pagar</h2>
+  <ul class="mt-3 flex flex-col gap-2">
+    <% options.each do |option| %>
+      <li class="flex items-center justify-between gap-3 rounded border border-slate-200 px-3 py-2.5">
+        <span class="flex flex-col">
+          <span class="flex flex-wrap items-center gap-2 text-sm text-slate-800">
+            <%= option[:label] %>
+            <% if option[:discount_percent] %>
+              <span class="rounded-full bg-green-50 px-2 py-0.5 text-xs text-green-800"><%= option[:discount_percent] %>% de desconto</span>
+            <% end %>
+          </span>
+          <span class="text-xs text-slate-500">
+            <%= option[:installments] ? "total #{proposal_amount(option[:full_amount])}" : "de #{proposal_amount(option[:full_amount])} por" %>
+          </span>
+        </span>
+        <strong class="whitespace-nowrap text-base font-semibold text-woot-600">
+          <%= option[:installments] ? "#{option[:installments]}x de #{proposal_amount(option[:amount])}" : proposal_amount(option[:amount]) %>
+        </strong>
+      </li>
+    <% end %>
+  </ul>
+  <p class="mt-3 text-xs text-slate-500">
+    Você escolhe a forma de pagamento depois de ler o contrato e os Termos. Nada é cobrado antes disso.
+  </p>
+</section>

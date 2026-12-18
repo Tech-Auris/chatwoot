@@ -173,7 +173,9 @@ class Api::V1::Accounts::CampaignsController < Api::V1::Accounts::BaseController
       # handset is reported separately, since it depends on the recipient.
       success_rate: total.zero? ? 0 : ((total - failed).to_f / total * 100).round(1),
       # Never sent: the contact has the marketing opt-out on.
-      skipped_opt_out: campaign.skipped_opt_out_count
+      skipped_opt_out: campaign.skipped_opt_out_count,
+      # Never sent: a template variable rendered empty for the contact.
+      skipped_blank_variable: campaign.skipped_blank_variable_count
     }
   end
 

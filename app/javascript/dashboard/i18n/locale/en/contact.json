@@ -7,7 +7,8 @@
       "AGE": "{date} ({age} years)",
       "HEALTH_INSURANCE": "Health insurance",
       "ERP_PATIENT_ID": "ERP ID",
-      "ITEM": "{label}: {value}"
+      "ITEM": "{label}: {value}",
+      "RECORD_NUMBER": "Record no."
     },
     "PROTECTED": "protected",
     "PROTECTED_NOTICE": "Phone, e-mail, documents, full name and photo of the patient are protected by your access profile.",

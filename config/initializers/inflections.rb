@@ -14,3 +14,8 @@
 # ActiveSupport::Inflector.inflections(:en) do |inflect|
 #   inflect.acronym 'RESTful'
 # end
+
+# The corrections to a medical record entry (ClinicalRecordAddendum, table clinical_record_addenda).
+ActiveSupport::Inflector.inflections(:en) do |inflect|
+  inflect.irregular 'addendum', 'addenda'
+end

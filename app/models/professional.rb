@@ -37,6 +37,23 @@ class Professional < ApplicationRecord
     end
   end
 
+  # The patients whose electronic medical record this professional reads: the ones they saw (an
+  # appointment with them) or wrote in, or every patient when the clinic allows it
+  # (`sees_all_medical_records`, set by an administrator on the Acesso tab).
+  def medical_record_patients
+    return account.patients if sees_all_medical_records?
+
+    account.patients.where(contact_id: account.appointments.where(professional_id: id).select(:contact_id))
+           .or(account.patients.where(id: account.clinical_records.where(professional_id: id).select(:patient_id)))
+  end
+
+  # The professional login: `none`, `invited` (the e-mail to create the password was not used yet) or `active`.
+  def login_status
+    return 'none' if user.nil?
+
+    user.confirmed? ? 'active' : 'invited'
+  end
+
   private
 
   def age_range
