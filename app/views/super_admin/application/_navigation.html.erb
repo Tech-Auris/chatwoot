@@ -64,6 +64,7 @@ as defined by the routes in the `admin/` namespace
     <ul class="my-4">
       <% financial_only = current_super_admin&.financial_only? %>
       <% commercial_only = current_super_admin&.commercial_only? %>
+      <% legal_only = current_super_admin&.legal_only? %>
       <% restricted = current_super_admin&.restricted? %>
       <%= render partial: "nav_item", locals: { icon: 'icon-grid-line', url: super_admin_root_url, label: 'Dashboard' } unless restricted %>
       <% Administrate::Namespace.new(namespace).resources.each do |resource| %>
@@ -79,9 +80,9 @@ as defined by the routes in the `admin/` namespace
 
       <% end %>
       <%= render 'section_menu', title: 'AI', icon: 'icon-robot-line', pages: ai_pages, open: ai_open? unless restricted %>
-      <%= render 'section_menu', title: 'Commercial', icon: 'icon-briefcase-line', pages: commercial_pages, open: commercial_open? unless financial_only %>
-      <%= render 'section_menu', title: 'Financial', icon: 'icon-money-dollar-circle-line', pages: financial_pages, open: financial_open? unless commercial_only %>
-      <%= render 'section_menu', title: 'Operations', icon: 'icon-health-book-line', pages: operations_pages, open: operations_open? unless restricted %>
+      <%= render 'section_menu', title: 'Commercial', icon: 'icon-briefcase-line', pages: commercial_pages, open: commercial_open? unless financial_only || legal_only %>
+      <%= render 'section_menu', title: 'Financial', icon: 'icon-money-dollar-circle-line', pages: financial_pages, open: financial_open? unless commercial_only || legal_only %>
+      <%= render 'section_menu', title: 'Operations', icon: 'icon-health-book-line', pages: operations_pages, open: operations_open? if !restricted || legal_only %>
       <%= render 'section_menu', title: 'Reports', icon: 'icon-bar-chart-2-line', pages: reports_pages, open: reports_open? unless restricted %>
       <%= render 'settings_menu', open: settings_open? unless restricted %>
     </ul>

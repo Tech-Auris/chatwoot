@@ -55,6 +55,14 @@ class SuperAdmin::ApplicationController < Administrate::ApplicationController
     super_admin/devise/sessions
   ].freeze
 
+  # The legal team reaches the terms audit only.
+  LEGAL_ALLOWED_CONTROLLERS = %w[
+    super_admin/terms_acceptances
+    super_admin/profile/mfa
+    super_admin/sessions/mfa_challenge
+    super_admin/devise/sessions
+  ].freeze
+
   # Override this value to specify the number of elements to display at a time
   # on index pages. Defaults to 20.
   # def records_per_page
@@ -86,16 +94,10 @@ class SuperAdmin::ApplicationController < Administrate::ApplicationController
     return unless current_super_admin&.restricted?
     return if allowed_controllers.include?(params[:controller])
 
-    # rubocop:disable Rails/I18nLocaleTexts
-    if current_super_admin.commercial_only?
-      # The dashboard itself is not on the commercial allowlist, so it can
-      # never be the destination — sending them there just re-triggers this
-      # filter and loops. Land them on the section's home instead.
-      redirect_to super_admin_home_path_for(current_super_admin), alert: 'Seu acesso é restrito à seção Comercial.'
-    else
-      redirect_to super_admin_home_path_for(current_super_admin), alert: 'Seu acesso é restrito à seção Financeiro.'
-    end
-    # rubocop:enable Rails/I18nLocaleTexts
+    # The dashboard itself is not on any restricted allowlist, so it can never
+    # be the destination — sending them there just re-triggers this filter and
+    # loops. Land them on the section's home instead.
+    redirect_to super_admin_home_path_for(current_super_admin), alert: restricted_section_alert
   end
 
   # Changes made here show up in the account's activity log as this super admin.
@@ -111,8 +113,16 @@ class SuperAdmin::ApplicationController < Administrate::ApplicationController
 
   def allowed_controllers
     return COMMERCIAL_ALLOWED_CONTROLLERS if current_super_admin.commercial_only?
+    return LEGAL_ALLOWED_CONTROLLERS if current_super_admin.legal_only?
 
     FINANCIAL_ALLOWED_CONTROLLERS
+  end
+
+  def restricted_section_alert
+    return 'Seu acesso é restrito à seção Comercial.' if current_super_admin.commercial_only?
+    return 'Seu acesso é restrito aos aceites dos Termos.' if current_super_admin.legal_only?
+
+    'Seu acesso é restrito à seção Financeiro.'
   end
 
   def render_vue_component(component_name, props = {})

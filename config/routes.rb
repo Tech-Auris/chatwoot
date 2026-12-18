@@ -766,6 +766,12 @@ Rails.application.routes.draw do
           resources :integrations, only: %i[update], param: :erp_source_id, controller: 'account_integrations'
         end
         resource :secretary_prompt, only: [:show]
+        # Hiring records for the legal, sales and finance teams: read only.
+        resource :contracting_records, only: [] do
+          %i[search legal terms_text billing timeline reservations proof_link contract_link].each { |action| get action }
+        end
+        get 'contracting_records/downloads/:token', to: 'contracting_record_downloads#show', as: :contracting_record_download,
+                                                    constraints: { token: %r{[^/]+} }
       end
 
       resources :languages, only: [:index]
