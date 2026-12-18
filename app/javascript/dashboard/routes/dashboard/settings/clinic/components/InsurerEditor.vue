@@ -10,11 +10,13 @@ import Select from 'dashboard/components-next/select/Select.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 
 // One insurer with its plans. `plans_scope` = every plan except the excluded ones, or only the
-// plans listed. An excluded plan needs the reason the AI gives the patient. The card rule (digits,
-// validity required) is checked on the patients' insurance cards. The payment term (days after the
-// month of the appointments) sets when the insurer's monthly charge is due in Financeiro.
+// plans listed. An excluded plan needs the reason the AI gives the patient. `procedures_scope` all =
+// it covers every procedure of the unit except the procedures listed as not covered. The card rule
+// (digits, validity required) is checked on the patients' insurance cards. The payment term (days
+// after the month of the appointments) sets when the insurer's monthly charge is due in Financeiro.
 const props = defineProps({
   insurer: { type: Object, required: true },
+  procedures: { type: Array, default: () => [] },
   disabled: { type: Boolean, default: false },
   isSaving: { type: Boolean, default: false },
 });
@@ -25,7 +27,56 @@ const { t } = useI18n();
 const draft = ref({
   ...props.insurer,
   plans: (props.insurer.plans || []).map(plan => ({ ...plan })),
+  procedures_scope: props.insurer.procedures_scope || 'listed',
+  procedure_exclusions: (props.insurer.procedure_exclusions || []).map(
+    exclusion => ({ ...exclusion })
+  ),
 });
+
+const coversAllProcedures = computed({
+  get: () => draft.value.procedures_scope === 'all',
+  set: value => {
+    draft.value.procedures_scope = value ? 'all' : 'listed';
+  },
+});
+
+// Saved exclusions taken out of the list: sent with `_destroy` on save, restored if picked again.
+const removedExclusions = ref([]);
+
+const procedureName = id =>
+  props.procedures.find(procedure => procedure.id === id)?.name || '';
+
+const exclusionOptions = computed(() => {
+  const taken = draft.value.procedure_exclusions.map(
+    exclusion => exclusion.clinic_procedure_id
+  );
+  return props.procedures
+    .filter(procedure => procedure.active && !taken.includes(procedure.id))
+    .map(procedure => ({ value: procedure.id, label: procedure.name }));
+});
+
+const newExclusion = ref('');
+
+const addExclusion = id => {
+  if (!id) return;
+  const removed = removedExclusions.value.find(
+    exclusion => exclusion.clinic_procedure_id === id
+  );
+  removedExclusions.value = removedExclusions.value.filter(
+    exclusion => exclusion !== removed
+  );
+  draft.value.procedure_exclusions.push(
+    removed || { clinic_procedure_id: id, notes: '' }
+  );
+  newExclusion.value = '';
+};
+
+const removeExclusion = exclusion => {
+  draft.value.procedure_exclusions = draft.value.procedure_exclusions.filter(
+    item => item !== exclusion
+  );
+  if (exclusion.id) removedExclusions.value.push(exclusion);
+};
 
 const scopeOptions = computed(() =>
   ['all', 'listed'].map(value => ({
@@ -61,6 +112,10 @@ const save = () => {
   emit('save', {
     ...draft.value,
     plans: draft.value.plans.filter(plan => plan.id || plan.name.trim()),
+    procedure_exclusions: [
+      ...draft.value.procedure_exclusions,
+      ...removedExclusions.value.map(({ id }) => ({ id, _destroy: true })),
+    ],
   });
 };
 </script>
@@ -150,6 +205,65 @@ const save = () => {
         {{ t('CLINIC_SETTINGS.INSURANCE.ACTIVE') }}
         <FieldHelp help-key="INSURER.ACTIVE" />
       </label>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label class="flex items-center gap-2 text-sm text-n-slate-12">
+        <Switch v-model="coversAllProcedures" :disabled="disabled" />
+        {{ t('CLINIC_SETTINGS.INSURANCE.ALL_PROCEDURES') }}
+      </label>
+      <p class="mb-0 text-xs text-n-slate-11">
+        {{
+          coversAllProcedures
+            ? t('CLINIC_SETTINGS.INSURANCE.ALL_PROCEDURES_ON')
+            : t('CLINIC_SETTINGS.INSURANCE.ALL_PROCEDURES_OFF')
+        }}
+      </p>
+      <template v-if="coversAllProcedures">
+        <span class="text-sm font-medium text-n-slate-12">
+          {{ t('CLINIC_SETTINGS.INSURANCE.NOT_COVERED') }}
+        </span>
+        <p
+          v-if="!draft.procedure_exclusions.length"
+          class="mb-0 text-xs text-n-slate-11"
+        >
+          {{ t('CLINIC_SETTINGS.INSURANCE.NO_EXCLUSIONS') }}
+        </p>
+        <div
+          v-for="exclusion in draft.procedure_exclusions"
+          :key="exclusion.id || `new-${exclusion.clinic_procedure_id}`"
+          class="flex flex-wrap items-center gap-2 py-2 border-b border-n-weak"
+        >
+          <span class="text-sm text-n-slate-12 min-w-40">
+            {{
+              exclusion.procedure_name ||
+              procedureName(exclusion.clinic_procedure_id)
+            }}
+          </span>
+          <Input
+            v-model="exclusion.notes"
+            class="flex-1"
+            :placeholder="t('CLINIC_SETTINGS.INSURANCE.EXCLUSION_NOTES')"
+            :disabled="disabled"
+          />
+          <Button
+            v-if="!disabled"
+            icon="i-lucide-trash-2"
+            variant="ghost"
+            color="ruby"
+            size="sm"
+            :aria-label="t('CLINIC_SETTINGS.INSURANCE.REMOVE_EXCLUSION')"
+            @click="removeExclusion(exclusion)"
+          />
+        </div>
+        <Select
+          v-if="!disabled && exclusionOptions.length"
+          v-model="newExclusion"
+          :options="exclusionOptions"
+          :placeholder="t('CLINIC_SETTINGS.INSURANCE.ADD_EXCLUSION')"
+          @update:model-value="addExclusion"
+        />
+      </template>
     </div>
 
     <div class="flex flex-col gap-2">

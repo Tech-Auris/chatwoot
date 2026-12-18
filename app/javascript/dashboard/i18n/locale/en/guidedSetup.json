@@ -287,6 +287,8 @@
       "PLANS": "Plans taken",
       "ALL_PLANS": "Takes every plan",
       "ALL_PLANS_NOTE": "In the table, this insurer shows the \"All\" tag.",
+      "ALL_PROCEDURES": "Covers every procedure of the unit",
+      "ALL_PROCEDURES_NOTE": "The AI confirms this insurer for any procedure of the unit, new ones included. The procedures it does not cover are listed later in the clinic settings.",
       "PLANS_PLACEHOLDER": "E.g.: Executive, Premium",
       "PLANS_HINT": "Type each plan and press Enter.",
       "NOTE_LABEL": "Note",

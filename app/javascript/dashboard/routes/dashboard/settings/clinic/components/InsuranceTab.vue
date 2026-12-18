@@ -21,6 +21,7 @@ const emit = defineEmits(['updated']);
 const { t } = useI18n();
 
 const insurers = ref([]);
+const procedures = ref([]);
 const editing = ref(null);
 const isSaving = ref(false);
 
@@ -46,13 +47,21 @@ const loadInsurers = async () => {
   insurers.value = data.payload;
 };
 
+// The unit's procedures, to pick the ones an insurer that covers them all does not cover.
+const loadProcedures = async () => {
+  const { data } = await ClinicUnitRecordsAPI.list(props.unit.id, 'procedures');
+  procedures.value = data.payload;
+};
+
 const newInsurer = () => {
   editing.value = {
     name: '',
     plans_scope: 'all',
+    procedures_scope: 'listed',
     active: true,
     card_validity_required: false,
     plans: [],
+    procedure_exclusions: [],
   };
 };
 
@@ -81,9 +90,14 @@ const planSummary = insurer =>
           .map(plan => plan.name)
           .join(', '),
       })}`
+    : '') +
+  (insurer.procedures_scope === 'all'
+    ? ` · ${t('CLINIC_SETTINGS.INSURANCE.ALL_PROCEDURES_SUMMARY', {
+        n: insurer.procedure_exclusions.length,
+      })}`
     : '');
 
-onMounted(loadInsurers);
+onMounted(() => Promise.all([loadInsurers(), loadProcedures()]));
 </script>
 
 <template>
@@ -114,6 +128,7 @@ onMounted(loadInsurers);
           <InsurerEditor
             v-if="editing && editing.id === insurer.id"
             :insurer="insurer"
+            :procedures="procedures"
             :disabled="disabled"
             :is-saving="isSaving"
             @save="saveInsurer"
@@ -148,6 +163,7 @@ onMounted(loadInsurers);
         <InsurerEditor
           v-if="editing && !editing.id"
           :insurer="editing"
+          :procedures="procedures"
           :disabled="disabled"
           :is-saving="isSaving"
           @save="saveInsurer"

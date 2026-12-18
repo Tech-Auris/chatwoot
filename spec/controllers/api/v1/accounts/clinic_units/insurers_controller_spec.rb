@@ -18,6 +18,36 @@ RSpec.describe 'Clinic unit insurers and payment API', type: :request do
     expect(payload['plans'].find { |plan| plan['name'] == 'Básico' }).to include('excluded' => true, 'exclusion_reason' => 'Rede restrita')
   end
 
+  it 'marks an insurer as covering every procedure of the unit and adds and removes exclusions' do
+    insurer = create(:clinic_insurer, clinic_unit: unit)
+    foot_mri = create(:clinic_procedure, clinic_unit: unit, name: 'RM do pé')
+
+    patch "#{base_url}/insurers/#{insurer.id}", headers: admin.create_new_auth_token, as: :json, params: {
+      procedures_scope: 'all', procedure_exclusions: [{ clinic_procedure_id: foot_mri.id, notes: 'Não autorizado' }]
+    }
+
+    payload = response.parsed_body['payload']
+    expect(payload['procedures_scope']).to eq('all')
+    expect(payload['procedure_exclusions'].first).to include('clinic_procedure_id' => foot_mri.id, 'procedure_name' => 'RM do pé',
+                                                             'notes' => 'Não autorizado')
+
+    patch "#{base_url}/insurers/#{insurer.id}", headers: admin.create_new_auth_token, as: :json, params: {
+      procedure_exclusions: [{ id: payload['procedure_exclusions'].first['id'], _destroy: true }]
+    }
+    expect(response.parsed_body['payload']['procedure_exclusions']).to be_empty
+  end
+
+  it 'refuses an exclusion of a procedure of another unit' do
+    insurer = create(:clinic_insurer, clinic_unit: unit)
+
+    patch "#{base_url}/insurers/#{insurer.id}", headers: admin.create_new_auth_token, as: :json, params: {
+      procedures_scope: 'all', procedure_exclusions: [{ clinic_procedure_id: create(:clinic_procedure).id }]
+    }
+
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(insurer.procedure_exclusions.count).to eq(0)
+  end
+
   it 'leaves a deactivated insurer out of ?active=true' do
     active = create(:clinic_insurer, clinic_unit: unit)
     inactive = create(:clinic_insurer, clinic_unit: unit)

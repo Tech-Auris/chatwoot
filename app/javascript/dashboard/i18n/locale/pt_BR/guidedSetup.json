@@ -287,6 +287,8 @@
       "PLANS": "Planos aceitos",
       "ALL_PLANS": "Aceita todos os planos",
       "ALL_PLANS_NOTE": "Na tabela, este convênio aparece com a etiqueta \"Todos\".",
+      "ALL_PROCEDURES": "Vale para todos os procedimentos da unidade",
+      "ALL_PROCEDURES_NOTE": "A IA confirma este convênio para qualquer procedimento da unidade, inclusive os novos. Os procedimentos que ele não cobre são cadastrados depois nas configurações da clínica.",
       "PLANS_PLACEHOLDER": "Ex.: Executivo, Premium",
       "PLANS_HINT": "Digite cada plano e pressione Enter.",
       "NOTE_LABEL": "Observação",

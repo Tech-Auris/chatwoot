@@ -16,6 +16,7 @@ class ClinicProcedure < ApplicationRecord
                         inverse_of: :procedures
   has_many :table_prices, class_name: 'ClinicProcedurePrice', dependent: :destroy, inverse_of: :clinic_procedure
   has_many :coverages, class_name: 'ClinicProcedureCoverage', dependent: :destroy, inverse_of: :clinic_procedure
+  has_many :insurer_exclusions, class_name: 'ClinicInsurerProcedureExclusion', dependent: :destroy, inverse_of: :clinic_procedure
 
   validates :name, presence: true
   validates :tuss_code, format: { with: /\A\d{8}\z/ }, allow_blank: true

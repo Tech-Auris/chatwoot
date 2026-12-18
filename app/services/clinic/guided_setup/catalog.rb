@@ -57,7 +57,8 @@ class Clinic::GuidedSetup::Catalog
     grouped(active_of(:insurers)).map do |group|
       {
         name: group.first.name, notes: group.filter_map(&:notes).first.to_s, unit_ids: group.map(&:clinic_unit_id).uniq,
-        all_plans: group.any? { |insurer| insurer.plans_scope == 'all' }, plans: taken_plans(group)
+        all_plans: group.any? { |insurer| insurer.plans_scope == 'all' },
+        all_procedures: group.any? { |insurer| insurer.procedures_scope == 'all' }, plans: taken_plans(group)
       }
     end
   end

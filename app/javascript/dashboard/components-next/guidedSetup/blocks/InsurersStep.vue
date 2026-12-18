@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import TagInput from 'dashboard/components-next/taginput/TagInput.vue';
+import Switch from 'dashboard/components-next/switch/Switch.vue';
 import FieldHelpLabel from 'dashboard/components-next/fieldHelp/FieldHelpLabel.vue';
 import { FIELD_HELP_KEYS } from 'dashboard/components-next/fieldHelp/fieldHelpKeys';
 import CatalogDialog from '../parts/CatalogDialog.vue';
@@ -79,7 +80,12 @@ const rows = computed(() =>
             ),
           },
       ...(isMultiUnit.value
-        ? [{ text: unitNames(insurer.unit_ids, unitOptions.value, t), muted: true }]
+        ? [
+            {
+              text: unitNames(insurer.unit_ids, unitOptions.value, t),
+              muted: true,
+            },
+          ]
         : []),
     ],
   }))
@@ -163,6 +169,15 @@ const rows = computed(() =>
               {{ t('GUIDED_SETUP.INSURERS_STEP.PLANS_HINT') }}
             </p>
           </template>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="flex items-center gap-2 text-sm text-n-slate-12">
+            <Switch v-model="draft.all_procedures" />
+            {{ t('GUIDED_SETUP.INSURERS_STEP.ALL_PROCEDURES') }}
+          </label>
+          <p class="mb-0 text-xs text-n-slate-11">
+            {{ t('GUIDED_SETUP.INSURERS_STEP.ALL_PROCEDURES_NOTE') }}
+          </p>
         </div>
         <div class="flex flex-col gap-1">
           <FieldHelpLabel

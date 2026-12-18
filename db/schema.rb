@@ -1084,6 +1084,17 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_220000) do
     t.index ["clinic_insurer_id"], name: "index_clinic_insurance_plans_on_clinic_insurer_id"
   end
 
+  create_table "clinic_insurer_procedure_exclusions", force: :cascade do |t|
+    t.bigint "clinic_insurer_id", null: false
+    t.bigint "clinic_procedure_id", null: false
+    t.string "notes"
+    t.string "legacy_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clinic_insurer_id", "clinic_procedure_id"], name: "index_clinic_insurer_procedure_exclusions_unique", unique: true
+    t.index ["clinic_procedure_id"], name: "index_clinic_insurer_procedure_exclusions_on_procedure"
+  end
+
   create_table "clinic_insurers", force: :cascade do |t|
     t.bigint "clinic_unit_id", null: false
     t.string "name", null: false
@@ -1099,6 +1110,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_220000) do
     t.integer "card_max_digits"
     t.boolean "card_validity_required", default: false, null: false
     t.integer "payment_term_days"
+    t.string "procedures_scope", default: "listed", null: false
     t.index ["clinic_unit_id"], name: "index_clinic_insurers_on_clinic_unit_id"
   end
 
@@ -3776,6 +3788,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_220000) do
   add_foreign_key "campaigns", "campaigns", column: "parent_campaign_id", on_delete: :cascade
   add_foreign_key "canned_responses", "inboxes"
   add_foreign_key "clinic_insurance_plans", "clinic_insurers", on_delete: :cascade
+  add_foreign_key "clinic_insurer_procedure_exclusions", "clinic_insurers", on_delete: :cascade
+  add_foreign_key "clinic_insurer_procedure_exclusions", "clinic_procedures", on_delete: :cascade
   add_foreign_key "clinic_insurers", "clinic_units", on_delete: :cascade
   add_foreign_key "clinic_price_tables", "clinic_units", on_delete: :cascade
   add_foreign_key "clinic_private_payment_methods", "clinic_units", on_delete: :cascade

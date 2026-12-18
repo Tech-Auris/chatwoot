@@ -6,6 +6,7 @@ class Api::V1::Accounts::ClinicReadinessController < Api::V1::Accounts::BaseCont
   RECENT_CHANGES_PERIOD = 30.days
   CLINIC_RECORDS = %w[
     AccountAiProfile AccountAiTool ClinicUnit ClinicUnit::BusinessHour ClinicUnit::Differential ClinicInsurer ClinicInsurancePlan
+    ClinicInsurerProcedureExclusion
     ClinicPriceTable ClinicPrivatePaymentMethod ClinicProcedureCategory ClinicProcedure Professional ProfessionalUnit
     ProfessionalSchedule ProfessionalPrice
   ].freeze
