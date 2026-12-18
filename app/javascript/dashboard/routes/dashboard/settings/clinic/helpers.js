@@ -141,3 +141,94 @@ export const toPayload = ({ scope_categories: _scope, ...form }) => ({
     closes_at: hour.closes_at || null,
   })),
 });
+
+export const PROFESSIONAL_PREFIXES = ['', 'dr', 'dra', 'prof'];
+export const AGE_SCOPES = ['all', 'range', 'unset'];
+export const PROFESSIONAL_PRICE_STATES = [
+  'amount',
+  'on_request',
+  'free',
+  'covered',
+  'copay',
+  'not_covered',
+];
+export const INSURANCE_ONLY_STATES = ['covered', 'copay', 'not_covered'];
+export const PROFESSIONAL_LIMITS = {
+  specialties: 5,
+  education: 6,
+  differentials: 10,
+  experiences: 5,
+};
+
+const PROFESSIONAL_LISTS = [
+  'education',
+  'differentials',
+  'experiences',
+  'symptoms',
+  'conditions',
+  'specialties',
+];
+
+export const toProfessionalForm = (professional = {}) => ({
+  id: professional.id,
+  prefix: professional.prefix || '',
+  name: professional.name || '',
+  integration_code: professional.integration_code || '',
+  council: professional.council || '',
+  council_number: professional.council_number || '',
+  council_uf: professional.council_uf || '',
+  rqe: professional.rqe || '',
+  age_scope: professional.age_scope || 'unset',
+  min_age: professional.min_age ?? '',
+  max_age: professional.max_age ?? '',
+  age_note: professional.age_note || '',
+  when_to_seek: professional.when_to_seek || '',
+  instagram_url: professional.instagram_url || '',
+  private_payment_note: professional.private_payment_note || '',
+  absence_reason: professional.absence_reason || '',
+  absence_note: professional.absence_note || '',
+  color: professional.color || '',
+  active: professional.active ?? true,
+  units: (professional.units || []).map(unit => ({
+    ...unit,
+    schedules: unit.schedules.map(item => ({ ...item })),
+    insurers: unit.insurers.map(item => ({ ...item })),
+  })),
+  ...Object.fromEntries(
+    PROFESSIONAL_LISTS.map(field => [field, [...(professional[field] || [])]])
+  ),
+});
+
+const ageOrNull = value => (value === '' ? null : Number(value));
+
+// Units other than the one edited go with their id only, so their schedule and insurers stay.
+export const toProfessionalPayload = (form, unitId) => ({
+  ...form,
+  ...Object.fromEntries(
+    PROFESSIONAL_LISTS.map(field => [field, compact(form[field])])
+  ),
+  min_age: ageOrNull(form.min_age),
+  max_age: ageOrNull(form.max_age),
+  units: form.units.map(unit =>
+    unit.clinic_unit_id === unitId
+      ? {
+          ...unit,
+          schedules: unit.schedules.filter(
+            item => item.starts_at && item.ends_at
+          ),
+        }
+      : { clinic_unit_id: unit.clinic_unit_id }
+  ),
+});
+
+// Insurers the professional takes in the unit, by the unit rule and their own.
+export const takenInsurers = (insurers, unitAcceptance, link) => {
+  if (!link || unitAcceptance === 'none') return [];
+  return insurers.filter(insurer => {
+    const rule = link.insurers.find(
+      item => item.clinic_insurer_id === insurer.id
+    );
+    if (!insurer.active || rule?.excluded) return false;
+    return link.insurers_scope === 'all' || !!rule;
+  });
+};
