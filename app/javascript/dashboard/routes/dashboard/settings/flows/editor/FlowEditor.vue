@@ -769,7 +769,7 @@ onBeforeUnmount(() => {
 <template>
   <div
     v-if="isSmallScreen"
-    class="flex flex-col items-center justify-center w-full h-screen gap-4 p-6 text-center bg-n-background"
+    class="flex flex-col items-center justify-center w-full h-full min-h-0 gap-4 p-6 text-center bg-n-background"
   >
     <span class="size-10 i-lucide-monitor text-n-slate-10" />
     <p class="mb-0 text-base text-n-slate-12">
@@ -786,12 +786,12 @@ onBeforeUnmount(() => {
 
   <div
     v-else-if="loading || !flow"
-    class="flex items-center justify-center w-full h-screen bg-n-background"
+    class="flex items-center justify-center w-full h-full min-h-0 bg-n-background"
   >
     <Spinner />
   </div>
 
-  <div v-else class="flex flex-col w-full h-screen bg-n-background">
+  <div v-else class="flex flex-col w-full h-full min-h-0 bg-n-background">
     <header
       class="relative z-10 flex flex-col px-4 py-3 border-b border-n-weak bg-n-solid-1"
     >
@@ -956,7 +956,11 @@ onBeforeUnmount(() => {
           @viewport-change-end="editor.setViewport"
         >
           <Background :gap="20" />
-          <MiniMap pannable zoomable />
+          <MiniMap
+            pannable
+            zoomable
+            class="overflow-hidden border rounded-lg border-n-weak !bg-n-solid-2 [&_.vue-flow__minimap-mask]:fill-n-alpha-black2 [&_.vue-flow__minimap-node]:fill-n-slate-6"
+          />
           <Controls :show-interactive="false">
             <ControlButton
               :title="t('FLOW_EDITOR.TOOLBAR.LAYOUT')"

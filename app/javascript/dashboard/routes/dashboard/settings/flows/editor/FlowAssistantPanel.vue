@@ -121,7 +121,7 @@ const onKeydown = event => {
     data-test="flow-assistant"
     @keydown.esc="emit('close')"
   >
-    <div class="flex items-center gap-2 p-3 border-b border-n-weak">
+    <div class="flex items-center gap-2 p-3 border-b border-n-weak shrink-0">
       <span class="i-lucide-sparkles size-4 text-n-iris-10" />
       <span class="flex-1 text-sm font-medium text-n-slate-12">
         {{ t('FLOW_EDITOR.ASSISTANT.TITLE') }}
@@ -217,7 +217,10 @@ const onKeydown = event => {
           {{ t('FLOW_EDITOR.ASSISTANT.THINKING') }}
         </p>
       </div>
-      <div class="flex items-end gap-2 p-3 border-t border-n-weak">
+      <div
+        class="flex items-end gap-2 p-3 border-t border-n-weak shrink-0"
+        data-test="flow-assistant-composer"
+      >
         <textarea
           v-model="draft"
           rows="2"
