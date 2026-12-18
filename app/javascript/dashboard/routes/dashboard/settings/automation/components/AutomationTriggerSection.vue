@@ -401,6 +401,7 @@ defineExpose({
       :remove-filter="removeFilter"
       :is-saved-wait="isSavedWait"
       :locked-trigger="lockedWaitTrigger"
+      :delay-read-only="Boolean(lockedRunType) && !allowsDelayedExecution"
       :has-error="Boolean(errors.execution_delay)"
     />
     <AutomationInstantTrigger

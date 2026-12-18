@@ -1,0 +1,136 @@
+<% card_installment = @offer.max_installments.positive? ? (@offer.amount / @offer.max_installments.to_f).round : @offer.amount %>
+<div class="bg-white rounded-lg shadow p-6">
+  <h1 class="text-lg font-medium text-slate-900">Sua oferta Auris</h1>
+  <p class="mt-1 text-sm text-slate-500"><%= @offer.account.name %></p>
+
+  <% if local_assigns[:error].present? %>
+    <p class="mt-4 text-sm text-red-600" data-test-id="offer-error"><%= error %></p>
+  <% end %>
+
+  <% if @offer.status_paid? %>
+    <div class="mt-5 rounded border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800" data-test-id="offer-paid">
+      <p class="font-medium">Oferta confirmada!</p>
+      <p class="mt-1">
+        Recebemos a confirmação em <%= @offer.paid_at.strftime('%d/%m/%Y') %>. Os itens já estão liberados na sua conta<%=
+          ' e a renovação começa na data combinada' if @offer.block('renewal') %>.
+      </p>
+    </div>
+  <% elsif !@offer.open? %>
+    <p class="mt-5 text-sm text-slate-600" data-test-id="offer-closed">
+      Esta oferta não está mais disponível. Nada foi alterado na sua conta. Fale com o seu consultor para receber uma nova.
+    </p>
+  <% else %>
+    <p class="mt-4 text-sm text-slate-700">Válida até <strong><%= @offer.expires_at.in_time_zone('America/Sao_Paulo').strftime('%d/%m/%Y') %></strong>.</p>
+
+    <ul class="mt-5 divide-y divide-slate-100">
+      <% @offer.items.each do |item| %>
+        <li class="py-2 flex justify-between gap-4 text-sm">
+          <span class="text-slate-700">
+            <%= item['name'] %>
+            <% if item['kind'] != 'renewal' && item['quantity'].to_i > 1 %><span class="text-slate-400">× <%= item['quantity'] %></span><% end %>
+            <% if item['kind'] == 'recurring' %>
+              <span class="block text-xs text-slate-400">Proporcional até a renovação</span>
+            <% elsif item['kind'] == 'one_off' %>
+              <span class="block text-xs text-slate-400">Cobrança única</span>
+            <% end %>
+          </span>
+          <span class="text-right whitespace-nowrap">
+            <% if item['amount'] != item['list_amount'] %>
+              <span class="block text-xs text-slate-400 line-through"><%= proposal_amount(item['list_amount']) %></span>
+            <% end %>
+            <span class="text-slate-700"><%= item['amount'].zero? ? 'Cortesia' : proposal_amount(item['amount']) %></span>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+    <div class="mt-3 pt-3 border-t border-slate-100 flex justify-between text-base font-medium text-slate-900">
+      <span>Total</span>
+      <span data-test-id="offer-total"><%= proposal_amount(@offer.amount) %></span>
+    </div>
+
+    <% unless @offer.free? %>
+      <div class="mt-3 rounded border border-slate-200 px-3 py-2 text-sm text-slate-700 flex flex-col gap-1">
+        <div class="flex justify-between">
+          <span>Cartão de crédito sem juros</span>
+          <span>até <%= @offer.max_installments %>x de <%= proposal_amount(card_installment) %></span>
+        </div>
+        <div class="flex justify-between">
+          <span>PIX à vista</span>
+          <span data-test-id="offer-pix-total"><%= proposal_amount(@offer.pix_amount) %></span>
+        </div>
+      </div>
+    <% end %>
+
+    <section class="mt-6 border-t border-slate-100 pt-5">
+      <h2 class="text-sm font-medium text-slate-900">1. Termos de Uso</h2>
+      <% if @offer.terms_accepted_at.blank? %>
+        <%= form_with url: sales_offer_accept_path(@offer.public_token), method: :post, class: 'mt-3 flex flex-col gap-3' do |f| %>
+          <label class="flex items-start gap-2 text-sm text-slate-700">
+            <%= check_box_tag :accept_terms, '1', false, class: 'mt-1' %>
+            <span>
+              Li e concordo com os
+              <a href="<%= @terms_url %>" target="_blank" rel="noopener noreferrer" class="underline">Termos de Uso</a>
+              da Plataforma Auris e com os itens e valores desta oferta.
+            </span>
+          </label>
+          <%= f.submit @offer.free? ? 'Confirmar' : 'Continuar', class: 'w-full px-3 py-2 rounded bg-woot-500 text-white text-sm cursor-pointer' %>
+        <% end %>
+      <% else %>
+        <p class="mt-2 text-sm text-green-700">Termos de Uso aceitos.</p>
+      <% end %>
+    </section>
+
+    <% if @offer.terms_accepted_at.present? && !@offer.free? %>
+      <section class="mt-6 border-t border-slate-100 pt-5">
+        <h2 class="text-sm font-medium text-slate-900">2. Pagamento</h2>
+        <% if @offer.payment_method_pix? && @offer.inter_pix_payload.present? %>
+          <div class="mt-3 rounded-lg border border-slate-200 p-4">
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-600">Valor a pagar no PIX</span>
+              <span class="font-medium text-slate-900"><%= proposal_amount(@offer.pix_amount) %></span>
+            </div>
+            <div class="mt-3 flex justify-center">
+              <%= image_tag pix_qr_code(@offer.inter_pix_payload), alt: 'QR Code do PIX', class: 'w-56 h-56' %>
+            </div>
+            <p class="mt-3 text-xs text-slate-500">Prefere copiar e colar? Use o código abaixo no aplicativo do seu banco.</p>
+            <textarea readonly rows="3" class="mt-2 w-full border border-slate-200 rounded px-3 py-2 text-xs text-slate-600 break-all"
+              onclick="this.select()"><%= @offer.inter_pix_payload %></textarea>
+            <p class="mt-3 text-sm text-slate-600">Assim que o PIX for recebido, a oferta é confirmada automaticamente.</p>
+          </div>
+        <% elsif @offer.payment_method_card? && @offer.asaas_invoice_url.present? %>
+          <div class="mt-3 flex flex-col gap-2">
+            <p class="text-sm text-slate-600">O pagamento abre em uma nova aba. Assim que for aprovado, a oferta é confirmada automaticamente.</p>
+            <%= link_to 'Abrir pagamento', @offer.asaas_invoice_url, target: '_blank', rel: 'noopener noreferrer',
+                  class: 'w-full text-center px-3 py-2 rounded bg-woot-500 text-white text-sm' %>
+          </div>
+        <% end %>
+
+        <%= form_with url: sales_offer_pay_path(@offer.public_token), method: :post, class: 'mt-4 flex flex-col gap-3' do |f| %>
+          <label class="flex items-center gap-3 rounded border border-slate-300 px-3 py-2.5 text-sm cursor-pointer has-[:checked]:border-2 has-[:checked]:border-woot-500 has-[:checked]:bg-woot-25">
+            <%= radio_button_tag :payment_method, 'pix', !@offer.payment_method_card? %>
+            <span class="flex flex-col">
+              <strong class="font-medium text-slate-800">PIX à vista</strong>
+              <span class="text-xs text-slate-500"><%= proposal_amount(@offer.pix_amount) %></span>
+            </span>
+          </label>
+          <label class="flex items-center gap-3 rounded border border-slate-300 px-3 py-2.5 text-sm cursor-pointer has-[:checked]:border-2 has-[:checked]:border-woot-500 has-[:checked]:bg-woot-25">
+            <%= radio_button_tag :payment_method, 'card', @offer.payment_method_card? %>
+            <span class="flex flex-col flex-1">
+              <strong class="font-medium text-slate-800">Cartão de crédito sem juros</strong>
+              <%= select_tag :installments,
+                    options_for_select((1..@offer.max_installments).map { |count| ["#{count}x de #{proposal_amount((@offer.amount / count.to_f).round)}", count] },
+                                       @offer.installments),
+                    class: 'mt-1 border border-slate-200 rounded px-2 py-1 text-xs text-slate-700' %>
+            </span>
+          </label>
+          <%= f.submit 'Pagar', class: 'w-full px-3 py-2 rounded bg-woot-500 text-white text-sm cursor-pointer' %>
+        <% end %>
+      </section>
+    <% end %>
+  <% end %>
+
+  <a href="<%= @consultant_url %>" target="_blank" rel="noopener noreferrer"
+     class="mt-6 block w-full text-center px-3 py-2 rounded border border-slate-200 text-slate-700 text-sm">
+    Fale com o consultor
+  </a>
+</div>

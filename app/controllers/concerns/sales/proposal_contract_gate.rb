@@ -21,7 +21,7 @@ module Sales::ProposalContractGate
   # A page left open in another tab must not start a second payment for a
   # proposal that is already settled, nor one whose contract is not signed.
   def pay_blocked_path
-    return sales_proposal_status_path(@proposal.public_token) if settled?
+    return sales_proposal_checkout_path(@proposal.public_token) if settled?
 
     contract_step_path if contract_pending?
   end

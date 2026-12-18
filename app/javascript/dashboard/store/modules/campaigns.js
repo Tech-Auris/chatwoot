@@ -70,8 +70,8 @@ export const actions = {
     try {
       const response = await CampaignsAPI.create(campaignObj);
       commit(types.ADD_CAMPAIGN, response.data);
-    } catch (error) {
-      throw new Error(error);
+      // No catch: the API error goes up whole, so the dialog can show why the
+      // campaign was refused.
     } finally {
       commit(types.SET_CAMPAIGN_UI_FLAG, { isCreating: false });
     }

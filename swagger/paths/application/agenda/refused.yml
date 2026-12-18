@@ -1,0 +1,11 @@
+description: >-
+  Refused. `code` says why: `conflict` (the professional has another open appointment), `blocked`, `outside_schedule`
+  (all three are accepted when sent again with `walk_in: true`), `time_without_offset`, `professional_required`,
+  `professional_not_in_unit`, `patient_required`, `starts_at_required`, `cancel_reason_required`.
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        error: { type: string }
+        code: { type: string }

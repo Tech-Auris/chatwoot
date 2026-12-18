@@ -3,11 +3,12 @@ import { computed } from 'vue';
 import Sidebar from '../Sidebar.vue';
 
 const account = { id: 1, automations_retired: false };
+let currentRole = 'administrator';
 
 // The getters the sidebar reads, by name; the rest answer nothing.
 const GETTERS = {
   getCurrentAccountId: () => 1,
-  getCurrentRole: () => 'administrator',
+  getCurrentRole: () => currentRole,
   'accounts/getAccount': () => () => account,
   'accounts/isFeatureEnabledonAccount': () => () => true,
   'inboxes/getInboxes': () => [],
@@ -79,6 +80,10 @@ const mountSidebar = () =>
     },
   });
 
+const managementItems = wrapper =>
+  wrapper.vm.$.setupState.menuItems.find(item => item.name === 'Management')
+    .children;
+
 const settingsItemNames = wrapper =>
   wrapper.vm.$.setupState.menuItems
     .find(item => item.name === 'Settings')
@@ -99,6 +104,62 @@ describe('Sidebar', () => {
 
     expect(settingsItemNames(wrapper)).not.toContain('Settings Automation');
     expect(settingsItemNames(wrapper)).toContain('Settings Flows');
+  });
+
+  it('shows the Prontuário Auris screens with a padlock on the Free plan', () => {
+    account.erp_enabled = false;
+    const locked = managementItems(mountSidebar()).filter(item => item.locked);
+
+    expect(locked.map(item => item.name)).toEqual([
+      'Management Medical Record',
+      'Management Proposals',
+      'Management Financial',
+    ]);
+  });
+
+  it('opens the Prontuário Auris screens on the Padrão plan', () => {
+    account.erp_enabled = true;
+    const items = managementItems(mountSidebar());
+    const names = items.map(item => item.name);
+
+    expect(
+      items.find(item => item.name === 'Management Medical Record').locked
+    ).toBe(false);
+    expect(
+      items.find(item => item.name === 'Management Proposals').locked
+    ).toBe(false);
+    expect(
+      items.find(item => item.name === 'Management Financial').locked
+    ).toBe(false);
+    expect(names).toContain('Management Patients');
+  });
+
+  it('gives a professional login only Minha agenda, Meus pacientes and Meu perfil', () => {
+    currentRole = 'professional';
+    const names = mountSidebar().vm.$.setupState.menuItems.map(
+      item => item.name
+    );
+    currentRole = 'administrator';
+
+    expect(names).toEqual(['My Agenda', 'My Patients', 'My Profile']);
+  });
+
+  it('hides search and new conversation from a professional login', () => {
+    currentRole = 'professional';
+    const wrapper = mountSidebar();
+    currentRole = 'administrator';
+
+    expect(
+      wrapper.findComponent({ name: 'ComposeConversation' }).exists()
+    ).toBe(false);
+  });
+
+  it('shows search to the team', () => {
+    const wrapper = mountSidebar();
+
+    expect(
+      wrapper.findComponent({ name: 'ComposeConversation' }).exists()
+    ).toBe(true);
   });
 
   it('opens the panel with the items of the theme of the current route', () => {

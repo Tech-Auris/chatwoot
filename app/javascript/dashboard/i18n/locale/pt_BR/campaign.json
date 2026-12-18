@@ -304,6 +304,7 @@
           "SUCCESS_RATE": "% de sucesso"
         },
         "SKIPPED_OPT_OUT": "Não enviados (opt-out): {count} contato | Não enviados (opt-out): {count} contatos",
+        "SKIPPED_BLANK_VARIABLE": "Não enviados (variável do modelo vazia para o contato): {count} contato | Não enviados (variável do modelo vazia para o contato): {count} contatos",
         "STATUS": {
           "SENT": "Enviada",
           "DELIVERED": "Entregue",

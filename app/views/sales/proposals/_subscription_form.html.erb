@@ -1,0 +1,106 @@
+<%= form_with url: sales_proposal_pay_path(@proposal.public_token), method: :post, class: 'mt-6 flex flex-col gap-4' do |f| %>
+  <% if @contract %>
+    <%# Semiannual/annual with the contract step: the terms were accepted on
+        their own page and the payment method is the one in the signed
+        contract. Changing it means a new contract. %>
+    <div class="flex flex-col gap-1">
+      <span class="text-sm font-medium text-slate-800">Forma de pagamento definida no contrato</span>
+      <div class="rounded border-2 border-woot-500 bg-woot-25 px-3 py-2 text-sm text-slate-800">
+        <%= proposal_contract_payment_label(@proposal, @contract) %>
+      </div>
+      <p class="text-xs text-slate-500">
+        Ela faz parte do contrato assinado. Para trocar, fale com o seu consultor.
+      </p>
+    </div>
+    <%= hidden_field_tag :payment_method, @contract.payment_method %>
+    <% if @contract.payment_method.to_s == 'boleto' %>
+      <%= render 'boleto_return_notice' %>
+    <% end %>
+    <% if @contract.signing_url.present? %>
+      <%= link_to 'Conferir contrato assinado', @contract.signing_url, target: '_blank', rel: 'noopener noreferrer',
+            class: 'text-sm text-woot-600 underline' %>
+    <% end %>
+    <%= f.submit 'Pagar', class: 'w-full px-3 py-2 rounded bg-woot-500 text-white text-sm cursor-pointer' %>
+  <% else %>
+    <fieldset>
+      <legend class="text-sm font-medium text-slate-800">Forma de pagamento</legend>
+
+      <% if @pix_available %>
+        <label class="flex items-center gap-2 mt-2 text-sm text-slate-700">
+          <%= f.radio_button :payment_method, 'pix', checked: true %>
+          <span>
+            PIX
+            <% if @pix_discount.positive? %>
+              <strong class="text-green-700">— <%= @pix_discount %>% de desconto</strong>
+            <% end %>
+          </span>
+        </label>
+      <% end %>
+
+      <label class="flex items-center gap-2 mt-3 text-sm text-slate-700">
+        <%= f.radio_button :payment_method, 'card', checked: !@pix_available %>
+        <span>
+          Cartão de crédito
+          <% if @installments > 1 %>
+            <span class="text-slate-500">— em <%= @installments %>x</span>
+          <% end %>
+        </span>
+      </label>
+
+      <% if @card_recurring_available %>
+        <label class="flex items-center gap-2 mt-3 text-sm text-slate-700">
+          <%= f.radio_button :payment_method, 'card_recurring' %>
+          <span>
+            Cartão de crédito recorrente
+            <span class="text-slate-500">— <%= @installments %> cobranças mensais de <%= proposal_amount(Sales::CardRecurringPricing.charge_for(@proposal)) %></span>
+          </span>
+        </label>
+      <% end %>
+
+      <% if @boleto_available %>
+        <label class="flex items-center gap-2 mt-3 text-sm text-slate-700">
+          <%= f.radio_button :payment_method, 'boleto' %>
+          <span>
+            Boleto
+            <% if @installments > 1 %>
+              <span class="text-slate-500">— <%= @installments %> parcelas mensais</span>
+            <% end %>
+          </span>
+        </label>
+        <%= render 'boleto_return_notice' %>
+      <% end %>
+    </fieldset>
+
+    <div>
+      <span class="text-sm font-medium text-slate-800">Termos de uso</span>
+
+      <% if @terms_error.present? %>
+        <p class="mt-2 text-sm text-red-600"><%= @terms_error %></p>
+      <% else %>
+        <%= hidden_field_tag :terms_version_id, @terms_version.id %>
+        <div
+          id="terms-box"
+          class="mt-2 h-56 overflow-y-auto border border-slate-200 rounded p-3 text-xs leading-relaxed text-slate-600 prose-sm"
+        ><%= sanitize @terms_version.content,
+              tags: Sales::TermsFetcherService::ALLOWED_TAGS,
+              attributes: Sales::TermsFetcherService::ALLOWED_ATTRIBUTES %></div>
+        <p id="terms-hint" class="mt-1 text-xs text-slate-500" aria-live="polite">
+          Role até o fim para liberar o aceite.
+        </p>
+
+        <label class="flex items-start gap-2 mt-3 text-sm text-slate-700">
+          <%= check_box_tag :accept_terms, '1', false, class: 'mt-1', disabled: true, id: 'accept-terms' %>
+          <span>
+            Li e aceito os termos de uso acima
+            <a href="<%= @terms_version.source_url %>" target="_blank" rel="noopener noreferrer" class="underline text-slate-500">
+              (abrir em outra aba)
+            </a>.
+          </span>
+        </label>
+      <% end %>
+    </div>
+
+    <%= f.submit 'Assinar', id: 'submit-signature', disabled: @terms_error.present?,
+          class: 'w-full px-3 py-2 rounded bg-woot-500 text-white text-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed' %>
+  <% end %>
+<% end %>
