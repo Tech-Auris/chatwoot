@@ -1,0 +1,53 @@
+tags:
+  - Agenda
+operationId: list-agenda-slots
+summary: Free slots
+description: >-
+  The free slots of the native Agenda (Padrão plan): the professional's weekly schedule in the unit, cut to the unit's
+  business hours, minus blocks, open appointments, the past and the unit's minimum notice, earliest first. With
+  `clinic_procedure_id` only the professionals who perform it (the ones with an active price line for it, or everyone
+  in the unit when nobody has one); with an insurer only the ones who take it with a price. `for=ai` (always for the
+  account's AI user) refuses a procedure the AI doesn't book and caps the answer (limit 30, per_day 6). An empty list
+  is a 200 with `meta.empty_reason` and `meta.next_available_date`.
+security:
+  - userApiKey: []
+parameters:
+  - { name: from, in: query, required: true, schema: { type: string, format: date }, example: '2026-12-21' }
+  - { name: to, in: query, required: true, schema: { type: string, format: date }, description: 'Included; up to 14 days, 31 with a limit.' }
+  - { name: duration_minutes, in: query, schema: { type: integer }, description: 'Slot length; else the duration of clinic_procedure_id, else 30.' }
+  - { name: clinic_procedure_id, in: query, schema: { type: integer } }
+  - { name: professional_id, in: query, schema: { type: string }, description: One id or a comma list. }
+  - { name: clinic_unit_id, in: query, schema: { type: string }, description: One id or a comma list. }
+  - { name: payer, in: query, schema: { type: string, enum: [particular, insurance] } }
+  - { name: clinic_insurer_id, in: query, schema: { type: integer } }
+  - { name: clinic_insurance_plan_id, in: query, schema: { type: integer } }
+  - { name: patient_age, in: query, schema: { type: integer } }
+  - { name: weekdays, in: query, schema: { type: string }, example: 'seg,qua', description: 'Names (dom…sab) or numbers (0 = Sunday).' }
+  - { name: period, in: query, schema: { type: string, enum: [manha, tarde, noite] }, description: 'manha < 12h, tarde 12-18h, noite >= 18h.' }
+  - { name: after, in: query, schema: { type: string }, example: '17:00' }
+  - { name: limit, in: query, schema: { type: integer }, description: 'Up to 200.' }
+  - { name: per_day, in: query, schema: { type: integer }, description: Per professional, unit and date. }
+  - { name: for, in: query, schema: { type: string, enum: [ai] } }
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            payload: { type: array, items: { $ref: ./slot_schema.yml } }
+            meta:
+              type: object
+              properties:
+                searched_from: { type: string, format: date }
+                searched_to: { type: string, format: date }
+                truncated: { type: boolean, description: limit or per_day left slots out. }
+                empty_reason:
+                  type: [string, 'null']
+                  enum: [no_schedule, fully_booked, not_covered, no_professional_for_procedure, no_professional_for_age, null]
+                next_available_date: { type: [string, 'null'], format: date, description: 'When empty: the first date with a slot, up to 90 days from `from`.' }
+  '403':
+    $ref: ./forbidden.yml
+  '422':
+    $ref: ./refused.yml

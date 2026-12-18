@@ -9,6 +9,9 @@ import PendingEmailVerificationBanner from './components/app/PendingEmailVerific
 import MfaSetupBanner from './components/app/MfaSetupBanner.vue';
 import BillingOverdueBanner from './components-next/billing/BillingOverdueBanner.vue';
 import RetrospectiveBanner from './components-next/retrospective/RetrospectiveBanner.vue';
+import ClinicEssentialPill from './components-next/clinic/ClinicEssentialPill.vue';
+import ClinicWelcome from './components-next/clinic/welcome/ClinicWelcome.vue';
+import ScreenTour from './components-next/clinic/ScreenTour.vue';
 import vueActionCable from './helper/actionCable';
 import { useRouter } from 'vue-router';
 import { useStore } from 'dashboard/composables/store';
@@ -39,6 +42,9 @@ export default {
     MfaSetupBanner,
     BillingOverdueBanner,
     RetrospectiveBanner,
+    ClinicEssentialPill,
+    ClinicWelcome,
+    ScreenTour,
   },
   setup() {
     const router = useRouter();
@@ -154,12 +160,17 @@ export default {
       <MfaSetupBanner v-if="hideOnOnboardingView" />
       <BillingOverdueBanner :account="getAccount(currentAccountId)" />
       <RetrospectiveBanner v-if="hideOnOnboardingView" />
+      <ClinicEssentialPill v-if="hideOnOnboardingView" />
     </template>
     <router-view v-slot="{ Component }">
       <transition name="fade" mode="out-in">
         <component :is="Component" />
       </transition>
     </router-view>
+    <template v-if="currentAccountId && hideOnOnboardingView">
+      <ClinicWelcome />
+      <ScreenTour />
+    </template>
     <WootSnackbarBox />
     <NetworkNotification />
   </div>

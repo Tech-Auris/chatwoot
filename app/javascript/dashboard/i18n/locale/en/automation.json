@@ -66,6 +66,7 @@
             "CONVERSATION_INACTIVE": "The clock starts at the conversation’s last activity. If nothing happens on it for {duration}, the actions below run once. Any message (notes, AI and follow-up messages included) or change to the conversation restarts the clock."
           },
           "FOOTNOTE": "Only new activity starts a clock. Conversations already sitting in this state are picked up the next time something happens on them.",
+          "LOCKED_DISABLED": "Waits are turned off for this account, so the time can't be changed. It stays as saved.",
           "FOLLOW_UP_HINT": "In inboxes with the AI Secretary, the follow-up (FUP) already re-engages the customer. Don't use \"Send a Message\" there.",
           "INACTIVITY_HINT": "Follow-up (FUP) messages also restart the clock: in inboxes with the AI Secretary, use a wait longer than the whole FUP. \"Remove Assigned Agent\" on a conversation owned by \"IA {'|'} Auris\" turns the AI off.",
           "INBOX_ERROR": "Choose at least one inbox for this wait."

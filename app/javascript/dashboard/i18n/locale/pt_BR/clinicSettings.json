@@ -1,0 +1,346 @@
+{
+  "CLINIC_SETTINGS": {
+    "SIDEBAR": "Clínica",
+    "LOADING": "Carregando a clínica...",
+    "HEADER": {
+      "TITLE": "Clínica",
+      "DESCRIPTION": "O que a secretária IA sabe de cada unidade: contato, escopo, políticas e horários."
+    },
+    "NEW_UNIT": "Nova unidade",
+    "NEW_UNIT_NAME": "Nova unidade",
+    "EMPTY": "Nenhuma unidade cadastrada ainda.",
+    "SAVE": "Salvar",
+    "SAVED": "Unidade salva",
+    "SAVE_ERROR": "Não foi possível salvar a unidade",
+    "READ_ONLY": "Só administradores e gerentes podem editar.",
+    "NOT_INFORMED": "Não informado",
+    "TABS": {
+      "INFO": "Dados",
+      "HOURS": "Horários",
+      "SCOPE": "Escopo e diferenciais",
+      "POLICIES": "Políticas",
+      "ASSISTANT": "Assistente IA",
+      "INSURANCE": "Convênios",
+      "PROCEDURES": "Procedimentos",
+      "PROFESSIONALS": "Profissionais",
+      "RECORD_TEMPLATES": "Modelos"
+    },
+    "LIST": {
+      "COUNT": "{n}/{max}",
+      "ADD": "Adicionar"
+    },
+    "POLICY_STATE": {
+      "RULES": "Tem regras",
+      "NONE": "Não temos",
+      "UNSET": "Não preenchido"
+    },
+    "COMPLETENESS": {
+      "TITLE": "Completude da unidade",
+      "CRITICAL_HINT": "Os itens em vermelho são críticos: enquanto estiverem vazios, a IA não afirma nada sobre eles e passa para a equipe.",
+      "FIELDS": {
+        "BUSINESS_HOURS": "Horários",
+        "LATE_TOLERANCE_MINUTES": "Tolerância de atraso",
+        "CANCELLATION_POLICY": "Cancelamento",
+        "RESCHEDULING_POLICY": "Reagendamento",
+        "NO_SHOW_POLICY": "Falta",
+        "NOT_PERFORMED": "Não realiza",
+        "EMAIL": "E-mail",
+        "PHONES": "Telefones",
+        "ADDRESS": "Endereço",
+        "ARRIVAL_ADVANCE_MINUTES": "Chegar antes",
+        "MIN_BOOKING_NOTICE_MINUTES": "Antecedência mínima",
+        "INSURANCE_ACCEPTANCE": "Convênios"
+      }
+    },
+    "INFO": {
+      "IDENTIFICATION": "Identificação",
+      "ADDRESS": "Endereço",
+      "CONTACT": "Contato",
+      "PHONES": "Telefones por setor"
+    },
+    "FIELDS": {
+      "NAME": "Nome",
+      "EMAIL": "E-mail",
+      "ZIP_CODE": "CEP",
+      "STREET": "Rua",
+      "NUMBER": "Número",
+      "COMPLEMENT": "Complemento",
+      "NEIGHBORHOOD": "Bairro",
+      "CITY": "Cidade",
+      "STATE": "UF",
+      "MAPS_URL": "Link do Google Maps",
+      "INSTAGRAM_URL": "Instagram",
+      "WEBSITE_URL": "Site",
+      "REFERENCES": "Pontos de referência",
+      "PHONE_SECTOR": "Setor",
+      "PHONE_NUMBER": "Número",
+      "PHONE_RESPONSIBLE": "Responsável",
+      "TELEMEDICINE": "Atende por telemedicina"
+    },
+    "WEEKDAYS": {
+      "0": "Domingo",
+      "1": "Segunda-feira",
+      "2": "Terça-feira",
+      "3": "Quarta-feira",
+      "4": "Quinta-feira",
+      "5": "Sexta-feira",
+      "6": "Sábado"
+    },
+    "HOURS": {
+      "NOTE": "Observação (opcional)",
+      "CLOSED": "Fechado"
+    },
+    "SCOPE": {
+      "OTHER_ITEMS": "Outros itens de escopo",
+      "NOT_PERFORMED": "Não realiza",
+      "INFRASTRUCTURE": "Infraestrutura",
+      "FACILITY_NAME": "Outra facilidade",
+      "FACILITY_DESCRIPTION": "Breve descrição",
+      "ADD_FACILITY": "Adicionar facilidade",
+      "DIFFERENTIALS": "Diferenciais",
+      "DIFFERENTIALS_HINT": "Só o que outra clínica da mesma cidade não conseguiria dizer. Até 250 caracteres cada.",
+      "ADD_DIFFERENTIAL": "Adicionar diferencial",
+      "AUTOMATIC": "Das categorias de procedimento"
+    },
+    "INFRASTRUCTURE": {
+      "FREE_PARKING": "Estacionamento gratuito",
+      "PAID_PARKING": "Estacionamento pago",
+      "ACCESSIBILITY": "Acessibilidade",
+      "WAITING_ROOM": "Sala de espera",
+      "WIFI": "Wi-Fi",
+      "BREAKFAST": "Café da manhã",
+      "KIDS_AREA": "Área kids",
+      "USB_CHARGERS": "Carregadores USB",
+      "PET_FRIENDLY": "Pet friendly"
+    },
+    "DIFFERENTIAL_CATEGORIES": {
+      "TRADITION": "Tradição",
+      "REFERENCE": "Referência",
+      "TEAM": "Equipe",
+      "CREDIBILITY": "Credibilidade",
+      "EXPERIENCE": "Experiência",
+      "SPECIALIZATION": "Especialização",
+      "RESULT": "Resultado",
+      "OTHER": "Outro"
+    },
+    "POLICIES": {
+      "MINUTES": "{n} min",
+      "ARRIVAL_ADVANCE": "Chegar antes do horário (orientação)",
+      "LATE_TOLERANCE": "Tolerância de atraso",
+      "MIN_BOOKING_NOTICE": "Antecedência mínima para marcar (minutos)",
+      "REQUIRED_FIELDS": "Dados que a IA pede ao agendar",
+      "REQUIRED_FIELDS_HINT": "A IA pede exatamente o que estiver marcado.",
+      "CUSTOM_FIELDS": "Outros dados",
+      "CRITICAL": "Regras críticas",
+      "SPECIFIC": "Regras específicas da clínica",
+      "RESCHEDULING": "Reagendamento",
+      "CANCELLATION": "Cancelamento",
+      "NO_SHOW": "Falta",
+      "PATIENT_GUIDANCE": "Orientações ao paciente"
+    },
+    "BOOKING_FIELDS": {
+      "FULL_NAME": "Nome completo",
+      "CPF": "CPF",
+      "BIRTH_DATE": "Data de nascimento",
+      "ZIP_CODE": "CEP",
+      "EMAIL": "E-mail",
+      "RG": "RG",
+      "INSURANCE_CARD": "Cartão do convênio",
+      "ADDRESS": "Endereço"
+    },
+    "ASSISTANT": {
+      "NAME": "Nome da secretária",
+      "NAME_HINT": "É o mesmo nome da secretária na Clínica virtual.",
+      "READ_ONLY": "O restante quem ajusta é a equipe Auris. Fale com o seu atendimento para mudar algo.",
+      "EMPTY": "O assistente ainda não foi configurado.",
+      "TOOLS": "Ferramentas",
+      "FIELDS": {
+        "ASSISTANT_ROLE": "Função",
+        "OBJECTIVE": "Objetivo",
+        "SCOPE": "Escopo",
+        "WRITING_STYLE": "Como fala",
+        "HUMAN_ESCALATION": "Quando chama a equipe",
+        "RESTRICTIONS": "Regras",
+        "LANGUAGES": "Idiomas"
+      }
+    },
+    "CANCEL": "Cancelar",
+    "PAYMENT_METHODS": {
+      "PIX": "PIX",
+      "CARD": "Cartão",
+      "CARD_INSTALLMENTS": "Cartão parcelado",
+      "CASH": "Dinheiro"
+    },
+    "INSURANCE": {
+      "SAVE_UNIT_FIRST": "Salve a unidade primeiro.",
+      "PAYMENT_METHODS": "Particular: formas de pagamento",
+      "PAYMENT_NOTES": "Observação para a IA (ex.: até 6x sem juros)",
+      "INTEGRATION_CODE": "Dados de integração",
+      "PRICE_TABLES": "Tabelas de preço particulares",
+      "NO_PRICE_TABLES": "Nenhuma tabela de preço ainda.",
+      "ADD_PRICE_TABLE": "Adicionar tabela de preço",
+      "NOTES": "Observações",
+      "ACTIVE": "Ativo",
+      "TITLE": "Convênios",
+      "ACCEPTANCE": {
+        "LISTED": "Só os convênios listados",
+        "ALL": "Aceita todos os convênios",
+        "NONE": "Não atende convênio",
+        "UNSET": "Não preenchido"
+      },
+      "PLANS_SCOPE": {
+        "ALL": "Todos os planos",
+        "LISTED": "Só os planos listados"
+      },
+      "EXCEPT": "exceto {plans}",
+      "PLAN_COUNT": "{n} planos",
+      "ADD_INSURER": "Adicionar convênio",
+      "ANS_CODE": "Código ANS",
+      "PLANS": "Planos",
+      "PLAN_NAME": "Nome do plano",
+      "PLAN_CODE": "Código",
+      "PLAN_KIND": "Tipo (ex.: ambulatorial)",
+      "EXCLUDED": "Não aceito",
+      "EXCLUSION_REASON": "Motivo que a IA informa ao paciente",
+      "ALL_PROCEDURES": "Vale para todos os procedimentos da unidade",
+      "ALL_PROCEDURES_ON": "A IA confirma este convênio para qualquer procedimento da unidade, inclusive os novos, como coberto e sem custo ao paciente. Um vínculo de preço específico continua valendo.",
+      "ALL_PROCEDURES_OFF": "Desligado: o convênio só cobre os procedimentos com vínculo de preço específico.",
+      "ALL_PROCEDURES_SUMMARY": "Todos os procedimentos ({n} não cobertos)",
+      "NOT_COVERED": "Procedimentos não cobertos",
+      "NO_EXCLUSIONS": "Nenhuma exceção: cobre todos os procedimentos da unidade.",
+      "EXCLUSION_NOTES": "Observação (ex.: exige autorização)",
+      "ADD_EXCLUSION": "Adicionar procedimento não coberto",
+      "REMOVE_EXCLUSION": "Remover",
+      "ADD_PLAN": "Adicionar plano",
+      "CARD_MIN_DIGITS": "Carteirinha: mínimo de dígitos",
+      "CARD_MAX_DIGITS": "Carteirinha: máximo de dígitos",
+      "CARD_VALIDITY_REQUIRED": "Validade da carteirinha obrigatória",
+      "PAYMENT_TERM_DAYS": "Prazo de recebimento (dias)"
+    },
+    "PROCEDURES": {
+      "TITLE": "Procedimentos",
+      "CATEGORIES": "Categorias (formam o escopo da unidade)",
+      "ADD_CATEGORY": "Adicionar categoria",
+      "CATEGORY_NAME": "Nome (só para categoria personalizada)",
+      "CATEGORY": "Categoria",
+      "NO_CATEGORY": "Sem categoria",
+      "ALL_CATEGORIES": "Todas as categorias",
+      "SEARCH": "Buscar procedimento",
+      "ADD_PROCEDURE": "Adicionar procedimento",
+      "DURATION": "Duração (minutos)",
+      "NO_DURATION": "Sem duração a IA não consegue agendar.",
+      "NO_DURATION_SHORT": "Sem duração",
+      "WITHOUT_DURATION": "{n} procedimentos ativos sem duração: a IA não consegue agendar estes.",
+      "PRICE": "Preço particular",
+      "PRICE_STATE": {
+        "AMOUNT": "Valor",
+        "ON_REQUEST": "Sob consulta",
+        "FREE": "Gratuito",
+        "UNSET": "Não preenchido"
+      },
+      "BASE_PRICE": "Valor base (R$)",
+      "PRICE_NOTE": "Texto para o paciente",
+      "TUSS": "TUSS",
+      "DESCRIPTION": "Descrição (usada pela IA)",
+      "PATIENT_GUIDANCE": "Orientações ao paciente (chegam à IA)",
+      "NOTES": "Observações internas",
+      "AI_BOOKABLE": "A IA pode agendar",
+      "REQUIRES_SPECIFIC_PROFESSIONAL": "Requer profissional específico",
+      "ACTIVE": "Ativo"
+    },
+    "PROFESSIONALS": {
+      "ADD": "Adicionar profissional",
+      "LINK_EXISTING": "Adicionar alguém de outra unidade…",
+      "EMPTY": "Nenhum profissional atende nesta unidade ainda.",
+      "NEW": "Novo profissional",
+      "NAME": "Nome",
+      "ADD_INTERVAL": "Adicionar horário",
+      "UNIT_TAKES_NO_INSURANCE": "Esta unidade não atende convênios, então os profissionais dela só atendem particular.",
+      "SECTIONS": {
+        "PROFILE": "Perfil",
+        "CARE": "Atendimento",
+        "SCHEDULE": "Agenda semanal",
+        "INSURERS": "Convênios",
+        "PRICES": "Procedimentos e preços",
+        "ACCESS": "Acesso"
+      },
+      "PREFIX": {
+        "DR": "Dr.",
+        "DRA": "Dra.",
+        "PROF": "Prof.",
+        "ENFA": "Enfa.",
+        "ENF": "Enf.",
+        "FISIO": "Fisio.",
+        "FONO": "Fono.",
+        "NUTR": "Nutr.",
+        "PSIC": "Psic."
+      },
+      "AGE_SCOPE": {
+        "ALL": "Todas as idades",
+        "RANGE": "Faixa de idade",
+        "UNSET": "Idades não preenchidas"
+      },
+      "INSURERS_SCOPE": {
+        "ALL": "Todos os convênios da unidade, exceto…",
+        "LISTED": "Só os convênios marcados"
+      },
+      "FIELDS": {
+        "COUNCIL": "Conselho (CRM, CRO…)",
+        "COUNCIL_NUMBER": "Número do conselho",
+        "COUNCIL_UF": "UF",
+        "RQE": "RQE",
+        "SPECIALTIES": "Especialidades",
+        "EDUCATION": "Formação",
+        "DIFFERENTIALS": "Diferenciais",
+        "EXPERIENCES": "Experiências",
+        "INSTAGRAM_URL": "Instagram",
+        "ACTIVE": "Ativo",
+        "MIN_AGE": "Idade mínima",
+        "MAX_AGE": "Idade máxima",
+        "AGE_NOTE": "Observação sobre idade",
+        "SYMPTOMS": "Sintomas que atende",
+        "CONDITIONS": "Condições que trata",
+        "WHEN_TO_SEEK": "Quando procurar este profissional",
+        "PRIVATE_PAYMENT_NOTE": "Observação sobre particular",
+        "ABSENCE_REASON": "Ausente (motivo)",
+        "ABSENCE_NOTE": "Observação da ausência"
+      },
+      "PRICES": {
+        "SAVE_FIRST": "Salve o profissional nesta unidade antes de cadastrar preços.",
+        "HINT": "Procedimento sem linha aqui usa o preço base no particular. Uma linha de convênio vale para todos os planos, a não ser que o plano tenha linha própria.",
+        "PRIVATE": "Particular",
+        "ALL_PLANS": "Todos os planos",
+        "ADD": "Adicionar linha de preço",
+        "STATE": {
+          "AMOUNT": "Valor",
+          "ON_REQUEST": "Sob consulta",
+          "FREE": "Gratuito",
+          "COVERED": "Coberto",
+          "COPAY": "Coparticipação",
+          "NOT_COVERED": "Não coberto"
+        }
+      }
+    },
+    "ERP_LINK": {
+      "LABEL": "Item no {erp}",
+      "SEARCH": "Buscar pelo nome no {erp}",
+      "SEARCH_HINT": "Digite pelo menos 2 letras",
+      "SEARCHING": "Buscando…",
+      "NO_RESULTS": "Nenhum item encontrado",
+      "REFRESH": "Atualizar lista",
+      "UNLINK": "Desvincular",
+      "NOT_LINKED": "Sem vínculo",
+      "CODE": "código {code}",
+      "NOT_FOUND": "Código não encontrado no {erp}",
+      "UNAVAILABLE": "Não foi possível consultar o {erp} agora",
+      "MANUAL": "Código manual (time Auris)",
+      "TEAM_ONLY": "Só o time Auris vincula este item",
+      "SUMMARY": "Vinculados ao {erp}: {linked} de {total}",
+      "SUMMARY_GROUPS": "Vinculados ao {erp}: {groups}",
+      "SUMMARY_GROUP": "{label}: {linked} de {total}",
+      "UNLINKED_FILTER": "Sem vínculo",
+      "INSURERS": "Convênios",
+      "PLANS": "Planos"
+    }
+  }
+}

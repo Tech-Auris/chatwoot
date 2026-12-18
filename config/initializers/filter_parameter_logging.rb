@@ -6,7 +6,10 @@ Rails.application.config.filter_parameters += [
   :otp_secret, :otp_code, :backup_code, :mfa_token, :otp_backup_codes,
   # WhatsApp Web session import: `session` is a blob of impersonation credentials
   # (Noise/Signal keys, ADV signatures). Redact the whole key so no field leaks.
-  :session
+  :session,
+  # Hiring records (Sales::Records): CPF/CNPJ, IP and the search term, which
+  # may be a CPF.
+  :document, :ip_address, /\Aq\z/
 ]
 
 # Regex to filter all occurrences of 'token' in keys except for 'website_token'

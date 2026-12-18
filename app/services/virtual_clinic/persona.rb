@@ -3,7 +3,8 @@
 # VirtualClinicAgent row and falls back to config/virtual_clinic/personas.yml
 # (the starting model of Clara, Helena and Luciano) for whatever the row does
 # not have, or when the account has no rows yet. Their names can be changed in
-# the clinic editor; that name only applies inside Auris Agents. The clinic
+# the clinic editor; that name only applies inside Auris Agents, except the
+# secretary's, which is the clinic AI assistant's (Clinic::SecretaryName). The clinic
 # can turn Helena and Luciano off (`enabled?`); Clara, the front desk, is always on.
 class VirtualClinic::Persona
   CONFIG = YAML.load_file(Rails.root.join('config/virtual_clinic/personas.yml')).freeze
@@ -56,7 +57,7 @@ class VirtualClinic::Persona
   end
 
   def name
-    @account&.virtual_clinic_layout&.team_name(key) || agent&.name || config['default_name']
+    custom_name || agent&.name || config['default_name']
   end
 
   # An agent the clinic created (not Clara, Helena or Luciano).
@@ -160,6 +161,13 @@ class VirtualClinic::Persona
       'marketing_name' => self.class.find!('marketing', account: account).name,
       'now' => Time.current.in_time_zone(account.reporting_timezone.presence || 'America/Sao_Paulo').strftime('%A, %d/%m/%Y %H:%M')
     )
+  end
+
+  def custom_name
+    return if @account.nil?
+    return ::Clinic::SecretaryName.new(@account).name if key == ::Clinic::SecretaryName::PERSONA
+
+    @account.virtual_clinic_layout&.team_name(key)
   end
 
   def config

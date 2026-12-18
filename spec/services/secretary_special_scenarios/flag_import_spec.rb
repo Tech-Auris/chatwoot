@@ -1,9 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe SecretarySpecialScenarios::FlagImport do
-  let(:on_account) { create(:account) }
+  let(:on_account) { create(:account, allow_dynamic_special_scenario: false) }
   let(:off_account) { create(:account, allow_dynamic_special_scenario: true) }
-  let!(:internal_account) { Account.find_by(id: 151) || create(:account, id: 151) }
+  let!(:internal_account) { Account.find_by(id: 151) || create(:account, id: 151, allow_dynamic_special_scenario: false) }
   let(:csv_path) { Rails.root.join('tmp', "flag_import_#{SecureRandom.hex(4)}.csv") }
 
   before do
@@ -23,7 +23,7 @@ RSpec.describe SecretarySpecialScenarios::FlagImport do
 
     expect(results.map(&:account_id)).to contain_exactly(on_account.id, off_account.id, 151, 999_999)
     expect(results.find { |result| result.account_id == 999_999 }.error).to eq('conta não encontrada')
-    expect(on_account.reload.allow_dynamic_special_scenario).to be_nil
+    expect(on_account.reload.allow_dynamic_special_scenario).to be(false)
   end
 
   it 'copies the flag into the account settings, with the cliente id as the account id' do

@@ -210,7 +210,7 @@ class SuperAdmin::Commercial::QuotesController < SuperAdmin::ApplicationControll
   end
 
   EXISTING_ACCOUNT_MESSAGE = (
-    'Este cliente já tem conta no AurisChat: %<names>s. Pagar esta proposta cria uma conta nova. ' \
+    'Este cliente já tem conta na Auris: %<names>s. Pagar esta proposta cria uma conta nova. ' \
       'Para upgrade, use Configurações → Minha assinatura na conta do cliente.'
   ).freeze
 

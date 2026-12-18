@@ -253,25 +253,27 @@ watch(() => props.integrationId, fetchRows, { immediate: true });
 
     <div
       v-if="!loading && !rows.length && !isFormOpen"
-      class="rounded-lg border border-dashed border-n-strong px-4 py-6 text-center text-sm text-n-slate-11"
+      class="rounded-card border border-dashed border-n-strong px-4 py-6 text-center text-sm text-n-slate-11"
     >
       {{ t('MARKETING_ANALYTICS.PIXELS.EMPTY') }}
     </div>
 
     <div
       v-else-if="rows.length"
-      class="overflow-x-auto rounded-lg outline outline-1 outline-n-container"
+      class="overflow-x-auto rounded-card border border-n-weak"
     >
       <table class="w-full text-sm">
-        <thead class="bg-n-slate-2 text-xs text-n-slate-11">
+        <thead
+          class="bg-n-slate-2/70 text-xs text-n-slate-11 uppercase tracking-wide"
+        >
           <tr>
-            <th class="px-3 py-2 text-left font-medium">
+            <th class="h-10 px-3 text-start align-middle font-semibold">
               {{ t('MARKETING_ANALYTICS.PIXELS.COLUMNS.PIXEL') }}
             </th>
-            <th class="px-3 py-2 text-left font-medium">
+            <th class="h-10 px-3 text-start align-middle font-semibold">
               {{ t('MARKETING_ANALYTICS.FIELDS.TEST_EVENT_CODE') }}
             </th>
-            <th class="px-3 py-2 text-left font-medium">
+            <th class="h-10 px-3 text-start align-middle font-semibold">
               {{ t('MARKETING_ANALYTICS.STATUS') }}
             </th>
             <th class="px-3 py-2" />

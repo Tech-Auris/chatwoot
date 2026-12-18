@@ -4,6 +4,7 @@ import {
   composeTemplateContent,
   processVariable,
   allKeysRequired,
+  isBlankTemplateValue,
 } from '../templateHelper';
 import { templates } from '../../store/modules/specs/inboxes/templateFixtures';
 
@@ -31,6 +32,19 @@ describe('templateHelper', () => {
 
     it('should return true for empty object', () => {
       expect(allKeysRequired({})).toBe(true);
+    });
+
+    it('should return false when a value has only spaces', () => {
+      expect(allKeysRequired({ name: '  ' })).toBe(false);
+    });
+  });
+
+  describe('isBlankTemplateValue', () => {
+    it('treats empty, spaces-only and missing values as blank', () => {
+      expect(isBlankTemplateValue('')).toBe(true);
+      expect(isBlankTemplateValue('   ')).toBe(true);
+      expect(isBlankTemplateValue(undefined)).toBe(true);
+      expect(isBlankTemplateValue('{{contact.name}}')).toBe(false);
     });
   });
 
@@ -294,7 +308,7 @@ describe('templateHelper', () => {
   });
 
   describe('composeTemplateContent', () => {
-    // Bug fix: the AurisChat panel used to render only the body for
+    // Bug fix: the Auris panel used to render only the body for
     // outgoing template messages, hiding the header + footer from the
     // operator even though the recipient saw everything on WhatsApp.
     // These tests lock in the "match what the customer sees" behavior.

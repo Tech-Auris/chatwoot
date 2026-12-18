@@ -8,7 +8,8 @@
     "AGENT_TYPES": {
       "ADMINISTRATOR": "Administrador",
       "MANAGER": "Gerente",
-      "AGENT": "Agente"
+      "AGENT": "Agente",
+      "PROFESSIONAL": "Profissional"
     },
     "ACCESS_PROFILE": {
       "LABEL": "Perfil de acesso",

@@ -1,4 +1,5 @@
 <script setup>
+import StickyFooter from 'dashboard/components-next/sticky-footer/StickyFooter.vue';
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
@@ -228,8 +229,10 @@ onMounted(async () => {
       </BaseSettingsHeader>
     </template>
     <template #body>
-      <div class="flex flex-col md:flex-row gap-6 border-t border-n-weak pt-4">
-        <nav class="flex flex-col gap-1 md:w-64 shrink-0">
+      <div class="flex flex-col md:flex-row gap-6">
+        <nav
+          class="flex flex-col gap-1 md:w-64 shrink-0 self-start p-2 rounded-card border border-n-weak bg-n-card shadow-card"
+        >
           <template
             v-for="section in [
               { key: 'BASE', items: defaultProfiles },
@@ -275,7 +278,7 @@ onMounted(async () => {
           <div class="flex items-start justify-between gap-3">
             <div class="flex flex-col gap-1">
               <h2
-                class="flex items-center gap-2 text-base font-semibold text-n-slate-12"
+                class="mb-0 flex items-center gap-2 font-display text-lg font-bold text-n-slate-12"
               >
                 {{
                   isNew
@@ -364,7 +367,7 @@ onMounted(async () => {
               {{ t(`ACCESS_PROFILES.GROUPS.${entry.group.toUpperCase()}`) }}
             </h3>
             <div
-              class="flex flex-col divide-y divide-n-weak border border-n-weak rounded-xl"
+              class="flex flex-col divide-y divide-n-weak border border-n-weak rounded-card bg-n-card shadow-card"
             >
               <label
                 v-for="capability in entry.capabilities"
@@ -391,14 +394,14 @@ onMounted(async () => {
             </div>
           </div>
 
-          <div v-if="!isReadOnly" class="flex justify-end">
-            <Button
-              :label="t('ACCESS_PROFILES.EDITOR.SAVE')"
-              :disabled="!form.name.trim() || uiFlags.isSaving"
-              :is-loading="uiFlags.isSaving"
-              @click="save"
-            />
-          </div>
+          <StickyFooter
+            v-if="!isReadOnly"
+            class="!px-0"
+            :always-enabled="!!form.name.trim()"
+            :is-saving="uiFlags.isSaving"
+            :save-label="t('ACCESS_PROFILES.EDITOR.SAVE')"
+            @save="save"
+          />
         </section>
       </div>
     </template>

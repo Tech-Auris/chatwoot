@@ -195,9 +195,9 @@ onMounted(fetchPreview);
 </script>
 
 <template>
-  <div class="p-6">
+  <div class="px-8 pt-7 pb-8">
     <div class="mb-6">
-      <h1 class="text-xl font-medium text-slate-900">
+      <h1 class="font-display text-2xl font-semibold text-n-slate-12">
         Nova campanha de termos
       </h1>
       <p class="text-sm text-slate-500 mt-1">
@@ -383,7 +383,7 @@ onMounted(fetchPreview);
         <button
           v-if="step < 3"
           type="button"
-          class="px-3 py-1.5 rounded bg-woot-500 text-white text-sm disabled:opacity-40"
+          class="px-3 py-1.5 rounded bg-n-brand text-n-primary-fg text-sm disabled:opacity-40"
           :disabled="
             loading ||
             (step === 1 && !canAdvanceFromStep1) ||
@@ -396,7 +396,7 @@ onMounted(fetchPreview);
         <button
           v-else
           type="button"
-          class="px-3 py-1.5 rounded bg-woot-500 text-white text-sm disabled:opacity-40"
+          class="px-3 py-1.5 rounded bg-n-brand text-n-primary-fg text-sm disabled:opacity-40"
           :disabled="loading || totalRequired === 0"
           @click="() => submit()"
         >

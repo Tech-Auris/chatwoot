@@ -96,16 +96,14 @@ const onReset = () => emit('reset');
 </script>
 
 <template>
-  <div
-    class="flex flex-wrap items-end gap-3 px-6 py-3 border-b border-n-weak bg-n-surface-1"
-  >
+  <div class="flex flex-wrap items-end gap-3 px-6 pb-3">
     <label v-if="!contactMode" class="flex flex-col gap-1 w-48">
       <span class="text-xs text-n-slate-11">
         {{ t('FUNNEL.FILTERS.INBOX') }}
       </span>
       <select
         :value="inboxId"
-        class="h-10 text-sm rounded-md border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-1 focus:ring-n-blue-9"
+        class="h-9 text-sm rounded-control border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-2 focus:ring-n-ring"
         @change="onInboxChange"
       >
         <option value="">
@@ -128,7 +126,7 @@ const onReset = () => emit('reset');
       <input
         type="date"
         :value="fromDate"
-        class="h-8 text-sm rounded-md border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-1 focus:ring-n-blue-9"
+        class="h-9 text-sm rounded-control border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-2 focus:ring-n-ring"
         @change="onFromChange"
       />
     </label>
@@ -144,7 +142,7 @@ const onReset = () => emit('reset');
       <input
         type="date"
         :value="toDate"
-        class="h-8 text-sm rounded-md border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-1 focus:ring-n-blue-9"
+        class="h-9 text-sm rounded-control border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-2 focus:ring-n-ring"
         @change="onToChange"
       />
     </label>
@@ -155,7 +153,7 @@ const onReset = () => emit('reset');
       </span>
       <select
         :value="source"
-        class="h-10 text-sm rounded-md border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-1 focus:ring-n-blue-9"
+        class="h-9 text-sm rounded-control border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-2 focus:ring-n-ring"
         @change="onSourceChange"
       >
         <option value="">{{ t('PIPELINES.FILTERS.SOURCE_ANY') }}</option>
@@ -170,7 +168,7 @@ const onReset = () => emit('reset');
       </span>
       <select
         :value="origem"
-        class="h-10 text-sm rounded-md border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-1 focus:ring-n-blue-9"
+        class="h-9 text-sm rounded-control border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-2 focus:ring-n-ring"
         @change="onOrigemChange"
       >
         <option value="">
@@ -192,7 +190,7 @@ const onReset = () => emit('reset');
       <div class="relative">
         <button
           type="button"
-          class="flex items-center gap-2 w-full h-10 mb-4 px-3 rounded-lg text-sm bg-n-alpha-black2 text-n-slate-12 outline outline-1 outline-n-weak hover:outline-n-slate-6 focus:outline-n-brand"
+          class="flex items-center gap-2 w-full h-9 mb-4 px-3 rounded-control text-sm bg-n-alpha-black2 text-n-slate-12 outline outline-1 outline-n-weak hover:outline-n-slate-6 focus:outline-n-brand"
           @click="showLabelMenu = !showLabelMenu"
         >
           <span
@@ -252,7 +250,7 @@ const onReset = () => emit('reset');
       <span class="inline-flex items-top gap-2 h-16 text-xs">
         <button
           type="button"
-          class="px-3 text-xs rounded-md text-n-slate-11 hover:bg-n-alpha-2"
+          class="px-3 text-xs font-semibold rounded-control text-n-slate-11 hover:bg-n-alpha-2"
           @click="onReset"
         >
           {{ t('FUNNEL.FILTERS.RESET') }}

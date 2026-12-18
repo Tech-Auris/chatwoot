@@ -1,0 +1,41 @@
+// Red Hat Text (body), Red Hat Display (headings) and Red Hat Mono (code), the
+// Dashboard design system fonts (SIL Open Font License). Variable fonts with a
+// latin subset: one file per family covers the whole weight range.
+@font-face {
+  font-family: 'Red Hat Text';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('shared/assets/fonts/RedHat/RedHatText-Variable.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Red Hat Display';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('shared/assets/fonts/RedHat/RedHatDisplay-Variable.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Red Hat Mono';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('shared/assets/fonts/RedHat/RedHatMono-Variable.woff2') format('woff2');
+}
+
+// Consumed by tailwind.config.js (font-inter, font-interDisplay, font-display,
+// font-mono and the font-420/440/460/520 weights). Packs that do not import this
+// file (widget, portal) keep Inter through the var() fallbacks in the config.
+// Inter's in-between weights are snapped to the Dashboard scale: body and small
+// labels regular (400), buttons and page titles semibold (600).
+:root {
+  --font-text: 'Red Hat Text';
+  --font-display: 'Red Hat Display';
+  --font-mono: 'Red Hat Mono';
+  --font-weight-420: 400;
+  --font-weight-440: 400;
+  --font-weight-460: 600;
+  --font-weight-520: 600;
+}

@@ -566,7 +566,7 @@ const cancel = () => emit('cancel');
           <select
             v-model="selectedInboxId"
             :disabled="isEdit"
-            class="bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg pl-3 pr-9 h-10 text-sm text-n-slate-12 focus:outline-n-brand disabled:opacity-70 disabled:cursor-not-allowed"
+            class="bg-n-surface-1 outline outline-1 outline-n-strong rounded-control pl-3 pr-9 h-10 text-sm text-n-slate-12 focus:outline-2 focus:outline-n-ring disabled:opacity-70 disabled:cursor-not-allowed"
           >
             <option v-for="inbox in inboxes" :key="inbox.id" :value="inbox.id">
               {{ inbox.name }}
@@ -580,7 +580,7 @@ const cancel = () => emit('cancel');
             type="text"
             maxlength="512"
             :disabled="isEdit || isLocked('name')"
-            class="bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg px-3 h-10 text-sm text-n-slate-12 focus:outline-n-brand placeholder:text-n-slate-10 disabled:opacity-70 disabled:cursor-not-allowed"
+            class="bg-n-surface-1 outline outline-1 outline-n-strong rounded-control px-3 h-10 text-sm text-n-slate-12 focus:outline-2 focus:outline-n-ring placeholder:text-n-slate-10 disabled:opacity-70 disabled:cursor-not-allowed"
             :placeholder="t('META_TEMPLATES.NEW.FIELDS.NAME_PLACEHOLDER')"
           />
           <span v-if="name && !isNameValid" class="text-xxs text-n-ruby-11">
@@ -603,7 +603,7 @@ const cancel = () => emit('cancel');
           <select
             v-model="language"
             :disabled="isEdit || isLocked('language')"
-            class="bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg pl-3 pr-9 h-10 text-sm text-n-slate-12 focus:outline-n-brand disabled:opacity-70 disabled:cursor-not-allowed"
+            class="bg-n-surface-1 outline outline-1 outline-n-strong rounded-control pl-3 pr-9 h-10 text-sm text-n-slate-12 focus:outline-2 focus:outline-n-ring disabled:opacity-70 disabled:cursor-not-allowed"
           >
             <option v-for="opt in LANGUAGE_OPTIONS" :key="opt" :value="opt">
               {{ opt }}
@@ -615,7 +615,7 @@ const cancel = () => emit('cancel');
           <select
             v-model="category"
             :disabled="isLocked('category')"
-            class="bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg pl-3 pr-9 h-10 text-sm text-n-slate-12 focus:outline-n-brand disabled:opacity-70 disabled:cursor-not-allowed"
+            class="bg-n-surface-1 outline outline-1 outline-n-strong rounded-control pl-3 pr-9 h-10 text-sm text-n-slate-12 focus:outline-2 focus:outline-n-ring disabled:opacity-70 disabled:cursor-not-allowed"
           >
             <option v-for="opt in CATEGORY_OPTIONS" :key="opt" :value="opt">
               {{ t(`META_TEMPLATES.CATEGORY.${opt}`, opt) }}
@@ -633,7 +633,7 @@ const cancel = () => emit('cancel');
       <!-- Header (optional) -->
       <section
         v-if="!isLocked('header')"
-        class="border border-n-weak rounded-lg p-4 grid gap-3"
+        class="rounded-card border border-n-weak bg-n-card shadow-card p-4 grid gap-3"
       >
         <label
           class="flex items-center gap-2 text-sm text-n-slate-12 cursor-pointer"
@@ -678,7 +678,7 @@ const cancel = () => emit('cancel');
                 v-model="headerText"
                 type="text"
                 :maxlength="HEADER_MAX"
-                class="bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg px-3 h-10 text-sm text-n-slate-12 focus:outline-n-brand placeholder:text-n-slate-10"
+                class="bg-n-surface-1 outline outline-1 outline-n-strong rounded-control px-3 h-10 text-sm text-n-slate-12 focus:outline-2 focus:outline-n-ring placeholder:text-n-slate-10"
                 :placeholder="
                   t('META_TEMPLATES.NEW.FIELDS.HEADER_TEXT_PLACEHOLDER')
                 "
@@ -700,7 +700,7 @@ const cancel = () => emit('cancel');
               <input
                 v-model="headerSample"
                 type="text"
-                class="bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg px-3 h-10 text-sm text-n-slate-12 focus:outline-n-brand"
+                class="bg-n-surface-1 outline outline-1 outline-n-strong rounded-control px-3 h-10 text-sm text-n-slate-12 focus:outline-2 focus:outline-n-ring"
               />
             </label>
           </template>
@@ -744,7 +744,7 @@ const cancel = () => emit('cancel');
           v-model="bodyText"
           rows="6"
           :maxlength="BODY_MAX"
-          class="bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg px-3 py-2 text-sm text-n-slate-12 focus:outline-n-brand placeholder:text-n-slate-10 resize-y overflow-hidden"
+          class="bg-n-surface-1 outline outline-1 outline-n-strong rounded-control px-3 py-2 text-sm text-n-slate-12 focus:outline-2 focus:outline-n-ring placeholder:text-n-slate-10 resize-y overflow-hidden"
           :placeholder="t('META_TEMPLATES.NEW.FIELDS.BODY_PLACEHOLDER')"
         />
         <span class="text-xxs text-n-slate-10">
@@ -805,7 +805,7 @@ const cancel = () => emit('cancel');
       <!-- Body sample values -->
       <fieldset
         v-if="bodyVariables.length > 0"
-        class="border border-n-weak rounded-lg p-4 grid gap-3"
+        class="rounded-card border border-n-weak bg-n-card shadow-card p-4 grid gap-3"
       >
         <legend class="px-2 text-xs text-n-slate-11">
           {{ t('META_TEMPLATES.NEW.FIELDS.SAMPLES_TITLE') }}
@@ -823,7 +823,7 @@ const cancel = () => emit('cancel');
             <input
               v-model="bodySamples[v]"
               type="text"
-              class="bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg px-3 h-10 text-sm text-n-slate-12 focus:outline-n-brand"
+              class="bg-n-surface-1 outline outline-1 outline-n-strong rounded-control px-3 h-10 text-sm text-n-slate-12 focus:outline-2 focus:outline-n-ring"
             />
           </label>
         </div>
@@ -832,7 +832,7 @@ const cancel = () => emit('cancel');
       <!-- Footer (optional) -->
       <section
         v-if="!isLocked('footer')"
-        class="border border-n-weak rounded-lg p-4 grid gap-3"
+        class="rounded-card border border-n-weak bg-n-card shadow-card p-4 grid gap-3"
       >
         <label
           class="flex items-center gap-2 text-sm text-n-slate-12 cursor-pointer"
@@ -851,7 +851,7 @@ const cancel = () => emit('cancel');
             v-model="footerText"
             type="text"
             :maxlength="FOOTER_MAX"
-            class="bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg px-3 h-10 text-sm text-n-slate-12 focus:outline-n-brand placeholder:text-n-slate-10"
+            class="bg-n-surface-1 outline outline-1 outline-n-strong rounded-control px-3 h-10 text-sm text-n-slate-12 focus:outline-2 focus:outline-n-ring placeholder:text-n-slate-10"
             :placeholder="t('META_TEMPLATES.NEW.FIELDS.FOOTER_PLACEHOLDER')"
           />
           <span class="text-xxs text-n-slate-10">
@@ -868,7 +868,7 @@ const cancel = () => emit('cancel');
       <!-- Buttons -->
       <section
         v-if="!isLocked('buttons') || buttons.length > 0"
-        class="border border-n-weak rounded-lg p-4 grid gap-3"
+        class="rounded-card border border-n-weak bg-n-card shadow-card p-4 grid gap-3"
       >
         <div class="flex items-baseline justify-between gap-2 flex-wrap">
           <div class="text-sm text-n-slate-12 font-medium">
@@ -926,7 +926,7 @@ const cancel = () => emit('cancel');
           <li
             v-for="(button, idx) in buttons"
             :key="idx"
-            class="grid gap-2 border border-n-weak rounded-lg p-3"
+            class="grid gap-2 border border-n-weak rounded-control p-3"
           >
             <div class="flex items-center justify-between">
               <span class="text-xxs uppercase tracking-wide text-n-slate-11">
@@ -948,7 +948,7 @@ const cancel = () => emit('cancel');
                 type="text"
                 :maxlength="BUTTON_TEXT_MAX"
                 :disabled="isLocked('buttons')"
-                class="bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg px-3 h-10 text-sm text-n-slate-12 focus:outline-n-brand disabled:opacity-70 disabled:cursor-not-allowed"
+                class="bg-n-surface-1 outline outline-1 outline-n-strong rounded-control px-3 h-10 text-sm text-n-slate-12 focus:outline-2 focus:outline-n-ring disabled:opacity-70 disabled:cursor-not-allowed"
               />
             </label>
             <label
@@ -962,7 +962,7 @@ const cancel = () => emit('cancel');
                 :placeholder="
                   t('META_TEMPLATES.NEW.FIELDS.BUTTON_URL_PLACEHOLDER')
                 "
-                class="bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg px-3 h-10 text-sm text-n-slate-12 focus:outline-n-brand placeholder:text-n-slate-10"
+                class="bg-n-surface-1 outline outline-1 outline-n-strong rounded-control px-3 h-10 text-sm text-n-slate-12 focus:outline-2 focus:outline-n-ring placeholder:text-n-slate-10"
               />
             </label>
             <label
@@ -976,14 +976,17 @@ const cancel = () => emit('cancel');
                 :placeholder="
                   t('META_TEMPLATES.NEW.FIELDS.BUTTON_PHONE_PLACEHOLDER')
                 "
-                class="bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg px-3 h-10 text-sm text-n-slate-12 focus:outline-n-brand placeholder:text-n-slate-10"
+                class="bg-n-surface-1 outline outline-1 outline-n-strong rounded-control px-3 h-10 text-sm text-n-slate-12 focus:outline-2 focus:outline-n-ring placeholder:text-n-slate-10"
               />
             </label>
           </li>
         </ul>
       </section>
 
-      <div class="flex justify-end gap-2">
+      <!-- Save bar pinned to the bottom like the Dashboard StickyFooter. -->
+      <div
+        class="sticky bottom-0 z-10 flex justify-end gap-2 py-3 border-t border-n-weak bg-n-surface-1"
+      >
         <Button faded slate type="button" @click="cancel">
           {{ t('META_TEMPLATES.NEW.CANCEL') }}
         </Button>

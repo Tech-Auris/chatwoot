@@ -144,7 +144,7 @@ const toggleLossReason = () => {
 
 <template>
   <article
-    class="flex flex-col gap-2 px-3 py-2.5 bg-n-surface-1 border border-n-weak rounded-lg shadow-sm cursor-grab active:cursor-grabbing hover:border-n-slate-6"
+    class="flex flex-col gap-2 p-3 bg-n-card border border-n-weak rounded-card shadow-card cursor-grab active:cursor-grabbing hover:border-n-slate-6"
   >
     <div class="flex flex-col gap-0.5">
       <div class="flex items-center gap-2 min-w-0">
@@ -155,7 +155,7 @@ const toggleLossReason = () => {
           rounded-full
         />
         <span
-          class="text-[13px] font-medium text-n-slate-12 truncate min-w-0 flex-1"
+          class="text-sm font-medium text-n-slate-12 truncate min-w-0 flex-1"
           :title="contactName"
         >
           {{ contactName }}
@@ -183,7 +183,7 @@ const toggleLossReason = () => {
           </span>
           <span
             v-if="moreAppointmentsCount"
-            class="px-1 text-[11px] font-medium rounded bg-n-teal-3"
+            class="px-1 text-2xs font-medium rounded bg-n-teal-3"
             :title="
               t('FUNNEL.CARD.MORE_APPOINTMENTS', {
                 count: moreAppointmentsCount,
@@ -237,7 +237,7 @@ const toggleLossReason = () => {
     <footer class="flex items-center justify-between gap-2 mt-auto">
       <span
         v-if="elapsedLabel"
-        class="inline-flex items-center gap-1 text-[11px] text-n-slate-11"
+        class="inline-flex items-center gap-1 text-2xs text-n-slate-11"
       >
         <span class="i-lucide-flag size-3" />
         {{ elapsedLabel }}
@@ -300,7 +300,7 @@ const toggleLossReason = () => {
       <span
         class="i-lucide-circle-x size-3 mt-0.5 flex-shrink-0 text-n-ruby-11"
       />
-      <p class="m-0 text-[11px] leading-snug text-n-ruby-11">
+      <p class="m-0 text-2xs leading-snug text-n-ruby-11">
         {{ lossReasonName }}
       </p>
     </div>
@@ -312,7 +312,7 @@ const toggleLossReason = () => {
       <span
         class="i-lucide-message-square-quote size-3 mt-0.5 flex-shrink-0 text-n-blue-11"
       />
-      <p class="m-0 text-[11px] leading-snug text-n-blue-11">
+      <p class="m-0 text-2xs leading-snug text-n-blue-11">
         {{ summary }}
       </p>
     </div>

@@ -10,6 +10,7 @@ import filterQueryGenerator from 'dashboard/helper/filterQueryGenerator';
 
 import ContactsListLayout from 'dashboard/components-next/Contacts/ContactsListLayout.vue';
 import ContactEmptyState from 'dashboard/components-next/Contacts/EmptyState/ContactEmptyState.vue';
+import EmptyState from 'dashboard/components-next/empty-state/EmptyState.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import ContactsList from 'dashboard/components-next/Contacts/Pages/ContactsList.vue';
 import ContactsBulkActionBar from '../components/ContactsBulkActionBar.vue';
@@ -517,9 +518,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div
-    class="flex flex-col justify-between flex-1 h-full m-0 overflow-auto bg-n-surface-1"
-  >
+  <div class="flex flex-col justify-between flex-1 h-full m-0 overflow-auto">
     <ContactsListLayout
       :search-value="searchValue"
       :header-title="headerTitle"
@@ -577,14 +576,12 @@ onMounted(async () => {
           @create="createContact"
         />
 
-        <div
+        <EmptyState
           v-else-if="showEmptyText"
-          class="flex items-center justify-center py-10"
-        >
-          <span class="text-base text-n-slate-11">
-            {{ emptyStateMessage }}
-          </span>
-        </div>
+          class="py-10"
+          icon="i-lucide-users"
+          :title="emptyStateMessage"
+        />
 
         <div v-else class="flex flex-col gap-4 pt-4 pb-6">
           <ContactsList

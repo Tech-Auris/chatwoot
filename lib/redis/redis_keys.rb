@@ -90,4 +90,8 @@ module Redis::RedisKeys
   ## job that hits baileys-api, which dominates the :low queue when a
   ## contact sends a burst.
   BAILEYS_AVATAR_ATTEMPT = 'BAILEYS::AVATAR_ATTEMPT::%<contact_id>d'.freeze
+
+  ## Native Agenda: an `Idempotency-Key` of a booking request (see NativeAgenda#with_idempotency),
+  ## "pending" while it runs, then the appointment id; kept 24h.
+  AGENDA_IDEMPOTENCY = 'AGENDA::IDEMPOTENCY::%<account_id>d::%<action>s::%<key>s'.freeze
 end

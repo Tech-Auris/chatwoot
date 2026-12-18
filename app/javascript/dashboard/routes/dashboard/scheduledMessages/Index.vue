@@ -346,7 +346,7 @@ const statusPillClass = status => {
                 <!-- Cancelar — só nas pendentes. Sent / failed são terminais;
                      held é uma pausa deliberada do operador e deve ser
                      desfeita pelo drawer da conversa, que já sabe reagendar.
-                     Vermelho segue o padrão do AurisChat para ação destrutiva
+                     Vermelho segue o padrão da Auris para ação destrutiva
                      (mesma paleta ruby do Media Hub). -->
                 <button
                   v-if="item.status === 'pending'"

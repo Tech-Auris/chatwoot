@@ -41,14 +41,65 @@ const tailwindConfig = {
     extend: {
       fontFamily: {
         sans: defaultSansFonts,
-        inter: ['Inter', ...defaultSansFonts],
-        interDisplay: ['InterDisplay', ...defaultSansFonts],
+        // Design system fonts come from CSS vars set in shared/assets/fonts/red-hat.scss
+        // (dashboard, login, super admin). Packs without it (widget, portal) keep Inter.
+        inter: ['var(--font-text, Inter)', ...defaultSansFonts],
+        interDisplay: [
+          'var(--font-display, InterDisplay)',
+          ...defaultSansFonts,
+        ],
+        display: ['var(--font-display, InterDisplay)', ...defaultSansFonts],
+        mono: [
+          'var(--font-mono, ui-monospace)',
+          ...defaultTheme.fontFamily.mono.slice(1),
+        ],
       },
       fontWeight: {
-        420: '420',
-        440: '440',
-        460: '460',
-        520: '520',
+        420: 'var(--font-weight-420, 420)',
+        440: 'var(--font-weight-440, 440)',
+        460: 'var(--font-weight-460, 460)',
+        520: 'var(--font-weight-520, 520)',
+      },
+      // lg (control) and xl (card) follow the Dashboard radii through vars set in
+      // _next-colors.scss; packs without it (widget, portal) keep Tailwind's defaults.
+      borderRadius: {
+        lg: 'var(--radius-lg, 0.5rem)',
+        xl: 'var(--radius-xl, 0.75rem)',
+        card: '1rem',
+        control: '0.625rem',
+        nav: '0.75rem',
+      },
+      boxShadow: {
+        card: '0 1px 2px rgba(33,46,78,.06), 0 1px 3px rgba(33,46,78,.08)',
+        glass:
+          '0 0 0 1px rgba(33,46,78,.06), 0 12px 32px -14px rgba(33,46,78,.28), 0 2px 6px rgba(33,46,78,.05), inset 0 1px 0 rgba(255,255,255,.95)',
+        'glass-dark':
+          '0 24px 60px rgba(5,7,12,.45), 0 6px 16px rgba(5,7,12,.3), inset 0 1px 0 rgba(255,255,255,.14)',
+        'nav-active': '0 2px 12px -5px rgba(20,30,60,.18)',
+        'btn-live':
+          '0 0 0 1px rgba(110,154,214,.5), 0 6px 22px -4px rgba(62,114,196,.55)',
+        aura: '0 0 0 1px rgb(var(--ring) / .25), 0 8px 28px -10px rgb(var(--ring) / .45)',
+        glow: '0 0 12px 3px #bfd4ef, 0 0 26px 9px rgba(110,154,214,.55)',
+      },
+      backgroundImage: {
+        'btn-live':
+          'linear-gradient(135deg, rgb(var(--brand)) 0%, hsl(222 45% 16%) 100%)',
+        'btn-live-dark':
+          'linear-gradient(135deg, rgb(var(--brand)) 0%, #3e72c4 100%)',
+        'app-ambient':
+          'radial-gradient(52% 38% at 96% -6%, rgba(62,114,196,.2) 0%, rgba(123,163,214,.1) 45%, transparent 75%), radial-gradient(40% 30% at -4% 108%, rgba(191,212,239,.22) 0%, transparent 70%)',
+        'app-ambient-dark':
+          'radial-gradient(52% 38% at 96% -6%, rgba(62,114,196,.2) 0%, rgba(34,56,92,.12) 45%, transparent 75%)',
+        'glow-stage':
+          'radial-gradient(circle at 62% 42%, #f1f7ff 0%, #bfd4ef 11%, #6e9ad6 22%, #3e72c4 34%, #16243e 52%, transparent 72%)',
+        'paper-stage':
+          'radial-gradient(circle at 58% 46%, #16243e 0%, #274a86 14%, #3e72c4 28%, #7ba3d6 44%, #bfd4ef 60%, rgba(238,240,243,0) 80%)',
+        'glow-fill': 'linear-gradient(90deg, #22385c, #3e72c4 55%, #bfd4ef)',
+        'glow-fill-warn':
+          'linear-gradient(90deg, #7a4a0a, #d97706 55%, #fcd9a0)',
+        'glow-fill-bad':
+          'linear-gradient(90deg, #6b1414, #dc2626 55%, #fbb5b5)',
+        'glow-brand': 'linear-gradient(135deg, #16243e, #3e72c4)',
       },
       typography: {
         bubble: {
@@ -195,10 +246,13 @@ const tailwindConfig = {
       xl: '1280px',
       '2xl': '1536px',
       '3xl': '1900px',
+      // Short or squarish windows (4:3/5:4 monitors), from the Dashboard
+      compacta: { raw: '(max-height: 800px), (max-aspect-ratio: 8/5)' },
     },
     fontSize: {
       ...defaultTheme.fontSize,
       xxs: '0.625rem',
+      '2xs': ['0.625rem', { lineHeight: '0.875rem' }],
     },
     colors: {
       transparent: 'transparent',
@@ -262,6 +316,9 @@ const tailwindConfig = {
   plugins: [
     // eslint-disable-next-line
     require('@tailwindcss/typography'),
+    // Hover-only affordances (actions revealed on hover) only on real pointers
+    ({ addVariant }) =>
+      addVariant('can-hover', '@media (hover: hover) and (pointer: fine)'),
     iconsPlugin({
       collections: {
         woot: { icons },

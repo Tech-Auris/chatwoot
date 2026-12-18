@@ -1,0 +1,13 @@
+tags:
+  - Agenda
+operationId: delete-schedule-block
+summary: Unblock a period
+security:
+  - userApiKey: []
+parameters:
+  - { name: id, in: path, required: true, schema: { type: integer } }
+responses:
+  '200':
+    description: Unblocked
+  '403':
+    $ref: ./forbidden.yml

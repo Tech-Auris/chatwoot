@@ -245,6 +245,8 @@ describe('validateGraph', () => {
 
     it('rejects an unknown type and a keyword trigger without words', () => {
       expect(triggerFields({ type: 'nope' })).toEqual(['type']);
+      // A deleted gatilho ("Excluir gatilho") keeps its settings without a type.
+      expect(triggerFields({ type: null, event: {} })).toEqual(['type']);
       expect(triggerFields({ type: 'keyword', keywords: [' '] })).toEqual([
         'keywords',
       ]);

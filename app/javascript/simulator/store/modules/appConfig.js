@@ -13,7 +13,7 @@ const state = {
   isCampaignViewClicked: false,
   // The simulator skips the public widget's "X new messages" splash:
   // when the operator reopens the panel after the agent replied from
-  // AurisChat, they should land directly in the conversation, not on
+  // Auris, they should land directly in the conversation, not on
   // an extra intermediate confirmation view.
   showUnreadMessagesDialog: false,
   isWebWidgetTriggered: false,

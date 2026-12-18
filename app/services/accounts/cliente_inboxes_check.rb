@@ -2,13 +2,13 @@
 # (the inboxes the secretary answers, as text like "48,79") against
 # `inboxes.secretary_enabled`, from a CSV export with `id` and
 # `chatwoot_inbox_id`. Read only: each divergence is fixed by hand, in
-# AurisChat or in Supabase, and the check runs again until nothing differs.
+# Auris or in Supabase, and the check runs again until nothing differs.
 class Accounts::ClienteInboxesCheck
   Result = Struct.new(:account_id, :account, :listed_disabled, :enabled_unlisted, :not_in_account, :error, keyword_init: true) do
     def divergences
       {
-        'listadas no Supabase e desligadas no AurisChat' => listed_disabled,
-        'ligadas no AurisChat e fora da lista' => enabled_unlisted,
+        'listadas no Supabase e desligadas na Auris' => listed_disabled,
+        'ligadas na Auris e fora da lista' => enabled_unlisted,
         'inexistentes ou de outra conta' => not_in_account
       }.select { |_label, ids| ids&.any? }
     end

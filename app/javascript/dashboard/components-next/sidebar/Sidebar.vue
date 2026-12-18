@@ -1,30 +1,28 @@
 <script setup>
-import { h, ref, computed, onMounted, watch } from 'vue';
+import { h, computed, onMounted, watch } from 'vue';
 import {
   provideSidebarContext,
-  useSidebarResize,
+  useSidebarLayout,
   useRouteSidebarCollapse,
+  isMenuItemActive,
 } from './provider';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useKbd } from 'dashboard/composables/utils/useKbd';
 import { useMapGetter } from 'dashboard/composables/store';
 import { useStore } from 'vuex';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useSidebarKeyboardShortcuts } from './useSidebarKeyboardShortcuts';
 import { useTicketApproval } from 'dashboard/components-next/feedback/useTicketApproval';
-import { vOnClickOutside } from '@vueuse/components';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
-import { useWindowSize, useEventListener } from '@vueuse/core';
+import { useWindowSize } from '@vueuse/core';
 
-import Button from 'dashboard/components-next/button/Button.vue';
 import SidebarGroup from './SidebarGroup.vue';
-import SidebarProfileMenu from './SidebarProfileMenu.vue';
+import SidebarPanel from './SidebarPanel.vue';
 import SidebarChangelogCard from './SidebarChangelogCard.vue';
 import SidebarChangelogButton from './SidebarChangelogButton.vue';
 import ChannelLeaf from './ChannelLeaf.vue';
 import ChannelIcon from 'next/icon/ChannelIcon.vue';
-import SidebarAccountSwitcher from './SidebarAccountSwitcher.vue';
 import Logo from 'next/icon/Logo.vue';
 import ComposeConversation from 'dashboard/components-next/NewConversation/ComposeConversation.vue';
 import {
@@ -44,7 +42,6 @@ const props = defineProps({
 const emit = defineEmits([
   'closeKeyShortcutModal',
   'openKeyShortcutModal',
-  'showCreateAccountModal',
   'closeMobileSidebar',
 ]);
 
@@ -56,7 +53,6 @@ const { t } = useI18n();
 const isACustomBrandedInstance = useMapGetter(
   'globalConfig/isACustomBrandedInstance'
 );
-const isRTL = useMapGetter('accounts/isRTL');
 
 const { width: windowWidth } = useWindowSize();
 const isMobile = computed(() => windowWidth.value < 768);
@@ -67,6 +63,13 @@ const isFeatureEnabledonAccount = useMapGetter(
   'accounts/isFeatureEnabledonAccount'
 );
 const accountGetter = useMapGetter('accounts/getAccount');
+
+// The professional login (role `professional`) has a lean menu of its own: Minha
+// agenda, Meus pacientes and Meu perfil, and none of the conversation data below.
+const currentRole = useMapGetter('getCurrentRole');
+const isProfessionalLogin = computed(
+  () => currentRole.value === 'professional'
+);
 
 const hasAdvancedAssignment = computed(() => {
   return isFeatureEnabledonAccount.value(
@@ -110,11 +113,45 @@ const isCampaignsSmsMenuEnabled = computed(
 const isVirtualClinicEnabled = computed(
   () => accountGetter.value(accountId.value)?.virtual_clinic_enabled === true
 );
-// Prontuário → Agenda shows while the account's ERP or calendar has an agenda
-// source and an integration.
+// Prontuário → Agenda shows for every account with the Prontuário menu (read from
+// its ERP or calendar, or else the AI's bookings).
 const isAgendaEnabled = computed(
   () => accountGetter.value(accountId.value)?.agenda_enabled === true
 );
+// Configurações › Clínica opens once the clinic's data moved off the Dashboard.
+const isClinicSettingsEnabled = computed(
+  () =>
+    accountGetter.value(accountId.value)?.internal_onboarding_migrated === true
+);
+// Free accounts (no Prontuário Auris, `erp_enabled` off) see its other screens
+// with a padlock; on the Padrão plan they show once each screen is ready.
+const isErpEnabled = computed(
+  () => accountGetter.value(accountId.value)?.erp_enabled === true
+);
+const medicalRecordItem = computed(() => ({
+  name: 'Management Medical Record',
+  label: t('SIDEBAR.MANAGEMENT_MEDICAL_RECORD'),
+  icon: 'i-lucide-file-heart',
+  locked: !isErpEnabled.value,
+  to: accountScopedRoute('management_medical_record'),
+  activeOn: ['management_medical_record'],
+}));
+const proposalsItem = computed(() => ({
+  name: 'Management Proposals',
+  label: t('SIDEBAR.MANAGEMENT_PROPOSALS'),
+  icon: 'i-lucide-file-text',
+  locked: !isErpEnabled.value,
+  to: accountScopedRoute('management_proposals'),
+  activeOn: ['management_proposals', 'management_proposal_show'],
+}));
+const financialItem = computed(() => ({
+  name: 'Management Financial',
+  label: t('SIDEBAR.MANAGEMENT_FINANCIAL'),
+  icon: 'i-lucide-wallet',
+  locked: !isErpEnabled.value,
+  to: accountScopedRoute('management_financial'),
+  activeOn: ['management_financial'],
+}));
 const isSettingsMacrosMenuEnabled = computed(
   () =>
     accountGetter.value(accountId.value)?.settings_macros_menu_enabled === true
@@ -135,7 +172,7 @@ const hasConversationUnreadCounts = computed(() => {
 });
 
 const fetchConversationUnreadCounts = ([currentAccountId, isEnabled]) => {
-  if (!currentAccountId) return;
+  if (!currentAccountId || isProfessionalLogin.value) return;
 
   if (!isEnabled) {
     store.dispatch('conversationUnreadCounts/clear');
@@ -146,7 +183,7 @@ const fetchConversationUnreadCounts = ([currentAccountId, isEnabled]) => {
 };
 
 const fetchSidebarSortPreferences = ([currentAccountId, userId]) => {
-  if (!currentAccountId || !userId) return;
+  if (!currentAccountId || !userId || isProfessionalLogin.value) return;
   store.dispatch('sidebarSortPreferences/initialize');
 };
 
@@ -158,98 +195,24 @@ const toggleShortcutModalFn = show => {
   }
 };
 
-const expandedItem = ref(null);
+const route = useRoute();
+const router = useRouter();
 
-const setExpandedItem = name => {
-  expandedItem.value = expandedItem.value === name ? null : name;
+const { isPanelOpen, isRailExpanded, setPanelOpen, togglePanel, toggleRail } =
+  useSidebarLayout();
+
+useRouteSidebarCollapse({ route, isPanelOpen, isMobile });
+
+useSidebarKeyboardShortcuts(toggleShortcutModalFn, togglePanel);
+
+// The drawer on mobile always shows the compact rail next to the panel.
+const showRailLabels = computed(() => !isMobile.value && isRailExpanded.value);
+const railWidth = computed(() => (showRailLabels.value ? 216 : 66));
+
+const onRailDoubleClick = event => {
+  if (isMobile.value || event.target.closest('a, button')) return;
+  toggleRail();
 };
-
-const {
-  sidebarWidth,
-  isCollapsed,
-  setSidebarWidth,
-  saveWidth,
-  snapToCollapsed,
-  snapToExpanded,
-  COLLAPSED_THRESHOLD,
-} = useSidebarResize();
-
-useRouteSidebarCollapse({ route: useRoute(), sidebarWidth, isMobile });
-
-// On mobile, sidebar is always expanded (flyout mode)
-const isEffectivelyCollapsed = computed(
-  () => !isMobile.value && isCollapsed.value
-);
-
-const toggleSidebar = () => {
-  if (isCollapsed.value) snapToExpanded();
-  else snapToCollapsed();
-};
-
-useSidebarKeyboardShortcuts(toggleShortcutModalFn, toggleSidebar);
-
-// Resize handle logic
-const isResizing = ref(false);
-const startX = ref(0);
-const startWidth = ref(0);
-
-provideSidebarContext({
-  expandedItem,
-  setExpandedItem,
-  isCollapsed: isEffectivelyCollapsed,
-  sidebarWidth,
-  isResizing,
-});
-
-// Get clientX from mouse or touch event
-const getClientX = event =>
-  event.touches ? event.touches[0].clientX : event.clientX;
-
-const onResizeStart = event => {
-  isResizing.value = true;
-  startX.value = getClientX(event);
-  startWidth.value = sidebarWidth.value;
-  Object.assign(document.body.style, {
-    cursor: 'col-resize',
-    userSelect: 'none',
-  });
-  // Prevent default to avoid scrolling on touch
-  event.preventDefault();
-};
-
-const onResizeMove = event => {
-  if (!isResizing.value) return;
-
-  const delta = isRTL.value
-    ? startX.value - getClientX(event)
-    : getClientX(event) - startX.value;
-  setSidebarWidth(startWidth.value + delta);
-};
-
-const onResizeEnd = () => {
-  if (!isResizing.value) return;
-
-  isResizing.value = false;
-  Object.assign(document.body.style, { cursor: '', userSelect: '' });
-
-  // Snap to collapsed state if below threshold
-  if (sidebarWidth.value < COLLAPSED_THRESHOLD) {
-    snapToCollapsed();
-  } else {
-    saveWidth();
-  }
-};
-
-const onResizeHandleDoubleClick = () => {
-  if (isCollapsed.value) snapToExpanded();
-  else snapToCollapsed();
-};
-
-// Support both mouse and touch events
-useEventListener(document, 'mousemove', onResizeMove);
-useEventListener(document, 'mouseup', onResizeEnd);
-useEventListener(document, 'touchmove', onResizeMove, { passive: false });
-useEventListener(document, 'touchend', onResizeEnd);
 
 const inboxes = useMapGetter('inboxes/getInboxes');
 // Meta Templates only makes sense when the account is actually running a
@@ -289,6 +252,7 @@ const getSidebarSectionSort = useMapGetter(
 );
 
 onMounted(() => {
+  if (isProfessionalLogin.value) return;
   store.dispatch('labels/get');
   store.dispatch('inboxes/get');
   store.dispatch('notifications/unReadCount');
@@ -302,7 +266,6 @@ onMounted(() => {
 
 // The AI team alerts (Clínica virtual) for the menu badge: administrators
 // and managers only, like the alerts themselves.
-const currentRole = useMapGetter('getCurrentRole');
 watch(
   [accountId, isVirtualClinicEnabled, currentRole],
   () => {
@@ -428,7 +391,32 @@ const newReportRoutes = () => [
 
 const reportRoutes = computed(() => newReportRoutes());
 
+const professionalMenuItems = computed(() => [
+  {
+    name: 'My Agenda',
+    label: t('PROFESSIONAL_PORTAL.SIDEBAR.MY_AGENDA'),
+    icon: 'i-lucide-calendar-days',
+    to: accountScopedRoute('professional_my_agenda'),
+    activeOn: ['professional_my_agenda'],
+  },
+  {
+    name: 'My Patients',
+    label: t('PROFESSIONAL_PORTAL.SIDEBAR.MY_PATIENTS'),
+    icon: 'i-lucide-users',
+    to: accountScopedRoute('professional_my_patients'),
+    activeOn: ['professional_my_patients', 'professional_my_patient_show'],
+  },
+  {
+    name: 'My Profile',
+    label: t('PROFESSIONAL_PORTAL.SIDEBAR.MY_PROFILE'),
+    icon: 'i-lucide-circle-user',
+    to: accountScopedRoute('profile_settings_index'),
+    activeOn: ['profile_settings_index', 'profile_settings_mfa'],
+  },
+]);
+
 const menuItems = computed(() => {
+  if (isProfessionalLogin.value) return professionalMenuItems.value;
   const items = [
     {
       name: 'Home',
@@ -532,7 +520,6 @@ const menuItems = computed(() => {
           activeOn: ['conversations_through_folders'],
           ...buildSortConfig(SIDEBAR_SORT_SECTIONS.FOLDERS),
           collapsible: true,
-          showTreeLine: true,
           children: sortedFolders.value.map(view => ({
             name: `${view.name}-${view.id}`,
             label: view.name,
@@ -546,7 +533,6 @@ const menuItems = computed(() => {
           activeOn: ['conversations_through_team'],
           ...buildSortConfig(SIDEBAR_SORT_SECTIONS.TEAMS),
           collapsible: true,
-          showTreeLine: true,
           children: sortedTeams.value.map(team => ({
             name: `${team.name}-${team.id}`,
             label: team.name,
@@ -561,7 +547,6 @@ const menuItems = computed(() => {
           activeOn: ['conversation_through_inbox'],
           ...buildSortConfig(SIDEBAR_SORT_SECTIONS.CHANNELS),
           collapsible: true,
-          showTreeLine: true,
           children: sortedInboxes.value.map(inbox => ({
             name: `${inbox.name}-${inbox.id}`,
             label: inbox.name,
@@ -584,7 +569,6 @@ const menuItems = computed(() => {
           activeOn: ['conversations_through_label'],
           ...buildSortConfig(SIDEBAR_SORT_SECTIONS.LABELS),
           collapsible: true,
-          showTreeLine: true,
           children: sortedLabels.value.map(label => ({
             name: `${label.title}-${label.id}`,
             label: label.title,
@@ -665,6 +649,9 @@ const menuItems = computed(() => {
               },
             ]
           : []),
+        medicalRecordItem.value,
+        proposalsItem.value,
+        financialItem.value,
       ],
     },
     ...(isFunnelEnabled.value
@@ -704,7 +691,6 @@ const menuItems = computed(() => {
           icon: 'i-lucide-group',
           label: t('SIDEBAR.CUSTOM_VIEWS_SEGMENTS'),
           collapsible: true,
-          showTreeLine: true,
           children: contactCustomViews.value.map(view => ({
             name: `${view.name}-${view.id}`,
             label: view.name,
@@ -724,7 +710,6 @@ const menuItems = computed(() => {
           icon: 'i-lucide-tag',
           label: t('SIDEBAR.TAGGED_WITH'),
           collapsible: true,
-          showTreeLine: true,
           children: labels.value.map(label => ({
             name: `${label.title}-${label.id}`,
             label: label.title,
@@ -846,13 +831,11 @@ const menuItems = computed(() => {
           name: 'Pixel',
           label: t('SIDEBAR.PIXEL'),
           to: accountScopedRoute('marketing_settings_index'),
-          tag: 'BETA',
         },
         {
           name: 'Analytics',
           label: t('SIDEBAR.ANALYTICS'),
           to: accountScopedRoute('marketing_analytics_index'),
-          tag: 'BETA',
         },
         {
           name: 'Audiences',
@@ -932,6 +915,23 @@ const menuItems = computed(() => {
           icon: 'i-lucide-briefcase',
           to: accountScopedRoute('general_settings_index'),
         },
+        ...(isClinicSettingsEnabled.value
+          ? [
+              {
+                name: 'Settings Clinic Overview',
+                label: t('CLINIC_OVERVIEW.SIDEBAR'),
+                icon: 'i-lucide-gauge',
+                activeOn: ['clinic_overview_index'],
+                to: accountScopedRoute('clinic_overview_index'),
+              },
+              {
+                name: 'Settings Clinic',
+                label: t('CLINIC_SETTINGS.SIDEBAR'),
+                icon: 'i-lucide-hospital',
+                to: accountScopedRoute('clinic_settings_index'),
+              },
+            ]
+          : []),
         // {
         //   name: 'Settings Captain',
         //   label: t('SIDEBAR.CAPTAIN_AI'),
@@ -1117,179 +1117,191 @@ const menuItems = computed(() => {
 
   return items;
 });
+
+const resolvePath = to => router.resolve(to)?.path || '/';
+
+// The theme of the current route, which the rail highlights and whose items
+// the panel lists. The URL is the source of truth, like in the Dashboard.
+const activeGroup = computed(() =>
+  menuItems.value.find(item => isMenuItemActive(item, route, resolvePath))
+);
+
+const isPanelVisible = computed(
+  () =>
+    !!activeGroup.value?.children?.length &&
+    (isMobile.value || isPanelOpen.value)
+);
+
+// Settings sits at the foot of the rail, like in the Dashboard.
+const FOOTER_GROUPS = ['Settings'];
+const railItems = computed(() =>
+  menuItems.value.filter(item => !FOOTER_GROUPS.includes(item.name))
+);
+const footerItems = computed(() =>
+  menuItems.value.filter(item => FOOTER_GROUPS.includes(item.name))
+);
+
+// Rail sections, split by a line: overview | service | patients | growth.
+const RAIL_SECTIONS = {
+  Home: 'overview',
+  VirtualClinic: 'overview',
+  Inbox: 'service',
+  Conversation: 'service',
+  InternalChat: 'service',
+  Tickets: 'service',
+  Management: 'patients',
+  Funnel: 'patients',
+  Contacts: 'patients',
+  Companies: 'patients',
+};
+const startsRailSection = index =>
+  index > 0 &&
+  (RAIL_SECTIONS[railItems.value[index].name] ?? 'growth') !==
+    (RAIL_SECTIONS[railItems.value[index - 1].name] ?? 'growth');
+
+provideSidebarContext({
+  activeGroupName: computed(() => activeGroup.value?.name),
+  isPanelVisible,
+  isRailExpanded: showRailLabels,
+  sidebarWidth: railWidth,
+  setPanelOpen,
+  togglePanel,
+});
+
+// On mobile, following a link closes the drawer; opening a theme keeps it.
+const onNavClick = event => {
+  if (event.target.closest('a')) closeMobileSidebar();
+};
 </script>
 
 <template>
+  <div
+    v-if="isMobileSidebarOpen"
+    class="fixed inset-0 z-[39] bg-[rgba(15,23,42,0.4)] md:hidden"
+    @click="closeMobileSidebar"
+  />
   <aside
-    v-on-click-outside="[
-      closeMobileSidebar,
-      {
-        ignore: [
-          '#mobile-sidebar-launcher',
-          '[data-popover-content]',
-          '[data-popover-backdrop]',
-        ],
-      },
-    ]"
-    class="bg-n-background flex flex-col text-sm pb-px fixed top-0 ltr:left-0 rtl:right-0 h-full z-40 w-[200px] md:w-auto md:relative md:flex-shrink-0 md:ltr:translate-x-0 md:rtl:translate-x-0 ltr:border-r rtl:border-l border-n-weak"
-    :class="[
-      {
-        'shadow-lg md:shadow-none': isMobileSidebarOpen,
-        'ltr:-translate-x-full rtl:translate-x-full': !isMobileSidebarOpen,
-        'transition-transform duration-200 ease-out md:transition-[width]':
-          !isResizing,
-      },
-    ]"
-    :style="isMobile ? undefined : { width: `${sidebarWidth}px` }"
+    class="fixed inset-y-0 z-40 flex h-full text-sm ltr:left-0 rtl:right-0 md:relative md:z-auto md:ltr:translate-x-0 md:rtl:translate-x-0 md:shadow-none transition-transform duration-200 ease-out"
+    :class="
+      isMobileSidebarOpen
+        ? 'translate-x-0 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.35)]'
+        : 'ltr:-translate-x-full rtl:translate-x-full'
+    "
+    @click="onNavClick"
   >
-    <section
-      class="grid"
-      :class="isEffectivelyCollapsed ? 'mt-3 mb-6 gap-4' : 'mt-1 mb-4 gap-2'"
-    >
-      <div
-        class="flex gap-2 items-center min-w-0"
-        :class="{
-          'justify-center px-1': isEffectivelyCollapsed,
-          'px-2': !isEffectivelyCollapsed,
-        }"
-      >
-        <template v-if="isEffectivelyCollapsed">
-          <SidebarAccountSwitcher
-            is-collapsed
-            @show-create-account-modal="emit('showCreateAccountModal')"
-          />
-        </template>
-        <template v-else>
-          <div class="grid flex-shrink-0 place-content-center size-6">
-            <Logo class="size-4" />
-          </div>
-          <div class="flex-shrink-0 w-px h-3 bg-n-strong" />
-          <SidebarAccountSwitcher
-            class="flex-grow -mx-1 min-w-0"
-            @show-create-account-modal="emit('showCreateAccountModal')"
-          />
-          <button
-            type="button"
-            class="grid flex-shrink-0 place-content-center size-6 rounded-md text-n-slate-11 hover:bg-n-alpha-1 hover:text-n-slate-12"
-            :title="t('SIDEBAR.COLLAPSE')"
-            :aria-label="t('SIDEBAR.COLLAPSE')"
-            @click="toggleSidebar"
-          >
-            <span class="i-lucide-panel-left-close size-4" />
-          </button>
-        </template>
-      </div>
-      <div
-        class="flex gap-2"
-        :class="isEffectivelyCollapsed ? 'flex-col items-center' : 'px-2'"
-      >
-        <button
-          v-if="isEffectivelyCollapsed"
-          type="button"
-          class="flex items-center justify-center size-9 rounded-lg outline outline-1 outline-n-weak bg-n-button-color text-n-slate-11 hover:bg-n-alpha-2 dark:hover:bg-n-slate-9/30"
-          :title="t('SIDEBAR.EXPAND')"
-          :aria-label="t('SIDEBAR.EXPAND')"
-          @click="toggleSidebar"
-        >
-          <span class="i-lucide-panel-left-open size-4" />
-        </button>
-        <RouterLink
-          v-if="!isEffectivelyCollapsed"
-          :to="{ name: 'search' }"
-          class="flex gap-2 items-center px-2 py-1 w-full h-7 rounded-lg outline outline-1 outline-n-weak bg-n-button-color transition-all duration-100 ease-out"
-        >
-          <span class="flex-shrink-0 i-lucide-search size-4 text-n-slate-10" />
-          <span class="flex-grow text-start text-n-slate-10">
-            {{ t('COMBOBOX.SEARCH_PLACEHOLDER') }}
-          </span>
-          <span
-            class="hidden tracking-wide pointer-events-none select-none text-n-slate-10"
-          >
-            {{ searchShortcut }}
-          </span>
-        </RouterLink>
-        <RouterLink
-          v-else
-          :to="{ name: 'search' }"
-          class="flex items-center justify-center size-8 rounded-lg outline outline-1 outline-n-weak bg-n-button-color transition-all duration-100 ease-out hover:bg-n-alpha-2 dark:hover:bg-n-slate-9/30"
-          :title="t('COMBOBOX.SEARCH_PLACEHOLDER')"
-        >
-          <span class="i-lucide-search size-4 text-n-slate-11" />
-        </RouterLink>
-        <ComposeConversation align="start">
-          <template #trigger="{ isOpen }">
-            <Button
-              icon="i-lucide-pen-line"
-              color="slate"
-              size="sm"
-              class="dark:hover:!bg-n-slate-9/30"
-              :class="[
-                isEffectivelyCollapsed
-                  ? '!size-8 !outline-n-weak !text-n-slate-11'
-                  : '!h-7 !outline-n-weak !text-n-slate-11',
-                { '!bg-n-alpha-2 dark:!bg-n-slate-9/30': isOpen },
-              ]"
-            />
-          </template>
-        </ComposeConversation>
-      </div>
-    </section>
-    <nav
-      class="grid overflow-y-scroll flex-grow gap-2 pb-5 no-scrollbar min-w-0"
-      :class="isEffectivelyCollapsed ? 'px-1' : 'px-2'"
-    >
-      <ul
-        class="flex flex-col gap-1 m-0 list-none min-w-0"
-        :class="{ 'items-center': isEffectivelyCollapsed }"
-      >
-        <SidebarGroup
-          v-for="item in menuItems"
-          :key="item.name"
-          v-bind="item"
-        />
-      </ul>
-    </nav>
-    <section
-      class="flex relative flex-col flex-shrink-0 gap-1 justify-between items-center"
-    >
-      <div
-        class="pointer-events-none absolute inset-x-0 -top-[1.938rem] h-8 bg-gradient-to-t from-n-background to-transparent"
-      />
-      <SidebarChangelogCard
-        v-if="
-          isOnChatwootCloud &&
-          !isACustomBrandedInstance &&
-          !isEffectivelyCollapsed
-        "
-      />
-      <SidebarChangelogButton
-        v-if="
-          isOnChatwootCloud &&
-          !isACustomBrandedInstance &&
-          isEffectivelyCollapsed
-        "
-      />
-      <div
-        class="px-1 py-1.5 flex-shrink-0 flex w-full z-50 gap-2 items-center border-t border-n-weak shadow-[0px_-2px_4px_0px_rgba(27,28,29,0.02)]"
-        :class="isEffectivelyCollapsed ? 'justify-center' : 'justify-between'"
-      >
-        <SidebarProfileMenu
-          :is-collapsed="isEffectivelyCollapsed"
-          @open-key-shortcut-modal="emit('openKeyShortcutModal')"
-        />
-      </div>
-    </section>
-    <!-- Resize Handle (desktop only) -->
+    <!-- Fold 1: icon rail -->
     <div
-      class="hidden md:block absolute top-0 h-full w-1 cursor-col-resize z-40 ltr:right-0 rtl:left-0 group"
-      @mousedown="onResizeStart"
-      @touchstart="onResizeStart"
-      @dblclick="onResizeHandleDoubleClick"
+      class="flex h-full flex-shrink-0 flex-col gap-[3px] overflow-hidden bg-n-c1 py-3.5 ltr:pl-2.5 rtl:pr-2.5 transition-[width] duration-200 ease-[cubic-bezier(0.4,0,0.2,1)]"
+      :class="showRailLabels ? 'w-[216px]' : 'w-[66px]'"
+      @dblclick="onRailDoubleClick"
     >
       <div
-        class="absolute top-0 h-full w-px ltr:right-0 rtl:left-0 bg-transparent group-hover:bg-n-brand transition-colors"
-        :class="{ 'bg-n-brand': isResizing }"
-      />
+        class="group/logo flex items-center pb-3.5 pt-1 w-[calc(100%-10px)]"
+        :class="showRailLabels ? 'justify-between px-1.5' : 'justify-center'"
+      >
+        <router-link
+          :to="accountScopedRoute('home_overview')"
+          class="grid place-content-center size-10 rounded-nav"
+          :title="t('SIDEBAR.HOME_OVERVIEW')"
+          :aria-label="t('SIDEBAR.HOME_OVERVIEW')"
+        >
+          <Logo class="size-8" />
+        </router-link>
+        <button
+          v-if="!isMobile"
+          type="button"
+          class="flex p-1 text-n-slate-11 transition-opacity focus-visible:opacity-100 hover:!opacity-100"
+          :class="
+            showRailLabels
+              ? 'opacity-0 group-hover/logo:opacity-50'
+              : 'sr-only focus-visible:not-sr-only'
+          "
+          :title="t(showRailLabels ? 'SIDEBAR.COLLAPSE' : 'SIDEBAR.EXPAND')"
+          :aria-label="
+            t(showRailLabels ? 'SIDEBAR.COLLAPSE' : 'SIDEBAR.EXPAND')
+          "
+          @click="toggleRail"
+        >
+          <span class="i-lucide-chevron-left rtl:rotate-180 size-4" />
+        </button>
+      </div>
+      <nav
+        class="flex flex-col flex-1 min-h-0 gap-[3px] overflow-y-auto overflow-x-hidden no-scrollbar"
+      >
+        <template v-if="!isProfessionalLogin">
+          <router-link
+            :to="{ name: 'search' }"
+            class="flex items-center gap-3 rounded-[14px] py-2.5 text-[14.5px] font-medium text-n-c1-icon w-[calc(100%-10px)] hover:bg-n-c1-hover focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-ring"
+            :class="showRailLabels ? 'px-3' : 'justify-center'"
+            :title="`${t('COMBOBOX.SEARCH_PLACEHOLDER')} · ${searchShortcut}`"
+            :aria-label="t('COMBOBOX.SEARCH_PLACEHOLDER')"
+          >
+            <span
+              class="i-lucide-search size-[19px] flex-shrink-0 opacity-85"
+            />
+            <span v-if="showRailLabels" class="truncate">
+              {{ t('COMBOBOX.SEARCH_PLACEHOLDER') }}
+            </span>
+          </router-link>
+          <ComposeConversation align="start">
+            <template #trigger="{ isOpen }">
+              <button
+                type="button"
+                class="flex items-center gap-3 rounded-[14px] py-2.5 text-[14.5px] font-medium text-n-c1-icon w-[calc(100%-10px)] hover:bg-n-c1-hover focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-ring"
+                :class="[
+                  showRailLabels ? 'px-3' : 'justify-center',
+                  { 'bg-n-c1-hover': isOpen },
+                ]"
+                :title="t('SIDEBAR.NEW_CONVERSATION')"
+                :aria-label="t('SIDEBAR.NEW_CONVERSATION')"
+              >
+                <span
+                  class="i-lucide-pen-line size-[19px] flex-shrink-0 opacity-85"
+                />
+                <span v-if="showRailLabels" class="truncate">
+                  {{ t('SIDEBAR.NEW_CONVERSATION') }}
+                </span>
+              </button>
+            </template>
+          </ComposeConversation>
+          <div class="h-px bg-n-weak mx-1.5 my-2 w-[calc(100%-22px)]" />
+        </template>
+        <ul class="flex flex-col gap-[3px] m-0 list-none min-w-0">
+          <template v-for="(item, index) in railItems" :key="item.name">
+            <li
+              v-if="startsRailSection(index)"
+              class="h-px bg-n-weak mx-1.5 my-2 w-[calc(100%-22px)] list-none"
+              aria-hidden="true"
+            />
+            <SidebarGroup v-bind="item" />
+          </template>
+        </ul>
+      </nav>
+      <div class="flex flex-col gap-0.5 pt-1.5">
+        <div class="h-px bg-n-weak mx-1.5 mb-2 w-[calc(100%-22px)]" />
+        <ul class="flex flex-col gap-0.5 m-0 list-none min-w-0">
+          <SidebarGroup
+            v-for="item in footerItems"
+            :key="item.name"
+            v-bind="item"
+            in-footer
+          />
+        </ul>
+        <SidebarChangelogButton
+          v-if="isOnChatwootCloud && !isACustomBrandedInstance"
+        />
+      </div>
     </div>
+    <!-- Fold 2: items of the theme picked on the rail -->
+    <SidebarPanel
+      v-if="isPanelVisible"
+      :name="activeGroup.name"
+      :label="activeGroup.label"
+      :children="activeGroup.children"
+    >
+      <SidebarChangelogCard
+        v-if="isOnChatwootCloud && !isACustomBrandedInstance"
+      />
+    </SidebarPanel>
   </aside>
 </template>

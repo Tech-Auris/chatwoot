@@ -148,16 +148,17 @@ onMounted(() => {
       {{ label }}
     </label>
     <div
-      class="flex flex-col gap-2 px-3 pt-3 pb-3 transition-all duration-500 ease-in-out border rounded-lg bg-n-alpha-black2"
+      class="flex flex-col gap-2 px-3 py-2 transition-all duration-200 ease-in-out border rounded-control bg-n-surface-1 ring-offset-n-surface-1"
       :class="[
         customTextAreaWrapperClass,
         {
-          'cursor-not-allowed opacity-50 !bg-n-alpha-black2 disabled:border-n-weak dark:disabled:border-n-weak':
+          'cursor-not-allowed opacity-50 border-n-strong dark:border-n-strong':
             disabled,
-          'border-n-brand dark:border-n-brand': isFocused,
-          'hover:border-n-slate-6 dark:hover:border-n-slate-6 border-n-weak dark:border-n-weak':
+          'border-n-ring dark:border-n-ring ring-2 ring-n-ring ring-offset-2':
+            isFocused,
+          'hover:border-n-slate-7 dark:hover:border-n-slate-7 border-n-strong dark:border-n-strong':
             !isFocused && messageType !== 'error',
-          'border-n-ruby-8 dark:border-n-ruby-8 hover:border-n-ruby-9 dark:hover:border-n-ruby-9':
+          'border-n-ruby-9 dark:border-n-ruby-9':
             messageType === 'error' && !isFocused,
         },
       ]"

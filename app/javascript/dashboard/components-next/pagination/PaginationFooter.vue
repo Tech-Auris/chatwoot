@@ -103,7 +103,7 @@ const pageInfo = computed(() => {
       <span class="relative inline-flex items-center">
         <select
           :value="itemsPerPage"
-          class="mt-4 appearance-none h-5 leading-5 text-xs rounded-md border border-n-weak bg-n-input-background pl-1.5 pr-5 py-0 text-n-slate-12 focus:outline-none focus:ring-1 focus:ring-n-blue-9"
+          class="mt-4 appearance-none h-5 leading-5 text-xs rounded-md border border-n-strong bg-n-surface-1 pl-1.5 pr-5 py-0 text-n-slate-12 focus:outline-none focus:ring-2 focus:ring-n-ring"
           @change="onChangePageSize"
         >
           <option
@@ -137,7 +137,7 @@ const pageInfo = computed(() => {
       />
       <div class="inline-flex items-center gap-2 text-sm">
         <span
-          class="px-3 tabular-nums py-0.5 font-420 bg-n-input-background text-body-main text-n-slate-12 rounded-md"
+          class="px-3 tabular-nums py-0.5 font-semibold bg-n-slate-2 text-body-main text-n-slate-12 rounded-md"
         >
           {{ formatFullNumber(currentPage) }}
         </span>

@@ -183,8 +183,22 @@ class AutomationRule < ApplicationRecord
   # Deactivating counts: without it a rule turned off and back on before its due time would still
   # run the actions the admin turned it off to stop.
   def execution_config_changed?
+    return false if flow_wait_time_only_changed?
+
     saved_change_to_active? || saved_change_to_execution_delay? || saved_change_to_event_name? ||
       saved_change_to_conditions? || saved_change_to_actions? || saved_change_to_execution_delay_trigger?
+  end
+
+  # A flow's wait ("Cliente não respondeu") published with a new time: the conversations already
+  # waiting keep the deadline they were armed with and only new waits take the new time, so nobody
+  # loses the follow-up nor gets it twice. An inactivity wait reads its anchor back from the current
+  # delay (AutomationRulePendingExecution#armed_anchor), so it still starts over.
+  def flow_wait_time_only_changed?
+    return false if flow_id.nil? || inactivity_trigger?
+
+    delay_before, delay_after = saved_change_to_execution_delay
+    delay_before.present? && delay_after.present? &&
+      !saved_changes.keys.intersect?(%w[active event_name conditions actions execution_delay_trigger])
   end
 
   def discard_stale_pending_executions

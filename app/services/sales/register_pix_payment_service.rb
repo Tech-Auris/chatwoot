@@ -26,6 +26,7 @@ class Sales::RegisterPixPaymentService
 
     account = Sales::ConvertQuoteService.new(quote: quote).perform.account
     Sales::ClickupCrmSyncJob.perform_later(quote.id, 'paid_fields')
+    Sales::CompleteSaleService.new(quote: quote).perform
     Result.new(quote: quote.reload, account: account, renewal: open_first_renewal(account))
   end
 
@@ -46,7 +47,7 @@ class Sales::RegisterPixPaymentService
       # `effective_charge_amount` bakes in the PIX percent when the plan
       # carries one (semiannual 5%, annual 10%), so the invoice matches
       # the "à vista" figure the proposal already showed the customer.
-      items: [{ description: "AurisChat — #{quote.prospect_name}", unit_amount: quote.effective_charge_amount, quantity: 1 }],
+      items: [{ description: "#{BrandName.current} — #{quote.prospect_name}", unit_amount: quote.effective_charge_amount, quantity: 1 }],
       days_until_due: 1,
       description: invoice_description,
       metadata: { sales_quote_id: quote.id }

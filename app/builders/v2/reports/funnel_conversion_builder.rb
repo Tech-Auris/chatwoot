@@ -382,12 +382,14 @@ class V2::Reports::FunnelConversionBuilder
     return [] if rows.blank?
 
     spend_by_ad = meta_spend_by_ad
-    accumulate_campaign_rows(rows, all_stages).values.map do |entry|
-      entry[:source_id].start_with?('tl_') ? tracked_link_row_from(entry) : campaign_row_from(entry, spend_by_ad)
+    entries = accumulate_campaign_rows(rows, all_stages).values
+    revenue_by_ad = campaign_revenue(entries)
+    entries.map do |entry|
+      entry[:source_id].start_with?('tl_') ? tracked_link_row_from(entry) : campaign_row_from(entry, spend_by_ad, revenue_by_ad)
     end
   end
 
-  # Campaigns sent from AurisChat (Marketing → Campanhas), one row each next to
+  # Campaigns sent from Auris (Marketing → Campanhas), one row each next to
   # the Meta ads. A conversation counts for a campaign when the contact replied
   # to it, and only its stage changes within the attribution window after the
   # send. Whatever origin the conversation has, it counts for the campaign.
@@ -446,7 +448,7 @@ class V2::Reports::FunnelConversionBuilder
     "interval '#{INTERNAL_CAMPAIGN_WINDOW.in_days.to_i} days'"
   end
 
-  # No media spend sits behind a campaign sent from AurisChat, so the cost
+  # No media spend sits behind a campaign sent from Auris, so the cost
   # columns stay empty.
   def internal_campaign_row_from(entry, campaign)
     leads = entry[:lead_ids].size
@@ -473,8 +475,10 @@ class V2::Reports::FunnelConversionBuilder
     scope.group(:source_id).sum(:amount_cents)
   end
 
-  def attendance_revenue
-    @attendance_revenue ||= Funnel::AttendanceRevenue.new(account: account, range: range).by_conversation
+  # Same revenue as Marketing › Analytics (Reports::CampaignRevenue).
+  def campaign_revenue(entries)
+    attended = entries.to_h { |entry| [entry[:source_id], entry[:bucket_ids][:attendance]] }
+    Reports::CampaignRevenue.new(account: account, range: range).by_source(attended)
   end
 
   # Pulls one row per (stage change × conversation) that carries an ad tag on
@@ -532,11 +536,12 @@ class V2::Reports::FunnelConversionBuilder
     nil
   end
 
-  def campaign_row_from(entry, spend_by_ad) # rubocop:disable Metrics/AbcSize
+  def campaign_row_from(entry, spend_by_ad, revenue_by_ad) # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
     leads = entry[:lead_ids].size
     attendance_count = entry[:bucket_ids][:attendance].size
     spend_cents = spend_by_ad[entry[:source_id]] || 0
-    revenue_cents = entry[:bucket_ids][:attendance].sum { |conversation_id| attendance_revenue[conversation_id] || 0 }
+    revenue = revenue_by_ad.fetch(entry[:source_id], Reports::CampaignRevenue::EMPTY)
+    revenue_cents = revenue[:revenue_cents]
     {
       kind: 'ad',
       source_id: entry[:source_id],
@@ -547,6 +552,7 @@ class V2::Reports::FunnelConversionBuilder
       scheduling: bucket_metric(entry[:bucket_ids][:scheduling].size, leads),
       confirmation: bucket_metric(entry[:bucket_ids][:confirmation].size, leads),
       attendance: bucket_metric(attendance_count, leads),
+      **revenue,
       spend_cents: spend_cents,
       cpl_cents: cost_per(spend_cents, leads),
       cpa_cents: cost_per(spend_cents, attendance_count),

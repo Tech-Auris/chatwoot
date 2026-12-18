@@ -2,22 +2,22 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <title>SuperAdmin | <%= ENV.fetch('FRONTEND_URL', 'AurisChat').sub(%r{https?://}, '') %></title>
+    <title>SuperAdmin | <%= ENV.fetch('FRONTEND_URL', 'Auris').sub(%r{https?://}, '') %></title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <%= csrf_meta_tags %>
     <%= vite_client_tag %>
     <%= vite_javascript_tag 'superadmin' %>
   </head>
-  <body class="antialiased bg-woot-25 min-h-screen">
-    <main class="min-h-screen w-full flex flex-col items-center py-16 sm:px-6 lg:px-8">
+  <body class="antialiased bg-n-c2 min-h-screen">
+    <main class="bg-app-ambient min-h-screen w-full flex flex-col items-center py-16 sm:px-6 lg:px-8">
       <div class="flex items-center gap-3 mb-6">
-        <img src="/brand-assets/logo.svg" alt="AurisChat" class="h-8 w-auto">
-        <span class="text-3xl font-medium text-slate-900">AurisChat</span>
+        <img src="/brand-assets/logo.svg" alt="<%= BrandName.current %>" class="h-8 w-auto">
+        <span class="font-display text-3xl font-semibold text-n-slate-12"><%= BrandName.current %></span>
       </div>
 
-      <h1 class="text-3xl font-medium text-slate-900 mb-8">Entrar</h1>
+      <h1 class="font-display text-3xl font-semibold text-n-slate-12 mb-8">Entrar</h1>
 
-      <section class="bg-white shadow sm:mx-auto sm:w-full sm:max-w-lg p-11 sm:shadow-lg sm:rounded-lg">
+      <section class="bg-n-c3 border border-n-weak shadow-glass sm:mx-auto sm:w-full sm:max-w-lg p-11 rounded-card">
         <div class="text-center mb-6">
           <div class="inline-flex items-center justify-center size-14 bg-slate-50 border border-slate-200 rounded-full mb-4">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 text-slate-500">
@@ -52,7 +52,7 @@
               <% 6.times do |i| %>
                 <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="one-time-code"
                        data-otp-index="<%= i %>"
-                       class="otp-digit w-12 h-12 text-center text-lg font-semibold border-2 border-slate-200 hover:border-slate-300 rounded-lg focus:border-woot-500 focus:outline-none bg-slate-50 text-slate-900">
+                       class="otp-digit w-12 h-12 text-center text-lg font-semibold border-2 border-slate-200 hover:border-slate-300 rounded-lg focus:border-n-ring focus:outline-none bg-slate-50 text-slate-900">
               <% end %>
             </div>
             <input type="hidden" name="otp_code" id="otp_code_hidden">
@@ -63,7 +63,7 @@
               Insira um dos seus códigos de recuperação
             </label>
             <input type="text" id="backup_code" name="backup_code" autocomplete="off" placeholder="000000"
-                   class="block w-full rounded-md border-0 px-3 py-3 shadow-sm ring-1 ring-inset ring-slate-200 text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-woot-500 sm:text-sm sm:leading-6 outline-none">
+                   class="block w-full rounded-control border-0 px-3 py-3 shadow-sm ring-1 ring-inset ring-slate-200 text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-n-ring sm:text-sm sm:leading-6 outline-none">
           </div>
 
           <% if flash[:error].present? %>
@@ -73,12 +73,12 @@
           <% end %>
 
           <button type="submit" id="mfa-submit"
-                  class="w-full rounded-md bg-woot-500 hover:bg-woot-600 py-3 px-3 text-base font-medium text-white shadow-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+                  class="w-full rounded-control bg-n-brand bg-btn-live hover:shadow-btn-live py-3 px-3 text-base font-medium text-white shadow-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
             Verificar
           </button>
 
           <div class="text-center flex flex-col gap-2 pt-4">
-            <button type="button" id="mfa-toggle" class="text-sm text-woot-500 hover:underline bg-transparent border-0 cursor-pointer">
+            <button type="button" id="mfa-toggle" class="text-sm text-n-brand hover:underline bg-transparent border-0 cursor-pointer">
               Tentar outro método de verificação
             </button>
             <%= button_to 'Cancelar e voltar para o login', super_admin_logout_path, method: :get,
@@ -89,7 +89,7 @@
 
       <div class="mt-6 text-center">
         <p class="text-sm text-slate-500">Está com dificuldade para entrar?</p>
-        <p class="text-sm text-woot-500 mt-1">Saiba mais sobre o 2FA</p>
+        <p class="text-sm text-n-brand mt-1">Saiba mais sobre o 2FA</p>
       </div>
     </main>
 

@@ -5,7 +5,7 @@
 #
 # Dry run unless `apply: true`.
 class Secretary::LlmSupabaseImport
-  # The index → key map the n8n LLM selector used before AurisChat held the model.
+  # The index → key map the n8n LLM selector used before Auris held the model.
   LEGACY_INDEX_KEYS = %w[openai_mini anthropic_sonnet openai_advanced openai_inference_mini
                          openai_inference_advanced glm_inference_mini glm_inference_advanced].freeze
   DEFAULT_INDEX = 2

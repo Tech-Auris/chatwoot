@@ -107,7 +107,20 @@ const pageTitle = computed(
 );
 
 const uiFlags = useMapGetter('agents/getUIFlags');
-const { roles } = useAgentRoles();
+const { roles: assignableRoles } = useAgentRoles();
+// A professional login keeps its role here: it is given and removed on the
+// professional's Acesso tab (Configurações › Clínica), linked to the record.
+const roles = computed(() =>
+  props.type === 'professional'
+    ? [
+        {
+          id: 'professional',
+          name: 'professional',
+          label: t('AGENT_MGMT.AGENT_TYPES.PROFESSIONAL'),
+        },
+      ]
+    : assignableRoles.value
+);
 
 const selectedRole = computed(() =>
   roles.value.find(
@@ -159,7 +172,7 @@ const editAgent = async () => {
       payload.role = selectedRole.value.name;
       payload.custom_role_id = null;
       if (
-        payload.role !== 'administrator' &&
+        !['administrator', 'professional'].includes(payload.role) &&
         props.id !== currentUserId.value
       ) {
         payload.access_profile_id = accessProfileId.value;

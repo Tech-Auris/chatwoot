@@ -1,0 +1,85 @@
+tags:
+  - Agenda
+operationId: get-agenda-catalog
+summary: Registry for the AI prompt
+description: >-
+  The clinic's units, professionals, procedures and insurers in one answer, with the ids the other Agenda endpoints
+  take. Active records only unless `include_inactive`. `q` keeps the professionals, procedures and insurers (or plans)
+  whose name has it, accents and case ignored.
+security:
+  - userApiKey: []
+parameters:
+  - { name: clinic_unit_id, in: query, schema: { type: integer } }
+  - { name: q, in: query, schema: { type: string } }
+  - { name: include_inactive, in: query, schema: { type: boolean } }
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            timezone: { type: string, example: America/Sao_Paulo }
+            units:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: integer }
+                  name: { type: string }
+                  timezone: { type: string }
+                  min_booking_notice_minutes: { type: [integer, 'null'] }
+                  required_booking_fields: { type: array, items: { type: string } }
+                  insurance_acceptance: { type: string, enum: [listed, all, none, unset] }
+                  business_hours:
+                    type: array
+                    items: { type: object, properties: { weekday: { type: integer }, opens_at: { type: string }, closes_at: { type: string }, active: { type: boolean } } }
+            professionals:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: integer }
+                  name: { type: string }
+                  specialties: { type: array, items: { type: string } }
+                  age_scope: { type: string, enum: [all, range, unset] }
+                  min_age: { type: [integer, 'null'] }
+                  max_age: { type: [integer, 'null'] }
+                  units:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        clinic_unit_id: { type: integer }
+                        insurers_scope: { type: string, enum: [all, listed] }
+                        insurer_ids: { type: array, items: { type: integer } }
+                        excluded_insurers: { type: array, items: { type: object, properties: { id: { type: integer }, reason: { type: string } } } }
+                        schedules: { type: array, items: { type: object, properties: { weekday: { type: integer }, starts_at: { type: string }, ends_at: { type: string } } } }
+            procedures:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: integer }
+                  clinic_unit_id: { type: integer }
+                  name: { type: string }
+                  duration_minutes: { type: [integer, 'null'] }
+                  ai_bookable: { type: boolean }
+                  requires_specific_professional: { type: boolean }
+                  patient_guidance: { type: [string, 'null'] }
+                  price_state: { type: string }
+                  base_price: { type: [number, 'null'] }
+                  professional_ids: { type: array, items: { type: integer }, description: Who performs it. }
+            insurers:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: integer }
+                  clinic_unit_id: { type: integer }
+                  name: { type: string }
+                  plans_scope: { type: string, enum: [all, listed] }
+                  plans: { type: array, items: { type: object, properties: { id: { type: integer }, name: { type: string }, excluded: { type: boolean }, exclusion_reason: { type: [string, 'null'] } } } }
+  '403':
+    $ref: ./forbidden.yml

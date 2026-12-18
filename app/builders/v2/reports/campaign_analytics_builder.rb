@@ -11,7 +11,10 @@
 #                        from campaign_referral / campaign_spend metadata
 #   * conversations_count, qualified_count, scheduled_count, confirmed_count,
 #     attendance_count
-#   * revenue_cents    — value of the attendances (Funnel::AttendanceRevenue)
+#   * revenue_cents    — paid by the ad's patients in the period, plus the value
+#                        of the attendances without a payment (Reports::CampaignRevenue)
+#   * estimated_attendance_count — attendances valued without a payment ("≈ N")
+#   * revenue_source   — "real" | "estimated" | "mixed" | nil
 #   * spend_cents      — SUM of campaign_spends.amount_cents in the period
 #   * cpl_cents, cpa_cents, roas — derived (nil when denominator is 0)
 class V2::Reports::CampaignAnalyticsBuilder
@@ -51,7 +54,8 @@ class V2::Reports::CampaignAnalyticsBuilder
     stages = stage_counts_by_ad[ad_id] || {}
     spent_cents = meta_spend_by_ad[ad_id] || 0
     attendance = stages[:attendance] || 0
-    revenue_cents = revenue_by_ad.fetch(ad_id, 0)
+    revenue = revenue_by_ad.fetch(ad_id, Reports::CampaignRevenue::EMPTY)
+    revenue_cents = revenue[:revenue_cents]
 
     {
       source_type: 'meta_ad',
@@ -59,7 +63,7 @@ class V2::Reports::CampaignAnalyticsBuilder
       name: conv[:sample_name],
       conversations_count: conv[:count],
       **stage_count_fields(stages),
-      revenue_cents: revenue_cents,
+      **revenue,
       spend_cents: spent_cents,
       cpl_cents: safe_div(spent_cents, stages[:qualifying]),
       cpa_cents: safe_div(spent_cents, attendance),
@@ -129,13 +133,14 @@ class V2::Reports::CampaignAnalyticsBuilder
     end
   end
 
-  # Revenue of each ad: the value of every conversation that reached the
-  # attendance stage in the period (Funnel::AttendanceRevenue).
+  # Revenue of each ad: what its patients paid in the period, plus the value
+  # of its attendances without a payment (Reports::CampaignRevenue).
   def revenue_by_ad
-    @revenue_by_ad ||= begin
-      revenue = Funnel::AttendanceRevenue.new(account: account, range: range).by_conversation
-      revenue.empty? ? {} : attended_conversations_by_ad.transform_values { |ids| ids.sum { |id| revenue[id] || 0 } }
-    end
+    @revenue_by_ad ||= if account.revenue_tracking?
+                         Reports::CampaignRevenue.new(account: account, range: range).by_source(attended_conversations_by_ad)
+                       else
+                         {}
+                       end
   end
 
   def attended_conversations_by_ad
@@ -188,7 +193,7 @@ class V2::Reports::CampaignAnalyticsBuilder
       scheduled_count: 0,
       confirmed_count: 0,
       attendance_count: 0,
-      revenue_cents: 0,
+      **Reports::CampaignRevenue::EMPTY,
       spend_cents: spent_cents,
       cpl_cents: nil,
       cpa_cents: nil,

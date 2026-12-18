@@ -92,7 +92,7 @@ describe Whatsapp::SendOnWhatsappService do
       it 'marks message as failed when template name is blank' do
         processor = instance_double(Whatsapp::TemplateProcessorService)
         allow(Whatsapp::TemplateProcessorService).to receive(:new).and_return(processor)
-        allow(processor).to receive(:call).and_return([nil, nil, nil, nil])
+        allow(processor).to receive_messages(call: [nil, nil, nil, nil], blank_variables: [])
 
         invalid_template_params = {
           name: '',
@@ -245,7 +245,7 @@ describe Whatsapp::SendOnWhatsappService do
         expect(message.attachments).to be_empty
       end
 
-      it 'handles empty processed_params gracefully' do
+      it 'fails without calling Meta when processed_params leave the declared variable out' do
         empty_template_params = {
           name: 'sample_shipping_confirmation',
           namespace: '23423423_2342423_324234234_2343224',
@@ -257,23 +257,11 @@ describe Whatsapp::SendOnWhatsappService do
         message = create(:message, additional_attributes: { template_params: empty_template_params },
                                    conversation: conversation, message_type: :outgoing, account: conversation.account)
 
-        stub_request(:post, 'https://waba.360dialog.io/v1/messages')
-          .with(
-            headers: headers,
-            body: {
-              to: '123456789',
-              template: {
-                name: 'sample_shipping_confirmation',
-                namespace: '23423423_2342423_324234234_2343224',
-                language: { 'policy': 'deterministic', 'code': 'en_US' },
-                components: []
-              },
-              type: 'template'
-            }.to_json
-          ).to_return(status: 200, body: success_response, headers: { 'content-type' => 'application/json' })
-
         described_class.new(message: message).perform
-        expect(message.reload.source_id).to eq('123456789')
+
+        expect(message.reload.status).to eq('failed')
+        expect(message.external_error).to eq(I18n.t('errors.whatsapp.outgoing.template_variables_blank', variables: '1'))
+        expect(a_request(:post, 'https://waba.360dialog.io/v1/messages')).not_to have_been_made
       end
 
       it 'handles template with button parameters' do
@@ -335,16 +323,25 @@ describe Whatsapp::SendOnWhatsappService do
         expect(processed_params).to be_nil
       end
 
-      it 'handles template with blank parameter values correctly' do
-        processed_params = {
-          'body' => { '1' => '', '2' => 'valid_value', '3' => nil },
-          'header' => { 'media_url' => '', 'media_type' => 'image' }
-        }
-        blank_values_template_params = build_sample_template_params(processed_params)
+      it 'fails without calling Meta when a declared variable is only spaces' do
+        blank_values_template_params = build_sample_template_params({ 'body' => { '1' => ' ' } })
         message = create_message_with_template('', blank_values_template_params)
 
-        components = [{ type: 'body', parameters: [{ type: 'text', text: 'valid_value' }] }]
-        stub_sample_template_request(components)
+        described_class.new(message: message).perform
+
+        expect(message.reload.status).to eq('failed')
+        expect(message.external_error).to eq(I18n.t('errors.whatsapp.outgoing.template_variables_blank', variables: '1'))
+        expect(a_request(:post, 'https://waba.360dialog.io/v1/messages')).not_to have_been_made
+      end
+
+      it 'ignores blank values the template does not declare' do
+        processed_params = {
+          'body' => { '1' => '3', '2' => '' },
+          'header' => { 'media_url' => '', 'media_type' => 'image' }
+        }
+        message = create_message_with_template('', build_sample_template_params(processed_params))
+
+        stub_sample_template_request([{ type: 'body', parameters: [{ type: 'text', text: '3' }] }])
 
         described_class.new(message: message).perform
         expect(message.reload.source_id).to eq('123456789')

@@ -21,12 +21,16 @@ watch(
 </script>
 
 <template>
-  <div class="border rounded-lg border-n-slate-4">
+  <div class="border rounded-card border-n-weak bg-n-card/40">
     <button
-      class="flex items-center justify-between w-full p-4 text-left"
+      class="flex items-center justify-between w-full p-4 text-left rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-n-ring"
       @click="toggleAccordion"
     >
-      <span class="text-sm font-medium text-n-slate-12">{{ title }}</span>
+      <span
+        class="font-display text-base font-bold leading-tight text-n-slate-12"
+      >
+        {{ title }}
+      </span>
       <span
         class="w-5 h-5 transition-transform duration-200 i-lucide-chevron-down"
         :class="{ 'rotate-180': isExpanded }"

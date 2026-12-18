@@ -77,31 +77,92 @@ RSpec.describe 'Agenda API', type: :request do
     end
   end
 
-  it 'answers 404 and hides the menu while the Gestão menu is not released for the account' do
-    create(:account_integration, account: account, erp_source: erp)
+  it 'shows the agenda also when the Gestão menu is not released for the account' do
     account.update!(management_menu_enabled: false)
 
     get url, params: { from: '2026-11-24', to: '2026-11-24' }, headers: agent.create_new_auth_token, as: :json
 
-    expect(response).to have_http_status(:not_found)
-    expect(Agenda::Source.available?(account)).to be(false)
+    expect(response).to have_http_status(:ok)
+    expect(Agenda::Source.available?(account)).to be(true)
   end
 
-  it 'answers 404 when the ERP has no integration in the account' do
-    get url, params: { from: '2026-11-24', to: '2026-11-24' }, headers: agent.create_new_auth_token, as: :json
+  context 'when the account has no ERP or calendar the screen can read' do
+    let(:conversation) { create(:conversation, account: account) }
 
-    expect(response).to have_http_status(:not_found)
+    before do
+      create(:appointment, account: account, conversation: conversation, contact: conversation.contact, erp_source: erp, external_id: '10',
+                           scheduled_for: Time.zone.parse('2026-11-24T12:00:00Z'), professional_external_id: '7', professional_name: 'Dra. Ana',
+                           procedure_name: 'Consulta', status: :confirmed)
+      # Outside the period, and in another account.
+      create(:appointment, account: account, scheduled_for: Time.zone.parse('2026-11-26T12:00:00Z'))
+      create(:appointment, scheduled_for: Time.zone.parse('2026-11-24T12:00:00Z'))
+    end
+
+    it 'shows the appointments the AI booked, from our table' do
+      get url, params: { from: '2026-11-24', to: '2026-11-24' }, headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:ok)
+      body = response.parsed_body
+      expect(body['appointments'].size).to eq(1)
+      expect(body['appointments'].first).to include(
+        'starts_at' => '2026-11-24T12:00:00Z', 'patient_name' => conversation.contact.name, 'professional_id' => '7',
+        'professional_name' => 'Dra. Ana', 'procedure_name' => 'Consulta', 'status' => 'confirmed', 'auris_conversation_id' => conversation.display_id
+      )
+      expect(body['professionals']).to include({ 'id' => '7', 'name' => 'Dra. Ana' })
+    end
+
+    it 'shows them also when the account ERP has no agenda source' do
+      other = create(:erp_source)
+      account.update!(erp_source: other)
+      create(:account_integration, account: account, erp_source: other)
+
+      get url, params: { from: '2026-11-24', to: '2026-11-24' }, headers: agent.create_new_auth_token, as: :json
+
+      expect(response.parsed_body['appointments'].size).to eq(1)
+      expect(Agenda::Source.available?(account)).to be(true)
+    end
   end
 
-  it 'answers 404 when the account ERP has no agenda source' do
-    other = create(:erp_source)
-    account.update!(erp_source: other)
-    create(:account_integration, account: account, erp_source: other)
+  context 'when the account is on the Padrão plan' do
+    let(:unit) { create(:clinic_unit, account: account, name: 'Centro') }
+    let(:professional) { create(:professional, account: account, name: 'Dra. Bia') }
+    let!(:native) do
+      create(:professional_unit, professional: professional, clinic_unit: unit)
+      create(:appointment, account: account, conversation: nil, contact: create(:contact, account: account), professional: professional,
+                           professional_name: 'Dra. Bia', clinic_unit: unit, created_via: :reception,
+                           scheduled_for: Time.zone.parse('2026-11-24T13:00:00Z'), ends_at: Time.zone.parse('2026-11-24T13:40:00Z'))
+    end
 
-    get url, params: { from: '2026-11-24', to: '2026-11-24' }, headers: agent.create_new_auth_token, as: :json
+    before do
+      account.update!(erp_enabled: true)
+      ScheduleBlock.create!(account: account, clinic_unit: unit, starts_at: Time.zone.parse('2026-11-24T15:00:00Z'),
+                            ends_at: Time.zone.parse('2026-11-24T16:00:00Z'), reason: 'Reunião')
+    end
 
-    expect(response).to have_http_status(:not_found)
-    expect(Agenda::Source.available?(account)).to be(false)
+    it 'adds the units, the professionals, the blocks and what the Agenda can edit to the agenda of our table' do
+      mirrored = create(:appointment, account: account, erp_source: erp, external_id: '10', scheduled_for: Time.zone.parse('2026-11-24T12:00:00Z'))
+
+      get url, params: { from: '2026-11-24', to: '2026-11-24' }, headers: agent.create_new_auth_token, as: :json
+
+      body = response.parsed_body
+      expect(body['units']).to eq([{ 'id' => unit.id, 'name' => 'Centro', 'timezone' => 'America/Sao_Paulo' }])
+      expect(body['professionals']).to include({ 'id' => professional.id.to_s, 'name' => 'Dra. Bia', 'clinic_unit_ids' => [unit.id] })
+      expect(body['blocks'].sole).to include('reason' => 'Reunião', 'clinic_unit_id' => unit.id, 'professional_id' => nil)
+      expect(body['appointments'].map { |item| item.values_at('id', 'editable', 'professional_id') })
+        .to eq([[mirrored.id.to_s, false, nil], [native.id.to_s, true, professional.id.to_s]])
+      expect(body['appointments'].last).to include('ends_at' => '2026-11-24T13:40:00Z', 'auris_conversation_id' => nil,
+                                                   'created_via' => 'reception', 'clinic_unit_id' => unit.id)
+    end
+
+    it "adds the Agenda's own appointments to the agenda read from the clinic's ERP" do
+      create(:account_integration, account: account, erp_source: erp)
+      allow_any_instance_of(FakeAgendaSource).to receive(:appointments).and_return([appointment]) # rubocop:disable RSpec/AnyInstance
+
+      get url, params: { from: '2026-11-24', to: '2026-11-24' }, headers: agent.create_new_auth_token, as: :json
+
+      expect(response.parsed_body['appointments'].map { |item| item.values_at('id', 'editable') })
+        .to eq([['10', false], [native.id.to_s, true]])
+    end
   end
 
   it 'requires a user of the account' do

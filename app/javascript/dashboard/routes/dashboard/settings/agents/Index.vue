@@ -1,4 +1,5 @@
 <script setup>
+import EmptyState from 'dashboard/components-next/empty-state/EmptyState.vue';
 import { useAlert } from 'dashboard/composables';
 import { computed, onMounted, ref } from 'vue';
 import Avatar from 'next/avatar/Avatar.vue';
@@ -182,17 +183,20 @@ const confirmDeletion = () => {
       </BaseSettingsHeader>
     </template>
     <template #body>
-      <span
+      <EmptyState
         v-if="!filteredAgentList.length && searchQuery"
-        class="flex-1 flex items-center justify-center py-20 text-center text-body-main !text-base text-n-slate-11"
+        :title="$t('AGENT_MGMT.NO_RESULTS')"
+        icon="i-lucide-search-x"
+        class="rounded-card border border-n-weak py-12"
+      />
+      <div
+        v-else
+        class="divide-y divide-n-weak rounded-card border border-n-weak"
       >
-        {{ $t('AGENT_MGMT.NO_RESULTS') }}
-      </span>
-      <div v-else class="divide-y divide-n-weak border-t border-n-weak">
         <div
           v-for="(agent, index) in filteredAgentList"
           :key="agent.email"
-          class="flex justify-between flex-row items-start gap-4 py-4"
+          class="flex justify-between flex-row items-start gap-4 p-4 transition-colors hover:bg-n-blue-3/50 first:rounded-t-card last:rounded-b-card"
         >
           <div class="flex items-center gap-4">
             <Avatar

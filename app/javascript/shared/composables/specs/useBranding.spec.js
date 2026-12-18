@@ -40,6 +40,26 @@ describe('useBranding', () => {
       expect(result).toBe('MyCompany is great! Use MyCompany today.');
     });
 
+    it('should replace "Auris" and "AurisChat" with installation name', () => {
+      const { replaceInstallationName } = useBranding();
+      const result = replaceInstallationName(
+        'Welcome to Auris, formerly AurisChat. Visit auris.ia.br'
+      );
+
+      expect(result).toBe(
+        'Welcome to MyCompany, formerly MyCompany. Visit auris.ia.br'
+      );
+    });
+
+    it('should keep the text when the installation still has the stock "Chatwoot" name', () => {
+      mockGlobalConfig.value = { installationName: 'Chatwoot' };
+
+      const { replaceInstallationName } = useBranding();
+      const result = replaceInstallationName('Welcome to Auris');
+
+      expect(result).toBe('Welcome to Auris');
+    });
+
     it('should return original text when installation name is not provided', () => {
       mockGlobalConfig.value = {};
 
