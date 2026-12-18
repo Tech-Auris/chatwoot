@@ -34,9 +34,18 @@ RSpec.describe Agenda::SlotsService do
     expect(starts).to eq(%w[2026-12-21T09:00:00-03:00 2026-12-21T10:30:00-03:00])
   end
 
-  it 'ignores appointments that are not from the native Agenda (mirrored from an ERP or from the funnel sync)' do
-    create(:appointment, :native, account: account, professional: professional, scheduled_for: zone.parse('2026-12-21 09:30'),
-                                  ends_at: zone.parse('2026-12-21 10:15'), erp_source: create(:erp_source), external_id: '1')
+  it "blocks the time of the professional's appointments still in the clinic's ERP, matched by the ERP code" do
+    professional.update!(integration_code: '55')
+    create(:appointment, account: account, erp_source: create(:erp_source), external_id: '1', professional_external_id: '55',
+                         scheduled_for: zone.parse('2026-12-21 09:30'), ends_at: zone.parse('2026-12-21 10:15'))
+
+    expect(starts).to eq(%w[2026-12-21T09:00:00-03:00 2026-12-21T10:30:00-03:00])
+  end
+
+  it 'ignores appointments of the funnel sync and of other ERP professionals' do
+    professional.update!(integration_code: '55')
+    create(:appointment, account: account, erp_source: create(:erp_source), external_id: '1', professional_external_id: '99',
+                         scheduled_for: zone.parse('2026-12-21 09:30'), ends_at: zone.parse('2026-12-21 10:15'))
     create(:appointment, account: account, professional: professional, scheduled_for: zone.parse('2026-12-21 09:30'),
                          ends_at: zone.parse('2026-12-21 10:15'))
 
