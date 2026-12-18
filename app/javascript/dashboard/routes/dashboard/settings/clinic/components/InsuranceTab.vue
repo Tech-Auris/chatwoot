@@ -47,7 +47,13 @@ const loadInsurers = async () => {
 };
 
 const newInsurer = () => {
-  editing.value = { name: '', plans_scope: 'all', active: true, plans: [] };
+  editing.value = {
+    name: '',
+    plans_scope: 'all',
+    active: true,
+    card_validity_required: false,
+    plans: [],
+  };
 };
 
 const saveInsurer = async insurer => {
@@ -65,7 +71,9 @@ const saveInsurer = async insurer => {
 };
 
 const planSummary = insurer =>
-  t(`CLINIC_SETTINGS.INSURANCE.PLANS_SCOPE.${insurer.plans_scope.toUpperCase()}`) +
+  t(
+    `CLINIC_SETTINGS.INSURANCE.PLANS_SCOPE.${insurer.plans_scope.toUpperCase()}`
+  ) +
   (insurer.plans.some(plan => plan.excluded)
     ? ` · ${t('CLINIC_SETTINGS.INSURANCE.EXCEPT', {
         plans: insurer.plans

@@ -8,7 +8,8 @@ import { BUS_EVENTS } from 'shared/constants/busEvents';
 import PatientsAPI from 'dashboard/api/patients';
 import { formatCpf, describeBirthDate } from 'shared/helpers/patientHelper';
 
-// Read-only list of the contact's patients for the conversation side panel.
+// Read-only list of the contact's patients for the conversation side panel. On the Prontuário
+// Auris (Padrão plan) it also shows the record number and the patient's alerts, highlighted.
 const props = defineProps({
   contactId: { type: Number, required: true },
 });
@@ -16,7 +17,7 @@ const props = defineProps({
 const { t } = useI18n();
 const { checkFeatureAccess } = usePolicy();
 const canViewPii = checkFeatureAccess('contacts.view_pii');
-const { hasExternalErp } = useErpPlan();
+const { isPadrao, hasExternalErp } = useErpPlan();
 
 const patients = ref([]);
 
@@ -27,6 +28,11 @@ const birthDate = value => {
 
 const details = patient =>
   [
+    isPadrao.value &&
+      patient.record_number && {
+        label: t('CONTACT_PANEL.PATIENTS.RECORD_NUMBER'),
+        value: patient.record_number,
+      },
     patient.cpf && {
       label: t('CONTACT_PANEL.PATIENTS.CPF'),
       value: canViewPii ? formatCpf(patient.cpf) : patient.cpf,
@@ -69,6 +75,13 @@ useEmitter(BUS_EVENTS.PATIENT_UPDATED, ({ contact_ids: contactIds }) => {
     >
       <span class="text-sm font-medium text-n-slate-12">
         {{ patient.full_name }}
+      </span>
+      <span
+        v-if="isPadrao && canViewPii && patient.alerts"
+        class="flex items-start gap-1 px-2 py-1 my-0.5 text-xs font-medium rounded-md bg-n-amber-3 text-n-amber-11 whitespace-pre-line"
+      >
+        <span class="i-lucide-triangle-alert size-3.5 shrink-0 mt-px" />
+        {{ patient.alerts }}
       </span>
       <span
         v-for="item in details(patient)"

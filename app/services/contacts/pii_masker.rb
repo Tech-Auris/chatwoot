@@ -4,7 +4,7 @@
 #
 # - phone and e-mail keys, anywhere: country code + last 4 digits, first letter of the e-mail;
 # - identifier, source_id (the phone or e-mail on a channel) and the patient's CPF and birth date,
-#   anywhere but in a message, and the patient's AI notes (`info` in a patient object): hidden;
+#   anywhere but in a message, and the patient's AI notes, social name, address and alerts (in a patient object): hidden;
 # - custom attributes the account marks as sensitive: hidden;
 # - name and photo, only in contact and patient objects (`type: 'contact'` / `'patient'`, whose name is `full_name`) and in `contact_name` /
 #   `contact_thumbnail`: "Maria S." and a blurred photo served by ContactAvatarPreviewsController.
@@ -13,7 +13,7 @@ class Contacts::PiiMasker
   PHONE_KEYS = %w[phone_number phone contact_phone contact_phone_number inbox_phone_number].freeze
   EMAIL_KEYS = %w[email e-mail contact_email recipient_email submitted_email].freeze
   HIDDEN_KEYS = %w[identifier source_id contact_identifier cpf birth_date].freeze
-  PATIENT_HIDDEN_KEYS = %w[info].freeze
+  PATIENT_HIDDEN_KEYS = %w[info social_name zip_code street address_number complement neighborhood city state alerts].freeze
   PHOTO_KEYS = %w[thumbnail avatar_url avatar].freeze
   FIELD_KEYS = (PHONE_KEYS + EMAIL_KEYS + HIDDEN_KEYS).freeze
   NAME_PARTICLES = %w[de da do dos das e].freeze

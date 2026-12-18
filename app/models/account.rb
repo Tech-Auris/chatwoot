@@ -256,6 +256,8 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   after_create_commit :create_default_access_profiles
   after_create_commit :add_ai_user
   after_update :resume_delayed_automations, if: -> { saved_change_to_feature_delayed_automations? && feature_delayed_automations? }
+  # Turning on the Prontuário Auris numbers the patients already registered, in creation order.
+  after_update :number_patients, if: -> { saved_change_to_erp_enabled? && erp_enabled? }
   after_destroy :remove_account_sequences
   after_update_commit :clear_unread_conversation_counts_cache, if: :saved_change_to_feature_conversation_unread_counts?
   after_update_commit :push_whatsapp_groups_to_baileys, if: :saved_change_to_whatsapp_groups_enabled?
@@ -507,6 +509,10 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
     enable_features!('delayed_automations') unless feature_delayed_automations?
     Flows::MigrateAutomationsJob.perform_later(self)
+  end
+
+  def number_patients
+    Patient.assign_record_numbers!(self)
   end
 
   def push_whatsapp_groups_to_baileys

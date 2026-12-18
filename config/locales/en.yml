@@ -256,8 +256,11 @@ en:
     patients:
       cpf:
         invalid: 'is invalid (check the digits)'
+        taken: 'This CPF already belongs to another patient'
       contact:
         taken: 'already has a patient'
+      has_appointments: 'This patient has appointments and cannot be deleted'
+      padrao_only: 'Available on the Prontuário Auris'
     contacts:
       pii_protected: Your access profile does not show the patient's data, so it can't be changed or sent from here
       import:
@@ -515,6 +518,8 @@ en:
       medical_record: "Electronic medical record"
       proposals: "Proposals"
       financial: "Financial"
+      patient_record: "Patients › Medical record"
+      patient_insurance: "Patients › Health insurance"
   agenda:
     errors:
       not_configured: "This account has no ERP or calendar with an agenda configured"

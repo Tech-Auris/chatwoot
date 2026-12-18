@@ -201,7 +201,10 @@
       "PLAN_KIND": "Type (e.g. outpatient)",
       "EXCLUDED": "Not accepted",
       "EXCLUSION_REASON": "Reason the AI gives the patient",
-      "ADD_PLAN": "Add plan"
+      "ADD_PLAN": "Add plan",
+      "CARD_MIN_DIGITS": "Card: minimum digits",
+      "CARD_MAX_DIGITS": "Card: maximum digits",
+      "CARD_VALIDITY_REQUIRED": "Card validity required"
     },
     "PROCEDURES": {
       "TITLE": "Procedures",

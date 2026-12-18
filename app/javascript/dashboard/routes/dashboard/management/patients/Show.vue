@@ -19,17 +19,29 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import ConversationCard from 'dashboard/components-next/Conversation/ConversationCard/ConversationCard.vue';
+import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import PatientForm from 'dashboard/components-next/Contacts/ContactPatients/PatientForm.vue';
+import PatientRecordForm from 'dashboard/components-next/Contacts/ContactPatients/PatientRecordForm.vue';
+import PatientInsurances from 'dashboard/components-next/Contacts/ContactPatients/PatientInsurances.vue';
+import UpgradeInviteDialog from 'dashboard/components-next/prontuario/UpgradeInviteDialog.vue';
 
 // Prontuário → Pacientes → a patient: the data, the contact it is linked to and that
 // contact's conversations (the attendance side). Also creates a patient (no :patientId).
+// On the Prontuário Auris (Padrão plan) it adds the medical record, the insurance cards and the
+// alerts banner, and a CPF already held by another patient offers to open or merge it; on the
+// Free plan those sections carry a padlock that opens the upgrade invite.
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const store = useStore();
 const { checkFeatureAccess } = usePolicy();
 const canViewPii = checkFeatureAccess('contacts.view_pii');
-const { hasExternalErp } = useErpPlan();
+const { isPadrao, isFree, hasExternalErp } = useErpPlan();
+const upgradeInvite = ref(null);
+const insuranceCount = ref(0);
+const conflictDialog = ref(null);
+const conflict = ref(null);
+const merging = ref(false);
 
 const form = ref(toPatientForm({}, canViewPii));
 const contact = ref(null);
@@ -137,13 +149,15 @@ const canSave = computed(() => !!form.value.name.trim() && !cpfInvalid.value);
 const errorMessage = error =>
   error.response?.data?.attributes?.includes('cpf')
     ? t('PATIENT_PAGE.CPF_INVALID')
-    : error.response?.data?.message || t('PATIENT_PAGE.ERROR');
+    : error.response?.data?.error ||
+      error.response?.data?.message ||
+      t('PATIENT_PAGE.ERROR');
 
 const save = async () => {
   if (!canSave.value) return;
   saving.value = true;
   try {
-    const payload = toPatientPayload(form.value);
+    const payload = toPatientPayload(form.value, isPadrao.value);
     if (isNew.value) {
       const { data } = await PatientsAPI.create(payload);
       useAlert(t('PATIENT_PAGE.CREATED'));
@@ -159,11 +173,51 @@ const save = async () => {
     savedContactId.value = form.value.contactId;
     useAlert(t('PATIENT_PAGE.SAVED'));
   } catch (error) {
-    useAlert(errorMessage(error));
+    if (error.response?.status === 409) {
+      conflict.value = error.response.data;
+      conflictDialog.value.open();
+    } else {
+      useAlert(errorMessage(error));
+    }
   } finally {
     saving.value = false;
   }
 };
+
+const openExisting = () => {
+  conflictDialog.value.close();
+  router.push({
+    name: 'management_patient_show',
+    params: { patientId: conflict.value.patient_id },
+  });
+};
+
+const mergeWithExisting = async () => {
+  merging.value = true;
+  try {
+    const { data } = await PatientsAPI.merge(
+      patientId.value,
+      conflict.value.patient_id
+    );
+    conflictDialog.value.close();
+    useAlert(t('PATIENT_PAGE.CPF_CONFLICT.MERGED'));
+    if (String(data.payload.id) === String(patientId.value)) await load();
+    else
+      router.replace({
+        name: 'management_patient_show',
+        params: { patientId: data.payload.id },
+      });
+  } catch (error) {
+    useAlert(errorMessage(error));
+  } finally {
+    merging.value = false;
+  }
+};
+
+const lockedSections = [
+  { key: 'RECORD', screen: 'patient_record' },
+  { key: 'INSURANCE', screen: 'patient_insurance' },
+];
 
 const remove = async () => {
   if (!confirmingDelete.value) {
@@ -203,6 +257,14 @@ const contactRoute = computed(() => ({
       </h1>
     </div>
 
+    <div
+      v-if="isPadrao && canViewPii && !loading && form.alerts"
+      class="flex items-start gap-2 px-6 py-3 text-sm border-b bg-n-amber-2 text-n-amber-11 border-n-weak"
+    >
+      <span class="i-lucide-triangle-alert size-4 shrink-0 mt-0.5" />
+      <span class="whitespace-pre-line">{{ form.alerts }}</span>
+    </div>
+
     <div v-if="loading" class="flex justify-center py-10 text-n-slate-11">
       <Spinner />
     </div>
@@ -215,13 +277,65 @@ const contactRoute = computed(() => ({
           <h2 class="m-0 text-base font-medium text-n-slate-12">
             {{ t('PATIENT_PAGE.DATA') }}
           </h2>
-          <PatientForm v-if="canViewPii" v-model="form" />
+          <PatientForm
+            v-if="canViewPii"
+            v-model="form"
+            :hide-health-insurance="isPadrao && insuranceCount > 0"
+          />
           <div v-else class="flex flex-col gap-1 text-sm text-n-slate-11">
             <span class="font-medium text-n-slate-12">{{ form.name }}</span>
             <span>{{ form.healthInsurance }}</span>
             <span v-if="hasExternalErp">{{ form.erpPatientId }}</span>
           </div>
         </section>
+
+        <template v-if="isPadrao">
+          <section v-if="canViewPii" class="flex flex-col gap-3">
+            <h2 class="m-0 text-base font-medium text-n-slate-12">
+              {{ t('PATIENT_PAGE.RECORD.TITLE') }}
+            </h2>
+            <PatientRecordForm v-model="form" />
+          </section>
+          <section class="flex flex-col gap-3">
+            <h2 class="m-0 text-base font-medium text-n-slate-12">
+              {{ t('PATIENT_PAGE.INSURANCE.TITLE') }}
+            </h2>
+            <p v-if="isNew" class="mb-0 text-sm text-n-slate-11">
+              {{ t('PATIENT_PAGE.INSURANCE.SAVE_FIRST') }}
+            </p>
+            <PatientInsurances
+              v-else
+              :patient-id="patientId"
+              :readonly="!canViewPii"
+              @change="count => (insuranceCount = count)"
+            />
+          </section>
+        </template>
+        <template v-else-if="isFree">
+          <section
+            v-for="section in lockedSections"
+            :key="section.key"
+            class="flex items-center gap-3 p-3 border rounded-xl border-n-weak"
+          >
+            <span class="i-lucide-lock size-4 shrink-0 text-n-slate-11" />
+            <div class="flex flex-col flex-1 min-w-0">
+              <span class="text-sm font-medium text-n-slate-12">
+                {{ t(`PATIENT_PAGE.${section.key}.TITLE`) }}
+              </span>
+              <span class="text-xs text-n-slate-11">
+                {{ t(`PATIENT_PAGE.${section.key}.LOCKED`) }}
+              </span>
+            </div>
+            <Button
+              :label="t('PATIENT_PAGE.LOCKED_CTA')"
+              icon="i-lucide-lock"
+              size="sm"
+              variant="faded"
+              color="slate"
+              @click="upgradeInvite.open(section.screen)"
+            />
+          </section>
+        </template>
 
         <section class="flex flex-col gap-3">
           <h2 class="m-0 text-base font-medium text-n-slate-12">
@@ -370,5 +484,34 @@ const contactRoute = computed(() => ({
         </template>
       </section>
     </div>
+    <UpgradeInviteDialog ref="upgradeInvite" />
+    <Dialog
+      ref="conflictDialog"
+      type="alert"
+      :title="t('PATIENT_PAGE.CPF_CONFLICT.TITLE')"
+      :description="
+        isNew
+          ? t('PATIENT_PAGE.CPF_CONFLICT.TEXT_NEW')
+          : t('PATIENT_PAGE.CPF_CONFLICT.TEXT')
+      "
+      :cancel-button-label="t('PATIENT_PAGE.CPF_CONFLICT.CANCEL')"
+      :show-confirm-button="false"
+      width="md"
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        <Button
+          :label="t('PATIENT_PAGE.CPF_CONFLICT.OPEN')"
+          variant="faded"
+          color="slate"
+          @click="openExisting"
+        />
+        <Button
+          v-if="!isNew"
+          :label="t('PATIENT_PAGE.CPF_CONFLICT.MERGE')"
+          :is-loading="merging"
+          @click="mergeWithExisting"
+        />
+      </div>
+    </Dialog>
   </div>
 </template>

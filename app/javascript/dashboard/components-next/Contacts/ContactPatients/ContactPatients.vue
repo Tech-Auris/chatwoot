@@ -63,7 +63,9 @@ const cpfInvalid = patient => !!patient.cpf && !isValidCpf(patient.cpf);
 const errorMessage = error =>
   error.response?.data?.attributes?.includes('cpf')
     ? t('CONTACTS_LAYOUT.PATIENTS.CPF_INVALID')
-    : t('CONTACTS_LAYOUT.PATIENTS.ERROR_MESSAGE');
+    : error.response?.data?.error ||
+      error.response?.data?.message ||
+      t('CONTACTS_LAYOUT.PATIENTS.ERROR_MESSAGE');
 
 const save = async patient => {
   if (!patient.name.trim() || cpfInvalid(patient)) return;

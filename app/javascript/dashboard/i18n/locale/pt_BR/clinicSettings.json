@@ -201,7 +201,10 @@
       "PLAN_KIND": "Tipo (ex.: ambulatorial)",
       "EXCLUDED": "Não aceito",
       "EXCLUSION_REASON": "Motivo que a IA informa ao paciente",
-      "ADD_PLAN": "Adicionar plano"
+      "ADD_PLAN": "Adicionar plano",
+      "CARD_MIN_DIGITS": "Carteirinha: mínimo de dígitos",
+      "CARD_MAX_DIGITS": "Carteirinha: máximo de dígitos",
+      "CARD_VALIDITY_REQUIRED": "Validade da carteirinha obrigatória"
     },
     "PROCEDURES": {
       "TITLE": "Procedimentos",
