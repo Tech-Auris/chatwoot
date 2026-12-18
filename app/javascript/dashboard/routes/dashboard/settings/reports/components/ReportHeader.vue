@@ -1,5 +1,6 @@
 <script setup>
 import BackButton from 'dashboard/components/widgets/BackButton.vue';
+import PageHeader from 'dashboard/components-next/page-header/PageHeader.vue';
 
 defineProps({
   headerTitle: {
@@ -18,29 +19,16 @@ defineProps({
 </script>
 
 <template>
-  <section class="flex flex-col gap-1 pt-6 pb-5">
-    <div v-if="hasBackButton">
+  <PageHeader
+    :title="headerTitle"
+    :description="headerDescription"
+    class="pt-6 pb-5"
+  >
+    <template v-if="hasBackButton" #back>
       <BackButton compact />
-    </div>
-    <div class="flex justify-between w-full gap-5">
-      <div class="flex flex-col gap-2">
-        <div class="flex flex-col gap-3 items-start">
-          <span
-            class="text-heading-1 text-n-slate-12 min-h-10 flex items-center"
-          >
-            {{ headerTitle }}
-          </span>
-          <p
-            v-if="headerDescription"
-            class="text-n-slate-11 mb-0 line-clamp-5 sm:line-clamp-none text-body-main"
-          >
-            {{ headerDescription }}
-          </p>
-        </div>
-      </div>
-      <div class="flex-shrink-0">
-        <slot />
-      </div>
-    </div>
-  </section>
+    </template>
+    <template v-if="$slots.default" #actions>
+      <slot />
+    </template>
+  </PageHeader>
 </template>

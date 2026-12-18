@@ -27,7 +27,8 @@ class Billing::RegisterUpgradeService
     order.with_lock do
       next if order.status_paid?
 
-      settle_in_stripe unless paid_via == 'stripe'
+      # A courtesy (a commercial offer) has no money to record.
+      settle_in_stripe unless paid_via == 'stripe' || order.charge_amount.zero?
       if order.kind_recurring?
         add_to_stripe_subscription
         release_items

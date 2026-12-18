@@ -129,6 +129,8 @@ tags:
     description: Saved filters for conversations
   - name: Patients
     description: The clinic's patients, linked to the contacts (Prontuário)
+  - name: Agenda
+    description: "The native Agenda of the Prontuário Auris (Padrão plan): free slots, bookings, status actions and blocks"
   - name: Funnel
     description: Kanban-style conversation funnel — stages, board view and audit trail
   - name: Inboxes
@@ -208,6 +210,7 @@ x-tagGroups:
       - Funnel
       - Inboxes
       - Patients
+      - Agenda
       - Integrations
       - Labels
       - Messages

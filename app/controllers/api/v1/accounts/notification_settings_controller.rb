@@ -1,4 +1,6 @@
 class Api::V1::Accounts::NotificationSettingsController < Api::V1::Accounts::BaseController
+  # The member's own settings, on Meu perfil of the professional login too.
+  allow_professional :show, :update
   before_action :set_user, :load_notification_setting
 
   def show; end

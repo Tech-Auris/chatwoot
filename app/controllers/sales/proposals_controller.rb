@@ -4,7 +4,7 @@
 #
 # Access is kept in the session rather than in the URL so the unlocked address
 # is not something that can be forwarded further.
-class Sales::ProposalsController < ActionController::Base
+class Sales::ProposalsController < ActionController::Base # rubocop:disable Metrics/ClassLength
   ATTEMPT_LIMIT = 10
   ATTEMPT_WINDOW = 10.minutes
 
@@ -57,15 +57,18 @@ class Sales::ProposalsController < ActionController::Base
     end
   end
 
+  # The payment page: the card for the token charges and the subscription,
+  # side by side, each settled on its own and in any order. The implantation
+  # only starts once both are (Sales::CompleteSaleService), so the page stays
+  # the place to come back to until then.
   def checkout
     @items = @proposal.items
-    return redirect_to sales_proposal_status_path(@proposal.public_token) if settled?
     return redirect_to sales_proposal_path(@proposal.public_token) unless @proposal.details_complete?
     return redirect_to contract_step_path if contract_pending?
 
     @contract = signed_contract
-
-    load_checkout_data
+    load_payment_states
+    load_checkout_data if @subscription_state == :pending
   rescue Sales::TermsFetcherService::Unavailable => e
     @terms_error = e.message
   end
@@ -74,7 +77,7 @@ class Sales::ProposalsController < ActionController::Base
   # because this is the only place that knows the address and the browser the
   # acceptance came from.
   def pay
-    return redirect_to pay_blocked_path if pay_blocked_path
+    return redirect_to pay_redirect_path, allow_other_host: true if pay_redirect_path
     return render_checkout_error('É preciso aceitar os termos de uso') unless signed_contract || params[:accept_terms] == '1'
 
     # The signature points at the very text the page rendered, not at whatever
@@ -86,43 +89,49 @@ class Sales::ProposalsController < ActionController::Base
 
     return redirect_to result.checkout_url, allow_other_host: true if result.checkout_url.present?
 
-    redirect_to sales_proposal_payment_return_path(@proposal.public_token)
+    redirect_to sales_proposal_checkout_path(@proposal.public_token)
   rescue Sales::TermsFetcherService::Unavailable, Sales::CheckoutService::TermsNotAccepted,
          Sales::CheckoutService::UnsupportedPaymentMethod,
          Integrations::Stripe::Client::Error, Integrations::Asaas::Client::Error => e
     render_checkout_error(e.message)
   end
 
+  # The old return address of the subscription checkout, still on the Stripe
+  # sessions opened before the payment page took both halves.
   def payment_return
-    @items = @proposal.items
+    redirect_to sales_proposal_checkout_path(@proposal.public_token, retorno: 'assinatura')
   end
 
-  # Third step: the card the token usage will be charged against. It may be the
-  # one that just paid the subscription or another — Stripe shows the saved card
-  # and lets the customer add a different one.
+  # The old tokens step, still in links already sent.
   def tokens
-    return redirect_to sales_proposal_status_path(@proposal.public_token) if @proposal.token_card_settled?
-
-    @same_card_available = @proposal.payment_method_card? || @proposal.payment_method_card_recurring?
+    redirect_to sales_proposal_checkout_path(@proposal.public_token)
   end
 
+  # Opens the Stripe page where the card for the token charges is saved —
+  # nothing is charged now. Available as soon as the payment page is, before
+  # or after the subscription is paid.
   def save_token_card
+    return redirect_to sales_proposal_path(@proposal.public_token) unless @proposal.details_complete?
+    return redirect_to contract_step_path if contract_pending?
+    return redirect_to sales_proposal_checkout_path(@proposal.public_token) if @proposal.token_card_settled?
+
     session = Integrations::Stripe::Client.new.create_setup_session(
       customer_id: stripe_customer_id,
-      urls: { success: sales_proposal_status_url(@proposal.public_token, host: public_host),
-              cancel: sales_proposal_tokens_url(@proposal.public_token, host: public_host) },
+      urls: { success: sales_proposal_checkout_url(@proposal.public_token, retorno: 'tokens', host: public_host),
+              cancel: sales_proposal_checkout_url(@proposal.public_token, host: public_host) },
       metadata: { sales_quote_id: @proposal.id }
     )
 
     redirect_to session.url, allow_other_host: true
   rescue Integrations::Stripe::Client::Error => e
-    @same_card_available = @proposal.payment_method_card? || @proposal.payment_method_card_recurring?
-    render :tokens, status: :unprocessable_entity, locals: { error: e.message }
+    render_checkout_error(e.message)
   end
 
-  # Where the customer comes back to, and keeps coming back to, until the
-  # account is live.
+  # Where the customer keeps coming back to once both halves are settled,
+  # until the account is live. Before that, the payment page is the one.
   def status
+    return redirect_to sales_proposal_checkout_path(@proposal.public_token) unless @proposal.sale_complete?
+
     @items = @proposal.items
   end
 
@@ -130,28 +139,54 @@ class Sales::ProposalsController < ActionController::Base
 
   # Where the proposal is, when that is somewhere other than the plan:
   #
-  #   paid or converted -> the tracking page, there is nothing left to do here
-  #   signed by PIX     -> the tracking page, which carries the PIX details
-  #   signed by card    -> the payment page, so an abandoned checkout can be
-  #                        finished without signing the terms a second time
+  #   paid and tokens settled -> the tracking page, nothing left to do here
+  #   signed or paid          -> the payment page, with what is already done
+  #                              marked and what is missing still open
   #
   # Anything else is still being put together and belongs on the plan.
   def open_step_path
-    return sales_proposal_status_path(@proposal.public_token) if settled?
-    return nil unless @proposal.signed?
+    return sales_proposal_status_path(@proposal.public_token) if @proposal.sale_complete?
 
-    # Only the Stripe checkout can be picked up where it was left; the PIX and
-    # the AsaaS link are both waiting on somebody confirming the money.
-    if stripe_checkout?
-      sales_proposal_checkout_path(@proposal.public_token)
-    else
-      sales_proposal_status_path(@proposal.public_token)
-    end
+    sales_proposal_checkout_path(@proposal.public_token) if settled? || @proposal.signed?
   end
 
-  def stripe_checkout?
-    @proposal.payment_method_card_recurring? ||
-      (@proposal.payment_method_card? && Sales::CheckoutService.card_provider_for(@proposal.billing_cycle) == :stripe)
+  # What each half of the payment page shows. Coming back from Stripe or
+  # AsaaS (`retorno`) only says the confirmation is on its way: the webhook is
+  # what settles either half, never the redirect.
+  def load_payment_states
+    @tokens_state = tokens_state
+    @subscription_state = subscription_state
+    @confirming = [@tokens_state, @subscription_state].include?(:confirming)
+  end
+
+  def tokens_state
+    return :waived if @proposal.token_card_waived_at.present?
+    return :done if @proposal.token_payment_method_id.present?
+
+    params[:retorno] == 'tokens' ? :confirming : :pending
+  end
+
+  # PIX is paid on this very page, so it never comes back from anywhere. A
+  # PIX or an AsaaS link already opened waits for the money, unless the
+  # customer asked to pay another way (`trocar`).
+  def subscription_state
+    return :done if settled?
+    return :confirming if params[:retorno] == 'assinatura' && !@proposal.payment_method_pix?
+
+    awaiting_payment? ? :awaiting : :pending
+  end
+
+  def awaiting_payment?
+    @proposal.signed? && params[:trocar].blank? && (@proposal.payment_method_pix? || @proposal.asaas_invoice_url.present?)
+  end
+
+  # Every new AsaaS checkout takes down the open book and opens another, so
+  # paying again with the same method only goes back to the open one.
+  def pay_redirect_path
+    return pay_blocked_path if pay_blocked_path
+
+    @proposal.asaas_invoice_url if @proposal.signed? && @proposal.asaas_invoice_url.present? &&
+                                   @proposal.payment_method == chosen_payment_method.to_s
   end
 
   # The money is in, or the account already exists.
@@ -209,7 +244,7 @@ class Sales::ProposalsController < ActionController::Base
 
   def checkout_urls
     {
-      success: sales_proposal_payment_return_url(@proposal.public_token, host: public_host),
+      success: sales_proposal_checkout_url(@proposal.public_token, retorno: 'assinatura', host: public_host),
       cancel: sales_proposal_checkout_url(@proposal.public_token, host: public_host)
     }
   end
@@ -231,7 +266,8 @@ class Sales::ProposalsController < ActionController::Base
   def render_checkout_error(message)
     @items = @proposal.items
     @contract = signed_contract
-    load_checkout_data
+    load_payment_states
+    load_checkout_data if @subscription_state == :pending
     render :checkout, status: :unprocessable_entity, locals: { error: message }
   rescue Sales::TermsFetcherService::Unavailable => e
     @terms_error = e.message

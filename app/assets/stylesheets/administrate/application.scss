@@ -3,13 +3,14 @@
 @import 'reset/normalize';
 
 @import 'utilities/variables';
-@import 'utilities/text-color';
 
 @import 'selectize';
 
 @import 'library/clearfix';
 @import 'library/data-label';
 @import 'library/variables';
+
+@import 'utilities/text-color';
 
 @import 'base/forms';
 @import 'base/layout';
@@ -27,6 +28,5 @@
 @import 'components/main-content';
 @import 'components/pagination';
 @import 'components/search';
-@import 'components/reports';
 
 @import 'custom_styles';

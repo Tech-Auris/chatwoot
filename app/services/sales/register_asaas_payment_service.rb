@@ -34,6 +34,7 @@ class Sales::RegisterAsaasPaymentService
 
     account = Sales::ConvertQuoteService.new(quote: quote).perform.account
     Sales::ClickupCrmSyncJob.perform_later(quote.id, 'paid_fields')
+    Sales::CompleteSaleService.new(quote: quote).perform
     Result.new(quote: quote.reload, account: account, renewal: open_first_renewal(account))
   end
 

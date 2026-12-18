@@ -518,9 +518,11 @@ const submitRenew = async () => {
 </script>
 
 <template>
-  <div class="p-6">
+  <div class="px-8 pt-7 pb-8">
     <div class="mb-6">
-      <h1 class="text-xl font-medium text-slate-900">Reservas</h1>
+      <h1 class="font-display text-2xl font-semibold text-n-slate-12">
+        Reservas
+      </h1>
       <p class="text-sm text-slate-500 mt-1">
         Propostas enviadas e o prazo de cada reserva. O status e o vencimento
         vêm do ClickUp e são atualizados a cada abertura desta tela.
@@ -543,7 +545,7 @@ const submitRenew = async () => {
         v-model="queryFilter"
         type="text"
         placeholder="Buscar por nome, clínica, e-mail ou telefone…"
-        class="text-sm border border-slate-200 rounded px-3 py-1.5 w-96 focus:border-woot-500 focus:outline-none"
+        class="text-sm border border-slate-200 rounded px-3 py-1.5 w-96 focus:border-n-ring focus:outline-none"
       />
       <label class="text-sm text-slate-500">Status no ClickUp</label>
       <select
@@ -621,7 +623,7 @@ const submitRenew = async () => {
                 :href="reservation.clickup_url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-woot-500 underline"
+                class="text-n-brand underline"
               >
                 {{ reservation.clickup_status || 'Sem status' }}
               </a>
@@ -692,7 +694,7 @@ const submitRenew = async () => {
                 <button
                   v-else
                   type="button"
-                  class="reset-base px-2 py-1 rounded border border-woot-200 text-woot-600 text-xs leading-tight whitespace-nowrap bg-white hover:bg-woot-50 disabled:opacity-40"
+                  class="reset-base px-2 py-1 rounded border border-n-brand/30 text-n-brand text-xs leading-tight whitespace-nowrap bg-white hover:bg-n-brand/5 disabled:opacity-40"
                   :disabled="busyId === reservation.id"
                   title="Libera boleto como forma de pagamento para este cliente na página pública."
                   @click="enablePaymentOption(reservation, 'enable_boleto')"
@@ -708,7 +710,7 @@ const submitRenew = async () => {
                 <button
                   v-else
                   type="button"
-                  class="reset-base px-2 py-1 rounded border border-woot-200 text-woot-600 text-xs leading-tight whitespace-nowrap bg-white hover:bg-woot-50 disabled:opacity-40"
+                  class="reset-base px-2 py-1 rounded border border-n-brand/30 text-n-brand text-xs leading-tight whitespace-nowrap bg-white hover:bg-n-brand/5 disabled:opacity-40"
                   :disabled="busyId === reservation.id"
                   title="Libera o cartão recorrente (uma cobrança por mês no Stripe) como forma de pagamento para este cliente na página pública."
                   @click="
@@ -734,7 +736,7 @@ const submitRenew = async () => {
                   :href="reservation.contract.signing_url"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="block mt-1 text-xs text-woot-500 underline"
+                  class="block mt-1 text-xs text-n-brand underline"
                 >
                   Abrir
                 </a>
@@ -778,7 +780,7 @@ const submitRenew = async () => {
               <button
                 v-else
                 type="button"
-                class="reset-base px-2 py-1 rounded border border-woot-200 text-woot-600 text-xs leading-tight whitespace-nowrap bg-white hover:bg-woot-50 disabled:opacity-40"
+                class="reset-base px-2 py-1 rounded border border-n-brand/30 text-n-brand text-xs leading-tight whitespace-nowrap bg-white hover:bg-n-brand/5 disabled:opacity-40"
                 :disabled="busyId === reservation.id"
                 title="Para quem pagou por PIX e não tem cartão. O consumo passa a ser cobrado por fatura."
                 @click="waiveTokenCard(reservation)"
@@ -797,7 +799,7 @@ const submitRenew = async () => {
                 <button
                   v-if="!isCancelled(reservation)"
                   type="button"
-                  class="reset-base px-2 py-1 rounded border border-woot-200 text-woot-600 text-xs leading-tight whitespace-nowrap bg-white hover:bg-woot-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                  class="reset-base px-2 py-1 rounded border border-n-brand/30 text-n-brand text-xs leading-tight whitespace-nowrap bg-white hover:bg-n-brand/5 disabled:opacity-40 disabled:cursor-not-allowed"
                   :disabled="!canCopyMessage(reservation)"
                   :title="
                     canCopyMessage(reservation)
@@ -818,14 +820,14 @@ const submitRenew = async () => {
                 </button>
                 <button
                   type="button"
-                  class="reset-base px-2 py-1 rounded border border-woot-200 text-woot-600 text-xs leading-tight whitespace-nowrap bg-white hover:bg-woot-50"
+                  class="reset-base px-2 py-1 rounded border border-n-brand/30 text-n-brand text-xs leading-tight whitespace-nowrap bg-white hover:bg-n-brand/5"
                   @click="copy(reservation, 'link', reservation.public_url)"
                 >
                   {{ wasCopied(reservation, 'link') ? 'Copiado!' : 'Link' }}
                 </button>
                 <button
                   type="button"
-                  class="reset-base px-2 py-1 rounded border border-woot-200 text-woot-600 text-xs leading-tight whitespace-nowrap bg-white hover:bg-woot-50"
+                  class="reset-base px-2 py-1 rounded border border-n-brand/30 text-n-brand text-xs leading-tight whitespace-nowrap bg-white hover:bg-n-brand/5"
                   :title="`Código de acesso: ${reservation.access_code}`"
                   @click="copy(reservation, 'code', reservation.access_code)"
                 >
@@ -842,7 +844,7 @@ const submitRenew = async () => {
                 <button
                   v-if="isExpired(reservation)"
                   type="button"
-                  class="reset-base px-2 py-1 rounded border border-woot-200 text-woot-600 text-xs leading-tight whitespace-nowrap bg-white hover:bg-woot-50"
+                  class="reset-base px-2 py-1 rounded border border-n-brand/30 text-n-brand text-xs leading-tight whitespace-nowrap bg-white hover:bg-n-brand/5"
                   @click="openRenew(reservation)"
                 >
                   Renovar
@@ -960,7 +962,7 @@ const submitRenew = async () => {
                       :href="row.value"
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="text-woot-500 underline truncate max-w-md"
+                      class="text-n-brand underline truncate max-w-md"
                     >
                       {{ row.value }}
                     </a>
@@ -972,7 +974,7 @@ const submitRenew = async () => {
                     </span>
                     <button
                       type="button"
-                      class="reset-base bg-transparent border-0 p-0 text-woot-500 hover:text-woot-700"
+                      class="reset-base bg-transparent border-0 p-0 text-n-brand hover:text-n-brand"
                       title="Copiar"
                       @click.stop="copyLink(row.value)"
                     >
@@ -1064,7 +1066,7 @@ const submitRenew = async () => {
           <input
             v-model="renewDate"
             type="date"
-            class="mt-1 block w-full text-sm border border-slate-200 rounded px-2 py-1.5 focus:border-woot-500 focus:outline-none"
+            class="mt-1 block w-full text-sm border border-slate-200 rounded px-2 py-1.5 focus:border-n-ring focus:outline-none"
             :min="tomorrowIso()"
           />
         </label>
@@ -1080,7 +1082,7 @@ const submitRenew = async () => {
           </button>
           <button
             type="button"
-            class="px-3 py-1.5 text-sm rounded bg-woot-500 text-white disabled:opacity-40"
+            class="px-3 py-1.5 text-sm rounded bg-n-brand text-n-primary-fg disabled:opacity-40"
             :disabled="renewing || !renewDate"
             @click="submitRenew"
           >
@@ -1103,7 +1105,7 @@ const submitRenew = async () => {
         <div class="flex flex-col gap-2">
           <button
             type="button"
-            class="w-full px-3 py-2 text-sm rounded bg-woot-500 text-white hover:bg-woot-600"
+            class="w-full px-3 py-2 text-sm rounded bg-n-brand text-n-primary-fg hover:shadow-btn-live"
             @click="confirmPixRegister('inter')"
           >
             Banco Inter

@@ -332,7 +332,14 @@
         "WEBHOOK": "Another system (ERP, n8n) calls the flow’s address.",
         "MANUAL": "From the button in the conversation, another flow’s \"Run flow\" action or \"Run now\"."
       },
-      "CHANGE": "Change trigger"
+      "CHANGE": "Change trigger",
+      "REMOVE": "Delete trigger",
+      "REMOVE_CONFIRM": {
+        "TITLE": "Delete this trigger?",
+        "DESCRIPTION": "The flow's blocks stay as they are. Without a trigger, the flow can't be published or activated until you pick a new one.",
+        "CONFIRM": "Delete trigger",
+        "CANCEL": "Cancel"
+      }
     },
     "FIRST_STEP": {
       "TITLE": "Add first step",

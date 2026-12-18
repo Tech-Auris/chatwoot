@@ -95,9 +95,11 @@ const clearFilters = () => {
 </script>
 
 <template>
-  <div class="p-6">
+  <div class="px-8 pt-7 pb-8">
     <div class="mb-4">
-      <h1 class="text-xl font-medium text-slate-900">Login events</h1>
+      <h1 class="font-display text-2xl font-semibold text-n-slate-12">
+        Login events
+      </h1>
       <p v-if="tab === 'logins'" class="text-sm text-slate-500 mt-1">
         Todo login bem-sucedido no dashboard, com IP, dispositivo e o perfil no
         momento da entrada. Uma linha por conta em que o usuário tinha acesso —
@@ -123,7 +125,7 @@ const clearFilters = () => {
         class="px-3 py-1.5 rounded text-sm border"
         :class="
           tab === option.id
-            ? 'bg-woot-500 border-woot-500 text-white'
+            ? 'bg-n-brand border-n-brand text-n-primary-fg'
             : 'bg-white border-slate-200 text-slate-700'
         "
         @click="tab = option.id"

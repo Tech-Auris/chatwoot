@@ -111,9 +111,11 @@ const closeTerms = () => {
 </script>
 
 <template>
-  <div class="p-6">
+  <div class="px-8 pt-7 pb-8">
     <div class="mb-6">
-      <h1 class="text-xl font-medium text-slate-900">Termos de uso</h1>
+      <h1 class="font-display text-2xl font-semibold text-n-slate-12">
+        Termos de uso
+      </h1>
       <p class="text-sm text-slate-500 mt-1">
         Quem aceitou os termos, quando e a partir de onde. O texto guardado aqui
         é a versão exata que a pessoa leu no momento do aceite.
@@ -128,7 +130,7 @@ const closeTerms = () => {
         class="pb-2 text-sm border-b-2"
         :class="
           activeTab === tab.id
-            ? 'border-woot-500 text-woot-500'
+            ? 'border-n-brand text-n-brand'
             : 'border-transparent text-slate-500'
         "
         @click="changeTab(tab.id)"
@@ -290,7 +292,7 @@ const closeTerms = () => {
         <div class="p-4 border-t border-slate-100 text-right">
           <button
             type="button"
-            class="px-3 py-1.5 rounded bg-woot-500 text-white text-sm"
+            class="px-3 py-1.5 rounded bg-n-brand text-n-primary-fg text-sm"
             @click="closeTerms"
           >
             Fechar

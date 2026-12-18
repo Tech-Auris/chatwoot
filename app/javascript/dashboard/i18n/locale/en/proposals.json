@@ -1,0 +1,90 @@
+{
+  "PROPOSALS": {
+    "TITLE": "Proposals",
+    "SUBTITLE": "Quotes for your patients, with the link they approve on their phone.",
+    "NEW": "New proposal",
+    "SEARCH": "Search by patient",
+    "ALL_STATUSES": "All statuses",
+    "EMPTY": "No proposals yet.",
+    "ERROR": "Could not load the proposals.",
+    "VALID_UNTIL": "Valid until {date}",
+    "STATUS": {
+      "draft": "Draft",
+      "sent": "Sent",
+      "viewed": "Viewed",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "awaiting_financing": "Awaiting financing",
+      "executed": "Executed",
+      "expired": "Expired"
+    },
+    "METHOD": {
+      "pix": "Pix",
+      "card": "Card",
+      "boleto": "Boleto",
+      "cash": "Cash"
+    },
+    "EVENT": {
+      "created": "Created",
+      "sent": "Sent on WhatsApp",
+      "link_copied": "Link copied",
+      "viewed": "Viewed by the patient",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "awaiting_financing": "Awaiting financing",
+      "executed": "Executed",
+      "expired": "Expired"
+    },
+    "FORM": {
+      "NEW_TITLE": "New proposal",
+      "BACK": "Proposals",
+      "PATIENT": "Patient",
+      "PATIENT_SEARCH": "Type the patient's name, CPF or phone",
+      "CHANGE": "Change",
+      "UNIT": "Unit",
+      "PROFESSIONAL": "Professional (optional)",
+      "NO_PROFESSIONAL": "No professional",
+      "VALID_UNTIL": "Valid until",
+      "CHOOSE": "Choose",
+      "ITEMS": "Items",
+      "PROCEDURE": "Procedure",
+      "QUANTITY": "Qty",
+      "UNIT_AMOUNT": "Unit price (R$)",
+      "LINE_TOTAL": "Total",
+      "ADD_ITEM": "Add item",
+      "REMOVE_ITEM": "Remove",
+      "DISCOUNT": "Discount",
+      "DISCOUNT_AMOUNT": "R$",
+      "DISCOUNT_PERCENT": "%",
+      "INSTALLMENTS": "Installments",
+      "INSTALLMENTS_OPTION": "{count}x",
+      "METHOD": "Suggested method",
+      "NO_METHOD": "Not informed",
+      "NOTES": "Internal notes",
+      "SUBTOTAL": "Subtotal",
+      "TOTAL": "Total",
+      "INSTALLMENT_VALUE": "{count}x of {amount}",
+      "SAVE": "Save",
+      "SAVED": "Proposal saved",
+      "ERROR": "Could not save the proposal"
+    },
+    "ACTIONS": {
+      "SEND": "Send on WhatsApp",
+      "COPY_LINK": "Copy link",
+      "LINK_COPIED": "Link copied",
+      "APPROVE": "Mark approved",
+      "REJECT": "Mark rejected",
+      "MARK_FINANCING": "Awaiting financing",
+      "EXECUTE": "Mark executed",
+      "DELETE": "Delete draft",
+      "DONE": "Proposal updated",
+      "ERROR": "Could not update the proposal"
+    },
+    "HISTORY": "History",
+    "BY": "by {name}",
+    "PANEL": {
+      "EMPTY": "No proposals for this contact.",
+      "NEW": "New proposal"
+    }
+  }
+}

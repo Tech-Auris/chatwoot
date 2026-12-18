@@ -624,9 +624,11 @@ const startOver = () => {
 </script>
 
 <template>
-  <div class="p-6">
+  <div class="px-8 pt-7 pb-8">
     <div class="mb-6">
-      <h1 class="text-xl font-medium text-slate-900">Montar plano</h1>
+      <h1 class="font-display text-2xl font-semibold text-n-slate-12">
+        Montar plano
+      </h1>
       <p class="text-sm text-slate-500 mt-1">
         Escolha o cliente no pipeline, monte o carrinho com os planos e
         adicionais e confira o total. A reserva e o link para o cliente vêm na
@@ -703,7 +705,7 @@ const startOver = () => {
             </label>
             <button
               type="button"
-              class="px-3 py-1.5 rounded bg-woot-500 text-white text-sm disabled:opacity-40"
+              class="px-3 py-1.5 rounded bg-n-brand text-n-primary-fg text-sm disabled:opacity-40"
               :disabled="!reservedUntil || reserving"
               @click="reserve"
             >
@@ -805,7 +807,7 @@ const startOver = () => {
                 type="text"
                 autocomplete="off"
                 placeholder="Buscar por nome, clínica, e-mail ou telefone…"
-                class="w-full border border-slate-200 rounded px-3 py-2 text-sm focus:border-woot-500 focus:outline-none"
+                class="w-full border border-slate-200 rounded px-3 py-2 text-sm focus:border-n-ring focus:outline-none"
                 @input="searchProspects"
               />
 
@@ -873,7 +875,7 @@ const startOver = () => {
                 type="search"
                 autocomplete="off"
                 placeholder="Encontre ou adicione um produto…"
-                class="w-full border border-slate-200 rounded px-3 py-2 text-sm focus:border-woot-500 focus:outline-none"
+                class="w-full border border-slate-200 rounded px-3 py-2 text-sm focus:border-n-ring focus:outline-none"
                 @focus="openProductDropdown"
                 @input="openProductDropdown"
               />
@@ -1010,7 +1012,7 @@ const startOver = () => {
                 type="search"
                 autocomplete="off"
                 placeholder="Adicionar desconto…"
-                class="w-full border border-slate-200 rounded px-3 py-1.5 text-sm focus:border-woot-500 focus:outline-none"
+                class="w-full border border-slate-200 rounded px-3 py-1.5 text-sm focus:border-n-ring focus:outline-none"
                 @focus="discountDropdownOpen = true"
                 @input="discountDropdownOpen = true"
               />
@@ -1100,7 +1102,7 @@ const startOver = () => {
 
           <button
             type="button"
-            class="mt-5 w-full px-3 py-2 rounded bg-woot-500 text-white text-sm disabled:opacity-40"
+            class="mt-5 w-full px-3 py-2 rounded bg-n-brand text-n-primary-fg text-sm disabled:opacity-40"
             :disabled="!canSave"
             @click="saveQuote()"
           >

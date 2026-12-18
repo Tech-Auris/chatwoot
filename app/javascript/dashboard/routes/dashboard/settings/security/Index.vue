@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import SettingsLayout from '../SettingsLayout.vue';
+import EmptyState from 'dashboard/components-next/empty-state/EmptyState.vue';
 import SamlSettings from './components/SamlSettings.vue';
 import SamlPaywall from './components/SamlPaywall.vue';
 
@@ -43,9 +44,12 @@ const showPaywall = computed(() => shouldShowPaywall('saml'));
     <template #body>
       <SamlPaywall v-if="showPaywall" />
       <SamlSettings v-else-if="shouldShowSaml" />
-      <div v-else class="mt-6 text-sm text-slate-600">
-        {{ $t('SECURITY_SETTINGS.SAML_DISABLED_MESSAGE') }}
-      </div>
+      <EmptyState
+        v-else
+        :title="$t('SECURITY_SETTINGS.SAML_DISABLED_MESSAGE')"
+        icon="i-lucide-shield-off"
+        class="rounded-card border border-n-weak py-12"
+      />
     </template>
   </SettingsLayout>
 </template>

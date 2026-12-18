@@ -1,0 +1,90 @@
+{
+  "PROPOSALS": {
+    "TITLE": "Propostas",
+    "SUBTITLE": "Orçamentos para os seus pacientes, com o link que eles aprovam pelo celular.",
+    "NEW": "Nova proposta",
+    "SEARCH": "Buscar por paciente",
+    "ALL_STATUSES": "Todos os status",
+    "EMPTY": "Nenhuma proposta ainda.",
+    "ERROR": "Não foi possível carregar as propostas.",
+    "VALID_UNTIL": "Válida até {date}",
+    "STATUS": {
+      "draft": "Rascunho",
+      "sent": "Enviada",
+      "viewed": "Visualizada",
+      "approved": "Aprovada",
+      "rejected": "Recusada",
+      "awaiting_financing": "Aguardando financiamento",
+      "executed": "Executada",
+      "expired": "Expirada"
+    },
+    "METHOD": {
+      "pix": "Pix",
+      "card": "Cartão",
+      "boleto": "Boleto",
+      "cash": "Dinheiro"
+    },
+    "EVENT": {
+      "created": "Criada",
+      "sent": "Enviada no WhatsApp",
+      "link_copied": "Link copiado",
+      "viewed": "Visualizada pelo paciente",
+      "approved": "Aprovada",
+      "rejected": "Recusada",
+      "awaiting_financing": "Aguardando financiamento",
+      "executed": "Executada",
+      "expired": "Expirada"
+    },
+    "FORM": {
+      "NEW_TITLE": "Nova proposta",
+      "BACK": "Propostas",
+      "PATIENT": "Paciente",
+      "PATIENT_SEARCH": "Digite o nome, CPF ou telefone do paciente",
+      "CHANGE": "Trocar",
+      "UNIT": "Unidade",
+      "PROFESSIONAL": "Profissional (opcional)",
+      "NO_PROFESSIONAL": "Sem profissional",
+      "VALID_UNTIL": "Válida até",
+      "CHOOSE": "Escolha",
+      "ITEMS": "Itens",
+      "PROCEDURE": "Procedimento",
+      "QUANTITY": "Qtd.",
+      "UNIT_AMOUNT": "Valor unitário (R$)",
+      "LINE_TOTAL": "Total",
+      "ADD_ITEM": "Adicionar item",
+      "REMOVE_ITEM": "Remover",
+      "DISCOUNT": "Desconto",
+      "DISCOUNT_AMOUNT": "R$",
+      "DISCOUNT_PERCENT": "%",
+      "INSTALLMENTS": "Parcelas",
+      "INSTALLMENTS_OPTION": "{count}x",
+      "METHOD": "Forma sugerida",
+      "NO_METHOD": "Não informada",
+      "NOTES": "Observações internas",
+      "SUBTOTAL": "Subtotal",
+      "TOTAL": "Total",
+      "INSTALLMENT_VALUE": "{count}x de {amount}",
+      "SAVE": "Salvar",
+      "SAVED": "Proposta salva",
+      "ERROR": "Não foi possível salvar a proposta"
+    },
+    "ACTIONS": {
+      "SEND": "Enviar no WhatsApp",
+      "COPY_LINK": "Copiar link",
+      "LINK_COPIED": "Link copiado",
+      "APPROVE": "Marcar aprovada",
+      "REJECT": "Marcar recusada",
+      "MARK_FINANCING": "Aguardando financiamento",
+      "EXECUTE": "Marcar executada",
+      "DELETE": "Excluir rascunho",
+      "DONE": "Proposta atualizada",
+      "ERROR": "Não foi possível atualizar a proposta"
+    },
+    "HISTORY": "Histórico",
+    "BY": "por {name}",
+    "PANEL": {
+      "EMPTY": "Nenhuma proposta para este contato.",
+      "NEW": "Nova proposta"
+    }
+  }
+}

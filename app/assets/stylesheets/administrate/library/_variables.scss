@@ -1,8 +1,8 @@
 // Typography
-$base-font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
+$base-font-family: "Red Hat Text", -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
   "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
   sans-serif !default;
-$heading-font-family: $base-font-family !default;
+$heading-font-family: "Red Hat Display", $base-font-family !default;
 
 $base-font-size: 16px !default;
 
@@ -10,7 +10,11 @@ $base-line-height: 1.5 !default;
 $heading-line-height: 1.2 !default;
 
 // Other Sizes
-$base-border-radius: 4px !default;
+// Dashboard radii: control (inputs, buttons), card (panels, tables), nav (menu)
+$base-border-radius: 0.625rem !default;
+$radius-control: 0.625rem;
+$radius-card: 1rem;
+$radius-nav: 0.75rem;
 $base-spacing: $base-line-height * 1em !default;
 $small-spacing: $base-spacing / 2 !default;
 
@@ -31,18 +35,40 @@ $grey-7: #293f54 !default;
 
 $hint-grey: #7b808c !default;
 
+// Dashboard design system tokens. The --sa-* variables are built from the
+// shared palette (_next-colors.scss) in super_admin/index.scss, which the
+// superadmin Vite entry loads on every page. Only var() reaches this file:
+// Sprockets re-parses the CSS with Sass, which rejects rgb(var(...)).
+$ds-brand: var(--sa-brand, #22304f);
+$ds-primary-fg: var(--sa-primary-fg, #fff);
+$ds-ring: var(--sa-ring, #1f6df4);
+$ds-ring-soft: var(--sa-ring-soft, rgba(31, 109, 244, 0.25));
+$ds-success: var(--sa-success, #16a249);
+$ds-destructive: var(--sa-destructive, #dc2828);
+$ds-c3: var(--sa-c3, #fff);
+$ds-text: var(--sa-text, #1e242e);
+$ds-muted: var(--sa-muted, #646e7d);
+$ds-muted-bg: var(--sa-muted-bg, rgba(238, 242, 247, 0.7));
+$ds-border: var(--sa-border, #dee4ed);
+$ds-border-strong: var(--sa-border-strong, #c7cfdb);
+$ds-row-hover: var(--sa-row-hover, rgba(238, 242, 247, 0.5));
+$ds-btn-live: var(--sa-btn-live, #22304f);
+$ds-shadow-control: 0 1px 2px rgba(33, 46, 78, 0.08);
+$ds-shadow-card: 0 1px 2px rgba(33, 46, 78, 0.06), 0 1px 3px rgba(33, 46, 78, 0.08);
+$ds-shadow-btn-live: 0 0 0 1px rgba(110, 154, 214, 0.5), 0 6px 22px -4px rgba(62, 114, 196, 0.55);
+
 // Font Colors
-$base-font-color: $grey-7 !default;
-$action-color: $blue !default;
+$base-font-color: $ds-text !default;
+$action-color: $ds-brand !default;
 
 // Background Colors
-$base-background-color: $grey-0 !default;
+$base-background-color: $ds-row-hover !default;
 
-// Focus
-$focus-outline-color: transparentize($action-color, 0.4);
-$focus-outline-width: 3px;
+// Focus: the Dashboard ring (2px n-ring with a 2px offset)
+$focus-outline-color: $ds-ring;
+$focus-outline-width: 2px;
 $focus-outline: $focus-outline-width solid $focus-outline-color;
-$focus-outline-offset: 1px;
+$focus-outline-offset: 2px;
 
 // Flash Colors
 $flash-colors: (
@@ -53,7 +79,7 @@ $flash-colors: (
 );
 
 // Border
-$base-border-color: $grey-1 !default;
+$base-border-color: $ds-border !default;
 $base-border: 1px solid $base-border-color !default;
 
 // Transitions

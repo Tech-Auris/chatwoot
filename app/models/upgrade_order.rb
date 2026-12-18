@@ -31,6 +31,7 @@
 #  account_id           :bigint           not null
 #  asaas_installment_id :string
 #  clickup_task_id      :string
+#  commercial_offer_id  :bigint
 #  stripe_invoice_id    :string
 #  user_id              :bigint
 #
@@ -38,6 +39,7 @@
 #
 #  index_upgrade_orders_on_account_id            (account_id)
 #  index_upgrade_orders_on_asaas_installment_id  (asaas_installment_id)
+#  index_upgrade_orders_on_commercial_offer_id   (commercial_offer_id)
 #  index_upgrade_orders_on_inter_txid            (inter_txid) UNIQUE WHERE (inter_txid IS NOT NULL)
 #  index_upgrade_orders_on_status_and_created_at (status,created_at)
 #  index_upgrade_orders_on_user_id               (user_id)
@@ -45,6 +47,7 @@
 # Foreign Keys
 #
 #  fk_rails_...  (account_id => accounts.id)
+#  fk_rails_...  (commercial_offer_id => commercial_offers.id)
 #  fk_rails_...  (user_id => users.id)
 #
 class UpgradeOrder < ApplicationRecord
@@ -52,6 +55,7 @@ class UpgradeOrder < ApplicationRecord
 
   belongs_to :account
   belongs_to :user, optional: true
+  belongs_to :commercial_offer, optional: true
 
   enum :kind, { recurring: 'recurring', one_off: 'one_off' }, prefix: true
   # `stripe`: added to the customer's card subscription, charged with it.

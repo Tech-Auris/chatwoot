@@ -11,7 +11,7 @@
 <section class="main-content__body grid grid-cols-1 gap-6 lg:grid-cols-2">
   <div class="flex flex-col gap-2">
     <h2 class="text-base font-semibold text-n-slate-12">Texto atual</h2>
-    <div class="p-3 text-sm whitespace-pre-wrap break-words rounded-md bg-n-slate-2 border border-n-slate-6 text-n-slate-12"><%= @current.is_a?(Hash) ? JSON.pretty_generate(@current) : @current %></div>
+    <div class="p-3 text-sm whitespace-pre-wrap break-words rounded-card bg-n-c3 border border-n-weak shadow-card text-n-slate-12"><%= @current.is_a?(Hash) ? JSON.pretty_generate(@current) : @current %></div>
   </div>
 
   <div class="flex flex-col gap-3">
@@ -26,7 +26,7 @@
       <% @versions.each_with_index do |version, index| %>
         <% number = @versions.size - index %>
         <%= link_to super_admin_field_versions_path(versionable_type: @record.class.name, versionable_id: @record.id, field: @field, version_id: version.id),
-                    class: "flex flex-wrap items-baseline gap-2 px-3 py-2 rounded-md border no-underline #{version == @selected ? 'border-n-blue-9 bg-n-blue-2' : 'border-n-slate-6'}" do %>
+                    class: "flex flex-wrap items-baseline gap-2 px-3 py-2 rounded-control border no-underline #{version == @selected ? 'border-n-brand bg-n-brand/5' : 'border-n-weak bg-n-c3 hover:bg-n-slate-2'}" do %>
           <strong class="text-n-slate-12">Versão <%= number %><%= ' (mais recente)' if index.zero? %></strong>
           <span class="text-xs text-n-slate-11">
             <%= version.created_at.in_time_zone('America/Sao_Paulo').strftime('%d/%m/%Y %H:%M') %>
@@ -36,7 +36,7 @@
         <% end %>
       <% end %>
 
-      <div class="flex flex-col gap-2 p-3 text-sm border rounded-md border-n-slate-6">
+      <div class="flex flex-col gap-2 p-3 text-sm border rounded-card bg-n-c3 border-n-weak">
         <span class="text-xs text-n-slate-11">O que mudou da versão <%= @versions.size - @versions.index(@selected) %> para o texto atual:</span>
         <% if @segments.empty? %>
           <span class="text-n-slate-11">Igual ao texto atual.</span>

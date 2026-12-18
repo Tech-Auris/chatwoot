@@ -190,7 +190,8 @@
       "sla_missed_next_response": "SLA não alcançado",
       "sla_missed_resolution": "SLA não alcançado",
       "internal_chat_mention": "Menção",
-      "internal_chat_new_message": "Mensagem direta"
+      "internal_chat_new_message": "Mensagem direta",
+      "virtual_clinic_alert": "Alerta da equipe"
     }
   },
   "NETWORK": {

@@ -10,6 +10,9 @@ import FunnelAPI from 'dashboard/api/funnel';
 import LossReasonAPI from 'dashboard/api/lossReason';
 import PipelinesAPI from 'dashboard/api/pipelines';
 import Button from 'dashboard/components-next/button/Button.vue';
+import PageHeader from 'dashboard/components-next/page-header/PageHeader.vue';
+import ToolbarRow from 'dashboard/components-next/toolbar-row/ToolbarRow.vue';
+import EmptyState from 'dashboard/components-next/empty-state/EmptyState.vue';
 import PipelineSelector from './components/PipelineSelector.vue';
 import PipelineCard from './components/PipelineCard.vue';
 import PipelineList from './components/PipelineList.vue';
@@ -632,63 +635,64 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="flex flex-col w-full h-full bg-n-surface-1">
-    <header
-      class="flex flex-wrap items-center gap-3 px-6 py-4 border-b border-n-weak"
-    >
-      <div class="flex items-center gap-3 min-w-0">
-        <h1 class="text-heading-2 text-n-slate-12">
-          {{ t('FUNNEL.TITLE') }}
-        </h1>
-        <PipelineSelector
-          v-model="selectedPipelineId"
-          :can-manage="canManagePipelines"
-          @create="openNewPipeline"
-        />
-      </div>
-      <div class="flex items-center gap-2 ms-auto">
-        <Button
-          v-if="isClinicPipeline"
-          :label="t('PIPELINES.ADD_CONTACT.BUTTON')"
-          icon="i-lucide-user-plus"
-          sm
-          @click="addContactDialogRef?.open()"
-        />
-        <Button
-          v-if="canManagePipelines"
-          v-tooltip.bottom="
-            isClinicPipeline ? '' : t('PIPELINES.CONFIG.AGENDAMENTO_LOCKED')
-          "
-          :label="t('PIPELINES.CONFIG.BUTTON')"
-          icon="i-lucide-settings-2"
-          slate
-          outline
-          sm
-          :disabled="!isClinicPipeline"
-          @click="openPipelineConfig"
-        />
-      </div>
-      <div
-        class="inline-flex items-center gap-1 p-1 rounded-lg bg-n-alpha-2"
-        role="group"
-        :aria-label="t('FUNNEL.VIEW_MODE.ARIA_LABEL')"
-      >
-        <button
-          v-for="mode in VIEW_MODES"
-          :key="mode"
-          type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-sm font-medium transition-colors"
-          :class="
-            viewMode === mode
-              ? 'bg-n-surface-1 text-n-slate-12 shadow-sm'
-              : 'text-n-slate-11 hover:text-n-slate-12'
-          "
-          @click="setViewMode(mode)"
-        >
-          <span :class="VIEW_ICONS[mode]" class="size-4" />
-          {{ t(`FUNNEL.VIEW_MODE.${mode.toUpperCase()}`) }}
-        </button>
-      </div>
+  <section class="flex flex-col w-full h-full">
+    <header class="flex flex-col gap-4 px-6 pt-6 pb-4">
+      <PageHeader :title="t('FUNNEL.TITLE')">
+        <template #actions>
+          <Button
+            v-if="isClinicPipeline"
+            :label="t('PIPELINES.ADD_CONTACT.BUTTON')"
+            icon="i-lucide-user-plus"
+            sm
+            @click="addContactDialogRef?.open()"
+          />
+          <Button
+            v-if="canManagePipelines"
+            v-tooltip.bottom="
+              isClinicPipeline ? '' : t('PIPELINES.CONFIG.AGENDAMENTO_LOCKED')
+            "
+            :label="t('PIPELINES.CONFIG.BUTTON')"
+            icon="i-lucide-settings-2"
+            slate
+            outline
+            sm
+            :disabled="!isClinicPipeline"
+            @click="openPipelineConfig"
+          />
+        </template>
+      </PageHeader>
+      <ToolbarRow>
+        <template #filters>
+          <PipelineSelector
+            v-model="selectedPipelineId"
+            :can-manage="canManagePipelines"
+            @create="openNewPipeline"
+          />
+        </template>
+        <template #actions>
+          <div
+            class="inline-flex items-center h-9 gap-1 p-1 rounded-control bg-n-alpha-2"
+            role="group"
+            :aria-label="t('FUNNEL.VIEW_MODE.ARIA_LABEL')"
+          >
+            <button
+              v-for="mode in VIEW_MODES"
+              :key="mode"
+              type="button"
+              class="inline-flex items-center h-full gap-1.5 px-3 rounded-lg text-sm transition-colors"
+              :class="
+                viewMode === mode
+                  ? 'bg-n-card text-n-slate-12 font-semibold shadow-sm'
+                  : 'font-medium text-n-slate-11 hover:text-n-slate-12'
+              "
+              @click="setViewMode(mode)"
+            >
+              <span :class="VIEW_ICONS[mode]" class="size-4" />
+              {{ t(`FUNNEL.VIEW_MODE.${mode.toUpperCase()}`) }}
+            </button>
+          </div>
+        </template>
+      </ToolbarRow>
     </header>
 
     <!-- Clinic pipeline reports -->
@@ -765,12 +769,12 @@ onMounted(() => {
         <Spinner />
       </div>
 
-      <div
+      <EmptyState
         v-else-if="isEmpty"
-        class="flex items-center justify-center flex-1 text-n-slate-11 px-6 text-center"
-      >
-        {{ t('FUNNEL.EMPTY_STATE') }}
-      </div>
+        class="flex-1"
+        icon="i-lucide-kanban"
+        :title="t('FUNNEL.EMPTY_STATE')"
+      />
 
       <FunnelBoard
         v-else-if="viewMode === 'board'"

@@ -6,9 +6,9 @@ RSpec.describe Sales::ConvertQuoteService do
                          prospect_email: 'contato@clinicacinco.com.br', stripe_customer_id: 'cus_1', status: :paid)
   end
 
-  it 'calls the account webhook once, not again when the payment is confirmed twice' do
-    expect { described_class.new(quote: quote).perform }.to have_enqueued_job(Sales::AccountCreatedWebhookJob).with(quote.id)
-    expect { described_class.new(quote: quote.reload).perform }.not_to have_enqueued_job(Sales::AccountCreatedWebhookJob)
+  # The implantation waits for the token card too (Sales::CompleteSaleService).
+  it 'leaves the account webhook to the completed sale' do
+    expect { described_class.new(quote: quote).perform }.not_to have_enqueued_job(Sales::AccountCreatedWebhookJob)
   end
 
   it 'reports the sale to Meta once, not again when the payment is confirmed twice' do
@@ -74,10 +74,24 @@ RSpec.describe Sales::ConvertQuoteService do
     expect(account.custom_attributes).not_to have_key('onboarding_step')
   end
 
-  it 'starts the AI setup at its defaults, answering audio with audio' do
+  it 'starts the AI setup at its defaults, answering audio with audio and with the default escalation message' do
     account = described_class.new(quote: quote).perform.account.reload
 
-    expect(account.ai_config).to eq(Account::AI_CONFIG_FIELDS.keys.index_with { nil }.merge('flag_audio_on_off' => true))
+    expect(account.ai_config).to eq(Account::AI_CONFIG_FIELDS.keys.index_with { nil }.merge(
+                                      'flag_audio_on_off' => true,
+                                      'mensagem_de_escala_para_o_usuario' => Account::DEFAULT_ESCALATION_MESSAGE
+                                    ))
+  end
+
+  it 'starts the account with the new-account defaults: integration GUID, dynamic special scenarios and the default follow-up' do
+    account = described_class.new(quote: quote).perform.account.reload
+
+    expect(account.guid).to match(/\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/)
+    expect(account.allow_dynamic_special_scenario).to be(true)
+    expect(account.follow_up).to eq(
+      'steps' => [240, 480, 720],
+      'end_flow' => { 'enabled' => true, 'wait_minutes' => 1440, 'summary_message' => '@resumo@', 'escalation_message' => nil }
+    )
   end
 
   it 'makes the customer a manager and the Auris user the administrator' do

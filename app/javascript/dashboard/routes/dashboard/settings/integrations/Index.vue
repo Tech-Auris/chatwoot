@@ -1,4 +1,5 @@
 <script setup>
+import EmptyState from 'dashboard/components-next/empty-state/EmptyState.vue';
 import { useStoreGetters, useStore } from 'dashboard/composables/store';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -68,12 +69,12 @@ onMounted(() => {
     </template>
     <template #body>
       <div class="flex-grow flex-shrink overflow-auto">
-        <span
+        <EmptyState
           v-if="!filteredIntegrationList.length && searchQuery"
-          class="flex-1 flex items-center justify-center py-20 text-center text-body-main !text-base text-n-slate-11"
-        >
-          {{ $t('INTEGRATION_SETTINGS.NO_RESULTS') }}
-        </span>
+          :title="$t('INTEGRATION_SETTINGS.NO_RESULTS')"
+          icon="i-lucide-search-x"
+          class="rounded-card border border-n-weak py-12"
+        />
         <div
           v-else
           class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"

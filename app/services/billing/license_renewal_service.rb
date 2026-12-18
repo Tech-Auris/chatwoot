@@ -13,18 +13,22 @@ class Billing::LicenseRenewalService
     @client = client
   end
 
-  # Opens the period that comes after `from`, for the cycle the customer is on.
+  # Opens the period that comes after `from`, for the cycle the customer is on
+  # — or `cycle`, the one a period paid on another cycle moved them to (a
+  # commercial offer), which the new period keeps.
   # The amount is a first guess (the list price the subscription recorded); the
   # renewal page prices it again until the customer picks how to pay.
-  def self.open_period(account:, from:, quote: nil)
-    cycle = account.account_subscription&.billing_cycle || quote&.billing_cycle
-    LicenseRenewal.create!(
+  def self.open_period(account:, from:, quote: nil, cycle: nil)
+    subscription = account.account_subscription
+    period = LicenseRenewal.new(
       account: account,
-      sales_quote: quote || account.account_subscription&.sales_quote,
-      due_on: from + LicenseRenewal.months_for(cycle).months,
-      amount: account.account_subscription&.cycle_amount.to_i.nonzero? || quote&.effective_total_amount || 0,
+      sales_quote: quote || subscription&.sales_quote,
+      billing_cycle: cycle,
+      amount: subscription&.cycle_amount.to_i.nonzero? || quote&.effective_total_amount || 0,
       status: :pending
     )
+    period.update!(due_on: from + LicenseRenewal.months_for(period.billing_cycle).months)
+    period
   end
 
   def issue_invoice!

@@ -22,7 +22,7 @@
         <div class="field-unit__label">
           <%= form.label "app_config[#{key}]", @installation_configs[key]&.dig('display_title') || key %>
         </div>
-        <div class="-mt-2 field-unit__field ">
+        <div class="-mt-2 field-unit__field">
           <%= render 'config_input', form: form, key: key %>
         </div>
       </div>
@@ -33,10 +33,10 @@
         <div class="field-unit__label">
           <%= form.label "group_#{title.parameterize}", title %>
         </div>
-        <div class="field-unit__field flex flex-col gap-6 p-4 bg-white rounded-lg shadow-sm outline outline-1 outline-n-container">
+        <div class="field-unit__field flex flex-col gap-6 p-4 bg-n-c2/60 rounded-card border border-n-weak">
           <% keys.each do |key| %>
             <div>
-              <%= form.label "app_config[#{key}]", @installation_configs[key]&.dig('display_title') || key, class: 'text-sm text-slate-700' %>
+              <%= form.label "app_config[#{key}]", @installation_configs[key]&.dig('display_title') || key, class: 'text-sm text-n-slate-12' %>
               <%= render 'config_input', form: form, key: key %>
             </div>
           <% end %>
