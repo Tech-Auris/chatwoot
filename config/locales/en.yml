@@ -235,6 +235,8 @@ en:
       already_added: 'This ad account is already on the list.'
     campaigns:
       template_quality_blocked: 'Sending blocked: this template has Low quality or was paused or disabled by Meta. Pick another template.'
+      template_variable_blank: 'The template variable "%{variable}" is empty. Fill it in, for example with {{contact.name}}.'
+      template_variable_unknown: 'The template variable "%{variable}" uses %{token}, which does not exist. Use, for example, {{contact.name}} or {{contact.first_name}}.'
     automation:
       scheduled_message:
         delay_out_of_range: Delay must be between 1 minute and 999 days
@@ -284,6 +286,7 @@ en:
     whatsapp:
       outgoing:
         provider_error: 'WhatsApp could not send this message right now.'
+        template_variables_blank: 'Not sent: the template variable %{variables} is empty.'
         provider_unreachable: 'Could not reach the WhatsApp provider.'
         send_timed_out: 'The send timed out and may have reached WhatsApp. Check the conversation on WhatsApp before sending it again.'
         send_outcome_unknown: 'The send timed out and may have gone through. Check the conversation on WhatsApp before sending it again.'
