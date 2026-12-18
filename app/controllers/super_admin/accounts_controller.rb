@@ -72,7 +72,8 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
   #
   def resource_params
     permitted_params = super
-    permitted_params[:limits] = permitted_params[:limits].to_h.compact
+    permitted_params[:limits] = permitted_params[:limits].to_h.compact if permitted_params.key?(:limits)
+    merge_clinic_plan_limits(permitted_params)
     permitted_params[:selected_feature_flags] = params[:enabled_features].keys.map(&:to_sym) if params[:enabled_features].present?
     merge_auris_settings(permitted_params)
     merge_auris_menus(permitted_params)
@@ -147,6 +148,20 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
 
     auris = params.require(:auris_settings).permit(*AURIS_SETTING_COLUMNS.keys)
     AURIS_SETTING_COLUMNS.each { |key, column| permitted_params[column] = auris[key] == '1' }
+  end
+
+  # The "Clinic plan limits" block (ClinicPlanLimitsField) into `limits`, keeping the other keys.
+  # A blank value drops the key (the clinic screens then count 1).
+  def merge_clinic_plan_limits(permitted_params)
+    return if params[:clinic_plan_limits].blank?
+
+    values = params.require(:clinic_plan_limits).permit(*ClinicPlanLimitsField::LIMITS.keys)
+    limits = (permitted_params[:limits] || (params[:id] && requested_resource.limits) || {}).to_h.stringify_keys
+    ClinicPlanLimitsField::LIMITS.each_key do |key|
+      value = values[key].to_i
+      value.positive? ? limits[key.to_s] = value : limits.delete(key.to_s)
+    end
+    permitted_params[:limits] = limits
   end
 
   # Saves the "Configuração da IA" block into `settings.ai_config` (see SuperAdmin::AccountSetup).
