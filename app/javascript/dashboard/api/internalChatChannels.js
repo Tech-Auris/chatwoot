@@ -44,6 +44,21 @@ class InternalChatChannelsAPI extends ApiClient {
     return axios.delete(`${this.url}/${channelId}/members/${memberId}`);
   }
 
+  // Auris Agents teammates in the channel (T16).
+  getAgents(channelId) {
+    return axios.get(`${this.url}/${channelId}/agents`);
+  }
+
+  addAgent(channelId, agentKey) {
+    return axios.post(`${this.url}/${channelId}/agents`, {
+      agent_key: agentKey,
+    });
+  }
+
+  removeAgent(channelId, agentKey) {
+    return axios.delete(`${this.url}/${channelId}/agents/${agentKey}`);
+  }
+
   updateMember(channelId, memberId, data) {
     return axios.patch(`${this.url}/${channelId}/members/${memberId}`, data);
   }

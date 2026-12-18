@@ -5,7 +5,7 @@
 module VirtualClinic::Plan
   # The features locked on Free (shown with a padlock, refused by the API).
   STANDARD_FEATURES = %w[
-    memory_edit history_search pin_chart routines tasks clinic_skills clinic_agents rooms write_actions
+    memory_edit history_search pin_chart routines tasks clinic_skills clinic_agents channel_agents write_actions
   ].freeze
 
   def self.standard?(account)

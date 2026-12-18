@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_18_213417) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_18_220000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1630,6 +1630,17 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_213417) do
     t.index ["account_id"], name: "index_internal_chat_categories_on_account_id"
   end
 
+  create_table "internal_chat_channel_agents", force: :cascade do |t|
+    t.bigint "internal_chat_channel_id", null: false
+    t.bigint "virtual_clinic_agent_id", null: false
+    t.bigint "added_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["added_by_id"], name: "index_internal_chat_channel_agents_on_added_by_id"
+    t.index ["internal_chat_channel_id", "virtual_clinic_agent_id"], name: "idx_ic_channel_agents_channel_agent", unique: true
+    t.index ["virtual_clinic_agent_id"], name: "index_internal_chat_channel_agents_on_virtual_clinic_agent_id"
+  end
+
   create_table "internal_chat_channel_members", force: :cascade do |t|
     t.bigint "internal_chat_channel_id", null: false
     t.bigint "user_id", null: false
@@ -1718,12 +1729,14 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_213417) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "replies_count", default: 0, null: false
+    t.bigint "sender_agent_id"
     t.index "f_unaccent(content) gin_trgm_ops", name: "idx_ic_messages_content_unaccent_trgm", using: :gin
     t.index ["account_id", "created_at"], name: "idx_ic_messages_account_created"
     t.index ["account_id"], name: "index_internal_chat_messages_on_account_id"
     t.index ["internal_chat_channel_id", "created_at"], name: "idx_ic_messages_channel_created"
     t.index ["internal_chat_channel_id"], name: "index_internal_chat_messages_on_internal_chat_channel_id"
     t.index ["parent_id"], name: "index_internal_chat_messages_on_parent_id"
+    t.index ["sender_agent_id"], name: "index_internal_chat_messages_on_sender_agent_id"
     t.index ["sender_id"], name: "index_internal_chat_messages_on_sender_id"
   end
 
@@ -3064,9 +3077,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_213417) do
     t.integer "llm_calls"
     t.decimal "cost_usd", precision: 12, scale: 6
     t.bigint "run_id"
-    t.bigint "author_id"
-    t.string "agent_key"
-    t.index ["author_id"], name: "index_virtual_clinic_messages_on_author_id"
     t.index ["content"], name: "index_virtual_clinic_messages_on_content_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["run_id"], name: "index_virtual_clinic_messages_on_run_id"
     t.index ["thread_id"], name: "index_virtual_clinic_messages_on_thread_id"
@@ -3109,18 +3119,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_213417) do
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_virtual_clinic_pins_on_account_id"
     t.index ["user_id"], name: "index_virtual_clinic_pins_on_user_id"
-  end
-
-  create_table "virtual_clinic_room_members", force: :cascade do |t|
-    t.bigint "thread_id", null: false
-    t.bigint "user_id"
-    t.string "agent_key"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["thread_id", "agent_key"], name: "index_virtual_clinic_room_members_on_thread_id_and_agent_key", unique: true, where: "(agent_key IS NOT NULL)"
-    t.index ["thread_id", "user_id"], name: "index_virtual_clinic_room_members_on_thread_id_and_user_id", unique: true, where: "(user_id IS NOT NULL)"
-    t.index ["thread_id"], name: "index_virtual_clinic_room_members_on_thread_id"
-    t.index ["user_id"], name: "index_virtual_clinic_room_members_on_user_id"
   end
 
   create_table "virtual_clinic_routine_runs", force: :cascade do |t|
@@ -3209,9 +3207,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_213417) do
     t.datetime "updated_at", null: false
     t.bigint "parent_message_id"
     t.bigint "agent_id"
-    t.integer "kind", default: 0, null: false
-    t.string "name"
     t.datetime "last_read_at"
+    t.integer "kind", default: 0, null: false
     t.index ["account_id", "user_id", "persona", "created_at"], name: "index_vc_threads_on_owner_and_persona"
     t.index ["account_id"], name: "index_virtual_clinic_threads_on_account_id"
     t.index ["agent_id"], name: "index_virtual_clinic_threads_on_agent_id"
@@ -3297,6 +3294,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_213417) do
   add_foreign_key "inbox_ai_off_hours", "inboxes", on_delete: :cascade
   add_foreign_key "inboxes", "portals"
   add_foreign_key "inboxes", "teams", column: "ai_schedule_team_id", on_delete: :nullify
+  add_foreign_key "internal_chat_channel_agents", "internal_chat_channels", on_delete: :cascade
+  add_foreign_key "internal_chat_channel_agents", "users", column: "added_by_id", on_delete: :nullify
+  add_foreign_key "internal_chat_channel_agents", "virtual_clinic_agents", on_delete: :cascade
   add_foreign_key "internal_chat_channel_members", "internal_chat_channels"
   add_foreign_key "internal_chat_channel_members", "users", on_delete: :cascade
   add_foreign_key "internal_chat_channel_teams", "internal_chat_channels"
@@ -3310,6 +3310,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_213417) do
   add_foreign_key "internal_chat_messages", "internal_chat_channels"
   add_foreign_key "internal_chat_messages", "internal_chat_messages", column: "parent_id"
   add_foreign_key "internal_chat_messages", "users", column: "sender_id", on_delete: :nullify
+  add_foreign_key "internal_chat_messages", "virtual_clinic_agents", column: "sender_agent_id", on_delete: :nullify
   add_foreign_key "internal_chat_poll_options", "internal_chat_polls"
   add_foreign_key "internal_chat_poll_votes", "internal_chat_poll_options"
   add_foreign_key "internal_chat_poll_votes", "users", on_delete: :cascade
@@ -3403,7 +3404,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_213417) do
   add_foreign_key "virtual_clinic_memories", "accounts"
   add_foreign_key "virtual_clinic_memories", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "virtual_clinic_memories", "users", on_delete: :cascade
-  add_foreign_key "virtual_clinic_messages", "users", column: "author_id", on_delete: :nullify
   add_foreign_key "virtual_clinic_messages", "virtual_clinic_threads", column: "thread_id"
   add_foreign_key "virtual_clinic_pending_actions", "accounts"
   add_foreign_key "virtual_clinic_pending_actions", "users"
@@ -3412,8 +3412,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_213417) do
   add_foreign_key "virtual_clinic_pending_actions", "virtual_clinic_routine_runs", column: "run_id", on_delete: :nullify
   add_foreign_key "virtual_clinic_pins", "accounts"
   add_foreign_key "virtual_clinic_pins", "users"
-  add_foreign_key "virtual_clinic_room_members", "users", on_delete: :cascade
-  add_foreign_key "virtual_clinic_room_members", "virtual_clinic_threads", column: "thread_id", on_delete: :cascade
   add_foreign_key "virtual_clinic_routine_runs", "accounts"
   add_foreign_key "virtual_clinic_routine_runs", "users", on_delete: :nullify
   add_foreign_key "virtual_clinic_routine_runs", "virtual_clinic_routines", column: "routine_id", on_delete: :nullify

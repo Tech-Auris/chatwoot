@@ -357,6 +357,7 @@ Rails.application.routes.draw do
                 post :mark_unread
               end
               resources :members, controller: 'channel_members', only: [:index, :create, :update, :destroy]
+              resources :agents, controller: 'channel_agents', only: [:index, :create, :destroy]
               resources :messages, only: [:index, :create, :update, :destroy] do
                 member do
                   post :pin
@@ -879,9 +880,6 @@ Rails.application.routes.draw do
             resource :upgrade_interest, only: [:create]
             resource :profile, only: [:update]
             resource :activity, only: [:show]
-            resources :rooms, only: %i[index show create destroy] do
-              member { post :messages }
-            end
             resources :pins, only: %i[index create destroy] do
               member { get :data }
             end

@@ -359,8 +359,7 @@
         "ROUTINES": "Rotinas",
         "TASKS": "Tarefas",
         "APPROVALS": "Aguardando aprovação",
-        "PINS": "Painel",
-        "ROOMS": "Salas"
+        "PINS": "Painel"
       },
       "PLAN": {
         "TITLE": "Disponível no plano Padrão",
@@ -375,7 +374,7 @@
           "TASKS": "Tarefas longas rodando em segundo plano.",
           "CLINIC_SKILLS": "Skills escritas pela clínica.",
           "CLINIC_AGENTS": "Agentes de IA criados pela clínica.",
-          "ROOMS": "Canais com pessoas e agentes de IA.",
+          "CHANNEL_AGENTS": "Agentes de IA nos canais do chat interno.",
           "WRITE_ACTIONS": "Ações que alteram dados, depois da sua aprovação."
         }
       },
@@ -507,20 +506,6 @@
       "UNPIN": "Desafixar",
       "LOADING": "Atualizando…",
       "UNAVAILABLE": "Não deu para atualizar este card agora."
-    },
-    "ROOMS": {
-      "ABOUT": "Salas reúnem pessoas e agentes de IA. Um agente só responde quando é mencionado (@Helena).",
-      "NEW": "Nova sala",
-      "NAME": "Nome da sala",
-      "PEOPLE": "Pessoas",
-      "AGENTS": "Agentes de IA",
-      "CREATE": "Criar",
-      "CANCEL": "Cancelar",
-      "BACK": "← Salas",
-      "DELETE": "Apagar sala",
-      "HOW_TO_MENTION": "Mencione para chamar: {names}",
-      "PLACEHOLDER": "Escreva para a sala. Use @Nome para chamar um agente de IA.",
-      "EMPTY": "Você ainda não está em nenhuma sala."
     },
     "TEAM": {
       "SEARCH": "Buscar pessoas, agentes e canais",

@@ -157,14 +157,15 @@ Cada item registra a tarefa, a dúvida e a escolha feita (a opção mais segura 
 - **Onde aparece**: um selo na resposta ("Pediu a Financeiro, que respondeu") e uma execução `handoff` na API de execuções (`/runs?kind=handoff`). Não criei aba própria. *Escolha*: o repasse faz parte da resposta.
 - **Botão Parar**: parar a resposta de cima também para os repasses de toda a cadeia.
 
-## T16 — Canais com pessoas e agentes (sala)
+## T16 — Agentes nos canais do chat interno (17th71zeh7v)
 
-- **Modelo**: a sala é uma `virtual_clinic_threads` com `kind = room`, nome e participantes em `virtual_clinic_room_members` (pessoa ou agente). As mensagens da sala ganharam `author_id` (quem escreveu) e `agent_key` (qual agente respondeu).
-- **Quem vê a sala**: só quem participa dela, e a pessoa precisa de `module.virtual_clinic` no perfil de acesso. Administradores e gestores criam e apagam salas. *Escolha*: participação explícita é mais seguro que liberar por papel. Administradores também não veem salas das quais não participam.
-- **Quem responde**: só o agente mencionado (`@Helena`, pelo primeiro nome ou pela chave), se ele estiver na sala, estiver ligado e a pessoa que escreveu puder falar com ele. São no máximo 3 menções por mensagem. Sem menção, nenhum agente responde, e não há coordenador.
-- **Permissão**: o agente responde numa conversa filha com o perfil de quem escreveu e lê a conversa recente da sala como dado.
-- **Sem laço**: as respostas dos agentes nunca acionam menções. A partir da resposta, um agente pode repassar só uma vez (o limite de profundidade da T15).
-- **Onde fica**: a aba "Salas" da central Auris Agents, com atualização ao vivo (`virtual_clinic.room.message`). Ainda não há notificação de menção para pessoas.
+- **Refeita sobre o chat interno**: as "salas" próprias (tabela `virtual_clinic_room_members`, aba Salas) saíram. Agora os agentes entram nos canais do chat interno que já existe: tabela `internal_chat_channel_agents` e `internal_chat_messages.sender_agent_id`. `internal_chat_channel_members.user_id` continua obrigatório.
+- **Onde se coloca o agente**: numa seção "Agentes de IA" em Configurações do canal, e não nos modais de criar canal e de editar membros. *Escolha*: o modal de membros só existe para canal privado, e a seção vale para canal público e privado. Todo mundo do canal vê os agentes; só o administrador da conta ou do canal adiciona e tira. No Free o botão mostra o cadeado; a API responde 403 `plan_required`.
+- **Conversa escondida**: o agente trabalha numa conversa `kind: channel`, que nunca aparece na lista nem na busca de histórico da pessoa. A coluna `virtual_clinic_threads.kind` (chat/channel) volta com outro sentido; ela vinha das salas.
+- **Ações de escrita no canal**: a resposta no canal roda como repasse (`delegated`), sem ações de escrita, rotinas nem tarefas. *Escolha*: a opção mais segura. Para propor uma ação, a pessoa pede no chat do agente, onde vale a T10. Ligar a T10 no canal fica para depois do teste com clínicas.
+- **"Digitando" e linha de atividade**: enquanto responde, o agente aparece digitando para todos do canal, com o "digitando" do chat interno. A linha de passos da T01c ("Consultando a agenda…") ainda não aparece nos canais; ela continua só nas conversas com o agente.
+- **Sem acesso**: se o perfil de quem chamou não pode falar com o agente, ele responde no canal "Seu perfil de acesso não permite falar comigo", sem chamar o modelo.
+- **Contexto**: as últimas 15 mensagens do canal (ou da thread) entram como dado (`<<<DADOS`), nunca como instrução.
 
 ## T17 — Fechamento
 
@@ -188,7 +189,7 @@ Cada item registra a tarefa, a dúvida e a escolha feita (a opção mais segura 
 - **Coluna da memória**: a T04 já existia neste PR, então a coluna já mostra as memórias de verdade (leitura), separadas em "Sobre a clínica", "Sobre você" e "Deste agente". "Editar" leva à aba Memória do Auris Agents. Editar o arquivo linha a linha dentro da coluna fica para a revisão da T04.
 - **"Novo agente"**: fica no botão `+` da lista, só para quem gerencia a equipe; no Free mostra o cadeado e abre o convite do Padrão.
 - **`AiTeamChatList.vue`**: saiu, porque os agentes agora estão na própria lista Equipe.
-- **T16 (salas)**: o contexto novo pede os canais do chat interno, e este PR fez salas próprias. É outra estória (17th71zeh7v) e não mudou aqui.
+- **T16**: refeita sobre os canais do chat interno (ver a seção T16).
 
 ## T01c · Linha "o que os agentes estão fazendo" (17th71zek4m)
 
@@ -197,5 +198,5 @@ Cada item registra a tarefa, a dúvida e a escolha feita (a opção mais segura 
 - **Eventos antigos**: `virtual_clinic.message.activity` saiu, porque só o chat o usava. `virtual_clinic.activity` (o mapa anda até a mesa do colega) continua.
 - **Recarregar a tela**: o run fica no Redis por 10 minutos, numa chave por conversa (`GET virtual_clinic/activity?conversation_type=ai_thread&conversation_id=`). Só a dona da conversa recebe.
 - **"Esperando sua aprovação"**: o cartão da T10 aparece na resposta, que só termina depois do pedido. *Escolha*: a linha avisa que o cartão vem na resposta, sem rolar a tela.
-- **Canais (T16)**: o tipo `channel` do evento depende de refazer a T16 sobre o chat interno. Hoje o evento só cobre as conversas com agente (`ai_thread`).
+- **Canais (T16)**: nos canais, o agente aparece como "digitando"; a linha de passos ainda cobre só as conversas com agente (`ai_thread`).
 - **Rotinas e tarefas (T05/T09)**: usam o mesmo `AnswerService`, então emitem a linha na conversa do agente sem código extra.

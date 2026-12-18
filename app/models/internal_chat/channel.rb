@@ -51,6 +51,11 @@ class InternalChat::Channel < ApplicationRecord
            dependent: :destroy,
            inverse_of: :channel
   has_many :teams, through: :channel_teams
+  has_many :channel_agents,
+           class_name: 'InternalChat::ChannelAgent',
+           foreign_key: :internal_chat_channel_id,
+           dependent: :destroy,
+           inverse_of: :channel
   has_many :messages,
            class_name: 'InternalChat::Message',
            foreign_key: :internal_chat_channel_id,

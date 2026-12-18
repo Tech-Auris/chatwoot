@@ -11,6 +11,7 @@ class VirtualClinicAgent < ApplicationRecord
   has_many :agent_skills, class_name: 'VirtualClinicAgentSkill', foreign_key: :agent_id, dependent: :destroy, inverse_of: :agent
   has_many :skills, through: :agent_skills
   has_many :threads, class_name: 'VirtualClinicThread', foreign_key: :agent_id, dependent: :destroy, inverse_of: :agent
+  has_many :channel_agents, class_name: 'InternalChat::ChannelAgent', dependent: :destroy, inverse_of: :agent
 
   enum :origin, { auris: 0, clinic: 1 }
 
@@ -28,6 +29,14 @@ class VirtualClinicAgent < ApplicationRecord
   def as_json(*)
     { key: key, name: name, title: title, role: role, scope: scope, instructions: instructions, origin: origin, enabled: enabled,
       template: template, who_can_talk: who_can_talk, avatar: avatar, desk: desk, skill_ids: skills.map(&:id) }
+  end
+
+  # How the teammate shows as the sender of an internal chat message (T16). The
+  # id never matches a person's, so the chat does not group it with anyone.
+  def chat_sender_data
+    persona = VirtualClinic::Persona.new(key, account: account)
+    { id: "agent-#{id}", type: 'agent', is_ai: true, agent_key: key, name: persona.name, title: persona.title,
+      origin: origin, avatar: persona.avatar, avatar_url: '', thumbnail: '' }
   end
 
   private

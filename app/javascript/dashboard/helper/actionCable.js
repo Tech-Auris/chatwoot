@@ -69,8 +69,6 @@ class ActionCableConnector extends BaseActionCableConnector {
       'virtual_clinic.alerts.updated': this.onVirtualClinicAlertsUpdated,
       'virtual_clinic.message.created': this.onVirtualClinicMessageCreated,
       'virtual_clinic.run.updated': this.onVirtualClinicRunUpdated,
-      'virtual_clinic.room.message': this.onVirtualClinicRoomMessage,
-      'virtual_clinic.room.updated': this.onVirtualClinicRoomMessage,
       'internal_chat.channel.updated': this.onInternalChatChannelUpdated,
       'internal_chat.message.created': this.onInternalChatMessageCreated,
       'internal_chat.message.updated': this.onInternalChatMessageUpdated,
@@ -458,12 +456,6 @@ class ActionCableConnector extends BaseActionCableConnector {
   // eslint-disable-next-line class-methods-use-this
   onVirtualClinicRunUpdated = data => {
     emitter.emit('virtualClinicRunUpdated', data);
-  };
-
-  // A message in a room of Auris Agents, new or answered (T16).
-  // eslint-disable-next-line class-methods-use-this
-  onVirtualClinicRoomMessage = data => {
-    emitter.emit('virtualClinicRoomMessage', data);
   };
 
   // A patient was created, changed or removed (by the team or the AI): the open patient lists reload.

@@ -1,6 +1,7 @@
-// Process [@mention](mention://user/1/Pranav), [@mention](mention://contact/1/Name), and [#42](mention://conversation/42/42)
+// Process [@mention](mention://user/1/Pranav), [@mention](mention://contact/1/Name), and [#42](mention://conversation/42/42),
+// plus Auris Agents teammates in internal chat channels: [@Helena](mention://agent/manager/Helena).
 const USER_MENTIONS_REGEX =
-  /mention:\/\/(user|team|contact|conversation)\/(\d+)\/(.+)/gm;
+  /mention:\/\/(?:(user|team|contact|conversation)\/(\d+)|agent\/[a-z][a-z0-9_]*)\/(.+)/gm;
 
 const buildMentionTokens = () => (state, silent) => {
   var label;
@@ -53,7 +54,7 @@ const buildMentionTokens = () => (state, silent) => {
     token.href = href;
     token.content = label;
     const mentionMatch = href.match(
-      /mention:\/\/(user|team|contact|conversation)\//
+      /mention:\/\/(user|team|contact|conversation|agent)\//
     );
     token.mentionType = mentionMatch ? mentionMatch[1] : 'user';
   }
