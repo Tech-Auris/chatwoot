@@ -45,6 +45,13 @@ class VirtualClinicAPI extends ApiClient {
     return axios.post(`${this.url}/threads/${persona}/reset`);
   }
 
+  // What the agents are doing now in a conversation (T01c): `{ runs }`.
+  getActivity(threadId) {
+    return axios.get(`${this.url}/activity`, {
+      params: { conversation_type: 'ai_thread', conversation_id: threadId },
+    });
+  }
+
   // The conversation was seen (an answer arrived while it was open).
   readThread(persona) {
     return axios.post(`${this.url}/threads/${persona}/read`);

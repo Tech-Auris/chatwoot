@@ -45,7 +45,7 @@ RSpec.describe VirtualClinic::AnswerService do
 
     expect(answer.reload).to have_attributes(status: 'done', content: reply, input_tokens: 900, output_tokens: 120, model: 'gpt-4.1-mini',
                                              llm_calls: 1)
-    expect(answer.tool_calls).to eq([{ 'name' => 'atendimento_agora', 'arguments' => {} }])
+    expect(answer.tool_calls.map { |call| call.slice('name', 'arguments') }).to eq([{ 'name' => 'atendimento_agora', 'arguments' => {} }])
     expect(chat).to have_received(:with_tools) { |*tools|
       expect(tools.map(&:name)).to eq(%w[atendimento_agora buscar_conversas render_chart lembrar])
     }
@@ -107,7 +107,7 @@ RSpec.describe VirtualClinic::AnswerService do
     expect(deltas).to eq(['Agora ', 'Agora estou com 7.'])
   end
 
-  it 'says which tool is being used and keeps the charts with the answer' do
+  it 'keeps the charts with the answer' do
     allow(ActionCable.server).to receive(:broadcast)
     manager_thread = VirtualClinicThread.create!(account: account, user: user, persona: :manager)
     manager_thread.messages.create!(role: :user, status: :done, content: question.content)
@@ -122,9 +122,6 @@ RSpec.describe VirtualClinic::AnswerService do
 
     charts = manager_answer.reload.attachments.reject { |item| item['type'] == 'sources' }
     expect(charts).to eq([{ 'type' => 'bar', 'title' => 'Leads', 'labels' => %w[out nov], 'series' => [{ 'name' => 'Leads', 'data' => [40, 52] }] }])
-    expect(ActionCable.server).to have_received(:broadcast)
-      .with(user.pubsub_token, { event: 'virtual_clinic.message.activity',
-                                 data: { id: manager_answer.id, persona: 'manager', account_id: account.id, tool: 'atendimento_agora' } })
   end
 
   it 'replays the earlier turns as history' do
@@ -358,6 +355,59 @@ RSpec.describe VirtualClinic::AnswerService do
       described_class.new(second, delegated: true).perform
 
       expect(offered.first.grep(/\Aperguntar_/)).to be_empty
+    end
+  end
+
+  describe 'what the agents are doing (T01c)' do
+    let(:events) { [] }
+
+    before do
+      allow(ActionCable.server).to receive(:broadcast) do |_token, payload|
+        events << payload[:data] if payload[:event] == VirtualClinic::Activity::EVENT
+      end
+    end
+
+    it 'shows understanding, then each tool by its label, then done, and keeps the labels on the answer' do
+      described_class.new(answer).perform
+
+      expect(events.map { |event| event.values_at('state', 'label_key') }).to eq(
+        [%w[thinking AURIS_AGENTS.ACTIVITY.UNDERSTANDING], %w[tool AURIS_AGENTS.ACTIVITY.CHECKING_CONVERSATIONS], ['done', nil]]
+      )
+      expect(events.map { |event| event['run_id'] }.uniq).to eq([answer.id])
+      expect(events.first['conversation']).to eq('type' => 'ai_thread', 'id' => thread.id)
+      call = answer.reload.tool_calls.first
+      expect(call).to include('label_key' => 'AURIS_AGENTS.ACTIVITY.CHECKING_CONVERSATIONS')
+      expect(call['duration_ms']).to be_a(Integer)
+    end
+
+    it 'never sends the tool arguments nor the question, and logs no personal data' do
+      allow(chat).to receive(:on_tool_call).and_yield(
+        double(name: 'buscar_contato', arguments: { 'account_id' => 1, 'nome' => 'Paciente Fictícia', 'telefone' => '11999990000' }) # rubocop:disable RSpec/VerifiedDoubles
+      )
+      logs = []
+      allow(Rails.logger).to receive(:info) { |line| logs << line }
+
+      described_class.new(answer).perform
+
+      sent = events.to_json + logs.join
+      expect(sent).not_to include('Paciente Fictícia')
+      expect(sent).not_to include('11999990000')
+      expect(sent).not_to include(question.content)
+      expect(events.flat_map { |event| event['label_args'].keys }).to be_empty
+    end
+
+    it 'marks an answer stopped by the person' do
+      VirtualClinic::Stop.request!(answer.id)
+
+      described_class.new(answer).perform
+
+      expect(events.last['state']).to eq('stopped')
+    end
+
+    it 'sends nothing for a teammate asked along the way, besides its own tool steps' do
+      described_class.new(answer, delegated: true).perform
+
+      expect(events.map { |event| event['state'] }).to eq(['tool'])
     end
   end
 end

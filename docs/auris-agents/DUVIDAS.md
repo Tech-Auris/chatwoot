@@ -189,3 +189,13 @@ Cada item registra a tarefa, a dúvida e a escolha feita (a opção mais segura 
 - **"Novo agente"**: fica no botão `+` da lista, só para quem gerencia a equipe; no Free mostra o cadeado e abre o convite do Padrão.
 - **`AiTeamChatList.vue`**: saiu, porque os agentes agora estão na própria lista Equipe.
 - **T16 (salas)**: o contexto novo pede os canais do chat interno, e este PR fez salas próprias. É outra estória (17th71zeh7v) e não mudou aqui.
+
+## T01c · Linha "o que os agentes estão fazendo" (17th71zek4m)
+
+- **Um run por pergunta**: `run_id` é o id da resposta que a pessoa espera. O colega consultado no meio do caminho (T15) soma os passos dele no mesmo run, e por isso a linha mostra "Helena e Clara".
+- **Rótulos**: tabela fixa `VirtualClinic::ActivityLabels`, por grupo de ferramentas. Ferramenta sem rótulo mostra "Trabalhando…"; ações de escrita mostram "Esperando sua aprovação". `label_args` só leva o nome do colega. O log leva só run, agente, estado e rótulo.
+- **Eventos antigos**: `virtual_clinic.message.activity` saiu, porque só o chat o usava. `virtual_clinic.activity` (o mapa anda até a mesa do colega) continua.
+- **Recarregar a tela**: o run fica no Redis por 10 minutos, numa chave por conversa (`GET virtual_clinic/activity?conversation_type=ai_thread&conversation_id=`). Só a dona da conversa recebe.
+- **"Esperando sua aprovação"**: o cartão da T10 aparece na resposta, que só termina depois do pedido. *Escolha*: a linha avisa que o cartão vem na resposta, sem rolar a tela.
+- **Canais (T16)**: o tipo `channel` do evento depende de refazer a T16 sobre o chat interno. Hoje o evento só cobre as conversas com agente (`ai_thread`).
+- **Rotinas e tarefas (T05/T09)**: usam o mesmo `AnswerService`, então emitem a linha na conversa do agente sem código extra.

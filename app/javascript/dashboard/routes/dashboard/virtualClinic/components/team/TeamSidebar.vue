@@ -16,6 +16,7 @@ import PlanLock from '../hub/PlanLock.vue';
 import AgentAvatar from './AgentAvatar.vue';
 import { useVirtualClinicConfig } from '../../composables/useVirtualClinicConfig';
 import { teamItems, splitByUnread, matchesSearch, timeLabel } from './teamList';
+import { workingAgents } from '../../activityStore';
 
 // The left column of the Auris Agents "Equipe" screen (the internal chat of
 // accounts with Auris Agents): people, AI teammates and channels in one list,
@@ -59,6 +60,10 @@ const items = computed(() =>
   }).filter(item => matchesSearch(item, search.value))
 );
 const groups = computed(() => splitByUnread(items.value));
+// Agents working right now show "trabalhando…" instead of the last message.
+const working = computed(() => workingAgents());
+const isWorking = item =>
+  item.kind === 'agent' && working.value.has(item.member.persona);
 const unreadTotal = computed(() => groups.value.unread.length);
 const sections = computed(() =>
   tab.value === 'unread'
@@ -377,6 +382,14 @@ onBeforeUnmount(() => {
               </span>
             </span>
             <span
+              v-if="isWorking(item)"
+              class="text-xs italic truncate text-n-brand"
+              data-test="working"
+            >
+              {{ t('AURIS_AGENTS.ACTIVITY.WORKING_NOW') }}
+            </span>
+            <span
+              v-else
               class="text-xs truncate"
               :class="item.unread ? 'text-n-slate-12' : 'text-n-slate-11'"
             >

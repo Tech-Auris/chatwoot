@@ -15,6 +15,8 @@ import HelenaNews from './HelenaNews.vue';
 import PersonaInfo from './PersonaInfo.vue';
 import { roleText, subtitleText } from '../teamStatus';
 import AgentAvatar from './team/AgentAvatar.vue';
+import AgentActivityBar from './team/AgentActivityBar.vue';
+import { clearFailed, loadActivity } from '../activityStore';
 import { useMemoryPanel } from '../composables/useMemoryPanel';
 
 const props = defineProps({
@@ -146,15 +148,29 @@ const sourcesOf = message => {
     .join(' · ');
 };
 
+// "perguntar_secretary" → the name of that teammate.
+const teammateName = tool =>
+  props.team.find(m => `perguntar_${m.persona}` === tool)?.name || '';
+// The same labels as the activity bar (older answers: the tool names).
 const toolsUsed = message =>
   [
-    ...new Set((message.tool_calls || []).map(call => toolLabel(call.name))),
+    ...new Set(
+      (message.tool_calls || []).map(call =>
+        call.label_key
+          ? t(call.label_key, { name: teammateName(call.name) })
+          : toolLabel(call.name)
+      )
+    ),
   ].join(' · ');
+
+// The conversation, for "what the agents are doing" (T01c).
+const threadId = ref(null);
 
 const send = async content => {
   const text = content.trim();
   if (!text || isThinking.value) return;
   notice.value = '';
+  clearFailed('ai_thread', threadId.value);
   try {
     const { data } = await VirtualClinicAPI.sendMessage(persona.value, text);
     draft.value = '';
@@ -187,12 +203,23 @@ const load = async () => {
   notice.value = '';
   const { data } = await VirtualClinicAPI.getThread(persona.value);
   messages.value = data.messages;
+  threadId.value = data.thread_id;
+  loadActivity(data.thread_id).catch(() => {});
   openedCount.value = data.messages.length;
   scrollToBottom();
   loadAlerts();
   askPicked();
 };
 watch(persona, load, { immediate: true });
+
+// "Tentar de novo" in the activity bar: the last question again.
+const retryLast = () => {
+  clearFailed('ai_thread', threadId.value);
+  const question = [...messages.value]
+    .reverse()
+    .find(item => item.role === 'user');
+  if (question) send(question.content);
+};
 
 const retry = message => {
   const index = messages.value.indexOf(message);
@@ -217,7 +244,8 @@ const stop = async () => {
 };
 
 const reset = async () => {
-  await VirtualClinicAPI.resetThread(persona.value);
+  const { data } = await VirtualClinicAPI.resetThread(persona.value);
+  threadId.value = data?.thread_id || null;
   messages.value = [];
   openedCount.value = 0;
   notice.value = '';
@@ -238,10 +266,7 @@ const patchPending = (id, patch) => {
   scrollToBottom();
 };
 useEmitter('virtualClinicMessageDelta', data =>
-  patchPending(data.id, { content: data.content, activity: null })
-);
-useEmitter('virtualClinicMessageActivity', data =>
-  patchPending(data.id, { content: null, activity: data.tool })
+  patchPending(data.id, { content: data.content })
 );
 
 // A routine or task of this teammate wrote here on its own.
@@ -398,16 +423,13 @@ useEmitter('virtualClinicMessageUpdated', data => {
           </div>
           <div
             v-else-if="message.status === 'pending'"
-            class="self-start px-3 py-2 text-sm rounded-2xl rounded-bl-sm bg-n-alpha-2 text-n-slate-11"
+            class="self-start px-3 py-2 rounded-2xl rounded-bl-sm bg-n-alpha-2 text-n-slate-11"
+            :aria-label="
+              t('VIRTUAL_CLINIC.CHAT.THINKING', { name: member.name })
+            "
+            data-thinking
           >
-            {{
-              message.activity
-                ? t('VIRTUAL_CLINIC.CHAT.ACTIVITY', {
-                    name: member.name,
-                    tool: toolLabel(message.activity),
-                  })
-                : t('VIRTUAL_CLINIC.CHAT.THINKING', { name: member.name })
-            }}
+            <Icon icon="i-lucide-ellipsis" class="size-4 animate-pulse" />
           </div>
           <div
             v-else-if="message.status === 'cancelled'"
@@ -527,6 +549,13 @@ useEmitter('virtualClinicMessageUpdated', data => {
       </div>
     </div>
 
+    <AgentActivityBar
+      :thread-id="threadId"
+      :team="team"
+      :stopping="stopping"
+      @stop="stop"
+      @retry="retryLast"
+    />
     <div class="flex flex-wrap gap-1.5 px-4 pb-2 w-full max-w-4xl mx-auto">
       <button
         v-for="suggestion in member.suggestions"

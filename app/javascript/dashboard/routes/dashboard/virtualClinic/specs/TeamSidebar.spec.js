@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { mount, flushPromises } from '@vue/test-utils';
 import { ref } from 'vue';
 import TeamSidebar from '../components/team/TeamSidebar.vue';
+import { activity, applyActivity } from '../activityStore';
 
 vi.mock('vue-i18n', () => ({
   useI18n: () => ({
@@ -174,13 +175,34 @@ describe('TeamSidebar', () => {
 
   it('shows "Novo agente" with a padlock on Free and invites to the Padrão plan', async () => {
     const wrapper = mountSidebar();
-    await wrapper.find('button[title="VIRTUAL_CLINIC.TEAM.NEW.TITLE"]').trigger('click');
+    await wrapper
+      .find('button[title="VIRTUAL_CLINIC.TEAM.NEW.TITLE"]')
+      .trigger('click');
     const newAgent = wrapper.find('[data-test="new-agent"]');
 
     expect(newAgent.attributes('data-locked')).toBe('true');
     await newAgent.trigger('click');
     expect(wrapper.find('[data-test="plan-lock"]').exists()).toBe(true);
     expect(push).not.toHaveBeenCalled();
+  });
+
+  it('shows "trabalhando…" for an agent at work instead of the last message', async () => {
+    const wrapper = mountSidebar();
+    applyActivity({
+      run_id: 9,
+      conversation: { type: 'ai_thread', id: 3 },
+      step_id: 'a',
+      agent_key: 'secretary',
+      state: 'tool',
+      label_key: 'AURIS_AGENTS.ACTIVITY.CHECKING_SCHEDULE',
+      started_at: 1,
+    });
+    await wrapper.vm.$nextTick();
+
+    const clara = wrapper.find('[data-test="team-item-agent-secretary"]');
+    expect(clara.find('[data-test="working"]').exists()).toBe(true);
+    expect(clara.text()).not.toContain('3 faltas hoje.');
+    delete activity.runs[9];
   });
 
   it('goes to the Clínica Virtual map from the switch', async () => {

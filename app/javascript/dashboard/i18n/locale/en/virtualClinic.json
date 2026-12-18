@@ -51,7 +51,6 @@
       "ALERT_DISCONNECTED": "{name}: disconnected",
       "ALERT_SILENT": "{name}: no patient messages for {hours} h",
       "NO_NAME": "No name",
-      "ACTIVITY": "{name} is looking at: {tool}…",
       "SHOW_DATA": "See data",
       "HIDE_DATA": "Hide data",
       "STOP": "Stop",
@@ -572,6 +571,37 @@
         "EDIT": "Edit",
         "FREE_NOTE": "On Free the memory fills itself and you can read it. On Padrão you edit and delete it."
       }
+    }
+  },
+  "AURIS_AGENTS": {
+    "ACTIVITY": {
+      "UNDERSTANDING": "Understanding the request",
+      "WORKING": "Working",
+      "ASKING": "Asking {name}",
+      "WAITING_APPROVAL": "Waiting for your approval",
+      "CHECKING_SCHEDULE": "Checking the schedule",
+      "CHECKING_CONVERSATIONS": "Looking at the conversations",
+      "CHECKING_CONTACTS": "Looking for the contact",
+      "CHECKING_FOLLOW_UPS": "Checking the follow-ups",
+      "CHECKING_FUNNEL": "Looking at the funnel",
+      "CHECKING_REPORTS": "Gathering the numbers",
+      "CHECKING_MARKETING": "Looking at marketing",
+      "CHECKING_TEAM": "Checking the team",
+      "CHECKING_FLOWS": "Looking at the flows",
+      "REMEMBERING": "Updating the memory",
+      "SEARCHING_HISTORY": "Searching the history",
+      "PREPARING_ROUTINE": "Preparing the routine",
+      "DRAWING_CHART": "Drawing the chart",
+      "TWO": "{first} and {second}",
+      "MANY": "{first}, {second} and {count} more",
+      "SECONDS": "{count}s",
+      "DONE": "Done",
+      "STOPPED": "Stopped",
+      "FAILED": "I couldn't finish",
+      "RETRY": "Try again",
+      "WAITING_HINT": "The card for you to approve shows in the answer.",
+      "WORKING_NOW": "working…",
+      "WORKING_IN_CHANNEL": "{name} is working…"
     }
   }
 }

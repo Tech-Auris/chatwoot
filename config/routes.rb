@@ -878,6 +878,7 @@ Rails.application.routes.draw do
             end
             resource :upgrade_interest, only: [:create]
             resource :profile, only: [:update]
+            resource :activity, only: [:show]
             resources :rooms, only: %i[index show create destroy] do
               member { post :messages }
             end

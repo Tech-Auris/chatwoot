@@ -13,6 +13,7 @@ import {
 } from 'dashboard/composables/useWhatsappCallSession';
 import { VOICE_CALL_PROVIDERS } from 'dashboard/helper/inbox';
 import { VOICE_CALL_DIRECTION } from 'dashboard/components-next/message/constants';
+import { applyActivity } from 'dashboard/routes/dashboard/virtualClinic/activityStore';
 
 const { isImpersonating } = useImpersonation();
 
@@ -63,8 +64,8 @@ class ActionCableConnector extends BaseActionCableConnector {
         this.onRecurringScheduledMessageDeleted,
       'virtual_clinic.message.updated': this.onVirtualClinicMessageUpdated,
       'virtual_clinic.activity': this.onVirtualClinicActivity,
+      'auris_agents.activity': this.onAurisAgentsActivity,
       'virtual_clinic.message.delta': this.onVirtualClinicMessageDelta,
-      'virtual_clinic.message.activity': this.onVirtualClinicMessageActivity,
       'virtual_clinic.alerts.updated': this.onVirtualClinicAlertsUpdated,
       'virtual_clinic.message.created': this.onVirtualClinicMessageCreated,
       'virtual_clinic.run.updated': this.onVirtualClinicRunUpdated,
@@ -477,15 +478,16 @@ class ActionCableConnector extends BaseActionCableConnector {
     emitter.emit('virtualClinicActivity', data);
   };
 
-  // The text an AI teammate wrote so far, and the tool she is using now.
+  // A step of what the Auris Agents teammates are doing (T01c).
+  // eslint-disable-next-line class-methods-use-this
+  onAurisAgentsActivity = data => {
+    applyActivity(data);
+  };
+
+  // The text an AI teammate wrote so far.
   // eslint-disable-next-line class-methods-use-this
   onVirtualClinicMessageDelta = data => {
     emitter.emit('virtualClinicMessageDelta', data);
-  };
-
-  // eslint-disable-next-line class-methods-use-this
-  onVirtualClinicMessageActivity = data => {
-    emitter.emit('virtualClinicMessageActivity', data);
   };
 
   onVirtualClinicAlertsUpdated = data => {

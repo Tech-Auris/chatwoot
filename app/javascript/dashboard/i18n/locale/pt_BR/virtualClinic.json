@@ -51,7 +51,6 @@
       "ALERT_DISCONNECTED": "{name}: desconectada",
       "ALERT_SILENT": "{name}: sem mensagens de pacientes há {hours} h",
       "NO_NAME": "Sem nome",
-      "ACTIVITY": "{name} está consultando: {tool}…",
       "SHOW_DATA": "Ver dados",
       "HIDE_DATA": "Esconder dados",
       "STOP": "Parar",
@@ -572,6 +571,37 @@
         "EDIT": "Editar",
         "FREE_NOTE": "No plano Free a memória é preenchida sozinha e você pode ler. No Padrão, você edita e apaga."
       }
+    }
+  },
+  "AURIS_AGENTS": {
+    "ACTIVITY": {
+      "UNDERSTANDING": "Entendendo o pedido",
+      "WORKING": "Trabalhando",
+      "ASKING": "Perguntando para {name}",
+      "WAITING_APPROVAL": "Esperando sua aprovação",
+      "CHECKING_SCHEDULE": "Consultando a agenda",
+      "CHECKING_CONVERSATIONS": "Olhando as conversas",
+      "CHECKING_CONTACTS": "Procurando o contato",
+      "CHECKING_FOLLOW_UPS": "Conferindo os follow-ups",
+      "CHECKING_FUNNEL": "Olhando o funil",
+      "CHECKING_REPORTS": "Levantando os números",
+      "CHECKING_MARKETING": "Olhando o marketing",
+      "CHECKING_TEAM": "Conferindo a equipe",
+      "CHECKING_FLOWS": "Olhando os fluxos",
+      "REMEMBERING": "Atualizando a memória",
+      "SEARCHING_HISTORY": "Buscando no histórico",
+      "PREPARING_ROUTINE": "Preparando a rotina",
+      "DRAWING_CHART": "Montando o gráfico",
+      "TWO": "{first} e {second}",
+      "MANY": "{first}, {second} e mais {count}",
+      "SECONDS": "{count}s",
+      "DONE": "Pronto",
+      "STOPPED": "Parado",
+      "FAILED": "Não consegui terminar",
+      "RETRY": "Tentar de novo",
+      "WAITING_HINT": "O cartão para você aprovar aparece na resposta.",
+      "WORKING_NOW": "trabalhando…",
+      "WORKING_IN_CHANNEL": "{name} está trabalhando…"
     }
   }
 }

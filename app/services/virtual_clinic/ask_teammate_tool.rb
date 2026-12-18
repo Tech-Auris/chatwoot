@@ -44,6 +44,9 @@ class VirtualClinic::AskTeammateTool < RubyLLM::Tool
     return refuse if @answer.handoff_chain.size >= VirtualClinic::Limits::HANDOFF_DEPTH
 
     activity('asking')
+    VirtualClinic::Activity.new(@answer.handoff_chain.last || @answer)
+                           .step!(:asking, VirtualClinic::ActivityLabels::ASKING, agent_key: @asker.key,
+                                                                                  label_args: { name: @teammate.name })
     run = hand_off(pergunta)
     run.done? ? run.result : { error: NO_ANSWER }
   ensure

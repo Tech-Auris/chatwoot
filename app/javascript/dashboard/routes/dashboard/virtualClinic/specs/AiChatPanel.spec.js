@@ -22,6 +22,7 @@ vi.mock('../composables/useAvatarArt', () => ({
 vi.mock('dashboard/api/virtualClinic', () => ({
   default: {
     getThread: vi.fn(),
+    getActivity: vi.fn(() => Promise.resolve({ data: { runs: [] } })),
     sendMessage: vi.fn(),
     resetThread: vi.fn(),
     getAlerts: vi.fn(),
@@ -115,7 +116,7 @@ describe('AiChatPanel', () => {
       'secretary',
       'Quem você está atendendo agora?'
     );
-    expect(wrapper.text()).toContain('VIRTUAL_CLINIC.CHAT.THINKING');
+    expect(wrapper.find('[data-thinking]').exists()).toBe(true);
 
     emitter.emit('virtualClinicMessageUpdated', {
       id: 2,
@@ -128,7 +129,7 @@ describe('AiChatPanel', () => {
 
     expect(wrapper.html()).toContain('<strong>7 pacientes</strong>');
     expect(wrapper.text()).toContain('atendimento_agora');
-    expect(wrapper.text()).not.toContain('VIRTUAL_CLINIC.CHAT.THINKING');
+    expect(wrapper.find('[data-thinking]').exists()).toBe(false);
   });
 
   it('explains the daily limit set by the clinic', async () => {
@@ -225,7 +226,7 @@ describe('AiChatPanel', () => {
     expect(VirtualClinicAPI.getAlerts).not.toHaveBeenCalled();
   });
 
-  it('shows the tool in use, then the text as it is written, then the chart', async () => {
+  it('shows the AI thinking, then the text as it is written, then the chart', async () => {
     VirtualClinicAPI.getThread.mockResolvedValue({
       data: {
         messages: [
@@ -237,18 +238,12 @@ describe('AiChatPanel', () => {
     const wrapper = mountPanel();
     await flushPromises();
 
-    emitter.emit('virtualClinicMessageActivity', {
-      id: 2,
-      tool: 'funil_resumo',
-    });
-    await flushPromises();
-    expect(wrapper.text()).toContain('VIRTUAL_CLINIC.CHAT.ACTIVITY');
-    expect(wrapper.text()).toContain('"tool":"funil_resumo"');
+    expect(wrapper.find('[data-thinking]').exists()).toBe(true);
 
     emitter.emit('virtualClinicMessageDelta', { id: 2, content: 'Em outubro' });
     await flushPromises();
     expect(wrapper.text()).toContain('Em outubro');
-    expect(wrapper.text()).not.toContain('VIRTUAL_CLINIC.CHAT.ACTIVITY');
+    expect(wrapper.find('[data-thinking]').exists()).toBe(false);
 
     emitter.emit('virtualClinicMessageUpdated', {
       id: 2,
@@ -376,6 +371,31 @@ describe('AiChatPanel', () => {
       ids: [77],
     });
     expect(wrapper.find('[data-pending-action]').text()).toContain('retorno');
+  });
+
+  it('lists the steps of an answer with the same labels as the activity bar', async () => {
+    VirtualClinicAPI.getThread.mockResolvedValue({
+      data: {
+        messages: [
+          {
+            id: 61,
+            role: 'assistant',
+            status: 'done',
+            content: 'Agenda cheia amanhã.',
+            tool_calls: [
+              {
+                name: 'agendamentos_resumo',
+                label_key: 'AURIS_AGENTS.ACTIVITY.CHECKING_SCHEDULE',
+              },
+            ],
+          },
+        ],
+      },
+    });
+    const wrapper = mountPanel();
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('AURIS_AGENTS.ACTIVITY.CHECKING_SCHEDULE');
   });
 
   it('shows the sources and periods the server built', async () => {

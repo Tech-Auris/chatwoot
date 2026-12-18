@@ -8,6 +8,8 @@
 # (RubyLLM only hands back the last one), the retry of an empty answer and
 # the calls of an answer that failed.
 class VirtualClinic::AnswerService
+  include VirtualClinic::AnswerActivity
+
   HISTORY_SIZE = 20
   MAX_TOOL_CALLS = 8
   EMPTY_ANSWER = 'Não consegui montar uma resposta agora. Tente perguntar de outro jeito.'.freeze
@@ -34,6 +36,7 @@ class VirtualClinic::AnswerService
 
   def perform
     check_stop!
+    activity.step!(:thinking, VirtualClinic::ActivityLabels::UNDERSTANDING, agent_key: @persona.key) unless @delegated
     response = ask
     response ||= ask
     return finish(status: :failed, content: EMPTY_ANSWER) if response.nil?
@@ -103,10 +106,9 @@ class VirtualClinic::AnswerService
     chat = context.chat(model: @persona.model).with_instructions(instructions).with_tools(*tools)
     chat.on_tool_call do |call|
       check_stop!
-      @tool_calls << { name: call.name, arguments: call.arguments.except('account_id') }
+      track_tool_call(call)
       # What came before a tool call is the model thinking aloud: start over.
       @streamed = +''
-      push('virtual_clinic.message.activity', tool: call.name)
     end
     track_usage(chat)
     history.each { |message| chat.add_message(role: message.role.to_sym, content: message.content) }
@@ -230,6 +232,7 @@ class VirtualClinic::AnswerService
   def finish(**attributes)
     VirtualClinicPendingAction.discard_for(message_id: @answer.id, run_id: @run&.id) if attributes[:status] == :cancelled
     learn_from_correction if attributes[:status] == :done
+    finish_activity(attributes[:status])
     @answer.update!(tool_calls: @tool_calls || [], attachments: (@charts || []) + sources, **usage, **attributes)
     return if @delegated
 
