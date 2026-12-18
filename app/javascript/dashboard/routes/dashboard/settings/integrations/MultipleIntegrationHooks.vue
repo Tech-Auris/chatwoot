@@ -71,7 +71,7 @@ const inboxName = hook => (hook.inbox ? hook.inbox.name : '');
 </script>
 
 <template>
-  <div class="flex flex-col flex-1 gap-4 overflow-auto">
+  <div class="flex flex-col flex-1 gap-6 overflow-auto">
     <BaseSettingsHeader
       v-model:search-query="searchQuery"
       :title="integration.name || ''"

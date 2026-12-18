@@ -120,14 +120,14 @@ onMounted(() => {
       <div v-if="preChatFormEnabled">
         <div class="w-full">
           <table
-            class="min-w-full table-auto outline outline-1 -outline-offset-1 outline-n-weak rounded-xl"
+            class="min-w-full table-auto outline outline-1 -outline-offset-1 outline-n-weak rounded-card overflow-hidden"
           >
             <thead>
               <tr class="border-b border-n-weak">
                 <th
                   v-for="(header, index) in tableHeaders"
                   :key="index"
-                  class="py-3 ltr:pr-4 rtl:pl-4 text-start text-heading-3 text-n-slate-12"
+                  class="py-3 ltr:pr-4 rtl:pl-4 text-start align-middle text-xs font-semibold uppercase tracking-wide text-n-slate-11 bg-n-slate-2/70"
                 >
                   {{ header }}
                 </th>

@@ -91,7 +91,7 @@ const copy = async text => {
     <template #body>
       <div class="flex flex-col gap-6 max-w-3xl">
         <div
-          class="flex items-start justify-between gap-4 p-4 rounded-xl outline outline-1 outline-n-container bg-n-card"
+          class="flex items-start justify-between gap-4 p-4 rounded-card border border-n-weak bg-n-card shadow-card"
         >
           <div class="flex flex-col gap-1">
             <span class="text-heading-3 text-n-slate-12">

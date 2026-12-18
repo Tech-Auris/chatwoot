@@ -83,9 +83,9 @@ onMounted(async () => {
       <div class="grid items-start gap-6 lg:grid-cols-2">
         <div class="grid gap-6">
           <section
-            class="grid gap-3 p-6 border rounded-xl border-n-weak bg-n-solid-1"
+            class="grid gap-3 p-6 border rounded-card border-n-weak bg-n-solid-1 shadow-card"
           >
-            <h3 class="text-base font-medium text-n-slate-12">
+            <h3 class="mb-0 font-display text-base font-bold text-n-slate-12">
               {{ t('SUBSCRIPTION_SETTINGS.SUMMARY.TITLE') }}
             </h3>
             <p v-if="!subscription" class="text-sm text-n-slate-11">
