@@ -53,6 +53,13 @@ RSpec.describe AccountBuilder do
            .and change(AccountUser, :count).by(1)
       end
 
+      it 'starts the account with dynamic special scenarios on and the default follow-up' do
+        _user, account = account_builder.perform
+        expect(account.reload.allow_dynamic_special_scenario).to be(true)
+        expect(account.follow_up).to eq(Account::DEFAULT_FOLLOW_UP)
+        expect(account.webhook_data.dig(:settings, :allow_dynamic_special_scenario)).to be(true)
+      end
+
       it 'initializes the onboarding step to account_details' do
         _user, account = account_builder.perform
         expect(account.custom_attributes['onboarding_step']).to eq('account_details')

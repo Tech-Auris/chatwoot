@@ -234,6 +234,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   scope :with_auto_resolve, -> { where("(settings ->> 'auto_resolve_after')::int IS NOT NULL") }
 
+  after_initialize :apply_new_account_defaults, if: :new_record?
   before_validation :validate_limit_keys
   # n8n links the clinic in the Dashboard to the account through this guid.
   before_create { self.guid ||= SecureRandom.uuid }
@@ -444,6 +445,13 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   end
 
   private
+
+  # Defaults of a new account; values given on creation (Super Admin form, import) win.
+  # Set on initialize so the Super Admin "new account" form already shows them.
+  def apply_new_account_defaults
+    defaults = { 'allow_dynamic_special_scenario' => true, 'follow_up' => DEFAULT_FOLLOW_UP.deep_dup }
+    self.settings = defaults.merge((settings || {}).stringify_keys)
+  end
 
   def notify_creation
     Rails.configuration.dispatcher.dispatch(ACCOUNT_CREATED, Time.zone.now, account: self)
