@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_18_140000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_18_150000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -3067,6 +3067,31 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_140000) do
     t.index ["thread_id"], name: "index_virtual_clinic_messages_on_thread_id"
   end
 
+  create_table "virtual_clinic_pending_actions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id", null: false
+    t.bigint "message_id"
+    t.bigint "run_id"
+    t.string "agent_key", null: false
+    t.string "action_key", null: false
+    t.jsonb "params", default: {}, null: false
+    t.jsonb "original_params", default: {}, null: false
+    t.text "reason"
+    t.integer "status", default: 0, null: false
+    t.string "token_digest", null: false
+    t.bigint "decided_by_id"
+    t.datetime "decided_at"
+    t.text "error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "user_id", "status"], name: "idx_on_account_id_user_id_status_ed0da026f3"
+    t.index ["account_id"], name: "index_virtual_clinic_pending_actions_on_account_id"
+    t.index ["decided_by_id"], name: "index_virtual_clinic_pending_actions_on_decided_by_id"
+    t.index ["message_id"], name: "index_virtual_clinic_pending_actions_on_message_id"
+    t.index ["run_id"], name: "index_virtual_clinic_pending_actions_on_run_id"
+    t.index ["user_id"], name: "index_virtual_clinic_pending_actions_on_user_id"
+  end
+
   create_table "virtual_clinic_routine_runs", force: :cascade do |t|
     t.bigint "routine_id"
     t.bigint "account_id", null: false
@@ -3345,6 +3370,11 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_140000) do
   add_foreign_key "virtual_clinic_memories", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "virtual_clinic_memories", "users", on_delete: :cascade
   add_foreign_key "virtual_clinic_messages", "virtual_clinic_threads", column: "thread_id"
+  add_foreign_key "virtual_clinic_pending_actions", "accounts"
+  add_foreign_key "virtual_clinic_pending_actions", "users"
+  add_foreign_key "virtual_clinic_pending_actions", "users", column: "decided_by_id", on_delete: :nullify
+  add_foreign_key "virtual_clinic_pending_actions", "virtual_clinic_messages", column: "message_id", on_delete: :nullify
+  add_foreign_key "virtual_clinic_pending_actions", "virtual_clinic_routine_runs", column: "run_id", on_delete: :nullify
   add_foreign_key "virtual_clinic_routine_runs", "accounts"
   add_foreign_key "virtual_clinic_routine_runs", "users", on_delete: :nullify
   add_foreign_key "virtual_clinic_routine_runs", "virtual_clinic_routines", column: "routine_id", on_delete: :nullify

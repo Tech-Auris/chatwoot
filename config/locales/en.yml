@@ -1263,6 +1263,24 @@ en:
         no_show: 'When a patient misses an appointment'
         send_failed: 'When a message fails to send'
         agenda_full: 'When the schedule gets full'
+    write_actions:
+      target: 'Conversation #%{id} · %{name}'
+      summary:
+        schedule_message: 'Schedule a message for %{when}: "%{text}"'
+        follow_up: 'Follow-up on %{when} (not sent if the patient replies first): "%{text}"'
+        add_label: 'Add the label "%{label}"'
+        move_in_funnel: 'Move to the funnel stage "%{stage}"'
+        transfer: 'Transfer to %{name}'
+      errors:
+        conversation: 'Conversation not found.'
+        text: 'Write the message.'
+        when: 'Choose a date and time in the future.'
+        label: 'This label does not exist in the account.'
+        stage: 'This funnel stage does not exist or is turned off.'
+        agent: 'This person is not part of the account.'
+        not_allowed: 'Your access profile does not allow this action.'
+        already_decided: 'This request was already decided.'
+        token: 'This card expired. Open the list again.'
     skills:
       errors:
         blocked_tool: 'The tool %{tool} is blocked for every skill.'

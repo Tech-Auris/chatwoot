@@ -345,7 +345,8 @@
         "AGENTS": "Agents",
         "MEMORY": "What the AI remembers",
         "ROUTINES": "Routines",
-        "TASKS": "Tasks"
+        "TASKS": "Tasks",
+        "APPROVALS": "Waiting for approval"
       },
       "PLAN": {
         "TITLE": "Available on the Padrão plan",
@@ -448,6 +449,11 @@
         "ABOUT": "Ask a teammate in the chat for something long (like a quarter analysis): it runs in the background and you get a notification when it ends.",
         "UNLOCK": "Background tasks",
         "EMPTY": "No tasks yet."
+      },
+      "APPROVALS": {
+        "ABOUT": "Everything the AI team asked to change (messages, labels, funnel, transfers). Nothing is done until you approve.",
+        "UNLOCK": "Actions with approval",
+        "EMPTY": "Nothing waiting for approval."
       }
     },
     "ROUTINES": {
@@ -457,6 +463,23 @@
       "CREATED": "Routine created. You can pause it in Auris Agents → Routines.",
       "CREATE_ERROR": "Could not create the routine.",
       "FROM_RUN": "Done on its own"
+    },
+    "ACTIONS": {
+      "ASKS": "{name} asks for your approval",
+      "WHY": "Why: {reason}",
+      "APPROVE": "Approve",
+      "EDIT": "Edit",
+      "REFUSE": "Refuse",
+      "EDITED": "edited",
+      "ERROR": "Could not decide now. Try again.",
+      "STATUS": {
+        "PENDING": "Waiting for approval",
+        "EXECUTING": "Running",
+        "EXECUTED": "Done",
+        "REFUSED": "Refused",
+        "FAILED": "Failed",
+        "DISCARDED": "Discarded (stopped)"
+      }
     }
   }
 }

@@ -21,6 +21,10 @@ secretary:
     - mensagens_agendadas
     - transferencias_ia_humano
     - buscar_contato
+    - agendar_mensagem
+    - criar_follow_up
+    - adicionar_etiqueta
+    - transferir_conversa
   suggestions:
     - Quem você está atendendo agora?
     - Quem está esperando resposta há mais tempo?
@@ -49,6 +53,9 @@ manager:
     - buscar_conversas
     - resumir_conversa
     - buscar_contato
+    - mover_no_funil
+    - adicionar_etiqueta
+    - transferir_conversa
     - mensagens_agendadas
     - agendamentos_resumo
     - horarios_pico

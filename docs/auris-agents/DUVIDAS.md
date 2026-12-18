@@ -86,3 +86,29 @@ Cada item registra a tarefa, a dúvida e a escolha feita (a opção mais segura 
 - **Como a tarefa começa**: pela ferramenta `tarefa_em_segundo_plano`, que o agente usa quando o pedido é longo. Ela é oferecida só no Padrão e só na conversa. *Escolha*: nada de formulário novo, porque a pessoa pede no chat como sempre.
 - **Orçamento**: 25 chamadas de ferramenta por tarefa (`AURIS_AGENTS_TASK_TOOL_CALLS`), contra 8 na conversa. O teto por conta é `AURIS_AGENTS_MAX_TASKS_PER_DAY` (20 por dia).
 - **Onde aparece**: na aba "Tarefas" do Auris Agents. Cada pessoa vê só as próprias tarefas. A resposta cai no chat com o agente, marcada com a execução, e chega uma notificação.
+
+## T10 — Ações de escrita com aprovação
+
+- **MCP sem ferramentas de escrita**: o MCP Auris continua só de leitura. As 5 ações ficam no Rails (`VirtualClinic::WriteActions::*`) e chamam os serviços da própria conta:
+  - `ScheduledMessage`;
+  - `Funnel::MoveConversationService`;
+  - `Conversations::AssignmentService`;
+  - `add_labels`.
+
+  Uma ferramenta do MCP com o nome de uma ação de escrita nunca é executada direto.
+  **O que precisa existir no MCP** para levar isso para lá: as ferramentas `agendar_mensagem`, `criar_follow_up`, `adicionar_etiqueta`, `mover_no_funil` e `transferir_conversa`, com `requires_approval: true`, sem efeito na chamada (só validam e devolvem a prévia), e uma rota de execução que aceite apenas o token de uso único do Rails.
+- **Follow-up**: os follow-ups de hoje são registros do n8n. Aqui, o follow-up é uma mensagem agendada com `hold_on_reply`, que não sai se o paciente responder antes. *Escolha*: reaproveita o agendamento que a clínica já usa.
+- **Mensagem para o paciente**: agendar mensagem e follow-up mandam mensagem pelo canal da conversa, mas só depois que uma pessoa aprova. Os agentes continuam sem falar sozinhos com pacientes (fora de escopo). *A confirmar com o produto*.
+- **Quem aprova**: só a pessoa para quem o agente trabalhou (a dona da conversa, da rotina ou da tarefa). Ela precisa ter, no perfil de acesso, a mesma permissão de fazer a ação à mão:
+  - ver a conversa (`ConversationPolicy`);
+  - agendar mensagem (`ScheduledMessagePolicy`);
+  - mover no funil (`module.funnel`).
+
+  *Escolha*: a opção mais restrita. A aprovação por outra pessoa (por exemplo, o gestor) fica para depois.
+- **Token de uso único**: o token é regenerado a cada leitura da lista e guardado só como digest. A troca `pending → executing` é feita num único `UPDATE`, então um clique duplo não executa duas vezes.
+- **Edição**: só os campos editáveis (a conversa não muda). A edição é validada de novo, e a auditoria guarda os parâmetros originais e os editados.
+- **Ferramentas por agente**:
+  - Clara: mensagem, follow-up, etiqueta e transferência.
+  - Helena: funil, etiqueta e transferência.
+  - Marketing: nenhuma.
+  - Agentes da clínica: as que estiverem nas skills deles.

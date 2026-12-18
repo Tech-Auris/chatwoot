@@ -7,6 +7,7 @@ import SkillsTab from './SkillsTab.vue';
 import MemoryTab from './MemoryTab.vue';
 import RoutinesTab from './RoutinesTab.vue';
 import TasksTab from './TasksTab.vue';
+import ApprovalsTab from './ApprovalsTab.vue';
 
 // Auris Agents: what the AI team knows, remembers and does on its own. Each
 // tab says on its own what the Free plan gets (padlocks, never hidden).
@@ -27,6 +28,7 @@ const TABS = {
   memory: MemoryTab,
   routines: RoutinesTab,
   tasks: TasksTab,
+  approvals: ApprovalsTab,
 };
 const tabs = computed(() => Object.keys(TABS));
 const locks = computed(() => props.aiTeam.locks || {});

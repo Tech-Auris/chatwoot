@@ -348,7 +348,8 @@
         "AGENTS": "Agentes",
         "MEMORY": "O que a IA lembra",
         "ROUTINES": "Rotinas",
-        "TASKS": "Tarefas"
+        "TASKS": "Tarefas",
+        "APPROVALS": "Aguardando aprovação"
       },
       "PLAN": {
         "TITLE": "Disponível no plano Padrão",
@@ -451,6 +452,11 @@
         "ABOUT": "Peça no chat a um agente algo demorado (como uma análise do trimestre): ele faz em segundo plano e você recebe um aviso quando terminar.",
         "UNLOCK": "Tarefas em segundo plano",
         "EMPTY": "Nenhuma tarefa ainda."
+      },
+      "APPROVALS": {
+        "ABOUT": "Tudo o que a equipe de IA pediu para mudar (mensagens, etiquetas, funil, transferências). Nada é feito antes da sua aprovação.",
+        "UNLOCK": "Ações com aprovação",
+        "EMPTY": "Nada aguardando aprovação."
       }
     },
     "ROUTINES": {
@@ -460,6 +466,23 @@
       "CREATED": "Rotina criada. Você pode pausá-la em Auris Agents → Rotinas.",
       "CREATE_ERROR": "Não foi possível criar a rotina.",
       "FROM_RUN": "Feito sozinho"
+    },
+    "ACTIONS": {
+      "ASKS": "{name} pede sua aprovação",
+      "WHY": "Por quê: {reason}",
+      "APPROVE": "Aprovar",
+      "EDIT": "Editar",
+      "REFUSE": "Recusar",
+      "EDITED": "editada",
+      "ERROR": "Não deu para decidir agora. Tente de novo.",
+      "STATUS": {
+        "PENDING": "Aguardando aprovação",
+        "EXECUTING": "Executando",
+        "EXECUTED": "Feita",
+        "REFUSED": "Recusada",
+        "FAILED": "Falhou",
+        "DISCARDED": "Descartada (parada)"
+      }
     }
   }
 }

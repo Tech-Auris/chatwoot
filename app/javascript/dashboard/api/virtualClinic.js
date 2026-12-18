@@ -158,6 +158,23 @@ class VirtualClinicAPI extends ApiClient {
     return axios.get(`${this.url}/runs`, { params });
   }
 
+  // Writes the AI team asked for (T10): `{ ids }` for given cards, else the
+  // pending ones. Each pending item comes with a one-use `token`.
+  getPendingActions(params = {}) {
+    return axios.get(`${this.url}/pending_actions`, { params });
+  }
+
+  approvePendingAction(id, token, params = undefined) {
+    return axios.post(`${this.url}/pending_actions/${id}/approve`, {
+      token,
+      params,
+    });
+  }
+
+  refusePendingAction(id, token) {
+    return axios.post(`${this.url}/pending_actions/${id}/refuse`, { token });
+  }
+
   // Stop (T06): the answer ends before its next tool call.
   stopAnswer(persona, messageId) {
     return axios.post(`${this.url}/threads/${persona}/stop`, {

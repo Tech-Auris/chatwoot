@@ -267,4 +267,35 @@ RSpec.describe VirtualClinic::AnswerService do
     expect(offered.first).not_to include('tarefa_em_segundo_plano')
     expect(offered.last).to include('tarefa_em_segundo_plano')
   end
+
+  context 'with write actions on the Padrão plan' do
+    let(:offered) { [] }
+
+    before do
+      allow(VirtualClinic::Plan).to receive(:standard?).and_return(true)
+      allow(chat).to receive(:with_tools) { |*tools| (offered << tools) && chat }
+    end
+
+    it 'offers them as proposals only, never as MCP tools that write' do
+      tool_definitions << { 'name' => 'agendar_mensagem', 'description' => 'x', 'inputSchema' => { 'type' => 'object', 'properties' => {} } }
+
+      described_class.new(answer).perform
+
+      writes = offered.first.select { |tool| tool.name == 'agendar_mensagem' }
+      expect(writes.map(&:class)).to eq([VirtualClinic::ProposeActionTool])
+      expect(offered.first.map(&:name)).to include('criar_follow_up', 'adicionar_etiqueta', 'transferir_conversa')
+    end
+
+    it 'discards the pending requests of an answer that was stopped' do
+      pending = account.virtual_clinic_pending_actions.create!(user: user, message: answer, agent_key: 'secretary',
+                                                               action_key: 'adicionar_etiqueta', params: {}, original_params: {})
+      VirtualClinic::Stop.request!(answer.id)
+
+      described_class.new(answer).perform
+
+      expect(pending.reload).to be_discarded
+    ensure
+      Redis::Alfred.delete(VirtualClinic::Stop.key(answer.id))
+    end
+  end
 end

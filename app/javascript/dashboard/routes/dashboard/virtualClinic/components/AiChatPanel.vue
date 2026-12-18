@@ -8,6 +8,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import ChatChart from './ChatChart.vue';
 import RoutineProposalCard from './RoutineProposalCard.vue';
+import PendingActionCard from './PendingActionCard.vue';
 import HelenaNews from './HelenaNews.vue';
 import PersonaInfo from './PersonaInfo.vue';
 import { roleText, subtitleText } from '../teamStatus';
@@ -78,6 +79,29 @@ const chartsOf = message =>
   (message.attachments || []).filter(item => CHART_TYPES.includes(item.type));
 const proposalsOf = message =>
   (message.attachments || []).filter(item => item.type === 'routine_proposal');
+
+// Writes the teammate asked for (T10): the card holds only the id; the
+// current state (and the one-use token) comes from the server.
+const pendingActions = ref({});
+const actionIdsOf = message =>
+  (message.attachments || [])
+    .filter(item => item.type === 'pending_action')
+    .map(item => item.id);
+const actionsOf = message =>
+  actionIdsOf(message)
+    .map(id => pendingActions.value[id])
+    .filter(Boolean);
+const loadPendingActions = async () => {
+  const ids = messages.value
+    .flatMap(actionIdsOf)
+    .filter(id => !pendingActions.value[id]);
+  if (!ids.length) return;
+  const { data } = await VirtualClinicAPI.getPendingActions({ ids });
+  data.pending_actions.forEach(action => {
+    pendingActions.value[action.id] = action;
+  });
+};
+watch(messages, loadPendingActions, { deep: true });
 
 const toolsUsed = message =>
   [
@@ -375,6 +399,13 @@ useEmitter('virtualClinicMessageUpdated', data => {
               v-for="(proposal, index) in proposalsOf(message)"
               :key="`routine-${message.id}-${index}`"
               :proposal="proposal"
+            />
+            <PendingActionCard
+              v-for="action in actionsOf(message)"
+              :key="`action-${action.id}`"
+              :action="action"
+              :agent-name="member.name"
+              @decided="data => (pendingActions[data.id] = data)"
             />
             <p
               v-if="message.tool_calls?.length"

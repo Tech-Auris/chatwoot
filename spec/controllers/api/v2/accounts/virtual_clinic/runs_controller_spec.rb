@@ -52,4 +52,14 @@ RSpec.describe 'Virtual clinic runs API', type: :request do
     expect(response).to have_http_status(:not_found)
     expect(run.reload).to be_running
   end
+
+  it 'discards the requests of a run that was stopped' do
+    run = run_of(admin)
+    pending = account.virtual_clinic_pending_actions.create!(user: admin, run: run, agent_key: 'manager', action_key: 'adicionar_etiqueta',
+                                                             params: {}, original_params: {})
+
+    post "#{url}/#{run.id}/stop", headers: admin.create_new_auth_token, as: :json
+
+    expect(pending.reload).to be_discarded
+  end
 end

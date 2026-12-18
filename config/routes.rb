@@ -877,6 +877,12 @@ Rails.application.routes.draw do
               member { post :stop }
             end
             resource :upgrade_interest, only: [:create]
+            resources :pending_actions, only: [:index] do
+              member do
+                post :approve
+                post :refuse
+              end
+            end
             resources :threads, only: [:show], param: :persona do
               member do
                 post :messages

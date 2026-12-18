@@ -19,6 +19,23 @@ vi.mock('dashboard/api/virtualClinic', () => ({
     acknowledgeAlerts: vi.fn(),
     createRoutine: vi.fn(() => Promise.resolve({ data: {} })),
     stopAnswer: vi.fn(() => Promise.resolve()),
+    getPendingActions: vi.fn(() =>
+      Promise.resolve({
+        data: {
+          pending_actions: [
+            {
+              id: 77,
+              status: 'pending',
+              token: 't',
+              params: {},
+              fields: [],
+              summary: 'Colocar a etiqueta "retorno"',
+              target: 'Conversa #3 · Teste',
+            },
+          ],
+        },
+      })
+    ),
   },
 }));
 
@@ -326,5 +343,28 @@ describe('AiChatPanel', () => {
       'VIRTUAL_CLINIC.CHAT.STOPPED'
     );
     expect(wrapper.find('[data-stop]').exists()).toBe(false);
+  });
+
+  it('shows the card of a write the teammate asked for', async () => {
+    VirtualClinicAPI.getThread.mockResolvedValue({
+      data: {
+        messages: [
+          {
+            id: 50,
+            role: 'assistant',
+            status: 'done',
+            content: 'Pedi sua aprovação.',
+            attachments: [{ type: 'pending_action', id: 77 }],
+          },
+        ],
+      },
+    });
+    const wrapper = mountPanel();
+    await flushPromises();
+
+    expect(VirtualClinicAPI.getPendingActions).toHaveBeenCalledWith({
+      ids: [77],
+    });
+    expect(wrapper.find('[data-pending-action]').text()).toContain('retorno');
   });
 });

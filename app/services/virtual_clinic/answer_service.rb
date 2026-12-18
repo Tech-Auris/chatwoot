@@ -122,12 +122,22 @@ class VirtualClinic::AnswerService
     data_tools = allowed_definitions(client, policy).map do |definition|
       VirtualClinic::McpTool.new(client: client, account_id: @thread.account_id, definition: definition, budget: budget, policy: policy)
     end
-    data_tools + teammate_tools + chart_tools + memory_tools + routine_tools + silent_tools
+    data_tools + action_tools(policy) + teammate_tools + chart_tools + memory_tools + routine_tools + silent_tools
   end
 
+  # MCP tools are read-only here: a write is never run straight from the MCP.
   def allowed_definitions(client, policy)
-    allowed = policy.permit(@persona.tools)
+    allowed = policy.permit(@persona.tools) - VirtualClinic::ToolPolicy.write_tools
     client.tools.select { |tool| allowed.include?(tool['name']) }
+  end
+
+  # The persona's write actions (Padrão): each one only proposes (T10).
+  def action_tools(policy)
+    return [] if @delegated || !plan?('write_actions')
+
+    (policy.permit(@persona.tools) & VirtualClinic::ToolPolicy.write_tools).map do |key|
+      VirtualClinic::ProposeActionTool.new(action_key: key, answer: @answer, agent_key: @persona.key, attachments: @charts, run: @run)
+    end
   end
 
   # A silent routine may end with nothing new to say (T07).
@@ -193,6 +203,7 @@ class VirtualClinic::AnswerService
   end
 
   def finish(**attributes)
+    VirtualClinicPendingAction.discard_for(message_id: @answer.id, run_id: @run&.id) if attributes[:status] == :cancelled
     @answer.update!(tool_calls: @tool_calls || [], attachments: @charts || [], **usage, **attributes)
     return if @delegated
 

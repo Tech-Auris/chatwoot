@@ -19,6 +19,8 @@ class VirtualClinicRoutineRun < ApplicationRecord
   # that didn't start writing ends now.
   def stop!
     return unless running?
+
+    VirtualClinicPendingAction.discard_for(message_id: message_id, run_id: id)
     return VirtualClinic::Stop.request!(message_id) if message_id
 
     update!(status: :cancelled, finished_at: Time.current)

@@ -1238,6 +1238,24 @@ pt_BR:
         no_show: 'Quando um paciente falta'
         send_failed: 'Quando uma mensagem falha no envio'
         agenda_full: 'Quando a agenda lota'
+    write_actions:
+      target: 'Conversa #%{id} · %{name}'
+      summary:
+        schedule_message: 'Agendar mensagem para %{when}: "%{text}"'
+        follow_up: 'Follow-up em %{when} (não sai se o paciente responder antes): "%{text}"'
+        add_label: 'Colocar a etiqueta "%{label}"'
+        move_in_funnel: 'Mover para a etapa "%{stage}" do funil'
+        transfer: 'Transferir para %{name}'
+      errors:
+        conversation: 'Conversa não encontrada.'
+        text: 'Escreva a mensagem.'
+        when: 'Escolha uma data e hora no futuro.'
+        label: 'Essa etiqueta não existe na conta.'
+        stage: 'Essa etapa do funil não existe ou está desligada.'
+        agent: 'Essa pessoa não faz parte da conta.'
+        not_allowed: 'Seu perfil de acesso não permite essa ação.'
+        already_decided: 'Esse pedido já foi decidido.'
+        token: 'Este cartão expirou. Abra a lista de novo.'
     skills:
       errors:
         blocked_tool: 'A ferramenta %{tool} é bloqueada para qualquer skill.'
