@@ -65,3 +65,8 @@ Cada item registra a tarefa, a dúvida e a escolha feita (a opção mais segura 
 - **Ações pendentes da execução**: elas só passam a existir na T10. O descarte entra lá, junto com a tabela `pending_actions`.
 - **Execução parada**: não gera notificação e não conta como falha da rotina.
 - **Pausar e retomar**: os estados `active` e `paused` já tinham entrado na T05. Uma rotina pausada não é escolhida pelo agendador.
+
+## T07 — Rotina silenciosa
+
+- **Ferramenta ou campo estruturado**: ferramenta `sem_novidade`, oferecida só quando a execução é de uma rotina marcada como silenciosa. *Escolha*: o mesmo mecanismo das outras ferramentas, sem mexer no formato da resposta.
+- **Mensagem no chat**: a execução sem novidade ainda grava pergunta e resposta no chat da pessoa, marcadas com a execução, mas sem notificação. *Escolha*: o histórico fica completo.

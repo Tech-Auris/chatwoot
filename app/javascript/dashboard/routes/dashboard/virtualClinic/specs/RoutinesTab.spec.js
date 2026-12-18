@@ -105,4 +105,27 @@ describe('RoutinesTab', () => {
     expect(VirtualClinicAPI.stopRun).toHaveBeenCalledWith(8);
     expect(wrapper.find('[data-stop-run]').exists()).toBe(false);
   });
+
+  it('shows the silent runs in the history too', async () => {
+    VirtualClinicAPI.getRuns.mockResolvedValue({
+      data: {
+        runs: [
+          {
+            id: 9,
+            status: 'no_update',
+            started_at: 1797600000,
+            cost_usd: 0.001,
+          },
+        ],
+      },
+    });
+    const wrapper = mountTab({ routines: false });
+    await flushPromises();
+    await wrapper.find('[data-runs]').trigger('click');
+    await flushPromises();
+
+    expect(wrapper.find('[data-run]').text()).toContain(
+      'VIRTUAL_CLINIC.HUB.RUNS.STATUS.NO_UPDATE'
+    );
+  });
 });

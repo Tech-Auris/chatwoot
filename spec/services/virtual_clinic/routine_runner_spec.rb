@@ -56,4 +56,29 @@ RSpec.describe VirtualClinic::RoutineRunner do
     expect(owner.notifications).to be_empty
     expect(routine.reload.consecutive_failures).to eq(0)
   end
+
+  context 'with a silent routine' do
+    before { routine.update!(silent: true) }
+
+    it 'keeps a run with nothing new in the history, without a notification' do
+      allow(VirtualClinic::AnswerService).to receive(:new) do |answer, **options|
+        expect(options).to include(silent: true)
+        VirtualClinicRoutineRun.find(answer.run_id).update!(details: { 'no_update' => true })
+        double(perform: answer.update!(status: :done, content: 'Sem novidade.')) # rubocop:disable RSpec/VerifiedDoubles
+      end
+
+      run = described_class.new(routine).perform
+
+      expect(run.status).to eq('no_update')
+      expect(owner.notifications).to be_empty
+      expect(account.virtual_clinic_routine_runs.where(routine: routine).pluck(:status)).to eq(['no_update'])
+    end
+
+    it 'notifies when there is something new' do
+      answer_with('Ontem foram 3 faltas.')
+
+      expect(described_class.new(routine).perform.status).to eq('done')
+      expect(owner.notifications.last.notification_type).to eq('auris_agents_update')
+    end
+  end
 end

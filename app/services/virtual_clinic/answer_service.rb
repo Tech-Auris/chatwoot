@@ -122,12 +122,17 @@ class VirtualClinic::AnswerService
     data_tools = allowed_definitions(client, policy).map do |definition|
       VirtualClinic::McpTool.new(client: client, account_id: @thread.account_id, definition: definition, budget: budget, policy: policy)
     end
-    data_tools + teammate_tools + chart_tools + memory_tools + routine_tools
+    data_tools + teammate_tools + chart_tools + memory_tools + routine_tools + silent_tools
   end
 
   def allowed_definitions(client, policy)
     allowed = policy.permit(@persona.tools)
     client.tools.select { |tool| allowed.include?(tool['name']) }
+  end
+
+  # A silent routine may end with nothing new to say (T07).
+  def silent_tools
+    @run && @silent ? [VirtualClinic::NoUpdateTool.new(@run)] : []
   end
 
   # Proposing a routine (Padrão), only in a conversation: a routine doesn't create routines.

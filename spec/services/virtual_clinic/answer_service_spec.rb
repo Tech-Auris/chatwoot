@@ -243,4 +243,16 @@ RSpec.describe VirtualClinic::AnswerService do
       expect(chat).not_to have_received(:ask)
     end
   end
+
+  it 'offers sem_novidade only to a silent routine run' do
+    offered = []
+    allow(chat).to receive(:with_tools) { |*tools| (offered << tools.map(&:name)) && chat }
+    run = VirtualClinicRoutineRun.create!(account: account, user: user, agent_key: 'secretary', kind: :routine, prompt: 'x')
+
+    described_class.new(answer, run: run, silent: true).perform
+    described_class.new(answer, run: run).perform
+
+    expect(offered.first).to include('sem_novidade')
+    expect(offered.last).not_to include('sem_novidade')
+  end
 end
