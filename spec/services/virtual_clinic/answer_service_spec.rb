@@ -116,8 +116,8 @@ RSpec.describe VirtualClinic::AnswerService do
 
     described_class.new(manager_answer).perform
 
-    expect(manager_answer.reload.attachments).to eq([{ 'type' => 'bar', 'title' => 'Leads', 'labels' => %w[out nov],
-                                                       'series' => [{ 'name' => 'Leads', 'data' => [40, 52] }] }])
+    charts = manager_answer.reload.attachments.reject { |item| item['type'] == 'sources' }
+    expect(charts).to eq([{ 'type' => 'bar', 'title' => 'Leads', 'labels' => %w[out nov], 'series' => [{ 'name' => 'Leads', 'data' => [40, 52] }] }])
     expect(ActionCable.server).to have_received(:broadcast)
       .with(user.pubsub_token, { event: 'virtual_clinic.message.activity',
                                  data: { id: manager_answer.id, persona: 'manager', account_id: account.id, tool: 'atendimento_agora' } })
@@ -297,5 +297,18 @@ RSpec.describe VirtualClinic::AnswerService do
     ensure
       Redis::Alfred.delete(VirtualClinic::Stop.key(answer.id))
     end
+  end
+
+  it 'adds the sources footer from the tools called, not from the text' do
+    tool_definitions.first['inputSchema']['properties']['desde'] = { 'type' => 'string' }
+
+    described_class.new(answer).perform
+
+    sources = answer.reload.attachments.find { |item| item['type'] == 'sources' }
+    expect(sources['items'].first).to include('tool' => 'atendimento_agora', 'from' => be_present, 'to' => be_present)
+  end
+
+  it 'tells every agent not to invent numbers' do
+    expect(VirtualClinic::Persona::AURIS_RULES).to include('Nunca invente número', 'não conferido', 'não encontrou')
   end
 end

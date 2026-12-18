@@ -367,4 +367,40 @@ describe('AiChatPanel', () => {
     });
     expect(wrapper.find('[data-pending-action]').text()).toContain('retorno');
   });
+
+  it('shows the sources and periods the server built', async () => {
+    VirtualClinicAPI.getThread.mockResolvedValue({
+      data: {
+        messages: [
+          {
+            id: 60,
+            role: 'assistant',
+            status: 'done',
+            content: 'Foram 12 leads.',
+            tool_calls: [{ name: 'funil_resumo' }],
+            attachments: [
+              {
+                type: 'sources',
+                items: [
+                  {
+                    tool: 'funil_resumo',
+                    from: '2026-12-01',
+                    to: '2026-12-07',
+                  },
+                  { tool: 'atendimento_agora' },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    });
+    const wrapper = mountPanel();
+    await flushPromises();
+
+    const footer = wrapper.find('[data-sources]').text();
+    expect(footer).toContain('01/12/2026');
+    expect(footer).toContain('07/12/2026');
+    expect(footer).toContain('VIRTUAL_CLINIC.CHAT.SOURCE_NOW');
+  });
 });

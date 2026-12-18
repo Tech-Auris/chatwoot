@@ -112,3 +112,10 @@ Cada item registra a tarefa, a dúvida e a escolha feita (a opção mais segura 
   - Helena: funil, etiqueta e transferência.
   - Marketing: nenhuma.
   - Agentes da clínica: as que estiverem nas skills deles.
+
+## T11 — Fonte e período em todo número
+
+- **Período padrão**: quando o modelo não manda `desde`/`ate`, o rodapé mostra o padrão do MCP (últimos 7 dias até hoje, no fuso da clínica). Uma data mal escrita pelo modelo também cai no padrão, porque é isso que o MCP usaria.
+- **O que entra no rodapé**: só as ferramentas de leitura do MCP. Memória, rotina, gráfico e ações não entram. As mensagens antigas, sem rodapé, continuam mostrando "Consultei…".
+- **"Não conferido"**: é uma regra do prompt base, não uma checagem no servidor. *Escolha*: conferir cada número do texto contra a saída das ferramentas daria muitos falsos positivos.
+- **Eval**: entrou um caso novo na Clara (paciente fictícia inexistente). O eval roda contra uma conta real com chave da OpenAI (`rails virtual_clinic:eval`), então não roda nos testes automáticos.

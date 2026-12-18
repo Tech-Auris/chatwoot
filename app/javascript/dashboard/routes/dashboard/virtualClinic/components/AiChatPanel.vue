@@ -103,6 +103,26 @@ const loadPendingActions = async () => {
 };
 watch(messages, loadPendingActions, { deep: true });
 
+// The footer "Fontes" (T11): tools and periods, as the server built them.
+const shortDate = iso => iso.split('-').reverse().join('/');
+const sourcesOf = message => {
+  const footer = (message.attachments || []).find(
+    item => item.type === 'sources'
+  );
+  if (!footer) return '';
+  return footer.items
+    .map(item =>
+      item.from
+        ? t('VIRTUAL_CLINIC.CHAT.SOURCE_PERIOD', {
+            tool: toolLabel(item.tool),
+            from: shortDate(item.from),
+            to: shortDate(item.to),
+          })
+        : t('VIRTUAL_CLINIC.CHAT.SOURCE_NOW', { tool: toolLabel(item.tool) })
+    )
+    .join(' · ');
+};
+
 const toolsUsed = message =>
   [
     ...new Set((message.tool_calls || []).map(call => toolLabel(call.name))),
@@ -408,7 +428,15 @@ useEmitter('virtualClinicMessageUpdated', data => {
               @decided="data => (pendingActions[data.id] = data)"
             />
             <p
-              v-if="message.tool_calls?.length"
+              v-if="sourcesOf(message)"
+              class="flex items-start gap-1 mt-2 text-xs text-n-slate-10"
+              data-sources
+            >
+              <Icon icon="i-lucide-database" class="size-3 mt-0.5 shrink-0" />
+              {{ t('VIRTUAL_CLINIC.CHAT.SOURCES', { items: sourcesOf(message) }) }}
+            </p>
+            <p
+              v-else-if="message.tool_calls?.length"
               class="flex items-center gap-1 mt-2 text-xs text-n-slate-10"
             >
               <Icon icon="i-lucide-database" class="size-3" />

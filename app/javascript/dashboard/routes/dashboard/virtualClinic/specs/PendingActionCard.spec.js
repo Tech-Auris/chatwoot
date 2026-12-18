@@ -126,7 +126,9 @@ describe('ApprovalsTab', () => {
     await flushPromises();
 
     expect(wrapper.findAll('[data-pending-action]')).toHaveLength(1);
-    expect(wrapper.findComponent(PendingActionCard).props('agentName')).toBe('Clara');
+    expect(wrapper.findComponent(PendingActionCard).props('agentName')).toBe(
+      'Clara'
+    );
   });
 
   it('shows the padlock on Free without calling the API', async () => {

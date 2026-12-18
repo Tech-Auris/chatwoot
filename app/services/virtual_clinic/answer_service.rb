@@ -128,7 +128,16 @@ class VirtualClinic::AnswerService
   # MCP tools are read-only here: a write is never run straight from the MCP.
   def allowed_definitions(client, policy)
     allowed = policy.permit(@persona.tools) - VirtualClinic::ToolPolicy.write_tools
-    client.tools.select { |tool| allowed.include?(tool['name']) }
+    definitions = client.tools.select { |tool| allowed.include?(tool['name']) }
+    @period_tools = definitions.select { |tool| tool.dig('inputSchema', 'properties', 'desde') }.pluck('name')
+    definitions
+  end
+
+  # The footer "Fontes" (T11): from the tools called, not from the text.
+  def sources
+    today = Time.current.in_time_zone(@thread.account.local_time_zone).to_date
+    items = VirtualClinic::Sources.build(@tool_calls || [], period_tools: @period_tools || [], today: today)
+    items.any? ? [{ 'type' => 'sources', 'items' => items }] : []
   end
 
   # The persona's write actions (Padrão): each one only proposes (T10).
@@ -204,7 +213,7 @@ class VirtualClinic::AnswerService
 
   def finish(**attributes)
     VirtualClinicPendingAction.discard_for(message_id: @answer.id, run_id: @run&.id) if attributes[:status] == :cancelled
-    @answer.update!(tool_calls: @tool_calls || [], attachments: @charts || [], **usage, **attributes)
+    @answer.update!(tool_calls: @tool_calls || [], attachments: (@charts || []) + sources, **usage, **attributes)
     return if @delegated
 
     ActionCableBroadcastJob.perform_later([@thread.user.pubsub_token], 'virtual_clinic.message.updated', @answer.push_event_data)

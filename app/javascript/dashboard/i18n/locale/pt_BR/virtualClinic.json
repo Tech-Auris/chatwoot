@@ -55,7 +55,10 @@
       "SHOW_DATA": "Ver dados",
       "HIDE_DATA": "Esconder dados",
       "STOP": "Parar",
-      "STOPPED": "Interrompida"
+      "STOPPED": "Interrompida",
+      "SOURCES": "Fontes: {items}",
+      "SOURCE_PERIOD": "{tool} ({from} a {to})",
+      "SOURCE_NOW": "{tool} (agora)"
     },
     "SETTINGS": {
       "TITLE": "Auris Agents",
