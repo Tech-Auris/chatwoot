@@ -13,7 +13,7 @@ class ClinicalRecord < ApplicationRecord
   CID_FORMAT = /\A[A-Z]\d{2}(\.?\d{1,2})?\z/
 
   auditable only: %i[kind title status finalized_at content], filtered: %i[content],
-            label: ->(record) { "#{record.title} · #{record.patient.full_name}" }
+            label: ->(record) { "#{record.title} · #{record.patient.display_name}" }
 
   belongs_to :account
   belongs_to :patient

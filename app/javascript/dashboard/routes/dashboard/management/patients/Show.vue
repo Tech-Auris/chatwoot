@@ -257,7 +257,7 @@ const contactRoute = computed(() => ({
       <h1
         class="m-0 text-2xl font-semibold leading-tight truncate text-n-slate-12"
       >
-        {{ isNew ? t('PATIENT_PAGE.NEW_TITLE') : form.name }}
+        {{ isNew ? t('PATIENT_PAGE.NEW_TITLE') : form.name || contact?.name }}
       </h1>
     </div>
 

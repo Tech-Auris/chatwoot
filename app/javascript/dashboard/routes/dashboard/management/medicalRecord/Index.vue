@@ -95,7 +95,7 @@ const when = iso => format(new Date(iso), 'dd/MM/yyyy HH:mm');
           "
           class="text-sm text-n-slate-12 hover:underline"
         >
-          {{ record.patient.full_name }}
+          {{ record.patient.display_name }}
           <span
             v-if="record.patient.record_number"
             class="text-xs text-n-slate-11"

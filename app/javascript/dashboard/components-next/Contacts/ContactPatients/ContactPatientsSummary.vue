@@ -74,7 +74,7 @@ useEmitter(BUS_EVENTS.PATIENT_UPDATED, ({ contact_ids: contactIds }) => {
       class="flex flex-col gap-0.5 px-2 py-1.5 rounded-lg bg-n-alpha-1"
     >
       <span class="text-sm font-medium text-n-slate-12">
-        {{ patient.full_name }}
+        {{ patient.display_name }}
       </span>
       <span
         v-if="isPadrao && canViewPii && patient.alerts"

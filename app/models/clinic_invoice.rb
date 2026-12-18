@@ -36,7 +36,7 @@ class ClinicInvoice < ApplicationRecord
   scope :active, -> { where.not(status: :canceled) }
 
   def payer_name
-    payer_insurer? ? clinic_insurer&.name : patient&.full_name
+    payer_insurer? ? clinic_insurer&.name : patient&.display_name
   end
 
   # Brings the paid amounts and statuses up to date after a payment, a refund or a new item.

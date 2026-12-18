@@ -90,7 +90,7 @@ const dateOf = iso => {
         "
         class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg outline outline-1 outline-n-weak hover:bg-n-alpha-1"
       >
-        <span class="text-sm text-n-slate-12">{{ patient.full_name }}</span>
+        <span class="text-sm text-n-slate-12">{{ patient.display_name }}</span>
         <span
           v-if="patient.last_appointment_at"
           class="text-xs text-n-slate-11"

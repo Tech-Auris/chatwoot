@@ -118,7 +118,7 @@ const statusOptions = computed(() => [
       >
         <span class="flex items-center gap-2 text-sm text-n-slate-12">
           <span class="font-medium">{{ quote.display_number }}</span>
-          {{ quote.patient.full_name }}
+          {{ quote.patient.display_name }}
           <span
             class="px-2 text-xs leading-5 rounded"
             :class="STATUS_CLASSES[quote.status]"

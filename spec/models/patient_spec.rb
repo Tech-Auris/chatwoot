@@ -39,6 +39,27 @@ RSpec.describe Patient do
     expect(patient).not_to be_valid
   end
 
+  it "waits without a name when it comes from a contact, and shows the contact's name meanwhile" do
+    contact.update!(name: 'Gabi 💕')
+    patient = create(:patient, account: account, contact: contact, full_name: '   ')
+
+    expect(patient.full_name).to be_nil
+    expect(patient.display_name).to eq('Gabi 💕')
+    expect(contact.reload.webhook_data[:patient]).to include(full_name: nil)
+    expect(build(:patient, account: account, full_name: nil)).not_to be_valid
+  end
+
+  it 'finds the names copied from the contact when the person gave nothing else' do
+    contact.update!(name: 'Gabi', phone_number: '+5511999990000')
+    copied = create(:patient, account: account, contact: contact, full_name: 'Gabi')
+    with_cpf = create(:patient, account: account, contact: create(:contact, account: account, name: 'Ana'), full_name: 'Ana', cpf: '52998224725')
+    told = create(:patient, account: account, contact: create(:contact, account: account, name: 'Bia'), full_name: 'Beatriz Lima')
+    placeholder = create(:patient, account: account, contact: create(:contact, account: account), full_name: 'Simulador')
+
+    expect(described_class.with_profile_name).to contain_exactly(copied, placeholder)
+    expect(described_class.with_profile_name).not_to include(with_cpf, told)
+  end
+
   it 'is unlinked when the contact is deleted' do
     patient = create(:patient, account: account, contact: contact)
     contact.destroy!

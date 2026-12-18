@@ -37,7 +37,7 @@ class Quotes::SendService
 
   def message_content
     I18n.with_locale(@quote.account.locale) do
-      I18n.t('quotes.message', name: @quote.patient.full_name.to_s.split.first, number: @quote.display_number,
+      I18n.t('quotes.message', name: @quote.patient.display_name.to_s.split.first, number: @quote.display_number,
                                clinic: @quote.account.name, url: @quote.public_url)
     end
   end

@@ -9,7 +9,7 @@
 class Patient < ApplicationRecord
   include Auditable
   auditable filtered: %i[cpf birth_date info social_name zip_code street address_number complement neighborhood city state alerts],
-            label: ->(record) { record.full_name }
+            label: ->(record) { record.display_name }
 
   # The Prontuário Auris fields, taken only on the Padrão plan.
   MEDICAL_RECORD_FIELDS = %w[sex social_name zip_code street address_number complement neighborhood city state alerts].freeze
@@ -32,7 +32,9 @@ class Patient < ApplicationRecord
   attr_accessor :idioma
 
   before_validation :normalize_fields
-  validates :full_name, presence: true
+  # A patient registered without a contact (front desk, ERP) needs a name; one created from a contact
+  # can wait for it (the AI asks it instead of taking the WhatsApp profile name).
+  validates :full_name, presence: true, unless: :contact_id?
   validates :phone_number, allow_blank: true, format: { with: /\A\+[1-9]\d{1,14}\z/ }
   validates :email, allow_blank: true, format: { with: Devise.email_regexp }
   validates :contact_id, uniqueness: { message: ->(*) { I18n.t('errors.patients.contact.taken') } }, allow_nil: true
@@ -45,6 +47,13 @@ class Patient < ApplicationRecord
   after_commit :broadcast_change
 
   scope :ordered, -> { order(:full_name, :id) }
+  # Patients whose name is only what the AI copied from the contact (the WhatsApp profile, the phone
+  # or a placeholder) and that hold nothing the person gave: no CPF, birth date nor ERP id.
+  scope :with_profile_name, lambda {
+    joins(:contact).where(cpf: nil, birth_date: nil, patient_id_erp: nil)
+                   .where('patients.full_name = contacts.name OR patients.full_name = patients.phone_number ' \
+                          "OR patients.full_name = contacts.phone_number OR patients.full_name IN ('Paciente', 'Simulador')")
+  }
   # Who has a birthday on `date`. Born on 29/02 counts on 28/02 when the year is not a leap year.
   scope :birthday_on, lambda { |date|
     days = date.month == 2 && date.day == 28 && !date.leap? ? [28, 29] : [date.day]
@@ -89,6 +98,12 @@ class Patient < ApplicationRecord
     account.patients.where(cpf: cpf).where.not(id: id).order(:record_number, :id).first if cpf.present?
   end
 
+  # The name the screens show: the patient's own, else the contact's (a patient the AI created waits
+  # without a name until the person tells it), else the phone number.
+  def display_name
+    full_name.presence || contact&.name.presence || phone_number
+  end
+
   # The appointments of the linked contact (an appointment belongs to the contact, see the Agenda).
   def appointments
     contact ? contact.appointments : Appointment.none
@@ -104,6 +119,7 @@ class Patient < ApplicationRecord
   private
 
   def normalize_fields
+    self.full_name = full_name.to_s.squish.presence
     self.cpf = cpf.to_s.gsub(/\D/, '').presence
     self.email = email.to_s.strip.downcase.presence
     self.phone_number = phone_number.to_s.strip.presence

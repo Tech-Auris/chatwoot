@@ -138,7 +138,7 @@ class Api::V1::Accounts::QuotesController < Api::V1::Accounts::BaseController
   def summary_json(quote)
     quote.slice(:id, :number, :status, :valid_until, :total_cents, :installments_count).merge(
       display_number: quote.display_number, created_at: quote.created_at.iso8601,
-      patient: { type: 'patient', id: quote.patient.id, full_name: quote.patient.full_name },
+      patient: { type: 'patient', id: quote.patient.id, full_name: quote.patient.full_name, display_name: quote.patient.display_name },
       professional_name: quote.professional&.name, clinic_unit_name: quote.clinic_unit.name
     )
   end

@@ -100,6 +100,13 @@ describe ContactDrop do
       expect(described_class.new(contact.reload).patient_first_name).to eq('José')
     end
 
+    it "falls back to the contact's first name while the patient has no name" do
+      contact.update!(name: 'Maria Silva')
+      create(:patient, account: contact.account, contact: contact, full_name: nil)
+
+      expect(described_class.new(contact.reload).patient_first_name).to eq('Maria')
+    end
+
     it "falls back to the contact's first name without a patient" do
       contact.update!(name: 'Maria Silva')
 

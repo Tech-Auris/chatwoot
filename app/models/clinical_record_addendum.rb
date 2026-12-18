@@ -4,7 +4,7 @@ class ClinicalRecordAddendum < ApplicationRecord
   include Auditable
 
   auditable on: %i[create], filtered: %i[content], label: lambda { |addendum|
-    "#{addendum.clinical_record.title} · #{addendum.clinical_record.patient.full_name}"
+    "#{addendum.clinical_record.title} · #{addendum.clinical_record.patient.display_name}"
   }
 
   belongs_to :account
