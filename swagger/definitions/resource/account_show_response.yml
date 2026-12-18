@@ -6,7 +6,7 @@ allOf:
         type:
           - string
           - 'null'
-        description: Latest version of AurisChat available
+        description: Latest version of Auris available
         example: "3.0.0"
       subscribed_features:
         type: array

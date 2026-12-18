@@ -156,11 +156,13 @@ const save = async () => {
 </script>
 
 <template>
-  <div class="w-full px-6 py-6 bg-n-background">
+  <div class="w-full px-8 pt-7 pb-8">
     <div class="max-w-6xl mx-auto flex flex-col gap-5">
       <div class="flex items-start justify-between gap-4">
         <div class="flex flex-col gap-1">
-          <h1 class="text-xl font-semibold text-n-slate-12">Descontos</h1>
+          <h1 class="font-display text-2xl font-semibold text-n-slate-12">
+            Descontos
+          </h1>
           <p class="text-sm text-n-slate-11">
             Descontos que o vendedor pode adicionar na proposta. Sem produtos,
             valem para o pedido todo; com produtos, só para esses itens.
@@ -168,7 +170,7 @@ const save = async () => {
         </div>
         <button
           type="button"
-          class="px-3 py-2 rounded bg-woot-500 text-white text-sm whitespace-nowrap"
+          class="px-3 py-2 rounded bg-n-brand text-n-primary-fg text-sm whitespace-nowrap"
           @click="newDiscount"
         >
           + Novo desconto
@@ -306,7 +308,7 @@ const save = async () => {
         <div class="flex gap-2">
           <button
             type="button"
-            class="px-3 py-2 rounded bg-woot-500 text-white text-sm disabled:opacity-40"
+            class="px-3 py-2 rounded bg-n-brand text-n-primary-fg text-sm disabled:opacity-40"
             :disabled="!canSave"
             @click="save"
           >
@@ -368,7 +370,7 @@ const save = async () => {
               <td class="py-2 text-right">
                 <button
                   type="button"
-                  class="text-xs text-woot-500"
+                  class="text-xs text-n-brand"
                   @click="editDiscount(discount)"
                 >
                   Editar

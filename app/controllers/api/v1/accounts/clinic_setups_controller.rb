@@ -11,7 +11,7 @@ class Api::V1::Accounts::ClinicSetupsController < Api::V1::Accounts::BaseControl
 
   INSURERS_PARAMS = {
     price_tables: [:name, :original_name, { unit_ids: [] }],
-    insurers: [:name, :original_name, :all_plans, :notes, { plans: [], unit_ids: [] }]
+    insurers: [:name, :original_name, :all_plans, :all_procedures, :notes, { plans: [], unit_ids: [] }]
   }.freeze
   PROCEDURE_PARAMS = [
     :name, :original_name, :notes, :duration_minutes, :ai_bookable, :requires_specific_professional, :price_state, :base_price_cents,

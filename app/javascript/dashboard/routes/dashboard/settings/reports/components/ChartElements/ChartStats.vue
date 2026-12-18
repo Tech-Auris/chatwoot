@@ -43,7 +43,7 @@ const trendColor = (value, key) => {
 
 <template>
   <div class="text-n-slate-11">
-    <span class="text-sm">
+    <span class="text-xs font-semibold">
       {{ metric.NAME }}
       <template v-if="isAverageMetricType(metric.KEY)">
         {{ t('REPORT.P95_SUFFIX') }}
@@ -64,7 +64,7 @@ const trendColor = (value, key) => {
         v-tooltip.top="
           isAverageMetricType(metric.KEY) ? timeMetricHint(metric.KEY) : null
         "
-        class="text-xl font-medium"
+        class="text-xl font-bold tabular-nums"
       >
         {{ displayMetric(metric.KEY) }}
       </div>

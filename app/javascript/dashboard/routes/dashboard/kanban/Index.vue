@@ -19,10 +19,10 @@ const upgradeUrl = 'https://auris.ia.br/kanban';
 
 <template>
   <section
-    class="flex flex-col items-center justify-center w-full h-full bg-n-surface-1"
+    class="flex flex-col items-center justify-center w-full h-full"
   >
     <div
-      class="flex flex-col max-w-md px-6 py-6 border shadow bg-n-solid-1 rounded-xl border-n-weak"
+      class="flex flex-col max-w-md p-6 border shadow-card bg-n-card rounded-card border-n-weak"
     >
       <div class="flex items-center w-full gap-2 mb-4">
         <span

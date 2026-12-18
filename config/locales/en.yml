@@ -180,6 +180,10 @@ en:
   errors:
     search:
       timeout: The search took too long. Try a longer or more specific term.
+    professional:
+      forbidden: "A professional login only reaches their own agenda and patients"
+      already_linked: "This professional already has a login"
+      already_member: "This e-mail already belongs to a member of the account"
     agents:
       password_not_editable: This user's password can't be changed here
     subscription:
@@ -235,6 +239,8 @@ en:
       already_added: 'This ad account is already on the list.'
     campaigns:
       template_quality_blocked: 'Sending blocked: this template has Low quality or was paused or disabled by Meta. Pick another template.'
+      template_variable_blank: 'The template variable "%{variable}" is empty. Fill it in, for example with {{contact.name}}.'
+      template_variable_unknown: 'The template variable "%{variable}" uses %{token}, which does not exist. Use, for example, {{contact.name}} or {{contact.first_name}}.'
     automation:
       scheduled_message:
         delay_out_of_range: Delay must be between 1 minute and 999 days
@@ -254,8 +260,27 @@ en:
     patients:
       cpf:
         invalid: 'is invalid (check the digits)'
+        taken: 'This CPF already belongs to another patient'
       contact:
         taken: 'already has a patient'
+      has_appointments: 'This patient has appointments and cannot be deleted'
+      padrao_only: 'Available on the Prontuário Auris'
+    clinical_records:
+      invalid_cid: 'Use a CID-10 code such as J45 or J45.9'
+      empty: 'Fill in the entry before finalizing it'
+    clinic_invoices:
+      cancel_reason_required: 'Tell the reason'
+      has_payments: 'Refund the payments of this charge before cancelling it'
+      canceled: 'This charge is canceled'
+      amount_invalid: 'Enter an amount greater than zero'
+      amount_above_remaining: 'The amount is more than what is left on this installment'
+      payment_canceled: 'This payment was already refunded'
+    quotes:
+      invalid_transition: 'This proposal cannot change to that status'
+      not_approvable: 'This proposal can no longer be approved'
+      not_editable: 'This proposal can no longer be edited'
+      outside_window: 'The conversation is outside the 24h window: copy the link and send it another way'
+      no_phone: 'The patient needs a phone number to open the proposal'
     contacts:
       pii_protected: Your access profile does not show the patient's data, so it can't be changed or sent from here
       import:
@@ -284,6 +309,7 @@ en:
     whatsapp:
       outgoing:
         provider_error: 'WhatsApp could not send this message right now.'
+        template_variables_blank: 'Not sent: the template variable %{variables} is empty.'
         provider_unreachable: 'Could not reach the WhatsApp provider.'
         send_timed_out: 'The send timed out and may have reached WhatsApp. Check the conversation on WhatsApp before sending it again.'
         send_outcome_unknown: 'The send timed out and may have gone through. Check the conversation on WhatsApp before sending it again.'
@@ -502,6 +528,19 @@ en:
         origin_date: 'Origin date'
         assignee: 'Assigned agent'
         conversation_id: 'Conversation number'
+  plan_upgrade:
+    errors:
+      already_padrao: "This account is already on the Prontuário Auris"
+    screens:
+      agenda_new: "Agenda › New appointment"
+      agenda_edit: "Agenda › Edit appointment"
+      agenda_block: "Agenda › Block time"
+      medical_record: "Electronic medical record"
+      proposals: "Proposals"
+      financial: "Financial"
+      patient_record: "Patients › Medical record"
+      patient_insurance: "Patients › Health insurance"
+      professional_login: "Clinic › Professional login"
   agenda:
     errors:
       not_configured: "This account has no ERP or calendar with an agenda configured"
@@ -517,6 +556,20 @@ en:
       google_not_connected: "the Auris Google account is not connected (Super Admin → Settings → Google)"
       google_expired: "the connection with the Google account expired or was revoked; connect again in Super Admin → Settings → Google"
       google_no_refresh_token: "Google did not return a permanent access token; remove Auris access in the Google account and connect again"
+      time_without_offset: "%{field} must be an ISO 8601 date and time with the time zone offset (e.g. 2026-12-18T09:00:00-03:00)"
+      conflict: "The professional already has an appointment at this time. Book it as a walk-in to keep both."
+      blocked: "This time is blocked in the agenda. Book it as a walk-in to book anyway."
+      outside_schedule: "This time is outside the professional's schedule in this unit. Book it as a walk-in to book anyway."
+      professional_required: "Choose the professional and the unit"
+      professional_not_in_unit: "The professional does not work in this unit"
+      patient_required: "Choose the patient (contact_id, conversation_display_id or patient_id)"
+      starts_at_required: "Choose the date and time"
+      cancel_reason_required: "Tell the reason for the cancellation"
+      invalid_duration: "Choose a duration between 5 and 480 minutes"
+      invalid_slots_period: "Choose a period of up to %{days} days"
+      padrao_only: "The Agenda books and blocks times on the Prontuário Auris"
+      mirrored_read_only: "This appointment comes from the clinic's system and is read only here"
+      not_own: "You can only change your own agenda"
   erp_catalog:
     errors:
       unauthorized: "the clinic system refused the integration token (invalid or inactive)"
@@ -712,16 +765,16 @@ en:
       description: 'Dashboard Apps allow you to create and embed applications that display user information, orders, or payment history, providing more context to your customer support agents.'
     dyte:
       name: 'Dyte'
-      short_description: 'Start video/voice calls with customers directly from AurisChat.'
-      description: 'Dyte is a product that integrates audio and video functionalities into your application. With this integration, your agents can start video/voice calls with your customers directly from AurisChat.'
+      short_description: 'Start video/voice calls with customers directly from Auris.'
+      description: 'Dyte is a product that integrates audio and video functionalities into your application. With this integration, your agents can start video/voice calls with your customers directly from Auris.'
       meeting_name: '%{agent_name} has started a meeting'
     slack:
       name: 'Slack'
       short_description: 'Receive notifications and respond to conversations directly in Slack.'
-      description: "Integrate AurisChat with Slack to keep your team in sync. This integration allows you to receive notifications for new conversations and respond to them directly within Slack's interface."
+      description: "Integrate Auris with Slack to keep your team in sync. This integration allows you to receive notifications for new conversations and respond to them directly within Slack's interface."
     webhooks:
       name: 'Webhooks'
-      description: 'Webhook events provide real-time updates about activities in your AurisChat account. You can subscribe to your preferred events, and AurisChat will send you HTTP callbacks with the updates.'
+      description: 'Webhook events provide real-time updates about activities in your Auris account. You can subscribe to your preferred events, and Auris will send you HTTP callbacks with the updates.'
     dialogflow:
       name: 'Dialogflow'
       short_description: 'Build chatbots to handle initial queries before transferring to agents.'
@@ -925,6 +978,8 @@ en:
   billing_overdue_notice:
     subject:
       failed: "Payment declined: the AI of %{clinic} was turned off"
+      warning: "Payment pending: the AI of %{clinic} will be turned off on %{ai_off_on}"
+      ai_disabled: "Payment pending: the AI of %{clinic} was turned off"
       reminder: "Payment pending: %{days} days until the suspension"
       last_day: "Payment pending: access will be suspended tomorrow"
       suspended: "Access suspended due to pending payment"
@@ -935,6 +990,12 @@ en:
     email_greeting: "Hi, %{name},"
     email_greeting_plain: "Hi,"
     status_failed: "The subscription payment of %{b}%{clinic}%{b_end} was declined today (%{failed_on}). That is why the %{b}AI was turned off%{b_end} and patients are not getting automatic replies. Ask the front desk to follow the chat manually."
+    status_warning: "The subscription payment of %{b}%{clinic}%{b_end} (%{amount}) was not confirmed. If it is not settled, the %{b}AI will be turned off in %{ai_off_days} days%{b_end} (%{ai_off_on})."
+    warning_deadline: "Nothing changes for now: the AI keeps answering patients. Without the payment, access to the platform will also be suspended on %{suspension_on}."
+    warning_automatic: "If you have already paid, please ignore this notice. Everything stays as it is once the payment is confirmed."
+    status_ai_disabled: "The subscription payment of %{b}%{clinic}%{b_end} (%{amount}) is still pending. That is why the %{b}AI was turned off%{b_end} today and patients are not getting automatic replies. Ask the front desk to follow the chat manually."
+    card: "The %{b}card is the standard payment method%{b_end} of the subscription. If you pay by boleto, pay in advance: the deadline does not change while the payment clears. To avoid this, register a card: %{link}"
+    card_link: register a card
     status_overdue: "The subscription payment of %{b}%{clinic}%{b_end} was declined on %{failed_on}. That is why the %{b}AI is off%{b_end} and patients are not getting automatic replies. Ask the front desk to follow the chat manually."
     status_suspended: "The subscription payment of %{b}%{clinic}%{b_end} was declined on %{failed_on} and, as it was not settled within %{days_total} days, %{b}access to the platform was suspended%{b_end} today (%{suspension_on}). The %{b}AI is still off%{b_end} and patients are not getting automatic replies: ask the front desk to follow up with patients manually until the payment is settled."
     deadline_days: "%{b}%{days} days%{b_end} left until access is suspended (%{suspension_on})."
@@ -1241,6 +1302,51 @@ en:
         body_html: Your account has been locked due to an excessive number of unsuccessful sign in attempts.
         action_prompt_html: "Click the link below to unlock your account:"
         unlock_account: Unlock my account
+  # Text of the clinic context the secretary AI reads (Clinic::ContextSerializer, always in pt-BR).
+  clinic_context:
+    hours_range: '%{opens} to %{closes}'
+    two_days: '%{first} and %{last}'
+    day_range: '%{first} to %{last}'
+    weekdays:
+      '0': 'Sunday'
+      '1': 'Monday'
+      '2': 'Tuesday'
+      '3': 'Wednesday'
+      '4': 'Thursday'
+      '5': 'Friday'
+      '6': 'Saturday'
+    prefixes:
+      dr: 'Dr.'
+      dra: 'Dr.'
+      prof: 'Prof.'
+    infrastructure:
+      free_parking: 'Free parking'
+      paid_parking: 'Paid parking'
+      accessibility: 'Accessibility'
+      waiting_room: 'Waiting room'
+      wifi: 'Wi-Fi'
+      breakfast: 'Breakfast'
+      kids_area: 'Kids area'
+      usb_chargers: 'USB chargers'
+      pet_friendly: 'Pet friendly'
+    payment_methods:
+      pix: 'PIX'
+      card: 'Card'
+      card_installments: 'Card in installments'
+      cash: 'Cash'
+    booking_fields:
+      full_name: 'Full name'
+      cpf: 'CPF'
+      birth_date: 'Date of birth'
+      zip_code: 'ZIP code'
+      email: 'Email'
+      rg: 'RG'
+      insurance_card: 'Insurance card'
+      address: 'Address'
+  receivables:
+    discount: 'Discount'
+  quotes:
+    message: "Hi, %{name}! Here is your proposal %{number} from %{clinic}: %{url}\nTo open it, confirm the last 4 digits of your phone."
   virtual_clinic:
     layout:
       errors:

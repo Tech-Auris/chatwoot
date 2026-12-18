@@ -1,7 +1,7 @@
 # The conversations behind a number of the funnel conversion report: one of
 # the chart stages (Agendamento, Confirmado, Comparecimentos), the lost
 # conversations of the loss-reasons donut, or the leads of one ad or one
-# AurisChat campaign on the "Campanhas e anúncios do período" grid (its latest
+# Auris campaign on the "Campanhas e anúncios do período" grid (its latest
 # stage in the period).
 #
 # Inherits the report's own scoping (period, inbox / label / origem filters,

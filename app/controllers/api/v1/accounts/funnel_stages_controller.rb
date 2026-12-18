@@ -1,4 +1,4 @@
-# Funnel stages are operational invariants of the AurisChat installation —
+# Funnel stages are operational invariants of the Auris installation —
 # they're shared by every account and aren't editable by tenants. The Super
 # Admin dashboard manages create/update/destroy. Account users can only read
 # the catalog so they can render and move conversations between stages.

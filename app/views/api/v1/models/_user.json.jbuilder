@@ -24,6 +24,8 @@ json.unseen_release_tag(
 )
 json.uid resource.uid
 json.type resource.type
+# For the MCP to pick the tools of a restricted super admin; the API is what enforces it.
+json.super_admin_role resource.super_admin_role if resource.is_a?(SuperAdmin)
 mfa_enforcement = Mfa::EnforcementService.new(user: resource)
 json.mfa_required mfa_enforcement.required?
 json.mfa_setup_deadline mfa_enforcement.setup_deadline

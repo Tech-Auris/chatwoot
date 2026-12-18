@@ -48,7 +48,7 @@ const goToContact = entry =>
       <section
         v-for="stage in stages"
         :key="stage.id"
-        class="rounded-lg border border-n-weak bg-n-surface-1 overflow-hidden"
+        class="rounded-card border border-n-weak bg-n-card/40 overflow-hidden"
       >
         <button
           type="button"
@@ -63,7 +63,9 @@ const goToContact = entry =>
             class="inline-block size-3 rounded-full flex-shrink-0"
             :style="{ backgroundColor: stage.color }"
           />
-          <span class="text-sm font-medium text-n-slate-12 truncate">
+          <span
+            class="font-display text-base font-bold text-n-slate-12 truncate"
+          >
             {{ stage.name }}
           </span>
           <span class="text-xs text-n-slate-11">
@@ -77,20 +79,22 @@ const goToContact = entry =>
         <div v-if="!collapsed[stage.id]" class="border-t border-n-weak">
           <table class="w-full text-sm">
             <thead class="bg-n-alpha-1">
-              <tr class="text-left text-xs text-n-slate-11">
-                <th class="px-4 py-2 font-medium">
+              <tr
+                class="text-left text-xs font-semibold uppercase tracking-wide text-n-slate-11"
+              >
+                <th class="h-10 px-4 font-semibold">
                   {{ t('FUNNEL.LIST.CONTACT') }}
                 </th>
-                <th class="px-4 py-2 font-medium">
+                <th class="h-10 px-4 font-semibold">
                   {{ t('FUNNEL.LIST.PHONE') }}
                 </th>
-                <th class="px-4 py-2 font-medium">
+                <th class="h-10 px-4 font-semibold">
                   {{ t('PIPELINES.LIST.ORIGIN') }}
                 </th>
-                <th class="px-4 py-2 font-medium">
+                <th class="h-10 px-4 font-semibold">
                   {{ t('PIPELINES.LIST.IN_STAGE_FOR') }}
                 </th>
-                <th class="px-4 py-2 font-medium text-right">
+                <th class="h-10 px-4 font-semibold text-right">
                   {{ t('FUNNEL.LIST.ACTIONS') }}
                 </th>
               </tr>

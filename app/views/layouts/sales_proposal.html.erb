@@ -6,13 +6,13 @@
     <%# The page is light-only; a browser in dark mode would otherwise paint the
         form controls with its own system colours. %>
     <meta name="color-scheme" content="light" />
-    <title>Proposta — AurisChat</title>
+    <title>Proposta — <%= proposal_brand_name %></title>
     <%= csrf_meta_tags %>
     <%= vite_client_tag %>
     <%= vite_javascript_tag 'sales_proposal' %>
   </head>
   <body class="bg-slate-50">
-    <main class="max-w-xl mx-auto px-4 py-10">
+    <main class="<%= content_for(:main_width).presence || 'max-w-xl' %> mx-auto px-4 py-10">
       <div class="mb-6 flex justify-center">
         <%= image_tag proposal_logo_url, alt: proposal_brand_name, class: 'h-[4.5rem]' %>
       </div>

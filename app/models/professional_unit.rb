@@ -2,7 +2,9 @@
 # prices (PPCP). `insurers_scope` = `all` (every insurer the unit takes, minus the excluded ones) or
 # `listed` (only the listed ones). This reaches the AI even without a price row.
 class ProfessionalUnit < ApplicationRecord
+  include Clinic::ContextChangeNotifier
   include Auditable
+  include Clinic::SearchIndexable
 
   INSURERS_SCOPES = %w[all listed].freeze
 

@@ -203,6 +203,8 @@ export const toProfessionalForm = (professional = {}) => ({
   absence_note: professional.absence_note || '',
   color: professional.color || '',
   active: professional.active ?? true,
+  // The login (Acesso tab) is changed on its own endpoint, never saved with the form.
+  access: professional.access || { status: 'none', email: null },
   units: (professional.units || []).map(unit => ({
     ...unit,
     schedules: unit.schedules.map(item => ({ ...item })),
@@ -216,7 +218,7 @@ export const toProfessionalForm = (professional = {}) => ({
 const ageOrNull = value => (value === '' ? null : Number(value));
 
 // Units other than the one edited go with their id only, so their schedule and insurers stay.
-export const toProfessionalPayload = (form, unitId) => ({
+export const toProfessionalPayload = ({ access, ...form }, unitId) => ({
   ...form,
   ...Object.fromEntries(
     PROFESSIONAL_LISTS.map(field => [field, compact(form[field])])

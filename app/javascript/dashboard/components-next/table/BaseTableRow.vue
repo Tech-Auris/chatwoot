@@ -8,7 +8,7 @@ defineProps({
 </script>
 
 <template>
-  <tr>
+  <tr class="transition-colors hover:bg-n-blue-3/50">
     <slot :item="item" />
   </tr>
 </template>

@@ -1,6 +1,7 @@
 # Saves the guided setup's Convênios block (both sub-screens) across the active units, by name:
 #   price_tables: [{ name, original_name, unit_ids }]  extra private tables (the "Particular" one is ensured in every unit)
-#   insurers:     [{ name, original_name, all_plans, plans: [names], notes, unit_ids }]
+#   insurers:     [{ name, original_name, all_plans, all_procedures, plans: [names], notes, unit_ids }]
+# `all_procedures` = the insurer covers every procedure of the unit (exclusions are kept in the settings).
 # An item in a unit left unmarked, or no longer sent, is deactivated, never deleted. A unit with no
 # insurer is "private only" (insurance_acceptance none); with one, it takes the listed insurers.
 class Clinic::GuidedSetup::InsurersSync
@@ -57,7 +58,8 @@ class Clinic::GuidedSetup::InsurersSync
   end
 
   def save_insurer(insurer, item)
-    insurer.update!(name: item[:name].strip, notes: item[:notes].to_s.strip.presence, plans_scope: item[:all_plans] ? 'all' : 'listed', active: true)
+    insurer.update!(name: item[:name].strip, notes: item[:notes].to_s.strip.presence, plans_scope: item[:all_plans] ? 'all' : 'listed',
+                    procedures_scope: item[:all_procedures] ? 'all' : 'listed', active: true)
     sync_plans(insurer, Array(item[:plans])) unless item[:all_plans]
     insurer
   end

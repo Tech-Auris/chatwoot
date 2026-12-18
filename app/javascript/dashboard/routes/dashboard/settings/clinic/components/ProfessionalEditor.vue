@@ -1,7 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useMapGetter } from 'dashboard/composables/store';
 import Button from 'dashboard/components-next/button/Button.vue';
 import FieldHelp from 'dashboard/components-next/fieldHelp/FieldHelp.vue';
 import FieldHelpLabel from 'dashboard/components-next/fieldHelp/FieldHelpLabel.vue';
@@ -14,6 +13,7 @@ import ErpItemPicker from 'dashboard/components-next/clinic/ErpItemPicker.vue';
 import { useErpCatalog } from 'dashboard/composables/useErpCatalog';
 import ListEditor from './ListEditor.vue';
 import ProfessionalPrices from './ProfessionalPrices.vue';
+import ProfessionalLoginAccess from 'dashboard/components-next/prontuario/ProfessionalLoginAccess.vue';
 import {
   AGE_SCOPES,
   PROFESSIONAL_LIMITS,
@@ -35,31 +35,36 @@ const props = defineProps({
   savedInUnit: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['save', 'cancel']);
+const emit = defineEmits(['save', 'cancel', 'accessChanged']);
 const { t } = useI18n();
-const accountId = useMapGetter('getCurrentAccountId');
-const accountGetter = useMapGetter('accounts/getAccount');
 const { isConnected: erpConnected } = useErpCatalog();
 
 const draft = ref(props.professional);
 const link = computed(() =>
   draft.value.units.find(item => item.clinic_unit_id === props.unit.id)
 );
-const erpEnabled = computed(
-  () => accountGetter.value(accountId.value)?.erp_enabled === true
-);
-const SECTIONS = computed(() =>
-  ['PROFILE', 'CARE', 'SCHEDULE', 'INSURERS', 'PRICES', 'ACCESS'].filter(
-    key => key !== 'ACCESS' || erpEnabled.value
-  )
-);
+// Acesso (the professional's login) is on the Prontuário Auris: on the Free plan
+// the tab shows it with a padlock (ProfessionalLoginAccess).
+const SECTIONS = [
+  'PROFILE',
+  'CARE',
+  'SCHEDULE',
+  'INSURERS',
+  'PRICES',
+  'ACCESS',
+];
 const section = ref(0);
 const sectionTabs = computed(() =>
-  SECTIONS.value.map(key => ({
+  SECTIONS.map(key => ({
     label: t(`CLINIC_SETTINGS.PROFESSIONALS.SECTIONS.${key}`),
   }))
 );
-const current = computed(() => SECTIONS.value[section.value]);
+const current = computed(() => SECTIONS[section.value]);
+
+const accessChanged = professional => {
+  draft.value.access = professional.access;
+  emit('accessChanged');
+};
 
 const prefixOptions = PROFESSIONAL_PREFIXES.map(value => ({
   value,
@@ -474,8 +479,10 @@ const canSave = computed(() => !props.disabled && draft.value.name.trim());
       :disabled="disabled"
     />
 
-    <p v-else-if="current === 'ACCESS'" class="text-sm text-n-slate-11">
-      {{ t('CLINIC_SETTINGS.PROFESSIONALS.ACCESS_SOON') }}
-    </p>
+    <ProfessionalLoginAccess
+      v-else-if="current === 'ACCESS'"
+      :professional="draft"
+      @changed="accessChanged"
+    />
   </div>
 </template>

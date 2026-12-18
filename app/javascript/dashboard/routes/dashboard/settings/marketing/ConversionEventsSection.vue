@@ -233,10 +233,12 @@ watch(
 </script>
 
 <template>
-  <section class="rounded-lg border border-n-strong bg-n-solid-1 p-6">
+  <section
+    class="rounded-card border border-n-weak bg-n-solid-1 shadow-card p-6"
+  >
     <header class="flex items-start justify-between gap-4 mb-4">
       <div>
-        <h3 class="text-base font-medium text-n-slate-12">
+        <h3 class="mb-0 font-display text-base font-bold text-n-slate-12">
           {{ t('MARKETING_ANALYTICS.EVENTS.TITLE') }}
         </h3>
         <p class="text-sm text-n-slate-11 mt-1">

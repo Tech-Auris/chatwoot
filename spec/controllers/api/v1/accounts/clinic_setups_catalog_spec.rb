@@ -28,17 +28,17 @@ RSpec.describe 'Clinic guided setup catalog API', type: :request do
       save_insurers(
         price_tables: [{ name: 'Tabela social', unit_ids: [centro.id, sul.id] }],
         insurers: [{ name: 'Unimed', all_plans: false, plans: %w[Executivo Premium], notes: 'Exige guia', unit_ids: [centro.id] },
-                   { name: 'Bradesco', all_plans: true, plans: [], unit_ids: [centro.id, sul.id] }]
+                   { name: 'Bradesco', all_plans: true, all_procedures: true, plans: [], unit_ids: [centro.id, sul.id] }]
       )
 
       expect(response).to have_http_status(:no_content)
       expect(centro.price_tables.active.pluck(:name)).to contain_exactly('Particular', 'Tabela social')
       expect(sul.price_tables.active.pluck(:name)).to contain_exactly('Particular', 'Tabela social')
       unimed = centro.insurers.find_by(name: 'Unimed')
-      expect(unimed).to have_attributes(plans_scope: 'listed', notes: 'Exige guia')
+      expect(unimed).to have_attributes(plans_scope: 'listed', procedures_scope: 'listed', notes: 'Exige guia')
       expect(unimed.plans.active.pluck(:name)).to eq(%w[Executivo Premium])
       expect(sul.insurers.pluck(:name)).to eq(['Bradesco'])
-      expect(sul.insurers.first.plans_scope).to eq('all')
+      expect(sul.insurers.first).to have_attributes(plans_scope: 'all', procedures_scope: 'all')
       expect([centro.reload, sul.reload].map(&:insurance_acceptance)).to eq(%w[listed listed])
     end
 
@@ -182,7 +182,7 @@ RSpec.describe 'Clinic guided setup catalog API', type: :request do
       expect(payload['private_only']).to be(false)
       expect(payload['price_tables']).to eq([{ 'name' => 'Social', 'unit_ids' => [centro.id, sul.id] }])
       expect(payload['insurers']).to eq([{ 'name' => 'Unimed', 'notes' => '', 'unit_ids' => [centro.id, sul.id], 'all_plans' => false,
-                                           'plans' => ['Premium'] }])
+                                           'all_procedures' => false, 'plans' => ['Premium'] }])
       expect(payload['category_kinds']).to eq([{ 'id' => consultas.id, 'key' => 'consultations', 'name' => 'Consultas' }])
       expect(payload['procedures'].first).to include(
         'name' => 'Consulta', 'unit_ids' => [centro.id, sul.id], 'duration_minutes' => 30,

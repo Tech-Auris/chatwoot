@@ -11,8 +11,11 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import SummaryReportsAPI from 'dashboard/api/summaryReports';
+import { useErpPlan } from 'dashboard/composables/useErpPlan';
+import { formatCents } from 'shared/helpers/currencyHelper';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import FunnelDrilldownDialog from 'dashboard/routes/dashboard/funnel/components/FunnelDrilldownDialog.vue';
+import RevenueCell from 'dashboard/routes/dashboard/funnel/components/RevenueCell.vue';
 
 const PRESETS = [
   { key: 'LAST_7_DAYS', days: 7 },
@@ -21,6 +24,7 @@ const PRESETS = [
 ];
 
 const { t } = useI18n();
+const { isPadrao } = useErpPlan();
 const selectedPreset = ref('LAST_30_DAYS');
 const rows = ref([]);
 const isLoading = ref(false);
@@ -46,6 +50,7 @@ const SUM_FIELDS = [
   'confirmed_count',
   'attendance_count',
   'revenue_cents',
+  'estimated_attendance_count',
   'spend_cents',
 ];
 
@@ -74,14 +79,19 @@ const fetchData = async () => {
   }
 };
 
-const formatMoney = cents => {
-  if (cents == null) return '—';
-  const value = cents / 100;
-  return new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  }).format(value);
-};
+const formatMoney = cents => (cents == null ? '—' : formatCents(cents));
+
+// Shown when the account calculates revenue: the rows then carry where it came
+// from (payments, estimated attendances or both).
+const showRevenueNotice = computed(() =>
+  rows.value.some(row => row.revenue_source)
+);
+
+const revenueNotice = computed(() =>
+  isPadrao.value
+    ? t('MARKETING_ANALYTICS_REPORT.REVENUE_NOTICE.ERP')
+    : t('MARKETING_ANALYTICS_REPORT.REVENUE_NOTICE.EXTERNAL')
+);
 
 // Columns whose number opens the conversations behind it (Meta ads only —
 // Google rows carry spend, no conversations).
@@ -118,6 +128,11 @@ const openDrilldown = (row, column) =>
 
 const formatRoas = roas => (roas == null ? '—' : `${roas.toFixed(2)}×`);
 
+const totalRoas = computed(() => {
+  const { revenue_cents: revenue, spend_cents: spend } = totals.value;
+  return spend > 0 && revenue > 0 ? revenue / spend : null;
+});
+
 onMounted(fetchData);
 watch(selectedPreset, fetchData);
 </script>
@@ -142,6 +157,14 @@ watch(selectedPreset, fetchData);
         </option>
       </select>
     </header>
+
+    <div
+      v-if="showRevenueNotice && !errorMessage && !isLoading"
+      class="flex items-start gap-2 rounded border border-n-teal-9/40 bg-n-teal-3 text-n-teal-11 p-3 text-sm"
+    >
+      <Icon icon="i-lucide-circle-check" class="size-4 mt-0.5 shrink-0" />
+      <span>{{ revenueNotice }}</span>
+    </div>
 
     <div
       v-if="errorMessage"
@@ -239,7 +262,10 @@ watch(selectedPreset, fetchData);
               </div>
             </td>
             <td class="px-3 py-2 text-right">
-              {{ formatMoney(row.revenue_cents) }}
+              <RevenueCell
+                :cents="row.revenue_cents"
+                :estimated-count="row.estimated_attendance_count"
+              />
             </td>
             <td class="px-3 py-2 text-right">
               {{ formatMoney(row.spend_cents) }}
@@ -277,12 +303,16 @@ watch(selectedPreset, fetchData);
               </div>
             </td>
             <td class="px-3 py-2 text-right">
-              {{ formatMoney(totals.revenue_cents) }}
+              <RevenueCell
+                :cents="totals.revenue_cents"
+                :estimated-count="totals.estimated_attendance_count"
+              />
             </td>
             <td class="px-3 py-2 text-right">
               {{ formatMoney(totals.spend_cents) }}
             </td>
-            <td class="px-3 py-2" colspan="3" />
+            <td class="px-3 py-2" colspan="2" />
+            <td class="px-3 py-2 text-right">{{ formatRoas(totalRoas) }}</td>
           </tr>
         </tfoot>
       </table>

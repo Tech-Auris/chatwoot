@@ -26,7 +26,7 @@ RSpec.describe Accounts::ClienteInboxesCheck do
     expect(first).to have_attributes(account_id: account.id, listed_disabled: [listed_disabled.id],
                                      enabled_unlisted: [unlisted_enabled.id], not_in_account: [foreign_inbox.id, 999_999])
     expect(first.status).to eq(
-      "listadas no Supabase e desligadas no AurisChat: #{listed_disabled.id}; ligadas no AurisChat e fora da lista: #{unlisted_enabled.id}; " \
+      "listadas no Supabase e desligadas na Auris: #{listed_disabled.id}; ligadas na Auris e fora da lista: #{unlisted_enabled.id}; " \
       "inexistentes ou de outra conta: #{foreign_inbox.id},999999"
     )
     expect(second.status).to eq('ok')

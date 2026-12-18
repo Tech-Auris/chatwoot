@@ -1,0 +1,95 @@
+{
+  "CLINICAL_RECORD": {
+    "KINDS": {
+      "anamnesis": "Anamnesis",
+      "evolution": "Evolution",
+      "certificate": "Medical certificate",
+      "exam_request": "Exam request",
+      "report": "Report"
+    },
+    "PANEL": {
+      "TITLE": "Electronic medical record",
+      "AUDIT_NOTE": "Only professionals read this record, and every opening is logged.",
+      "TEMPLATE": "Template",
+      "NEW": "New entry",
+      "NO_TEMPLATES": "No active template yet. An administrator creates them in Settings › Clinic › Templates.",
+      "EMPTY": "No entries yet.",
+      "ERROR": "Could not load the medical record. Try again in a few minutes."
+    },
+    "ENTRY": {
+      "DRAFT": "Draft",
+      "FINALIZED": "Finalized",
+      "BY": "{name} · {date}",
+      "FINALIZED_AT": "Finalized on {date}",
+      "TEXT": "Text",
+      "DIAGNOSES": "Diagnoses (CID-10)",
+      "CODE": "Code",
+      "DESCRIPTION": "Description",
+      "ADD_DIAGNOSIS": "Add diagnosis",
+      "REMOVE": "Remove",
+      "NO_ANSWER": "Not filled in",
+      "SAVE": "Save draft",
+      "SAVED": "Draft saved",
+      "FINALIZE": "Finalize",
+      "FINALIZE_CONFIRM": "Once finalized the entry can't be edited or deleted; corrections become addenda. Finalize?",
+      "FINALIZED_ALERT": "Entry finalized",
+      "DISCARD": "Discard draft",
+      "DISCARD_CONFIRM": "Discard this draft? It hasn't been finalized and will be deleted.",
+      "ERROR": "Could not save the entry. Try again.",
+      "ADDENDA": "Addenda",
+      "ADDENDUM": "Write an addendum",
+      "ADDENDUM_SAVE": "Add addendum",
+      "ADDENDUM_SAVED": "Addendum added"
+    },
+    "RECEPTION": {
+      "TITLE": "Electronic medical record",
+      "SUBTITLE": "Patients with finalized entries, by whom and when. Only the professionals read the clinical content.",
+      "SEARCH": "Search by patient name",
+      "EMPTY": "No finalized entries yet.",
+      "ERROR": "Could not load the list. Try again in a few minutes.",
+      "RECORD_NUMBER": "Record {number}",
+      "ROW": "{professional} · {date}"
+    },
+    "PATIENT_DIALOG": {
+      "TITLE_NUMBER": "Electronic medical record · Record no. {number}",
+      "DESCRIPTION": "This patient's finalized entries, by whom and when. Only the professionals read the clinical content.",
+      "EMPTY": "No finalized entries for this patient yet.",
+      "CLOSE": "Close"
+    },
+    "TEMPLATES": {
+      "DESCRIPTION": "The templates the professionals use to write the medical record. Editing a template doesn't change the entries already written.",
+      "LOCKED": "Medical record templates are part of the Prontuário Auris.",
+      "UNLOCK": "Medical record templates",
+      "EMPTY": "No templates yet.",
+      "NEW": "New template",
+      "NAME": "Name",
+      "KIND": "Type",
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "FIELDS": "Questions",
+      "ADD_FIELD": "Add question",
+      "FIELD_LABEL": "Question",
+      "FIELD_TYPE": "Answer",
+      "OPTIONS": "Options (one per line)",
+      "REMOVE_FIELD": "Remove",
+      "BODY": "Text",
+      "VARIABLES": "Variables filled in automatically:",
+      "SAVE": "Save template",
+      "CANCEL": "Cancel",
+      "EDIT": "Edit",
+      "SAVED": "Template saved",
+      "ERROR": "Could not save the template. Check the fields and try again.",
+      "FIELD_TYPES": {
+        "text": "Text",
+        "choice": "Multiple choice",
+        "scale": "Scale 0 to 10",
+        "date": "Date"
+      }
+    },
+    "ACCESS": {
+      "SEES_ALL": "Reads every patient's medical record",
+      "SEES_ALL_HINT": "Off: only the patients they saw or wrote in.",
+      "SAVED": "Medical record access updated"
+    }
+  }
+}

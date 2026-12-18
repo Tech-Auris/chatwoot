@@ -61,4 +61,26 @@ describe('patientHelper', () => {
       'e-mail': null,
     });
   });
+
+  it('sends the medical record fields only on the Prontuário Auris', () => {
+    const form = toPatientForm({
+      full_name: 'Maria',
+      record_number: 12,
+      sex: 'female',
+      city: 'Santos',
+      alerts: 'Alergia',
+    });
+    expect(form).toMatchObject({
+      recordNumber: 12,
+      sex: 'female',
+      city: 'Santos',
+    });
+    expect(toPatientPayload(form)).not.toHaveProperty('city');
+    expect(toPatientPayload(form, true)).toMatchObject({
+      sex: 'female',
+      city: 'Santos',
+      alerts: 'Alergia',
+      street: null,
+    });
+  });
 });

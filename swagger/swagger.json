@@ -1,8 +1,8 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "AurisChat API",
-    "description": "Documentação da API do AurisChat. Com ela, sistemas externos (CRMs, ERPs, automações como n8n e Make) leem e escrevem dados da sua conta: conversas, mensagens, contatos, etiquetas e mais.\n\n# Autenticação: seu token de acesso\n\nToda chamada à API precisa de um **token de acesso**. Cada usuário do AurisChat tem o seu próprio token, e a API responde com as mesmas permissões que esse usuário tem no painel.\n\n## Onde encontrar o token\n\n1. Entre no AurisChat com o usuário que a integração vai usar.\n2. Clique na sua foto no canto inferior esquerdo e abra **Configurações do Perfil**.\n3. Role até a seção **Token de acesso** e clique em **Copiar**.\n\n## Onde encontrar o ID da conta\n\nQuase todos os endereços da API começam com `/api/v1/accounts/{account_id}/`. O `account_id` é o número que aparece na barra de endereço do navegador quando você está no painel: em `https://chat.auris.ia.br/app/accounts/12/dashboard`, o ID da conta é `12`.\n\n## Como enviar o token\n\nEnvie o token no cabeçalho (header) `api_access_token` de cada requisição. Exemplo, listando as caixas de entrada da conta 12:\n\n```bash\ncurl https://chat.auris.ia.br/api/v1/accounts/12/inboxes \\\n  -H \"api_access_token: SEU_TOKEN_AQUI\"\n```\n\nPara enviar dados (criar ou alterar algo), inclua também o cabeçalho `Content-Type: application/json`:\n\n```bash\ncurl -X POST https://chat.auris.ia.br/api/v1/accounts/12/conversations/345/messages \\\n  -H \"api_access_token: SEU_TOKEN_AQUI\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"content\": \"Olá! Sua consulta está confirmada.\", \"message_type\": \"outgoing\"}'\n```\n\n## O que o token pode fazer\n\nO token herda o papel do usuário dono dele:\n\n| Papel do usuário | O que a API permite |\n|---|---|\n| **Agente** | Conversas e mensagens das caixas de entrada das quais ele é membro, contatos e etiquetas. Não altera configurações da conta. |\n| **Gerente** | Tudo o que o agente faz, em todas as caixas de entrada, mais relatórios e configurações de caixas e times. |\n| **Administrador** | Acesso completo à conta, incluindo agentes, integrações e configurações. |\n\nDica: crie um usuário específico para cada integração, com o menor papel que resolve o que ela precisa. Assim, as ações da integração ficam identificadas no histórico e fica fácil revogar o acesso sem afetar ninguém.\n\n## Boas práticas de segurança\n\n- **Trate o token como uma senha.** Quem tem o token age em nome do usuário. Não publique em sites, planilhas compartilhadas ou mensagens.\n- **Use o token só no servidor.** Nunca coloque o token em código que roda no navegador ou em aplicativos instalados no celular do cliente.\n- **Trocou de fornecedor ou suspeita de vazamento? Gere um novo token.** Em **Configurações do Perfil → Token de acesso**, clique em **Reiniciar**. O token anterior para de funcionar na hora, então atualize as integrações que usavam ele.\n- **Usuário desativado, token desativado.** Se o usuário for removido da conta, o token dele deixa de ter acesso.\n\n## Respostas de erro mais comuns\n\n| Código | O que significa | O que fazer |\n|---|---|---|\n| `401 Unauthorized` | Token ausente, inválido, reiniciado, ou o usuário não tem permissão para essa ação. | Confira o cabeçalho `api_access_token` e o papel do usuário. |\n| `404 Not Found` | O registro não existe ou não pertence a essa conta. | Confira o `account_id` e o ID do registro. |\n| `422 Unprocessable Entity` | Os dados enviados não passaram na validação. | Leia a mensagem de erro no corpo da resposta. |\n| `429 Too Many Requests` | Muitas requisições em pouco tempo. | Aguarde alguns segundos e tente de novo; espalhe as chamadas ao longo do tempo em vez de enviar tudo de uma vez. |\n",
+    "title": "Auris API",
+    "description": "Documentação da API da Auris. Com ela, sistemas externos (CRMs, ERPs, automações como n8n e Make) leem e escrevem dados da sua conta: conversas, mensagens, contatos, etiquetas e mais.\n\n# Autenticação: seu token de acesso\n\nToda chamada à API precisa de um **token de acesso**. Cada usuário da Auris tem o seu próprio token, e a API responde com as mesmas permissões que esse usuário tem no painel.\n\n## Onde encontrar o token\n\n1. Entre na Auris com o usuário que a integração vai usar.\n2. Clique na sua foto no canto inferior esquerdo e abra **Configurações do Perfil**.\n3. Role até a seção **Token de acesso** e clique em **Copiar**.\n\n## Onde encontrar o ID da conta\n\nQuase todos os endereços da API começam com `/api/v1/accounts/{account_id}/`. O `account_id` é o número que aparece na barra de endereço do navegador quando você está no painel: em `https://chat.auris.ia.br/app/accounts/12/dashboard`, o ID da conta é `12`.\n\n## Como enviar o token\n\nEnvie o token no cabeçalho (header) `api_access_token` de cada requisição. Exemplo, listando as caixas de entrada da conta 12:\n\n```bash\ncurl https://chat.auris.ia.br/api/v1/accounts/12/inboxes \\\n  -H \"api_access_token: SEU_TOKEN_AQUI\"\n```\n\nPara enviar dados (criar ou alterar algo), inclua também o cabeçalho `Content-Type: application/json`:\n\n```bash\ncurl -X POST https://chat.auris.ia.br/api/v1/accounts/12/conversations/345/messages \\\n  -H \"api_access_token: SEU_TOKEN_AQUI\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"content\": \"Olá! Sua consulta está confirmada.\", \"message_type\": \"outgoing\"}'\n```\n\n## O que o token pode fazer\n\nO token herda o papel do usuário dono dele:\n\n| Papel do usuário | O que a API permite |\n|---|---|\n| **Agente** | Conversas e mensagens das caixas de entrada das quais ele é membro, contatos e etiquetas. Não altera configurações da conta. |\n| **Gerente** | Tudo o que o agente faz, em todas as caixas de entrada, mais relatórios e configurações de caixas e times. |\n| **Administrador** | Acesso completo à conta, incluindo agentes, integrações e configurações. |\n\nDica: crie um usuário específico para cada integração, com o menor papel que resolve o que ela precisa. Assim, as ações da integração ficam identificadas no histórico e fica fácil revogar o acesso sem afetar ninguém.\n\n## Boas práticas de segurança\n\n- **Trate o token como uma senha.** Quem tem o token age em nome do usuário. Não publique em sites, planilhas compartilhadas ou mensagens.\n- **Use o token só no servidor.** Nunca coloque o token em código que roda no navegador ou em aplicativos instalados no celular do cliente.\n- **Trocou de fornecedor ou suspeita de vazamento? Gere um novo token.** Em **Configurações do Perfil → Token de acesso**, clique em **Reiniciar**. O token anterior para de funcionar na hora, então atualize as integrações que usavam ele.\n- **Usuário desativado, token desativado.** Se o usuário for removido da conta, o token dele deixa de ter acesso.\n\n## Respostas de erro mais comuns\n\n| Código | O que significa | O que fazer |\n|---|---|---|\n| `401 Unauthorized` | Token ausente, inválido, reiniciado, ou o usuário não tem permissão para essa ação. | Confira o cabeçalho `api_access_token` e o papel do usuário. |\n| `404 Not Found` | O registro não existe ou não pertence a essa conta. | Confira o `account_id` e o ID do registro. |\n| `422 Unprocessable Entity` | Os dados enviados não passaram na validação. | Leia a mensagem de erro no corpo da resposta. |\n| `429 Too Many Requests` | Muitas requisições em pouco tempo. | Aguarde alguns segundos e tente de novo; espalhe as chamadas ao longo do tempo em vez de enviar tudo de uma vez. |\n",
     "version": "1.1.0",
     "termsOfService": "https://agenteauris.com.br/termos-de-uso/",
     "contact": {
@@ -5708,7 +5708,7 @@
         ],
         "operationId": "newConversation",
         "summary": "Create New Conversation",
-        "description": "Creating a conversation in AurisChat requires a source id.",
+        "description": "Creating a conversation in Auris requires a source id.",
         "security": [
           {
             "userApiKey": []
@@ -10150,6 +10150,1787 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/agenda/slots": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "list-agenda-slots",
+        "summary": "Free slots",
+        "description": "The free slots of the native Agenda (Padrão plan): the professional's weekly schedule in the unit, cut to the unit's business hours, minus blocks, open appointments, the past and the unit's minimum notice.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "example": "2026-12-21"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Included; up to 14 days."
+          },
+          {
+            "name": "duration_minutes",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Slot length; else the duration of clinic_procedure_id, else 30."
+          },
+          {
+            "name": "clinic_procedure_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "professional_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "clinic_unit_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "professional_id": {
+                            "type": "integer"
+                          },
+                          "professional_name": {
+                            "type": "string"
+                          },
+                          "clinic_unit_id": {
+                            "type": "integer"
+                          },
+                          "starts_at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "example": "2026-12-21T09:00:00-03:00"
+                          },
+                          "ends_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`padrao_only`: the account is on the Free plan (the native Agenda is part of the Prontuário Auris). `mirrored_read_only`: the appointment comes from the clinic's external ERP.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "padrao_only",
+                        "mirrored_read_only"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Refused. `code` says why: `conflict` (the professional has another open appointment), `blocked`, `outside_schedule` (all three are accepted when sent again with `walk_in: true`), `time_without_offset`, `professional_required`, `professional_not_in_unit`, `patient_required`, `starts_at_required`, `cancel_reason_required`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/appointments": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "list-agenda-appointments",
+        "summary": "List appointments of a period",
+        "description": "Every appointment of the account between `from` and `to` (up to 31 days), native or mirrored. Any member.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "example": "2026-12-21T00:00:00-03:00"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "example": "2026-12-22T00:00:00-03:00"
+          },
+          {
+            "name": "professional_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "clinic_unit_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "scheduled",
+                              "rescheduled",
+                              "confirmed",
+                              "attended",
+                              "no_show",
+                              "canceled"
+                            ]
+                          },
+                          "starts_at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "In the unit's time zone, with the offset."
+                          },
+                          "ends_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "arrived_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time",
+                            "description": "\"Chegou\": set on an open appointment."
+                          },
+                          "attended_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "walk_in": {
+                            "type": "boolean",
+                            "description": "Booked as a walk-in (\"encaixe\"): out of the schedule or over another booking."
+                          },
+                          "return_visit": {
+                            "type": "boolean"
+                          },
+                          "notes": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "created_via": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "ai",
+                              "reception",
+                              "professional",
+                              "external",
+                              null
+                            ]
+                          },
+                          "cancel_reason": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "erp_source_id": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "external_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "mirrored": {
+                            "type": "boolean",
+                            "description": "Mirrored from the clinic's external ERP: read only."
+                          },
+                          "conversation_id": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Conversation `display_id`; null when booked at the front desk."
+                          },
+                          "contact": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "professional": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "name": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            }
+                          },
+                          "clinic_unit": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "name": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            }
+                          },
+                          "expected_amount": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "description": "Sum of the procedures' expected prices",
+                            "in reais.": null
+                          },
+                          "procedures": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "clinic_procedure_id": {
+                                  "type": "integer"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "payer_kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "particular",
+                                    "insurance"
+                                  ]
+                                },
+                                "clinic_insurer_id": {
+                                  "type": [
+                                    "integer",
+                                    "null"
+                                  ]
+                                },
+                                "clinic_insurance_plan_id": {
+                                  "type": [
+                                    "integer",
+                                    "null"
+                                  ]
+                                },
+                                "clinic_private_payment_method_id": {
+                                  "type": [
+                                    "integer",
+                                    "null"
+                                  ]
+                                },
+                                "amount": {
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ],
+                                  "description": "Expected price (Pricing::ResolveService), in reais."
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Refused. `code` says why: `conflict` (the professional has another open appointment), `blocked`, `outside_schedule` (all three are accepted when sent again with `walk_in: true`), `time_without_offset`, `professional_required`, `professional_not_in_unit`, `patient_required`, `starts_at_required`, `cancel_reason_required`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "create-agenda-appointment",
+        "summary": "Book an appointment",
+        "description": "Books in the native Agenda (Padrão plan). Pass the patient as `conversation_display_id`, `contact_id` or `patient_id`. The end comes from the procedures' durations and the expected price from the professional's prices for the payer. With a conversation, moves it to the \"Agendado\" funnel stage. Two bookings of the same professional at the same time never both pass.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "conversation_display_id": {
+                    "type": "integer",
+                    "description": "The patient's conversation; the appointment is linked to it and moves it in the funnel."
+                  },
+                  "contact_id": {
+                    "type": "integer",
+                    "description": "The patient's contact",
+                    "when there is no conversation.": null
+                  },
+                  "patient_id": {
+                    "type": "integer",
+                    "description": "A patient of Prontuário › Pacientes; gets a contact (by phone or e-mail) when it has none."
+                  },
+                  "professional_id": {
+                    "type": "integer"
+                  },
+                  "clinic_unit_id": {
+                    "type": "integer"
+                  },
+                  "starts_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2026-12-21T09:00:00-03:00",
+                    "description": "ISO 8601 with the offset; refused without it."
+                  },
+                  "duration_minutes": {
+                    "type": "integer",
+                    "description": "Only without procedures; default 30."
+                  },
+                  "procedures": {
+                    "type": "array",
+                    "description": "Replaces the list. The end is the start plus their durations (30 minutes each without one).",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "clinic_procedure_id"
+                      ],
+                      "properties": {
+                        "clinic_procedure_id": {
+                          "type": "integer"
+                        },
+                        "clinic_insurer_id": {
+                          "type": "integer",
+                          "description": "Insurance payer; without it the item is private."
+                        },
+                        "clinic_insurance_plan_id": {
+                          "type": "integer"
+                        },
+                        "clinic_private_payment_method_id": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  },
+                  "walk_in": {
+                    "type": "boolean",
+                    "description": "Book even when the time is taken, blocked or outside the schedule (\"encaixe\")."
+                  },
+                  "return_visit": {
+                    "type": "boolean"
+                  },
+                  "notes": {
+                    "type": "string"
+                  },
+                  "created_via": {
+                    "type": "string",
+                    "enum": [
+                      "ai",
+                      "reception",
+                      "professional"
+                    ],
+                    "default": "reception",
+                    "description": "Only on create; n8n sends `ai`."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Booked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "scheduled",
+                            "rescheduled",
+                            "confirmed",
+                            "attended",
+                            "no_show",
+                            "canceled"
+                          ]
+                        },
+                        "starts_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "In the unit's time zone, with the offset."
+                        },
+                        "ends_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "arrived_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time",
+                          "description": "\"Chegou\": set on an open appointment."
+                        },
+                        "attended_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "walk_in": {
+                          "type": "boolean",
+                          "description": "Booked as a walk-in (\"encaixe\"): out of the schedule or over another booking."
+                        },
+                        "return_visit": {
+                          "type": "boolean"
+                        },
+                        "notes": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "created_via": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "ai",
+                            "reception",
+                            "professional",
+                            "external",
+                            null
+                          ]
+                        },
+                        "cancel_reason": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "erp_source_id": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "external_id": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "mirrored": {
+                          "type": "boolean",
+                          "description": "Mirrored from the clinic's external ERP: read only."
+                        },
+                        "conversation_id": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "description": "Conversation `display_id`; null when booked at the front desk."
+                        },
+                        "contact": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "professional": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "name": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          }
+                        },
+                        "clinic_unit": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "name": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          }
+                        },
+                        "expected_amount": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "description": "Sum of the procedures' expected prices",
+                          "in reais.": null
+                        },
+                        "procedures": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "clinic_procedure_id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "payer_kind": {
+                                "type": "string",
+                                "enum": [
+                                  "particular",
+                                  "insurance"
+                                ]
+                              },
+                              "clinic_insurer_id": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "clinic_insurance_plan_id": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "clinic_private_payment_method_id": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "amount": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ],
+                                "description": "Expected price (Pricing::ResolveService), in reais."
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`padrao_only`: the account is on the Free plan (the native Agenda is part of the Prontuário Auris). `mirrored_read_only`: the appointment comes from the clinic's external ERP.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "padrao_only",
+                        "mirrored_read_only"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Refused. `code` says why: `conflict` (the professional has another open appointment), `blocked`, `outside_schedule` (all three are accepted when sent again with `walk_in: true`), `time_without_offset`, `professional_required`, `professional_not_in_unit`, `patient_required`, `starts_at_required`, `cancel_reason_required`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/appointments/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        }
+      ],
+      "patch": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "update-agenda-appointment",
+        "summary": "Edit an appointment",
+        "description": "Changes the keys sent (same body as booking). A new time, professional or unit is checked again. Does not move the funnel.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "conversation_display_id": {
+                    "type": "integer",
+                    "description": "The patient's conversation; the appointment is linked to it and moves it in the funnel."
+                  },
+                  "contact_id": {
+                    "type": "integer",
+                    "description": "The patient's contact",
+                    "when there is no conversation.": null
+                  },
+                  "patient_id": {
+                    "type": "integer",
+                    "description": "A patient of Prontuário › Pacientes; gets a contact (by phone or e-mail) when it has none."
+                  },
+                  "professional_id": {
+                    "type": "integer"
+                  },
+                  "clinic_unit_id": {
+                    "type": "integer"
+                  },
+                  "starts_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2026-12-21T09:00:00-03:00",
+                    "description": "ISO 8601 with the offset; refused without it."
+                  },
+                  "duration_minutes": {
+                    "type": "integer",
+                    "description": "Only without procedures; default 30."
+                  },
+                  "procedures": {
+                    "type": "array",
+                    "description": "Replaces the list. The end is the start plus their durations (30 minutes each without one).",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "clinic_procedure_id"
+                      ],
+                      "properties": {
+                        "clinic_procedure_id": {
+                          "type": "integer"
+                        },
+                        "clinic_insurer_id": {
+                          "type": "integer",
+                          "description": "Insurance payer; without it the item is private."
+                        },
+                        "clinic_insurance_plan_id": {
+                          "type": "integer"
+                        },
+                        "clinic_private_payment_method_id": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  },
+                  "walk_in": {
+                    "type": "boolean",
+                    "description": "Book even when the time is taken, blocked or outside the schedule (\"encaixe\")."
+                  },
+                  "return_visit": {
+                    "type": "boolean"
+                  },
+                  "notes": {
+                    "type": "string"
+                  },
+                  "created_via": {
+                    "type": "string",
+                    "enum": [
+                      "ai",
+                      "reception",
+                      "professional"
+                    ],
+                    "default": "reception",
+                    "description": "Only on create; n8n sends `ai`."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "scheduled",
+                            "rescheduled",
+                            "confirmed",
+                            "attended",
+                            "no_show",
+                            "canceled"
+                          ]
+                        },
+                        "starts_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "In the unit's time zone, with the offset."
+                        },
+                        "ends_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "arrived_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time",
+                          "description": "\"Chegou\": set on an open appointment."
+                        },
+                        "attended_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "walk_in": {
+                          "type": "boolean",
+                          "description": "Booked as a walk-in (\"encaixe\"): out of the schedule or over another booking."
+                        },
+                        "return_visit": {
+                          "type": "boolean"
+                        },
+                        "notes": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "created_via": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "ai",
+                            "reception",
+                            "professional",
+                            "external",
+                            null
+                          ]
+                        },
+                        "cancel_reason": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "erp_source_id": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "external_id": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "mirrored": {
+                          "type": "boolean",
+                          "description": "Mirrored from the clinic's external ERP: read only."
+                        },
+                        "conversation_id": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "description": "Conversation `display_id`; null when booked at the front desk."
+                        },
+                        "contact": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "professional": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "name": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          }
+                        },
+                        "clinic_unit": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "name": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          }
+                        },
+                        "expected_amount": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "description": "Sum of the procedures' expected prices",
+                          "in reais.": null
+                        },
+                        "procedures": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "clinic_procedure_id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "payer_kind": {
+                                "type": "string",
+                                "enum": [
+                                  "particular",
+                                  "insurance"
+                                ]
+                              },
+                              "clinic_insurer_id": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "clinic_insurance_plan_id": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "clinic_private_payment_method_id": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "amount": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ],
+                                "description": "Expected price (Pricing::ResolveService), in reais."
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`padrao_only`: the account is on the Free plan (the native Agenda is part of the Prontuário Auris). `mirrored_read_only`: the appointment comes from the clinic's external ERP.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "padrao_only",
+                        "mirrored_read_only"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Refused. `code` says why: `conflict` (the professional has another open appointment), `blocked`, `outside_schedule` (all three are accepted when sent again with `walk_in: true`), `time_without_offset`, `professional_required`, `professional_not_in_unit`, `patient_required`, `starts_at_required`, `cancel_reason_required`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/appointments/{id}/{action}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "change-agenda-appointment",
+        "summary": "Confirm, arrive, attend, no-show, cancel or reschedule",
+        "description": "`confirm` → \"Confirmado\", `attend` → \"Comparecimento (ganho)\" (records `attended_at`), `no_show` → \"No-Show\" and `reschedule` (new `starts_at`, status `rescheduled`) → \"Reagendado\" move the linked conversation in the funnel. `arrive` only records `arrived_at` (\"Chegou\"). `cancel` requires `reason` and does not move the funnel.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "confirm",
+                "arrive",
+                "attend",
+                "no_show",
+                "cancel",
+                "reschedule"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "description": "Required to cancel."
+                  },
+                  "starts_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Reschedule: the new time, with the offset."
+                  },
+                  "walk_in": {
+                    "type": "boolean",
+                    "description": "Reschedule: book even when the time is taken."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "scheduled",
+                            "rescheduled",
+                            "confirmed",
+                            "attended",
+                            "no_show",
+                            "canceled"
+                          ]
+                        },
+                        "starts_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "In the unit's time zone, with the offset."
+                        },
+                        "ends_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "arrived_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time",
+                          "description": "\"Chegou\": set on an open appointment."
+                        },
+                        "attended_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "walk_in": {
+                          "type": "boolean",
+                          "description": "Booked as a walk-in (\"encaixe\"): out of the schedule or over another booking."
+                        },
+                        "return_visit": {
+                          "type": "boolean"
+                        },
+                        "notes": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "created_via": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "ai",
+                            "reception",
+                            "professional",
+                            "external",
+                            null
+                          ]
+                        },
+                        "cancel_reason": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "erp_source_id": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "external_id": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "mirrored": {
+                          "type": "boolean",
+                          "description": "Mirrored from the clinic's external ERP: read only."
+                        },
+                        "conversation_id": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "description": "Conversation `display_id`; null when booked at the front desk."
+                        },
+                        "contact": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "professional": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "name": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          }
+                        },
+                        "clinic_unit": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "name": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          }
+                        },
+                        "expected_amount": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "description": "Sum of the procedures' expected prices",
+                          "in reais.": null
+                        },
+                        "procedures": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "clinic_procedure_id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "payer_kind": {
+                                "type": "string",
+                                "enum": [
+                                  "particular",
+                                  "insurance"
+                                ]
+                              },
+                              "clinic_insurer_id": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "clinic_insurance_plan_id": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "clinic_private_payment_method_id": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "amount": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ],
+                                "description": "Expected price (Pricing::ResolveService), in reais."
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`padrao_only`: the account is on the Free plan (the native Agenda is part of the Prontuário Auris). `mirrored_read_only`: the appointment comes from the clinic's external ERP.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "padrao_only",
+                        "mirrored_read_only"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Refused. `code` says why: `conflict` (the professional has another open appointment), `blocked`, `outside_schedule` (all three are accepted when sent again with `walk_in: true`), `time_without_offset`, `professional_required`, `professional_not_in_unit`, `patient_required`, `starts_at_required`, `cancel_reason_required`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/schedule_blocks": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "list-schedule-blocks",
+        "summary": "List blocked periods",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "clinic_unit_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "clinic_unit_id": {
+                            "type": "integer"
+                          },
+                          "clinic_unit_name": {
+                            "type": "string"
+                          },
+                          "professional_id": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "description": "Null blocks the whole unit (holiday)."
+                          },
+                          "professional_name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "reason": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "starts_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "ends_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "create-schedule-block",
+        "summary": "Block a period",
+        "description": "A professional's period (vacation, meeting; holds in every unit) or, without professional_id, the whole unit's. Padrão plan.",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "clinic_unit_id",
+                  "starts_at",
+                  "ends_at"
+                ],
+                "properties": {
+                  "clinic_unit_id": {
+                    "type": "integer"
+                  },
+                  "professional_id": {
+                    "type": "integer"
+                  },
+                  "starts_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2026-12-25T00:00:00-03:00"
+                  },
+                  "ends_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2026-12-26T00:00:00-03:00"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Blocked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "payload": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "clinic_unit_id": {
+                          "type": "integer"
+                        },
+                        "clinic_unit_name": {
+                          "type": "string"
+                        },
+                        "professional_id": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "description": "Null blocks the whole unit (holiday)."
+                        },
+                        "professional_name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "reason": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "starts_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "ends_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`padrao_only`: the account is on the Free plan (the native Agenda is part of the Prontuário Auris). `mirrored_read_only`: the appointment comes from the clinic's external ERP.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "padrao_only",
+                        "mirrored_read_only"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Refused. `code` says why: `conflict` (the professional has another open appointment), `blocked`, `outside_schedule` (all three are accepted when sent again with `walk_in: true`), `time_without_offset`, `professional_required`, `professional_not_in_unit`, `patient_required`, `starts_at_required`, `cancel_reason_required`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/schedule_blocks/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        }
+      ],
+      "delete": {
+        "tags": [
+          "Agenda"
+        ],
+        "operationId": "delete-schedule-block",
+        "summary": "Unblock a period",
+        "security": [
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Unblocked"
+          },
+          "403": {
+            "description": "`padrao_only`: the account is on the Free plan (the native Agenda is part of the Prontuário Auris). `mirrored_read_only`: the appointment comes from the clinic's external ERP.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "padrao_only",
+                        "mirrored_read_only"
+                      ]
+                    }
+                  }
                 }
               }
             }
@@ -16360,7 +18141,7 @@
               "properties": {
                 "account_id": {
                   "type": "integer",
-                  "description": "AurisChat account id. The account must be linked to a Stripe customer."
+                  "description": "Auris account id. The account must be linked to a Stripe customer."
                 },
                 "text": {
                   "type": "integer",
@@ -17949,7 +19730,7 @@
               "busy",
               "offline"
             ],
-            "description": "The availability status of the agent computed by AurisChat."
+            "description": "The availability status of the agent computed by Auris."
           },
           "auto_offline": {
             "type": "boolean",
@@ -18567,7 +20348,7 @@
                   "string",
                   "null"
                 ],
-                "description": "Latest version of AurisChat available",
+                "description": "Latest version of Auris available",
                 "example": "3.0.0"
               },
               "subscribed_features": {
@@ -18855,7 +20636,7 @@
           },
           "pubsub_token": {
             "type": "string",
-            "description": "The token to be used to connect to AurisChat websocket"
+            "description": "The token to be used to connect to Auris websocket"
           }
         }
       },
@@ -24863,7 +26644,7 @@
         "schema": {
           "type": "string"
         },
-        "description": "Id of the session for which the conversation is created.\n\n\n\n Source Ids can be obtained through contactable inboxes API or via generated.<br/><br/>Website: AurisChat generated string which can be obtained from webhook events. <br/> Phone Channels(Twilio): Phone number in e164 format <br/> Email Channels: Contact Email address <br/> API Channel: Any Random String"
+        "description": "Id of the session for which the conversation is created.\n\n\n\n Source Ids can be obtained through contactable inboxes API or via generated.<br/><br/>Website: Auris generated string which can be obtained from webhook events. <br/> Phone Channels(Twilio): Phone number in e164 format <br/> Email Channels: Contact Email address <br/> API Channel: Any Random String"
       },
       "contact_sort_param": {
         "in": "query",
@@ -25168,6 +26949,10 @@
       "description": "The clinic's patients, linked to the contacts (Prontuário)"
     },
     {
+      "name": "Agenda",
+      "description": "The native Agenda of the Prontuário Auris (Padrão plan): free slots, bookings, status actions and blocks"
+    },
+    {
       "name": "Funnel",
       "description": "Kanban-style conversation funnel — stages, board view and audit trail"
     },
@@ -25305,6 +27090,7 @@
         "Funnel",
         "Inboxes",
         "Patients",
+        "Agenda",
         "Integrations",
         "Labels",
         "Messages",

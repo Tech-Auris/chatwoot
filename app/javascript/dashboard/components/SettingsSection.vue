@@ -30,7 +30,10 @@ export default {
   >
     <div class="grid grid-cols-1 lg:grid-cols-8 gap-6">
       <div class="col-span-2">
-        <p v-if="title" class="text-base text-n-brand mb-0 font-medium">
+        <p
+          v-if="title"
+          class="mb-0 font-display text-base font-bold leading-tight text-n-slate-12"
+        >
           {{ title }}
         </p>
         <p class="text-sm mb-2 text-n-slate-11 leading-5 tracking-normal mt-2">

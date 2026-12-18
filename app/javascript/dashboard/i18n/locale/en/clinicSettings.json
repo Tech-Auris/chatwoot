@@ -22,7 +22,8 @@
       "ASSISTANT": "AI assistant",
       "INSURANCE": "Insurance",
       "PROCEDURES": "Procedures",
-      "PROFESSIONALS": "Professionals"
+      "PROFESSIONALS": "Professionals",
+      "RECORD_TEMPLATES": "Templates"
     },
     "LIST": {
       "COUNT": "{n}/{max}",
@@ -201,7 +202,20 @@
       "PLAN_KIND": "Type (e.g. outpatient)",
       "EXCLUDED": "Not accepted",
       "EXCLUSION_REASON": "Reason the AI gives the patient",
-      "ADD_PLAN": "Add plan"
+      "ALL_PROCEDURES": "Covers every procedure of the unit",
+      "ALL_PROCEDURES_ON": "The AI confirms this insurer for any procedure of the unit, new ones included, as covered with nothing for the patient to pay. A specific price line still wins.",
+      "ALL_PROCEDURES_OFF": "Off: the insurer only covers the procedures with a specific price line.",
+      "ALL_PROCEDURES_SUMMARY": "Every procedure ({n} not covered)",
+      "NOT_COVERED": "Procedures not covered",
+      "NO_EXCLUSIONS": "No exception: it covers every procedure of the unit.",
+      "EXCLUSION_NOTES": "Note (e.g. needs authorization)",
+      "ADD_EXCLUSION": "Add a procedure not covered",
+      "REMOVE_EXCLUSION": "Remove",
+      "ADD_PLAN": "Add plan",
+      "CARD_MIN_DIGITS": "Card: minimum digits",
+      "CARD_MAX_DIGITS": "Card: maximum digits",
+      "CARD_VALIDITY_REQUIRED": "Card validity required",
+      "PAYMENT_TERM_DAYS": "Payment term (days)"
     },
     "PROCEDURES": {
       "TITLE": "Procedures",
@@ -242,7 +256,6 @@
       "NAME": "Name",
       "ADD_INTERVAL": "Add hours",
       "UNIT_TAKES_NO_INSURANCE": "This unit does not take insurance, so its professionals only see private patients.",
-      "ACCESS_SOON": "Login for professionals comes in a later release.",
       "SECTIONS": {
         "PROFILE": "Profile",
         "CARE": "Care",

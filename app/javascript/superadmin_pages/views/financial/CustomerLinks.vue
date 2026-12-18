@@ -213,11 +213,13 @@ const customerLabel = customer => {
 </script>
 
 <template>
-  <div class="p-6">
+  <div class="px-8 pt-7 pb-8">
     <div class="mb-6">
-      <h1 class="text-xl font-medium text-slate-900">Vínculos com o Stripe</h1>
+      <h1 class="font-display text-2xl font-semibold text-n-slate-12">
+        Vínculos com o Stripe
+      </h1>
       <p class="text-sm text-slate-500 mt-1">
-        Relaciona cada conta do AurisChat ao cliente correspondente no Stripe. O
+        Relaciona cada conta da Auris ao cliente correspondente no Stripe. O
         vínculo é gravado dos dois lados, então também aparece no painel do
         Stripe.
       </p>
@@ -250,7 +252,7 @@ const customerLabel = customer => {
           class="px-1 py-2 text-sm -mb-px border-b-2"
           :class="
             activeTab === tab.id
-              ? 'border-woot-500 text-woot-500'
+              ? 'border-n-brand text-n-brand'
               : 'border-transparent text-slate-600'
           "
           @click="changeTab(tab.id)"
@@ -268,7 +270,7 @@ const customerLabel = customer => {
           placeholder="Buscar conta pelo nome"
           class="border border-slate-100 rounded-md p-2 text-sm w-72"
         />
-        <button type="submit" class="text-sm text-woot-500">Buscar</button>
+        <button type="submit" class="text-sm text-n-brand">Buscar</button>
         <label class="flex items-center gap-2 text-sm text-slate-700">
           <input v-model="onlyPaymentMissing" type="checkbox" />
           IA ligada sem forma de pagamento
@@ -357,7 +359,7 @@ const customerLabel = customer => {
                     <button
                       type="button"
                       :disabled="saving"
-                      class="text-woot-500 text-xs disabled:opacity-50"
+                      class="text-n-brand text-xs disabled:opacity-50"
                       @click="linkAccount(account, suggestion.id)"
                     >
                       Vincular
@@ -400,7 +402,7 @@ const customerLabel = customer => {
                   :class="
                     account.token_payment_method === 'boleto'
                       ? 'text-slate-600'
-                      : 'text-woot-500'
+                      : 'text-n-brand'
                   "
                   @click="toggleTokenBoleto(account)"
                 >
@@ -412,7 +414,7 @@ const customerLabel = customer => {
                 </button>
                 <button
                   type="button"
-                  class="text-woot-500 mr-3"
+                  class="text-n-brand mr-3"
                   @click="openPicker(account)"
                 >
                   {{ activeTab === 'linked' ? 'Trocar' : 'Escolher' }}
@@ -468,7 +470,7 @@ const customerLabel = customer => {
                     <button
                       type="button"
                       :disabled="saving || !pickerValue"
-                      class="px-3 py-2 text-sm rounded-md bg-woot-500 text-white disabled:opacity-50"
+                      class="px-3 py-2 text-sm rounded-md bg-n-brand text-n-primary-fg disabled:opacity-50"
                       @click="linkAccount(account, pickerValue)"
                     >
                       Vincular selecionado
@@ -494,7 +496,7 @@ const customerLabel = customer => {
       >
         <button
           type="button"
-          class="text-woot-500 disabled:opacity-40"
+          class="text-n-brand disabled:opacity-40"
           :disabled="page <= 1"
           @click="page -= 1"
         >
@@ -505,7 +507,7 @@ const customerLabel = customer => {
         </span>
         <button
           type="button"
-          class="text-woot-500 disabled:opacity-40"
+          class="text-n-brand disabled:opacity-40"
           :disabled="page >= meta.total_pages"
           @click="page += 1"
         >

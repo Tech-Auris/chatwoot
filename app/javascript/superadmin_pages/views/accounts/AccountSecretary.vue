@@ -252,7 +252,7 @@ onMounted(load);
             <span
               role="button"
               tabindex="0"
-              class="cursor-pointer text-woot-500"
+              class="cursor-pointer text-n-brand"
               @click="selectAll"
               @keydown.enter="selectAll"
             >
@@ -261,7 +261,7 @@ onMounted(load);
             <span
               role="button"
               tabindex="0"
-              class="cursor-pointer text-woot-500"
+              class="cursor-pointer text-n-brand"
               @click="clearAll"
               @keydown.enter="clearAll"
             >

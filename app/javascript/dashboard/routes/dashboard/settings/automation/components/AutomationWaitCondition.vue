@@ -46,6 +46,11 @@ const props = defineProps({
     type: String,
     default: null,
   },
+  // The saved time can't be changed (the account has the waits turned off): shown, not edited.
+  delayReadOnly: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const eventName = defineModel('eventName', { type: String, required: true });
@@ -470,9 +475,17 @@ defineExpose({ validate, resetValidation });
                 v-model:unit="unit"
                 :min="minDelay"
                 :max="MAX_DELAY_MINUTES"
+                :disabled="delayReadOnly"
               />
             </div>
           </div>
+          <p
+            v-if="delayReadOnly"
+            class="mb-0 text-xs text-n-amber-11"
+            data-test="wait-delay-locked"
+          >
+            {{ $t('AUTOMATION.ADD.FORM.WAIT.LOCKED_DISABLED') }}
+          </p>
           <div class="flex items-center gap-3 min-h-8">
             <span class="text-sm w-20 shrink-0 text-n-slate-11">
               {{ $t('AUTOMATION.ADD.FORM.WAIT.INBOX_LABEL') }}

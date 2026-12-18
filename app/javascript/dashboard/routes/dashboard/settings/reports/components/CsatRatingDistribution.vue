@@ -42,7 +42,7 @@ const getRatingCount = value => {
 
 <template>
   <div
-    class="shadow outline-1 outline outline-n-container rounded-xl bg-n-solid-2 px-6 py-5"
+    class="px-6 py-5 rounded-card border border-n-weak bg-n-card/40 shadow-card"
   >
     <span class="text-sm font-medium text-n-slate-11">
       {{ $t('CSAT_REPORTS.METRIC.RATING_DISTRIBUTION') }}

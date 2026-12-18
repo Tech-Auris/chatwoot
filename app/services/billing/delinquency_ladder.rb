@@ -17,6 +17,11 @@
 # go out while the ladder will suspend the account (not after a status change
 # by hand).
 #
+# The older monthly customers (Billing::LegacyMonthlySubscription) follow their
+# own track (`billing_ladder_track`), entered through the daily scan only: day 0
+# just warns, the AI is turned off on day LEGACY_MONTHLY_AI_OFF_DAYS
+# (`advance!`) and the rest is the same.
+#
 # Besides the license, the postpaid tokens hold the AI off for their own
 # reasons (TOKEN_REASONS: an unpaid token invoice, no payment method for the
 # tokens), through `hold!` and `release!`. The reasons add up: the AI stays
@@ -31,6 +36,8 @@
 # write of the ladder goes through here.
 class Billing::DelinquencyLadder
   SUSPENSION_DAYS = 10
+  LEGACY_MONTHLY = 'legacy_monthly'.freeze
+  LEGACY_MONTHLY_AI_OFF_DAYS = 3
   SUSPENDED_MESSAGES_RETENTION_DAYS = 30
   # Days are counted on the calendar of the customers, so a charge that failed
   # in the afternoon is still suspended by the morning job of the tenth day.
@@ -48,14 +55,14 @@ class Billing::DelinquencyLadder
 
   # Stripe resends events and retries the charge, each failure arriving as a
   # new event: only the first one starts the ladder.
-  def start!(invoice:, sales_quote: nil)
+  def start!(invoice:, sales_quote: nil, track: nil)
     started = account.with_lock do
       next false if account.billing_overdue?
 
-      enter!(invoice, sales_quote)
+      enter!(invoice, sales_quote, track)
       true
     end
-    notify('failed', account.billing_overdue_since) if started
+    notify(legacy_monthly? ? 'warning' : 'failed', account.billing_overdue_since) if started
   end
 
   def advance!
@@ -63,7 +70,7 @@ class Billing::DelinquencyLadder
       next unless account.billing_overdue?
 
       detect_manual_override!
-      kind = suspend! if suspension_due?
+      kind = suspension_due? ? suspend! : turn_ai_off_after_warning!
       purge_suspended_messages! if purge_due?
       kind || reminder_due
     end
@@ -74,20 +81,11 @@ class Billing::DelinquencyLadder
   # open in Stripe; otherwise it stays on the ladder.
   def settle!(invoice:, sales_quote: nil)
     return unless account.billing_overdue?
-    return if overdue_invoice_left?(invoice)
+    return if Billing::OverdueInvoices.new(account).left_after?(invoice)
 
-    cycle = account.with_lock do
-      next unless account.billing_overdue?
-
-      overdue_since = account.billing_overdue_since
-      detect_manual_override!
-      restore = owns_status?
-      account.update!(status: restore ? status_after_license : account.status, **cleared_state)
-      record('account_reactivated', sales_quote, invoice_id: invoice['id'], status: account.status, status_restored: restore,
-                                                 ai_hold_reasons: account.billing_ai_hold_reasons.presence)
-      overdue_since
-    end
-    notify('paid', cycle) if cycle
+    cycle = account.with_lock { clear_license!(invoice, sales_quote) if account.billing_overdue? }
+    # A voided invoice gives the account back with nothing received.
+    notify('paid', cycle) if cycle && invoice['status'] != 'void'
   end
 
   # A token reason turns the AI off (from AI_ON_STATUSES only). True when this
@@ -99,8 +97,9 @@ class Billing::DelinquencyLadder
     account.with_lock do
       next false if hold_reasons.include?(reason.to_s)
 
-      turned_off = !account.billing_hold? && AI_ON_STATUSES.include?(account.status)
-      start_token_hold!(turned_off) unless account.billing_hold?
+      held = ai_held?
+      turned_off = !held && AI_ON_STATUSES.include?(account.status)
+      start_token_hold!(turned_off) unless held
       account.update!(billing_ai_hold_reasons: hold_reasons + [reason.to_s])
       record('ai_disabled_by_billing', nil, reason: reason.to_s) if turned_off
       turned_off
@@ -115,11 +114,11 @@ class Billing::DelinquencyLadder
       next false unless hold_reasons.include?(reason.to_s)
 
       account.update!(billing_ai_hold_reasons: hold_reasons - [reason.to_s])
-      next false if account.billing_hold?
+      next false if ai_held?
 
       detect_manual_override!
       restore = owns_status?
-      account.update!(status: restore ? account.status_before_billing : account.status, status_before_billing: nil, billing_hold_status: nil)
+      end_token_hold!(restore)
       record('ai_restored_by_billing', nil, reason: reason.to_s, status: account.status, status_restored: restore)
       restore
     end
@@ -131,17 +130,65 @@ class Billing::DelinquencyLadder
     account.billing_overdue_since && (local_date(account.billing_overdue_since) + SUSPENSION_DAYS.days)
   end
 
+  # When the AI of an older monthly customer is turned off. Nil on the other
+  # track, where it is off since day 0.
+  def ai_off_on
+    local_date(account.billing_overdue_since) + LEGACY_MONTHLY_AI_OFF_DAYS.days if account.billing_overdue? && legacy_monthly?
+  end
+
+  # Where the account is on the ladder, for the Super Admin: `warning`,
+  # `ai_off`, `suspended`, or `manual` once the team changed the status.
+  def stage
+    return unless account.billing_overdue?
+    return 'manual' unless owns_status?
+    return 'suspended' if account.suspended?
+
+    warning_only? ? 'warning' : 'ai_off'
+  end
+
   private
 
-  def enter!(invoice, sales_quote)
-    disable_ai = AI_ON_STATUSES.include?(account.status) && !Billing::PrepaidTokenBalance.available?(account)
+  def legacy_monthly?
+    account.billing_ladder_track == LEGACY_MONTHLY
+  end
+
+  # Days 0 to 2 of the older monthly customers: overdue, with the AI still on.
+  def warning_only?
+    legacy_monthly? && local_date(Time.current) < ai_off_on
+  end
+
+  # Billing already keeps the AI off: a token reason, or the license past its
+  # warning days.
+  def ai_held?
+    hold_reasons.any? || (account.billing_overdue? && !warning_only?)
+  end
+
+  def enter!(invoice, sales_quote, track)
+    disable_ai = track.nil? && ai_can_be_turned_off?
     status = disable_ai ? 'ai_disabled' : account.status
     # A token hold already keeps the status from before it.
     before = account.billing_ai_hold_reasons.any? ? account.status_before_billing : account.status
     account.update!(billing_overdue_since: Time.current, billing_invoice_url: invoice['hosted_invoice_url'],
-                    status_before_billing: before, status: status, billing_hold_status: status)
-    record('payment_failed', sales_quote, invoice_id: invoice['id'], status: account.status_before_billing)
+                    status_before_billing: before, status: status, billing_hold_status: status, billing_ladder_track: track)
+    record('payment_failed', sales_quote, invoice_id: invoice['id'], status: account.status_before_billing, **legacy_charge(invoice))
     record('ai_disabled_by_billing', sales_quote, invoice_id: invoice['id']) if disable_ai
+  end
+
+  # What the notices say about the charge of an older monthly customer.
+  def legacy_charge(invoice)
+    legacy_monthly? ? { amount: invoice['amount_remaining'], collection_method: invoice['collection_method'] } : {}
+  end
+
+  def ai_can_be_turned_off?
+    AI_ON_STATUSES.include?(account.status) && !Billing::PrepaidTokenBalance.available?(account)
+  end
+
+  def turn_ai_off_after_warning!
+    return unless legacy_monthly? && !warning_only? && owns_status? && ai_can_be_turned_off?
+
+    account.update!(status: :ai_disabled, billing_hold_status: :ai_disabled)
+    record('ai_disabled_by_billing', nil, overdue_since: account.billing_overdue_since)
+    'ai_disabled'
   end
 
   def hold_reasons
@@ -151,6 +198,25 @@ class Billing::DelinquencyLadder
   def start_token_hold!(turned_off)
     status = turned_off ? 'ai_disabled' : account.status
     account.update!(status_before_billing: account.status, status: status, billing_hold_status: status)
+  end
+
+  # Returns the cycle it closed.
+  def clear_license!(invoice, sales_quote)
+    overdue_since = account.billing_overdue_since
+    detect_manual_override!
+    restore = owns_status?
+    account.update!(status: restore ? status_after_license : account.status, **cleared_state)
+    record('account_reactivated', sales_quote, invoice_id: invoice['id'], status: account.status, status_restored: restore,
+                                               ai_hold_reasons: account.billing_ai_hold_reasons.presence)
+    overdue_since
+  end
+
+  # With the license still in its warning days, the ladder goes on from the
+  # status given back.
+  def end_token_hold!(restore)
+    status = restore ? account.status_before_billing : account.status
+    kept = account.billing_overdue? ? { billing_hold_status: (status if restore) } : { status_before_billing: nil, billing_hold_status: nil }
+    account.update!(status: status, **kept)
   end
 
   # The license is paid; a token reason left keeps the AI off (and the account
@@ -211,25 +277,13 @@ class Billing::DelinquencyLadder
     record('suspended_messages_purged', nil, **counts)
   end
 
-  def overdue_invoice_left?(paid_invoice)
-    return false if paid_invoice['customer'].blank?
-
-    open_invoices = Integrations::Stripe::Client.new.list_invoices(status: 'open', customer_id: paid_invoice['customer'], limit: 100)
-    open_invoices.data.any? { |invoice| invoice['id'] != paid_invoice['id'] && overdue?(invoice) }
-  end
-
-  # A card invoice has no due date: it is overdue once a charge was tried.
-  def overdue?(invoice)
-    invoice['due_date'].present? ? Time.zone.at(invoice['due_date']).past? : invoice['attempted'] == true
-  end
-
   def local_date(time)
     time.in_time_zone(TIME_ZONE).to_date
   end
 
   # A token reason left keeps the status from before and the hold.
   def cleared_state
-    license = { billing_overdue_since: nil, billing_invoice_url: nil, billing_suspended_at: nil }
+    license = { billing_overdue_since: nil, billing_invoice_url: nil, billing_suspended_at: nil, billing_ladder_track: nil }
     return license.merge(status_before_billing: nil, billing_hold_status: nil) if account.billing_ai_hold_reasons.empty?
 
     license.merge(billing_hold_status: owns_status? ? status_after_license : nil)

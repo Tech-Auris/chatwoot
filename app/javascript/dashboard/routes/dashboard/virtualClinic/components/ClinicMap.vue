@@ -76,7 +76,7 @@ const fitScale = ref(1);
 const framing = ref('me');
 const MAX_SCALE = 4;
 // How much closer than "fit" the view opens on the user's avatar.
-const ME_ZOOM = 2;
+const ME_ZOOM = 1.3;
 // "Fit" frames the clinic only; zooming out shows the garden around it
 // (all of it at `sceneScale`) and then the plan view.
 const sceneScale = ref(1);

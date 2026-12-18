@@ -467,7 +467,7 @@ export default {
       return `draft-${this.conversationIdByRoute}-${this.replyType}`;
     },
     audioRecordFormat() {
-      // Notes stay inside AurisChat: MP3 plays everywhere and stays small.
+      // Notes stay inside Auris: MP3 plays everywhere and stays small.
       if (this.isOnPrivateNote) {
         return AUDIO_FORMATS.MP3;
       }

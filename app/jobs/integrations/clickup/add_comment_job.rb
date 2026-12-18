@@ -1,4 +1,4 @@
-# Posts a comment on a ClickUp task on behalf of the AurisChat operator who
+# Posts a comment on a ClickUp task on behalf of the Auris operator who
 # hit "Adicionar informação" on the ticket detail modal. Prefixes with the
 # operator's name so the ops team sees who wrote what — the ClickUp comment
 # author will be the API key owner (Auris | Admin), not the operator.

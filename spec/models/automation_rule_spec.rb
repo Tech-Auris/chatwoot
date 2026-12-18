@@ -401,6 +401,31 @@ RSpec.describe AutomationRule do
       expect(rule.pending_executions.pending.count).to eq(1)
     end
 
+    context 'when the rule is a flow\'s wait' do
+      let(:rule) do
+        flow = create(:flow, account: account)
+        create(:automation_rule, account: account, flow: flow, event_name: 'conversation_updated', execution_delay: 60,
+                                 conditions: [status_condition], actions: [{ 'action_name' => 'start_flow', 'action_params' => [flow.id] }])
+      end
+
+      it 'keeps the armed rows and their deadline when only the time changes' do
+        due_at = rule.pending_executions.first.due_at
+        rule.update!(execution_delay: 120)
+        expect(rule.pending_executions.pending.pluck(:due_at)).to eq([due_at])
+      end
+
+      it 'still discards them when anything else changes with the time' do
+        rule.update!(execution_delay: 120, conditions: [status_condition.merge('values' => ['open'])])
+        expect(rule.pending_executions.armed).to be_empty
+      end
+
+      it 'still discards them for an inactivity wait, whose clock reads the current time' do
+        rule.update_column(:execution_delay_trigger, 'inactivity') # rubocop:disable Rails/SkipsModelValidations
+        rule.reload.update!(execution_delay: 120)
+        expect(rule.pending_executions.armed).to be_empty
+      end
+    end
+
     it 'leaves armed rows untouched on a name-only edit' do
       rule.update!(name: 'Renamed rule')
       expect(rule.pending_executions.pending.count).to eq(1)

@@ -1,7 +1,7 @@
 # Turns an AsaaS webhook event about a payment into the two things the sales
 # flow needs to hear about: a row in the per-instalment audit trail, and — on
 # the first paid parcel — the same conversion the manual "Registrar pagamento
-# AsaaS" button runs (Stripe customer, out-of-band paid invoice, AurisChat
+# AsaaS" button runs (Stripe customer, out-of-band paid invoice, Auris
 # account, ClickUp sync).
 #
 # Payments AsaaS delivers that we cannot tie to a sale (unknown installment
@@ -33,11 +33,8 @@ class Webhooks::Asaas::PaymentEventHandler
 
     return register_token_payment(token_invoice) if token_invoice
 
-    upgrade = UpgradeOrder.find_by(asaas_installment_id: installment_id.presence || payment['id'])
-    return register_upgrade(upgrade) if upgrade.present?
-
-    renewal = LicenseRenewal.find_by(asaas_installment_id: installment_id.presence || payment['id'])
-    return register_renewal(renewal) if renewal.present?
+    billing_record = billing_record_for(installment_id.presence || payment['id'])
+    return register_billing_record(billing_record) if billing_record
     return if installment_id.blank?
 
     quote = SalesQuote.find_by(asaas_installment_id: installment_id)
@@ -90,19 +87,23 @@ class Webhooks::Asaas::PaymentEventHandler
     Rails.logger.info("[asaas webhook] convert skipped for #{quote.id}: #{e.message}")
   end
 
-  # An upgrade bought on Settings → Minha assinatura: the first money in pays
-  # it (a 1x card is a single charge, matched by its own id).
-  def register_upgrade(order)
-    return unless MONEY_IN_EVENTS.include?(event)
-
-    Billing::RegisterUpgradeService.new(order: order, paid_via: 'asaas').perform
+  # What an existing customer pays on AsaaS apart from the sale: an upgrade
+  # bought on Settings → Minha assinatura, a license renewal or a commercial
+  # offer. A 1x card is a single charge, matched by its own id.
+  def billing_record_for(asaas_id)
+    UpgradeOrder.find_by(asaas_installment_id: asaas_id) || LicenseRenewal.find_by(asaas_installment_id: asaas_id) ||
+      CommercialOffer.find_by(asaas_installment_id: asaas_id)
   end
 
-  # A license renewal paid on the renewal page: the first parcel renews it.
-  def register_renewal(renewal)
+  # The first money in pays it.
+  def register_billing_record(record)
     return unless MONEY_IN_EVENTS.include?(event)
 
-    Billing::RegisterRenewalPaymentService.new(renewal: renewal, paid_via: 'asaas').perform
+    case record
+    when UpgradeOrder then Billing::RegisterUpgradeService.new(order: record, paid_via: 'asaas').perform
+    when LicenseRenewal then Billing::RegisterRenewalPaymentService.new(renewal: record, paid_via: 'asaas').perform
+    else Sales::RegisterCommercialOfferPaymentService.new(offer: record, paid_via: 'asaas').perform
+    end
   end
 
   def token_invoice

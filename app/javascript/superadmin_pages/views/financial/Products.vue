@@ -231,10 +231,12 @@ const submitNewProduct = () =>
 </script>
 
 <template>
-  <div class="p-6">
+  <div class="px-8 pt-7 pb-8">
     <div class="flex items-center justify-between mb-6">
       <div>
-        <h1 class="text-xl font-medium text-slate-900">Produtos</h1>
+        <h1 class="font-display text-2xl font-semibold text-n-slate-12">
+          Produtos
+        </h1>
         <p class="text-sm text-slate-500 mt-1">
           Catálogo lido direto do Stripe. Alterações feitas aqui vão para o
           Stripe na hora.
@@ -243,7 +245,7 @@ const submitNewProduct = () =>
       <button
         v-if="componentData.configured"
         type="button"
-        class="px-3 py-2 text-sm rounded-md bg-woot-500 text-white hover:brightness-110"
+        class="px-3 py-2 text-sm rounded-md bg-n-brand text-n-primary-fg hover:brightness-110"
         @click="showNewProduct = !showNewProduct"
       >
         Novo produto
@@ -320,7 +322,7 @@ const submitNewProduct = () =>
           <button
             type="submit"
             :disabled="saving"
-            class="px-3 py-2 text-sm rounded-md bg-woot-500 text-white disabled:opacity-50"
+            class="px-3 py-2 text-sm rounded-md bg-n-brand text-n-primary-fg disabled:opacity-50"
           >
             Criar
           </button>
@@ -346,7 +348,7 @@ const submitNewProduct = () =>
         </label>
         <button
           type="button"
-          class="ml-auto text-sm text-woot-500"
+          class="ml-auto text-sm text-n-brand"
           :disabled="loading"
           @click="fetchProducts"
         >
@@ -415,14 +417,14 @@ const submitNewProduct = () =>
               <td class="py-3 text-right whitespace-nowrap">
                 <button
                   type="button"
-                  class="text-woot-500 mr-3"
+                  class="text-n-brand mr-3"
                   @click="startEdit(product)"
                 >
                   Editar
                 </button>
                 <button
                   type="button"
-                  class="text-woot-500 mr-3"
+                  class="text-n-brand mr-3"
                   @click="startPricing(product)"
                 >
                   Novo preço
@@ -438,7 +440,7 @@ const submitNewProduct = () =>
                 <button
                   v-else
                   type="button"
-                  class="text-woot-500"
+                  class="text-n-brand"
                   @click="reactivateProduct(product)"
                 >
                   Reativar
@@ -473,7 +475,7 @@ const submitNewProduct = () =>
                     <button
                       type="submit"
                       :disabled="saving"
-                      class="px-3 py-2 text-sm rounded-md bg-woot-500 text-white disabled:opacity-50"
+                      class="px-3 py-2 text-sm rounded-md bg-n-brand text-n-primary-fg disabled:opacity-50"
                     >
                       Salvar
                     </button>
@@ -531,7 +533,7 @@ const submitNewProduct = () =>
                     <button
                       type="submit"
                       :disabled="saving"
-                      class="px-3 py-2 text-sm rounded-md bg-woot-500 text-white disabled:opacity-50"
+                      class="px-3 py-2 text-sm rounded-md bg-n-brand text-n-primary-fg disabled:opacity-50"
                     >
                       Criar preço
                     </button>

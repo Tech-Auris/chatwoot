@@ -34,6 +34,7 @@ class Sales::RegisterAsaasPaymentService
 
     account = Sales::ConvertQuoteService.new(quote: quote).perform.account
     Sales::ClickupCrmSyncJob.perform_later(quote.id, 'paid_fields')
+    Sales::CompleteSaleService.new(quote: quote).perform
     Result.new(quote: quote.reload, account: account, renewal: open_first_renewal(account))
   end
 
@@ -63,12 +64,16 @@ class Sales::RegisterAsaasPaymentService
 
     invoice = client.create_invoice(
       customer_id: customer_id,
-      items: [{ description: "AurisChat — #{quote.prospect_name}", unit_amount: quote.total_amount, quantity: 1 }],
+      items: [invoice_item],
       days_until_due: 1,
       description: quote.discount_summary.presence,
       metadata: { sales_quote_id: quote.id, asaas_installment_id: quote.asaas_installment_id }
     )
     client.pay_invoice_out_of_band(invoice.id, paid_via: 'asaas')
     quote.update!(stripe_invoice_id: invoice.id)
+  end
+
+  def invoice_item
+    { description: "#{BrandName.current} — #{quote.prospect_name}", unit_amount: quote.total_amount, quantity: 1 }
   end
 end

@@ -1,7 +1,9 @@
 # One interval of the professional's weekly schedule in a unit (0 = Sunday … 6 = Saturday). A day
 # may have several intervals (morning and afternoon), never overlapping.
 class ProfessionalSchedule < ApplicationRecord
+  include Clinic::ContextChangeNotifier
   include Auditable
+  include Clinic::SearchIndexable
 
   auditable account: ->(schedule) { schedule.professional_unit.professional.account_id },
             label: ->(schedule) { schedule.professional_unit.professional.name }

@@ -23,7 +23,7 @@ module Sales::ProposalsHelper
   end
 
   def proposal_brand_name
-    GlobalConfig.get('INSTALLATION_NAME')['INSTALLATION_NAME'].presence || 'AurisChat'
+    BrandName.current
   end
 
   # Prefers the dynamic PIX cob Inter issued for this proposal — it already

@@ -2,10 +2,12 @@
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
+import { formatCents } from 'shared/helpers/currencyHelper';
+import RevenueCell from './RevenueCell.vue';
 
 // Table sitting below the funnel chart. Each row is one Meta ad (grouped by
 // the Cloud referral's `source_id`, `kind: 'ad'`) or one campaign sent from
-// AurisChat (`kind: 'internal_campaign'`) or one trackable WhatsApp link
+// Auris (`kind: 'internal_campaign'`) or one trackable WhatsApp link
 // (`trackedLink: true`, no spend), with the same funnel buckets the
 // KPI strip above uses so a value in the grid always reconciles with the
 // aggregate. The bucket "Em qualificação" is the first funnel stage past the
@@ -47,14 +49,9 @@ const formatRate = value => {
   return `${Number(value).toFixed(1)}%`;
 };
 
-const currencyFormatter = new Intl.NumberFormat('pt-BR', {
-  style: 'currency',
-  currency: 'BRL',
-});
-
 const formatMoney = cents => {
   if (cents === null || cents === undefined) return '--';
-  return currencyFormatter.format(cents / 100);
+  return formatCents(cents);
 };
 
 const formatRoas = roas =>
@@ -114,6 +111,13 @@ const formatRoas = roas =>
               {{
                 t(
                   'FUNNEL_CONVERSION_REPORTS.CAMPAIGN_BREAKDOWN.HEADERS.ATTENDANCE'
+                )
+              }}
+            </th>
+            <th class="py-2 pr-3 whitespace-nowrap text-right">
+              {{
+                t(
+                  'FUNNEL_CONVERSION_REPORTS.CAMPAIGN_BREAKDOWN.HEADERS.REVENUE'
                 )
               }}
             </th>
@@ -249,6 +253,14 @@ const formatRoas = roas =>
               <div class="text-xs text-n-slate-11 leading-tight">
                 {{ formatRate(row.attendance.rate) }}
               </div>
+            </td>
+            <td class="py-3 pr-3 whitespace-nowrap text-right">
+              <RevenueCell
+                v-if="row.revenueSource"
+                :cents="row.revenueCents"
+                :estimated-count="row.estimatedAttendanceCount"
+              />
+              <span v-else>--</span>
             </td>
             <td class="py-3 pr-3 whitespace-nowrap text-right font-medium">
               {{ formatMoney(row.spendCents) }}

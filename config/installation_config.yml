@@ -15,7 +15,7 @@
 
 # ------- Branding Related Config ------- #
 - name: INSTALLATION_NAME
-  value: 'Chatwoot'
+  value: 'Auris'
   display_title: 'Installation Name'
   description: 'The installation wide name that would be used in the dashboard, title etc.'
 - name: LOGO_THUMBNAIL
@@ -39,7 +39,7 @@
   display_title: 'Widget Brand URL'
   description: 'The URL that would be used in the widget under the section “Powered By”'
 - name: BRAND_NAME
-  value: 'Chatwoot'
+  value: 'Auris'
   display_title: 'Brand Name'
   description: 'The name that would be used in emails and the widget'
 - name: BRAND_COLOR
@@ -629,7 +629,7 @@
   type: secret
 - name: AUTENTIQUE_WEBHOOK_SECRET
   display_title: 'Autentique — código do webhook'
-  description: 'Uma sequência aleatória longa, criada por você (ex.: gerada num gerenciador de senhas). Ela vai no fim da URL do webhook, mostrada abaixo: só quem tem a URL completa consegue avisar o AurisChat.'
+  description: 'Uma sequência aleatória longa, criada por você (ex.: gerada num gerenciador de senhas). Ela vai no fim da URL do webhook, mostrada abaixo: só quem tem a URL completa consegue avisar a Auris.'
   value: ''
   locked: false
   type: secret
@@ -718,6 +718,12 @@
   value: false
   type: boolean
   locked: false
+- name: BILLING_LADDER_LEGACY_MONTHLY_ENABLED
+  display_title: 'Régua de inadimplência dos clientes mensais antigos'
+  description: 'Ligado, o cliente mensal antigo (assinatura criada à mão no Stripe, sem proposta) com pagamento em atraso recebe aviso, tem a IA desligada em 3 dias e a conta suspensa em 10. Quem já estiver atrasado começa a contar no dia em que a chave é ligada. Antes de ligar, confira a aba "Em atraso" em Financeiro → Assinaturas. Desligar impede novas entradas; quem já está na régua segue até pagar.'
+  value: false
+  type: boolean
+  locked: false
 - name: FOLLOW_UP_END_WAIT_MINUTES
   display_title: 'Tempo de espera após o último FUP (minutos)'
   description: 'Padrão das contas que não definem o seu: sem resposta nesse tempo depois do último follow-up, a conversa vai para Perdido.'
@@ -760,6 +766,17 @@
   description: 'ID do usuário "IA | Auris". Atribuir uma conversa a ele liga o status da IA; tirar a atribuição desliga.'
   value: '61'
   locked: false
+- name: CLINIC_CONTEXT_WEBHOOK_URL
+  display_title: 'Webhook de atualização do contexto da clínica'
+  description: 'Chamado (evento clinic_context.updated) uns 10 segundos depois que uma conta migrada do Dashboard altera o cadastro da Clínica, para o n8n regravar o cache da secretária. Em branco, nada é enviado.'
+  value: ''
+  locked: false
+- name: CLINIC_CONTEXT_WEBHOOK_SECRET
+  display_title: 'Segredo do webhook do contexto da clínica'
+  description: 'Assina cada chamada como o webhook da secretária: cabeçalhos X-Chatwoot-Timestamp e X-Chatwoot-Signature (sha256=HMAC-SHA256 de "timestamp.corpo").'
+  value: ''
+  type: secret
+  locked: false
 - name: COMMERCIAL_ACCOUNT_ADMIN_USER_ID
   display_title: 'Administrador Auris das contas novas (ID do usuário)'
   description: 'Usuário da equipe Auris incluído como administrador em toda conta criada pela área de contratação. O cliente entra como gerente.'
@@ -772,7 +789,7 @@
   locked: false
 - name: COMMERCIAL_ACCOUNT_WEBHOOK_SECRET
   display_title: 'Segredo do webhook de cadastro final'
-  description: 'Assina cada chamada no cabeçalho X-Auris-Signature (sha256=HMAC-SHA256 do corpo), para o fluxo conferir que veio do AurisChat.'
+  description: 'Assina cada chamada no cabeçalho X-Auris-Signature (sha256=HMAC-SHA256 do corpo), para o fluxo conferir que veio da Auris.'
   value: ''
   type: secret
   locked: false
@@ -797,6 +814,11 @@
   description: 'Lista do Comercial onde cada adicional contratado em Configurações → Minha assinatura abre uma tarefa, com cliente, itens, valor e forma de pagamento. Em branco, nenhuma tarefa é criada.'
   value: ''
   locked: false
+- name: COMMERCIAL_UPGRADE_NOTIFY_PHONE
+  display_title: 'Telefone que recebe o interesse no Prontuário Auris'
+  description: 'Cada clique em "Contratar o Prontuário Auris" manda uma mensagem para este WhatsApp, pela caixa do comercial acima, com a clínica, quem clicou, a tela e a hora. Em branco, nada é enviado.'
+  value: ''
+  locked: false
 - name: COMMERCIAL_RESERVATION_REMINDER_TIME
   display_title: 'Horário do lembrete de último dia'
   description: 'Horário de Brasília. No último dia da reserva, quem ainda não contratou recebe o lembrete a partir desse horário.'
@@ -815,7 +837,7 @@
   locked: false
 - name: CLICKUP_WEBHOOK_ID
   display_title: 'ClickUp Webhook ID'
-  description: 'Populated automatically the first time an API key is saved — the app registers a webhook with the ClickUp team so ticket status and “Resposta para o Cliente” changes flow back into AurisChat. Do not edit manually.'
+  description: 'Populated automatically the first time an API key is saved — the app registers a webhook with the ClickUp team so ticket status and “Resposta para o Cliente” changes flow back into Auris. Do not edit manually.'
   value: ''
   locked: false
 - name: CLICKUP_WEBHOOK_SECRET

@@ -55,6 +55,8 @@ json.status @account.status
 # The delinquency ladder, for the overdue warning on the platform.
 json.billing_overdue_since @account.billing_overdue_since
 json.suspension_on Billing::DelinquencyLadder.new(@account).suspension_on
+# Older monthly customers: the day the AI is turned off (a warning until then).
+json.billing_ai_off_on Billing::DelinquencyLadder.new(@account).ai_off_on
 json.billing_invoice_url @account.billing_invoice_url
 # The license renewal bar (LicenseRenewal#phase): from 15 days before the due
 # date until it is paid.

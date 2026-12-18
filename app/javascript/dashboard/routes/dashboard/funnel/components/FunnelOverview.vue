@@ -195,7 +195,7 @@ const table = useVueTable({
 <template>
   <div class="flex flex-col flex-1 gap-3 px-6 py-5 overflow-auto">
     <section class="flex flex-col gap-2 pb-2">
-      <span class="text-heading-1 text-n-slate-12">
+      <span class="font-display text-xl font-bold text-n-slate-12">
         {{ $t('FUNNEL_REPORTS.HEADER') }}
       </span>
       <p
@@ -218,7 +218,7 @@ const table = useVueTable({
         <div v-if="!pipelineId" class="relative flex-shrink-0">
           <select
             :value="inboxId"
-            class="h-10 text-sm rounded-md border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-1 focus:ring-n-blue-9 w-[10.5rem]"
+            class="h-10 text-sm rounded-control border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-2 focus:ring-n-ring w-[10.5rem]"
             @change="onInboxChange"
           >
             <option value="">
@@ -236,7 +236,7 @@ const table = useVueTable({
         <div class="relative flex-shrink-0">
           <select
             :value="labelName"
-            class="h-10 text-sm rounded-md border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-1 focus:ring-n-blue-9 w-[10.5rem]"
+            class="h-10 text-sm rounded-control border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-2 focus:ring-n-ring w-[10.5rem]"
             @change="onLabelChange"
           >
             <option value="">
@@ -254,7 +254,7 @@ const table = useVueTable({
         <div v-if="!pipelineId" class="relative flex-shrink-0">
           <select
             :value="origem"
-            class="h-10 text-sm rounded-md border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-1 focus:ring-n-blue-9 w-[12rem]"
+            class="h-10 text-sm rounded-control border border-n-weak bg-n-input-background px-2 text-n-slate-12 focus:outline-none focus:ring-2 focus:ring-n-ring w-[12rem]"
             @change="onOrigemChange"
           >
             <option value="">
@@ -272,7 +272,7 @@ const table = useVueTable({
     </div>
 
     <div
-      class="relative flex-1 overflow-auto px-2 py-2 shadow outline-1 outline outline-n-container rounded-xl bg-n-solid-2"
+      class="relative flex-1 overflow-auto px-2 py-2 rounded-card border border-n-weak bg-n-card/40 shadow-card"
     >
       <ReportLoadError
         v-if="loadError"
@@ -290,7 +290,7 @@ const table = useVueTable({
       >
         <div
           v-if="isLoading"
-          class="absolute inset-0 flex justify-center pt-[12.5rem] bg-n-solid-1/70 rounded-xl pointer-events-none"
+          class="absolute inset-0 flex justify-center pt-[12.5rem] bg-n-solid-1/70 rounded-card pointer-events-none"
         >
           <Spinner :size="32" class="text-n-brand" />
         </div>

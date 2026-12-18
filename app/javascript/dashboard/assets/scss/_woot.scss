@@ -36,7 +36,7 @@ body {
 }
 
 .tooltip {
-  @apply bg-n-solid-2 text-n-slate-12 py-1 px-2 z-40 text-xs rounded-md max-w-96;
+  @apply bg-n-solid-2 text-n-slate-12 border border-n-weak shadow-md py-1.5 px-3 z-40 text-sm rounded-nav max-w-96;
 }
 
 .tooltip-balloon .v-popper__inner {
