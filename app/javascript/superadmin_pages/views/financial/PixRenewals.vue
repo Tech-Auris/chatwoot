@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue';
+import RegisterSubscriptionModal from './RegisterSubscriptionModal.vue';
 
 const props = defineProps({
   componentData: {
@@ -23,6 +24,7 @@ const METHOD_LABELS = {
 };
 
 const HISTORY_LABELS = {
+  renewal_subscription_registered: 'Assinatura cadastrada',
   renewal_option_enabled: 'Opção liberada',
   renewal_amount_adjusted: 'Valor ajustado',
   renewal_cancelled: 'Renovação cancelada',
@@ -68,6 +70,7 @@ const paidVia = ref('inter');
 // The renewal being adjusted or cancelled, with the amount (in reais) and the
 // reason asked for.
 const editing = ref(null);
+const registering = ref(false);
 const editAmount = ref('');
 const editReason = ref('');
 
@@ -213,6 +216,11 @@ const confirmEdit = async () => {
   );
 };
 
+const subscriptionRegistered = () => {
+  registering.value = false;
+  fetchData();
+};
+
 const methodLabel = method => METHOD_LABELS[method] || '—';
 const historyLabel = entry => HISTORY_LABELS[entry.event] || entry.event;
 const historyDetail = entry => {
@@ -222,6 +230,8 @@ const historyDetail = entry => {
   if (entry.event === 'renewal_amount_adjusted')
     return `${formatAmount(metadata.to)} — ${metadata.reason}`;
   if (entry.event === 'renewal_cancelled') return metadata.reason;
+  if (entry.event === 'renewal_subscription_registered')
+    return metadata.user_name;
   return '';
 };
 
@@ -353,6 +363,13 @@ const alertMessage = computed(() => {
           @click="activeTab = tab.id"
         >
           {{ tab.label }}
+        </button>
+        <button
+          type="button"
+          class="px-3 py-1.5 mb-2 ml-auto rounded bg-woot-500 text-white text-sm"
+          @click="registering = true"
+        >
+          Cadastrar assinatura
         </button>
       </div>
 
@@ -514,6 +531,13 @@ const alertMessage = computed(() => {
         </tbody>
       </table>
     </template>
+
+    <RegisterSubscriptionModal
+      v-if="registering"
+      :registration-url="componentData.registration_url"
+      @close="registering = false"
+      @registered="subscriptionRegistered"
+    />
 
     <div
       v-if="editing"

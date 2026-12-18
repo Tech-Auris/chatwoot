@@ -114,6 +114,108 @@ RSpec.describe 'Super Admin accounts API', type: :request do
     end
   end
 
+  describe 'New account form defaults' do
+    let(:contacts) { { name_owner: 'Dra. Ana', phone_contact: '+5511988887777', email_contact: 'ana@clinica.com.br' } }
+
+    before { sign_in(super_admin, scope: :super_admin) }
+
+    # What a browser posts back from the "New account" form: every field as rendered.
+    def form_body(html)
+      form = Nokogiri::HTML(html).at_css('form.form')
+      inputs = form.css('input[name]:not([type=checkbox]):not([type=submit]), input[type=checkbox][checked]')
+      inputs.map { |input| [input['name'], input['value'].to_s] } +
+        form.css('textarea[name]').map { |textarea| [textarea['name'], textarea.text.delete_prefix("\n")] } +
+        form.css('select[name]').map { |select| [select['name'], (select.at_css('option[selected]') || select.at_css('option'))&.[]('value').to_s] }
+    end
+
+    def post_form(fields, overrides = {})
+      fields = fields.reject { |name, _| overrides.key?(name) } + overrides.to_a
+      post '/super_admin/accounts', params: URI.encode_www_form(fields),
+                                    headers: { 'CONTENT_TYPE' => 'application/x-www-form-urlencoded' }
+    end
+
+    def contact_params
+      contacts.transform_keys { |key| "account[#{key}]" }
+    end
+
+    it 'opens with a new integration GUID each time, the default escalation message and the contacts marked required' do
+      get '/super_admin/accounts/new'
+      page = Nokogiri::HTML(response.body)
+      first_guid = page.at_css('input[name="account[guid]"]')['value']
+      get '/super_admin/accounts/new'
+      second_guid = Nokogiri::HTML(response.body).at_css('input[name="account[guid]"]')['value']
+
+      expect(first_guid).to match(/\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/)
+      expect(second_guid).not_to eq(first_guid)
+      expect(page.at_css('textarea[name="ai_config[mensagem_de_escala_para_o_usuario]"]').text.strip).to eq(Account::DEFAULT_ESCALATION_MESSAGE)
+      expect(page.at_css('textarea[name="follow_up[end_flow][escalation_message]"]').text.strip).to be_empty
+      %w[name_owner phone_contact email_contact].each do |attribute|
+        expect(page.at_css("input[name=\"account[#{attribute}]\"]").ancestors('.field-unit').first['class']).to include('field-unit--required')
+      end
+    end
+
+    it 'creates the account with the values shown when nothing is changed' do
+      get '/super_admin/accounts/new'
+      guid = Nokogiri::HTML(response.body).at_css('input[name="account[guid]"]')['value']
+
+      expect { post_form(form_body(response.body), contact_params.merge('account[name]' => 'Clínica Nova')) }.to change(Account, :count).by(1)
+
+      account = Account.order(:id).last
+      expect(account).to have_attributes(name: 'Clínica Nova', guid: guid, funnel_enabled: true, ai_status_uses_attribute: true,
+                                         reporting_timezone: 'America/Sao_Paulo', **contacts)
+      expect(account.ai_config['mensagem_de_escala_para_o_usuario']).to eq(Account::DEFAULT_ESCALATION_MESSAGE)
+      expect(account.allow_dynamic_special_scenario).to be(true)
+      expect(account.follow_up).to eq(Account::DEFAULT_FOLLOW_UP)
+    end
+
+    it 'keeps a cleared message and an unticked default, and gives a cleared GUID a new one' do
+      get '/super_admin/accounts/new'
+      fields = form_body(response.body).reject { |name, value| name == 'auris_settings[funnel_enabled]' && value == '1' }
+
+      post_form(fields, contact_params.merge('account[name]' => 'Clínica Nova', 'account[guid]' => '',
+                                             'ai_config[mensagem_de_escala_para_o_usuario]' => ''))
+
+      account = Account.order(:id).last
+      expect(account.funnel_enabled).to be(false)
+      expect(account.guid).to be_present
+      expect(account.ai_config).to be_nil
+    end
+
+    it 'does not create the account without the owner and contacts, keeping what was typed' do
+      get '/super_admin/accounts/new'
+      fields = form_body(response.body)
+
+      %w[name_owner phone_contact email_contact].each do |missing|
+        expect do
+          post_form(fields, contact_params.merge('account[name]' => 'Clínica Nova', "account[#{missing}]" => ''))
+        end.not_to change(Account, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        page = Nokogiri::HTML(response.body)
+        expect(page.at_css('#error_explanation').text).to include("can't be blank")
+        expect(page.at_css('input[name="account[name]"]')['value']).to eq('Clínica Nova')
+      end
+    end
+
+    it 'shows a repeated GUID as a form error' do
+      account.update!(guid: 'guid-em-uso')
+      get '/super_admin/accounts/new'
+
+      post_form(form_body(response.body), contact_params.merge('account[name]' => 'Clínica Nova', 'account[guid]' => 'guid-em-uso'))
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(Nokogiri::HTML(response.body).at_css('#error_explanation').text).to include('Guid has already been taken')
+    end
+
+    it 'still saves an older account without owner and contacts' do
+      account.update_columns(name_owner: nil, phone_contact: nil, email_contact: nil) # rubocop:disable Rails/SkipsModelValidations
+
+      put "/super_admin/accounts/#{account.id}", params: { account: { name: 'Renomeada' } }
+
+      expect(account.reload.name).to eq('Renomeada')
+    end
+  end
+
   describe 'POST /super_admin/accounts/{account_id}/reset_cache' do
     before do
       create(:label, account: account)
@@ -327,6 +429,23 @@ RSpec.describe 'Super Admin accounts API', type: :request do
 
       expect(account.reload.settings['allow_dynamic_special_scenario']).to be(true)
       expect(account.webhook_data.dig(:settings, :allow_dynamic_special_scenario)).to be(true)
+    end
+
+    it 'turns the dynamic special scenarios flag off when unchecked' do
+      put "/super_admin/accounts/#{account.id}", params: params.deep_merge(auris_settings: { allow_dynamic_special_scenario: '0' })
+
+      expect(account.reload.settings['allow_dynamic_special_scenario']).to be(false)
+    end
+
+    it 'opens the new account form with the dynamic special scenarios flag checked and the default follow-up' do
+      get '/super_admin/accounts/new'
+
+      expect(response).to have_http_status(:success)
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css('input[type=checkbox][name="auris_settings[allow_dynamic_special_scenario]"]')['checked']).to be_present
+      expect(page.css('input[name="follow_up[steps][]"]').map { |input| input['value'] }).to eq(['240', '480', '720', nil, nil])
+      expect(page.at_css('input[name="follow_up[end_flow][wait_minutes]"]')['value']).to eq('1440')
+      expect(page.at_css('textarea[name="follow_up[end_flow][summary_message]"]').text.strip).to eq('@resumo@')
     end
 
     it 'turns the reopen handoff to the AI on and off' do
@@ -552,7 +671,7 @@ RSpec.describe 'Super Admin accounts API', type: :request do
           params: { account: { name: account.name }, follow_up: follow_up_params.merge(steps: %w[1 2 3 4 5 6]) }
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(account.reload.follow_up).to be_nil
+      expect(account.reload.follow_up).to eq(Account::DEFAULT_FOLLOW_UP)
     end
 
     it 'leaves the follow-up untouched when the section was not posted' do

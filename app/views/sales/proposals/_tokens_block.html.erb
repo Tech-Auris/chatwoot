@@ -1,0 +1,41 @@
+<% missing = %i[pending confirming].include?(@tokens_state) %>
+<section class="bg-white rounded-lg shadow p-6 <%= 'ring-2 ring-woot-500' if missing && !%i[pending confirming].include?(@subscription_state) %>">
+  <div class="flex items-start justify-between gap-3">
+    <h2 class="text-base font-medium text-slate-900">1. Forma de pagamento dos tokens</h2>
+    <%= render 'payment_status_badge', state: @tokens_state %>
+  </div>
+  <p class="mt-2 text-sm text-slate-600">
+    Os tokens são cobrados todo mês, conforme o uso. É uma cobrança separada
+    da assinatura.
+  </p>
+
+  <% case @tokens_state %>
+  <% when :waived %>
+    <p class="mt-3 text-sm text-slate-700">
+      Tokens por boleto, combinado com o seu consultor. Não é preciso cadastrar cartão.
+    </p>
+  <% when :done %>
+    <p class="mt-3 text-sm text-slate-700">Cartão cadastrado.</p>
+  <% when :confirming %>
+    <p class="mt-3 text-sm text-slate-700">
+      Estamos confirmando o cadastro do seu cartão. Esta página se atualiza sozinha.
+    </p>
+  <% else %>
+    <p class="mt-3 text-sm text-slate-700">
+      Nada é cobrado agora: basta cadastrar o cartão que será usado nas cobranças mensais.
+    </p>
+    <% if @proposal.billing_cycle_monthly? %>
+      <p class="mt-3 rounded bg-yellow-50 px-3 py-2 text-sm text-yellow-800">
+        Como o seu plano é mensal, este mesmo cartão também será usado nas
+        próximas mensalidades.
+      </p>
+    <% end %>
+    <%= form_with url: sales_proposal_save_token_card_path(@proposal.public_token), method: :post, class: 'mt-4' do |f| %>
+      <p class="text-xs text-slate-500">
+        Você será redirecionado ao ambiente da plataforma de pagamentos e volta
+        para esta página ao terminar.
+      </p>
+      <%= f.submit 'Cadastrar cartão', class: 'mt-3 w-full px-3 py-2 rounded bg-woot-500 text-white text-sm cursor-pointer' %>
+    <% end %>
+  <% end %>
+</section>

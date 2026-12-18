@@ -239,6 +239,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_120000) do
     t.string "token_payment_method_id"
     t.datetime "token_payment_missing_since"
     t.string "billing_ai_hold_reasons", default: [], null: false, array: true
+    t.string "billing_ladder_track"
     t.index ["billing_overdue_since"], name: "index_accounts_on_billing_overdue_since", where: "(billing_overdue_since IS NOT NULL)"
     t.index ["erp_source_id"], name: "index_accounts_on_erp_source_id"
     t.index ["guid"], name: "index_accounts_on_guid", unique: true

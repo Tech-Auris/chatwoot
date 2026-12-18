@@ -56,6 +56,20 @@ RSpec.describe Sales::RegisterPixPaymentService do
       .to have_enqueued_job(Sales::ClickupCrmSyncJob).with(quote.id, 'paid_fields')
   end
 
+  # The implantation and "negócio fechado" wait for the token card too.
+  it 'holds the implantation while the token card is missing' do
+    expect { described_class.new(quote: quote, paid_via: 'inter', client: client).perform }
+      .not_to have_enqueued_job(Sales::AccountCreatedWebhookJob)
+  end
+
+  it 'closes the deal and starts the implantation when the tokens were settled first' do
+    quote.update!(token_card_waived_at: Time.current)
+
+    expect { described_class.new(quote: quote, paid_via: 'inter', client: client).perform }
+      .to have_enqueued_job(Sales::AccountCreatedWebhookJob).with(quote.id)
+      .and have_enqueued_job(Sales::ClickupCrmSyncJob).with(quote.id, 'closed')
+  end
+
   it 'refuses a proposal that is being paid by card' do
     quote.update!(payment_method: :card)
 

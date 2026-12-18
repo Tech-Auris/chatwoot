@@ -33,6 +33,15 @@ RSpec.describe Billing::SubscriptionAccountResolver do
     expect(described_class.call(invoice(metadata: { aurischat_billing_source: 'token_batch' }, subscription: 'sub_1'))).to be_nil
   end
 
+  it 'finds an older monthly customer by the Stripe customer, only while on that track' do
+    older = create(:account, stripe_customer_id: 'cus_old')
+    expect(described_class.call(invoice(customer: 'cus_old', subscription: 'sub_old'))).to be_nil
+
+    older.update!(billing_overdue_since: Time.current, billing_ladder_track: 'legacy_monthly')
+    expect(described_class.call(invoice(customer: 'cus_old', subscription: 'sub_old'))).to eq(account: older, sales_quote: nil)
+    expect(described_class.call(invoice(customer: 'cus_old', metadata: { aurischat_billing_source: 'token_batch' }))).to be_nil
+  end
+
   it 'ignores a proposal that has not become an account yet' do
     quote.update!(account: nil)
 

@@ -226,6 +226,14 @@ class Integrations::Stripe::Client
     with_error_handling { Stripe::Invoice.list(payload, request_options) }
   end
 
+  # Every open invoice, of one subscription or of the whole account, past the
+  # page cap.
+  def open_invoices(subscription_id: nil)
+    payload = { status: 'open', subscription: subscription_id, limit: PRODUCT_LIST_LIMIT }.compact
+
+    with_error_handling { Stripe::Invoice.list(payload, request_options).auto_paging_each.to_a }
+  end
+
   # Issues an invoice for a customer.
   #
   # The invoice is created empty first and every item is bound to it by id:
@@ -378,6 +386,16 @@ class Integrations::Stripe::Client
 
   def retrieve_subscription(subscription_id)
     with_error_handling { Stripe::Subscription.retrieve(subscription_id, request_options) }
+  end
+
+  # Charges the subscription on a card from now on, instead of sending an
+  # invoice. The card stays on the subscription: the customer's default one is
+  # what the tokens are charged on.
+  def charge_subscription_on_card(subscription_id, payment_method_id:)
+    with_error_handling do
+      Stripe::Subscription.update(subscription_id, { collection_method: 'charge_automatically', default_payment_method: payment_method_id },
+                                  request_options)
+    end
   end
 
   # Takes over an existing subscription so its future prices can be planned
