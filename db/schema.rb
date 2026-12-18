@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_16_150000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_16_160000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -2555,6 +2555,98 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_150000) do
     t.index ["key"], name: "index_procedure_category_kinds_on_key", unique: true
   end
 
+  create_table "professional_prices", force: :cascade do |t|
+    t.bigint "professional_unit_id", null: false
+    t.bigint "clinic_procedure_id", null: false
+    t.bigint "clinic_insurer_id"
+    t.bigint "clinic_insurance_plan_id"
+    t.string "price_state", null: false
+    t.integer "amount_cents"
+    t.string "notes"
+    t.boolean "active", default: true, null: false
+    t.string "legacy_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clinic_insurance_plan_id"], name: "index_professional_prices_on_clinic_insurance_plan_id"
+    t.index ["clinic_insurer_id"], name: "index_professional_prices_on_clinic_insurer_id"
+    t.index ["clinic_procedure_id"], name: "index_professional_prices_on_clinic_procedure_id"
+    t.index ["professional_unit_id", "clinic_procedure_id", "clinic_insurer_id", "clinic_insurance_plan_id"], name: "index_professional_prices_unique", unique: true, nulls_not_distinct: true
+  end
+
+  create_table "professional_schedules", force: :cascade do |t|
+    t.bigint "professional_unit_id", null: false
+    t.integer "weekday", null: false
+    t.time "starts_at", null: false
+    t.time "ends_at", null: false
+    t.string "note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["professional_unit_id"], name: "index_professional_schedules_on_professional_unit_id"
+  end
+
+  create_table "professional_specialties", force: :cascade do |t|
+    t.bigint "professional_id", null: false
+    t.bigint "specialty_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["professional_id", "specialty_id"], name: "idx_on_professional_id_specialty_id_ca72e4c38d", unique: true
+    t.index ["specialty_id"], name: "index_professional_specialties_on_specialty_id"
+  end
+
+  create_table "professional_unit_insurers", force: :cascade do |t|
+    t.bigint "professional_unit_id", null: false
+    t.bigint "clinic_insurer_id", null: false
+    t.boolean "excluded", default: false, null: false
+    t.string "exclusion_reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clinic_insurer_id"], name: "index_professional_unit_insurers_on_clinic_insurer_id"
+    t.index ["professional_unit_id", "clinic_insurer_id"], name: "index_professional_unit_insurers_unique", unique: true
+  end
+
+  create_table "professional_units", force: :cascade do |t|
+    t.bigint "professional_id", null: false
+    t.bigint "clinic_unit_id", null: false
+    t.string "insurers_scope", default: "all", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clinic_unit_id"], name: "index_professional_units_on_clinic_unit_id"
+    t.index ["professional_id", "clinic_unit_id"], name: "index_professional_units_on_professional_id_and_clinic_unit_id", unique: true
+  end
+
+  create_table "professionals", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "prefix"
+    t.string "name", null: false
+    t.string "integration_code"
+    t.string "council"
+    t.string "council_number"
+    t.string "council_uf"
+    t.string "rqe"
+    t.string "age_scope", default: "unset", null: false
+    t.integer "min_age"
+    t.integer "max_age"
+    t.string "age_note"
+    t.text "education", default: [], null: false, array: true
+    t.text "differentials", default: [], null: false, array: true
+    t.text "experiences", default: [], null: false, array: true
+    t.text "symptoms", default: [], null: false, array: true
+    t.text "conditions", default: [], null: false, array: true
+    t.text "when_to_seek"
+    t.string "instagram_url"
+    t.string "private_payment_note"
+    t.string "absence_reason"
+    t.string "absence_note"
+    t.string "color"
+    t.bigint "user_id"
+    t.boolean "active", default: true, null: false
+    t.string "legacy_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_professionals_on_account_id"
+    t.index ["user_id"], name: "index_professionals_on_user_id"
+  end
+
   create_table "recurring_scheduled_messages", force: :cascade do |t|
     t.text "content"
     t.jsonb "template_params", default: {}
@@ -2916,6 +3008,14 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_150000) do
     t.string "description"
     t.float "resolution_time_threshold"
     t.index ["account_id"], name: "index_sla_policies_on_account_id"
+  end
+
+  create_table "specialties", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "account_id, lower((name)::text)", name: "index_specialties_on_account_and_lower_name", unique: true
   end
 
   create_table "taggings", id: :serial, force: :cascade do |t|
@@ -3436,6 +3536,19 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_150000) do
   add_foreign_key "price_adjustment_items", "accounts", on_delete: :cascade
   add_foreign_key "price_adjustment_items", "price_adjustments", on_delete: :cascade
   add_foreign_key "price_adjustments", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "professional_prices", "clinic_insurance_plans", on_delete: :cascade
+  add_foreign_key "professional_prices", "clinic_insurers", on_delete: :cascade
+  add_foreign_key "professional_prices", "clinic_procedures", on_delete: :cascade
+  add_foreign_key "professional_prices", "professional_units", on_delete: :cascade
+  add_foreign_key "professional_schedules", "professional_units", on_delete: :cascade
+  add_foreign_key "professional_specialties", "professionals", on_delete: :cascade
+  add_foreign_key "professional_specialties", "specialties", on_delete: :cascade
+  add_foreign_key "professional_unit_insurers", "clinic_insurers", on_delete: :cascade
+  add_foreign_key "professional_unit_insurers", "professional_units", on_delete: :cascade
+  add_foreign_key "professional_units", "clinic_units", on_delete: :cascade
+  add_foreign_key "professional_units", "professionals", on_delete: :cascade
+  add_foreign_key "professionals", "accounts", on_delete: :cascade
+  add_foreign_key "professionals", "users", on_delete: :nullify
   add_foreign_key "recurring_scheduled_messages", "accounts"
   add_foreign_key "recurring_scheduled_messages", "conversations"
   add_foreign_key "recurring_scheduled_messages", "inboxes"
@@ -3459,6 +3572,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_150000) do
   add_foreign_key "secretary_resources", "accounts"
   add_foreign_key "secretary_resources", "secretary_resource_types"
   add_foreign_key "secretary_special_scenarios", "accounts"
+  add_foreign_key "specialties", "accounts", on_delete: :cascade
   add_foreign_key "terms_acceptance_requests", "terms_versions"
   add_foreign_key "terms_acceptance_requests", "users", column: "created_by_id"
   add_foreign_key "terms_acceptances", "account_users"

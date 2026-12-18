@@ -32,6 +32,7 @@ class ClinicUnit < ApplicationRecord
   has_many :price_tables, -> { order(:name) }, class_name: 'ClinicPriceTable', dependent: :destroy, inverse_of: :clinic_unit
   has_many :procedure_categories, class_name: 'ClinicProcedureCategory', dependent: :destroy, inverse_of: :clinic_unit
   has_many :procedures, -> { order(:name) }, class_name: 'ClinicProcedure', dependent: :destroy, inverse_of: :clinic_unit
+  has_many :professional_units, dependent: :destroy
 
   scope :active, -> { where(active: true) }
 
