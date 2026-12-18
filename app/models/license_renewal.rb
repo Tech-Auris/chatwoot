@@ -19,6 +19,7 @@
 #  amount                     :integer          not null
 #  amount_override            :integer
 #  asaas_invoice_url          :string
+#  billing_cycle              :string
 #  boleto_enabled_at          :datetime
 #  cancel_reason              :string
 #  cancelled_at               :datetime
@@ -106,8 +107,10 @@ class LicenseRenewal < ApplicationRecord
     open? && due_on < Date.current
   end
 
+  # The cycle of this period: set when the customer moves to another one on
+  # renewal (a commercial offer), the subscription's cycle otherwise.
   def billing_cycle
-    account.account_subscription&.billing_cycle || sales_quote&.billing_cycle
+    self[:billing_cycle].presence || account.account_subscription&.billing_cycle || sales_quote&.billing_cycle
   end
 
   # Days until the due date on the customer's calendar; negative once it passed.

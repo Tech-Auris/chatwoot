@@ -25,6 +25,7 @@ const summary = ref({
   read: 0,
   success_rate: 0,
   skipped_opt_out: 0,
+  skipped_blank_variable: 0,
 });
 const campaign = ref(null);
 const messages = ref([]);
@@ -103,6 +104,7 @@ watch(campaignId, () => {
     read: 0,
     success_rate: 0,
     skipped_opt_out: 0,
+    skipped_blank_variable: 0,
   };
   campaign.value = null;
   messages.value = [];
@@ -218,6 +220,19 @@ const goBack = () =>
               'CAMPAIGN.WHATSAPP.REPORT.SKIPPED_OPT_OUT',
               summary.skipped_opt_out,
               { count: summary.skipped_opt_out }
+            )
+          }}
+        </p>
+
+        <p
+          v-if="summary.skipped_blank_variable"
+          class="mb-0 px-3 py-2 text-sm rounded-lg bg-n-amber-3 text-n-amber-11"
+        >
+          {{
+            t(
+              'CAMPAIGN.WHATSAPP.REPORT.SKIPPED_BLANK_VARIABLE',
+              summary.skipped_blank_variable,
+              { count: summary.skipped_blank_variable }
             )
           }}
         </p>

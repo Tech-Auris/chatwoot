@@ -1,0 +1,25 @@
+tags:
+  - Agenda
+operationId: update-agenda-appointment
+summary: Edit an appointment
+description: Changes the keys sent (same body as booking). A new time, professional or unit is checked again. Does not move the funnel.
+security:
+  - userApiKey: []
+parameters:
+  - { name: id, in: path, required: true, schema: { type: integer } }
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: ./booking_body.yml
+responses:
+  '200':
+    description: Saved
+    content:
+      application/json:
+        schema: { type: object, properties: { payload: { $ref: ./appointment_schema.yml } } }
+  '403':
+    $ref: ./forbidden.yml
+  '422':
+    $ref: ./refused.yml

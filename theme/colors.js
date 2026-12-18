@@ -103,6 +103,21 @@ export const colors = {
     900: violet.violet12,
   },
 
+  // Dashboard showcase effects, fixed in both themes
+  glow: {
+    black: '#05070c',
+    deep: '#16243e',
+    deep2: '#22385c',
+    blue: '#3e72c4',
+    soft: '#6e9ad6',
+    light: '#bfd4ef',
+    core: '#f1f7ff',
+  },
+  paper: {
+    DEFAULT: '#eef0f3',
+    warm: '#f1efe9',
+  },
+
   // next design system color
   n: {
     slate: {
@@ -226,7 +241,27 @@ export const colors = {
     },
 
     black: '#000000',
-    brand: '#2781F6',
+    // Dashboard primary (navy in light, blue in dark). Packs that do not load
+    // _next-colors.scss (widget) keep the old #2781F6 through the fallback.
+    brand: 'rgb(var(--brand, 39 129 246) / <alpha-value>)',
+    // Text/icon color on top of n-brand (white in light, dark navy in dark)
+    'primary-fg': 'rgb(var(--primary-fg) / <alpha-value>)',
+    ring: 'rgb(var(--ring) / <alpha-value>)',
+    vinculo: {
+      DEFAULT: 'rgb(var(--vinculo) / <alpha-value>)',
+      fg: 'rgb(var(--vinculo-fg) / <alpha-value>)',
+    },
+    success: 'rgb(var(--success) / <alpha-value>)',
+    warning: 'rgb(var(--warning) / <alpha-value>)',
+    destructive: 'rgb(var(--destructive) / <alpha-value>)',
+    // Double-menu surfaces: c1 icon rail, c2 submenu, c3 top bar/content
+    c1: {
+      DEFAULT: 'rgb(var(--c1) / <alpha-value>)',
+      icon: 'rgb(var(--c1-icon) / <alpha-value>)',
+      hover: 'rgb(var(--c1-hover) / <alpha-value>)',
+    },
+    c2: 'rgb(var(--c2) / <alpha-value>)',
+    c3: 'rgb(var(--c3) / <alpha-value>)',
     background: 'rgb(var(--background-color) / <alpha-value>)',
     'input-background': 'rgba(var(--background-input-box))',
     surface: {

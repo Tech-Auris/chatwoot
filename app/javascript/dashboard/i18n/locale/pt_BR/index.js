@@ -5,6 +5,7 @@ import agentMgmt from './agentMgmt.json';
 import accessProfiles from './accessProfiles.json';
 import attributesMgmt from './attributesMgmt.json';
 import activityLogs from './activityLogs.json';
+import clinicFieldHelp from './clinicFieldHelp.json';
 import clinicSettings from './clinicSettings.json';
 import clinicOverview from './clinicOverview.json';
 import subscription from './subscription.json';
@@ -41,6 +42,11 @@ import pipelines from './pipelines.json';
 import home from './home.json';
 import internalChat from './internalChat.json';
 import agenda from './agenda.json';
+import prontuarioUpgrade from './prontuarioUpgrade.json';
+import professionalPortal from './professionalPortal.json';
+import clinicalRecord from './clinicalRecord.json';
+import proposals from './proposals.json';
+import financial from './financial.json';
 import patients from './patients.json';
 import virtualClinic from './virtualClinic.json';
 import kanban from './kanban.json';
@@ -78,6 +84,7 @@ export default {
   ...accessProfiles,
   ...attributesMgmt,
   ...activityLogs,
+  ...clinicFieldHelp,
   ...clinicSettings,
   ...clinicOverview,
   ...subscription,
@@ -114,6 +121,11 @@ export default {
   ...home,
   ...internalChat,
   ...agenda,
+  ...prontuarioUpgrade,
+  ...professionalPortal,
+  ...clinicalRecord,
+  ...proposals,
+  ...financial,
   ...patients,
   ...virtualClinic,
   ...kanban,

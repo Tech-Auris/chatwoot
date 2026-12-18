@@ -3,8 +3,7 @@
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
 
-@import 'shared/assets/fonts/InterDisplay/inter-display';
-@import 'shared/assets/fonts/inter';
+@import 'shared/assets/fonts/red-hat';
 
 // Next Colors
 @import 'next-colors';
@@ -18,7 +17,7 @@
 html,
 body {
   font-family:
-    'Inter',
+    'Red Hat Text',
     -apple-system,
     system-ui,
     BlinkMacSystemFont,
@@ -104,23 +103,23 @@ body {
 
   /* heading-1: Large heading for pages and panels */
   .text-heading-1 {
-    @apply font-inter text-lg font-520;
+    @apply font-display text-lg font-520;
     line-height: 24px; /* 133.333% */
-    letter-spacing: -0.27px;
+    letter-spacing: -0.01em;
   }
 
   /* heading-2: Secondary heading for sections */
   .text-heading-2 {
-    @apply font-inter text-base font-medium;
+    @apply font-display text-base font-medium;
     line-height: 24px; /* 133.333% */
-    letter-spacing: -0.27px;
+    letter-spacing: -0.01em;
   }
 
   /* heading-3: For card headings, breadcrumbs, subsections */
   .text-heading-3 {
-    @apply font-inter text-sm font-medium;
+    @apply font-display text-sm font-medium;
     line-height: 21px; /* 150% */
-    letter-spacing: -0.27px;
+    letter-spacing: -0.01em;
   }
 
   /* label: Standard label text for form fields */

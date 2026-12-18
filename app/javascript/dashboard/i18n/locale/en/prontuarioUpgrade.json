@@ -1,0 +1,35 @@
+{
+  "PRONTUARIO_UPGRADE": {
+    "TITLE": "Organize your clinic's agenda in Auris",
+    "TEXT": "With the Prontuário Auris you create and edit appointments, block times and record the patient's visit, all in the same place where your AI secretary already works.",
+    "CONTRACT": "Get the Prontuário Auris",
+    "NOT_NOW": "Not now",
+    "CLOSE": "Close",
+    "SENT": "We received your interest. The Auris team will get in touch.",
+    "ERROR": "Could not register your interest. Try again in a few minutes.",
+    "PREVIEW": {
+      "SAMPLE": "Sample",
+      "MEDICAL_RECORD": {
+        "TITLE": "Electronic medical record",
+        "SUBTITLE": "The patient's history and the notes of each visit.",
+        "ROW_1": "Follow-up visit · notes and prescription",
+        "ROW_2": "First visit · anamnesis",
+        "ROW_3": "Procedure · notes and photos"
+      },
+      "PROPOSALS": {
+        "TITLE": "Proposals",
+        "SUBTITLE": "Treatment quotes sent to patients and their status.",
+        "ROW_1": "Treatment plan · awaiting approval",
+        "ROW_2": "Procedure package · approved",
+        "ROW_3": "Treatment plan · sent"
+      },
+      "FINANCIAL": {
+        "TITLE": "Financial",
+        "SUBTITLE": "What the clinic has to receive, and what was paid.",
+        "ROW_1": "Visit · paid by card",
+        "ROW_2": "Visit · due tomorrow",
+        "ROW_3": "Procedure · 2 of 3 installments"
+      }
+    }
+  }
+}

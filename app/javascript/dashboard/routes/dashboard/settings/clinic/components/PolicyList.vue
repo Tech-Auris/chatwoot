@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Select from 'dashboard/components-next/select/Select.vue';
+import FieldHelp from 'dashboard/components-next/fieldHelp/FieldHelp.vue';
 import ListEditor from './ListEditor.vue';
 import { POLICY_STATES, LIMITS } from '../helpers';
 
@@ -9,6 +10,7 @@ import { POLICY_STATES, LIMITS } from '../helpers';
 defineProps({
   label: { type: String, required: true },
   disabled: { type: Boolean, default: false },
+  helpKey: { type: String, default: '' },
 });
 
 const state = defineModel('state', { type: String, required: true });
@@ -31,6 +33,7 @@ const options = computed(() =>
         :class="state === 'unset' ? 'text-n-ruby-11' : 'text-n-slate-12'"
       >
         {{ label }}
+        <FieldHelp v-if="helpKey" :help-key="helpKey" />
       </span>
       <Select v-model="state" :options="options" :disabled="disabled" />
     </div>

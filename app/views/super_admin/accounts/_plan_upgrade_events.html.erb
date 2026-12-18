@@ -1,0 +1,24 @@
+<% events = page.resource.plan_upgrade_events.includes(:user).order(created_at: :desc).limit(20) %>
+<section class="main-content__body">
+  <hr/>
+  <h2 class="pb-2 text-base font-medium">Interesse no Prontuário Auris</h2>
+  <% if events.empty? %>
+    <p class="text-sm text-slate-600">Ninguém desta conta clicou em um cadeado ou em "Contratar o Prontuário Auris".</p>
+  <% else %>
+    <table>
+      <thead>
+        <tr><th>Quando</th><th>Quem</th><th>Clique</th><th>Tela</th></tr>
+      </thead>
+      <tbody>
+        <% events.each do |event| %>
+          <tr>
+            <td><%= event.created_at.in_time_zone('America/Sao_Paulo').strftime('%d/%m/%Y %H:%M') %></td>
+            <td><%= event.user.name %> (<%= event.user.email %>)</td>
+            <td><%= event.contract_click? ? 'Contratar' : 'Cadeado' %></td>
+            <td><%= t("plan_upgrade.screens.#{event.screen}", locale: :pt_BR) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>
