@@ -344,7 +344,8 @@
       "TABS": {
         "SKILLS": "Skills",
         "AGENTS": "Agentes",
-        "MEMORY": "O que a IA lembra"
+        "MEMORY": "O que a IA lembra",
+        "ROUTINES": "Rotinas"
       },
       "PLAN": {
         "TITLE": "Disponível no plano Padrão",
@@ -416,7 +417,41 @@
           "CORRECTION": "de uma correção",
           "MANUAL": "adicionado à mão"
         }
+      },
+      "ROUTINES": {
+        "ABOUT": "Peça no chat a qualquer agente um lembrete ou algo recorrente e confirme o cartão. A rotina roda como você, no horário da clínica.",
+        "UNLOCK": "Rotinas",
+        "EMPTY": "Nenhuma rotina ainda.",
+        "STATUS": {
+          "ACTIVE": "Ativa",
+          "PAUSED": "Pausada",
+          "DISABLED": "Desativada (o dono saiu)",
+          "FINISHED": "Concluída"
+        },
+        "NEXT": "próxima {when}",
+        "COST": "{cost} em {runs} execuções",
+        "PAUSE": "Pausar",
+        "RESUME": "Retomar",
+        "HISTORY": "Execuções",
+        "NO_RUNS": "Ainda não rodou."
+      },
+      "RUNS": {
+        "STATUS": {
+          "RUNNING": "Rodando",
+          "DONE": "Concluída",
+          "NO_UPDATE": "Sem novidade",
+          "CANCELLED": "Parada",
+          "FAILED": "Falhou"
+        }
       }
+    },
+    "ROUTINES": {
+      "PROPOSAL": "Rotina proposta por {name}",
+      "SILENT": "só quando houver novidade",
+      "CONFIRM": "Criar rotina",
+      "CREATED": "Rotina criada. Você pode pausá-la em Auris Agents → Rotinas.",
+      "CREATE_ERROR": "Não foi possível criar a rotina.",
+      "FROM_RUN": "Feito sozinho"
     }
   }
 }

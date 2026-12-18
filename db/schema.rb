@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_18_130000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_18_140000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -3062,7 +3062,54 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_130000) do
     t.integer "cached_tokens"
     t.integer "llm_calls"
     t.decimal "cost_usd", precision: 12, scale: 6
+    t.bigint "run_id"
+    t.index ["run_id"], name: "index_virtual_clinic_messages_on_run_id"
     t.index ["thread_id"], name: "index_virtual_clinic_messages_on_thread_id"
+  end
+
+  create_table "virtual_clinic_routine_runs", force: :cascade do |t|
+    t.bigint "routine_id"
+    t.bigint "account_id", null: false
+    t.string "agent_key", null: false
+    t.bigint "user_id"
+    t.integer "kind", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.decimal "cost_usd", precision: 12, scale: 6
+    t.text "prompt"
+    t.text "result"
+    t.bigint "thread_id"
+    t.bigint "message_id"
+    t.string "requested_by_agent"
+    t.jsonb "details", default: {}, null: false
+    t.datetime "started_at"
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "kind", "created_at"], name: "idx_on_account_id_kind_created_at_2130a2b6df"
+    t.index ["account_id"], name: "index_virtual_clinic_routine_runs_on_account_id"
+    t.index ["routine_id"], name: "index_virtual_clinic_routine_runs_on_routine_id"
+    t.index ["user_id"], name: "index_virtual_clinic_routine_runs_on_user_id"
+  end
+
+  create_table "virtual_clinic_routines", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "agent_key", null: false
+    t.bigint "owner_id", null: false
+    t.text "prompt", null: false
+    t.integer "trigger_type", default: 0, null: false
+    t.jsonb "schedule", default: {}, null: false
+    t.string "timezone"
+    t.string "event_key"
+    t.datetime "next_run_at"
+    t.datetime "last_run_at"
+    t.integer "status", default: 0, null: false
+    t.integer "consecutive_failures", default: 0, null: false
+    t.boolean "silent", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_virtual_clinic_routines_on_account_id"
+    t.index ["owner_id"], name: "index_virtual_clinic_routines_on_owner_id"
+    t.index ["status", "next_run_at"], name: "index_virtual_clinic_routines_on_status_and_next_run_at"
   end
 
   create_table "virtual_clinic_skills", force: :cascade do |t|
@@ -3298,6 +3345,11 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_130000) do
   add_foreign_key "virtual_clinic_memories", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "virtual_clinic_memories", "users", on_delete: :cascade
   add_foreign_key "virtual_clinic_messages", "virtual_clinic_threads", column: "thread_id"
+  add_foreign_key "virtual_clinic_routine_runs", "accounts"
+  add_foreign_key "virtual_clinic_routine_runs", "users", on_delete: :nullify
+  add_foreign_key "virtual_clinic_routine_runs", "virtual_clinic_routines", column: "routine_id", on_delete: :nullify
+  add_foreign_key "virtual_clinic_routines", "accounts"
+  add_foreign_key "virtual_clinic_routines", "users", column: "owner_id", on_delete: :cascade
   add_foreign_key "virtual_clinic_skills", "accounts"
   add_foreign_key "virtual_clinic_skills", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "virtual_clinic_skills", "users", column: "updated_by_id", on_delete: :nullify

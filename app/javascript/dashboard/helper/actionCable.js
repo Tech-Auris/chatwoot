@@ -66,6 +66,8 @@ class ActionCableConnector extends BaseActionCableConnector {
       'virtual_clinic.message.delta': this.onVirtualClinicMessageDelta,
       'virtual_clinic.message.activity': this.onVirtualClinicMessageActivity,
       'virtual_clinic.alerts.updated': this.onVirtualClinicAlertsUpdated,
+      'virtual_clinic.message.created': this.onVirtualClinicMessageCreated,
+      'virtual_clinic.run.updated': this.onVirtualClinicRunUpdated,
       'internal_chat.channel.updated': this.onInternalChatChannelUpdated,
       'internal_chat.message.created': this.onInternalChatMessageCreated,
       'internal_chat.message.updated': this.onInternalChatMessageUpdated,
@@ -424,6 +426,19 @@ class ActionCableConnector extends BaseActionCableConnector {
   // eslint-disable-next-line class-methods-use-this
   onVirtualClinicMessageUpdated = data => {
     emitter.emit('virtualClinicMessageUpdated', data);
+  };
+
+  // A message an Auris Agents teammate wrote on its own (a routine, a task, a
+  // channel): the open chat shows it.
+  // eslint-disable-next-line class-methods-use-this
+  onVirtualClinicMessageCreated = data => {
+    emitter.emit('virtualClinicMessageCreated', data);
+  };
+
+  // A routine run, background task or hand-off changed (running, done, stopped).
+  // eslint-disable-next-line class-methods-use-this
+  onVirtualClinicRunUpdated = data => {
+    emitter.emit('virtualClinicRunUpdated', data);
   };
 
   // A patient was created, changed or removed (by the team or the AI): the open patient lists reload.

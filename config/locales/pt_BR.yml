@@ -431,6 +431,7 @@ pt_BR:
       internal_chat_mention: 'Você foi mencionado em %{name}'
       internal_chat_new_message: 'Nova mensagem de %{name}'
       virtual_clinic_alert: '%{name} precisa de você no Auris Agents'
+      auris_agents_update: '%{name} terminou uma tarefa no Auris Agents'
     attachment: 'Anexo'
     no_content: 'Sem conteúdo'
   activity_logs:
@@ -1218,6 +1219,24 @@ pt_BR:
     memories:
       errors:
         limit: 'A equipe de IA já lembra de %{max} coisas. Apague algumas antes de guardar mais.'
+    routines:
+      errors:
+        limit: 'A clínica já tem %{max} rotinas ativas. Pause ou apague uma antes.'
+        kind: 'Escolha quando roda: uma vez, todo dia, toda semana ou todo mês.'
+        time: 'Informe o horário no formato HH:MM.'
+        weekdays: 'Escolha pelo menos um dia da semana.'
+        day: 'Escolha um dia do mês de 1 a 31.'
+        date: 'Informe a data no formato AAAA-MM-DD.'
+      describe:
+        once: 'Em %{date} às %{time}'
+        daily: 'Todo dia às %{time}'
+        weekly: 'Toda %{weekdays} às %{time}'
+        monthly: 'Todo mês no dia %{day} às %{time}'
+      events:
+        appointment_cancelled: 'Quando um agendamento é cancelado'
+        no_show: 'Quando um paciente falta'
+        send_failed: 'Quando uma mensagem falha no envio'
+        agenda_full: 'Quando a agenda lota'
     skills:
       errors:
         blocked_tool: 'A ferramenta %{tool} é bloqueada para qualquer skill.'

@@ -134,6 +134,30 @@ class VirtualClinicAPI extends ApiClient {
     return axios.delete(`${this.url}/memories/${id}`);
   }
 
+  // `{ routines, limit }`: the routines of this person (all of them for administrators).
+  getRoutines() {
+    return axios.get(`${this.url}/routines`);
+  }
+
+  // A routine the AI proposed, confirmed by the person; 403 on Free.
+  createRoutine(routine) {
+    return axios.post(`${this.url}/routines`, routine);
+  }
+
+  // `status`: 'active' or 'paused'.
+  setRoutineStatus(id, status) {
+    return axios.patch(`${this.url}/routines/${id}`, { status });
+  }
+
+  deleteRoutine(id) {
+    return axios.delete(`${this.url}/routines/${id}`);
+  }
+
+  // `{ runs }`: what the AI did on its own (`kind`: routine, task, handoff).
+  getRuns(params = {}) {
+    return axios.get(`${this.url}/runs`, { params });
+  }
+
   // "Contratar" on a padlocked feature: registers the interest, no payment.
   registerUpgradeInterest(feature) {
     return axios.post(`${this.url}/upgrade_interest`, { feature });

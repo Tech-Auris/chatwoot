@@ -17,6 +17,7 @@ vi.mock('dashboard/api/virtualClinic', () => ({
     resetThread: vi.fn(),
     getAlerts: vi.fn(),
     acknowledgeAlerts: vi.fn(),
+    createRoutine: vi.fn(() => Promise.resolve({ data: {} })),
   },
 }));
 
@@ -233,5 +234,67 @@ describe('AiChatPanel', () => {
     await flushPromises();
     expect(wrapper.findAllComponents({ name: 'ChatChart' })).toHaveLength(1);
     expect(wrapper.text()).toContain('Em outubro foram 40 leads.');
+  });
+
+  it('shows the routine the AI proposed and creates it only on confirm', async () => {
+    VirtualClinicAPI.getThread.mockResolvedValue({
+      data: {
+        messages: [
+          {
+            id: 9,
+            role: 'assistant',
+            status: 'done',
+            content: 'Proposta pronta.',
+            attachments: [
+              {
+                type: 'routine_proposal',
+                agent_key: 'secretary',
+                agent_name: 'Clara',
+                prompt: 'Quem faltou ontem',
+                trigger_type: 'schedule',
+                schedule: { kind: 'daily', time: '08:00' },
+                description: 'Todo dia às 08:00',
+                silent: false,
+              },
+            ],
+          },
+        ],
+      },
+    });
+    const wrapper = mountPanel();
+    await flushPromises();
+
+    const card = wrapper.find('[data-routine-proposal]');
+    expect(card.text()).toContain('Quem faltou ontem');
+    expect(card.text()).toContain('Todo dia às 08:00');
+    expect(VirtualClinicAPI.createRoutine).not.toHaveBeenCalled();
+    expect(wrapper.findAllComponents({ name: 'ChatChart' })).toHaveLength(0);
+  });
+
+  it('shows what a routine of this teammate wrote on its own', async () => {
+    const wrapper = mountPanel();
+    await flushPromises();
+
+    emitter.emit('virtualClinicMessageCreated', {
+      id: 30,
+      role: 'user',
+      status: 'done',
+      content: 'Quem faltou ontem',
+      run_id: 4,
+      persona: 'secretary',
+    });
+    emitter.emit('virtualClinicMessageCreated', {
+      id: 31,
+      role: 'user',
+      status: 'done',
+      content: 'Outro agente',
+      run_id: 5,
+      persona: 'manager',
+    });
+    await flushPromises();
+
+    expect(wrapper.find('[data-run-badge]').exists()).toBe(true);
+    expect(wrapper.text()).toContain('Quem faltou ontem');
+    expect(wrapper.text()).not.toContain('Outro agente');
   });
 });

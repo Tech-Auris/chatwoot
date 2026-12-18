@@ -52,6 +52,9 @@ export default {
       if (notification.notification_type === 'virtual_clinic_alert') {
         return this.$t('INBOX.TYPES_NEXT.VIRTUAL_CLINIC_ALERT');
       }
+      if (notification.notification_type === 'auris_agents_update') {
+        return this.$t('INBOX.TYPES_NEXT.AURIS_AGENTS_UPDATE');
+      }
       if (this.isInternalChat(notification)) {
         const channel = notification.primary_actor;
         if (channel?.channel_type !== 'dm' && channel?.name) {

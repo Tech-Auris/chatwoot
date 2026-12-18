@@ -46,7 +46,8 @@ class Notification < ApplicationRecord # rubocop:disable Metrics/ClassLength
     sla_missed_resolution: 8,
     internal_chat_mention: 9,
     internal_chat_new_message: 10,
-    virtual_clinic_alert: 11
+    virtual_clinic_alert: 11,
+    auris_agents_update: 12
   }.freeze
 
   # Internal chat notifications don't have email mailers/templates yet, so email
@@ -60,7 +61,7 @@ class Notification < ApplicationRecord # rubocop:disable Metrics/ClassLength
   after_destroy_commit :dispatch_destroy_event
   after_update_commit :dispatch_update_event
 
-  PRIMARY_ACTORS = ['Conversation', 'InternalChat::Channel', 'VirtualClinicAlert'].freeze
+  PRIMARY_ACTORS = ['Conversation', 'InternalChat::Channel', 'VirtualClinicAlert', 'VirtualClinicRoutineRun'].freeze
 
   # A member without internal chat access keeps their internal chat notifications stored, but they are
   # not listed, fetched or delivered while the access is off.
@@ -119,7 +120,8 @@ class Notification < ApplicationRecord # rubocop:disable Metrics/ClassLength
       'sla_missed_resolution' => 'notifications.notification_title.sla_missed_resolution',
       'internal_chat_mention' => 'notifications.notification_title.internal_chat_mention',
       'internal_chat_new_message' => 'notifications.notification_title.internal_chat_new_message',
-      'virtual_clinic_alert' => 'notifications.notification_title.virtual_clinic_alert'
+      'virtual_clinic_alert' => 'notifications.notification_title.virtual_clinic_alert',
+      'auris_agents_update' => 'notifications.notification_title.auris_agents_update'
     }
 
     i18n_key = notification_title_map[notification_type]
@@ -132,7 +134,7 @@ class Notification < ApplicationRecord # rubocop:disable Metrics/ClassLength
       I18n.t(i18n_key, display_id: conversation.display_id)
     elsif INTERNAL_CHAT_NOTIFICATION_TYPES.include?(notification_type)
       I18n.t(i18n_key, name: internal_chat_actor_name)
-    elsif notification_type == 'virtual_clinic_alert'
+    elsif %w[virtual_clinic_alert auris_agents_update].include?(notification_type)
       I18n.t(i18n_key, name: virtual_clinic_alert_name)
     else
       I18n.t(i18n_key, display_id: primary_actor.display_id)
@@ -149,7 +151,7 @@ class Notification < ApplicationRecord # rubocop:disable Metrics/ClassLength
       message_body(secondary_actor)
     when 'conversation_assignment', 'sla_missed_next_response', 'sla_missed_resolution'
       message_body((conversation.messages.incoming.last || conversation.messages.outgoing.last))
-    when 'virtual_clinic_alert'
+    when 'virtual_clinic_alert', 'auris_agents_update'
       "#{virtual_clinic_alert_name}: #{primary_actor.message}"
     else
       ''
@@ -162,7 +164,7 @@ class Notification < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   private
 
-  # The AI teammate who raised her hand (named as in the clinic editor).
+  # The AI teammate who raised her hand or finished a run (named as in the clinic editor).
   def virtual_clinic_alert_name
     VirtualClinic::Persona.find!(primary_actor.persona, account: account).name
   end

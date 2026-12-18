@@ -46,3 +46,13 @@ Cada item registra a tarefa, a dúvida e a escolha feita (a opção mais segura 
   **Escolha:** marcar (`deleted_at`), para a auditoria apontar o registro. O texto continua no banco e na trilha de auditoria; se a LGPD pedir a exclusão física, falta um job de expurgo (fora desta versão).
 - **Dúvida:** nome de paciente não tem padrão de regex.
   **Escolha:** o prompt proíbe guardar; o filtro pega CPF, telefone, e-mail, chave, senha e token.
+
+## T05 — Rotinas e lembretes
+
+- **Formato da agenda**: em vez de RRULE, um JSON simples (`once`, `daily`, `weekly`, `monthly` + horário), no fuso da conta. *Escolha*: cobre os casos pedidos sem nova dependência.
+- **Ligação com o agente**: a rotina guarda `agent_key`, e não `agent_id`, porque as personas Auris não têm linha garantida. *Escolha*: a mesma chave que memória e auditoria já usam.
+- **Criação pela conversa**: a IA só propõe (ferramenta `criar_rotina`, que gera um cartão). A rotina só é criada quando a pessoa clica em Confirmar. *Escolha*: nada é gravado sem uma pessoa da clínica.
+- **Dono saiu da conta**: a checagem é feita na hora de rodar. A rotina vira `disabled` e grava auditoria. *Escolha*: dispensa um callback em AccountUser.
+- **Aviso de resultado**: criado o tipo de notificação `auris_agents_update`, só no app.
+- **Conta Free com rotinas antigas (downgrade)**: as rotinas não rodam e ficam como estão. *Escolha*: voltam a rodar se a conta voltar para o Padrão.
+- **Testes de front que já falhavam**: `templateHelper` e `snoozeHelpers` dependem da data e falham também fora desta branch. Ficaram como estavam.

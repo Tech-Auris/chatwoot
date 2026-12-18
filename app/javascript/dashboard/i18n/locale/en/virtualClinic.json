@@ -341,7 +341,8 @@
       "TABS": {
         "SKILLS": "Skills",
         "AGENTS": "Agents",
-        "MEMORY": "What the AI remembers"
+        "MEMORY": "What the AI remembers",
+        "ROUTINES": "Routines"
       },
       "PLAN": {
         "TITLE": "Available on the Padrão plan",
@@ -413,7 +414,41 @@
           "CORRECTION": "from a correction",
           "MANUAL": "added by hand"
         }
+      },
+      "ROUTINES": {
+        "ABOUT": "Ask any teammate in the chat for a reminder or something recurring and confirm the card. The routine runs as you, at the clinic's time.",
+        "UNLOCK": "Routines",
+        "EMPTY": "No routines yet.",
+        "STATUS": {
+          "ACTIVE": "Active",
+          "PAUSED": "Paused",
+          "DISABLED": "Turned off (owner left)",
+          "FINISHED": "Done"
+        },
+        "NEXT": "next {when}",
+        "COST": "{cost} in {runs} runs",
+        "PAUSE": "Pause",
+        "RESUME": "Resume",
+        "HISTORY": "Runs",
+        "NO_RUNS": "It hasn't run yet."
+      },
+      "RUNS": {
+        "STATUS": {
+          "RUNNING": "Running",
+          "DONE": "Done",
+          "NO_UPDATE": "Nothing new",
+          "CANCELLED": "Stopped",
+          "FAILED": "Failed"
+        }
       }
+    },
+    "ROUTINES": {
+      "PROPOSAL": "Routine proposed by {name}",
+      "SILENT": "only when there is news",
+      "CONFIRM": "Create routine",
+      "CREATED": "Routine created. You can pause it in Auris Agents → Routines.",
+      "CREATE_ERROR": "Could not create the routine.",
+      "FROM_RUN": "Done on its own"
     }
   }
 }

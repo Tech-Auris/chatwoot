@@ -872,6 +872,8 @@ Rails.application.routes.draw do
             resources :skills, only: %i[index create update destroy]
             resources :agents, only: %i[index create update destroy]
             resources :memories, only: %i[index create update destroy]
+            resources :routines, only: %i[index create update destroy]
+            resources :runs, only: [:index]
             resource :upgrade_interest, only: [:create]
             resources :threads, only: [:show], param: :persona do
               member do

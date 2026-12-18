@@ -456,6 +456,7 @@ en:
       internal_chat_mention: 'You have been mentioned in %{name}'
       internal_chat_new_message: 'New message from %{name}'
       virtual_clinic_alert: '%{name} needs you in Auris Agents'
+      auris_agents_update: '%{name} finished a task in Auris Agents'
     attachment: 'Attachment'
     no_content: 'No content'
   activity_logs:
@@ -1243,6 +1244,24 @@ en:
     memories:
       errors:
         limit: 'The AI team already remembers %{max} things. Delete some before adding more.'
+    routines:
+      errors:
+        limit: 'The clinic already has %{max} active routines. Pause or delete one first.'
+        kind: 'Choose when it runs: once, daily, weekly or monthly.'
+        time: 'Give the time as HH:MM.'
+        weekdays: 'Choose at least one weekday.'
+        day: 'Choose a day of the month from 1 to 31.'
+        date: 'Give the date as YYYY-MM-DD.'
+      describe:
+        once: 'On %{date} at %{time}'
+        daily: 'Every day at %{time}'
+        weekly: 'Every %{weekdays} at %{time}'
+        monthly: 'Every month on day %{day} at %{time}'
+      events:
+        appointment_cancelled: 'When an appointment is cancelled'
+        no_show: 'When a patient misses an appointment'
+        send_failed: 'When a message fails to send'
+        agenda_full: 'When the schedule gets full'
     skills:
       errors:
         blocked_tool: 'The tool %{tool} is blocked for every skill.'

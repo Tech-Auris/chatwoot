@@ -30,11 +30,11 @@ class VirtualClinicMessage < ApplicationRecord
   belongs_to :thread, class_name: 'VirtualClinicThread', inverse_of: :messages
 
   enum :role, { user: 0, assistant: 1 }
-  enum :status, { pending: 0, done: 1, failed: 2 }
+  enum :status, { pending: 0, done: 1, failed: 2, cancelled: 3 }
 
   # `account_id` is required: the dashboard drops cable events of other accounts.
   def push_event_data
-    as_json(only: %i[id role status content tool_calls attachments created_at]).merge('persona' => thread.agent_key,
+    as_json(only: %i[id role status content tool_calls attachments created_at run_id]).merge('persona' => thread.agent_key,
                                                                                       'account_id' => thread.account_id)
   end
 end

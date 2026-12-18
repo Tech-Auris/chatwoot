@@ -5,6 +5,7 @@ import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import AgentsTab from './AgentsTab.vue';
 import SkillsTab from './SkillsTab.vue';
 import MemoryTab from './MemoryTab.vue';
+import RoutinesTab from './RoutinesTab.vue';
 
 // Auris Agents: what the AI team knows, remembers and does on its own. Each
 // tab says on its own what the Free plan gets (padlocks, never hidden).
@@ -19,7 +20,12 @@ const { t } = useI18n();
 const dialog = ref(null);
 const tab = ref(props.initialTab);
 
-const TABS = { agents: AgentsTab, skills: SkillsTab, memory: MemoryTab };
+const TABS = {
+  agents: AgentsTab,
+  skills: SkillsTab,
+  memory: MemoryTab,
+  routines: RoutinesTab,
+};
 const tabs = computed(() => Object.keys(TABS));
 const locks = computed(() => props.aiTeam.locks || {});
 

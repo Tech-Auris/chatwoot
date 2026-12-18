@@ -209,7 +209,7 @@ RSpec.describe VirtualClinic::AnswerService do
     described_class.new(clinic_answer).perform
 
     expect(clinic_answer.reload.status).to eq('done')
-    expect(offered.first).to eq(%w[funil_resumo lembrar esquecer])
+    expect(offered.first).to eq(%w[funil_resumo lembrar esquecer criar_rotina])
     expect(instructions.first).to include('Você é Fina', 'criado pela própria clínica', '## Instruções da clínica', 'Fale de valores.')
   end
 end

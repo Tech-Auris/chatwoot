@@ -16,10 +16,16 @@ class VirtualClinic::AnswerService
   DELTA_INTERVAL = 0.15
 
   # `delegated`: asked by another AI teammate (AskTeammateTool), so it can't
-  # ask anyone itself and nothing is pushed to the user's chat.
-  def initialize(answer, delegated: false)
+  # ask anyone itself and nothing is pushed to the user's chat. `run`: the
+  # teammate works on its own (a routine or a background task, see
+  # VirtualClinic::RunExecutor) with `budget` tool calls; `silent` lets it say
+  # there is nothing new.
+  def initialize(answer, delegated: false, run: nil, silent: false, budget: MAX_TOOL_CALLS)
     @answer = answer
     @delegated = delegated
+    @run = run
+    @silent = silent
+    @budget = budget
     @thread = answer.thread
     @persona = VirtualClinic::Persona.find!(@thread.agent_key, account: @thread.account)
     @calls = []
@@ -97,13 +103,20 @@ class VirtualClinic::AnswerService
   # The persona's skill tools this person may use (VirtualClinic::ToolPolicy).
   def tools
     client = VirtualClinic::McpClient.new(@thread.user.access_token.token)
-    budget = VirtualClinic::ToolBudget.new(MAX_TOOL_CALLS)
+    budget = VirtualClinic::ToolBudget.new(@budget)
     policy = VirtualClinic::ToolPolicy.new(account: @thread.account, user: @thread.user, agent_key: @persona.key)
     allowed = policy.permit(@persona.tools)
     data_tools = client.tools.select { |tool| allowed.include?(tool['name']) }.map do |definition|
       VirtualClinic::McpTool.new(client: client, account_id: @thread.account_id, definition: definition, budget: budget, policy: policy)
     end
-    data_tools + teammate_tools + chart_tools + memory_tools
+    data_tools + teammate_tools + chart_tools + memory_tools + routine_tools
+  end
+
+  # Proposing a routine (Padrão), only in a conversation: a routine doesn't create routines.
+  def routine_tools
+    return [] if @delegated || @run || !VirtualClinic::Plan.allows?(@thread.account, 'routines')
+
+    [VirtualClinic::ProposeRoutineTool.new(thread: @thread, persona: @persona, attachments: @charts)]
   end
 
   # Remembering works on both plans; forgetting is a Padrão feature.
