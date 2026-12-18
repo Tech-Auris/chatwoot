@@ -67,6 +67,12 @@ Rails.application.routes.draw do
       post ':token/pagamento', to: 'renewals#pay', as: :renewal_pay
       get ':token/obrigado', to: 'renewals#payment_return', as: :renewal_payment_return
     end
+    # Public page where an older monthly customer registers the card of their
+    # subscription, from the overdue notices: the token is signed and expires.
+    scope 'cartao-assinatura', module: :sales, as: :sales do
+      get ':token', to: 'subscription_cards#show', as: :subscription_card
+      post ':token', to: 'subscription_cards#create'
+    end
     resource :slack_uploads, only: [:show]
   end
 

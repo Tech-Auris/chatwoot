@@ -57,6 +57,19 @@ RSpec.describe 'Commercial Stripe webhook', type: :request do
     end
   end
 
+  describe 'the card an older monthly customer registers' do
+    it 'goes to the subscription, and not to the tokens' do
+      account = create(:account, stripe_customer_id: 'cus_old')
+      payload = Stripe::Event.construct_from(
+        type: 'checkout.session.completed',
+        data: { object: { id: 'cs_1', mode: 'setup', setup_intent: 'seti_1', customer: 'cus_old', metadata: { legacy_subscription_id: 'sub_1' } } }
+      )
+
+      expect { post_event(payload) }.to have_enqueued_job(Billing::LegacySubscriptionCardJob).with(account.id, 'sub_1', 'seti_1')
+      expect(account.reload).to be_token_payment_method_none
+    end
+  end
+
   describe 'a license renewal paid by recurring card' do
     it 'renews it and keeps the subscription that charges the card from now on' do
       account = create(:account, stripe_customer_id: 'cus_renewal')
