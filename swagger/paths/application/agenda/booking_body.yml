@@ -2,11 +2,16 @@ type: object
 properties:
   conversation_display_id: { type: integer, description: The patient's conversation; the appointment is linked to it and moves it in the funnel. }
   contact_id: { type: integer, description: The patient's contact, when there is no conversation. }
-  patient_id: { type: integer, description: 'A patient of Prontuário › Pacientes; gets a contact (by phone or e-mail) when it has none.' }
+  patient_id: { type: integer, description: 'A patient of Prontuário › Pacientes (gets a contact by phone or e-mail when it has none). With a conversation, books for this patient (someone else) while keeping the conversation link.' }
   professional_id: { type: integer }
   clinic_unit_id: { type: integer }
   starts_at: { type: string, format: date-time, example: '2026-12-21T09:00:00-03:00', description: ISO 8601 with the offset; refused without it. }
   duration_minutes: { type: integer, description: Only without procedures; default 30. }
+  clinic_procedure_id: { type: integer, description: 'A single procedure, flat (instead of procedures).' }
+  clinic_insurer_id: { type: integer }
+  clinic_insurance_plan_id: { type: integer }
+  payer: { type: string, enum: [particular, insurance], description: '`insurance` without clinic_insurer_id is refused for the AI (insurer_required).' }
+  allow_duplicate: { type: boolean, description: "AI: book even when the patient has another open appointment that day with the professional, or at that time." }
   procedures:
     type: array
     description: Replaces the list. The end is the start plus their durations (30 minutes each without one).
@@ -18,7 +23,8 @@ properties:
         clinic_insurer_id: { type: integer, description: Insurance payer; without it the item is private. }
         clinic_insurance_plan_id: { type: integer }
         clinic_private_payment_method_id: { type: integer }
+        payer: { type: string, enum: [particular, insurance] }
   walk_in: { type: boolean, description: 'Book even when the time is taken, blocked or outside the schedule ("encaixe").' }
   return_visit: { type: boolean }
   notes: { type: string }
-  created_via: { type: string, enum: [ai, reception, professional], default: reception, description: Only on create; n8n sends `ai`. }
+  created_via: { type: string, enum: [ai, reception, professional], default: reception, description: Only on create; always `ai` for the account's AI user. }

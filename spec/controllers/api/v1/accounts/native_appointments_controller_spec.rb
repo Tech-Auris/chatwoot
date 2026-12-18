@@ -26,7 +26,7 @@ RSpec.describe 'Native Agenda appointments API', type: :request do
       body = response.parsed_body['payload']
       expect(body).to include('status' => 'scheduled', 'starts_at' => '2026-12-21T09:00:00-03:00', 'ends_at' => '2026-12-21T09:30:00-03:00',
                               'conversation_id' => nil, 'created_via' => 'reception', 'mirrored' => false)
-      expect(body['contact']).to eq('id' => contact.id, 'name' => contact.name)
+      expect(body['contact']).to eq('id' => contact.id, 'name' => contact.name, 'patient_id' => nil)
     end
 
     it 'books for a conversation by its display id' do
@@ -70,8 +70,8 @@ RSpec.describe 'Native Agenda appointments API', type: :request do
 
   describe 'member actions' do
     let(:appointment) do
-      create(:appointment, account: account, conversation: nil, contact: contact, professional: professional, clinic_unit: unit,
-                           scheduled_for: Time.zone.parse('2026-12-21 12:00:00 UTC'))
+      create(:appointment, :native, account: account, conversation: nil, contact: contact, professional: professional, clinic_unit: unit,
+                                    scheduled_for: Time.zone.parse('2026-12-21 12:00:00 UTC'))
     end
 
     it 'confirms, marks the arrival and cancels with the reason' do
@@ -98,14 +98,21 @@ RSpec.describe 'Native Agenda appointments API', type: :request do
       expect(appointment.reload.notes).to eq('Jejum de 8h')
     end
 
-    it "keeps an appointment mirrored from the clinic's ERP read only, even on the Padrão plan" do
+    it "doesn't find an appointment mirrored from an ERP, even one the clinic used before migrating" do
       appointment.update!(erp_source: create(:erp_source), external_id: '99')
 
       post "#{url}/#{appointment.id}/confirm", headers: headers, as: :json
 
-      expect(response).to have_http_status(:forbidden)
-      expect(response.parsed_body['code']).to eq('mirrored_read_only')
+      expect(response).to have_http_status(:not_found)
       expect(appointment.reload.status).to eq('scheduled')
+    end
+
+    it "doesn't find an appointment reported by the n8n funnel sync" do
+      appointment.update!(created_via: nil)
+
+      post "#{url}/#{appointment.id}/confirm", headers: headers, as: :json
+
+      expect(response).to have_http_status(:not_found)
     end
 
     it 'answers 403 on the Free plan' do
@@ -128,8 +135,11 @@ RSpec.describe 'Native Agenda appointments API', type: :request do
   describe 'GET /appointments' do
     it 'lists the appointments of the period, also on the Free plan' do
       account.update!(erp_enabled: false)
-      inside = create(:appointment, account: account, scheduled_for: Time.zone.parse('2026-12-21 12:00:00 UTC'), professional: professional)
-      create(:appointment, account: account, scheduled_for: Time.zone.parse('2026-12-25 12:00:00 UTC'))
+      inside = create(:appointment, :native, account: account, scheduled_for: Time.zone.parse('2026-12-21 12:00:00 UTC'), professional: professional)
+      create(:appointment, :native, account: account, scheduled_for: Time.zone.parse('2026-12-25 12:00:00 UTC'))
+      create(:appointment, account: account, scheduled_for: Time.zone.parse('2026-12-21 13:00:00 UTC'), professional: professional)
+      create(:appointment, :native, account: account, scheduled_for: Time.zone.parse('2026-12-21 14:00:00 UTC'), professional: professional,
+                                    erp_source: create(:erp_source), external_id: '7')
 
       get url, params: { from: '2026-12-21T00:00:00-03:00', to: '2026-12-22T00:00:00-03:00', professional_id: professional.id },
                headers: headers, as: :json

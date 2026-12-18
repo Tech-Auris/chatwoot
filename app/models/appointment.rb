@@ -27,6 +27,9 @@ class Appointment < ApplicationRecord
   enum :created_via, { ai: 0, reception: 1, professional: 2, external: 3 }, prefix: :via
 
   scope :open, -> { where(status: OPEN_STATUSES) }
+  # Booked in the native Agenda (ERP Auris): never mirrored from an ERP nor reported by the n8n funnel sync,
+  # which leaves `created_via` empty. The Agenda API only ever reads and writes these.
+  scope :native, -> { where(erp_source_id: nil).where.not(created_via: nil) }
   # Open appointments overlapping [starts_at, ends_at).
   scope :overlapping, lambda { |starts_at, ends_at|
     open.where('appointments.scheduled_for < ?', ends_at)

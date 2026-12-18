@@ -31,6 +31,12 @@ class ClinicProcedure < ApplicationRecord
 
   scope :active, -> { where(active: true) }
 
+  # Who performs it, as professional_unit ids: the professionals with an active price line for it;
+  # nil (everyone in the unit) when nobody has one yet.
+  def performer_link_ids
+    ProfessionalPrice.active.where(clinic_procedure_id: id).distinct.pluck(:professional_unit_id).presence
+  end
+
   private
 
   def category_of_the_same_unit

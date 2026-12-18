@@ -6,9 +6,13 @@ description: >-
   Books in the native Agenda (Padrão plan). Pass the patient as `conversation_display_id`, `contact_id` or `patient_id`.
   The end comes from the procedures' durations and the expected price from the professional's prices for the payer.
   With a conversation, moves it to the "Agendado" funnel stage. Two bookings of the same professional at the same time
-  never both pass.
+  never both pass. The account's AI user always books as the AI (`created_via: ai`, never a walk-in, the AI rules and
+  the 409 answers). With `Idempotency-Key` the same key books once per account for 24h; a repeat answers the same
+  appointment with `idempotent_replay: true`.
 security:
   - userApiKey: []
+parameters:
+  - { name: Idempotency-Key, in: header, schema: { type: string }, description: 'E.g. sha1(conversation + professional + starts_at).' }
 requestBody:
   required: true
   content:
@@ -20,8 +24,10 @@ responses:
     description: Booked
     content:
       application/json:
-        schema: { type: object, properties: { payload: { $ref: ./appointment_schema.yml } } }
+        schema: { type: object, properties: { payload: { $ref: ./appointment_schema.yml }, idempotent_replay: { type: boolean } } }
   '403':
     $ref: ./forbidden.yml
+  '409':
+    $ref: ./conflict.yml
   '422':
     $ref: ./refused.yml

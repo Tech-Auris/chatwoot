@@ -1,7 +1,9 @@
 description: >-
   Refused. `code` says why: `conflict` (the professional has another open appointment), `blocked`, `outside_schedule`
-  (all three are accepted when sent again with `walk_in: true`), `time_without_offset`, `professional_required`,
-  `professional_not_in_unit`, `patient_required`, `starts_at_required`, `cancel_reason_required`.
+  (all three are accepted when sent again with `walk_in: true`; the AI gets them as 409 instead), `time_without_offset`,
+  `professional_required`, `professional_not_in_unit`, `patient_required`, `starts_at_required`,
+  `cancel_reason_required`, `appointment_closed`, `invalid_period`, `invalid_slots_period`, `invalid_duration` and, for
+  the AI, `procedure_not_ai_bookable`, `insurer_not_accepted`, `insurer_required`, `too_soon`.
 content:
   application/json:
     schema:

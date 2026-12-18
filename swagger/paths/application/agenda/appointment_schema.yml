@@ -4,6 +4,9 @@ properties:
   status: { type: string, enum: [scheduled, rescheduled, confirmed, attended, no_show, canceled] }
   starts_at: { type: string, format: date-time, description: "In the unit's time zone, with the offset." }
   ends_at: { type: string, format: date-time }
+  date: { type: string, example: 21/12/2026, description: "Ready for the AI, in the unit's time zone." }
+  weekday: { type: string, enum: [dom, seg, ter, qua, qui, sex, sab] }
+  time: { type: string, example: '09:00' }
   arrived_at: { type: [string, 'null'], format: date-time, description: '"Chegou": set on an open appointment.' }
   attended_at: { type: [string, 'null'], format: date-time }
   walk_in: { type: boolean, description: 'Booked as a walk-in ("encaixe"): out of the schedule or over another booking.' }
@@ -14,8 +17,9 @@ properties:
   erp_source_id: { type: [integer, 'null'] }
   external_id: { type: [string, 'null'] }
   mirrored: { type: boolean, description: "Mirrored from the clinic's external ERP: read only." }
+  editable: { type: boolean, description: The Agenda API can change it (not mirrored). }
   conversation_id: { type: [integer, 'null'], description: Conversation `display_id`; null when booked at the front desk. }
-  contact: { type: object, properties: { id: { type: integer }, name: { type: string } } }
+  contact: { type: object, properties: { id: { type: integer }, name: { type: string }, patient_id: { type: [integer, 'null'] } } }
   professional: { type: object, properties: { id: { type: [integer, 'null'] }, name: { type: [string, 'null'] } } }
   clinic_unit: { type: object, properties: { id: { type: [integer, 'null'] }, name: { type: [string, 'null'] } } }
   expected_amount: { type: [number, 'null'], description: Sum of the procedures' expected prices, in reais. }
