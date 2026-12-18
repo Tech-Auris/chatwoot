@@ -135,11 +135,19 @@ class VirtualClinic::AnswerService
     @run && @silent ? [VirtualClinic::NoUpdateTool.new(@run)] : []
   end
 
-  # Proposing a routine (Padrão), only in a conversation: a routine doesn't create routines.
+  # Proposing a routine and starting a background task (Padrão), only in a
+  # conversation: a run does not start other runs.
   def routine_tools
-    return [] if @delegated || @run || !VirtualClinic::Plan.allows?(@thread.account, 'routines')
+    return [] if @delegated || @run
 
-    [VirtualClinic::ProposeRoutineTool.new(thread: @thread, persona: @persona, attachments: @charts)]
+    tools = []
+    tools << VirtualClinic::ProposeRoutineTool.new(thread: @thread, persona: @persona, attachments: @charts) if plan?('routines')
+    tools << VirtualClinic::StartTaskTool.new(thread: @thread, persona: @persona) if plan?('tasks')
+    tools
+  end
+
+  def plan?(feature)
+    VirtualClinic::Plan.allows?(@thread.account, feature)
   end
 
   # Remembering works on both plans; forgetting is a Padrão feature.

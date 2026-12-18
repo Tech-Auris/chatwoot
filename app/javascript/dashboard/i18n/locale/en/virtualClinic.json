@@ -344,7 +344,8 @@
         "SKILLS": "Skills",
         "AGENTS": "Agents",
         "MEMORY": "What the AI remembers",
-        "ROUTINES": "Routines"
+        "ROUTINES": "Routines",
+        "TASKS": "Tasks"
       },
       "PLAN": {
         "TITLE": "Available on the Padrão plan",
@@ -442,6 +443,11 @@
           "CANCELLED": "Stopped",
           "FAILED": "Failed"
         }
+      },
+      "TASKS": {
+        "ABOUT": "Ask a teammate in the chat for something long (like a quarter analysis): it runs in the background and you get a notification when it ends.",
+        "UNLOCK": "Background tasks",
+        "EMPTY": "No tasks yet."
       }
     },
     "ROUTINES": {

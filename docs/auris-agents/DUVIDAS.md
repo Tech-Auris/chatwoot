@@ -80,3 +80,9 @@ Cada item registra a tarefa, a dúvida e a escolha feita (a opção mais segura 
 - **Debounce**: um contador no Redis por conta e evento. O primeiro evento agenda o job para daqui a 5 minutos; os seguintes só somam. Só os ids (agendamento ou conversa) vão para o contexto, nunca dados do paciente.
 - **Rate limit**: no máximo uma execução por evento a cada 5 minutos por conta, mais o limite de chamadas de ferramenta por minuto (`AURIS_AGENTS_TOOL_CALLS_PER_MINUTE`). *Escolha*: não criei uma variável nova.
 - **Free**: nada é publicado e a rotina não roda (`RoutineRunner`). A criação já tinha cadeado desde a T05.
+
+## T09 — Tarefa em segundo plano
+
+- **Como a tarefa começa**: pela ferramenta `tarefa_em_segundo_plano`, que o agente usa quando o pedido é longo. Ela é oferecida só no Padrão e só na conversa. *Escolha*: nada de formulário novo, porque a pessoa pede no chat como sempre.
+- **Orçamento**: 25 chamadas de ferramenta por tarefa (`AURIS_AGENTS_TASK_TOOL_CALLS`), contra 8 na conversa. O teto por conta é `AURIS_AGENTS_MAX_TASKS_PER_DAY` (20 por dia).
+- **Onde aparece**: na aba "Tarefas" do Auris Agents. Cada pessoa vê só as próprias tarefas. A resposta cai no chat com o agente, marcada com a execução, e chega uma notificação.

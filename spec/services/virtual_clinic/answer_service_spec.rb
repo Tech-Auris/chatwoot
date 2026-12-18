@@ -209,7 +209,7 @@ RSpec.describe VirtualClinic::AnswerService do
     described_class.new(clinic_answer).perform
 
     expect(clinic_answer.reload.status).to eq('done')
-    expect(offered.first).to eq(%w[funil_resumo lembrar esquecer criar_rotina])
+    expect(offered.first).to eq(%w[funil_resumo lembrar esquecer criar_rotina tarefa_em_segundo_plano])
     expect(instructions.first).to include('Você é Fina', 'criado pela própria clínica', '## Instruções da clínica', 'Fale de valores.')
   end
 
@@ -254,5 +254,17 @@ RSpec.describe VirtualClinic::AnswerService do
 
     expect(offered.first).to include('sem_novidade')
     expect(offered.last).not_to include('sem_novidade')
+  end
+
+  it 'offers background tasks only on the Padrão plan' do
+    offered = []
+    allow(chat).to receive(:with_tools) { |*tools| (offered << tools.map(&:name)) && chat }
+
+    described_class.new(answer).perform
+    allow(VirtualClinic::Plan).to receive(:standard?).and_return(true)
+    described_class.new(answer).perform
+
+    expect(offered.first).not_to include('tarefa_em_segundo_plano')
+    expect(offered.last).to include('tarefa_em_segundo_plano')
   end
 end

@@ -17,6 +17,11 @@ module VirtualClinic::Limits
     ENV.fetch('AURIS_AGENTS_MAX_TASKS_PER_DAY', 20).to_i
   end
 
+  # Tool calls of a background task (a conversation has AnswerService::MAX_TOOL_CALLS).
+  def self.task_tool_calls
+    ENV.fetch('AURIS_AGENTS_TASK_TOOL_CALLS', 25).to_i
+  end
+
   # How deep one AI teammate may hand a task to another (AskTeammateTool).
   HANDOFF_DEPTH = 2
 end
