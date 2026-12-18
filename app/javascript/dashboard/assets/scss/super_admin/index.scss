@@ -9,3 +9,36 @@
 body {
   font-family: 'Red Hat Text', -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
 }
+
+// Full colours for the Administrate stylesheet (app/assets/stylesheets/administrate),
+// which Sprockets cannot build with rgb(var(...)) itself.
+// scss-lint:disable PropertySortOrder
+:root {
+  --sa-brand: rgb(var(--brand));
+  --sa-primary-fg: rgb(var(--primary-fg));
+  --sa-ring: rgb(var(--ring));
+  --sa-ring-soft: rgb(var(--ring) / 0.25);
+  --sa-success: rgb(var(--success));
+  --sa-destructive: rgb(var(--destructive));
+  --sa-c3: rgb(var(--c3));
+  --sa-text: rgb(var(--slate-12));
+  --sa-muted: rgb(var(--slate-11));
+  --sa-muted-bg: rgb(var(--slate-3) / 0.7);
+  --sa-border: rgb(var(--border-weak));
+  --sa-border-strong: rgb(var(--border-strong));
+  --sa-row-hover: rgb(var(--slate-3) / 0.5);
+  --sa-btn-live: linear-gradient(135deg, rgb(var(--brand)) 0%, hsl(222 45% 16%) 100%);
+
+  --sa-flash-alert: rgb(var(--warning));
+  --sa-flash-alert-bg: rgb(var(--warning) / 0.08);
+  --sa-flash-alert-border: rgb(var(--warning) / 0.25);
+  --sa-flash-error: rgb(var(--destructive));
+  --sa-flash-error-bg: rgb(var(--destructive) / 0.08);
+  --sa-flash-error-border: rgb(var(--destructive) / 0.25);
+  --sa-flash-notice: rgb(var(--ring));
+  --sa-flash-notice-bg: rgb(var(--ring) / 0.08);
+  --sa-flash-notice-border: rgb(var(--ring) / 0.25);
+  --sa-flash-success: rgb(var(--success));
+  --sa-flash-success-bg: rgb(var(--success) / 0.08);
+  --sa-flash-success-border: rgb(var(--success) / 0.25);
+}

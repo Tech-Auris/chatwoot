@@ -15,6 +15,12 @@
   margin-left: 0.625rem;
   text-align: right;
   width: calc(15% - 0.625rem);
+
+  label {
+    color: $ds-text;
+    font-size: $font-size-small;
+    font-weight: $font-weight-medium;
+  }
 }
 
 .field-unit__field {
@@ -26,6 +32,7 @@
 
 .field-unit--nested {
   border: $base-border;
+  border-radius: $radius-card;
   margin-left: 7.5%;
   max-width: 37.5rem;
   padding: $small-spacing;
@@ -42,7 +49,7 @@
 
 .field-unit--required {
   label::after {
-    color: $red;
+    color: $ds-destructive;
     content: ' *';
   }
 }

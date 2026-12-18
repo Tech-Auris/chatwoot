@@ -146,9 +146,9 @@ onMounted(fetchReport);
 </script>
 
 <template>
-  <div class="p-6">
+  <div class="px-8 pt-7 pb-8">
     <div class="mb-4">
-      <button type="button" class="text-sm text-woot-500" @click="backToList">
+      <button type="button" class="text-sm text-n-brand" @click="backToList">
         ← Voltar para campanhas
       </button>
     </div>
@@ -162,7 +162,7 @@ onMounted(fetchReport);
     <div v-else-if="campaign">
       <div class="mb-6 flex items-start justify-between">
         <div>
-          <h1 class="text-xl font-medium text-slate-900">
+          <h1 class="font-display text-2xl font-semibold text-n-slate-12">
             Campanha #{{ campaign.id }}
           </h1>
         </div>

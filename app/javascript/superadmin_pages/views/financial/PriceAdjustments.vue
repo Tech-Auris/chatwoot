@@ -322,9 +322,9 @@ const toggleExpanded = id => {
 </script>
 
 <template>
-  <div class="p-6">
+  <div class="px-8 pt-7 pb-8">
     <div class="mb-6">
-      <h1 class="text-xl font-medium text-slate-900">
+      <h1 class="font-display text-2xl font-semibold text-n-slate-12">
         Reajuste do plano mensal
       </h1>
       <p class="text-sm text-slate-500 mt-1">
@@ -524,7 +524,7 @@ const toggleExpanded = id => {
         <div class="flex gap-2 mt-4">
           <button
             type="button"
-            class="px-3 py-1.5 rounded bg-woot-500 text-white text-sm disabled:opacity-40"
+            class="px-3 py-1.5 rounded bg-n-brand text-n-primary-fg text-sm disabled:opacity-40"
             :disabled="!canSchedule"
             @click="schedule"
           >
@@ -600,7 +600,7 @@ const toggleExpanded = id => {
               <td class="py-2 text-right whitespace-nowrap">
                 <button
                   type="button"
-                  class="text-xs text-woot-500"
+                  class="text-xs text-n-brand"
                   @click="toggleExpanded(adjustment.id)"
                 >
                   {{ expandedId === adjustment.id ? 'Ocultar' : 'Clientes' }}

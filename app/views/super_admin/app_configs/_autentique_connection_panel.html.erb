@@ -1,21 +1,21 @@
 <% token = InstallationConfig.find_by(name: 'AUTENTIQUE_API_TOKEN')&.value.presence %>
 
 <section class="main-content__body">
-  <hr class="my-8" />
+  <div class="ds-card">
 
-  <h2 class="text-lg font-medium mb-2">Conexão com o Autentique</h2>
-  <p class="text-sm text-slate-500 mb-4">
+  <h2 class="font-display text-lg font-semibold text-n-slate-12 mb-1">Conexão com o Autentique</h2>
+  <p class="text-sm text-n-slate-11 mb-4">
     Os contratos dos planos semestral e anual são criados e assinados no Autentique. O token
     precisa ser da conta do <strong>representante legal da Auris</strong>: é em nome dele que a
     Auris assina cada contrato automaticamente, antes de enviar ao cliente.
   </p>
 
   <% webhook_code = InstallationConfig.find_by(name: 'AUTENTIQUE_WEBHOOK_SECRET')&.value.presence %>
-  <div class="mb-4 p-3 rounded border border-slate-100 bg-slate-25">
+  <div class="mb-4 p-3 rounded-control border border-n-weak bg-n-c2">
     <% if webhook_code %>
       <p class="text-sm text-slate-600">
         <strong>Webhook:</strong> no painel de desenvolvedor do Autentique, cadastre um endpoint com a URL
-        <code class="px-1 bg-slate-100 rounded break-all"><%= "#{ENV.fetch('FRONTEND_URL', request.base_url)}/webhooks/commercial/autentique/#{webhook_code}" %></code>,
+        <code class="px-1 bg-n-slate-3 rounded break-all"><%= "#{ENV.fetch('FRONTEND_URL', request.base_url)}/webhooks/commercial/autentique/#{webhook_code}" %></code>,
         formato JSON, e marque os eventos <code>signature.accepted</code> e <code>signature.rejected</code> (tipo Assinatura)
         e <code>document.finished</code> (tipo Documento). A autenticação do Autentique (Pro) não é necessária.
       </p>
@@ -27,11 +27,11 @@
   </div>
 
   <% if token.blank? %>
-    <div class="mb-4 p-3 rounded border border-slate-100 bg-slate-25">
+    <div class="mb-4 p-3 rounded-control border border-n-weak bg-n-c2">
       <p class="text-sm text-slate-600">Salve o <strong>token da API</strong> acima para habilitar os contratos.</p>
     </div>
   <% else %>
-    <div class="mb-4 p-3 rounded border border-slate-100 bg-slate-25">
+    <div class="mb-4 p-3 rounded-control border border-n-weak bg-n-c2">
       <p class="text-sm text-slate-600">
         Token configurado. Use o botão abaixo para confirmar que ele funciona e ver em nome de quem a Auris vai assinar.
       </p>
@@ -42,4 +42,5 @@
       </div>
     <% end %>
   <% end %>
+</div>
 </section>

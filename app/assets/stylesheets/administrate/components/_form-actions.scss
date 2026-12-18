@@ -1,3 +1,9 @@
 .form-actions {
   margin-left: calc(15% + 1.25rem);
+
+  &:not(:first-child) {
+    border-top: $base-border;
+    margin-top: 0.5rem;
+    padding-top: 1.25rem;
+  }
 }
