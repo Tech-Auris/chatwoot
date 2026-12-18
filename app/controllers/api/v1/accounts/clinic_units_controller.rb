@@ -40,7 +40,7 @@ class Api::V1::Accounts::ClinicUnitsController < Api::V1::Accounts::BaseControll
     params.permit(
       :name, :email, :zip_code, :street, :number, :complement, :neighborhood, :city, :state, :maps_url, :instagram_url,
       :website_url, :telemedicine, :not_performed_state, :arrival_advance_minutes, :min_booking_notice_minutes,
-      :late_tolerance_minutes, :rescheduling_policy_state, :cancellation_policy_state, :no_show_policy_state, :active,
+      :late_tolerance_minutes, :rescheduling_policy_state, :cancellation_policy_state, :no_show_policy_state, :insurance_acceptance, :active,
       references: [], other_scope_items: [], not_performed: [], required_booking_fields: [], custom_booking_fields: [],
       critical_rules: [], specific_rules: [], rescheduling_rules: [], cancellation_rules: [], no_show_rules: [], patient_guidance: [],
       phones: %i[sector number responsible], infrastructure: ClinicUnit::INFRASTRUCTURE_ITEMS, other_facilities: %i[name description]

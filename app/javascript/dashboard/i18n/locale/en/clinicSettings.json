@@ -19,7 +19,8 @@
       "HOURS": "Business hours",
       "SCOPE": "Scope and differentials",
       "POLICIES": "Policies",
-      "ASSISTANT": "AI assistant"
+      "ASSISTANT": "AI assistant",
+      "INSURANCE": "Insurance and payment"
     },
     "LIST": {
       "COUNT": "{n}/{max}",
@@ -44,7 +45,8 @@
         "PHONES": "Phones",
         "ADDRESS": "Address",
         "ARRIVAL_ADVANCE_MINUTES": "Arrive early",
-        "MIN_BOOKING_NOTICE_MINUTES": "Minimum booking notice"
+        "MIN_BOOKING_NOTICE_MINUTES": "Minimum booking notice",
+        "INSURANCE_ACCEPTANCE": "Health insurance"
       }
     },
     "INFO": {
@@ -155,6 +157,46 @@
         "RESTRICTIONS": "Rules",
         "LANGUAGES": "Languages"
       }
+    },
+    "CANCEL": "Cancel",
+    "PAYMENT_METHODS": {
+      "PIX": "PIX",
+      "CARD": "Card",
+      "CARD_INSTALLMENTS": "Card in installments",
+      "CASH": "Cash"
+    },
+    "INSURANCE": {
+      "SAVE_UNIT_FIRST": "Save the unit first.",
+      "PAYMENT_METHODS": "Private: payment methods",
+      "PAYMENT_NOTES": "Note for the AI (e.g. up to 6 installments)",
+      "INTEGRATION_CODE": "Integration code",
+      "PRICE_TABLES": "Private price tables",
+      "NO_PRICE_TABLES": "No price table yet.",
+      "ADD_PRICE_TABLE": "Add price table",
+      "NOTES": "Notes",
+      "ACTIVE": "Active",
+      "TITLE": "Health insurance",
+      "ACCEPTANCE": {
+        "LISTED": "Only the insurers listed",
+        "ALL": "Accepts every insurer",
+        "NONE": "Does not take insurance",
+        "UNSET": "Not filled in"
+      },
+      "PLANS_SCOPE": {
+        "ALL": "Every plan",
+        "LISTED": "Only the plans listed"
+      },
+      "EXCEPT": "except {plans}",
+      "PLAN_COUNT": "{n} plans",
+      "ADD_INSURER": "Add insurer",
+      "ANS_CODE": "ANS code",
+      "PLANS": "Plans",
+      "PLAN_NAME": "Plan name",
+      "PLAN_CODE": "Code",
+      "PLAN_KIND": "Type (e.g. outpatient)",
+      "EXCLUDED": "Not accepted",
+      "EXCLUSION_REASON": "Reason the AI gives the patient",
+      "ADD_PLAN": "Add plan"
     }
   }
 }

@@ -1,6 +1,8 @@
 // Mirrors ClinicUnit (app/models/clinic_unit.rb): the Dashboard limits and the allowed values.
 export const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6];
 export const POLICY_STATES = ['rules', 'none', 'unset'];
+export const INSURANCE_ACCEPTANCES = ['listed', 'all', 'none', 'unset'];
+export const PAYMENT_METHODS = ['pix', 'card', 'card_installments', 'cash'];
 export const BOOKING_FIELDS = [
   'full_name',
   'cpf',

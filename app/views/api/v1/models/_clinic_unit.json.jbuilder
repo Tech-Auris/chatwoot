@@ -3,7 +3,7 @@ json.extract! resource, :id, :name, :email, :zip_code, :street, :number, :comple
               :not_performed_state, :infrastructure, :other_facilities, :arrival_advance_minutes, :min_booking_notice_minutes,
               :late_tolerance_minutes, :required_booking_fields, :custom_booking_fields, :critical_rules, :specific_rules,
               :rescheduling_rules, :rescheduling_policy_state, :cancellation_rules, :cancellation_policy_state, :no_show_rules,
-              :no_show_policy_state, :patient_guidance, :timezone, :active
+              :no_show_policy_state, :patient_guidance, :insurance_acceptance, :timezone, :active
 json.differentials resource.differentials, :id, :category, :text
 json.business_hours resource.business_hours do |hour|
   json.weekday hour.weekday

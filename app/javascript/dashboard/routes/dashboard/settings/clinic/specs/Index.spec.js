@@ -2,15 +2,18 @@ import { mount, flushPromises } from '@vue/test-utils';
 import { createI18n } from 'vue-i18n';
 import ClinicUnitsAPI from 'dashboard/api/clinicUnits';
 import ClinicAiProfileAPI from 'dashboard/api/clinicAiProfile';
+import ClinicUnitRecordsAPI from 'dashboard/api/clinicUnitRecords';
 import Index from '../Index.vue';
 import HoursTab from '../components/HoursTab.vue';
 import ScopeTab from '../components/ScopeTab.vue';
 import PoliciesTab from '../components/PoliciesTab.vue';
 import AssistantTab from '../components/AssistantTab.vue';
+import InsuranceTab from '../components/InsuranceTab.vue';
 import { toForm } from '../helpers';
 
 vi.mock('dashboard/api/clinicUnits');
 vi.mock('dashboard/api/clinicAiProfile');
+vi.mock('dashboard/api/clinicUnitRecords');
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
 vi.mock('dashboard/composables/useAdmin', async () => {
   const { ref } = await import('vue');
@@ -104,5 +107,44 @@ describe('Clinic AI assistant tab', () => {
       text => expect(wrapper.text()).toContain(text)
     );
     expect(wrapper.find('input').exists()).toBe(false);
+  });
+});
+
+describe('Clinic insurance tab', () => {
+  it('lists the insurers with their plan rule and the excluded plans', async () => {
+    ClinicUnitRecordsAPI.list.mockImplementation((_unitId, kind) =>
+      Promise.resolve({
+        data: {
+          payload:
+            kind === 'insurers'
+              ? [
+                  {
+                    id: 3,
+                    name: 'Unimed',
+                    plans_scope: 'all',
+                    active: true,
+                    plans: [{ id: 9, name: 'Básico', excluded: true }],
+                  },
+                ]
+              : [],
+        },
+      })
+    );
+
+    const wrapper = mount(InsuranceTab, {
+      props: { unit: { id: 1, insurance_acceptance: 'listed' } },
+      global: {
+        plugins: [
+          createI18n({ legacy: false, locale: 'en', missingWarn: false }),
+        ],
+      },
+    });
+    await flushPromises();
+
+    expect(ClinicUnitRecordsAPI.list).toHaveBeenCalledWith(1, 'insurers');
+    expect(wrapper.text()).toContain('Unimed');
+    expect(wrapper.text()).toContain(
+      'CLINIC_SETTINGS.INSURANCE.PLANS_SCOPE.ALL'
+    );
   });
 });

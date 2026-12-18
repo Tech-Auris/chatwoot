@@ -419,7 +419,13 @@ Rails.application.routes.draw do
           end
           resources :groups, only: [:create]
           resources :patients, only: [:index, :show, :create, :update, :destroy]
-          resources :clinic_units, only: [:index, :show, :create, :update]
+          resources :clinic_units, only: [:index, :show, :create, :update] do
+            scope module: :clinic_units do
+              resources :insurers, only: [:index, :show, :create, :update]
+              resources :private_payment_methods, only: [:index, :create, :update]
+              resources :price_tables, only: [:index, :create, :update]
+            end
+          end
           resource :clinic_ai_profile, only: [:show]
           resources :contacts, only: [:index, :show, :update, :create, :destroy] do
             collection do
