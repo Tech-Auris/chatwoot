@@ -77,14 +77,13 @@ RSpec.describe 'Agenda API', type: :request do
     end
   end
 
-  it 'answers 404 and hides the menu while the Gestão menu is not released for the account' do
-    create(:account_integration, account: account, erp_source: erp)
+  it 'shows the agenda also when the Gestão menu is not released for the account' do
     account.update!(management_menu_enabled: false)
 
     get url, params: { from: '2026-11-24', to: '2026-11-24' }, headers: agent.create_new_auth_token, as: :json
 
-    expect(response).to have_http_status(:not_found)
-    expect(Agenda::Source.available?(account)).to be(false)
+    expect(response).to have_http_status(:ok)
+    expect(Agenda::Source.available?(account)).to be(true)
   end
 
   context 'when the account has no ERP or calendar the screen can read' do

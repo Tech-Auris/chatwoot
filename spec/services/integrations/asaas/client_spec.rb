@@ -100,6 +100,28 @@ RSpec.describe Integrations::Asaas::Client do
     end
   end
 
+  describe '#create_installment_payment' do
+    # `/payments` is the route that takes a callback, so the customer comes
+    # back to our page once the card is approved.
+    it 'opens the instalment book with the return address' do
+      request = stub_request(:post, 'https://api.asaas.com/v3/payments')
+                .with(body: hash_including('customer' => 'cus_x', 'billingType' => 'CREDIT_CARD',
+                                           'installmentCount' => 12, 'totalValue' => 12_867.60, 'dueDate' => '2026-09-20',
+                                           'callback' => { 'successUrl' => 'https://chat.auris.ia.br/proposals/abc/pagamento',
+                                                           'autoRedirect' => true }))
+                .to_return(status: 200, body: { id: 'pay_1', installment: 'inst_1', invoiceUrl: 'https://www.asaas.com/i/1' }.to_json,
+                           headers: { 'Content-Type' => 'application/json' })
+
+      payment = client.create_installment_payment(customer_id: 'cus_x', billing_type: 'CREDIT_CARD',
+                                                  total_value_cents: 1_286_760, installment_count: 12,
+                                                  due_date: Date.new(2026, 9, 20),
+                                                  success_url: 'https://chat.auris.ia.br/proposals/abc/pagamento')
+
+      expect(request).to have_been_requested
+      expect(payment).to include('installment' => 'inst_1', 'invoiceUrl' => 'https://www.asaas.com/i/1')
+    end
+  end
+
   describe '#list_installment_payments' do
     let(:payments) do
       [

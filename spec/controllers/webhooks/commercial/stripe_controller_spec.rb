@@ -57,6 +57,19 @@ RSpec.describe 'Commercial Stripe webhook', type: :request do
     end
   end
 
+  describe 'the card an older monthly customer registers' do
+    it 'goes to the subscription, and not to the tokens' do
+      account = create(:account, stripe_customer_id: 'cus_old')
+      payload = Stripe::Event.construct_from(
+        type: 'checkout.session.completed',
+        data: { object: { id: 'cs_1', mode: 'setup', setup_intent: 'seti_1', customer: 'cus_old', metadata: { legacy_subscription_id: 'sub_1' } } }
+      )
+
+      expect { post_event(payload) }.to have_enqueued_job(Billing::LegacySubscriptionCardJob).with(account.id, 'sub_1', 'seti_1')
+      expect(account.reload).to be_token_payment_method_none
+    end
+  end
+
   describe 'a license renewal paid by recurring card' do
     it 'renews it and keeps the subscription that charges the card from now on' do
       account = create(:account, stripe_customer_id: 'cus_renewal')
@@ -159,11 +172,17 @@ RSpec.describe 'Commercial Stripe webhook', type: :request do
       expect(quote.reload.token_payment_method_id).to eq('seti_1')
     end
 
-    # The last step of the closing checklist — the token card is what turns
-    # the deal into "negócio fechado" on the pipeline.
-    it 'enqueues the ClickUp status flip once the card is on file' do
+    # "Negócio fechado" takes the subscription paid and the token card on file.
+    it 'closes the deal when the subscription was already paid' do
+      quote.update!(status: :paid)
+
       expect { post_event(event(mode: 'setup')) }
         .to have_enqueued_job(Sales::ClickupCrmSyncJob).with(quote.id, 'closed')
+    end
+
+    it 'does not close the deal while the subscription is unpaid' do
+      expect { post_event(event(mode: 'setup')) }
+        .not_to have_enqueued_job(Sales::ClickupCrmSyncJob).with(quote.id, 'closed')
     end
   end
 

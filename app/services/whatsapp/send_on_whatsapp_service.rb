@@ -28,10 +28,12 @@ class Whatsapp::SendOnWhatsappService < Base::SendOnChannelService
       channel: channel, template_params: template_params, message: message
     )
 
+    blank_variables = processor.blank_variables
     name, namespace, lang_code, processed_parameters = processor.call
 
     return fail_template_send('Template not found or invalid template name') if name.blank?
     return fail_template_send("Template #{name} não sincronizado") unless template_synced?
+    return fail_blank_variables(blank_variables) if blank_variables.any?
 
     message_id = channel.send_template(recipient_id, {
                                          name: name, namespace: namespace,
@@ -54,6 +56,10 @@ class Whatsapp::SendOnWhatsappService < Base::SendOnChannelService
 
   def fail_template_send(error)
     message.update_under_lock!(status: :failed, external_error: error)
+  end
+
+  def fail_blank_variables(variables)
+    fail_template_send(I18n.t('errors.whatsapp.outgoing.template_variables_blank', variables: variables.join(', ')))
   end
 
   # Pre-flight check: confirm the template named in the payload exists in

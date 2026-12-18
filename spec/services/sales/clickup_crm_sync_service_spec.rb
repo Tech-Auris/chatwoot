@@ -327,6 +327,8 @@ RSpec.describe Sales::ClickupCrmSyncService do
   end
 
   describe '#mark_closed!' do
+    before { quote.update!(status: :paid, token_card_waived_at: Time.current) }
+
     it 'flips the task status to negócio fechado' do
       described_class.new(quote: quote, client: client).mark_closed!
 
@@ -345,6 +347,14 @@ RSpec.describe Sales::ClickupCrmSyncService do
       described_class.new(quote: quote, client: client).mark_closed!
 
       expect(quote.reload.events.pluck(:event)).to include('clickup_crm_status_closed')
+    end
+
+    it 'leaves the task alone while the token card is missing' do
+      quote.update!(token_card_waived_at: nil)
+
+      described_class.new(quote: quote, client: client).mark_closed!
+
+      expect(client).not_to have_received(:update_task)
     end
   end
 end
