@@ -28,6 +28,8 @@
 #
 class VirtualClinicMessage < ApplicationRecord
   belongs_to :thread, class_name: 'VirtualClinicThread', inverse_of: :messages
+  # In a room (T16): the person who wrote it, or the AI teammate that answered.
+  belongs_to :author, class_name: 'User', optional: true
 
   enum :role, { user: 0, assistant: 1 }
   enum :status, { pending: 0, done: 1, failed: 2, cancelled: 3 }
@@ -46,7 +48,8 @@ class VirtualClinicMessage < ApplicationRecord
 
   # `account_id` is required: the dashboard drops cable events of other accounts.
   def push_event_data
-    as_json(only: %i[id role status content tool_calls attachments created_at run_id]).merge('persona' => thread.agent_key,
-                                                                                             'account_id' => thread.account_id)
+    data = as_json(only: %i[id role status content tool_calls attachments created_at run_id])
+           .merge('persona' => agent_key || thread.agent_key, 'account_id' => thread.account_id)
+    thread.room? ? data.merge('room_id' => thread_id, 'author' => author&.available_name) : data
   end
 end

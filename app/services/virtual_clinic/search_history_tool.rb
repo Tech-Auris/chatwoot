@@ -37,7 +37,7 @@ class VirtualClinic::SearchHistoryTool < RubyLLM::Tool
   end
 
   def self.search(account:, user:, term:, exclude_thread: nil)
-    threads = VirtualClinicThread.where(account: account, user: user)
+    threads = VirtualClinicThread.chat.where(account: account, user: user)
     threads = threads.where.not(id: exclude_thread.id) if exclude_thread
     VirtualClinicMessage.done.where(thread: threads).where('content ILIKE ?', "%#{sanitize_sql_like(term)}%")
                         .includes(:thread).order(created_at: :desc).limit(MAX_RESULTS)

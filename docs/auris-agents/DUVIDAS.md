@@ -156,3 +156,12 @@ Cada item registra a tarefa, a dúvida e a escolha feita (a opção mais segura 
 - **Permissão**: quem recebe roda com o perfil da pessoa da conversa e com as próprias skills, sem as ferramentas de quem pediu. Quem recebe ainda não ganha ações de escrita, rotinas nem tarefas (como antes, `delegated`).
 - **Onde aparece**: um selo na resposta ("Pediu a Financeiro, que respondeu") e uma execução `handoff` na API de execuções (`/runs?kind=handoff`). Não criei aba própria. *Escolha*: o repasse faz parte da resposta.
 - **Botão Parar**: parar a resposta de cima também para os repasses de toda a cadeia.
+
+## T16 — Canais com pessoas e agentes (sala)
+
+- **Modelo**: a sala é uma `virtual_clinic_threads` com `kind = room`, nome e participantes em `virtual_clinic_room_members` (pessoa ou agente). As mensagens da sala ganharam `author_id` (quem escreveu) e `agent_key` (qual agente respondeu).
+- **Quem vê a sala**: só quem participa dela, e a pessoa precisa de `module.virtual_clinic` no perfil de acesso. Administradores e gestores criam e apagam salas. *Escolha*: participação explícita é mais seguro que liberar por papel. Administradores também não veem salas das quais não participam.
+- **Quem responde**: só o agente mencionado (`@Helena`, pelo primeiro nome ou pela chave), se ele estiver na sala, estiver ligado e a pessoa que escreveu puder falar com ele. São no máximo 3 menções por mensagem. Sem menção, nenhum agente responde, e não há coordenador.
+- **Permissão**: o agente responde numa conversa filha com o perfil de quem escreveu e lê a conversa recente da sala como dado.
+- **Sem laço**: as respostas dos agentes nunca acionam menções. A partir da resposta, um agente pode repassar só uma vez (o limite de profundidade da T15).
+- **Onde fica**: a aba "Salas" da central Auris Agents, com atualização ao vivo (`virtual_clinic.room.message`). Ainda não há notificação de menção para pessoas.

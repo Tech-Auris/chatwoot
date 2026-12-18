@@ -356,7 +356,8 @@
         "ROUTINES": "Rotinas",
         "TASKS": "Tarefas",
         "APPROVALS": "Aguardando aprovação",
-        "PINS": "Painel"
+        "PINS": "Painel",
+        "ROOMS": "Salas"
       },
       "PLAN": {
         "TITLE": "Disponível no plano Padrão",
@@ -502,6 +503,20 @@
       "UNPIN": "Desafixar",
       "LOADING": "Atualizando…",
       "UNAVAILABLE": "Não deu para atualizar este card agora."
+    },
+    "ROOMS": {
+      "ABOUT": "Salas reúnem pessoas e agentes de IA. Um agente só responde quando é mencionado (@Helena).",
+      "NEW": "Nova sala",
+      "NAME": "Nome da sala",
+      "PEOPLE": "Pessoas",
+      "AGENTS": "Agentes de IA",
+      "CREATE": "Criar",
+      "CANCEL": "Cancelar",
+      "BACK": "← Salas",
+      "DELETE": "Apagar sala",
+      "HOW_TO_MENTION": "Mencione para chamar: {names}",
+      "PLACEHOLDER": "Escreva para a sala. Use @Nome para chamar um agente de IA.",
+      "EMPTY": "Você ainda não está em nenhuma sala."
     }
   }
 }

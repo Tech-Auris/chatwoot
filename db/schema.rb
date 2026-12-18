@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_18_170000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_18_180000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -3062,6 +3062,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_170000) do
     t.integer "llm_calls"
     t.decimal "cost_usd", precision: 12, scale: 6
     t.bigint "run_id"
+    t.bigint "author_id"
+    t.string "agent_key"
+    t.index ["author_id"], name: "index_virtual_clinic_messages_on_author_id"
     t.index ["content"], name: "index_virtual_clinic_messages_on_content_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["run_id"], name: "index_virtual_clinic_messages_on_run_id"
     t.index ["thread_id"], name: "index_virtual_clinic_messages_on_thread_id"
@@ -3104,6 +3107,18 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_170000) do
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_virtual_clinic_pins_on_account_id"
     t.index ["user_id"], name: "index_virtual_clinic_pins_on_user_id"
+  end
+
+  create_table "virtual_clinic_room_members", force: :cascade do |t|
+    t.bigint "thread_id", null: false
+    t.bigint "user_id"
+    t.string "agent_key"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["thread_id", "agent_key"], name: "index_virtual_clinic_room_members_on_thread_id_and_agent_key", unique: true, where: "(agent_key IS NOT NULL)"
+    t.index ["thread_id", "user_id"], name: "index_virtual_clinic_room_members_on_thread_id_and_user_id", unique: true, where: "(user_id IS NOT NULL)"
+    t.index ["thread_id"], name: "index_virtual_clinic_room_members_on_thread_id"
+    t.index ["user_id"], name: "index_virtual_clinic_room_members_on_user_id"
   end
 
   create_table "virtual_clinic_routine_runs", force: :cascade do |t|
@@ -3192,6 +3207,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_170000) do
     t.datetime "updated_at", null: false
     t.bigint "parent_message_id"
     t.bigint "agent_id"
+    t.integer "kind", default: 0, null: false
+    t.string "name"
     t.index ["account_id", "user_id", "persona", "created_at"], name: "index_vc_threads_on_owner_and_persona"
     t.index ["account_id"], name: "index_virtual_clinic_threads_on_account_id"
     t.index ["agent_id"], name: "index_virtual_clinic_threads_on_agent_id"
@@ -3383,6 +3400,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_170000) do
   add_foreign_key "virtual_clinic_memories", "accounts"
   add_foreign_key "virtual_clinic_memories", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "virtual_clinic_memories", "users", on_delete: :cascade
+  add_foreign_key "virtual_clinic_messages", "users", column: "author_id", on_delete: :nullify
   add_foreign_key "virtual_clinic_messages", "virtual_clinic_threads", column: "thread_id"
   add_foreign_key "virtual_clinic_pending_actions", "accounts"
   add_foreign_key "virtual_clinic_pending_actions", "users"
@@ -3391,6 +3409,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_18_170000) do
   add_foreign_key "virtual_clinic_pending_actions", "virtual_clinic_routine_runs", column: "run_id", on_delete: :nullify
   add_foreign_key "virtual_clinic_pins", "accounts"
   add_foreign_key "virtual_clinic_pins", "users"
+  add_foreign_key "virtual_clinic_room_members", "users", on_delete: :cascade
+  add_foreign_key "virtual_clinic_room_members", "virtual_clinic_threads", column: "thread_id", on_delete: :cascade
   add_foreign_key "virtual_clinic_routine_runs", "accounts"
   add_foreign_key "virtual_clinic_routine_runs", "users", on_delete: :nullify
   add_foreign_key "virtual_clinic_routine_runs", "virtual_clinic_routines", column: "routine_id", on_delete: :nullify

@@ -34,11 +34,16 @@ class VirtualClinicThread < ApplicationRecord
                                          inverse_of: :thread
 
   enum :persona, { secretary: 0, manager: 1, marketing: 2 }
+  # `room` (T16): a channel with people and AI teammates; `user` is who created it.
+  enum :kind, { chat: 0, room: 1 }
+  has_many :room_members, class_name: 'VirtualClinicRoomMember', foreign_key: :thread_id, dependent: :delete_all, inverse_of: :thread
+
+  scope :rooms_of, ->(user) { room.where(id: VirtualClinicRoomMember.where(user: user).select(:thread_id)) }
 
   # The thread the user is talking in now for this teammate, opened on demand.
   def self.current_for(account:, user:, persona:)
     teammate = teammate(account, persona)
-    where(account: account, user: user, parent_message_id: nil, **teammate).order(:created_at).last ||
+    chat.where(account: account, user: user, parent_message_id: nil, **teammate).order(:created_at).last ||
       create!(account: account, user: user, **teammate)
   end
 

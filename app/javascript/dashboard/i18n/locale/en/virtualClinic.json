@@ -353,7 +353,8 @@
         "ROUTINES": "Routines",
         "TASKS": "Tasks",
         "APPROVALS": "Waiting for approval",
-        "PINS": "Panel"
+        "PINS": "Panel",
+        "ROOMS": "Rooms"
       },
       "PLAN": {
         "TITLE": "Available on the Padrão plan",
@@ -499,6 +500,20 @@
       "UNPIN": "Unpin",
       "LOADING": "Updating…",
       "UNAVAILABLE": "Could not update this card now."
+    },
+    "ROOMS": {
+      "ABOUT": "Rooms bring people and AI teammates together. A teammate only answers when you mention it (@Helena).",
+      "NEW": "New room",
+      "NAME": "Room name",
+      "PEOPLE": "People",
+      "AGENTS": "AI teammates",
+      "CREATE": "Create",
+      "CANCEL": "Cancel",
+      "BACK": "← Rooms",
+      "DELETE": "Delete room",
+      "HOW_TO_MENTION": "Mention to call: {names}",
+      "PLACEHOLDER": "Write to the room. Use @Name to call an AI teammate.",
+      "EMPTY": "You are not in any room yet."
     }
   }
 }

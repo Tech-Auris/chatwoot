@@ -158,6 +158,27 @@ class VirtualClinicAPI extends ApiClient {
     return axios.get(`${this.url}/runs`, { params });
   }
 
+  // Rooms with people and AI teammates (T16).
+  getRooms() {
+    return axios.get(`${this.url}/rooms`);
+  }
+
+  getRoom(id) {
+    return axios.get(`${this.url}/rooms/${id}`);
+  }
+
+  createRoom(room) {
+    return axios.post(`${this.url}/rooms`, room);
+  }
+
+  deleteRoom(id) {
+    return axios.delete(`${this.url}/rooms/${id}`);
+  }
+
+  postRoomMessage(id, content) {
+    return axios.post(`${this.url}/rooms/${id}/messages`, { content });
+  }
+
   // Charts pinned to the panel (T14): the card asks the data again on open.
   getPins() {
     return axios.get(`${this.url}/pins`);
