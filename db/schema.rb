@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_16_120100) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_16_130000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -48,6 +48,32 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_120100) do
     t.datetime "updated_at", null: false
     t.index ["owner_type", "owner_id"], name: "index_access_tokens_on_owner_type_and_owner_id"
     t.index ["token"], name: "index_access_tokens_on_token", unique: true
+  end
+
+  create_table "account_ai_profiles", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "assistant_name"
+    t.string "assistant_role"
+    t.text "objective"
+    t.text "scope"
+    t.text "restrictions", default: [], null: false, array: true
+    t.text "writing_style"
+    t.text "human_escalation"
+    t.string "languages", default: ["pt-BR"], null: false, array: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_account_ai_profiles_on_account_id", unique: true
+  end
+
+  create_table "account_ai_tools", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "ai_tool_id", null: false
+    t.boolean "enabled", default: true, null: false
+    t.text "prompt_override"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "ai_tool_id"], name: "index_account_ai_tools_on_account_id_and_ai_tool_id", unique: true
+    t.index ["ai_tool_id"], name: "index_account_ai_tools_on_ai_tool_id"
   end
 
   create_table "account_auris_configs", force: :cascade do |t|
@@ -372,6 +398,17 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_120100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["key"], name: "index_ai_providers_on_key", unique: true
+  end
+
+  create_table "ai_tools", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "name", null: false
+    t.text "default_prompt"
+    t.text "absence_phrase"
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_ai_tools_on_key", unique: true
   end
 
   create_table "applied_slas", force: :cascade do |t|
@@ -3182,6 +3219,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_120100) do
   end
 
   add_foreign_key "access_profiles", "accounts"
+  add_foreign_key "account_ai_profiles", "accounts", on_delete: :cascade
+  add_foreign_key "account_ai_tools", "accounts", on_delete: :cascade
+  add_foreign_key "account_ai_tools", "ai_tools"
   add_foreign_key "account_auris_configs", "accounts"
   add_foreign_key "account_auris_configs", "auris_configs"
   add_foreign_key "account_billing_events", "accounts"

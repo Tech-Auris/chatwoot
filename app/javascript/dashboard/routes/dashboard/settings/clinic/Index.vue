@@ -14,6 +14,7 @@ import InfoTab from './components/InfoTab.vue';
 import HoursTab from './components/HoursTab.vue';
 import ScopeTab from './components/ScopeTab.vue';
 import PoliciesTab from './components/PoliciesTab.vue';
+import AssistantTab from './components/AssistantTab.vue';
 import { toForm, toPayload } from './helpers';
 
 const { t } = useI18n();
@@ -24,6 +25,8 @@ const TABS = [
   { key: 'HOURS', component: HoursTab },
   { key: 'SCOPE', component: ScopeTab },
   { key: 'POLICIES', component: PoliciesTab },
+  // Account-wide and read-only: it doesn't edit the unit form.
+  { key: 'ASSISTANT', component: AssistantTab, standalone: true },
 ];
 
 const units = ref([]);
@@ -142,8 +145,10 @@ onMounted(async () => {
           :initial-active-tab="activeTab"
           @tab-changed="tab => (activeTab = tabs.indexOf(tab))"
         />
+        <AssistantTab v-if="TABS[activeTab].standalone" />
         <component
           :is="TABS[activeTab].component"
+          v-else
           v-model="form"
           :disabled="!canEdit"
         />

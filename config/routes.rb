@@ -420,6 +420,7 @@ Rails.application.routes.draw do
           resources :groups, only: [:create]
           resources :patients, only: [:index, :show, :create, :update, :destroy]
           resources :clinic_units, only: [:index, :show, :create, :update]
+          resource :clinic_ai_profile, only: [:show]
           resources :contacts, only: [:index, :show, :update, :create, :destroy] do
             collection do
               get :active
@@ -1317,6 +1318,9 @@ Rails.application.routes.draw do
       resources :secretary_confirmations, only: [:index, :new, :create, :show, :edit, :update, :destroy]
       resources :secretary_prompts, only: [:index, :new, :create, :show, :edit, :update]
       resources :account_prompts, only: [:index, :new, :create, :show, :edit, :update, :destroy]
+      resources :ai_tools, only: [:index, :new, :create, :show, :edit, :update]
+      resources :account_ai_profiles, only: [:index, :new, :create, :show, :edit, :update]
+      resources :account_ai_tools, only: [:index, :new, :create, :show, :edit, :update, :destroy]
       resources :account_integrations, only: [:index, :new, :create, :show, :edit, :update, :destroy] do
         get :configure, on: :collection
       end

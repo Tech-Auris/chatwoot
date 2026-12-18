@@ -18,7 +18,8 @@
       "INFO": "Details",
       "HOURS": "Business hours",
       "SCOPE": "Scope and differentials",
-      "POLICIES": "Policies"
+      "POLICIES": "Policies",
+      "ASSISTANT": "AI assistant"
     },
     "LIST": {
       "COUNT": "{n}/{max}",
@@ -140,6 +141,20 @@
       "RG": "ID (RG)",
       "INSURANCE_CARD": "Insurance card",
       "ADDRESS": "Address"
+    },
+    "ASSISTANT": {
+      "READ_ONLY": "The Auris team sets up the assistant. Talk to your support contact to change anything.",
+      "EMPTY": "The assistant has not been set up yet.",
+      "TOOLS": "Tools",
+      "FIELDS": {
+        "ASSISTANT_ROLE": "Role",
+        "OBJECTIVE": "Objective",
+        "SCOPE": "Scope",
+        "WRITING_STYLE": "How it speaks",
+        "HUMAN_ESCALATION": "When it calls the team",
+        "RESTRICTIONS": "Rules",
+        "LANGUAGES": "Languages"
+      }
     }
   }
 }

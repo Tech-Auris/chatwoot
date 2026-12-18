@@ -18,7 +18,8 @@ module SuperAdmin::NavigationHelper
   def ai_open?
     params[:controller].in? %w[super_admin/secretary_versions super_admin/secretary_special_scenarios super_admin/secretary_resources
                                super_admin/secretary_confirmations super_admin/secretary_prompts super_admin/account_prompts
-                               super_admin/auris_configs super_admin/account_auris_configs super_admin/ai_providers super_admin/ai_models]
+                               super_admin/auris_configs super_admin/account_auris_configs super_admin/ai_tools
+                               super_admin/ai_providers super_admin/ai_models]
   end
 
   def ai_pages
@@ -29,7 +30,8 @@ module SuperAdmin::NavigationHelper
       { label: 'Confirmations', url: super_admin_secretary_confirmations_url },
       { label: 'Base Prompt', url: super_admin_secretary_prompts_url },
       { label: 'Prompts', url: super_admin_account_prompts_url },
-      { label: 'n8n Configs', url: super_admin_auris_configs_url },
+      { label: 'AI Configs', url: super_admin_auris_configs_url },
+      { label: 'AI Tools', url: super_admin_ai_tools_url },
       { label: 'Providers', url: super_admin_ai_providers_url },
       { label: 'LLMs', url: super_admin_ai_models_url }
     ]
@@ -50,7 +52,8 @@ module SuperAdmin::NavigationHelper
   def operations_open?
     params[:controller].in? %w[super_admin/reports/health_score super_admin/reports/inbox_status super_admin/reports/follow_up_audit
                                super_admin/terms_acceptances super_admin/terms_acceptance_requests
-                               super_admin/login_events super_admin/api_activity_logs]
+                               super_admin/login_events super_admin/api_activity_logs
+                               super_admin/account_statuses super_admin/funnel_stages super_admin/loss_reasons]
   end
 
   def operations_pages
@@ -66,7 +69,10 @@ module SuperAdmin::NavigationHelper
       terms,
       terms_campaigns,
       { label: 'Login events', url: super_admin_login_events_url },
-      { label: 'Alterações via API', url: super_admin_api_activity_logs_url }
+      { label: 'Alterações via API', url: super_admin_api_activity_logs_url },
+      { label: 'Account statuses', url: super_admin_account_statuses_url },
+      { label: 'Funnel Stages', url: super_admin_funnel_stages_url },
+      { label: 'Loss Reasons', url: super_admin_loss_reasons_url }
     ]
   end
 
