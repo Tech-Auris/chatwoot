@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_16_120000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_16_120002) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -993,6 +993,37 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_120000) do
     t.index ["provider_connection"], name: "index_channel_whatsapp_provider_connection", where: "((provider)::text = ANY (ARRAY[('baileys'::character varying)::text, ('zapi'::character varying)::text]))", using: :gin
   end
 
+  create_table "commercial_offers", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "created_by_id"
+    t.string "public_token", null: false
+    t.string "status", default: "sent", null: false
+    t.datetime "expires_at", null: false
+    t.jsonb "items", default: [], null: false
+    t.jsonb "blocks", default: {}, null: false
+    t.integer "amount", default: 0, null: false
+    t.integer "pix_amount", default: 0, null: false
+    t.integer "max_installments", default: 1, null: false
+    t.string "payment_method"
+    t.integer "installments", default: 1, null: false
+    t.integer "charge_amount"
+    t.string "inter_txid"
+    t.text "inter_pix_payload"
+    t.string "asaas_installment_id"
+    t.string "asaas_invoice_url"
+    t.string "paid_via"
+    t.datetime "terms_accepted_at"
+    t.datetime "paid_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_commercial_offers_on_account_id"
+    t.index ["asaas_installment_id"], name: "index_commercial_offers_on_asaas_installment_id"
+    t.index ["created_by_id"], name: "index_commercial_offers_on_created_by_id"
+    t.index ["inter_txid"], name: "index_commercial_offers_on_inter_txid", unique: true, where: "(inter_txid IS NOT NULL)"
+    t.index ["public_token"], name: "index_commercial_offers_on_public_token", unique: true
+    t.index ["status", "expires_at"], name: "index_commercial_offers_on_status_and_expires_at"
+  end
+
   create_table "commercial_record_accesses", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "role"
@@ -1855,6 +1886,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_120000) do
     t.datetime "cancelled_at"
     t.string "cancel_reason"
     t.datetime "terms_accepted_at"
+    t.string "billing_cycle"
     t.index ["account_id"], name: "index_license_renewals_on_account_id"
     t.index ["asaas_installment_id"], name: "index_license_renewals_on_asaas_installment_id"
     t.index ["inter_txid"], name: "index_license_renewals_on_inter_txid", unique: true, where: "(inter_txid IS NOT NULL)"
@@ -2907,8 +2939,10 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_120000) do
     t.datetime "paid_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "commercial_offer_id"
     t.index ["account_id"], name: "index_upgrade_orders_on_account_id"
     t.index ["asaas_installment_id"], name: "index_upgrade_orders_on_asaas_installment_id"
+    t.index ["commercial_offer_id"], name: "index_upgrade_orders_on_commercial_offer_id"
     t.index ["inter_txid"], name: "index_upgrade_orders_on_inter_txid", unique: true, where: "(inter_txid IS NOT NULL)"
     t.index ["status", "created_at"], name: "index_upgrade_orders_on_status_and_created_at"
     t.index ["user_id"], name: "index_upgrade_orders_on_user_id"
@@ -3108,6 +3142,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_120000) do
   add_foreign_key "campaign_spends", "accounts"
   add_foreign_key "campaigns", "campaigns", column: "parent_campaign_id", on_delete: :cascade
   add_foreign_key "canned_responses", "inboxes"
+  add_foreign_key "commercial_offers", "accounts"
+  add_foreign_key "commercial_offers", "users", column: "created_by_id"
   add_foreign_key "contacts", "languages"
   add_foreign_key "conversations", "funnel_stages", on_delete: :nullify
   add_foreign_key "conversations", "loss_reasons", on_delete: :nullify
@@ -3217,6 +3253,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_16_120000) do
   add_foreign_key "tickets", "users", on_delete: :nullify
   add_foreign_key "token_invoices", "accounts"
   add_foreign_key "upgrade_orders", "accounts"
+  add_foreign_key "upgrade_orders", "commercial_offers"
   add_foreign_key "upgrade_orders", "users", on_delete: :nullify
   add_foreign_key "user_sessions", "users"
   add_foreign_key "virtual_clinic_alerts", "accounts"

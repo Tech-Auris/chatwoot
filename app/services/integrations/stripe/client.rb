@@ -388,6 +388,10 @@ class Integrations::Stripe::Client
     with_error_handling { Stripe::Subscription.retrieve(subscription_id, request_options) }
   end
 
+  def update_subscription(subscription_id, attributes)
+    with_error_handling { Stripe::Subscription.update(subscription_id, attributes, request_options) }
+  end
+
   # Charges the subscription on a card from now on, instead of sending an
   # invoice. The card stays on the subscription: the customer's default one is
   # what the tokens are charged on.
