@@ -56,7 +56,10 @@ class SuperAdmin < User
   # nil, which is every super admin that already exists) means the full console.
   FINANCIAL_ROLE = 'financial'.freeze
   COMMERCIAL_ROLE = 'commercial'.freeze
-  ROLES = [FINANCIAL_ROLE, COMMERCIAL_ROLE].freeze
+  # The legal team reads the hiring records (terms acceptances, contracts) and
+  # the terms audit on the console, and nothing else.
+  LEGAL_ROLE = 'legal'.freeze
+  ROLES = [FINANCIAL_ROLE, COMMERCIAL_ROLE, LEGAL_ROLE].freeze
 
   def financial_only?
     super_admin_role == FINANCIAL_ROLE
@@ -66,6 +69,10 @@ class SuperAdmin < User
   # accounts, users, inboxes, instance settings — stays out of reach.
   def commercial_only?
     super_admin_role == COMMERCIAL_ROLE
+  end
+
+  def legal_only?
+    super_admin_role == LEGAL_ROLE
   end
 
   def restricted?

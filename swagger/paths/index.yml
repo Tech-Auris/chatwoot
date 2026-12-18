@@ -666,6 +666,40 @@
     $ref: ./application/loss_reasons/show.yml
   patch:
     $ref: ./application/loss_reasons/update.yml
+/api/v1/accounts/{account_id}/agenda/slots:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+  get:
+    $ref: ./application/agenda/slots.yml
+/api/v1/accounts/{account_id}/appointments:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+  get:
+    $ref: ./application/agenda/appointments_index.yml
+  post:
+    $ref: ./application/agenda/appointments_create.yml
+/api/v1/accounts/{account_id}/appointments/{id}:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+  patch:
+    $ref: ./application/agenda/appointments_update.yml
+/api/v1/accounts/{account_id}/appointments/{id}/{action}:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+  post:
+    $ref: ./application/agenda/appointments_action.yml
+/api/v1/accounts/{account_id}/schedule_blocks:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+  get:
+    $ref: ./application/agenda/schedule_blocks_index.yml
+  post:
+    $ref: ./application/agenda/schedule_blocks_create.yml
+/api/v1/accounts/{account_id}/schedule_blocks/{id}:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+  delete:
+    $ref: ./application/agenda/schedule_blocks_delete.yml
 /api/v1/accounts/{account_id}/funnel_stages:
   parameters:
     - $ref: '#/components/parameters/account_id'

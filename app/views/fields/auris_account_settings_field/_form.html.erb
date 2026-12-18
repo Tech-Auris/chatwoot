@@ -10,4 +10,16 @@
       </div>
     <% end %>
   </div>
+  <% duplicates = field.duplicate_cpfs %>
+  <% if duplicates.any? %>
+    <div class="p-3 mt-4 text-sm rounded-lg bg-amber-50 text-amber-900 outline outline-1 outline-amber-200">
+      <p class="font-medium"><%= duplicates.size %> CPFs duplicados entre os pacientes desta conta</p>
+      <p class="mt-1">Ligar o Prontuário Auris continua permitido; confira antes de ligar.</p>
+      <ul class="mt-2 list-disc ps-5">
+        <% duplicates.each do |cpf, count| %>
+          <li><%= cpf %> · <%= count %> pacientes</li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
 </div>

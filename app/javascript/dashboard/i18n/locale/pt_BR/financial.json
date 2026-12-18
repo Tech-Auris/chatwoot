@@ -1,0 +1,113 @@
+{
+  "FINANCIAL": {
+    "TITLE": "Contas a receber",
+    "NEW": "Nova cobrança",
+    "ALL_UNITS": "Unidade: todas",
+    "ALL_PAYERS": "Todos os pagadores",
+    "ALL_STATUSES": "Todos os status",
+    "ERROR": "Não foi possível carregar as contas a receber",
+    "EMPTY": "Nenhuma parcela vence neste mês",
+    "CARDS": {
+      "TO_RECEIVE": "A receber no mês",
+      "RECEIVED": "Recebido",
+      "OPEN": "Em aberto",
+      "OVERDUE": "Vencido"
+    },
+    "COLUMNS": {
+      "DUE": "Vencimento",
+      "PAYER": "Paciente / pagador",
+      "SOURCE": "Origem",
+      "INSTALLMENT": "Parcela",
+      "AMOUNT": "Valor",
+      "STATUS": "Status"
+    },
+    "PAYER_KIND": {
+      "patient": "Paciente",
+      "insurer": "Convênio"
+    },
+    "STATUS": {
+      "open": "Em aberto",
+      "partially_paid": "Parcial",
+      "paid": "Pago",
+      "overdue": "Vencido",
+      "canceled": "Cancelado"
+    },
+    "SOURCE": {
+      "Appointment": "Consulta {label}",
+      "Quote": "Proposta {label}",
+      "INSURER_BATCH": "Lote de convênio · {count} atend.",
+      "MANUAL": "Avulsa"
+    },
+    "METHODS": {
+      "pix": "Pix",
+      "card": "Cartão de crédito ou débito",
+      "card_installments": "Cartão parcelado",
+      "cash": "Dinheiro",
+      "transfer": "Transferência",
+      "insurance": "Convênio",
+      "boleto": "Boleto"
+    },
+    "BRANDS": {
+      "visa": "Visa",
+      "mastercard": "Mastercard",
+      "elo": "Elo",
+      "amex": "American Express",
+      "hipercard": "Hipercard",
+      "other": "Outra"
+    },
+    "DRAWER": {
+      "TITLE": "Cobrança",
+      "INSTALLMENT": "parcela {number}/{count}",
+      "LEFT": "Falta pagar: {amount}",
+      "ITEMS": "Itens",
+      "INSTALLMENTS": "Parcelas",
+      "PAYMENTS": "Pagamentos",
+      "NO_PAYMENTS": "Nenhum pagamento ainda",
+      "REFUND": "Estornar",
+      "REFUNDED": "Estornado: {reason}",
+      "CANCEL_INVOICE": "Cancelar cobrança",
+      "CANCELED": "Cancelada: {reason}",
+      "CLOSE": "Fechar"
+    },
+    "PAYMENT": {
+      "TITLE": "Registrar pagamento",
+      "AMOUNT": "Valor recebido",
+      "METHOD": "Forma de pagamento",
+      "DATE": "Data",
+      "BRAND": "Bandeira",
+      "NOTES": "Observação",
+      "CONFIRM": "Confirmar recebimento",
+      "SAVED": "Pagamento registrado",
+      "ERROR": "Não foi possível registrar o pagamento"
+    },
+    "REASON": {
+      "REFUND_TITLE": "Estornar pagamento",
+      "CANCEL_TITLE": "Cancelar cobrança",
+      "DESCRIPTION": "O registro continua no histórico, com o motivo.",
+      "LABEL": "Motivo",
+      "CONFIRM": "Confirmar",
+      "DONE": "Feito",
+      "ERROR": "Não foi possível concluir"
+    },
+    "FORM": {
+      "TITLE": "Nova cobrança",
+      "UNIT": "Unidade",
+      "PAYER_KIND": "Quem paga",
+      "PATIENT": "Paciente",
+      "PATIENT_SEARCH": "Busque o paciente pelo nome",
+      "INSURER": "Convênio",
+      "DESCRIPTION": "Descrição",
+      "TOTAL": "Valor total (R$)",
+      "INSTALLMENTS": "Parcelas",
+      "FIRST_DUE": "Primeiro vencimento",
+      "SAVE": "Criar cobrança",
+      "SAVED": "Cobrança criada",
+      "ERROR": "Não foi possível criar a cobrança"
+    },
+    "PATIENT": {
+      "TITLE": "Financeiro",
+      "EMPTY": "Nenhuma cobrança deste paciente",
+      "LOCKED": "Cobranças e pagamentos do paciente"
+    }
+  }
+}

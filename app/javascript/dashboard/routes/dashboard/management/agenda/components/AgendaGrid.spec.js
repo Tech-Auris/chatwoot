@@ -26,6 +26,7 @@ const appointment = {
   auris_conversation_id: null,
 };
 const booked = { ...appointment, id: '11', auris_conversation_id: 42 };
+const aiBooked = { ...appointment, id: '12', created_via: 'ai' };
 const conversation42 = {
   name: 'inbox_conversation',
   params: { accountId: '1', conversation_id: 42 },
@@ -58,6 +59,15 @@ describe('AgendaGrid', () => {
 
     await links[0].trigger('click');
     expect(wrapper.emitted('select')).toBeUndefined();
+  });
+
+  it('shows the Auris badge, without a link, on what the AI booked in the Agenda with no conversation', () => {
+    const wrapper = mountGrid([aiBooked]);
+
+    expect(wrapper.findAllComponents(RouterLink)).toHaveLength(0);
+    expect(wrapper.find('[role="button"] span.bg-n-brand').text()).toBe(
+      'AGENDA.AURIS.BADGE'
+    );
   });
 
   it('highlights today and dims the past', () => {
@@ -105,5 +115,12 @@ describe('AppointmentDialog', () => {
     expect(wrapper.findComponent(RouterLink).props('to')).toEqual(
       conversation42
     );
+  });
+
+  it('marks an AI booking with no conversation as booked by Auris, without the link', async () => {
+    const wrapper = await mountDialog(aiBooked);
+
+    expect(wrapper.text()).toContain('AGENDA.AURIS.BOOKED');
+    expect(wrapper.findComponent(RouterLink).exists()).toBe(false);
   });
 });

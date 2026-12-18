@@ -1,0 +1,34 @@
+# A procedure the unit performs (the Dashboard `procedimento`). The price is a state, never a
+# sentinel: `amount` (base_price_cents, the private price unless the professional has their own),
+# `on_request` ("sob consulta"), `free`, or `unset` (not answered). A procedure without a duration
+# cannot be booked by the AI, so the screen shows it in red. `patient_guidance` reaches the AI.
+class ClinicProcedure < ApplicationRecord
+  include Clinic::ContextChangeNotifier
+  include Auditable
+  include Clinic::SearchIndexable
+
+  PRICE_STATES = %w[amount on_request free unset].freeze
+
+  auditable account: ->(procedure) { procedure.clinic_unit.account_id }, label: ->(procedure) { procedure.name }
+
+  belongs_to :clinic_unit
+  belongs_to :category, class_name: 'ClinicProcedureCategory', foreign_key: :clinic_procedure_category_id, optional: true,
+                        inverse_of: :procedures
+
+  validates :name, presence: true
+  validates :tuss_code, format: { with: /\A\d{8}\z/ }, allow_blank: true
+  validates :duration_minutes, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
+  validates :price_state, inclusion: { in: PRICE_STATES }
+  validates :base_price_cents, numericality: { only_integer: true, greater_than: 0 }, if: -> { price_state == 'amount' }
+  validate :category_of_the_same_unit
+
+  before_save -> { self.base_price_cents = nil unless price_state == 'amount' }
+
+  scope :active, -> { where(active: true) }
+
+  private
+
+  def category_of_the_same_unit
+    errors.add(:clinic_procedure_category_id, :invalid) if category && category.clinic_unit_id != clinic_unit_id
+  end
+end

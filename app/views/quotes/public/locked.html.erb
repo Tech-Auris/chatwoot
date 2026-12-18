@@ -1,0 +1,18 @@
+<div class="bg-white rounded-lg shadow p-6">
+  <h1 class="text-lg font-medium text-slate-900">Sua proposta <%= @quote.display_number %></h1>
+  <p class="text-sm text-slate-500 mt-1">
+    Para abrir, confirme os 4 últimos dígitos do seu telefone.
+  </p>
+
+  <% if local_assigns[:error].present? %>
+    <p class="mt-4 text-sm text-red-600"><%= error %></p>
+  <% end %>
+
+  <%= form_with url: public_quote_unlock_path(@quote.public_token), method: :post, class: 'mt-6 flex flex-col gap-5' do %>
+    <%= text_field_tag :phone_last4, nil, maxlength: 4, inputmode: 'numeric', pattern: '[0-9]{4}', autocomplete: 'off', required: true,
+          'aria-label': '4 últimos dígitos do telefone',
+          class: 'w-40 h-12 px-3 text-center text-lg tracking-[0.5em] font-medium border-2 border-slate-200 rounded-lg
+                  focus:border-woot-500 focus:outline-none text-slate-900' %>
+    <%= submit_tag 'Abrir proposta', class: 'w-full px-3 py-2 rounded bg-woot-500 text-white text-sm cursor-pointer' %>
+  <% end %>
+</div>

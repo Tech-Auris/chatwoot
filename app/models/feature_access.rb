@@ -32,6 +32,10 @@ class FeatureAccess
       group: :modules, agent_default: true, manager_default: true, grantable_to: BOTH,
       available: ->(account) { account.management_menu_enabled }
     },
+    'module.financial' => {
+      group: :modules, agent_default: true, manager_default: true, grantable_to: BOTH,
+      available: ->(account) { account.erp_enabled }
+    },
     'module.virtual_clinic' => {
       group: :modules, agent_default: true, manager_default: true, grantable_to: BOTH,
       available: ->(account) { account.virtual_clinic_enabled }

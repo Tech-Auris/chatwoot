@@ -1,4 +1,5 @@
 <script setup>
+import EmptyState from 'dashboard/components-next/empty-state/EmptyState.vue';
 import { computed, onMounted, ref } from 'vue';
 import { useToggle } from '@vueuse/core';
 import { useAlert } from 'dashboard/composables';
@@ -197,15 +198,15 @@ const filteredAttributes = computed(() => {
     </template>
     <template #body>
       <div class="flex flex-col gap-4">
-        <span
+        <EmptyState
           v-if="!filteredAttributes.length && searchQuery"
-          class="flex-1 flex items-center justify-center py-20 text-center text-body-main !text-base text-n-slate-11"
-        >
-          {{ $t('ATTRIBUTES_MGMT.NO_RESULTS') }}
-        </span>
+          :title="$t('ATTRIBUTES_MGMT.NO_RESULTS')"
+          icon="i-lucide-search-x"
+          class="rounded-card border border-n-weak py-12"
+        />
         <div
           v-else-if="filteredAttributes.length"
-          class="flex flex-col divide-y divide-n-weak border-t border-n-weak"
+          class="flex flex-col divide-y divide-n-weak rounded-card border border-n-weak"
         >
           <AttributeListItem
             v-for="attribute in filteredAttributes"
@@ -216,12 +217,12 @@ const filteredAttributes = computed(() => {
             @delete="handleDeleteAttribute"
           />
         </div>
-        <p
+        <EmptyState
           v-else
-          class="flex-1 py-20 text-n-slate-12 flex items-center justify-center text-base"
-        >
-          {{ $t('ATTRIBUTES_MGMT.LIST.EMPTY_RESULT.404') }}
-        </p>
+          :title="$t('ATTRIBUTES_MGMT.LIST.EMPTY_RESULT.404')"
+          icon="i-lucide-inbox"
+          class="rounded-card border border-n-weak py-12"
+        />
       </div>
     </template>
     <AddAttribute

@@ -187,8 +187,10 @@ onBeforeUnmount(stopPolling);
 </script>
 
 <template>
-  <section class="grid gap-4 p-6 border rounded-xl border-n-weak bg-n-solid-1">
-    <h3 class="text-base font-medium text-n-slate-12">
+  <section
+    class="grid gap-4 p-6 border rounded-card border-n-weak bg-n-solid-1 shadow-card"
+  >
+    <h3 class="mb-0 font-display text-base font-bold text-n-slate-12">
       {{ t('SUBSCRIPTION_SETTINGS.UPGRADE.TITLE') }}
     </h3>
 
@@ -355,7 +357,7 @@ onBeforeUnmount(stopPolling);
           <select
             v-if="paymentMethod === 'card' && preview.max_installments > 1"
             v-model="installments"
-            class="!w-auto !mb-0 bg-n-alpha-black2 outline outline-1 outline-n-weak rounded-lg pl-3 pr-9 h-10 text-sm text-n-slate-12"
+            class="!w-auto !mb-0 bg-n-surface-1 outline outline-1 outline-n-strong rounded-control pl-3 pr-9 h-10 text-sm text-n-slate-12"
           >
             <option
               v-for="count in installmentOptions"

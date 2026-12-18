@@ -11,7 +11,35 @@ const props = defineProps({
 const TABS = [
   { id: 'all', label: 'Todas' },
   { id: 'without_subscription', label: 'Sem assinatura' },
+  { id: 'overdue', label: 'Em atraso' },
 ];
+
+const TAB_COUNTS = {
+  all: 'linked_count',
+  without_subscription: 'without_subscription_count',
+  overdue: 'overdue_count',
+};
+
+const EMPTY_MESSAGES = {
+  all: 'Nenhuma conta conciliada ainda. Comece pela tela de Vínculos.',
+  without_subscription: 'Todas as contas conciliadas já têm assinatura.',
+  overdue: 'Nenhuma conta em atraso.',
+};
+
+// Where the delinquency ladder has the account; `outside` is late and not on
+// it.
+const STAGES = {
+  outside: { label: 'Fora da régua', class: 'bg-slate-25 text-slate-600' },
+  warning: { label: 'Em aviso', class: 'bg-yellow-50 text-yellow-700' },
+  ai_off: { label: 'IA desligada', class: 'bg-yellow-50 text-yellow-700' },
+  suspended: { label: 'Suspensa', class: 'bg-red-50 text-red-700' },
+  manual: { label: 'Status manual', class: 'bg-slate-25 text-slate-600' },
+};
+
+const COLLECTION_LABELS = {
+  charge_automatically: 'Cartão',
+  send_invoice: 'Fatura',
+};
 
 const STATUS_LABELS = {
   active: 'Ativa',
@@ -48,6 +76,8 @@ const meta = ref({
   total_count: 0,
   linked_count: 0,
   without_subscription_count: 0,
+  overdue_count: 0,
+  legacy_monthly_ladder_enabled: false,
 });
 const page = ref(1);
 const search = ref('');
@@ -127,6 +157,23 @@ const formatAmount = (amount, currency) => {
 const formatDate = timestamp => {
   if (!timestamp) return '—';
   return new Date(timestamp * 1000).toLocaleDateString('pt-BR');
+};
+
+const formatDay = isoDate => isoDate.split('-').reverse().join('/');
+
+// What happens next to an account that is late.
+const nextStep = ({ stage, ai_off_on: aiOffOn, suspension_on: suspendsOn }) => {
+  if (stage === 'outside') {
+    return meta.value.legacy_monthly_ladder_enabled
+      ? 'Entra na régua às 07h'
+      : 'Entra na régua quando a chave for ligada';
+  }
+  if (stage === 'manual') return 'Status definido à mão; a régua não mexe';
+  if (stage === 'suspended') return `Suspensa desde ${formatDay(suspendsOn)}`;
+  const suspension = `Suspende em ${formatDay(suspendsOn)}`;
+  return stage === 'warning'
+    ? `IA desliga em ${formatDay(aiOffOn)} · ${suspension}`
+    : suspension;
 };
 
 const openCreate = account => {
@@ -252,11 +299,7 @@ const itemLabel = item => {
         >
           {{ tab.label }}
           <span class="ml-1 text-xs text-slate-400">
-            {{
-              tab.id === 'all'
-                ? meta.linked_count
-                : meta.without_subscription_count
-            }}
+            {{ meta[TAB_COUNTS[tab.id]] }}
           </span>
         </button>
       </div>
@@ -276,13 +319,19 @@ const itemLabel = item => {
         </a>
       </form>
 
+      <p
+        v-if="activeTab === 'overdue' && !meta.legacy_monthly_ladder_enabled"
+        class="p-3 mb-4 rounded bg-yellow-50 text-xs text-yellow-700"
+        data-test-id="ladder-off"
+      >
+        A régua dos clientes mensais antigos está desligada: quem aparece como
+        "Fora da régua" entra quando a chave for ligada em Settings →
+        Commercial. Antes, dê baixa no Stripe nas faturas já pagas por fora.
+      </p>
+
       <p v-if="loading" class="text-sm text-slate-500">Carregando…</p>
       <p v-else-if="!accounts.length" class="text-sm text-slate-500">
-        {{
-          activeTab === 'without_subscription'
-            ? 'Todas as contas conciliadas já têm assinatura.'
-            : 'Nenhuma conta conciliada ainda. Comece pela tela de Vínculos.'
-        }}
+        {{ EMPTY_MESSAGES[activeTab] }}
       </p>
 
       <table v-else class="w-full text-sm">
@@ -295,6 +344,7 @@ const itemLabel = item => {
             <th class="py-2">Status</th>
             <th class="py-2 text-right">Valor</th>
             <th class="py-2 text-right">Próxima cobrança</th>
+            <th class="py-2 pl-6">Inadimplência</th>
             <th class="py-2 text-right">Ação</th>
           </tr>
         </thead>
@@ -374,6 +424,43 @@ const itemLabel = item => {
               >
                 {{ formatDate(subscription.current_period_end) }}
               </div>
+            </td>
+
+            <td class="py-3 pl-6" data-test-id="delinquency">
+              <template v-if="account.delinquency">
+                <span
+                  class="text-xs px-2 py-1 rounded"
+                  :class="STAGES[account.delinquency.stage].class"
+                >
+                  {{ STAGES[account.delinquency.stage].label }}
+                </span>
+                <div
+                  v-if="account.delinquency.overdue_since"
+                  class="text-xs text-slate-500 mt-1"
+                >
+                  {{ COLLECTION_LABELS[account.delinquency.collection_method] }}
+                  de {{ formatDate(account.delinquency.overdue_since) }} ·
+                  {{
+                    formatAmount(
+                      account.delinquency.amount,
+                      account.delinquency.currency
+                    )
+                  }}
+                </div>
+                <div class="text-xs text-slate-500 mt-1">
+                  {{ nextStep(account.delinquency) }}
+                  <a
+                    v-if="account.delinquency.invoice_url"
+                    :href="account.delinquency.invoice_url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-woot-500"
+                  >
+                    ver fatura
+                  </a>
+                </div>
+              </template>
+              <span v-else class="text-xs text-slate-400">—</span>
             </td>
 
             <td class="py-3 text-right whitespace-nowrap">

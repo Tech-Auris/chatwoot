@@ -35,7 +35,6 @@ const toggleAgentMessageDeletion = async () => {
   <SectionLayout
     :title="t('GENERAL_SETTINGS.FORM.AGENT_MESSAGE_DELETION.TITLE')"
     :description="t('GENERAL_SETTINGS.FORM.AGENT_MESSAGE_DELETION.NOTE')"
-    with-border
   >
     <template #headerActions>
       <div class="flex justify-end">

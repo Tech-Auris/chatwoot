@@ -7,7 +7,8 @@
       "AGE": "{date} ({age} anos)",
       "HEALTH_INSURANCE": "Convênio",
       "ERP_PATIENT_ID": "ID no ERP",
-      "ITEM": "{label}: {value}"
+      "ITEM": "{label}: {value}",
+      "RECORD_NUMBER": "Prontuário nº"
     },
     "PROTECTED": "protegido",
     "PROTECTED_NOTICE": "Telefone, e-mail, documentos, nome completo e foto do paciente ficam protegidos pelo seu perfil de acesso.",

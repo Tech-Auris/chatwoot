@@ -26,6 +26,15 @@ RSpec.describe AccountUser do
       account_user.administrator!
       expect(account_user.permissions).to eq(['administrator'])
     end
+
+    it 'returns only the professional permission for a professional login, linked to its record' do
+      professional = create(:professional, account: account_user.account, user: account_user.user)
+      account_user.professional!
+
+      expect(account_user.permissions).to eq(['professional'])
+      expect(account_user.linked_professional).to eq(professional)
+      expect(FeatureAccess.new(account_user.account).granted(account_user)).to be_empty
+    end
   end
 
   describe 'destroy call agent::destroy service' do

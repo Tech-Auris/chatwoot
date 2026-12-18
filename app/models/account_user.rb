@@ -35,8 +35,10 @@ class AccountUser < ApplicationRecord
   belongs_to :inviter, class_name: 'User', optional: true
   belongs_to :access_profile, optional: true
 
-  enum role: { agent: 0, administrator: 1, manager: 2 }
-  scope :reportable, -> { where.not(role: :administrator).or(where(user_id: Conversation.ai_user_id)) }
+  # A professional (Professional#user) signs in to their own agenda and patients only (ProfessionalAccess).
+  enum role: { agent: 0, administrator: 1, manager: 2, professional: 3 }
+  # Professional logins don't take conversations, so they stay out of the agent reports too.
+  scope :reportable, -> { where.not(role: %i[administrator professional]).or(where(user_id: Conversation.ai_user_id)) }
 
   enum availability: { online: 0, offline: 1, busy: 2 }
 
@@ -64,8 +66,16 @@ class AccountUser < ApplicationRecord
   def permissions
     return ['administrator'] if administrator?
     return %w[agent manager] if manager?
+    return ['professional'] if professional?
 
     ['agent']
+  end
+
+  # The clinic professional record this login belongs to (only for the professional role).
+  def linked_professional
+    return unless professional?
+
+    @linked_professional ||= account.professionals.find_by(user_id: user_id)
   end
 
   # Tells the member's open tabs to read what they may use again (FeatureAccess).
@@ -103,6 +113,8 @@ class AccountUser < ApplicationRecord
   end
 
   def add_to_public_internal_chat_channels
+    return if professional?
+
     account.internal_chat_channels.where(channel_type: :public_channel).find_each do |channel|
       channel.channel_members.find_or_create_by!(user_id: user_id) do |m|
         m.role = administrator? ? :admin : :member

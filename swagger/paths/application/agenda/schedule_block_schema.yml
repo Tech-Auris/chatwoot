@@ -1,0 +1,10 @@
+type: object
+properties:
+  id: { type: integer }
+  clinic_unit_id: { type: integer }
+  clinic_unit_name: { type: string }
+  professional_id: { type: [integer, 'null'], description: Null blocks the whole unit (holiday). }
+  professional_name: { type: [string, 'null'] }
+  reason: { type: [string, 'null'] }
+  starts_at: { type: string, format: date-time }
+  ends_at: { type: string, format: date-time }

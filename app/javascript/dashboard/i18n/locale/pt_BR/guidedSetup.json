@@ -1,0 +1,211 @@
+{
+  "GUIDED_SETUP": {
+    "TITLE": "Cadastro guiado",
+    "OPEN_BUTTON": "Cadastro guiado",
+    "INTRO": {
+      "TITLE": "Tudo pronto para preparar sua Auris?",
+      "BODY_1": "Para facilitar sua implantação, criamos um cadastro guiado que acompanha você em cada etapa, mostrando exatamente quais informações precisam ser preenchidas.",
+      "BODY_2": "É simples, rápido e organizado para que você prepare sua Auris e comece a transformar o atendimento da sua clínica o quanto antes!",
+      "LATER": "Agora não",
+      "START": "Iniciar Cadastro Guiado"
+    },
+    "LOAD_ERROR": "Não foi possível abrir o cadastro guiado",
+    "HERO": {
+      "EYEBROW": "Configuração inicial",
+      "TITLE": "Vamos preparar a sua Auris",
+      "PROGRESS": "Progresso geral",
+      "PROGRESS_LABEL": "Progresso geral do cadastro"
+    },
+    "BLOCK_LIST_LABEL": "Blocos do cadastro",
+    "CONTINUE_LATER": "Continuar depois",
+    "THEME": {
+      "LIGHT": "Mudar para o modo claro",
+      "DARK": "Mudar para o modo escuro"
+    },
+    "EYEBROW": {
+      "BLOCK": "Bloco {index} de {total}",
+      "UNIT": "Unidade {index} de {total}",
+      "REVIEW": "Revisão"
+    },
+    "SCROLL_HINT": "Role para ver mais",
+    "FOOTER": {
+      "BACK": "Voltar",
+      "BACK_TO_UNITS": "Voltar às unidades",
+      "NEXT": "Avançar",
+      "SAVE_UNIT": "Salvar unidade",
+      "FINISH": "Concluir e abrir o painel",
+      "SAVING": "Salvando...",
+      "SAVED_ON_ADVANCE": "Cada bloco é salvo ao avançar",
+      "BACKGROUND": "Salvando em segundo plano. Pode seguir.",
+      "RETRY": "Tentar de novo"
+    },
+    "SAVE_ERROR": "Não foi possível {action}",
+    "ACTIONS": {
+      "CLINIC": "salvar a clínica",
+      "UNIT": "salvar a unidade",
+      "FINISH": "concluir"
+    },
+    "PENDING_SAVE": "Há uma gravação pendente. Use \"Tentar de novo\" no rodapé.",
+    "COMPLETED": "Cadastro inicial concluído",
+    "SAVING_OVERLAY": {
+      "EYEBROW": "Organizando a sua clínica",
+      "DEFAULT": "Preparando o cadastro",
+      "TEXT": "Estamos cadastrando o que você preencheu. Isso pode levar alguns instantes, não feche esta tela.",
+      "PROGRESS_LABEL": "Andamento da gravação",
+      "UNIT": "Organizando a unidade {name}",
+      "HOURS": "Definindo os horários de atendimento"
+    },
+    "BLOCKS": {
+      "CLINIC": {
+        "TITLE": "Clínica",
+        "DESCRIPTION": "Confira os dados da clínica. É com eles que a equipe Auris fala com você.",
+        "CONFIRMED": "Confirmada",
+        "TO_CONFIRM": "Confirmar dados",
+        "MISSING": "Confira nome, e-mail, responsável e WhatsApp"
+      },
+      "UNITS": {
+        "TITLE": "Unidades",
+        "DESCRIPTION": "Cadastre onde a clínica atende, como chegar e em que horário. A assistente informa isso ao paciente.",
+        "SUMMARY": "{done} de {total} unidades",
+        "MISSING": "Falta cadastrar {count} unidade | Falta cadastrar {count} unidades"
+      },
+      "INSURERS": {
+        "TITLE": "Convênios",
+        "DESCRIPTION": "Cadastre as operadoras que a clínica aceita. A assistente confere o plano do paciente nesta lista.",
+        "PRIVATE_ONLY": "Só particular",
+        "PRIVATE_INCLUDED": "Particular já incluso",
+        "COUNT": "{count} convênio | {count} convênios",
+        "TABLES": "{count} tabela | {count} tabelas",
+        "WITH_TABLES": "{insurers} e {tables}"
+      },
+      "PROCEDURES": {
+        "TITLE": "Procedimentos",
+        "DESCRIPTION": "Cadastre o que a clínica oferece, com categoria e valor. A assistente só informa e agenda o que está aqui.",
+        "COUNT": "{count} procedimento | {count} procedimentos",
+        "NONE": "Nenhum ainda"
+      },
+      "PROFESSIONALS": {
+        "TITLE": "Profissionais",
+        "DESCRIPTION": "Cadastre quem atende e em quais unidades. A assistente oferece cada profissional a quem procura a especialidade dele.",
+        "COUNT": "{count} profissional | {count} profissionais",
+        "NONE": "Nenhum ainda"
+      },
+      "REVIEW": {
+        "TITLE": "Tudo pronto para começar",
+        "DESCRIPTION": "Confira o que foi cadastrado. Você continua podendo editar tudo depois, dentro do painel.",
+        "DONE_TITLE": "O cadastro essencial está completo",
+        "DONE_TEXT": "Ao concluir, o painel completo é liberado e a equipe Auris revisa o que você cadastrou. A base de conhecimento e o comportamento da assistente ficam por nossa conta."
+      }
+    },
+    "PENDING_BLOCK": {
+      "TEXT": "Este bloco ainda não pode ser preenchido aqui. Por enquanto, cadastre em Configurações › Clínica e siga em frente.",
+      "OPEN_SETTINGS": "Abrir em Configurações › Clínica"
+    },
+    "CLINIC_FORM": {
+      "NAME": "Nome da clínica",
+      "NAME_HELP": "É assim que a assistente se refere à clínica com o paciente. Prefira o nome fantasia, não a razão social.",
+      "EMAIL": "E-mail de contato da clínica",
+      "EMAIL_PLACEHOLDER": "contato{'@'}clinica.com.br",
+      "EMAIL_HELP": "Para onde a equipe Auris escreve sobre o cadastro e os avisos da conta.",
+      "RESPONSIBLE": "Responsável",
+      "RESPONSIBLE_HELP": "Quem a equipe Auris procura quando precisa de uma decisão.",
+      "WHATSAPP": "WhatsApp do responsável",
+      "WHATSAPP_PLACEHOLDER": "(11) 98877-6655"
+    },
+    "UNITS_LIST": {
+      "OF": "de",
+      "REGISTERED": "unidades cadastradas",
+      "NOTE": "É o que o seu plano contempla",
+      "SLOT": "Unidade {index}",
+      "NOT_REGISTERED": "Ainda não cadastrada",
+      "REVIEW": "Revisar",
+      "REGISTER": "Cadastrar"
+    },
+    "UNIT_FORM": {
+      "TITLE_FALLBACK": "Unidade {index}",
+      "DESCRIPTION": "Cadastre o endereço, o contato e o horário. A assistente informa isso ao paciente.",
+      "IDENTIFICATION": "Identificação",
+      "NAME": "Nome da unidade",
+      "NAME_PLACEHOLDER": "Ex.: Unidade Centro",
+      "NAME_HELP": "É assim que a assistente vai se referir a esta unidade com o paciente.",
+      "ADDRESS": "Endereço",
+      "ADDRESS_DESCRIPTION": "Digite o CEP: o restante do endereço vem junto.",
+      "ZIP": "CEP",
+      "ZIP_SEARCH": "Buscar endereço pelo CEP",
+      "ZIP_NOT_FOUND": "CEP não encontrado",
+      "ZIP_ERROR": "Erro ao buscar CEP",
+      "NUMBER": "Número",
+      "NUMBER_PLACEHOLDER": "Ex.: 1200, sala 42",
+      "FOUND": "Endereço encontrado",
+      "COMPLETE_ADDRESS": "Não encontramos a rua para este CEP. Complete o endereço abaixo.",
+      "STREET": "Rua",
+      "NEIGHBORHOOD": "Bairro",
+      "CITY": "Cidade",
+      "STATE": "UF",
+      "REFERENCE": "Ponto de referência",
+      "REFERENCE_PLACEHOLDER": "Ex.: Em frente ao parque, prédio de vidro azul",
+      "CONTACT": "Contato",
+      "CONTACT_DESCRIPTION": "Basta um canal, mas quanto mais, melhor a assistente encaminha.",
+      "PHONE": "Telefone",
+      "PHONE_PLACEHOLDER": "(11) 3456-7890",
+      "SITE": "Site",
+      "SITE_PLACEHOLDER": "www.clinica.com.br",
+      "INSTAGRAM": "Instagram",
+      "INSTAGRAM_PLACEHOLDER": "usuario",
+      "SERVICE": "Atendimento",
+      "HOURS": "Horário de atendimento",
+      "QUICK_FILL": "Preencher rápido:",
+      "MON_TO_FRI": "Seg a sex, 08h às 18h",
+      "MON_TO_SAT": "Seg a sáb",
+      "BULK": "Personalizar horário em massa",
+      "NOTE_HINT": "Cada horário tem a sua observação (opcional)",
+      "DAY_OPEN": "{day} aberto",
+      "TO": "às",
+      "CLOSED": "Fechado",
+      "NOTE_PLACEHOLDER": "Observação: ex. apenas exames",
+      "INVALID_RANGE": "O fim precisa ser depois do início",
+      "TELEMEDICINE": "Atende por telemedicina",
+      "TELEMEDICINE_HELP": "Ligado, a assistente oferece a consulta on-line a quem está longe.",
+      "MISSING": "Falta {items}",
+      "MISSING_ITEMS": {
+        "NAME": "o nome",
+        "ADDRESS": "o endereço completo",
+        "CONTACT": "um contato",
+        "HOURS": "o horário"
+      }
+    },
+    "BULK_HOURS": {
+      "LABEL": "Horário em massa",
+      "DAYS": "1. Em quais dias vale este horário?",
+      "MON_TO_FRI": "Seg a sex",
+      "ALL": "Todos",
+      "TIME": "2. Qual é o horário?",
+      "OPENS": "Abre",
+      "CLOSES": "Fecha",
+      "NOTE_PLACEHOLDER": "Observação (opcional)",
+      "CLOSE": "Fechar",
+      "PICK_DAYS": "Marque os dias",
+      "APPLY": "Aplicar a {count} dia | Aplicar a {count} dias"
+    },
+    "WEEKDAYS": {
+      "LONG": {
+        "0": "Domingo",
+        "1": "Segunda",
+        "2": "Terça",
+        "3": "Quarta",
+        "4": "Quinta",
+        "5": "Sexta",
+        "6": "Sábado"
+      },
+      "SHORT": {
+        "0": "Dom",
+        "1": "Seg",
+        "2": "Ter",
+        "3": "Qua",
+        "4": "Qui",
+        "5": "Sex",
+        "6": "Sáb"
+      }
+    }
+  }
+}
