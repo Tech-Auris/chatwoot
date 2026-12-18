@@ -245,7 +245,6 @@
       "NAME": "Name",
       "ADD_INTERVAL": "Add hours",
       "UNIT_TAKES_NO_INSURANCE": "This unit does not take insurance, so its professionals only see private patients.",
-      "ACCESS_SOON": "Login for professionals comes in a later release.",
       "SECTIONS": {
         "PROFILE": "Profile",
         "CARE": "Care",

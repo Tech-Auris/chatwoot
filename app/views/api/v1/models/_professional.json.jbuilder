@@ -2,6 +2,11 @@ json.extract! resource, :id, :prefix, :name, :integration_code, :council, :counc
               :max_age, :age_note, :education, :differentials, :experiences, :symptoms, :conditions, :when_to_seek, :instagram_url,
               :private_payment_note, :absence_reason, :absence_note, :color, :active
 json.specialties resource.specialties.map(&:name).sort
+# The professional's login (Acesso tab): none (Sem login), invited (Convite enviado) or active (Com login).
+json.access do
+  json.status resource.login_status
+  json.email resource.user&.email
+end
 json.units resource.professional_units do |link|
   json.clinic_unit_id link.clinic_unit_id
   json.insurers_scope link.insurers_scope

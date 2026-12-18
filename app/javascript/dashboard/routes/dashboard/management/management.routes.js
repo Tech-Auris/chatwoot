@@ -4,6 +4,12 @@ import AgendaIndex from './agenda/Index.vue';
 import PatientsIndex from './patients/Index.vue';
 import PatientShow from './patients/Show.vue';
 import LockedFeaturePreview from 'dashboard/components-next/prontuario/LockedFeaturePreview.vue';
+import MyAgendaIndex from './myAgenda/Index.vue';
+import MyPatientsIndex from './myPatients/Index.vue';
+import MyPatientShow from './myPatients/Show.vue';
+
+// The professional login's screens, and only theirs (no other route lists `professional`).
+const professionalMeta = { permissions: ['professional'] };
 
 const patientMeta = {
   permissions: ['administrator', 'manager', 'agent'],
@@ -69,6 +75,24 @@ export default {
         }
         next();
       },
+    },
+    {
+      path: frontendURL('accounts/:accountId/my-agenda'),
+      name: 'professional_my_agenda',
+      component: MyAgendaIndex,
+      meta: professionalMeta,
+    },
+    {
+      path: frontendURL('accounts/:accountId/my-patients'),
+      name: 'professional_my_patients',
+      component: MyPatientsIndex,
+      meta: professionalMeta,
+    },
+    {
+      path: frontendURL('accounts/:accountId/my-patients/:patientId'),
+      name: 'professional_my_patient_show',
+      component: MyPatientShow,
+      meta: professionalMeta,
     },
     lockedRoute(
       'medical-record',

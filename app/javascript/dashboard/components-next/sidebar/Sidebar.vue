@@ -68,6 +68,13 @@ const isFeatureEnabledonAccount = useMapGetter(
 );
 const accountGetter = useMapGetter('accounts/getAccount');
 
+// The professional login (role `professional`) has a lean menu of its own: Minha
+// agenda, Meus pacientes and Meu perfil, and none of the conversation data below.
+const currentRole = useMapGetter('getCurrentRole');
+const isProfessionalLogin = computed(
+  () => currentRole.value === 'professional'
+);
+
 const hasAdvancedAssignment = computed(() => {
   return isFeatureEnabledonAccount.value(
     accountId.value,
@@ -176,7 +183,7 @@ const hasConversationUnreadCounts = computed(() => {
 });
 
 const fetchConversationUnreadCounts = ([currentAccountId, isEnabled]) => {
-  if (!currentAccountId) return;
+  if (!currentAccountId || isProfessionalLogin.value) return;
 
   if (!isEnabled) {
     store.dispatch('conversationUnreadCounts/clear');
@@ -187,7 +194,7 @@ const fetchConversationUnreadCounts = ([currentAccountId, isEnabled]) => {
 };
 
 const fetchSidebarSortPreferences = ([currentAccountId, userId]) => {
-  if (!currentAccountId || !userId) return;
+  if (!currentAccountId || !userId || isProfessionalLogin.value) return;
   store.dispatch('sidebarSortPreferences/initialize');
 };
 
@@ -330,6 +337,7 @@ const getSidebarSectionSort = useMapGetter(
 );
 
 onMounted(() => {
+  if (isProfessionalLogin.value) return;
   store.dispatch('labels/get');
   store.dispatch('inboxes/get');
   store.dispatch('notifications/unReadCount');
@@ -343,7 +351,6 @@ onMounted(() => {
 
 // The AI team alerts (Clínica virtual) for the menu badge: administrators
 // and managers only, like the alerts themselves.
-const currentRole = useMapGetter('getCurrentRole');
 watch(
   [accountId, isVirtualClinicEnabled, currentRole],
   () => {
@@ -469,7 +476,32 @@ const newReportRoutes = () => [
 
 const reportRoutes = computed(() => newReportRoutes());
 
+const professionalMenuItems = computed(() => [
+  {
+    name: 'My Agenda',
+    label: t('PROFESSIONAL_PORTAL.SIDEBAR.MY_AGENDA'),
+    icon: 'i-lucide-calendar-days',
+    to: accountScopedRoute('professional_my_agenda'),
+    activeOn: ['professional_my_agenda'],
+  },
+  {
+    name: 'My Patients',
+    label: t('PROFESSIONAL_PORTAL.SIDEBAR.MY_PATIENTS'),
+    icon: 'i-lucide-users',
+    to: accountScopedRoute('professional_my_patients'),
+    activeOn: ['professional_my_patients', 'professional_my_patient_show'],
+  },
+  {
+    name: 'My Profile',
+    label: t('PROFESSIONAL_PORTAL.SIDEBAR.MY_PROFILE'),
+    icon: 'i-lucide-circle-user',
+    to: accountScopedRoute('profile_settings_index'),
+    activeOn: ['profile_settings_index', 'profile_settings_mfa'],
+  },
+]);
+
 const menuItems = computed(() => {
+  if (isProfessionalLogin.value) return professionalMenuItems.value;
   const items = [
     {
       name: 'Home',
@@ -1229,6 +1261,7 @@ const menuItems = computed(() => {
         </template>
       </div>
       <div
+        v-if="!isProfessionalLogin"
         class="flex gap-2"
         :class="isEffectivelyCollapsed ? 'flex-col items-center' : 'px-2'"
       >

@@ -36,6 +36,13 @@ class Professional < ApplicationRecord
     end
   end
 
+  # The professional login: `none`, `invited` (the e-mail to create the password was not used yet) or `active`.
+  def login_status
+    return 'none' if user.nil?
+
+    user.confirmed? ? 'active' : 'invited'
+  end
+
   private
 
   def age_range

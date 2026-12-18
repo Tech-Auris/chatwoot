@@ -447,7 +447,11 @@ Rails.application.routes.draw do
           resource :clinic_ai_profile, only: [:show, :update]
           resources :professionals, only: [:index, :show, :create, :update] do
             resources :prices, only: [:index, :create, :update], module: :professionals
+            resource :access, only: [:create, :destroy], module: :professionals
           end
+          # The professional login's own screens: Minha agenda and Meus pacientes.
+          get 'my_agenda', to: 'my_agenda#show', defaults: { format: :json }
+          resources :my_patients, only: [:index, :show]
           resources :plan_upgrade_events, only: [:create]
           resources :contacts, only: [:index, :show, :update, :create, :destroy] do
             collection do

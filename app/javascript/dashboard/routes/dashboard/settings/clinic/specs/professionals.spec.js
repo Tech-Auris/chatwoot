@@ -13,6 +13,15 @@ import {
 vi.mock('dashboard/api/professionals');
 vi.mock('dashboard/api/clinicUnitRecords');
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
+vi.mock('dashboard/composables/useErpPlan', async () => {
+  const { computed } = await import('vue');
+  return {
+    useErpPlan: () => ({
+      isPadrao: computed(() => false),
+      isFree: computed(() => true),
+    }),
+  };
+});
 vi.mock('dashboard/composables/store', async () => {
   const { ref } = await import('vue');
   return { useMapGetter: () => ref(() => ({ erp_enabled: false })) };
@@ -56,6 +65,7 @@ describe('professional helpers', () => {
     expect(payload.units[1]).toEqual({ clinic_unit_id: 2 });
     expect(payload.education).toEqual(['USP']);
     expect(payload.min_age).toBeNull();
+    expect(payload).not.toHaveProperty('access');
   });
 
   it('works out the insurers a professional takes', () => {

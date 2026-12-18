@@ -1,12 +1,15 @@
 # Blocked periods of the native Agenda (ScheduleBlock): a professional's (vacation, meeting) or a
 # whole unit's (holiday, without `professional_id`). Times as ISO 8601 with the offset. Reading is
 # open to every member; blocking and unblocking need the Padrão plan (NativeAppointmentPolicy).
+# A professional login blocks and unblocks only their own time.
 class Api::V1::Accounts::ScheduleBlocksController < Api::V1::Accounts::BaseController
   include NativeAgenda
 
   MAX_DAYS = 31
 
-  before_action -> { authorize_native(ScheduleBlock, :"#{action_name}?") }
+  allow_professional :create, :destroy
+  before_action -> { @block = Current.account.schedule_blocks.find(params[:id]) }, only: :destroy
+  before_action -> { authorize_native(@block || ScheduleBlock, :"#{action_name}?") }
 
   def index
     from = Agenda::TimeParam.parse!(params[:from], 'from')
@@ -26,13 +29,15 @@ class Api::V1::Accounts::ScheduleBlocksController < Api::V1::Accounts::BaseContr
   end
 
   def destroy
-    Current.account.schedule_blocks.find(params[:id]).destroy!
+    @block.destroy!
     head :ok
   end
 
   private
 
   def professional
+    return current_professional if Current.account_user&.professional?
+
     Current.account.professionals.find(params[:professional_id]) if params[:professional_id].present?
   end
 

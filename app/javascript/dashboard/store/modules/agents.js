@@ -13,8 +13,9 @@ export const state = {
 };
 
 // Administrators are the Auris team: hidden everywhere except the AI user.
+// Professional logins don't see conversations, so they are not offered either.
 const isNonInternal = agent =>
-  agent.role !== 'administrator' || agent.is_ai_user;
+  !['administrator', 'professional'].includes(agent.role) || agent.is_ai_user;
 
 export const getters = {
   getAgents($state) {

@@ -3,11 +3,12 @@ import { computed } from 'vue';
 import Sidebar from '../Sidebar.vue';
 
 const account = { id: 1, automations_retired: false };
+let currentRole = 'administrator';
 
 // The getters the sidebar reads, by name; the rest answer nothing.
 const GETTERS = {
   getCurrentAccountId: () => 1,
-  getCurrentRole: () => 'administrator',
+  getCurrentRole: () => currentRole,
   'accounts/getAccount': () => () => account,
   'accounts/isFeatureEnabledonAccount': () => () => true,
   'inboxes/getInboxes': () => [],
@@ -109,5 +110,15 @@ describe('Sidebar', () => {
 
     expect(names).not.toContain('Management Medical Record');
     expect(names).toContain('Management Patients');
+  });
+
+  it('gives a professional login only Minha agenda, Meus pacientes and Meu perfil', () => {
+    currentRole = 'professional';
+    const names = mountSidebar().vm.$.setupState.menuItems.map(
+      item => item.name
+    );
+    currentRole = 'administrator';
+
+    expect(names).toEqual(['My Agenda', 'My Patients', 'My Profile']);
   });
 });

@@ -27,6 +27,12 @@ describe('#defaultRedirectPage', () => {
     expect(defaultRedirectPage(to, permissions)).toBe('accounts/2/dashboard');
   });
 
+  it('should send a professional login to their own agenda', () => {
+    expect(defaultRedirectPage(to, ['professional'])).toBe(
+      'accounts/2/my-agenda'
+    );
+  });
+
   it('should return contacts route for users with contact permissions', () => {
     const permissions = ['contact_manage'];
     expect(defaultRedirectPage(to, permissions)).toBe('accounts/2/contacts');
