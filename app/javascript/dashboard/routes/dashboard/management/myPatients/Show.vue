@@ -67,7 +67,7 @@ const whenOf = iso => {
         {{ t('PROFESSIONAL_PORTAL.PATIENTS.BACK') }}
       </router-link>
       <h1 class="m-0 text-2xl font-semibold text-n-slate-12">
-        {{ patient?.full_name }}
+        {{ patient?.display_name }}
       </h1>
       <p
         v-if="patient?.alerts"

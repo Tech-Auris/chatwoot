@@ -156,7 +156,7 @@ const save = async () => {
       >
         {{ t('FINANCIAL.FORM.PATIENT') }}
         <span v-if="patient" class="font-medium">
-          {{ patient.full_name }}
+          {{ patient.display_name }}
         </span>
         <Input
           v-model="patientQuery"
@@ -169,7 +169,7 @@ const save = async () => {
           class="px-2 py-1.5 text-left rounded-lg hover:bg-n-alpha-1"
           @click="choosePatient(item)"
         >
-          {{ item.full_name }}
+          {{ item.display_name }}
         </button>
       </div>
       <label v-else class="flex flex-col gap-1 text-sm text-n-slate-12">

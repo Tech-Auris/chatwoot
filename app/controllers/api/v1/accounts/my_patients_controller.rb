@@ -46,7 +46,8 @@ class Api::V1::Accounts::MyPatientsController < Api::V1::Accounts::BaseControlle
   end
 
   def patient_json(patient)
-    patient.slice(:id, :full_name, :social_name, :cpf, :phone_number, :email, :health_insurance, :sex, :alerts)
+    patient.slice(:id, :full_name, :social_name, :cpf, :phone_number, :email, :health_insurance, :sex,
+                  :alerts).merge(display_name: patient.display_name)
            .merge(birth_date: patient.birth_date&.iso8601)
   end
 

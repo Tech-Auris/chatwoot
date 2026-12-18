@@ -88,6 +88,18 @@ RSpec.describe 'Patients API', type: :request do
     expect(response.parsed_body['payload']['contact_id']).to be_nil
   end
 
+  it 'creates the patient of a contact without a name, which the screens show as the contact' do
+    contact.update!(name: 'Loja da Gabi')
+
+    post base_url, params: { contact_id: contact.id, full_name: '' }, headers: admin.create_new_auth_token, as: :json
+
+    expect(response).to have_http_status(:success)
+    expect(response.parsed_body['payload']).to include('full_name' => nil, 'display_name' => 'Loja da Gabi')
+
+    post base_url, params: { full_name: '' }, headers: admin.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:unprocessable_entity)
+  end
+
   it 'refuses a second patient for the same contact' do
     create(:patient, account: account, contact: contact)
 
@@ -132,7 +144,7 @@ RSpec.describe 'Patients API', type: :request do
       patient = create(:patient, account: account, full_name: 'Maria Souza', cpf: '52998224725')
 
       get "#{base_url}/#{patient.id}", headers: agent.create_new_auth_token, as: :json
-      expect(response.parsed_body['payload']).to include('full_name' => 'Maria S.', 'cpf' => '•••••')
+      expect(response.parsed_body['payload']).to include('full_name' => 'Maria S.', 'display_name' => 'Maria S.', 'cpf' => '•••••')
 
       patch "#{base_url}/#{patient.id}", params: { cpf: '' }, headers: agent.create_new_auth_token, as: :json
       expect(response).to have_http_status(:forbidden)

@@ -38,7 +38,8 @@ class Api::V1::Accounts::MedicalRecordsController < Api::V1::Accounts::BaseContr
   def record_json(record)
     {
       id: record.id, finalized_at: record.finalized_at.iso8601, professional_name: record.professional.name,
-      patient: { type: 'patient', id: record.patient.id, full_name: record.patient.full_name, record_number: record.patient.record_number }
+      patient: { type: 'patient', id: record.patient.id, full_name: record.patient.full_name, display_name: record.patient.display_name,
+                 record_number: record.patient.record_number }
     }
   end
 end

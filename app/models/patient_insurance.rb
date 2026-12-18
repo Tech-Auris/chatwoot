@@ -7,7 +7,7 @@ class PatientInsurance < ApplicationRecord
   include Auditable
 
   auditable account: ->(insurance) { insurance.patient.account_id }, filtered: %i[card_number],
-            label: ->(insurance) { "#{insurance.patient.full_name} · #{insurance.insurer.name}" }
+            label: ->(insurance) { "#{insurance.patient.display_name} · #{insurance.insurer.name}" }
 
   belongs_to :patient
   belongs_to :insurer, class_name: 'ClinicInsurer'

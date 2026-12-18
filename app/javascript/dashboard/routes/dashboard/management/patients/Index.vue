@@ -252,7 +252,7 @@ const newPatient = () => router.push({ name: 'management_patient_new' });
           >
             <td class="px-6 py-3">
               <div class="font-medium text-n-slate-12">
-                {{ patient.full_name }}
+                {{ patient.display_name }}
               </div>
               <div class="text-xs text-n-slate-11">
                 {{ patient.phone_number || patient['e-mail'] }}

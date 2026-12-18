@@ -366,7 +366,7 @@ const LABEL_CLASS = 'mb-1 text-sm font-medium text-n-slate-12';
             class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-n-alpha-1"
           >
             <span class="text-sm text-n-slate-12">
-              {{ patient.full_name }}
+              {{ patient.display_name }}
             </span>
             <Button
               v-if="isNew"
@@ -391,7 +391,7 @@ const LABEL_CLASS = 'mb-1 text-sm font-medium text-n-slate-12';
                   class="w-full px-2 py-1.5 text-sm text-left rounded-md hover:bg-n-alpha-2 text-n-slate-12"
                   @click="choosePatient(item)"
                 >
-                  {{ item.full_name }}
+                  {{ item.display_name }}
                   <span class="text-n-slate-11">{{ item.phone_number }}</span>
                 </button>
               </li>

@@ -23,7 +23,7 @@ class Patients::MergeService
       move_invoices
       absorbed.destroy!
       fill_blank_fields
-      keeper.record_activity('merge', { 'merged_patient' => ["#{absorbed.full_name} (##{absorbed.id})", nil] })
+      keeper.record_activity('merge', { 'merged_patient' => ["#{absorbed.display_name} (##{absorbed.id})", nil] })
     end
     keeper
   end
