@@ -21,6 +21,8 @@ import {
 // Admins and managers pay (or register the card); everyone else shares the
 // warning on WhatsApp with whoever pays.
 //
+// An older monthly customer is warned first, in yellow, with the AI still on.
+//
 // The license renewal is warned from 15 days before the due date: blue until
 // 6 days, yellow from 5 to the day before, red once it expired (AI off, access
 // ended on the 10th day).
@@ -93,6 +95,13 @@ const message = computed(() => {
       ? t('BILLING_OVERDUE.BANNER.SUSPENSION_TOMORROW', { date })
       : t('BILLING_OVERDUE.BANNER.SUSPENSION_IN_DAYS', { days, date });
   }
+  if (notice.value === 'license_warning') {
+    const days = daysUntil(account.billing_ai_off_on);
+    const date = dayMonth(account.billing_ai_off_on);
+    return days <= 1
+      ? t('BILLING_OVERDUE.BANNER.AI_OFF_TOMORROW', { date })
+      : t('BILLING_OVERDUE.BANNER.AI_OFF_IN_DAYS', { days, date });
+  }
   if (notice.value === 'token_overdue') {
     const invoice = account.token_overdue;
     if (invoice.ai_off) return t('BILLING_OVERDUE.TOKENS.AI_OFF');
@@ -134,7 +143,7 @@ const action = computed(() => {
       share: true,
     };
   }
-  if (notice.value === 'license') {
+  if (notice.value === 'license' || notice.value === 'license_warning') {
     return account.billing_invoice_url
       ? {
           href: account.billing_invoice_url,
@@ -194,6 +203,9 @@ const action = computed(() => {
       <span>
         <strong v-if="notice === 'license'" class="font-semibold">
           {{ t('BILLING_OVERDUE.BANNER.TITLE') }}
+        </strong>
+        <strong v-else-if="notice === 'license_warning'" class="font-semibold">
+          {{ t('BILLING_OVERDUE.BANNER.WARNING_TITLE') }}
         </strong>
         {{ message }}
       </span>

@@ -78,6 +78,7 @@
       "KEYWORD_MATCH_CONTAINS": "Message contains",
       "KEYWORD_SCOPE_FIRST": "Only in the first message",
       "KEYWORD_SCOPE_ANY": "In any message",
+      "WAIT_PUBLISHED_HINT": "A new time only applies after you publish, and only to conversations that start waiting after that. Conversations already waiting keep the previous time.",
       "MANUAL_HINT": "The button in the conversation and the \"Start flow\" action skip the inbox, audience and exclusion filters.",
       "INBOXES": "Inboxes",
       "INBOX_SCOPE_SECRETARY": "Inboxes where the Secretary answers",

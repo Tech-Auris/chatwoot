@@ -31,7 +31,7 @@
 #
 class ActivityLog < ApplicationRecord
   FILTERED = '[FILTERED]'.freeze
-  ACTIONS = %w[create update destroy merge sign_in sign_out].freeze
+  ACTIONS = %w[create update destroy merge view sign_in sign_out].freeze
   SOURCES = %w[dashboard api job super_admin login].freeze
   SENSITIVE_KEY = /(\A|_)(password|secret|token|api_key|private_key|key|credentials?)\z/i
   # Auris-only setup nested in jsonb columns that the clinic must not read

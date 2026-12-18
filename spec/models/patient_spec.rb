@@ -86,4 +86,47 @@ RSpec.describe Patient do
       expect(described_class.birthday_on(Date.new(2028, 2, 29))).to contain_exactly(leap_day)
     end
   end
+
+  describe 'on the Prontuário Auris (Padrão plan)' do
+    let(:account) { create(:account, erp_enabled: true) }
+
+    it 'keeps the CPF unique only when the plan is on' do
+      create(:patient, account: account, cpf: '52998224725')
+      expect(build(:patient, account: account, cpf: '529.982.247-25')).not_to be_valid
+      expect(build(:patient, account: account, cpf: nil)).to be_valid
+
+      free = create(:account)
+      create(:patient, account: free, cpf: '52998224725')
+      expect(build(:patient, account: free, cpf: '52998224725')).to be_valid
+    end
+
+    it 'numbers the new patients in sequence per account' do
+      first = create(:patient, account: account)
+      second = create(:patient, account: account)
+
+      expect([first.record_number, second.record_number]).to eq([1, 2])
+      expect(create(:patient, account: create(:account, erp_enabled: true)).record_number).to eq(1)
+      expect(create(:patient).record_number).to be_nil
+    end
+
+    it 'numbers the patients already registered, in creation order, when the plan is turned on' do
+      free = create(:account)
+      older = create(:patient, account: free, created_at: 2.days.ago)
+      newer = create(:patient, account: free, created_at: 1.day.ago)
+
+      free.update!(erp_enabled: true)
+
+      expect([older.reload.record_number, newer.reload.record_number]).to eq([1, 2])
+      expect(create(:patient, account: free).record_number).to eq(3)
+    end
+
+    it 'does not delete a patient whose contact has appointments' do
+      conversation = create(:conversation, account: account)
+      patient = create(:patient, account: account, contact: conversation.contact)
+      create(:appointment, account: account, conversation: conversation)
+
+      expect(patient.destroy).to be(false)
+      expect(patient.errors[:base]).to be_present
+    end
+  end
 end

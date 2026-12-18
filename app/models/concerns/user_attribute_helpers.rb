@@ -43,6 +43,10 @@ module UserAttributeHelpers
     current_account_user&.manager?
   end
 
+  def professional?
+    current_account_user&.professional?
+  end
+
   def role
     current_account_user&.role
   end

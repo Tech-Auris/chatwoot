@@ -5,16 +5,22 @@
 # "patient_id_ERP", idioma = the contact's language), so the flows keep their field names.
 # A member without access to the patient data gets them masked (MasksContactPii), can only change
 # the health insurance and the ERP id, and cannot filter by the birthday month.
+# On the Prontuário Auris (Padrão plan) the patient also takes the medical record fields, the CPF
+# is unique (a repeated one answers 409 with the patient that holds it, so n8n reuses it) and two
+# patients can be merged; a patient with appointments can't be deleted there.
 class Api::V1::Accounts::PatientsController < Api::V1::Accounts::BaseController
   include RequiresCapability
 
-  PII_FIELDS = %w[full_name phone_number e-mail cpf birth_date info contact_id].freeze
+  PII_FIELDS = %w[full_name phone_number e-mail cpf birth_date info contact_id social_name zip_code street address_number complement
+                  neighborhood city state alerts other_id].freeze
   PER_PAGE = 25
   MAX_PER_PAGE = 100
 
   requires_capability 'module.patients', only: :index, unless: -> { params[:contact_id].present? }
-  before_action :fetch_patient, only: [:show, :update, :destroy]
-  before_action :ensure_pii_untouched, only: [:create, :update, :destroy]
+  before_action :fetch_patient, only: [:show, :update, :destroy, :merge]
+  before_action :ensure_pii_untouched, only: [:create, :update, :destroy, :merge]
+  before_action :ensure_padrao_plan, only: :merge
+  rescue_from ActiveRecord::RecordInvalid, with: :render_cpf_conflict
 
   def index
     patients = filter(Current.account.patients)
@@ -36,8 +42,15 @@ class Api::V1::Accounts::PatientsController < Api::V1::Accounts::BaseController
   end
 
   def destroy
-    @patient.destroy!
-    head :ok
+    return head :ok if @patient.destroy
+
+    render json: { message: @patient.errors.full_messages.to_sentence }, status: :unprocessable_entity
+  end
+
+  # The patient with the oldest record is kept (Patients::MergeService); answers with it.
+  def merge
+    @patient = Patients::MergeService.new(@patient, Current.account.patients.find(params[:other_id])).perform
+    render :show
   end
 
   private
@@ -93,7 +106,20 @@ class Api::V1::Accounts::PatientsController < Api::V1::Accounts::BaseController
                                :idioma, :contact_id)
     attributes[:email] = attributes.delete(:'e-mail') if attributes.key?(:'e-mail')
     attributes[:patient_id_erp] = attributes.delete(:patient_id_ERP) if attributes.key?(:patient_id_ERP)
+    attributes.merge!(params.permit(*Patient::MEDICAL_RECORD_FIELDS)) if Current.account.erp_enabled?
     attributes
+  end
+
+  # A CPF already held by another patient (Padrão plan): 409 with that patient, any other error as usual.
+  def render_cpf_conflict(exception)
+    duplicate = exception.record.is_a?(Patient) && exception.record.errors.of_kind?(:cpf, :taken) && exception.record.cpf_duplicate
+    return render_record_invalid(exception) unless duplicate
+
+    render json: { error: I18n.t('errors.patients.cpf.taken'), patient_id: duplicate.id, contact_id: duplicate.contact_id }, status: :conflict
+  end
+
+  def ensure_padrao_plan
+    render json: { error: I18n.t('errors.patients.padrao_only') }, status: :forbidden unless Current.account.erp_enabled?
   end
 
   def ensure_pii_untouched

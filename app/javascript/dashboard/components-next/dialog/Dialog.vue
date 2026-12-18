@@ -65,6 +65,12 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  // drawer: long dialog with a fixed header, a scrolling body and a bordered footer.
+  layout: {
+    type: String,
+    default: 'default',
+    validator: value => ['default', 'drawer'].includes(value),
+  },
 });
 
 const emit = defineEmits(['confirm', 'close']);
@@ -89,6 +95,8 @@ const maxWidthClass = computed(() => {
 
   return classesMap[props.width] ?? 'max-w-md';
 });
+
+const isDrawer = computed(() => props.layout === 'drawer');
 
 const positionClass = computed(() =>
   props.position === 'top' ? 'dialog-position-top' : ''
@@ -151,7 +159,7 @@ defineExpose({ open, close });
   <TeleportWithDirection to="body">
     <dialog
       ref="dialogRef"
-      class="w-full max-h-[90vh] transition-all duration-300 ease-in-out shadow-xl rounded-xl"
+      class="w-full max-h-[90vh] transition-all duration-300 ease-in-out shadow-lg rounded-xl"
       :class="[
         maxWidthClass,
         positionClass,
@@ -162,15 +170,19 @@ defineExpose({ open, close });
       <OnClickOutside @trigger="handleClickOutside">
         <form
           ref="dialogContentRef"
-          class="flex flex-col w-full max-h-[90vh] gap-6 p-6 overflow-hidden text-start align-middle transition-all duration-300 ease-in-out transform bg-n-alpha-3 backdrop-blur-[100px] shadow-xl rounded-xl"
+          class="flex flex-col w-full max-h-[90vh] overflow-hidden text-start align-middle transition-all duration-300 ease-in-out transform border border-n-weak bg-n-surface-1 shadow-lg rounded-xl"
+          :class="isDrawer ? 'gap-0 p-0' : 'gap-4 p-6'"
           @submit.prevent="confirm"
           @click.stop
         >
           <div
             v-if="title || description"
-            class="flex flex-col gap-2 flex-shrink-0"
+            class="flex flex-col gap-1.5 flex-shrink-0"
+            :class="{ 'px-6 pt-6 pb-3': isDrawer }"
           >
-            <h3 class="text-base font-medium leading-6 text-n-slate-12">
+            <h3
+              class="text-lg font-semibold leading-none tracking-tight text-n-slate-12"
+            >
               {{ title }}
             </h3>
             <slot name="description">
@@ -179,35 +191,47 @@ defineExpose({ open, close });
               </p>
             </slot>
           </div>
-          <div class="flex-1 min-h-0 overflow-y-auto">
+          <div
+            class="flex-1 min-h-0 overflow-y-auto"
+            :class="{ 'px-6 py-2': isDrawer }"
+          >
             <slot v-if="isOpen" />
           </div>
           <!-- Dialog content will be injected here -->
-          <slot name="footer">
-            <div
-              v-if="showCancelButton || showConfirmButton"
-              class="flex items-center justify-between w-full gap-3 flex-shrink-0"
-            >
-              <Button
-                v-if="showCancelButton"
-                variant="faded"
-                color="slate"
-                :label="cancelButtonLabel || t('DIALOG.BUTTONS.CANCEL')"
-                class="w-full"
-                type="button"
-                @click="close"
-              />
-              <Button
-                v-if="showConfirmButton"
-                :color="type === 'edit' ? 'blue' : 'ruby'"
-                :label="confirmButtonLabel || t('DIALOG.BUTTONS.CONFIRM')"
-                class="w-full"
-                :is-loading="isLoading"
-                :disabled="disableConfirmButton || isLoading"
-                type="submit"
-              />
-            </div>
-          </slot>
+          <div
+            v-if="$slots.footer || showCancelButton || showConfirmButton"
+            :class="
+              isDrawer
+                ? 'flex-shrink-0 border-t border-n-weak bg-n-surface-1 px-6 py-4'
+                : 'contents'
+            "
+          >
+            <slot name="footer">
+              <div
+                v-if="showCancelButton || showConfirmButton"
+                class="flex items-center justify-between w-full gap-3 flex-shrink-0"
+              >
+                <Button
+                  v-if="showCancelButton"
+                  variant="faded"
+                  color="slate"
+                  :label="cancelButtonLabel || t('DIALOG.BUTTONS.CANCEL')"
+                  class="w-full"
+                  type="button"
+                  @click="close"
+                />
+                <Button
+                  v-if="showConfirmButton"
+                  :color="type === 'edit' ? 'blue' : 'ruby'"
+                  :label="confirmButtonLabel || t('DIALOG.BUTTONS.CONFIRM')"
+                  class="w-full"
+                  :is-loading="isLoading"
+                  :disabled="disableConfirmButton || isLoading"
+                  type="submit"
+                />
+              </div>
+            </slot>
+          </div>
         </form>
       </OnClickOutside>
     </dialog>
@@ -216,7 +240,7 @@ defineExpose({ open, close });
 
 <style scoped>
 dialog::backdrop {
-  @apply bg-n-alpha-black1 backdrop-blur-[4px];
+  @apply bg-[rgb(0_0_0/0.8)];
 }
 
 .dialog-position-top {

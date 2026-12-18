@@ -24,8 +24,11 @@ class Pricing::ResolveService
 
   private
 
+  # Reads the loaded prices when the caller preloaded them (the search indexer resolves many at once).
   def lines
-    @lines ||= professional_unit.prices.active.where(clinic_procedure: procedure, clinic_insurer: insurer).to_a
+    @lines ||= professional_unit.prices.select do |price|
+      price.active? && price.clinic_procedure_id == procedure.id && price.clinic_insurer_id == insurer&.id
+    end
   end
 
   # The plan's own line when the price differs for it, else the insurer's line.
@@ -44,7 +47,7 @@ class Pricing::ResolveService
     return true if plan.nil?
     return false if plan.excluded? || !plan.active?
 
-    insurer.plans_scope == 'all' || insurer.plans.exists?(plan.id)
+    insurer.plans_scope == 'all' || insurer.plans.include?(plan)
   end
 
   def from_line(line)

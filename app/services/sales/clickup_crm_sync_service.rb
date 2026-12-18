@@ -99,9 +99,11 @@ class Sales::ClickupCrmSyncService
   end
 
   # Flips the pipeline task to "negócio fechado" — the last step of the
-  # closing checklist, ran after the token card is saved (or waived).
+  # closing checklist, ran once the subscription is paid and the token card is
+  # saved (or waived). Sales::CompleteSaleService is what enqueues it; the
+  # check here is the last barrier.
   def mark_closed!
-    return unless task_id?
+    return unless task_id? && quote.sale_complete?
 
     clickup.update_task(task_id, status: CLOSED_STATUS)
     quote.events.create!(event: 'clickup_crm_status_closed', metadata: { task_id: task_id, status: CLOSED_STATUS })

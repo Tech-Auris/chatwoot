@@ -1,0 +1,10 @@
+description: >-
+  `padrao_only`: the account is on the Free plan (the native Agenda is part of the Prontuário Auris).
+  `mirrored_read_only`: the appointment comes from the clinic's external ERP.
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        error: { type: string }
+        code: { type: string, enum: [padrao_only, mirrored_read_only] }

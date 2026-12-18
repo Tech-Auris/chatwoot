@@ -3,7 +3,9 @@
 # `free`, `covered` (by the insurer, nothing for the patient), `copay` (amount = what the patient
 # pays) or `not_covered`. Only the unit's procedures and insurers the professional takes.
 class ProfessionalPrice < ApplicationRecord
+  include Clinic::ContextChangeNotifier
   include Auditable
+  include Clinic::SearchIndexable
 
   PRICE_STATES = %w[amount on_request free covered copay not_covered].freeze
   INSURANCE_ONLY = %w[covered copay not_covered].freeze

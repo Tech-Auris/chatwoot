@@ -182,7 +182,7 @@ google_ads:
   config_key: 'google_ads'
 secretary:
   name: 'Secretary'
-  description: 'The AI secretary user ("IA | Auris"). Assigning a conversation to it turns the AI status on; unassigning it turns the AI status off.'
+  description: 'The AI secretary user ("IA | Auris"). Assigning a conversation to it turns the AI status on; unassigning it turns the AI status off. Also the webhook that tells n8n a migrated clinic changed its context.'
   enabled: true
   icon: 'icon-robot-line'
   config_key: 'secretary'

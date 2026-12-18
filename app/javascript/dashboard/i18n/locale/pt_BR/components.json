@@ -65,5 +65,35 @@
     "BULLET_LIST": "Bullet List",
     "ORDERED_LIST": "Ordered List",
     "TABLE": "Table"
+  },
+  "TOOLBAR_ROW": {
+    "SEARCH_PLACEHOLDER": "Buscar..."
+  },
+  "STICKY_FOOTER": {
+    "SAVE": "Salvar",
+    "SAVING": "Salvando...",
+    "UNSAVED_CHANGES": "• Alterações não salvas"
+  },
+  "STATUS_BADGE": {
+    "ACTIVE": "Ativo",
+    "PAUSED": "Pausado",
+    "OFF": "Desligado",
+    "INACTIVE": "Inativo",
+    "ARCHIVED": "Arquivado",
+    "TOGGLE_ARIA": "Alternar status (atual: {status})"
+  },
+  "VINCULO_TAGS": {
+    "UNLINKED": "Não vinculado",
+    "LINKED_ACTIVE": "Vinculado (ativo)",
+    "LINKED_INACTIVE": "Vinculado (inativo)",
+    "SAVING": "Salvando...",
+    "EMPTY": "Nada disponível."
+  },
+  "LIST_PAGINATION": {
+    "ARIA_LABEL": "Paginação",
+    "RANGE": "{first}–{last} de {total} itens",
+    "PAGE": "Página {page} de {total}",
+    "PREVIOUS": "Anterior",
+    "NEXT": "Próxima"
   }
 }

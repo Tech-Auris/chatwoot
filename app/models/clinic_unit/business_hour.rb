@@ -1,6 +1,8 @@
 # When the unit is open on a weekday (0 = Sunday … 6 = Saturday). An active day needs both times.
 class ClinicUnit::BusinessHour < ApplicationRecord
+  include Clinic::ContextChangeNotifier
   include Auditable
+  include Clinic::SearchIndexable
 
   self.table_name = 'clinic_unit_business_hours'
 

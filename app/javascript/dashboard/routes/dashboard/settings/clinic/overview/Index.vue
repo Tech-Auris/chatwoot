@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useMapGetter } from 'dashboard/composables/store';
 import { useClinicReadiness } from 'dashboard/composables/useClinicReadiness';
+import { useScreenTour } from 'dashboard/composables/useScreenTour';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import GuidedSetup from 'dashboard/components-next/guidedSetup/GuidedSetup.vue';
@@ -31,6 +32,7 @@ const router = useRouter();
 const accountId = useMapGetter('getCurrentAccountId');
 const accountGetter = useMapGetter('accounts/getAccount');
 const { readiness, load } = useClinicReadiness();
+const { open: openTour } = useScreenTour();
 
 const isLoading = ref(true);
 const checklist = ref(null);
@@ -110,12 +112,23 @@ onMounted(async () => {
         :title="clinicName || t('CLINIC_OVERVIEW.TITLE')"
         :description="t('CLINIC_OVERVIEW.DESCRIPTION')"
       >
-        <template v-if="canShowSetupButton" #actions>
+        <template #actions>
           <Button
+            v-if="canShowSetupButton"
             data-tour="validar-tudo"
             icon="i-lucide-rocket"
             :label="t('GUIDED_SETUP.OPEN_BUTTON')"
             @click="introDialog.open()"
+          />
+          <Button
+            v-tooltip.bottom="t('CLINIC_TOUR.HELP_BUTTON')"
+            icon="i-lucide-circle-help"
+            variant="ghost"
+            color="slate"
+            size="sm"
+            data-tour="botao-ajuda"
+            :aria-label="t('CLINIC_TOUR.HELP_BUTTON')"
+            @click="openTour(route.name)"
           />
         </template>
       </BaseSettingsHeader>
@@ -148,6 +161,7 @@ onMounted(async () => {
         <RecentChangesCard
           v-if="readiness.recent_changes.length"
           :changes="readiness.recent_changes"
+          data-tour="ultimas-alteracoes"
         />
       </div>
       <Dialog

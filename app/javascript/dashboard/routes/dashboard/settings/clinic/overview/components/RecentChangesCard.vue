@@ -25,7 +25,7 @@ const recordName = type => {
     :description="t('CLINIC_OVERVIEW.CHANGES.PERIOD')"
     :help="t('CLINIC_OVERVIEW.CHANGES.HELP')"
   >
-    <ul class="flex flex-col">
+    <ul class="flex flex-col m-0 p-0 list-none">
       <li
         v-for="change in changes"
         :key="change.id"

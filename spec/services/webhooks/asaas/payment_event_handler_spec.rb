@@ -126,6 +126,32 @@ RSpec.describe Webhooks::Asaas::PaymentEventHandler do
     end
   end
 
+  describe 'commercial offers' do
+    let(:account) { create(:account) }
+    let!(:offer) { create(:commercial_offer, account: account, payment_method: 'card', installments: 2, asaas_installment_id: 'inst_off_1') }
+
+    before do
+      create(:account_subscription, account: account)
+      stripe = instance_double(Integrations::Stripe::Client, list_products: Struct.new(:data).new([]))
+      allow(Integrations::Stripe::Client).to receive(:new).and_return(stripe)
+    end
+
+    it 'pays the offer on the first money in, and only once' do
+      described_class.new(event: 'PAYMENT_CONFIRMED', payment: payment('installment' => 'inst_off_1')).perform
+      described_class.new(event: 'PAYMENT_RECEIVED', payment: payment('installment' => 'inst_off_1')).perform
+
+      expect(offer.reload).to have_attributes(status: 'paid', paid_via: 'asaas')
+      expect(offer.upgrade_orders.sole.charge_amount).to eq(24_000)
+      expect(account.account_subscription.items.sum(:quantity)).to eq(1)
+    end
+
+    it 'ignores an event that is not money in' do
+      described_class.new(event: 'PAYMENT_OVERDUE', payment: payment('installment' => 'inst_off_1')).perform
+
+      expect(offer.reload).to be_status_sent
+    end
+  end
+
   describe 'upgrades bought on Minha assinatura' do
     let(:account) { create(:account) }
     let!(:order) { create(:upgrade_order, account: account, payment_method: 'card', installments: 2, asaas_installment_id: 'inst_up_1') }

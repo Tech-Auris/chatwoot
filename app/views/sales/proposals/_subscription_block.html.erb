@@ -1,0 +1,61 @@
+<% missing = %i[pending awaiting confirming].include?(@subscription_state) %>
+<section class="mt-4 bg-white rounded-lg shadow p-6 <%= 'ring-2 ring-woot-500' if missing && !%i[pending confirming].include?(@tokens_state) %>">
+  <div class="flex items-start justify-between gap-3">
+    <h2 class="text-base font-medium text-slate-900">2. Pagamento da assinatura</h2>
+    <%= render 'payment_status_badge', state: @subscription_state %>
+  </div>
+  <p class="mt-2 text-sm text-slate-600">O plano que você contratou.</p>
+
+  <% case @subscription_state %>
+  <% when :done %>
+    <p class="mt-3 text-sm text-slate-700">Pagamento confirmado.</p>
+    <div class="mt-4 pt-4 border-t border-slate-100 flex justify-between text-sm text-slate-700">
+      <span>Total contratado</span>
+      <span><%= proposal_amount(@proposal.total_amount) %></span>
+    </div>
+  <% when :confirming %>
+    <p class="mt-3 text-sm text-slate-700">
+      Estamos confirmando o seu pagamento. Esta página se atualiza sozinha.
+    </p>
+  <% when :awaiting %>
+    <% if @proposal.payment_method_pix? %>
+      <p class="mt-3 text-sm text-slate-700">
+        Faça o PIX com os dados abaixo. Assim que o pagamento for identificado,
+        este item fica concluído.
+      </p>
+      <%= render 'pix_instructions' %>
+    <% elsif @proposal.payment_method_boleto? %>
+      <p class="mt-3 text-sm text-slate-700">
+        Aguardando a confirmação do boleto. Se ainda não pagou ou fechou a aba,
+        reabra o boleto para ver o código de barras e o PDF.
+      </p>
+      <%= render 'boleto_return_notice' %>
+      <%= link_to 'Abrir o boleto', @proposal.asaas_invoice_url, target: '_blank', rel: 'noopener noreferrer',
+            class: 'mt-4 block w-full text-center px-3 py-2 rounded bg-woot-500 text-white text-sm' %>
+    <% else %>
+      <p class="mt-3 text-sm text-slate-700">
+        Aguardando o pagamento. Continue de onde parou na página de pagamento.
+      </p>
+      <%= link_to 'Abrir a página de pagamento', @proposal.asaas_invoice_url,
+            class: 'mt-4 block w-full text-center px-3 py-2 rounded bg-woot-500 text-white text-sm' %>
+    <% end %>
+    <% unless @contract %>
+      <%= link_to 'Alterar forma de pagamento', sales_proposal_checkout_path(@proposal.public_token, trocar: 1),
+            class: 'mt-3 block w-full text-center px-3 py-2 rounded border border-slate-200 text-slate-600 text-sm' %>
+    <% end %>
+  <% else %>
+    <% if @proposal.reservation_active? %>
+      <p class="mt-1 text-sm text-green-700">
+        Condições reservadas até <%= proposal_datetime(@proposal.reserved_until) %>.
+      </p>
+    <% elsif @proposal.reserved_until.present? %>
+      <p class="mt-1 text-sm text-yellow-700">
+        A reserva venceu — os valores abaixo são os de tabela.
+      </p>
+    <% end %>
+
+    <%= render 'subscription_items' %>
+    <%= render 'monthly_note' %>
+    <%= render 'subscription_form' %>
+  <% end %>
+</section>

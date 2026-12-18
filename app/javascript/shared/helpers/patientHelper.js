@@ -55,8 +55,29 @@ export const normalizePhone = value => {
     : `+55${digits}`;
 };
 
+// The medical record fields of the Prontuário Auris (Padrão plan), with the API names.
+export const MEDICAL_RECORD_FIELDS = {
+  sex: 'sex',
+  socialName: 'social_name',
+  zipCode: 'zip_code',
+  street: 'street',
+  addressNumber: 'address_number',
+  complement: 'complement',
+  neighborhood: 'neighborhood',
+  city: 'city',
+  state: 'state',
+  alerts: 'alerts',
+};
+
 // The API patient (Supabase `patient` names) as the form edits it, and back.
 export const toPatientForm = (patient = {}, canViewPii = true) => ({
+  ...Object.fromEntries(
+    Object.entries(MEDICAL_RECORD_FIELDS).map(([key, field]) => [
+      key,
+      patient[field] || '',
+    ])
+  ),
+  recordNumber: patient.record_number || null,
   key: patient.id,
   id: patient.id,
   contactId: patient.contact_id || null,
@@ -70,7 +91,15 @@ export const toPatientForm = (patient = {}, canViewPii = true) => ({
   patientNotes: patient.info || '',
 });
 
-export const toPatientPayload = form => ({
+// `withMedicalRecord` (Padrão plan) also sends the medical record fields.
+export const toPatientPayload = (form, withMedicalRecord = false) => ({
+  ...(withMedicalRecord &&
+    Object.fromEntries(
+      Object.entries(MEDICAL_RECORD_FIELDS).map(([key, field]) => [
+        field,
+        form[key] || null,
+      ])
+    )),
   contact_id: form.contactId,
   full_name: form.name.trim(),
   cpf: form.cpf,
