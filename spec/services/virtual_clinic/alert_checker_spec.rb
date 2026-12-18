@@ -33,7 +33,7 @@ RSpec.describe VirtualClinic::AlertChecker do
     notification = admin.notifications.last
     alert = account.virtual_clinic_alerts.last
     expect(notification).to have_attributes(notification_type: 'virtual_clinic_alert', primary_actor: alert)
-    expect(notification.push_message_title).to eq('Clara precisa de você na Clínica virtual')
+    expect(notification.push_message_title).to eq('Clara precisa de você no Auris Agents')
     expect(notification.push_message_body).to eq('Clara: 1 follow-up falhou no envio hoje.')
     expect(agent.notifications).to be_empty
   end

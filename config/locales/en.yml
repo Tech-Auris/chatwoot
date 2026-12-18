@@ -455,7 +455,7 @@ en:
       sla_missed_resolution: 'SLA target resolution missed for conversation (#%{display_id})'
       internal_chat_mention: 'You have been mentioned in %{name}'
       internal_chat_new_message: 'New message from %{name}'
-      virtual_clinic_alert: '%{name} needs you in the Virtual clinic'
+      virtual_clinic_alert: '%{name} needs you in Auris Agents'
     attachment: 'Attachment'
     no_content: 'No content'
   activity_logs:

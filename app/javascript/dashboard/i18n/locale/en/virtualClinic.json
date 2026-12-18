@@ -56,7 +56,7 @@
       "HIDE_DATA": "Hide data"
     },
     "SETTINGS": {
-      "TITLE": "Virtual clinic",
+      "TITLE": "Auris Agents",
       "DESCRIPTION": "Talking to the AI team uses this OpenAI key. Cap how many questions each person can ask per day.",
       "DAILY_LIMIT": "Questions per person per day",
       "NO_LIMIT": "No limit",
@@ -219,7 +219,7 @@
       "OPEN": "{name}'s settings",
       "TITLE": "{name}'s settings",
       "NAME": "Name",
-      "NAME_HINT": "Shown on the map and in the Clínica virtual conversations, for the whole team. Leave it blank to go back to the default name.",
+      "NAME_HINT": "Shown on the map and in the Auris Agents conversations, for the whole team. Leave it blank to go back to the default name.",
       "SAVE": "Save",
       "SAVED": "Settings saved.",
       "SAVE_ERROR": "Couldn't save the settings."

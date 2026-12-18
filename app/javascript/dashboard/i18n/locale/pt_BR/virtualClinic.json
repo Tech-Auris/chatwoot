@@ -56,7 +56,7 @@
       "HIDE_DATA": "Esconder dados"
     },
     "SETTINGS": {
-      "TITLE": "Clínica virtual",
+      "TITLE": "Auris Agents",
       "DESCRIPTION": "A conversa com a equipe de IA usa esta chave da OpenAI. Limite quantas perguntas cada pessoa pode fazer por dia.",
       "DAILY_LIMIT": "Perguntas por pessoa por dia",
       "NO_LIMIT": "Sem limite",
@@ -219,7 +219,7 @@
       "OPEN": "Configurações da {name}",
       "TITLE": "Configurações da {name}",
       "NAME": "Nome",
-      "NAME_HINT": "Aparece no mapa e nas conversas da Clínica virtual, para toda a equipe. Em branco, volta ao nome padrão.",
+      "NAME_HINT": "Aparece no mapa e nas conversas do Auris Agents, para toda a equipe. Em branco, volta ao nome padrão.",
       "SAVE": "Salvar",
       "SAVED": "Configurações salvas.",
       "SAVE_ERROR": "Não foi possível salvar as configurações."

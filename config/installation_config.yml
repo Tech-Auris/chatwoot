@@ -196,16 +196,16 @@
   description: 'The OpenAI model configured for use in Captain AI. Default: gpt-4.1-mini'
   locked: false
 - name: VIRTUAL_CLINIC_SECRETARY_MODEL
-  display_title: 'Clínica virtual: modelo da Secretária'
-  description: 'OpenAI model for the secretary of the Clínica virtual (uses the clinic own key). Default: gpt-4.1-mini'
+  display_title: 'Auris Agents: modelo da Secretária'
+  description: 'OpenAI model for the secretary of Auris Agents (uses the clinic own key). Default: gpt-4.1-mini'
   locked: false
 - name: VIRTUAL_CLINIC_MANAGER_MODEL
-  display_title: 'Clínica virtual: modelo da Gerente'
-  description: 'OpenAI model for the manager of the Clínica virtual (uses the clinic own key). Default: gpt-5.1'
+  display_title: 'Auris Agents: modelo da Gerente'
+  description: 'OpenAI model for the manager of Auris Agents (uses the clinic own key). Default: gpt-5.1'
   locked: false
 - name: VIRTUAL_CLINIC_MARKETING_MODEL
-  display_title: 'Clínica virtual: modelo do Marketing'
-  description: 'OpenAI model for the marketing teammate of the Clínica virtual (uses the clinic own key). Default: gpt-5.1'
+  display_title: 'Auris Agents: modelo do Marketing'
+  description: 'OpenAI model for the marketing teammate of Auris Agents (uses the clinic own key). Default: gpt-5.1'
   locked: false
 - name: CAPTAIN_OPEN_AI_ENDPOINT
   display_title: 'OpenAI API Endpoint (optional)'
