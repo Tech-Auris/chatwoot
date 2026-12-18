@@ -6,6 +6,7 @@ json.specialties resource.specialties.map(&:name).sort
 json.access do
   json.status resource.login_status
   json.email resource.user&.email
+  json.sees_all_medical_records resource.sees_all_medical_records
 end
 json.units resource.professional_units do |link|
   json.clinic_unit_id link.clinic_unit_id

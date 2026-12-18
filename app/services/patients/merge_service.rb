@@ -1,6 +1,6 @@
 # Merges two patients of the same person into one (Prontuário Auris). The one with the oldest
 # record (lowest record number, else created first) is kept; its empty fields are filled from the
-# other, which hands over its insurance cards and its contact's appointments and is then deleted.
+# other, which hands over its insurance cards, its medical record entries and its contact's appointments and is then deleted.
 # Both sides land in the audit trail (the update of the kept one and the deletion of the other).
 class Patients::MergeService
   FIELDS = (%w[full_name phone_number email cpf birth_date health_insurance patient_id_erp info] + Patient::MEDICAL_RECORD_FIELDS).freeze
@@ -17,6 +17,7 @@ class Patients::MergeService
     Patient.transaction do
       move_insurances
       move_contact
+      move_clinical_records
       absorbed.destroy!
       fill_blank_fields
       keeper.record_activity('merge', { 'merged_patient' => ["#{absorbed.full_name} (##{absorbed.id})", nil] })
@@ -40,6 +41,12 @@ class Patients::MergeService
       insurance.update!(patient: keeper, primary: insurance.primary? && keeper.insurances.none?(&:primary?))
     end
     absorbed.insurances.reload
+  end
+
+  # The medical record entries follow the person; finalized entries are read only, hence update_all.
+  def move_clinical_records
+    absorbed.clinical_records.update_all(patient_id: keeper.id) # rubocop:disable Rails/SkipsModelValidations
+    absorbed.clinical_records.reset
   end
 
   # The kept patient without a contact takes the other's (its appointments come along); with one,

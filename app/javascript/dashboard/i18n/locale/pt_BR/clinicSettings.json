@@ -22,7 +22,8 @@
       "ASSISTANT": "Assistente IA",
       "INSURANCE": "Convênios",
       "PROCEDURES": "Procedimentos",
-      "PROFESSIONALS": "Profissionais"
+      "PROFESSIONALS": "Profissionais",
+      "RECORD_TEMPLATES": "Modelos"
     },
     "LIST": {
       "COUNT": "{n}/{max}",

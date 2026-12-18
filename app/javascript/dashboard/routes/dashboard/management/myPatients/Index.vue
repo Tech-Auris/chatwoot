@@ -10,7 +10,8 @@ import PaginationFooter from 'dashboard/components-next/pagination/PaginationFoo
 import { zonedParts } from '../agenda/agendaTime';
 
 // Meus pacientes (professional login): the patients with at least one
-// appointment with the professional, a page at a time. A row opens the patient.
+// appointment with the professional (or all of them, when the clinic lets them
+// read every medical record), a page at a time. A row opens the patient.
 const PER_PAGE = 25;
 
 const { t } = useI18n();
@@ -90,7 +91,10 @@ const dateOf = iso => {
         class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg outline outline-1 outline-n-weak hover:bg-n-alpha-1"
       >
         <span class="text-sm text-n-slate-12">{{ patient.full_name }}</span>
-        <span class="text-xs text-n-slate-11">
+        <span
+          v-if="patient.last_appointment_at"
+          class="text-xs text-n-slate-11"
+        >
           {{
             t('PROFESSIONAL_PORTAL.PATIENTS.LAST_APPOINTMENT', {
               date: dateOf(patient.last_appointment_at),

@@ -24,7 +24,7 @@
     },
     "PATIENTS": {
       "TITLE": "Meus pacientes",
-      "SUBTITLE": "Pacientes com pelo menos um agendamento com você.",
+      "SUBTITLE": "Pacientes com pelo menos um agendamento com você, ou todos, quando a clínica libera a leitura de todos os prontuários.",
       "SEARCH": "Buscar pelo nome",
       "EMPTY": "Nenhum paciente ainda.",
       "ERROR": "Não foi possível carregar os seus pacientes. Tente de novo em alguns minutos.",

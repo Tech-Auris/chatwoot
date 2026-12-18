@@ -170,6 +170,9 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :funnel_stage_changes, dependent: :destroy_async
   has_many :pipelines, dependent: :destroy_async
   has_many :pipeline_entries, dependent: :delete_all
+  has_many :clinical_record_addenda, dependent: :delete_all
+  has_many :clinical_records, dependent: :delete_all
+  has_many :clinical_form_templates, dependent: :delete_all
   has_many :patients, dependent: :delete_all
   has_many :plan_upgrade_events, dependent: :delete_all
   has_many :schedule_blocks, dependent: :delete_all

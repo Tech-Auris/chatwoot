@@ -25,6 +25,13 @@ class ProfessionalsAPI extends ApiClient {
     return axios.post(`${this.url}/${id}/access`, { email });
   }
 
+  // Whether the professional reads every patient's medical record (else only the ones they saw).
+  setMedicalRecordScope(id, seesAll) {
+    return axios.patch(`${this.url}/${id}/access`, {
+      sees_all_medical_records: seesAll,
+    });
+  }
+
   revokeAccess(id) {
     return axios.delete(`${this.url}/${id}/access`);
   }

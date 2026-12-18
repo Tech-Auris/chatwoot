@@ -15,7 +15,8 @@ RSpec.describe 'Professional access API', type: :request do
       expect(user).to have_attributes(email: 'ana@clinica.com', name: 'Dra. Ana')
       expect(user).not_to be_confirmed
       expect(account.account_users.find_by(user: user)).to be_professional
-      expect(response.parsed_body['payload']['access']).to eq('status' => 'invited', 'email' => 'ana@clinica.com')
+      expect(response.parsed_body['payload']['access']).to eq('status' => 'invited', 'email' => 'ana@clinica.com',
+                                                              'sees_all_medical_records' => false)
     end
 
     it 'refuses an e-mail that is already a member of the account' do
@@ -43,6 +44,25 @@ RSpec.describe 'Professional access API', type: :request do
       post url, params: { email: 'ana@clinica.com' }, headers: admin.create_new_auth_token, as: :json
 
       expect(response).to have_http_status(:unauthorized)
+    end
+  end
+
+  describe 'PATCH /professionals/:id/access' do
+    it "lets an administrator open every patient's medical record to the professional" do
+      patch url, params: { sees_all_medical_records: true }, headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.dig('payload', 'access', 'sees_all_medical_records')).to be(true)
+      expect(professional.reload.sees_all_medical_records).to be(true)
+    end
+
+    it 'is not for managers' do
+      manager = create(:user, account: account, role: :manager)
+
+      patch url, params: { sees_all_medical_records: true }, headers: manager.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(professional.reload.sees_all_medical_records).to be(false)
     end
   end
 

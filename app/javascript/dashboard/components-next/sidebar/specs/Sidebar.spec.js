@@ -104,11 +104,15 @@ describe('Sidebar', () => {
     ]);
   });
 
-  it('hides them on the Padrão plan until each screen is ready', () => {
+  it('opens the ready screens on the Padrão plan and hides the others', () => {
     account.erp_enabled = true;
-    const names = managementItems(mountSidebar()).map(item => item.name);
+    const items = managementItems(mountSidebar());
+    const names = items.map(item => item.name);
 
-    expect(names).not.toContain('Management Medical Record');
+    expect(
+      items.find(item => item.name === 'Management Medical Record').locked
+    ).toBe(false);
+    expect(names).not.toContain('Management Proposals');
     expect(names).toContain('Management Patients');
   });
 

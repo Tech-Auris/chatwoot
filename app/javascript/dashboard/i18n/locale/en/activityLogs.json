@@ -26,6 +26,7 @@
       "update": "Updated",
       "destroy": "Deleted",
       "merge": "Merged",
+      "view": "Opened the medical record",
       "sign_in": "Signed in",
       "sign_out": "Signed out"
     },
@@ -63,6 +64,9 @@
       "CannedResponse": "Canned response",
       "Contact": "Contact",
       "Patient": "Patient",
+      "ClinicalRecord": "Medical record entry",
+      "ClinicalRecordAddendum": "Medical record addendum",
+      "ClinicalFormTemplate": "Medical record template",
       "Conversation": "Conversation",
       "CustomAttributeDefinition": "Custom attribute",
       "Inbox": "Inbox",

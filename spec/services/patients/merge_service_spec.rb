@@ -30,4 +30,16 @@ RSpec.describe Patients::MergeService do
 
     expect(older.reload.contact_id).to eq(contact.id)
   end
+
+  it 'moves the medical record entries, finalized ones included, to the kept patient' do
+    older = create(:patient, account: account)
+    newer = create(:patient, account: account)
+    record = create(:clinical_record, account: account, patient: newer)
+    record.finalize!
+
+    described_class.new(older, newer).perform
+
+    expect(record.reload.patient_id).to eq(older.id)
+    expect(Patient.exists?(newer.id)).to be(false)
+  end
 end
