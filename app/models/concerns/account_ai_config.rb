@@ -36,6 +36,9 @@ module AccountAiConfig
   }.freeze
 
   AI_CONFIG_DEFAULTS = { 'flag_audio_on_off' => true }.freeze
+  # What a new account (Super Admin form, paid sale) tells the patient on escalation.
+  # Only a starting value: not in AI_CONFIG_DEFAULTS, so a cleared message stays cleared.
+  DEFAULT_ESCALATION_MESSAGE = 'Vou encaminhar a sua conversa para a nossa equipe, que continua o seu atendimento por aqui.'.freeze
 
   def ai_config
     settings&.dig('ai_config')

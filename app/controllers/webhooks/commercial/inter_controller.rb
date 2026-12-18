@@ -62,8 +62,16 @@ class Webhooks::Commercial::InterController < ActionController::API
   # A license renewal paid on the renewal page.
   def handle_renewal_pix(event)
     renewal = LicenseRenewal.find_by(inter_txid: event['txid'])
-    return if renewal.blank?
+    return handle_offer_pix(event) if renewal.blank?
 
     Billing::RegisterRenewalPaymentService.new(renewal: renewal, paid_via: 'inter').perform
+  end
+
+  # A commercial offer paid on its page.
+  def handle_offer_pix(event)
+    offer = CommercialOffer.find_by(inter_txid: event['txid'])
+    return if offer.blank?
+
+    Sales::RegisterCommercialOfferPaymentService.new(offer: offer, paid_via: 'inter').perform
   end
 end
