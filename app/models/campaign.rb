@@ -13,6 +13,7 @@
 #  enabled                            :boolean          default(TRUE)
 #  message                            :text             not null
 #  scheduled_at                       :datetime
+#  skipped_blank_variable_count       :integer          default(0), not null
 #  skipped_opt_out_count              :integer          default(0), not null
 #  template_params                    :jsonb            not null
 #  title                              :string           not null
@@ -64,6 +65,7 @@ class Campaign < ApplicationRecord
   validate :inbox_must_belong_to_account
   validate :saved_audience_within_limit, on: :create
   validate :template_quality_must_allow_sending, on: :create, unless: :skipped_reason?
+  validate :template_variables_must_resolve, if: :template_variables_to_validate?
   validate :recurring_campaign_shape, if: :recurring?
 
   belongs_to :account
@@ -226,6 +228,18 @@ class Campaign < ApplicationRecord
     return unless template_blocked?
 
     errors.add(:base, I18n.t('errors.campaigns.template_quality_blocked'))
+  end
+
+  # A blank variable, or a token that does not exist ({{contact_nome}}),
+  # leaves the parameter empty for every contact and Meta refuses the whole
+  # campaign (#132000), so it is caught when the campaign is saved.
+  def template_variables_must_resolve
+    Whatsapp::CampaignTemplateVariablesValidator.new(template: campaign_template, template_params: template_params)
+                                                .errors.each { |message| errors.add(:base, message) }
+  end
+
+  def template_variables_to_validate?
+    inbox&.inbox_type == 'Whatsapp' && template_params.present? && template_params_changed? && !skipped_reason?
   end
 
   def campaign_template

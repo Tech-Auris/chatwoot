@@ -9,6 +9,7 @@
 #  billing_ai_hold_reasons          :string           default([]), not null, is an Array
 #  billing_hold_status              :integer
 #  billing_invoice_url              :string
+#  billing_ladder_track             :string
 #  billing_overdue_since            :datetime
 #  billing_suspended_at             :datetime
 #  campaigns_live_chat_menu_enabled :boolean          default(FALSE), not null
@@ -90,6 +91,10 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   }.freeze
 
   validates :name, presence: true
+  # Who answers for the clinic is typed on the Super Admin "New account" form
+  # (SuperAdmin::AccountsController#create). Other ways in (signup, sale, API)
+  # and edits of older accounts don't require it.
+  validates :name_owner, :phone_contact, :email_contact, presence: true, on: :super_admin_create
   validates :guid, uniqueness: true, allow_nil: true
   normalizes :guid, with: ->(guid) { guid.strip.presence }
   # `domain` is the inbound email domain used to construct reply addresses
@@ -199,6 +204,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_one :account_subscription, dependent: :destroy
   has_many :upgrade_orders, dependent: :delete_all # the foreign key would block a deferred delete
   has_many :license_renewals, dependent: :delete_all
+  has_many :commercial_offers, dependent: :delete_all # after upgrade_orders, which point at them
   has_one :virtual_clinic_layout, dependent: :destroy
   has_many :virtual_clinic_alerts, dependent: :destroy_async
   has_many :virtual_clinic_summaries, dependent: :destroy_async
@@ -235,6 +241,7 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   scope :with_auto_resolve, -> { where("(settings ->> 'auto_resolve_after')::int IS NOT NULL") }
 
+  after_initialize :apply_new_account_defaults, if: :new_record?
   before_validation :validate_limit_keys
   # n8n links the clinic in the Dashboard to the account through this guid.
   before_create { self.guid ||= SecureRandom.uuid }
@@ -447,6 +454,13 @@ class Account < ApplicationRecord # rubocop:disable Metrics/ClassLength
   end
 
   private
+
+  # Defaults of a new account; values given on creation (Super Admin form, import) win.
+  # Set on initialize so the Super Admin "new account" form already shows them.
+  def apply_new_account_defaults
+    defaults = { 'allow_dynamic_special_scenario' => true, 'follow_up' => DEFAULT_FOLLOW_UP.deep_dup }
+    self.settings = defaults.merge((settings || {}).stringify_keys)
+  end
 
   def notify_creation
     Rails.configuration.dispatcher.dispatch(ACCOUNT_CREATED, Time.zone.now, account: self)

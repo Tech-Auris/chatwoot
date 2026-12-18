@@ -140,4 +140,18 @@ RSpec.describe 'Commercial Inter webhook', type: :request do
     expect(renewal.reload).to have_attributes(status: 'paid', paid_via: 'inter')
     expect(LicenseRenewal.where(account: account).status_pending.count).to eq(1)
   end
+
+  it 'pays a commercial offer by PIX once, even when Inter repeats the webhook' do
+    account = create(:account, stripe_customer_id: 'cus_offer')
+    create(:account_subscription, account: account)
+    offer = create(:commercial_offer, account: account, inter_txid: 'aurisoff_txid_1', payment_method: 'pix')
+    allow(stripe_client).to receive_messages(list_subscriptions: [], list_products: Struct.new(:data).new([]))
+
+    2.times { post_event(body: { 'pix' => [{ 'txid' => 'aurisoff_txid_1', 'valor' => '234.00' }] }) }
+
+    expect(response).to have_http_status(:ok)
+    expect(offer.reload).to have_attributes(status: 'paid', paid_via: 'inter')
+    expect(offer.upgrade_orders.sole).to have_attributes(status: 'paid', charge_amount: 23_400)
+    expect(account.account_subscription.items.sum(:quantity)).to eq(1)
+  end
 end
