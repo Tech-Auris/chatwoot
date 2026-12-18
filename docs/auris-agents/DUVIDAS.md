@@ -165,3 +165,13 @@ Cada item registra a tarefa, a dúvida e a escolha feita (a opção mais segura 
 - **Permissão**: o agente responde numa conversa filha com o perfil de quem escreveu e lê a conversa recente da sala como dado.
 - **Sem laço**: as respostas dos agentes nunca acionam menções. A partir da resposta, um agente pode repassar só uma vez (o limite de profundidade da T15).
 - **Onde fica**: a aba "Salas" da central Auris Agents, com atualização ao vivo (`virtual_clinic.room.message`). Ainda não há notificação de menção para pessoas.
+
+## T17 — Fechamento
+
+- **Eval não rodado**: `rails virtual_clinic:eval` faz perguntas reais à OpenAI e ao MCP Auris, cujo padrão (`AURIS_MCP_URL`) é o MCP de produção. A regra "não acesse produção" impede rodar aqui. *Pendência*: rodar numa conta de homologação, com MCP de homologação, incluindo o caso novo da Clara (paciente inexistente, T11).
+- **Suítes**:
+  - RSpec do virtual_clinic: 359 exemplos, 0 falhas.
+  - Vitest do virtualClinic: 209 testes, 0 falhas.
+  - Rodada ampla do RSpec (models, listeners, dispatchers, policies, jobs): 19 falhas, as mesmas da `develop` (conferidas num worktree limpo da `develop`).
+  - Vitest inteiro: 17 falhas, as mesmas do checkout sem esta branch (testes de data/fuso, Facebook.vue, reports).
+- **Commits extras**: há dois commits `style(...)` de ajuste de rubocop (T05 e T09). O force push para juntá-los ao commit da tarefa foi bloqueado.
