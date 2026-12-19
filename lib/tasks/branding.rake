@@ -8,9 +8,9 @@ namespace :branding do
       # The thumbnail that would be used for favicon (512px X 512px)
       'LOGO_THUMBNAIL' => '/brand-assets/logo_thumbnail.svg',
       # The logo that would be used on the dashboard, login page etc.
-      'LOGO' => '/brand-assets/logo.svg',
+      'LOGO' => '/brand-assets/logo_auris.svg',
       # The logo that would be used on the dashboard, login page etc. for dark mode
-      'LOGO_DARK' => '/brand-assets/logo_dark.svg',
+      'LOGO_DARK' => '/brand-assets/logo_auris_dark.svg',
       # The URL that would be used in emails under the section “Powered By”
       'BRAND_URL' => 'https://www.chatwoot.com',
       # The URL that would be used in the widget under the section “Powered By”
