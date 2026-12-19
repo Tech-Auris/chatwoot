@@ -19,7 +19,7 @@ module Sales::ProposalsHelper
   def proposal_logo_url
     GlobalConfig.get('SALES_PROPOSAL_LOGO')['SALES_PROPOSAL_LOGO'].presence ||
       GlobalConfig.get('LOGO')['LOGO'].presence ||
-      '/brand-assets/logo.svg'
+      '/brand-assets/logo_auris.svg'
   end
 
   def proposal_brand_name

@@ -64,7 +64,7 @@ RSpec.describe 'Public sales proposal', type: :request do
       get "/proposals/#{quote.public_token}"
 
       expect(response.body).to include('Sua proposta</h1>')
-      expect(response.body).to include('/brand-assets/logo.svg')
+      expect(response.body).to include('/brand-assets/logo_auris.svg')
     end
 
     # The prospect is not a user of the product yet, so the sales flow carries a
